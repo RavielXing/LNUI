@@ -1,12 +1,19 @@
+-- Allow other UI to support Ctrl-Click to view items in Dressing Rooom
+---- ItemInteractionFrame (Blizzard_ItemInteractionUI) Additionally, clicking the input slot (left) will hide the GameTooltip so it doesn't block the flyout
+
+
 local _, addon = ...
 local API = addon.API;
+
+
 local MODULE_ENABLED;
+
 local SubModules = {};
 
 local function AddSubModule(subModule)
 	table.insert(SubModules, subModule);
-	subModule.callback = function()
 
+	subModule.callback = function()
 		if not subModule.loaded then
 			subModule.loaded = true;
 			subModule.Init();
@@ -14,15 +21,15 @@ local function AddSubModule(subModule)
 	end
 end
 
+
 local CursorWatcher = CreateFrame("Frame");
-do
+do	--Change curosr icon to Inspect
 	CursorWatcher:Hide();
 	CursorWatcher.checkFuncs = {};
 	CursorWatcher.IsControlKeyDown = IsControlKeyDown;
 
 	function CursorWatcher:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t >= 0.1 then
 			self.t = 0;
 			self.anyShown = false;
@@ -31,7 +38,6 @@ do
 
 			for _, func in ipairs(self.checkFuncs) do
 				isShown, hasItem = func();
-
 				if isShown then
 					self.anyShown = true;
 				end
@@ -68,19 +74,20 @@ do
 	end
 end
 
-local function SharedButton_OnShow()
 
+local function SharedButton_OnShow()
 	if MODULE_ENABLED then
 		CursorWatcher:Start();
 	end
 end
-do
+
+
+do	--ItemInteractionFrame
 	local SubModule = {};
 	SubModule.frameName = "ItemInteractionFrame";
 
 	local function GetOutputItemLink()
 		local info = C_TooltipInfo.GetItemInteractionItem();
-
 		if info and info.hyperlink then
 			return info.hyperlink
 		end
@@ -91,7 +98,6 @@ do
 
 		if IsModifiedClick() then
 			local itemLink = GetOutputItemLink();
-
 			if itemLink then
 				if API.CheckAndDisplayErrorIfInCombat() then
 					return
@@ -99,15 +105,18 @@ do
 
 				API.HandleModifiedItemClick(itemLink);
 			end
+
+			--local itemLocation = ItemInteractionFrame:GetItemLocation();
+			--if itemLocation then
+				--local itemLink = C_Item.GetItemLink(itemLocation); --This is the input item on the left
+			--end
 		end
 	end
 
 	local function OutputSlot_RefreshIcon()
 		if not MODULE_ENABLED then return end;
-
 		if DressUpFrame:IsShown() then
 			local itemLink = GetOutputItemLink();
-
 			if itemLink then
 				DressUpLink(itemLink);
 			end
@@ -117,7 +126,6 @@ do
 	function SubModule.Init()
 		local key = "ItemInteractionFrame.ItemConversionFrame.ItemConversionOutputSlot";
 		local outputSlot = API.GetGlobalObject("ItemInteractionFrame.ItemConversionFrame.ItemConversionOutputSlot");
-
 		if outputSlot then
 			outputSlot:HookScript("OnClick", OutputSlot_OnClick);
 			outputSlot:HookScript("OnShow", SharedButton_OnShow);
@@ -125,7 +133,6 @@ do
 
 			local function IsItemButton()
 				local isShown, hasItem;
-
 				if outputSlot:IsVisible() then
 					isShown = true;
 					hasItem = outputSlot:IsMouseMotionFocus() and ItemInteractionFrame.itemLocation ~= nil
@@ -133,13 +140,12 @@ do
 					isShown = false;
 					hasItem = false;
 				end
-
 				return isShown, hasItem
 			end
 
 			CursorWatcher:AddCheckFunc(IsItemButton);
-			local inputSlot = API.GetGlobalObject("ItemInteractionFrame.ItemConversionFrame.ItemConversionInputSlot");
 
+			local inputSlot = API.GetGlobalObject("ItemInteractionFrame.ItemConversionFrame.ItemConversionInputSlot");
 			if inputSlot then
 				inputSlot:HookScript("OnClick", function()
 					GameTooltip:Hide();
@@ -152,18 +158,17 @@ do
 
 	AddSubModule(SubModule);
 end
+
+
 do
 	local function EnableModule(state)
-
 		if state and not MODULE_ENABLED then
 			MODULE_ENABLED = true;
-
 			for _, subModule in ipairs(SubModules) do
 				addon.BlizzardFrameUtil:AddFrameModifier(subModule.frameName, subModule.callback);
 			end
 		elseif (not state) and MODULE_ENABLED then
 			MODULE_ENABLED = false;
-
 			for _, subModule in ipairs(SubModules) do
 				addon.BlizzardFrameUtil:RemoveFrameModifier(subModule.frameName, subModule.callback);
 			end
@@ -185,5 +190,85 @@ do
 		},
 		consultant = 2,
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end
+
+--[[
+do
+	local function YeetConveribleItems()
+		local filterFunction = C_Item.IsItemConvertibleAndValidForPlayer;
+		local tbl = {};
+		local n = 0;
+
+		local function ItemLocationCallback(itemLocation)
+			if filterFunction(itemLocation) then
+				n = n + 1;
+				tbl[itemLocation] = C_Item.GetItemLink(itemLocation);
+			end
+		end
+
+		ItemUtil.IteratePlayerInventoryAndEquipment(ItemLocationCallback);
+
+		local list = {};
+
+		for itemLocation in pairs(tbl) do
+			table.insert(list, itemLocation);
+		end
+
+		local fromIndex = 1;
+		local TestFrame = PlumberTestFrame or CreateFrame("Frame", "PlumberTestFrame", UIParent);
+
+		TestFrame:SetScript("OnUpdate", nil);
+
+		local function TestFrame_OnUpdate(self, elapsed)
+			self:SetScript("OnUpdate", nil);
+			if list[fromIndex] then
+				C_ItemInteraction.SetPendingItem(list[fromIndex]);
+			end
+		end
+
+		local links = {};
+
+		local function DisplayResult()
+			local GetItemUpgradeInfo = C_Item.GetItemUpgradeInfo;
+
+			for _, link in ipairs(links) do
+				local info = GetItemUpgradeInfo(link);
+				if info then
+					print(info.trackStringID, info.trackString, info.currentLevel, string.gsub(link, "^|cn|Q%s:|H", ""), C_TransmogCollection.GetItemInfo(link));
+				end
+			end
+		end
+
+		TestFrame:SetScript("OnEvent", function(self, event, ...)
+			if event == "ITEM_CONVERSION_DATA_READY" or event == "ITEM_INTERACTION_ITEM_SELECTION_UPDATED" then
+				local itemGUID = ...
+				local info = C_TooltipInfo.GetItemInteractionItem();
+				--print(event)
+				if info and info.hyperlink then
+					print(info.hyperlink);
+					self:SetScript("OnUpdate", nil);
+					table.insert(links, info.hyperlink);
+
+					fromIndex = fromIndex + 1;
+					if list[fromIndex] then
+						TestFrame_OnUpdate(self);
+						--self:SetScript("OnUpdate", TestFrame_OnUpdate);
+					else
+						self:UnregisterEvent(event);
+						C_ItemInteraction.ClearPendingItem();
+
+						DisplayResult();
+					end
+				end
+			end
+		end)
+
+		TestFrame:RegisterEvent("ITEM_CONVERSION_DATA_READY");
+		TestFrame:RegisterEvent("ITEM_INTERACTION_ITEM_SELECTION_UPDATED");
+
+		C_ItemInteraction.SetPendingItem(list[1]);
+	end
+end
+--]]

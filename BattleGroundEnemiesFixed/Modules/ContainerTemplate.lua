@@ -3,17 +3,15 @@ local BattleGroundEnemies = BattleGroundEnemies
 
 function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChildF)
   local f = CreateFrame("Frame", nil, playerButton)
+
   f.inputs = {}
   f.childFrames = {}
 
   function f:Display()
-
     if not self.config then
       return
     end
-
     local config = self.config.Container
-
     if not config then
       return
     end
@@ -37,17 +35,17 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
     local highestColumn = 0
     local numInputs = #self.inputs
     local offsetX, offsetY
+
     local point, offsetDirectionX, offsetDirectionY =
       Data.Helpers.getContainerAnchorPointForConfig(growRightwards, growDownwards)
+
     local column = 1
     local row = 1
 
     for i = 1, numInputs do
       local childFrame = self.childFrames[i]
-
       if not childFrame then
         childFrame = createChildF(playerButton, f)
-
         function childFrame:Remove()
           table.remove(f.inputs, self.key)
           f:Display()
@@ -55,11 +53,15 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
       end
 
       childFrame:SetSize(iconSize, iconSize)
+
       self.childFrames[i] = childFrame
       childFrame.key = i
+
       childFrame.input = self.inputs[i]
       setupChildF(f, childFrame, self.inputs[i])
+
       childFrame:ClearAllPoints()
+
       local rowWidth
       local columnHeight
 
@@ -82,7 +84,6 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
       if rowWidth > widestRow then
         widestRow = rowWidth
       end
-
       if columnHeight > highestColumn then
         highestColumn = columnHeight
       end
@@ -130,12 +131,10 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
     local key = #self.inputs + 1
     inputData.key = key
     self.inputs[key] = inputData
-
     return self.inputs[key]
   end
 
   function f:FindInputByAttribute(attribute, value)
-
     for i = 1, #self.inputs do
       if self.inputs[i][attribute] == value then
         return self.inputs[i], i
@@ -145,7 +144,6 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
 
   function f:UpdateInput(input, inputData)
     Mixin(input, inputData)
-
     return input
   end
 
@@ -159,16 +157,12 @@ function BattleGroundEnemies:NewContainer(playerButton, createChildF, setupChild
   end
 
   function f:ApplyAllSettings()
-
     if not self.config then
       return
     end
-
     self:Display()
-
     for i = 1, #self.childFrames do
       local childFrame = self.childFrames[i]
-
       if childFrame.ApplyChildFrameSettings then
         childFrame:ApplyChildFrameSettings()
       end

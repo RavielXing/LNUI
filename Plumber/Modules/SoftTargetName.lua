@@ -1,7 +1,12 @@
+-- Requisite: /console SoftTargetIconGameObject 1
+
+
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local Round = API.Round;
+
+
 local UIParent = UIParent;
 local UnitName = UnitName;
 local UnitIsPlayer = UnitIsPlayer;
@@ -19,14 +24,18 @@ local UnitCastingDuration = UnitCastingDuration;
 local UnitChannelDuration = UnitChannelDuration;
 local Secret_CanAccess = API.Secret_CanAccess;
 local PLAYER_GUID = UnitGUID("player");
+
+
 local Display = CreateFrame("Frame");
 local EL = CreateFrame("Frame");
+
 local Colors = {
 	Yellow = {r = 1, g = 0.82, b = 0},
 	UnabledColor = {r = 0.6, g = 0.6, b = 0.6},
 	Red = {r = 1, g = 0.125, b = 0.125},
 	White = {r = 1, g = 1, b = 1},
 };
+
 local Settings = {
 	titleHeight = 15,
 	subtextHeight = 13,
@@ -40,22 +49,27 @@ local Settings = {
 	hideNameInHouse = false,
 	IS_MODERN = addon.IS_MODERN,
 };
+
+
 local IgnoredGameObjects = {
-	[35591] = true,
+	[35591] = true,     --Fish Bobber (Other bobbers may have different ids)
 };
+
 local SpecialGameObjects = {};
 
 local function IsHousingAvailable()
 	return addon.IS_RETAIL;
 end
 
+
+-- For nameplate addons that create their own SoftInteractIcon
+-- Align our radial cast bar to the center of their texture
 local SoftInteractIconGetters = {
 	Blizzard = function(nameplate)
 		return nameplate.UnitFrame.SoftTargetFrame.Icon;
 	end,
 
 	Platynator = function(nameplate)
-
 		for _, obj in ipairs({nameplate:GetChildren()}) do
 			if obj.SoftTargetIcon and obj.SoftTargetIcon.SetShown and obj.interactUnit then
 				if UnitIsUnit(obj.interactUnit, "softinteract") then
@@ -65,11 +79,14 @@ local SoftInteractIconGetters = {
 		end
 	end,
 };
-do
+
+
+do  --Display
 	Display:Hide();
 	Display:SetSize(16, 16);
 	Display:SetIgnoreParentScale(true);
 	Display.TooltipWatcher = CreateFrame("Frame", nil, Display);
+
 
 	local function CreateTextBackground(parent, fontString, height, extensionX)
 		height = height or 32;
@@ -83,13 +100,11 @@ do
 		bg:SetPoint("LEFT", fontString, "LEFT", -extensionX, offsetY);
 		bg:SetPoint("RIGHT", fontString, "RIGHT", extensionX, offsetY);
 		bg:SetAlpha(0.4);
-
 		return bg
 	end
 
 	function Display:UpdateFonts()
 		local file, height, flags = _G[Settings.fontObject]:GetFont();
-
 		if Settings.textOutline then
 			flags = "OUTLINE";
 		else
@@ -101,7 +116,6 @@ do
 		if self.Title then
 			height = Round(Settings.titleHeight*uiScale);
 			self.Title:SetFont(file, height, flags);
-
 			if Settings.textOutline then
 				self.Title:SetShadowOffset(0, 0);
 			else
@@ -112,7 +126,6 @@ do
 		if self.Subtext then
 			height = Round(Settings.subtextHeight*uiScale);
 			self.Subtext:SetFont(file, height, flags);
-
 			if Settings.textOutline then
 				self.Subtext:SetShadowOffset(0, 0);
 			else
@@ -176,12 +189,12 @@ do
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 		self:SetScript("OnEvent", self.OnEvent);
+
 		self:Remove();
 		self:UpdateFonts();
 	end
 
 	function Display:ListenSpellCastEvents(state)
-
 		if state then
 			self:RegisterUnitEvent("UNIT_SPELLCAST_START", "player");
 			self:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player");
@@ -198,7 +211,7 @@ do
 	end
 
 	function Display:UpdateInHouseStatus(state)
-		if not IsHousingAvailable() then return end;
+		if not IsHousingAvailable() then return end;    --Forever does not have Housing
 
 		if state ~= nil then
 			self.inHouseArea = state;
@@ -232,7 +245,6 @@ do
 	end
 
 	function Display:OnShow()
-
 		if Settings.showCastBar and not self:ShouldHideIcon() then
 			self:ListenSpellCastEvents(true);
 		end
@@ -244,7 +256,6 @@ do
 	end
 
 	function Display:OnEvent(event, ...)
-
 		if event == "UNIT_SPELLCAST_SUCCEEDED" then
 			local unitTarget, castGUID, spellID = ...
 			self.succeededSpellID = spellID;
@@ -254,18 +265,15 @@ do
 			else
 				self:UpdateCastingIndicator();
 			end
-
 			self.succeededSpellID = nil;
 			self.currentSpellID = nil;
 		elseif event == "UNIT_SPELLCAST_START" or  event == "UNIT_SPELLCAST_CHANNEL_START" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
 			self:UpdateCastingIndicator();
 		elseif event == "NAME_PLATE_UNIT_ADDED" then
 			local unit = ...
-
 			if UnitIsUnit(unit, "softinteract") then
 				if Settings.hideIconInHouse then
 					local nameplate = GetNamePlateForUnit("softinteract");
-
 					if nameplate then
 						nameplate.UnitFrame.SoftTargetFrame.Icon:SetAlpha(0);
 					end
@@ -276,12 +284,10 @@ do
 
 	local function SharedFadeIn_OnUpdate(self, elapsed)
 		self.alpha = self.alpha + 8*elapsed;
-
 		if self.alpha >= 1 then
 			self.alpha = 1;
 			self:SetScript("OnUpdate", nil);
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
@@ -295,7 +301,6 @@ do
 
 	function Display:ShowDefaultInteractIcon(state, adjustCastingIndicator)
 		local nameplate = GetNamePlateForUnit("softinteract");
-
 		if nameplate then
 			if self:ShouldHideIcon() then
 				state = false;
@@ -336,7 +341,6 @@ do
 				f:SetScript("OnCooldownDone", function()
 					self:ShowDefaultInteractIcon(true);
 				end);
-
 				f.SuccessGlow:Hide();
 				self:ShowDefaultInteractIcon(false, true);
 			end
@@ -353,11 +357,9 @@ do
 		self.succeededSpellID = nil;
 		local _, _, _, startTime, endTime, _, castID, _, spellID = UnitCastingInfo("player");
 		self.currentSpellID = spellID;
-
 		if not startTime then
 			_, _, _, startTime, endTime = UnitChannelInfo("player");
 		end
-
 		if startTime and endTime and (endTime - startTime) > 0.1 then
 			self:ShowDefaultInteractIcon(false, true);
 			local duration = endTime - startTime;
@@ -379,11 +381,9 @@ do
 	if Settings.IS_MODERN then
 		function Display:UpdateCastingIndicator()
 			local duo = UnitCastingDuration("player");
-
 			if not duo then
 				duo = UnitChannelDuration("player");
 			end
-
 			if duo then
 				self:ShowDefaultInteractIcon(false, true);
 				local f = self.CastingIndicator;
@@ -404,13 +404,11 @@ do
 
 	local function SuccessVisual_OnUpdate(self, elapsed)
 		self.alpha = self.alpha - 2 * elapsed;
-
 		if self.alpha <= 0 then
 			self.alpha = 0;
 			self:SetScript("OnUpdate", nil);
 			self:Hide();
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
@@ -429,12 +427,10 @@ do
 
 	function Display:OnUpdate(elapsed)
 		self.alpha = self.alpha + 8*elapsed;
-
 		if self.alpha >= 1 then
 			self.alpha = 1;
 			self:SetScript("OnUpdate", nil);
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
@@ -443,7 +439,6 @@ do
 		self.Title:SetText(text);
 		self.Title:SetTextColor(color.r, color.g, color.b);
 		self.Title:Show();
-
 		if fontHeight then
 			self.Title:SetFontHeight(fontHeight);
 		end
@@ -472,7 +467,6 @@ do
 		self.Title:ClearAllPoints();
 		self.Subtext:ClearAllPoints();
 		local healthBar = unitFrame.HealthBarsContainer and unitFrame.HealthBarsContainer.healthBar;
-
 		if healthBar and healthBar:IsShown() then
 			self.Title:SetPoint("BOTTOM", healthBar, "TOP", 0, 3);
 			self.Subtext:SetPoint("TOP", healthBar, "BOTTOM", 0, -3);
@@ -488,7 +482,6 @@ do
 		self:Hide();
 		self.alpha = 0;
 		self:SetAlpha(0);
-
 		if self.SubtextContainer then
 			self.SubtextContainer.alpha = 0;
 			self.SubtextContainer:SetAlpha(0);
@@ -503,7 +496,6 @@ do
 
 	local function TooltipWatcher_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t >= 0.25 then
 			self.t = 0;
 			Display:UpdateTooltip();
@@ -511,7 +503,6 @@ do
 	end
 
 	function Display:WatchTooltip(state)
-
 		if state then
 			self.TooltipWatcher.t = 0.25;
 			self.TooltipWatcher:SetScript("OnUpdate", TooltipWatcher_OnUpdate);
@@ -522,23 +513,22 @@ do
 
 	function Display:UpdateTooltip()
 		if not Secret_CanAccess(self.objectName) then return; end
-		local tooltipInfo = GetWorldCursor();
 
+		local tooltipInfo = GetWorldCursor();
 		if tooltipInfo and tooltipInfo.lines then
 			local objectiveLine;
 			local isOwnProgress = true;
-
 			for index, line in ipairs(tooltipInfo.lines) do
 				if index == 1 then
 					if not (Secret_CanAccess(line.leftText) and self.objectName == line.leftText) then
 						return;
 					end
 				elseif line.type == Enum.TooltipDataLineType.QuestPlayer then
+					--Compare GUID, leftText only shows the first word of the name (Forever)
 					if not Secret_CanAccess(line.guid) then return; end
 					isOwnProgress = line.guid == PLAYER_GUID;
 				elseif line.type == Enum.TooltipDataLineType.QuestObjective and isOwnProgress then
 					if not Secret_CanAccess(line.completed) then return; end
-
 					if not line.completed then
 						objectiveLine = line;
 						break;
@@ -554,6 +544,7 @@ do
 
 	function Display:LoadSettings()
 		local GetDBBool = addon.GetDBBool;
+
 		Settings.titleHeight, Settings.subtextHeight = unpack(addon.GetValidOptionChoice(Settings.FontSizes, "SoftTarget_FontSize"));
 		Settings.iconSize = addon.GetValidOptionChoice(Settings.IconSizes, "SoftTarget_IconSize")
 		Settings.showCastBar = GetDBBool("SoftTarget_CastBar");
@@ -562,6 +553,7 @@ do
 		Settings.includeNPC = GetDBBool("SoftTarget_ShowNPC");
 		Settings.hideIconInHouse = GetDBBool("SoftTarget_House_HideIcon");
 		Settings.hideNameInHouse = GetDBBool("SoftTarget_House_HideName");
+
 		if self.Init then return end;
 
 		if self:IsVisible() then
@@ -577,10 +569,11 @@ do
 		end
 	end
 end
-do
+
+
+do  --EL
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t > 0.03 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -594,22 +587,18 @@ do
 	end
 
 	function EL:ProcessSoftInteractNameplate()
-
 		if Display.Init then
 			Display:LoadSettings();
 			Display:Init();
 		end
 
 		local nameplateEnabled = GetCVarBool("SoftTargetIconGameObject");
-
 		if nameplateEnabled ~= self.nameplateEnabled then
 			self.nameplateEnabled = nameplateEnabled;
-
 			if not nameplateEnabled then
 				if Display:IsShown() then
 					Display:Hide();
 				end
-
 				return
 			end
 		end
@@ -619,46 +608,47 @@ do
 
 		if nameplate and nameplate.UnitFrame and (UnitIsGameObject(unit) or (Settings.includeNPC and not UnitIsPlayer(unit))) then
 			local f = nameplate.UnitFrame.SoftTargetFrame;
-
 			if f and f:IsShown() then
 				local unitID = GetUnitIDGeneral(unit);
+				--print("GameObject:", unitID);
 
 				if unitID and IgnoredGameObjects[unitID] then
 					Display:Hide();
-
 					return;
 				end
 
 				local objectName = UnitName(unit);
-
 				if Secret_CanAccess(objectName) then
 					objectName = StripHyperlinks(objectName);
 				end
-
 				Display:ClearAllPoints();
 				Display:SetParent(nameplate);
 				Display:SetPoint("TOP", f.Icon, "BOTTOM", 0, -6);
 				Display.SubtextContainer:Hide();
 				Display:ShowFrame();
+
 				local uiScale = UIParent:GetEffectiveScale() or 1;
 				local fontHeight = Round(Settings.titleHeight*uiScale);
+
 				local hasCursorTexture = SetUnitCursorTexture(Display.InteractIcon, unit);
 				local textureFile = Display.InteractIcon:GetAtlas();
-				f:SetSize(Settings.iconSize, Settings.iconSize);
+
+				--Icon size is determined by SoftTargetFrame
+				f:SetSize(Settings.iconSize, Settings.iconSize);  --Game default: 24, Ours: 16
+				--local textureFile = f.Icon:GetAtlas();
 
 				if not textureFile then
 					textureFile = f.Icon:GetTexture();
 				end
 
+				--To determine if the interaction is in range:
 				local unabled = (not textureFile) or string.find(string.lower(textureFile), "unable");
 				Display.unabled = unabled;
-
 				if unabled then
 					Display:SetTitle(objectName, Colors.UnabledColor, fontHeight);
 				else
 					Display:SetTitle(objectName, Colors.Yellow, fontHeight);
 				end
-
 				self.softTargetUnit = unit;
 
 				if nameplate.UnitFrame.name:IsShown() then
@@ -669,12 +659,12 @@ do
 				end
 
 				Display:UpdateTextAnchor(nameplate.UnitFrame);
+
 				local subtextFontHeight = Round(Settings.subtextHeight*uiScale);
 				Display.subtextFontHeight = subtextFontHeight;
 
 				if unitID and SpecialGameObjects[unitID] then
 					local subtext, color = SpecialGameObjects[unitID]();
-
 					if subtext then
 						Display:SetSubtext(subtext, color, subtextFontHeight);
 					end
@@ -704,6 +694,8 @@ do
 				Display:Hide();
 			end
 
+			--Fix the Elite icon on GameObject nameplate
+			--CompactUnitFrame_UpdateClassificationIndicator(nameplate.UnitFrame);
 			if nameplate.UnitFrame.ClassificationFrame then
 				nameplate.UnitFrame.ClassificationFrame:Hide();
 			end
@@ -713,10 +705,8 @@ do
 	end
 
 	function EL:OnEvent(event, ...)
-
 		if event == "PLAYER_SOFT_INTERACT_CHANGED" then
 			local oldTarget, newTarget = ...
-
 			if newTarget then
 				self:RequestUpdate();
 			else
@@ -740,7 +730,6 @@ do
 	};
 
 	function EL:ListenEvents(state)
-
 		if state then
 			self:SetScript("OnEvent", EL.OnEvent);
 			API.RegisterFrameForEvents(self, self.events);
@@ -751,9 +740,11 @@ do
 	end
 end
 
+
 local OptionToggle_OnClick;
-do
+do  --Options, Settings
 	Settings.FontSizes = {
+		--{titleHeight, subtextHeight}
 		{14, 12},
 		{15, 13},
 		{16, 14},
@@ -763,6 +754,7 @@ do
 		{24, 22},
 		{26, 24},
 	};
+
 	Settings.IconSizes = {
 		14, 16, 18, 20, 22, 24, 26, 28,
 	};
@@ -784,7 +776,6 @@ do
 
 	local function Options_GenericSizeSlider_FormatValue(value)
 		value = Round(value);
-
 		return value
 	end
 
@@ -798,7 +789,6 @@ do
 	end
 
 	local function Options_ShowObjectives_Tooltip()
-
 		if GetCVarBool("SoftTargetTooltipInteract") then
 			return L["SoftTargetName QuestObjective Tooltip"]
 		else
@@ -817,11 +807,16 @@ do
 			{type = "Slider", label = L["Icon Size"], minValue = 1, maxValue = #Settings.IconSizes, valueStep = 1, onValueChangedFunc = Options_IconSizeSlider_OnValueChanged, formatValueFunc = Options_GenericSizeSlider_FormatValue, dbKey = "SoftTarget_FontSize"},
 			{type = "Checkbox", label = L["TalkingHead Option TextOutline"], onClickFunc = Options_TextOutline_OnClick, dbKey = "SoftTarget_TextOutline"},
 			{type = "Slider", label = L["Font Size"], minValue = 1, maxValue = #Settings.FontSizes, valueStep = 1, onValueChangedFunc = Options_FontSizeSlider_OnValueChanged, formatValueFunc = Options_GenericSizeSlider_FormatValue, dbKey = "SoftTarget_FontSize"},
+
 			{type = "Divider"},
 			{type = "Checkbox", label = L["SoftTargetName CastBar"], tooltip = L["SoftTargetName CastBar Tooltip"], onClickFunc = Options_ShowCastBar_OnClick, dbKey = "SoftTarget_CastBar"},
 			{type = "Checkbox", label = L["SoftTargetName QuestObjective"], tooltip = Options_ShowObjectives_Tooltip, onClickFunc = Options_ShowObjectives_OnClick, dbKey = "SoftTarget_Objectives"},
+
 			{type = "Divider"},
+			--{type = "Header", label = L["SoftTargetName Option Condition Header"]};
 			{type = "Checkbox", label = L["SoftTargetName ShowNPC"], tooltip = L["SoftTargetName ShowNPC Tooltip"], onClickFunc = CheckboxShared_OnClick, dbKey = "SoftTarget_ShowNPC"},
+
+
 			{type = "Divider", validityCheckFunc = IsHousingAvailable},
 			{type = "Header", label = L["SC Housing"], validityCheckFunc = IsHousingAvailable},
 			{type = "Checkbox", label = L["SoftTargetName HideIcon"], tooltip = L["SoftTargetName HideIcon Tooltip"], onClickFunc = CheckboxShared_OnClick, dbKey = "SoftTarget_House_HideIcon", validityCheckFunc = IsHousingAvailable},
@@ -831,15 +826,15 @@ do
 
 	function OptionToggle_OnClick(self, button)
 		local OptionFrame = addon.ToggleSettingsDialog(self, OPTIONS_SCHEMATIC);
-
 		if OptionFrame then
 			OptionFrame:ConvertAnchor();
 		end
 	end
 end
-do
-	local function EnableModule(state)
 
+
+do  --Module Registery
+	local function EnableModule(state)
 		if state and not EL.enabled then
 			EL.enabled = true;
 			EL:ListenEvents(true);
@@ -857,14 +852,13 @@ do
 	local function DescriptionFunc()
 		local value = C_CVar.GetCVar("SoftTargetInteract");
 		value = value and tonumber(value) or 0;
+
 		local desc;
 
 		local function ConcatenateReq(index)
-
 			if not desc then
 				desc = L["SoftTargetName Req Title"];
 			end
-
 			desc = desc.."\n\n- "..L["SoftTargetName Req "..index];
 		end
 
@@ -873,7 +867,6 @@ do
 		end
 
 		value = GetCVarBool("SoftTargetIconGameObject");
-
 		if not value then
 			ConcatenateReq(2);
 		end
@@ -896,32 +889,31 @@ do
 			"UnitFrame",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end
-do
+
+
+do  --SpecialGameObjects
 	local function SubtextFunc_Currency(currencyID, useMaxQuantity, requiredNumber)
 		local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(currencyID);
-
 		if currencyInfo then
+			--local name = currencyInfo.name;
 			local numOwned = currencyInfo.quantity;
 			local icon = currencyInfo.iconFileID;
 			local maxQuantity = useMaxQuantity and currencyInfo.maxQuantity or requiredNumber;
 			local subtext;
-
 			if maxQuantity then
 				subtext = string.format("%d / %d |T%s:16:16|t", numOwned, maxQuantity, icon);
 			else
 				subtext = string.format("%d |T%s:16:16|t", numOwned, icon);
 			end
-
 			local color;
-
 			if (useMaxQuantity and numOwned >= currencyInfo.maxQuantity) or (requiredNumber and requiredNumber > numOwned) then
 				color = Colors.Red;
 			else
 				color = Colors.White;
 			end
-
 			return subtext, color
 		end
 	end
@@ -929,14 +921,11 @@ do
 	local function SubtextFunc_Item(itemID, requiredNumber)
 		local numOwned = C_Item.GetItemCount(itemID);
 		local icon = C_Item.GetItemIconByID(itemID);
-
 		if numOwned and icon then
 			local subtext;
 			local color;
-
 			if requiredNumber then
 				subtext = string.format("%d / %d |T%s:16:16|t", numOwned, requiredNumber, icon);
-
 				if numOwned < requiredNumber then
 					color = Colors.Red;
 				else
@@ -946,31 +935,30 @@ do
 				subtext = string.format("%d |T%s:16:16|t", numOwned, icon);
 				color = Colors.White;
 			end
-
 			return subtext, color
 		end
 	end
 
+
 	local function SubtextFunc_RestoredCofferKey()
 		return SubtextFunc_Currency(3028, false, 1)
 	end
-
 	SpecialGameObjects[413590] = SubtextFunc_RestoredCofferKey;
 	SpecialGameObjects[584514] = SubtextFunc_RestoredCofferKey;
+
 
 	local function SubtextFunc_AncientMana()
 		return SubtextFunc_Currency(1155, true)
 	end
+	SpecialGameObjects[252408] = SubtextFunc_AncientMana;   --Ancient Mana Shard +15
+	SpecialGameObjects[252772] = SubtextFunc_AncientMana;   --Ancient Mana Shard +30
+	SpecialGameObjects[252774] = SubtextFunc_AncientMana;   --Ancient Mana Shard +50 (item)
 
-	SpecialGameObjects[252408] = SubtextFunc_AncientMana;
-	SpecialGameObjects[252772] = SubtextFunc_AncientMana;
-	SpecialGameObjects[252774] = SubtextFunc_AncientMana;
 
 	local function SubtextFunc_MisplacedTome()
 		return SubtextFunc_Item(242241)
 	end
-
-	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome;
+	SpecialGameObjects[531477] = SubtextFunc_MisplacedTome; --Coalesced Light
 	SpecialGameObjects[531478] = SubtextFunc_MisplacedTome;
-	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;
+	SpecialGameObjects[531479] = SubtextFunc_MisplacedTome;	--Ranger's Cache
 end

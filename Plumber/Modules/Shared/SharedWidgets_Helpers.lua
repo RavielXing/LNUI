@@ -1,14 +1,14 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-PlumberReloadHelperMixin = {};
-do
-	function PlumberReloadHelperMixin:OnLoad()
 
+
+PlumberReloadHelperMixin = {};
+do	-- Create a clickable instruction: You must [reload the UI] to undo the changes.
+	function PlumberReloadHelperMixin:OnLoad()
 		if self.textFontObject then
 			self.Instruction:SetFontObject(_G[self.textFontObject]);
 		end
-
 		self.Instruction:SetTextColor(1, 1, 1);
 		self:UpdateText();
 	end
@@ -16,10 +16,14 @@ do
 	function PlumberReloadHelperMixin:UpdateText()
 		local link = API.GenerateCustomLink("ReloadUI", L["Reload The UI"]);
 		local spacing = 2;
+
 		self.Instruction:SetText(string.format(L["Disabled Module Requires Reload Format"], link));
 		self.Instruction:SetSpacing(spacing);
+
 		local textHeight = self.Instruction:GetHeight();
 		self:SetHeight(textHeight);
+
+		-- If the fontObject/size changes, the numLines may not be accurate until later
 	end
 
 	function PlumberReloadHelperMixin:OnHyperlinkClick()

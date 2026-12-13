@@ -1,4 +1,6 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 local GetOtherTanks = addonTable.Display.Utilities.GetOtherTanks
 local IsTank = addonTable.Display.Utilities.IsTankRole
 local GetRangeChecker = addonTable.Display.Utilities.GetRangeSpell
@@ -7,99 +9,89 @@ local InPvEInstance = addonTable.Display.Utilities.IsInPvEInstance
 
 local function IsPet(unit)
   local state = UnitIsUnit(unit, "pet")
-
   return not issecretvalue(state) and state
 end
 
 local IsDirectPlayerControlled = UnitIsPlayerControlledOrGroupMember or UnitInParty
-
 local function IsInCombatWith(unit)
   return UnitAffectingCombat(unit) and
     (
       UnitIsFriend("player", unit)
+        -- Special variant that only works on non-compound units
         and IsDirectPlayerControlled(unit) or
+
       addonTable.Cache:Get(unit, "threat").situation ~= nil or
+
+      -- Compound unit handling for unit in group or group pet
       (
         UnitPlayerOrPetInParty(unit .. "target") or
         IsInRaid() and UnitPlayerOrPetInRaid(unit .. "target")
       ) or
       InPvEInstance() and not IsInGroup() and UnitPlayerControlled(unit .. "target") or
+      -- Fallback when not in a party/instance
       not InInstanceOrParty() and IsPet(unit .. "target")
     )
 end
 
+-- For clients other than Midnight
 if not C_Secrets.HasSecretRestrictions() then
   local frame = CreateFrame("Frame")
   frame:SetScript("OnEvent", function()
     local _, subevent, _, playerGUID, _, _, _, destGUID = CombatLogGetCurrentEventInfo()
-
     if subevent == "SPELL_INTERRUPT" then
       addonTable.CallbackRegistry:TriggerEvent("LegacyInterrupter", playerGUID, destGUID)
     end
   end)
-
   frame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 end
 
 addonTable.Display.CacheMixin = {}
+
 local healthCalculator = CreateUnitHealPredictionCalculator()
 local healthCalculatorAbsorbsCap = Enum.UnitMaximumHealthMode.WithAbsorbs
-
 if Enum.UnitMaximumHealthMode.ExpandToFitAbsorbs then
   healthCalculatorAbsorbsCap = Enum.UnitMaximumHealthMode.ExpandToFitAbsorbs
 end
-
 healthCalculator:SetDamageAbsorbClampMode(Enum.UnitDamageAbsorbClampMode.MaximumHealth)
+
 local healthCurve = addonTable.Display.Utilities.Get01HiddenCurve()
+
 local getter = {
   ["cast"] = function(oldState, unit, eventName, ...)
-
     if eventName == "UNIT_SPELLCAST_INTERRUPTED" then
       local _, _, interrupterGUID = ...
-
       return {cast = {}, channel = {}, interrupted = {guid = interrupterGUID, time = GetTime() * 1000}}, true, addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT)
     end
-
     if eventName == "UNIT_SPELLCAST_CHANNEL_STOP" then
       local _, _, interrupterGUID = ...
-
       return {cast = {}, channel = {}, interrupted = interrupterGUID and {guid = interrupterGUID, time = GetTime() * 1000} or nil}, true, interrupterGUID and addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) or nil
     end
-
     if eventName == "UNIT_SPELLCAST_EMPOWER_STOP" then
       local _, _, _, interrupterGUID = ...
-
       return {cast = {}, channel = {}, interrupted = interrupterGUID and {guid = interrupterGUID, time = GetTime() * 1000} or nil}, true, interrupterGUID and addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) or nil
     end
-
     local new, state = nil, false
-
     if eventName == "UNIT_SPELLCAST_DELAYED" and next(oldState.cast) == nil or eventName == "UNIT_SPELLCAST_CHANNEL_UPDATE" and next(oldState.channel) == nil then
       new, state = {cast = {}, channel = {}, interrupted = nil}, false
     else
       new, state = {cast = {UnitCastingInfo(unit)}, channel = {UnitChannelInfo(unit)}, interrupted = nil}, true
     end
-
+    -- Using approximated milliseconds to avoid rounding errors breaking the time comparison
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
-
     if new.cast[1] then
       new.castDuration = UnitCastingDuration(unit)
     end
-
     if new.channel[9] then
       new.empoweredDuration = UnitEmpoweredChannelDuration(unit, true)
     elseif new.channel[1] then
       new.channelDuration = UnitChannelDuration(unit)
     end
-
     return new, state
   end,
-
   ["threat"] = function(oldState, unit)
     local result = {situation = UnitThreatSituation("player", unit), otherTankAggro = false}
-
     if result.situation ~= 3 and result.situation ~= 2 and IsTank() then
       for _, tankUnit in ipairs(GetOtherTanks()) do
         if UnitThreatSituation(tankUnit, unit) == 3 then
@@ -108,58 +100,40 @@ local getter = {
         end
       end
     end
-
     return result, not oldState or result.situation ~= oldState.situation or result.otherTankAggro ~= oldState.otherTankAggro
   end,
-
   ["range"] = function(oldState, unit)
     local result = addonTable.Display.Utilities.GetRangeChecker()(unit)
-
     return result, result ~= oldState
   end,
-
   ["rangeMelee"] = function(oldState, unit)
     local result = addonTable.Display.Utilities.GetMeleeRangeChecker()(unit)
-
     return result, result ~= oldState
   end,
-
   ["combat"] = function(oldState, unit)
     local inCombat = IsInCombatWith(unit)
-
     return inCombat, inCombat ~= oldState
   end,
-
   ["canAttack"] = function(oldState, unit)
     local canAttack = UnitCanAttack("player", unit)
-
     return canAttack, canAttack ~= oldState
   end,
-
   ["target"] = function(oldState, unit)
     local target = UnitIsUnit("target", unit)
-
     return target, target ~= oldState
   end,
-
   ["softTarget"] = function(oldState, unit)
     local target = not UnitIsUnit("target", unit) and (UnitIsUnit("softenemy", unit) or UnitIsUnit("softfriend", unit))
-
     return target, target ~= oldState
   end,
-
   ["mouseover"] = function(oldState, unit)
     local mouseover = UnitIsUnit("mouseover", unit)
-
     return mouseover, mouseover ~= oldState
   end,
-
   ["focus"] = function(oldState, unit)
     local focus = UnitIsUnit("focus", unit)
-
     return focus, focus ~= oldState
   end,
-
   ["health"] = function(oldState, unit)
     local result = {
       percent = 0,
@@ -169,7 +143,6 @@ local getter = {
       maxHealth = 0,
       markerAlpha = 1,
     }
-
     if not UnitIsDeadOrGhost(unit) then
       UnitGetDetailedHealPrediction(unit, nil, healthCalculator)
       healthCalculator:SetMaximumHealthMode(healthCalculatorAbsorbsCap)
@@ -181,10 +154,10 @@ local getter = {
       result.percent = healthCalculator:EvaluateCurrentHealthPercent(CurveConstants.ScaleTo100)
       result.maxHealth = healthCalculator:GetMaximumHealth()
     end
-
     return result, true
   end,
 }
+
 local eventsFromKind = {
   ["cast"] = {
     "UNIT_SPELLCAST_START",
@@ -207,7 +180,6 @@ local eventsFromKind = {
     "UNIT_ABSORB_AMOUNT_CHANGED",
   },
 }
-
 if addonTable.Constants.IsRetail then
   tAppendAll(eventsFromKind["cast"], {
     "UNIT_SPELLCAST_EMPOWER_START",
@@ -215,9 +187,7 @@ if addonTable.Constants.IsRetail then
     "UNIT_SPELLCAST_EMPOWER_UPDATE",
   })
 end
-
 local eventToKind = {}
-
 for kind, events in pairs(eventsFromKind) do
   for _, e in ipairs(events) do
     eventToKind[e] = kind
@@ -226,28 +196,44 @@ end
 
 function addonTable.Display.CacheMixin:OnLoad()
   self:SetScript("OnEvent", self.OnEvent)
+
   self.registeredCallbacks = {}
+
   self.monitoring = {
+    --[[
+    ["nameplate1"] = {
+      cast = false,
+      threat = false,
+    },
+    ]]
   }
   self.state = {
+    --[[
+    ["nameplate1"] = {
+      cast = {cast = {}, channel = {}, interrupter = nil},
+      threat = nil,
+    },
+    ]]
   }
   self.monitoringOrder = {}
   self.step = 1
   self.totalElapsed = 0
+
   self.healthQueue = {}
 
   for event in pairs(eventToKind) do
     self:RegisterEvent(event)
   end
-
   self:RegisterEvent("PLAYER_TARGET_CHANGED")
   self:RegisterEvent("PLAYER_SOFT_ENEMY_CHANGED")
   self:RegisterEvent("PLAYER_SOFT_FRIEND_CHANGED")
+
   self:RegisterEvent("PLAYER_FOCUS_CHANGED")
   self:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
-  self:SetScript("OnUpdate", self.OnUpdate)
-  addonTable.CallbackRegistry:RegisterCallback("LegacyInterrupter", function(_, playerGUID, destGUID)
 
+  self:SetScript("OnUpdate", self.OnUpdate)
+
+  addonTable.CallbackRegistry:RegisterCallback("LegacyInterrupter", function(_, playerGUID, destGUID)
     for unit, details in pairs(self.monitoring) do
       if details.cast and UnitGUID(unit) == destGUID then
         self:Process("cast", unit, "UNIT_SPELLCAST_INTERRUPTED", nil, nil, playerGUID)
@@ -258,14 +244,11 @@ end
 
 function addonTable.Display.CacheMixin:AddUnit(unit)
   self.monitoring[unit] = {}
-
   if not self.state[unit] then
     self.state[unit] = {}
   end
-
   self.registeredCallbacks[unit] = {}
   table.insert(self.monitoringOrder, unit)
-
   for kind in pairs(getter) do
     self.registeredCallbacks[unit][kind] = {}
   end
@@ -277,52 +260,42 @@ end
 
 function addonTable.Display.CacheMixin:RemoveUnit(unit, removed)
   self.monitoring[unit] = nil
-
-  if removed then
+  if removed then -- Reinstantiating
     self.state[unit] = nil
   end
-
   self.registeredCallbacks[unit] = nil
   local index = tIndexOf(self.monitoringOrder, unit)
-
   if index then
     table.remove(self.monitoringOrder, index)
   end
 end
 
 function addonTable.Display.CacheMixin:Get(unit, kind)
-
   if self.monitoring[unit][kind] then
     return self.state[unit][kind]
   elseif self.state[unit][kind] ~= nil then
     self.monitoring[unit][kind] = true
-
     return self.state[unit][kind]
   else
     local newState = getter[kind](nil, unit)
     self.state[unit][kind] = newState
     self.monitoring[unit][kind] = true
-
     return newState
   end
 end
 
 function addonTable.Display.CacheMixin:Process(kind, unit, eventName, ...)
-
   if not self.monitoring[unit] or not self.monitoring[unit][kind] then
     return
   end
 
   local data, update, timer = getter[kind](self.state[unit][kind], unit, eventName, ...)
-
   if update then
     self.state[unit][kind] = data
-
     for index, callback in ipairs(self.registeredCallbacks[unit][kind]) do
       callback(data)
     end
   end
-
   if timer then
     C_Timer.After(timer, function()
       self:Process(kind, unit)
@@ -331,7 +304,6 @@ function addonTable.Display.CacheMixin:Process(kind, unit, eventName, ...)
 end
 
 function addonTable.Display.CacheMixin:UpdateMouseover()
-
   for unit, details in pairs(self.monitoring) do
     if details.mouseover then
       self:Process("mouseover", unit, "UPDATE_MOUSEOVER_UNIT")
@@ -340,13 +312,11 @@ function addonTable.Display.CacheMixin:UpdateMouseover()
 
   if UnitExists("mouseover") and not self.MouseoverMonitor then
     self.MouseoverMonitor = C_Timer.NewTicker(0.1, function()
-
       if not UnitExists("mouseover") then
         self.MouseoverMonitor:Cancel()
         self.MouseoverMonitor = nil
         self:UpdateMouseover()
-
-        if IsMouseButtonDown() then
+        if IsMouseButtonDown() then -- Holding down the mouse button will remove the mouseover unit temporarily
           self:RegisterEvent("GLOBAL_MOUSE_UP")
         end
       end
@@ -355,13 +325,11 @@ function addonTable.Display.CacheMixin:UpdateMouseover()
 end
 
 function addonTable.Display.CacheMixin:OnEvent(eventName, unit, ...)
-
   if eventName == "PLAYER_TARGET_CHANGED" or eventName == "PLAYER_SOFT_FRIEND_CHANGED" or eventName == "PLAYER_SOFT_ENEMY_CHANGED" then
     for unit, details in pairs(self.monitoring) do
       if details.target then
         self:Process("target", unit, eventName, ...)
       end
-
       if details.softTarget then
         self:Process("softTarget", unit, eventName, ...)
       end
@@ -377,7 +345,6 @@ function addonTable.Display.CacheMixin:OnEvent(eventName, unit, ...)
     end
   else
     local kind = eventToKind[eventName]
-
     if kind == "health" then
       if self.state[unit] then
         self.healthQueue[unit] = true
@@ -389,30 +356,24 @@ function addonTable.Display.CacheMixin:OnEvent(eventName, unit, ...)
 end
 
 function addonTable.Display.CacheMixin:OnUpdate(elapsed)
-
   for unit in pairs(self.healthQueue) do
     if self.state[unit] then
       self:Process("health", unit)
     end
   end
-
   self.healthQueue = {}
-  local length = #self.monitoringOrder
 
+  local length = #self.monitoringOrder
   if length == 0 then
     return
   end
-
   if self.step > length then
     self.step = 1
   end
-
   self.totalElapsed = self.totalElapsed + elapsed
-
   if self.totalElapsed < 1 / 4 / length then
     return
   end
-
   local toProcess = self.totalElapsed * 4 * length
   self.totalElapsed = 0
 
@@ -425,50 +386,42 @@ function addonTable.Display.CacheMixin:OnUpdate(elapsed)
       local kind = "range"
       local data, update = getter[kind](state[kind], unit)
       state[kind] = data
-
       if update then
         for _, callback in ipairs(self.registeredCallbacks[unit][kind]) do
           callback(data)
         end
       end
     end
-
     if details.rangeMelee then
       local kind = "rangeMelee"
       local data, update = getter[kind](state[kind], unit)
       state[kind] = data
-
       if update then
         for _, callback in ipairs(self.registeredCallbacks[unit][kind]) do
           callback(data)
         end
       end
     end
-
     if details.combat then
       local kind = "combat"
       local data, update = getter[kind](state[kind], unit)
       state[kind] = data
-
       if update then
         for _, callback in ipairs(self.registeredCallbacks[unit][kind]) do
           callback(data)
         end
       end
     end
-
     if details.canAttack then
       local kind = "canAttack"
       local data, update = getter[kind](state[kind], unit)
       state[kind] = data
-
       if update then
         for _, callback in ipairs(self.registeredCallbacks[unit][kind]) do
           callback(data)
         end
       end
     end
-
     self.step = self.step + 1
   end
 end

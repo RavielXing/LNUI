@@ -1,16 +1,14 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown, ForceSelection, ToggleSelection, StartMovingSelection)
   local design = addonTable.CustomiseDialog.GetCurrentDesign()
   local widgets = addonTable.Display.GetWidgets(design, preview, true)
   addonTable.Display.LayerWidgets(widgets)
-
   for _, w in ipairs(widgets) do
     w:SetClampedToScreen(true)
-
     if w.kind == "bars" then
       local defaultColor
-
       if w.details.kind == "health" then
         for _, s in ipairs(w.details.autoColors) do
           if s.kind == "threat" then
@@ -26,10 +24,8 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
       elseif w.details.kind == "energy" then
         defaultColor = w.details.autoColors[#w.details.autoColors].colors.energy
       end
-
       w.statusBar:SetMinMaxValues(0, 100)
       w.statusBar:SetValue(70)
-
       if w.details.kind == "cast" then
         if w.details.interruptMarker.asset ~= "MM: Transparency" and not addonTable.Constants.IsMidnightNext then
           w.interruptPositioner:SetMinMaxValues(0, 100)
@@ -41,19 +37,15 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
           w.interruptMarker:Hide()
         end
       end
-
       w.statusBar:GetStatusBarTexture():SetVertexColor(defaultColor.r, defaultColor.g, defaultColor.b)
-
       if w.details.background.applyColor then
         local mod = w.details.background.color
         w.background:SetVertexColor(defaultColor.r * mod.r, defaultColor.g * mod.g, defaultColor.b * mod.b, mod.a)
       end
-
       if w.details.kind == "health" then
         w.statusBarAbsorb:SetMinMaxValues(0, 100)
         w.statusBarAbsorb:SetValue(10)
       end
-
       if w.details.marker.applyColor then
         w.marker:SetVertexColor(defaultColor.r, defaultColor.g, defaultColor.b)
       else
@@ -62,7 +54,6 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
       end
     elseif w.kind == "texts" then
       local display
-
       if w.details.kind == "health" then
         local types = w.details.displayTypes
         local percentTail = w.details.showPercentSymbol and "%" or ""
@@ -70,11 +61,9 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
           absolute = AbbreviateNumbers(71255),
           percentage = "71" .. percentTail
         }
-
         if w.details.significantFigures > 0 then
           values.percentage = (w.abbreviateCallback and w.abbreviateCallback(71.255) or w.abbreviateData and AbbreviateNumbers(71.255, w.abbreviateData)) .. percentTail
         end
-
         if #types == 2 then
           display = string.format(w.details.formatMultiple, values[types[1]], values[types[2]])
         elseif #types == 1 then
@@ -130,7 +119,6 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
           absolute = 16,
           percentage = "2.74" .. percentTail
         }
-
         if #types == 2 then
           display = string.format(w.details.formatMultiple, values[types[1]], values[types[2]])
         elseif #types == 1 then
@@ -140,27 +128,24 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
         end
       elseif w.details.kind == "energy" or w.details.kind == "threat" then
         display = "50"
-
         if w.details.showPercentSymbol then
           display = display .. "%"
         end
       elseif w.details.kind == "threatDifferential" then
         display = "+597"
       end
-
       if display then
         w.text:SetText(display)
         local width, height = w.text:GetSize()
         w:SetSize(width*w.text:GetScale(), height*w.text:GetScale())
       end
+
     elseif w.kind == "specialBars" and w.details.kind == "power" then
       local points = {}
       local color = w.details.useSpecColors and CreateColor(234/255, 61/255, 247/255) or w.details.fixedColor
-
       for i = 1, 6 do
         table.insert(points, {set = i <= 4, color = color})
       end
-
       w:SetValue(points)
     elseif w.kind == "specialBars" and w.details.kind == "healthFillText" then
       local text = "Cheesanator"
@@ -175,7 +160,6 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
       local width, height = w.foreground:GetSize()
       w:SetSize(width*w.foreground:GetScale(), height*w.foreground:GetScale())
       local defaultColor
-
       for _, s in ipairs(w.details.autoColors) do
         if s.kind == "classColors" then
           defaultColor = RAID_CLASS_COLORS["MAGE"]
@@ -188,20 +172,16 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
           break
         end
       end
-
       w.foreground:SetTextColor(defaultColor.r, defaultColor.g, defaultColor.b)
-
       if w.details.background.applyColor then
         local mod = w.details.background.color
         w.background:SetTextColor(defaultColor.r * mod.r, defaultColor.g * mod.g, defaultColor.b * mod.b, mod.a)
       end
     elseif w.kind == "markers" and w.details.kind ~= "class" then
       local asset = addonTable.Assets.Markers[w.details.asset]
-
       if asset.preview then
         w.marker:SetTexture(asset.preview)
       end
-
       if w.details.kind == "castIcon" and w.details.square then
         w.background:Show()
       end
@@ -209,22 +189,18 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
       w.marker:SetSpriteSheetCell(3, w.assetDetails.rows, w.assetDetails.columns)
     elseif w.kind == "highlights" then
       w:Show()
-
       if w.details.kind == "animatedBorder" or w.details.kind == "flashing" then
         w.Animation:Play()
       end
     end
 
     w:SetScript("OnEnter", function()
-
       if w == GetMouseFoci()[1] then
         SetHover(w, true)
       end
     end)
-
     w:SetScript("OnLeave", function()
       local foci = GetMouseFoci()
-
       if foci[1] and foci[1]:GetParent() == preview then
         foci[1]:GetScript("OnEnter")()
       else
@@ -238,12 +214,10 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
     w:SetScript("OnMouseDown", function()
       NotifyMouseDown()
     end)
-
     w:SetScript("OnDragStart", function()
       ForceSelection()
       StartMovingSelection()
     end)
-
     w:SetScript("OnMouseUp", function(_, button)
       ToggleSelection(GetMouseFoci(), button)
     end)
@@ -254,15 +228,12 @@ end
 
 function addonTable.Designer.UpdateAuras(auraContainers, widgets)
   local design = addonTable.CustomiseDialog.GetCurrentDesign()
-
   for _, container in pairs(auraContainers) do
     container:Hide()
   end
-
   for _, details in ipairs(design.auras) do
     local container = auraContainers[details.kind]
     container:Show()
-
     if details.kind == "debuffs" then
       container:SetFrameLevel(addonTable.Constants.LayerFrameLevelStep * details.layer + 450)
     elseif details.kind == "buffs" then
@@ -270,10 +241,8 @@ function addonTable.Designer.UpdateAuras(auraContainers, widgets)
     else
       container:SetFrameLevel(addonTable.Constants.LayerFrameLevelStep * details.layer + 450 + 20)
     end
-
     local cdText = container.auras[1].Cooldown:GetCountdownFontString()
     cdText:SetFontObject(addonTable.CurrentFont)
-
     if addonTable.CurrentFontUsesSmoothing then
       cdText:SetTextScale(1)
       cdText:SetScale(details.texts.countdown.scale)
@@ -281,16 +250,13 @@ function addonTable.Designer.UpdateAuras(auraContainers, widgets)
       cdText:SetTextScale(details.texts.countdown.scale)
       cdText:SetScale(1)
     end
-
     cdText:SetTextColor(details.texts.countdown.color.r, details.texts.countdown.color.g, details.texts.countdown.color.b)
     cdText:SetSmoothScaling(addonTable.CurrentFontUsesSmoothing)
     container.auras[1].Cooldown:SetCooldown(GetTime() - 2.1, 5)
     container.auras[1].Cooldown:Pause()
-
     if container.auras[1].Cooldown.SetCountdownFormatter then
       container.auras[1].Cooldown:SetCountdownFormatter(details.texts.countdown.showFractions and addonTable.Display.Utilities.GetAuraNumericFormatter() or nil)
     end
-
     container.auras[1].Cooldown:SetHideCountdownNumbers(not details.texts.countdown.visible)
     container.auras[1].Cooldown:SetDrawSwipe(details.showSwipe)
     container.auras[1].Cooldown:SetDrawEdge(details.showSwipe)
@@ -299,7 +265,6 @@ function addonTable.Designer.UpdateAuras(auraContainers, widgets)
     container.auras[1].CountFrame.Count:SetFontObject(addonTable.CurrentFont)
     container.auras[1].CountFrame.Count:SetShown(details.texts.stacks.visible)
     container.auras[1].CountFrame.Count:SetSmoothScaling(addonTable.CurrentFontUsesSmoothing)
-
     if addonTable.CurrentFontUsesSmoothing then
       container.auras[1].CountFrame.Count:SetTextScale(1)
       container.auras[1].CountFrame.Count:SetScale(details.texts.stacks.scale)
@@ -307,7 +272,6 @@ function addonTable.Designer.UpdateAuras(auraContainers, widgets)
       container.auras[1].CountFrame.Count:SetTextScale(details.texts.stacks.scale)
       container.auras[1].CountFrame.Count:SetScale(1)
     end
-
     addonTable.Display.ApplyAnchor(container.auras[1].CountFrame.Count, details.texts.stacks.anchor, addonTable.CurrentFontUsesSmoothing and 1/details.texts.stacks.scale or 1)
     container.auras[1].CountFrame.Count:SetTextColor(details.texts.stacks.color.r, details.texts.stacks.color.g, details.texts.stacks.color.b)
     container.auras[1].DispelBorder:SetShown(details.showType)
@@ -319,7 +283,6 @@ function addonTable.Designer.UpdateAuras(auraContainers, widgets)
     container.Wrapper:SetPoint(anchor)
     container.details = details
     local texBase = 0.95 * (1 - details.height) / 2
-
     for index, aura in ipairs(container.auras) do
       aura:SetHeight(20 * details.height)
       aura.Icon:SetHeight(20 * details.height)
@@ -327,7 +290,6 @@ function addonTable.Designer.UpdateAuras(auraContainers, widgets)
       aura.Icon:SetTexCoord(0.05, 0.95, 0.05 + texBase, 0.95 - texBase)
       aura:SetPoint(anchor, (index - 1) * 22, 0)
     end
-
     table.insert(widgets, container)
     container:ClearAllPoints()
     addonTable.Display.ApplyAnchor(container, details.anchor)
@@ -336,7 +298,6 @@ end
 
 function addonTable.Designer.UpdateRegions(regionWidgets, widgets)
   local design = addonTable.CustomiseDialog.GetCurrentDesign()
-
   for _, key in pairs({"click", "stack"}) do
     local details = design.regions[key]
     local w = regionWidgets[key]

@@ -235,6 +235,7 @@ local TT_DefaultConfig = {
 	aurasAtBottom = false,
 	auraOffset = 0,
 	enableIcons = true,
+	showFactionIcon = true,--lnui 玩家阵营图标
 	iconUnitIsSecretValue = false,--lnui
 	iconRaid = true,
 	iconFaction = false,

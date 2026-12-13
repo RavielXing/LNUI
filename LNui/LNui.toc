@@ -8,8 +8,8 @@
 ## Category-zhCN: 管理工具
 ## Category-zhTW: 管理工具
 ## Author: warbaby(爱不易), 雪白的黑牛（老农整合包）
-## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB, LNuiDaojishiDB
-## Version: v20261210
+## SavedVariables: SimulationcraftAbyUIDB, LFGInviteAnnouncerDB, LNuiVersionCheckerDB, LNuiDaojishiDB, LNuiMovieDB, LNuiCharListDB
+## Version: v20261213
 
 VersionChecker.lua
 touxiang.lua

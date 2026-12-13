@@ -1,15 +1,19 @@
 local _, addon = ...
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local TimedDispatcher = addon.TimedDispatcher;
 local SetupThreeSliceBackground = API.SetupThreeSliceBackground;
 local CreateFrame = CreateFrame;
+
+
 local GetItemNameByID = C_Item.GetItemNameByID;
 local TEXTURE = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistButton.tga";
 local CreateEyeButton;
+
+
 local CreateSharedListButton;
-do
+do  --ScrollViewListButton
 	local SharedListButtonMixin = {};
 
 	function SharedListButtonMixin:SetBackgroundColor(r, g, b)
@@ -19,11 +23,11 @@ do
 	end
 
 	function SharedListButtonMixin:ShouldShowHighlight()
+		--Override when there is a child button
 		return self:IsMouseMotionFocus();
 	end
 
 	function SharedListButtonMixin:UpdateVisual()
-
 		if self:ShouldShowHighlight() then
 			self.Left:SetTexCoord(0/512, 64/512, 128/512, 192/512);
 			self.Right:SetTexCoord(448/512, 512/512, 128/512, 192/512);
@@ -39,7 +43,6 @@ do
 				self.Right:SetTexCoord(448/512, 512/512, 64/512, 128/512);
 				self.Center:SetTexCoord(64/512, 448/512, 64/512, 128/512);
 			end
-
 			if self.isHeader or self.completed then
 				self.Name:SetTextColor(0.6, 0.6, 0.6);
 			elseif self.readyForTurnIn then
@@ -61,6 +64,7 @@ do
 	function SharedListButtonMixin:SetHeader()
 		self.id = nil;
 		self.type = "Header";
+
 		self.isHeader = true;
 		self.readyForTurnIn = nil;
 		self.flagQuest = nil;
@@ -83,6 +87,7 @@ do
 	end
 
 	function SharedListButtonMixin:SetEntry()
+		--Clear Atlas
 		self.isHeader = nil;
 		self.Icon:SetSize(18, 18);
 		self.Icon:SetTexture(nil);
@@ -108,13 +113,11 @@ do
 	end
 
 	function SharedListButtonMixin:ShowEyeButton(state)
-
 		if state then
 			if not self.EyeButton then
 				self.EyeButton = CreateEyeButton(self);
 				self.EyeButton:SetPoint("RIGHT", self, "LEFT", -4, 0);
 			end
-
 			self.EyeButton.isOdd = self.isOdd;
 			self.EyeButton:UpdateVisual();
 			self.EyeButton:Show();
@@ -127,23 +130,28 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		API.Mixin(f, SharedListButtonMixin);
 		f:SetSize(248, 24);
+
 		SetupThreeSliceBackground(f, TEXTURE, -4, 4);
 		f.Left:SetSize(32, 32);
 		f.Left:SetTexCoord(0/512, 64/512, 0/512, 64/512);
 		f.Right:SetSize(32, 32);
 		f.Right:SetTexCoord(448/512, 512/512, 0/512, 64/512);
 		f.Center:SetTexCoord(64/512, 448/512, 0/512, 64/512);
+
 		f.Icon = f:CreateTexture(nil, "OVERLAY");
 		f.Icon:SetSize(18, 18);
 		f.Icon:SetPoint("CENTER", f, "LEFT", 16, 0);
+
 		f.Name = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Name:SetPoint("LEFT", f, "LEFT", 32, 0);
 		f.Name:SetTextColor(0.88, 0.88, 0.88);
 		f.Name:SetJustifyH("LEFT");
+
 		f.Text1 = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Text1:SetPoint("RIGHT", f, "RIGHT", -96, 0);
 		f.Text1:SetTextColor(0.88, 0.88, 0.88);
 		f.Text1:SetJustifyH("CENTER");
+
 		f.Glow = f:CreateTexture(nil, "BORDER");
 		f.Glow:Hide();
 		f.Glow:SetTexture(TEXTURE);
@@ -155,10 +163,11 @@ do
 
 		return f;
 	end
-
 	LandingPageUtil.CreateSharedListButton = CreateSharedListButton;
 end
-do
+
+
+do	--EyeButton controls visibility
 	local EyeButtonMixin = {};
 
 	function EyeButtonMixin:OnEnter()
@@ -177,7 +186,6 @@ do
 		self:GetParent():ToggleEntryIgnored();
 		GameTooltip:Hide();
 		TimedDispatcher:ShowWidgetTooltipAfterDelay(self);
-
 		if self.parentEntryIgnored then
 			LandingPageUtil.PlayUISound("CheckboxOff");
 		else
@@ -188,7 +196,6 @@ do
 	function EyeButtonMixin:UpdateVisual()
 		local l, r;
 		local t, b = 0, 64;
-
 		if self:IsMouseMotionFocus() then
 			l, r = 128, 192;
 		else
@@ -198,7 +205,6 @@ do
 				l, r = 64, 128;
 			end
 		end
-
 		self.Background:SetTexCoord(l/512, r/512, t/512, b/512);
 	end
 
@@ -218,7 +224,6 @@ do
 	end
 
 	function EyeButtonMixin:SetParentEntryIgnored(ignored)
-
 		if ignored then
 			self:CloseEye();
 		else
@@ -228,13 +233,11 @@ do
 
 	function EyeButtonMixin:ShowTooltip()
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-
 		if self.parentEntryIgnored then
 			LandingPageUtil.SetTooltip(addon.L["Click To Enable Activity"]);
 		else
 			LandingPageUtil.SetTooltip(addon.L["Click To Ignore Activity"]);
 		end
-
 		GameTooltip:Show();
 	end
 
@@ -242,36 +245,45 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		Mixin(f, EyeButtonMixin);
 		f:SetSize(24, 24);
+
 		f.Icon = f:CreateTexture(nil, "OVERLAY");
 		f.Icon:SetSize(24, 24);
 		f.Icon:SetPoint("CENTER", f, "CENTER", 0, 0);
+
 		f.IconHighlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.IconHighlight:SetSize(24, 24);
 		f.IconHighlight:SetPoint("CENTER", f, "CENTER", 0, 0);
 		f.IconHighlight:SetVertexColor(0.5, 0.5, 0.5);
 		f.IconHighlight:SetBlendMode("ADD");
+
 		f.Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetSize(32, 32);
 		f.Background:SetPoint("CENTER", f, "CENTER", 0, 0);
+
 		local texture = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistUtilityButton.tga";
 		f.Icon:SetTexture(texture);
 		f.IconHighlight:SetTexture(texture);
 		f.Background:SetTexture(texture);
+
 		API.DisableSharpening(f.Icon);
 		API.DisableSharpening(f.IconHighlight);
+
 		f:UpdateVisual();
 		f:OpenEye();
+
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
+
 		f:SetIgnoreParentAlpha(true);
 
 		return f;
 	end
-
 	LandingPageUtil.CreateEyeButton = CreateEyeButton;
 end
-do
+
+
+do	--DeleteButton
 	local DeleteButtonMixin = {};
 
 	function DeleteButtonMixin:OnEnter()
@@ -290,7 +302,6 @@ do
 		self:GetParent():ToggleEntryDeleted();
 		GameTooltip:Hide();
 		TimedDispatcher:ShowWidgetTooltipAfterDelay(self);
-
 		if self.parentEntryMarkedDeleted then
 			LandingPageUtil.PlayUISound("CheckboxOff");
 		else
@@ -299,23 +310,20 @@ do
 	end
 
 	function DeleteButtonMixin:UpdateVisual()
-
-		if self.parentEntryMarkedDeleted then
+		if self.parentEntryMarkedDeleted then -- Undo
 			self.Icon:SetTexCoord(144/512, 192/512, 64/512, 112/512);
-		else
+		else -- X
 			self.Icon:SetTexCoord(96/512, 144/512, 64/512, 112/512);
 		end
 
 		local l, r;
 		local t, b = 0, 64;
-
 		if self:IsMouseMotionFocus() then
 			if self.parentEntryMarkedDeleted then
 				l, r = 128, 192;
 			else
 				l, r = 192, 256;
 			end
-
 			self.Icon:SetVertexColor(1, 1, 1);
 		else
 			if self.isOdd then
@@ -323,22 +331,18 @@ do
 			else
 				l, r = 64, 128;
 			end
-
 			self.Icon:SetVertexColor(0.922, 0.871, 0.761);
 		end
-
 		self.Background:SetTexCoord(l/512, r/512, t/512, b/512);
 	end
 
 	function DeleteButtonMixin:ShowTooltip()
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-
 		if self.parentEntryMarkedDeleted then
 			LandingPageUtil.SetTooltip(addon.L["Click To Cancel Deletion"]);
 		else
 			LandingPageUtil.SetTooltip(addon.L["Click To Mark As Deleted"]);
 		end
-
 		GameTooltip:Show();
 	end
 
@@ -346,28 +350,34 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		Mixin(f, DeleteButtonMixin);
 		f:SetSize(24, 24);
+
 		f.Icon = f:CreateTexture(nil, "OVERLAY");
 		f.Icon:SetSize(24, 24);
 		f.Icon:SetPoint("CENTER", f, "CENTER", 0, 0);
 		f.Icon:SetTexCoord(96/512, 144/512, 64/512, 112/512);
+
 		f.Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetSize(32, 32);
 		f.Background:SetPoint("CENTER", f, "CENTER", 0, 0);
+
 		local texture = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistUtilityButton.tga";
 		f.Icon:SetTexture(texture);
 		f.Background:SetTexture(texture);
+
 		API.DisableSharpening(f.Icon);
+
 		f:UpdateVisual();
+
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
 
 		return f;
 	end
-
 	LandingPageUtil.CreateDeleteButton = CreateDeleteButton;
 end
-do
+
+do  --Generic Checklist Button
 	local ChecklistButtonMixin = {};
 
 	function ChecklistButtonMixin:OnEnter()
@@ -379,6 +389,7 @@ do
 	end
 
 	function ChecklistButtonMixin:OnClick(button)
+
 	end
 
 	function ChecklistButtonMixin:UpdateProgress()
@@ -389,20 +400,17 @@ do
 		if self.updateProgressFunc then
 			self.updateProgressFunc(self);
 		end
-
 		self:UpdateVisual();
 	end
 
 	function ChecklistButtonMixin:UpdateProgress_Quest()
 		local data = API.GetQuestData(self.id);
-
 		if data then
 			if data.completed or (self.data.warband and data.warbandCompleted) then
 				self.Icon:SetAtlas("checkmark-minimal-disabled");
 				self.completed = true;
 			else
 				self.readyForTurnIn = data.readyForTurnIn;
-
 				if data.iconAtlas then
 					self.Icon:SetAtlas(data.iconAtlas);
 				else
@@ -411,6 +419,7 @@ do
 
 				if data.isOnQuest then
 					if self.readyForTurnIn then
+
 					else
 						local percentText = API.GetQuestProgressPercent(self.id, true);
 						self.Text1:SetText(percentText);
@@ -421,10 +430,10 @@ do
 	end
 
 	function ChecklistButtonMixin:UpdateProgress_Item()
+
 	end
 
 	function ChecklistButtonMixin:UpdateProgress_Rare()
-
 		if API.IsRareCreatureKilled(self.id, self.data.flagQuest, self.data.warband) then
 			self.completed = true;
 			self.Icon:SetAtlas("checkmark-minimal-disabled");
@@ -439,7 +448,6 @@ do
 		if not data then
 			self.type = nil;
 			self.Name:SetText(nil);
-
 			return;
 		end
 
@@ -475,14 +483,12 @@ do
 
 		if not self.loaded then
 			CallbackRegistry:LoadQuest(questID, function(_questID)
-
 				if questID == self.id and self.type == "Quest" then
 					self.loaded = true;
 					local name = API.GetQuestName(_questID);
 					self.data.localizedName = name;
 					self.Name:SetText(name);
 					self:UpdateProgress();
-
 					if self:IsMouseMotionFocus() then
 						self:OnEnter();
 					end
@@ -498,7 +504,6 @@ do
 
 		if not self.loaded then
 			CallbackRegistry:LoadItem(itemID, function(_itemID)
-
 				if _itemID == self.id and self.type == "Item" then
 					self.loaded = true;
 					local name = GetItemNameByID(_itemID);
@@ -518,14 +523,12 @@ do
 
 		if not self.loaded then
 			local name = API.GetAndCacheCreatureName(creatureID);
-
 			if name then
 				self.loaded = true;
 				self.data.localizedName = name;
 				self.Name:SetText(name);
 			else
 				CallbackRegistry:LoadCreature(creatureID, function(_creatureID, _name)
-
 					if _creatureID == self.id and self.type == "Rare" then
 						self.loaded = true;
 						self.data.localizedName = _name;
@@ -537,13 +540,16 @@ do
 	end
 
 	function ChecklistButtonMixin:ToggleCollapsed()
+
 	end
 
 	function ChecklistButtonMixin:DisplayTooltip()
+
 	end
 
 	local function CreateChecklistButton(parent)
 		local f = CreateSharedListButton(parent);
+
 		API.Mixin(f, ChecklistButtonMixin);
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
@@ -551,6 +557,5 @@ do
 
 		return f;
 	end
-
 	LandingPageUtil.CreateChecklistButton = CreateChecklistButton;
 end

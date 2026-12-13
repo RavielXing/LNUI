@@ -1,4 +1,5 @@
 local ADDON_NAME, ADDON = ...
+
 local MOUNT_BUTTON_HEIGHT = 29
 
 local function SaveButtonLayout(button)
@@ -11,7 +12,6 @@ local function SaveButtonLayout(button)
     ADDON.UI:SavePoint(button.new)
     ADDON.UI:SavePoint(button.factionIcon)
 end
-
 local function RestoreButtonLayout(button)
     ADDON.UI:RestoreSize(button)
     ADDON.UI:RestorePoint(button)
@@ -36,8 +36,10 @@ local function ModifyButton(button)
 
     button.name:SetPoint("LEFT", button, "LEFT", 10, 1)
     button.name:SetPoint("RIGHT", button, "RIGHT", -10, 1)
+
     button.new:ClearAllPoints()
     button.new:SetPoint("CENTER", button.DragButton)
+
     button.factionIcon:ClearAllPoints()
     button.factionIcon:SetPoint('TOPRIGHT', -2, -2)
     button.factionIcon:SetPoint('TOPLEFT', button, "TOPRIGHT", 2 - MOUNT_BUTTON_HEIGHT, -2)
@@ -45,7 +47,6 @@ local function ModifyButton(button)
 end
 
 local function UpdateButton(button, elementData)
-
     if ADDON.settings.ui.compactMountList then
         local mountID = elementData.mountID
         local isSteadyFlight = select(13, ADDON.Api:GetMountInfoByID(mountID))
@@ -58,7 +59,6 @@ local function UpdateButton(button, elementData)
         end
 
         local yOffset = 1;
-
         if isSteadyFlight then
             if button.name:GetNumLines() == 1 then
                 yOffset = 6;
@@ -66,32 +66,26 @@ local function UpdateButton(button, elementData)
                 yOffset = 5;
             end
         end
-
         button.name:SetPoint("LEFT", button, "LEFT", 10, yOffset)
         button.name:SetPoint("RIGHT", button, "RIGHT", -10, yOffset)
     end
 end
 
 ADDON:RegisterUISetting('compactMountList', true, ADDON.L.SETTING_COMPACT_LIST, function(flag)
-
     if ADDON.initialized then
         local box = MountJournal.ScrollBox
         local view = box:GetView()
-
         if flag then
             box:ForEachFrame(function(button, elementData)
                 SaveButtonLayout(button)
                 ModifyButton(button)
                 UpdateButton(button, elementData)
             end)
-
             local owner = ADDON_NAME .. 'compact'
             ScrollUtil.AddAcquiredFrameCallback(box, function(_, button, _, new)
-
                 if new then
                     SaveButtonLayout(button)
                 end
-
                 if ADDON.settings.ui.compactMountList then
                     ModifyButton(button)
                 else
@@ -109,11 +103,9 @@ ADDON:RegisterUISetting('compactMountList', true, ADDON.L.SETTING_COMPACT_LIST, 
             box:ForEachFrame(function(button)
                 RestoreButtonLayout(button)
             end)
-
             view:SetPadding(0, 0, 44, 0, 0)
             view:SetElementExtent(46)
         end
-
         box:FullUpdate(false)
         view:Layout()
     end
@@ -121,5 +113,6 @@ end)
 
 ADDON.Events:RegisterCallback("loadUI", function()
     ADDON:ApplySetting('compactMountList', ADDON.settings.ui.compactMountList)
+
     hooksecurefunc("MountJournal_InitMountButton", UpdateButton)
 end, "compact")

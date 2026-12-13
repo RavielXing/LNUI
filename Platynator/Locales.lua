@@ -1,12 +1,17 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
   zhTW = {},
   zhCN = {},
 }
+
 addonTable.AllLocales = Locales
+
 local L = Locales.enUS
+
 L["THANKS_FOR_USING_PLATYNATOR_DONATE"] = "Thanks for using Platynator. Consider donating to support development"
+
 L["PLATYNATOR"] = "Platynator"
 L["DESIGNER"] = "Designer"
 L["BEHAVIOUR"] = "Behaviour"
@@ -168,6 +173,7 @@ L["FRIEND"] = "Friend"
 L["PVP_FLAGGED"] = "PvP Flagged"
 L["FLAGGED"] = "Flagged"
 L["SHOW_ONLY_FOR_PVP_FLAGGED"] = "Show only for PvP flagged"
+
 L["BUFFS_FRIENDLY"] = "Buffs (Friendly)"
 L["DEBUFFS_ENEMY"] = "Debuffs (Enemy)"
 L["CROWD_CONTROL_ENEMY"] = "Crowd Control (Enemy)"
@@ -177,6 +183,7 @@ L["ENABLE"] = "Enable"
 L["WHEN_NONE_APPLIED"] = "When none applied"
 L["WHEN_ALL_APPLIED"] = "When all applied"
 L["WHEN_MISSING"] = "When missing"
+
 L["FOREGROUND"] = "Foreground"
 L["VISUAL"] = "Visual"
 L["BACKGROUND"] = "Background"
@@ -187,6 +194,7 @@ L["COLOR"] = "Color"
 L["CLASS_COLORED"] = "Class colored"
 L["USE_FIXED_COLOR"] = "Use fixed color"
 L["FIXED_COLOR"] = "Fixed color"
+
 L["ON_TARGET_OR_CASTING"] = "On target (or casting)"
 L["ON_NON_TARGET_AND_NON_CASTING"] = "On non-target (and non-casting)"
 L["ENLARGE_NAMEPLATE"] = "Enlarge nameplate"
@@ -200,6 +208,7 @@ L["PLACE_ENEMY_NAMEPLATES_AT"] = "Place enemy nameplates at"
 L["TOP"] = "Top"
 L["BOTTOM"] = "Bottom"
 L["CAST_INTERRUPTED_TIMEOUT"] = "Cast interrupted timeout"
+
 L["FRIENDLY_PLAYERS"] = "Friendly Players"
 L["PLAYERS_AND_FRIENDS"] = "Players and friends"
 L["FRIENDLY_NPCS"] = "Friendly NPCs"
@@ -213,6 +222,7 @@ L["INSTANCES_NAME_ONLY_SIZE"] = "Instances name only size"
 L["TAPPED"] = "Tapped"
 L["FOCUS"] = "Focus"
 L["APPLY_OTHER_CVARS"] = "Apply other CVars"
+
 L["ENTER_PROFILE_NAME"] = "Enter Profile Name:"
 L["PROFILES"] = "Profiles"
 L["NEW_PROFILE_CLONE"] = "New Profile (clone current)"
@@ -220,9 +230,11 @@ L["NEW_PROFILE_BLANK"] = "New Profile (blank)"
 L["CONFIRM_DELETE_PROFILE_X"] = "Are you sure you want to delete profile \"%s\"?"
 L["CONFIRM_DELETE_STYLE_X"] = "Are you sure you want to delete style \"%s\"?"
 L["IMPORT_DEFAULT_STYLE"] = "Import Default Style"
+
 L["EXPORT"] = "Export"
 L["IMPORT"] = "Import"
 L["PASTE_YOUR_IMPORT_STRING_HERE"] = "Paste your import string here"
+
 L["SQUIRREL"] = "Squirrel"
 L["RABBIT"] = "Rabbit"
 L["BEAVER"] = "Beaver"
@@ -240,9 +252,11 @@ L["CUSTOM"] = "Custom"
 L["BLANK"] = "Blank"
 L["SAVE_AS"] = "Save as"
 L["SAVE_CUSTOM_AS"] = "Save Custom as"
+
 L["ENEMY"] = "Enemy"
 L["SIMPLIFIED"] = "Simplified"
 L["DEFAULT_BRACKETS"] = "(Default)"
+
 L["ADD"] = "Add"
 L["DELETE"] = "Delete"
 L["SHOW_ALL"] = "Show All"
@@ -380,6 +394,7 @@ L["SHOW_INDIVIDUAL_COLORS"] = "Show individual colors"
 L["EXTRAS"] = "Extras"
 L["GROUP"] = "Group"
 L["GROUPED"] = "Grouped"
+
 L["ATTACK"] = "Attack"
 L["CAN_ATTACK"] = "Can Attack"
 L["CANNOT_ATTACK"] = "Cannot Attack"
@@ -396,13 +411,17 @@ L["PLAYER"] = "Player"
 L["NPC"] = "NPC"
 L["MOB_CLASSIFICATION"] = "Mob Classification"
 L["WORLD_BOSS"] = "World Boss"
+
 L["DAMAGE"] = "Damage"
 L["HEALER"] = "Healer"
 L["TANK"] = "Tank"
+
 L["UNSET"] = "--Unset--"
+
 L["WHAT_TO_EXPORT"] = "What to export?"
 L["STYLE"] = "Style"
 L["PROFILE"] = "Profile"
+
 L["THIS_WILL_OVERWRITE_STYLE_CUSTOM"] = "This will overwrite style \"Custom\". Continue?"
 L["ENTER_THE_NEW_STYLE_NAME"] = "Enter the new style name"
 L["ENTER_THE_CUSTOM_STYLE_NAME"] = "Enter the custom style name"
@@ -413,11 +432,14 @@ L["OVERWRITE_CURRENT_PROFILE"] = "Overwrite current profile?"
 L["OVERWRITE"] = "Overwrite"
 L["MAKE_NEW"] = "Make new"
 L["INVALID_IMPORT"] = "Invalid import"
+
 L["SLASH_RESET"] = "reset"
 L["SLASH_RESET_HELP"] = "Reset all Platynator settings, then reload."
 L["SLASH_HELP"] = "Open the Platynator settings."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
+
 L["BAD_CUSTOM_STYLE_SELECT"] = "Platynator: Your \"Custom\" style select settings didn't include settings for a unit type (either \"Can Attack\" or \"Cannot Attack\")."
+
 local L = Locales.zhTW
 L["ABBREVIATE_LARGE_VALUES"] = "縮寫大數值"
 L["ABSOLUTE"] = "吸收"
@@ -823,6 +845,8 @@ L["WIDTH_RESTRICTION"] = "寬度限制"
 L["WORLD"] = "世界"
 L["WORLD_BOSS"] = "世界首領"
 L["X_AURAS"] = "%d 光環"
+
+
 local L = Locales.zhCN
 L["ABBREVIATE_LARGE_VALUES"] = "缩写大数值"
 L["ABSOLUTE"] = "绝对数值"

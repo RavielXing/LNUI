@@ -1,5 +1,7 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCustomiseDialogCategoriesEditorMixin = {}
+
 local groupingToLabel = {
   ["expansion"] = addonTable.Locales.EXPANSION,
   ["slot"] = addonTable.Locales.SLOT,
@@ -7,6 +9,7 @@ local groupingToLabel = {
   ["quality"] = addonTable.Locales.QUALITY,
   ["track"] = addonTable.Locales.UPGRADE_TRACK,
 }
+
 local disabledAlpha = 0.5
 
 function addonTable.CustomiseDialog.GetCategoryEditorCheckBox(self)
@@ -15,13 +18,11 @@ function addonTable.CustomiseDialog.GetCategoryEditorCheckBox(self)
   checkBoxWrapper:SetPoint("LEFT")
   checkBoxWrapper:SetPoint("RIGHT")
   local checkBox
-
   if DoesTemplateExist("SettingsCheckBoxTemplate") then
     checkBox = CreateFrame("CheckButton", nil, checkBoxWrapper, "SettingsCheckBoxTemplate")
   else
     checkBox = CreateFrame("CheckButton", nil, checkBoxWrapper, "SettingsCheckboxTemplate")
   end
-
   checkBoxWrapper:SetScript("OnEnter", function() checkBox:OnEnter() end)
   checkBoxWrapper:SetScript("OnLeave", function() checkBox:OnLeave() end)
   checkBoxWrapper:SetScript("OnMouseUp", function() checkBox:Click() end)
@@ -30,24 +31,24 @@ function addonTable.CustomiseDialog.GetCategoryEditorCheckBox(self)
   checkBox:SetNormalFontObject(GameFontHighlight)
   checkBox:GetFontString():SetPoint("RIGHT", checkBoxWrapper, "CENTER", -20, 0)
   addonTable.Skins.AddFrame("CheckBox", checkBox)
-  checkBoxWrapper.checkBox = checkBox
 
+  checkBoxWrapper.checkBox = checkBox
   return checkBoxWrapper
 end
 
 function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
   self.currentCategory = "-1"
+
   self.HelpButton:SetScript("OnClick", function()
     addonTable.Help.ShowSearchDialog()
   end)
 
   self.operationInProgress = false
-  addonTable.CallbackRegistry:RegisterCallback("EditCategory", function(_, value)
 
+  addonTable.CallbackRegistry:RegisterCallback("EditCategory", function(_, value)
     if not self:GetParent():IsVisible() then
       return
     end
-
     self:Save()
     self:SetState(value)
   end)
@@ -56,12 +57,16 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
   hiddenCheckBoxWrapper:SetPoint("TOP", 0, -250)
   self.HiddenCheckBox = hiddenCheckBoxWrapper.checkBox
   self.HiddenCheckBox:SetText(addonTable.Locales.HIDDEN)
+
   table.insert(self.ChangeAlpha, self.HiddenCheckBox)
+
   local prefixCheckBoxWrapper = addonTable.CustomiseDialog.GetCategoryEditorCheckBox(self)
   prefixCheckBoxWrapper:SetPoint("TOP", 0, -285)
   self.PrefixCheckBox = prefixCheckBoxWrapper.checkBox
   self.PrefixCheckBox:SetText(addonTable.Locales.SHOW_NAME_PREFIX)
+
   table.insert(self.ChangeAlpha, self.PrefixCheckBox)
+
   local valueToText = {
     [-1] = addonTable.Locales.LOW,
     [0] = addonTable.Locales.NORMAL,
@@ -74,12 +79,12 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
   end, function()
     self:Save()
   end)
-
   self.PrioritySlider:SetPoint("LEFT", -45, 0)
   self.PrioritySlider:SetPoint("RIGHT", -10, 0)
   self.PrioritySlider:SetPoint("TOP", 0, -210)
   self.PrioritySlider:SetValue(0)
   table.insert(self.ChangeAlpha, self.PrioritySlider)
+
   self.GroupDropDown = addonTable.CustomiseDialog.GetDropdown(self)
   self.GroupDropDown:SetupOptions({
     addonTable.Locales.NONE,
@@ -98,26 +103,23 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
   })
   hooksecurefunc(self.GroupDropDown, "OnEntryClicked", function(_, option)
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
-
     if not categoryMods[self.currentCategory] then
       categoryMods[self.currentCategory] = {}
     end
-
     if option.value == "" then
       categoryMods[self.currentCategory].group = nil
     else
       categoryMods[self.currentCategory].group = option.value
     end
-
     self.PrefixCheckBox:GetParent():SetShown(option.value ~= "")
     self.GroupDropDown:SetText(option.label)
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, CopyTable(categoryMods))
   end)
-
   self.GroupDropDown:SetPoint("TOP", 0, -120)
   self.GroupDropDown:SetPoint("LEFT", 15, 0)
   self.GroupDropDown:SetPoint("RIGHT", -10, 0)
   table.insert(self.ChangeAlpha, self.GroupDropDown)
+
   self.LocationsDropDown = CreateFrame("DropdownButton", nil, self, "WowStyle1DropdownTemplate")
   self.LocationsDropDown:SetupMenu(function(_, rootDescription)
     local labels = {
@@ -130,7 +132,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
       "character_bank",
       "warband_bank",
     }
-
     if not Syndicator.Constants.WarbandBankActive then
       table.remove(labels)
       table.remove(values)
@@ -139,20 +140,16 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
     for i, l in ipairs(labels) do
       rootDescription:CreateCheckbox(labels[i], function()
         local mods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)[self.currentCategory]
-
         return not mods or not mods.hideIn or mods.hideIn[values[i]] ~= true
       end, function()
         local mods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)[self.currentCategory]
-
         if not mods then
           mods = {}
           addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)[self.currentCategory] = mods
         end
-
         if not mods.hideIn then
           mods.hideIn = {}
         end
-
         mods.hideIn[values[i]] = not mods.hideIn[values[i]]
         local refreshState = {
           [addonTable.Constants.RefreshReason.Searches] = true,
@@ -162,22 +159,23 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
       end)
     end
   end)
-
   self.LocationsDropDown:SetPoint("TOP", 0, -175)
   self.LocationsDropDown:SetPoint("LEFT", 15, 0)
   self.LocationsDropDown:SetPoint("RIGHT", -10, 0)
   table.insert(self.ChangeAlpha, self.LocationsDropDown)
+
   addonTable.Skins.AddFrame("Dropdown", self.LocationsDropDown)
+
   self.Blocker = CreateFrame("Frame", nil, self)
   self.Blocker:EnableMouse(true)
   self.Blocker:SetScript("OnMouseWheel", function() end)
   self.Blocker:SetPoint("TOPLEFT", self.CategoryName)
   self.Blocker:SetFrameStrata("DIALOG")
   self.Blocker:SetFrameLevel(10000)
+
   self.CategoryName:SetScript("OnEditFocusLost", function() self:Save() end)
   self.CategoryName:SetScript("OnEnterPressed", function() self:Save() end)
   self.CategoryName:SetScript("OnTabPressed", function()
-
     if self.TextCategorySearch:IsVisible() then
       self.CategoryName:ClearHighlightText()
       self.TextCategorySearch:SetFocus()
@@ -186,6 +184,7 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
 
   self.CategoryColorSwatch = addonTable.CustomiseDialog.GetColorSwatch(self, self.NameLabel, function() self:Save() end)
   table.insert(self.ChangeAlpha, self.CategoryColorSwatch)
+
   self.CategorySearchOptions = {
     text = {holder = self.TextCategorySearch, widget = self.TextCategorySearch, changeText = addonTable.Locales.VISUAL_MODE},
   }
@@ -198,16 +197,14 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
     self.VisualCategorySearch:RegisterCallback("OnChange", function()
       self:Save()
     end)
-
     self.VisualCategorySearch:RegisterCallback("OnMenuKeywordEnter", function(_, entry)
       addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", "#" .. entry)
     end)
-
     self.VisualCategorySearch:RegisterCallback("OnMenuKeywordLeave", function(_, entry)
       addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", "")
     end)
-
     table.insert(self.ChangeAlpha, self.VisualCategorySearch)
+
     self.CategorySearchOptions["visual"] = {holder = self.VisualCategorySearchHolder, widget = self.VisualCategorySearch, changeText = addonTable.Locales.RAW_MODE}
   end
 
@@ -217,12 +214,10 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
 
   local function ApplySearchMode()
     local mode = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_EDIT_SEARCH_MODE)
-
     if not self.VisualCategorySearch then
       mode = "text"
       self.ChangeSearchModeButton:Hide()
     end
-
     self.ChangeSearchModeButton.tooltipHeader = self.CategorySearchOptions[mode].changeText
 
     if GameTooltip:GetOwner() == self.ChangeSearchModeButton then
@@ -232,7 +227,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
     local oldSearch = self.CategorySearch
     self.CategorySearch = self.CategorySearchOptions[mode].widget
     self.CategorySearchOptions[mode].holder:Show()
-
     for altMode, details in pairs(self.CategorySearchOptions) do
       if altMode ~= mode then
         details.holder:Hide()
@@ -242,7 +236,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
     if self.currentCategory ~= "-1" and oldSearch then
       self.CategorySearch:SetText(addonTable.CustomiseDialog.CleanupSearch(oldSearch:GetText()))
     end
-
     if oldSearch then
       if oldSearch.IsEnabled then
         self.CategorySearch:SetEnabled(oldSearch:IsEnabled())
@@ -253,20 +246,18 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
   end
 
   ApplySearchMode()
+
   self.ChangeSearchModeButton:SetScript("OnClick", function()
     local mode = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_EDIT_SEARCH_MODE)
-
     if mode == "visual" then
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_EDIT_SEARCH_MODE, "text")
     else
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_EDIT_SEARCH_MODE, "visual")
     end
-
     ApplySearchMode()
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
-
     if settingName == addonTable.Config.Options.CATEGORY_SEARCH_EDIT_MODE then
       ApplySearchMode()
     elseif settingName == addonTable.Config.Options.CATEGORY_DISPLAY_ORDER then
@@ -277,10 +268,11 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
 
   self.HiddenCheckBox:SetScript("OnClick", function() self:Save() end)
   self.PrefixCheckBox:SetScript("OnClick", function() self:Save() end)
+
   self.ItemsEditor = self:MakeItemsEditor()
   self.ItemsEditor:SetPoint("TOP", 0, -330)
-  self.ExportButton:SetScript("OnClick", function()
 
+  self.ExportButton:SetScript("OnClick", function()
     if self.currentCategory == "-1" then
       return
     end
@@ -289,7 +281,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
   end)
 
   self.DeleteButton:SetScript("OnClick", function()
-
     if self.currentCategory == "-1" then
       return
     end
@@ -297,8 +288,8 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
     local customCategories = addonTable.Config.Get(addonTable.Config.Options.CUSTOM_CATEGORIES)
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
     local displayOrder = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)
-    local oldIndex = tIndexOf(displayOrder, self.currentCategory)
 
+    local oldIndex = tIndexOf(displayOrder, self.currentCategory)
     if oldIndex then
       table.remove(displayOrder, oldIndex)
     end
@@ -307,54 +298,46 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:OnLoad()
       customCategories[self.currentCategory] = nil
       categoryMods[self.currentCategory] = nil
     end
-
     addonTable.Config.MultiSet({
       [addonTable.Config.Options.CATEGORY_DISPLAY_ORDER] = CopyTable(displayOrder),
       [addonTable.Config.Options.CUSTOM_CATEGORIES] = CopyTable(customCategories),
     })
+
     self:OnHide()
   end)
-
   addonTable.Skins.AddFrame("Button", self.DeleteButton)
   addonTable.Skins.AddFrame("Button", self.ExportButton)
   addonTable.Skins.AddFrame("EditBox", self.CategoryName)
+
   self:Disable()
 end
 
 function BaganatorCustomiseDialogCategoriesEditorMixin:Save()
-
   if self.CategoryName:GetText() == "" or self.operationInProgress then
     return
   end
-
   self.operationInProgress = true
+
   local customCategories = addonTable.Config.Get(addonTable.Config.Options.CUSTOM_CATEGORIES)
   local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
   local displayOrder = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)
   local mods = categoryMods[self.currentCategory]
   local isNew, isDefault = self.currentCategory == "-1", customCategories[self.currentCategory] == nil
-
   if not mods then
     mods = {}
   end
-
   local oldMods = CopyTable(mods)
   local oldCat = customCategories[self.currentCategory] or {}
-
   if isNew then
     self.currentCategory = tostring(1)
-
     while customCategories[self.currentCategory] do
       self.currentCategory = tostring(tonumber(self.currentCategory) + 1)
     end
   end
-
   mods.priority = self.PrioritySlider:GetValue()
   mods.showGroupPrefix = self.PrefixCheckBox:GetChecked()
-
   if self.CategoryColorSwatch.pendingColor then
     local c = self.CategoryColorSwatch.pendingColor
-
     if c.r == 1 and c.g == 1 and c.b == 1 then
       mods.color = nil
     else
@@ -363,17 +346,20 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:Save()
   end
 
   local refreshState = {}
+
   local hidden = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_HIDDEN)
   local oldHidden = hidden[self.currentCategory] == true
-
   if isNew or not isDefault then
     local newName = self.CategoryName:GetText():gsub("_", " ")
+
     customCategories[self.currentCategory] = {
       name = newName,
       search = self.CategorySearch:GetText(),
     }
     categoryMods[self.currentCategory] = mods
+
     hidden[self.currentCategory] = self.HiddenCheckBox:GetChecked()
+
     self.CategoryName:SetText(newName)
 
     if isNew and tIndexOf(displayOrder, self.currentCategory) == nil then
@@ -416,11 +402,9 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:Save()
   if next(refreshState) ~= nil then
     addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", refreshState)
   end
-
   if isNew then
     addonTable.CallbackRegistry:TriggerEvent("SetSelectedCategory", self.currentCategory)
   end
-
   self.operationInProgress = false
 end
 
@@ -431,7 +415,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:SetState(value)
   for _, region in ipairs(self.ChangeAlpha) do
     region:SetAlpha(1)
   end
-
   self.Blocker:SetPoint("TOPLEFT", self.CategoryName)
   self.Blocker:SetPoint("BOTTOMRIGHT", self.CategorySearch)
   self.DeleteButton:SetEnabled(tIndexOf(addonTable.CategoryViews.Constants.ProtectedCategories, value) == nil)
@@ -460,13 +443,12 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:SetState(value)
     self.LocationsDropDown:GenerateMenu()
     self.operationInProgress = false
     self:Save()
-
     return
   end
 
   self.currentCategory = value
-  local category
 
+  local category
   if customCategories[value] then
     category = customCategories[value]
     self.Blocker:Hide()
@@ -478,11 +460,9 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:SetState(value)
   else
     category = addonTable.CategoryViews.Constants.SourceToCategory[value]
     self.ItemsEditor:SetEnabled(not category.auto)
-
     if category.auto then
       self.ItemsEditor:SetAlpha(disabledAlpha)
     end
-
     self.CategoryName:SetAlpha(disabledAlpha)
     self.CategoryName:Disable()
     self.CategorySearch:SetAlpha(disabledAlpha)
@@ -496,15 +476,16 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:SetState(value)
     self.PrioritySlider:SetEnabled(not category.noPriority)
     self.PrioritySlider:SetAlpha(category.noPriority and disabledAlpha or 1)
   end
-
   self.LocationsDropDown:GenerateMenu()
   self.HiddenCheckBox:SetChecked(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_HIDDEN)[value])
+
   local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
+
   self.CategoryName:SetText(category.name)
   self.CategorySearch:SetText(category.search and addonTable.CustomiseDialog.CleanupSearch(category.search) or "")
   self.PrioritySlider:SetValue(categoryMods[value] and categoryMods[value].priority or -1)
-  self.GroupDropDown:Enable()
 
+  self.GroupDropDown:Enable()
   if categoryMods[value] and categoryMods[value].group then
     self.GroupDropDown:SetText(groupingToLabel[categoryMods[value].group])
     self.PrefixCheckBox:GetParent():Show()
@@ -512,22 +493,19 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:SetState(value)
     self.PrefixCheckBox:GetParent():Hide()
     self.GroupDropDown:SetText(addonTable.Locales.NONE)
   end
-
   self.ItemsEditor:SetupItems()
-
   if categoryMods[value] and categoryMods[value].showGroupPrefix == false then
     self.PrefixCheckBox:SetChecked(false)
   else
     self.PrefixCheckBox:SetChecked(true)
   end
-
   if categoryMods[value] and categoryMods[value].color then
     self.CategoryColorSwatch.currentColor = CreateColorFromRGBAHexString(categoryMods[value].color .. "ff")
   else
     self.CategoryColorSwatch.currentColor = CreateColor(1, 1, 1)
   end
-
   self.CategoryColorSwatch:SetColorRGB(self.CategoryColorSwatch.currentColor:GetRGBA())
+
   self.operationInProgress = false
 end
 
@@ -547,11 +525,9 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:Disable()
   self.ItemsEditor:Disable()
   self.ItemsEditor:SetupItems()
   self.TextCategorySearch:Disable()
-
   for _, region in ipairs(self.ChangeAlpha) do
     region:SetAlpha(disabledAlpha)
   end
-
   self.HelpButton:Disable()
   self.ChangeSearchModeButton:Disable()
   self.CategorySearch:Disable()
@@ -572,8 +548,11 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
   local itemText = container:CreateFontString(nil, "BACKGROUND", "GameFontHighlight")
   itemText:SetText(addonTable.Locales.ITEMS)
   itemText:SetPoint("TOPLEFT", 0, -5)
+
   self:MakeItemsGrid(container)
+
   container.ItemsScrollBox:SetPoint("TOPLEFT", 0, -25)
+
   local dropRegion = CreateFrame("Button", nil, container)
   local dropTexture=  dropRegion:CreateTexture(nil, "ARTWORK")
   dropTexture:SetAtlas("Garr_Building-AddFollowerPlus")
@@ -581,26 +560,20 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
   dropTexture:SetPoint("CENTER", dropRegion)
   dropRegion:SetAllPoints(container.ItemsScrollBox)
   dropRegion:Hide()
-
   local function DropCursor()
     local t, itemID, itemLink = GetCursorInfo()
-
     if t ~= "item" then
       return
     end
-
     ClearCursor()
     local details = addonTable.CategoryViews.Utilities.GetAddedItemData(itemID, itemLink)
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
-
     for _, mods in pairs(categoryMods) do
       if mods.addedItems and mods.addedItems[details] then
         mods.addedItems[details] = nil
-
         if next(mods.addedItems) == nil then
           mods.addedItems = nil
         end
-
         break
       end
     end
@@ -610,27 +583,27 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
     end
 
     categoryMods[self.currentCategory].addedItems = categoryMods[self.currentCategory].addedItems or {}
+
     categoryMods[self.currentCategory].addedItems[details] = true
+
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, CopyTable(categoryMods))
   end
-
   dropRegion:SetScript("OnReceiveDrag", DropCursor)
   dropRegion:SetScript("OnClick", DropCursor)
+
   container:SetScript("OnShow", function()
     container:RegisterEvent("CURSOR_CHANGED")
   end)
-
   container:SetScript("OnHide", function()
     container:UnregisterEvent("CURSOR_CHANGED")
   end)
-
   local function UpdateForCursor()
     local cursorType = GetCursorInfo()
     dropRegion:SetShown(cursorType == "item" and container.enabled)
   end
-
   container:SetScript("OnEvent", UpdateForCursor)
   hooksecurefunc(container, "SetupItems", UpdateForCursor)
+
   local addItemsEditBox = CreateFrame("EditBox", nil, container, "InputBoxTemplate")
   addItemsEditBox:SetSize(70, 22)
   addItemsEditBox:SetPoint("BOTTOMLEFT", 3, 0)
@@ -641,47 +614,39 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
   addButton:SetPoint("LEFT", addItemsEditBox, "RIGHT", 1, 1)
   addButton:SetText(addonTable.Locales.ADD_IDS)
   DynamicResizeButton_Resize(addButton)
-  addItemsEditBox:SetScript("OnKeyDown", function(_, key)
 
+  addItemsEditBox:SetScript("OnKeyDown", function(_, key)
     if key == "ENTER" then
       addButton:Click()
     end
   end)
-
   addItemsEditBox:SetScript("OnEnter", function()
-
     if container.enabled then
       GameTooltip:SetOwner(addItemsEditBox, "ANCHOR_TOP")
       GameTooltip:SetText(addonTable.Locales.ADD_ITEM_IDS_MESSAGE)
     end
   end)
-
   addItemsEditBox:SetScript("OnLeave", function()
     GameTooltip:Hide()
   end)
 
   addButton:SetScript("OnClick", function()
     local text = addItemsEditBox:GetText()
-
     if not text:match("%d+") then
       return
     end
-
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
-
     if not categoryMods[self.currentCategory] then
       categoryMods[self.currentCategory] = {}
     end
-
     if not categoryMods[self.currentCategory].addedItems then
       categoryMods[self.currentCategory].addedItems = {}
     end
-
     for itemIDString in text:gmatch("%d+") do
       local itemID = tonumber(itemIDString)
       local details = "i:" .. itemID
-
       for _, mods in pairs(categoryMods) do
+        -- Remove the item from any categories its already in
         if mods.addedItems then
           mods.addedItems[details] = nil
         end
@@ -689,13 +654,11 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
 
       categoryMods[self.currentCategory].addedItems[details] = true
     end
-
     addItemsEditBox:SetText("")
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, CopyTable(categoryMods))
   end)
 
   local addFromATTButton
-
   if ATTC then
     addFromATTButton = self:MakeATTImportButton(container)
     addFromATTButton:SetPoint("BOTTOMRIGHT")
@@ -704,16 +667,13 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsEditor()
   container.Enable = function()
     container:SetEnabled(true)
   end
-
   container.Disable = function()
     container:SetEnabled(false)
   end
-
   container.SetEnabled = function(_, state)
     container.enabled = state
     addButton:SetEnabled(state)
     addItemsEditBox:SetEnabled(state)
-
     if addFromATTButton then
       addFromATTButton:SetEnabled(state)
     end
@@ -731,52 +691,44 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeATTImportButton(conta
     GameTooltip:SetOwner(addFromATTButton, "ANCHOR_TOP")
     GameTooltip:SetText(addonTable.Locales.ADD_FROM_ATT_MESSAGE, nil, nil, nil, nil, true)
   end)
-
   addFromATTButton:SetScript("OnLeave", function()
     GameTooltip:Hide()
   end)
 
   local function GetItemsFromATTEntry(entry)
     local result = {}
-
     if entry.itemID then
       table.insert(result, "i:" .. entry.itemID)
     end
-
     if entry.petID then
       table.insert(result, "p:" .. entry.petID)
     end
-
     if entry.g then
       for _, val in pairs(entry.g) do
         tAppendAll(result, GetItemsFromATTEntry(val))
       end
     end
-
     return result
   end
 
   addFromATTButton:SetScript("OnClick", function()
     local activePaths = {}
-
     for key, frame in pairs(ATTC.Windows) do
       local path = key:match("^.*%>.*$")
-
       if path and frame:IsVisible() then
         table.insert(activePaths, path)
       end
     end
 
     local items = {}
-
     for _, path in ipairs(activePaths) do
       local hashes = {strsplit(">", path)}
       local entry = ATTC.SearchForSourcePath(ATTC:GetDatabaseRoot().g, hashes, 2, #hashes)
+
       local label, value = hashes[#hashes]:match("(%a+)(%-?%d+)")
 
       if not entry then
         local searchResults = ATTC.SearchForField(label, tonumber(value))
-
         for _, result in ipairs(searchResults) do
           if ATTC.GenerateSourceHash(result) == path then
             entry = result
@@ -791,32 +743,27 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeATTImportButton(conta
       if not entry then
         local tmp = {}
         ATTC.BuildFlatSearchResponse(ATTC:GetDatabaseRoot().g, label, tonumber(value), tmp)
-
         if #tmp == 1 then
           entry = tmp[1]
         end
       end
-
       if entry then
         tAppendAll(items, GetItemsFromATTEntry(entry))
       end
     end
 
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
-
     if not categoryMods[self.currentCategory] then
       categoryMods[self.currentCategory] = {}
     end
-
     if not categoryMods[self.currentCategory].addedItems then
       categoryMods[self.currentCategory].addedItems = {}
     end
-
     for _, item in ipairs(items) do
       categoryMods[self.currentCategory].addedItems[item] = true
     end
-
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, CopyTable(categoryMods))
+
     addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.ADD_FROM_ATT_POPUP_COMPLETE:format(#items, #activePaths))
   end)
 
@@ -831,33 +778,32 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
   scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 8, 0)
   addonTable.Skins.AddFrame("TrimScrollBar", scrollBar)
   local view = CreateScrollBoxListLinearView()
+
   local inset =  CreateFrame("Frame", nil, container, "InsetFrameTemplate")
   inset:SetPoint("TOPLEFT", scrollBox, "TOPLEFT", -2, 2)
   inset:SetPoint("BOTTOMRIGHT", scrollBox, "BOTTOMRIGHT", 2, -2)
   inset:SetFrameLevel(scrollBox:GetFrameLevel() - 1)
   addonTable.Skins.AddFrame("InsetFrame", inset)
+
   local itemsPerRow = 7
   local itemSize = 31
+
   local cachedItemButtonCounter = 0
-
   local function GetCachedItemButton()
-
+    -- Use cached item buttons from cached layout views
     if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
       return CreateFrame("ItemButton", nil, container, "BaganatorRetailCachedItemButtonTemplate")
     else
       cachedItemButtonCounter = cachedItemButtonCounter + 1
-
       return CreateFrame("Button", "BGRCachedCustomiseCategoryItemButton" .. cachedItemButtonCounter, container, "BaganatorClassicCachedItemButtonTemplate")
     end
   end
 
   view:SetElementExtent(itemSize + 3)
   view:SetElementInitializer("Frame", function(row, items)
-
     if not row.setup then
       row.setup = true
       row.buttons = {}
-
       for i = 1, itemsPerRow do
         local itemButton = GetCachedItemButton()
         itemButton:SetParent(row)
@@ -866,7 +812,6 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
         addonTable.Skins.AddFrame("ItemButton", itemButton)
         itemButton:UpdateTextures()
         itemButton:SetScript("OnClick", function(_, mouseButton)
-
           if mouseButton == "RightButton" then
             local details = addonTable.CategoryViews.Utilities.GetAddedItemData(itemButton.BGR.itemID, itemButton.BGR.itemLink)
             local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
@@ -874,9 +819,7 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
             addonTable.Config.Set(addonTable.Config.Options.CATEGORY_MODIFICATIONS, CopyTable(categoryMods))
           end
         end)
-
         hooksecurefunc(itemButton, "UpdateTooltip", function()
-
           if GameTooltip:IsShown() and not itemButton.BGR.invalid then
             GameTooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.RIGHT_CLICK_TO_REMOVE))
             GameTooltip:Show()
@@ -891,16 +834,13 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
             GameTooltip:Show()
           end
         end)
-
         table.insert(row.buttons, itemButton)
       end
     end
-
     for index, item in ipairs(items) do
       row.buttons[index]:Show()
       row.buttons[index]:SetItemDetails(item)
     end
-
     if #items < itemsPerRow then
       for index = #items + 1, itemsPerRow do
         row.buttons[index]:Hide()
@@ -909,24 +849,22 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
   end)
 
   ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
+
   container.ItemsScrollBox = scrollBox
+
   container.SetupItems = function()
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
     local itemRefs = categoryMods[self.currentCategory] and categoryMods[self.currentCategory].addedItems or {}
     local keys = {}
-
     for ref in pairs(itemRefs) do
       table.insert(keys, ref)
     end
-
     table.sort(keys)
     local lastGroup = {}
     local items = {}
-
     for _, ref in ipairs(keys) do
       local t, id = ref:match("^(.):(%d+)$")
       id = tonumber(id)
-
       if t == "i" then
         table.insert(lastGroup, {
           itemID = id,
@@ -946,22 +884,18 @@ function BaganatorCustomiseDialogCategoriesEditorMixin:MakeItemsGrid(container)
           isBound = false,
         })
       end
-
       if #lastGroup >= itemsPerRow then
         table.insert(items, lastGroup)
         lastGroup = {}
       end
     end
-
     if #lastGroup > 0 then
       table.insert(items, lastGroup)
     end
-
     scrollBox:SetDataProvider(CreateDataProvider(items), true)
   end
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
-
     if not self:IsVisible() then
       return
     end

@@ -1,56 +1,71 @@
+
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local RaidCheck = addon.RaidCheck;
 local DataProvider = RaidCheck.DataProvider;
+
+
 local GetInstanceInfo = GetInstanceInfo;
 local IsLegacyDifficulty = IsLegacyDifficulty;
 local IsEncounterComplete = C_RaidLocks.IsEncounterComplete;
-local GetInstanceInfoForSelector = API.GetInstanceInfoForSelector;
+local GetInstanceInfoForSelector = API.GetInstanceInfoForSelector;    --See ExpansionLandingPage\API_Encounter.lua
 local GetInstanceEncounters = API.GetInstanceEncounters;
-local DifficultyAnnouncer = CreateFrame("Frame", "PlumberInstanceDifficultyAnnouncer", UIParent, "PlumberPropagateMouseTemplate");
+
+
+local DifficultyAnnouncer = CreateFrame("Frame", "PlumberInstanceDifficultyAnnouncer", UIParent, "PlumberPropagateMouseTemplate");    --Show difficulty when entering the instance
 RaidCheck.DifficultyAnnouncer = DifficultyAnnouncer;
-local SelectorUI = CreateFrame("Frame", "PlumberInstanceDifficultySelector", UIParent);
+local SelectorUI = CreateFrame("Frame", "PlumberInstanceDifficultySelector", UIParent);             --Show difficulty selector at the entrance
 RaidCheck.SelectorUI = SelectorUI;
 DifficultyAnnouncer:Hide();
 SelectorUI:Hide();
-local DummyFrame;
+local DummyFrame;   --Edit Mode: For Reposition
+
 
 local function SetupFont(fontString, fontHeight)
 	local font = GameFontNormal:GetFont();
 	fontString:SetFont(font, fontHeight or 14, "OUTLINE");
 end
 
+
 local ColorCodes = {
-	"c6c6c6",
-	"f55a4f",
-	"5e5e5e",
+	"c6c6c6",   --Unfinished Instance
+	"f55a4f",   --Red
+	"5e5e5e",   --Grey
 };
+
+
 local MapThemes = {
-	[118] = 1,
+	--1: Blue  2:Green
+	[118] = 1,  --Icecrown
+	--[646] = 2,  --Broken Shore
+	--[885] = 2,  --Antoran Wastes
 };
+
+
 local Def = {
 	ButtonMinWidth = 128,
 	ButtonHeight = 32,
 	ButtonGap = 4,
 	BarTextureHeight = 48,
 	BarSidePadding = 20,
+
 	DefaultTopOffset = -40,
 	SnapRangeX = 48,
+
 	TextureFile = "Interface/AddOns/Plumber/Art/RaidCheck/DifficultySelector.png",
 };
 
-local function IsDisplayedRaidDifficultySolid()
 
+local function IsDisplayedRaidDifficultySolid()
 	if IsInGroup() and (not IsInRaid()) and (not UnitIsGroupLeader("player")) then
 		return false
 	end
-
 	return true
 end
 
-local function CanChangeDifficulty()
 
+local function CanChangeDifficulty()
 	if IsInInstance() then
 		return false
 	end
@@ -59,30 +74,31 @@ local function CanChangeDifficulty()
 		return false
 	end
 
-	if IsInGroup(2) then
+	if IsInGroup(2) then    --LE_PARTY_CATEGORY_INSTANCE
 		return false
 	end
 
 	return true
 end
 
+
 local function ShowLockoutTooltip(self, instanceName, difficultyName, instanceID, showInstruction)
 	local dead = BOSS_DEAD or "Defeated";
 	local alive = BOSS_ALIVE or "Available";
+
 	local tooltip = GameTooltip;
 	tooltip:SetOwner(self, "ANCHOR_NONE");
 	tooltip:SetPoint("TOP", self, "BOTTOM", 0, -6);
 	tooltip:AddDoubleLine(instanceName, difficultyName);
 	tooltip:SetCustomLineSpacing(4);
+
 	local currentDifficultyID = self.encounters[1].difficultyID;
 
 	for i, v in ipairs(self.encounters) do
 		local hasDefeated = v.dungeonEncounterID and IsEncounterComplete(instanceID, v.dungeonEncounterID, v.difficultyID);
-
 		if i % 5 == 1 then
 			tooltip:AddLine(" ");
 		end
-
 		if hasDefeated then
 			tooltip:AddDoubleLine(v.name, dead, 1, 1, 1, 1, 0.125, 0.125);
 		else
@@ -107,7 +123,6 @@ local function ShowLockoutTooltip(self, instanceName, difficultyName, instanceID
 
 	if SelectorUI.isSharedLockout then
 		tooltip:AddLine(" ");
-
 		if SelectorUI.lockedDifficultyID then
 			if SelectorUI.lockedDifficultyID == currentDifficultyID then
 				tooltip:AddLine(L["Difficulty Locked To Current Alert"], 1, 0.82, 0, true);
@@ -122,18 +137,18 @@ local function ShowLockoutTooltip(self, instanceName, difficultyName, instanceID
 	tooltip:Show();
 end
 
+
 local function GetSavedInstanceIndex(_instanceID, _difficultyID)
 	local name, _, _, difficultyID, _, _, _, _, _, _, _, _, _, instanceID;
 	local GetSavedInstanceInfo = GetSavedInstanceInfo;
-
 	for i = 1, GetNumSavedInstances() do
 		name, _, _, difficultyID, _, _, _, _, _, _, _, _, _, instanceID = GetSavedInstanceInfo(i);
-
 		if difficultyID == _difficultyID and instanceID == _instanceID then
 			return i
 		end
 	end
 end
+
 
 local function SetupFrameClamp(frame)
 	frame:SetClampedToScreen(true);
@@ -141,15 +156,14 @@ local function SetupFrameClamp(frame)
 	frame:SetClampRectInsets(-offset, offset, offset, -offset);
 end
 
+
 local function LoadFramePosition()
 	local setupFunc;
 	local pos = PlumberDB and PlumberDB.InstanceDifficulty_Position;
-
 	if pos and pos.x and pos.y then
 		if math.abs(pos.x) < Def.SnapRangeX then
 			pos.x = 0;
 		end
-
 		function setupFunc(f)
 			f:SetPoint("TOP", UIParent, "TOP", pos.x, pos.y);
 		end
@@ -162,17 +176,17 @@ local function LoadFramePosition()
 	end
 
 	local frames = {DifficultyAnnouncer, SelectorUI, DummyFrame};
-
 	for _, frame in ipairs(frames) do
 		frame:ClearAllPoints();
 		setupFunc(frame);
 	end
 end
-
 RaidCheck.LoadFramePosition = LoadFramePosition;
+
 
 local function SaveFramePosition()
 	if not DummyFrame then return end;
+
 	local x = DummyFrame:GetCenter();
 	local y = DummyFrame:GetTop();
 
@@ -181,11 +195,9 @@ local function SaveFramePosition()
 		local y0 = UIParent:GetTop();
 		x = x - x0;
 		y = y - y0;
-
 		if math.abs(x) < Def.SnapRangeX then
 			x = 0;
 		end
-
 		if PlumberDB then
 			PlumberDB.InstanceDifficulty_Position = {x = x, y = y};
 		end
@@ -197,6 +209,7 @@ local function SaveFramePosition()
 
 	LoadFramePosition();
 end
+
 
 local DifficultyButtonMixin = {};
 do
@@ -222,10 +235,8 @@ do
 	end
 
 	function DifficultyButtonMixin:OnClick()
-
 		if IsModifiedClick("CHATLINK") then
 			SelectorUI:LinkProgressInChat(self.difficultyID);
-
 			return
 		end
 
@@ -243,12 +254,10 @@ do
 		self.encounters = GetInstanceEncounters(SelectorUI.journalInstanceID, difficultyID);
 		self:UpdateProgress();
 		self.ButtonText:SetTextColor(1, 0.82, 0);
-
 		return self.ButtonText:GetWrappedWidth();
 	end
 
 	function DifficultyButtonMixin:UpdateVisual()
-
 		if self.selected then
 			self.ButtonText:SetTextColor(1, 1, 1);
 			self:SetAlpha(1);
@@ -263,20 +272,17 @@ do
 
 	function DifficultyButtonMixin:FormatButtonText(text, complete, total)
 		local colorIndex;
-
 		if complete < total then
 			colorIndex = 1;
 		else
 			colorIndex = 2;
 		end
-
 		self.ButtonText:SetText(string.format("%s  |cff%s(%d/%d)|r", text, ColorCodes[colorIndex], complete, total));
 	end
 
 	function DifficultyButtonMixin:UpdateProgress()
 		local total = self.encounters and #self.encounters or 0;
 		local complete = 0;
-
 		if total > 0 then
 			for _, v in ipairs(self.encounters) do
 				if v.dungeonEncounterID and IsEncounterComplete(SelectorUI.instanceID, v.dungeonEncounterID, self.difficultyID) then
@@ -284,7 +290,6 @@ do
 				end
 			end
 		end
-
 		self:FormatButtonText(self.name, complete, total);
 	end
 
@@ -312,21 +317,17 @@ do
 
 	function DifficultyButtonMixin:UpdateSeleceted(playAnimation)
 		self.selected = SelectorUI.selectedDifficulty and self.difficultyID == SelectorUI.selectedDifficulty;
-
 		if self.selected then
 			local ButtonBackground = SelectorUI.ButtonBackground;
 			ButtonBackground.owner = self;
-
 			if playAnimation then
 				local x0 = self:GetCenter();
 				local x1 = ButtonBackground:GetCenter();
-
 				if x0 and x1 then
 					ButtonBackground.toX = 0;
 					ButtonBackground.x = x1 - x0;
 					ButtonBackground:ClearAllPoints();
 					ButtonBackground:SetScript("OnUpdate", ButtonBackground_OnUpdate);
-
 					if math.abs(ButtonBackground.x) < 1 then
 						playAnimation = false;
 					end
@@ -334,20 +335,17 @@ do
 					playAnimation = false;
 				end
 			end
-
 			if not playAnimation then
 				ButtonBackground:ClearAllPoints();
 				ButtonBackground:SetPoint("CENTER", self, "CENTER", 0, 0);
 				ButtonBackground:SetScript("OnUpdate", nil);
 			end
-
 			ButtonBackground:Show();
 			self:SetParent(SelectorUI.OpaqueFrame);
 			ButtonBackground:SetParent(SelectorUI.OpaqueFrame);
 		else
 			self:SetParent(SelectorUI.Bar);
 		end
-
 		self:UpdateVisual();
 
 		if self:IsMouseMotionFocus() then
@@ -372,6 +370,7 @@ do
 		SetupFont(self.ButtonText);
 		self.ButtonText:SetJustifyH("CENTER");
 		self.ButtonText:SetPoint("CENTER", self, "CENTER", 0, 0);
+
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnMouseDown", self.OnMouseDown);
@@ -380,10 +379,10 @@ do
 	end
 end
 
+
 local TitleButtonMixin = {};
 do
 	local function CanResetInstances()
-
 		if IsInInstance() then
 			return false
 		end
@@ -401,6 +400,7 @@ do
 
 	function TitleButtonMixin:OnEnter()
 		SelectorUI.Title:SetTextColor(1, 1, 1);
+
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
 		tooltip:SetText(SelectorUI.instanceName, 1, 1, 1);
@@ -421,14 +421,11 @@ do
 	end
 
 	function TitleButtonMixin:OnClick(button)
-
 		if button == "LeftButton" then
 			if IsModifiedClick("CHATLINK") then
 				SelectorUI:LinkProgressInChat(self.difficultyID);
-
 				return
 			end
-
 			SelectorUI:OpenEncounterJournal();
 			GameTooltip:Hide();
 		elseif button == "RightButton" and IsAltKeyDown() then
@@ -446,29 +443,41 @@ do
 		self:SetScript("OnClick", self.OnClick);
 	end
 end
-do
+
+
+do  --SelectorUI
 	local BAR_IDLE_ALPHA = 0.5;
 
 	function SelectorUI:CreateBasicElements()
 		local texture = Def.TextureFile;
+
 		local OpaqueFrame = CreateFrame("Frame", nil, self);
 		self.OpaqueFrame = OpaqueFrame;
+
+
 		local Bar = CreateFrame("Frame", nil, self);
 		self.Bar = Bar;
 		Bar:SetSize(128, Def.BarTextureHeight);
 		Bar:SetPoint("BOTTOM", self, "BOTTOM", 0, 0);
+
+
 		local disableSharpenging = true;
 		local BarBGs = API.CreateThreeSliceTextures(self.Bar, "BORDER", 20, Def.BarTextureHeight, 0, texture, disableSharpenging);
 		self.BarBGs = BarBGs;
 		BarBGs[1]:SetTexCoord(0/1024, 40/1024, 0/1024, 96/1024);
 		BarBGs[2]:SetTexCoord(40/1024, 216/1024, 0/1024, 96/1024);
 		BarBGs[3]:SetTexCoord(216/1024, 256/1024, 0/1024, 96/1024);
+
+
 		local Title = self.OpaqueFrame:CreateFontString(nil, "OVERLAY");
 		self.Title = Title;
 		SetupFont(Title);
 		Title:SetJustifyH("CENTER");
 		Title:SetPoint("TOP", self, "TOP", 0, 0);
-		Title:SetTextColor(0.9, 0.81, 0.67);
+		Title:SetTextColor(0.9, 0.81, 0.67);    --AREA_NAME_FONT_COLOR
+		--Title:SetShadowOffset(1, -1);
+
+
 		local ButtonBackground = CreateFrame("Frame", nil, self.Bar);
 		self.ButtonBackground = ButtonBackground;
 		ButtonBackground:SetUsingParentLevel(true);
@@ -484,6 +493,8 @@ do
 	function SelectorUI:Init()
 		self.Init = nil;
 		local texture = Def.TextureFile;
+
+
 		self:SetSize(96, 64);
 		self:SetPoint("TOP", UIParent, "TOP", 0, Def.DefaultTopOffset);
 		self:SetAlpha(0);
@@ -491,12 +502,16 @@ do
 		SetupFrameClamp(self);
 		self:CreateBasicElements();
 		self.Bar:SetAlpha(BAR_IDLE_ALPHA);
+
+
 		local Shadow = self.Bar:CreateTexture(nil, "BACKGROUND");
 		Shadow:SetTexture(texture);
 		Shadow:SetTexCoord(768/1024, 1024/1024, 0/1024, 256/1024)
 		Shadow:SetPoint("CENTER", self, "CENTER", 0, 0);
 		Shadow:SetSize(1200, 400);
 		Shadow:SetAlpha(0.65);
+
+
 		local TitleButton = CreateFrame("Button", nil, self);
 		self.TitleButton = TitleButton;
 		Mixin(TitleButton, TitleButtonMixin);
@@ -504,6 +519,8 @@ do
 		TitleButton:SetPoint("CENTER", self.Title, "CENTER", 0, 0);
 		TitleButton:SetSize(32, 24);
 		TitleButton:SetHitRectInsets(0, 0, -8, 0);
+
+
 		local InaccuracyAlert = self.OpaqueFrame:CreateFontString(nil, "OVERLAY");
 		self.InaccuracyAlert = InaccuracyAlert;
 		SetupFont(InaccuracyAlert, 12);
@@ -514,6 +531,8 @@ do
 		InaccuracyAlert:SetTextColor(1.000, 0.125, 0.125);
 		InaccuracyAlert:SetText(L["Difficulty Not Accurate"]);
 		InaccuracyAlert:Hide();
+
+
 		local ButtonHighlight = self.Bar:CreateTexture(nil, "OVERLAY");
 		self.ButtonHighlight = ButtonHighlight;
 		ButtonHighlight:SetSize(Def.ButtonMinWidth, Def.BarTextureHeight);
@@ -523,12 +542,12 @@ do
 		ButtonHighlight:SetAlpha(0.5);
 		ButtonHighlight:Hide();
 
+
 		local function DifficultyButton_Create()
 			local obj = CreateFrame("Button", nil, self.Bar);
 			obj:SetSize(Def.ButtonMinWidth, Def.ButtonHeight);
 			Mixin(obj, DifficultyButtonMixin);
 			obj:OnLoad();
-
 			return obj
 		end
 
@@ -538,6 +557,8 @@ do
 
 		local difficultyButtonPool = addon.LandingPageUtil.CreateObjectPool(DifficultyButton_Create, DifficultyButton_OnAcquire);
 		self.difficultyButtonPool = difficultyButtonPool;
+
+
 		local MotionFrame = CreateFrame("Frame", nil, self, "PlumberPropagateMouseTemplate");
 		self.MotionFrame = MotionFrame;
 		MotionFrame:SetSize(640, 128);
@@ -546,22 +567,28 @@ do
 		MotionFrame:SetScript("OnEnter", function()
 			self:BarFadeIn();
 		end);
-
 		MotionFrame:SetScript("OnLeave", function()
 			self:BarFadeOut();
 		end);
+
 
 		local LoadingIndicator = CreateFrame("Frame", nil, self.OpaqueFrame, "PlumberLoadingIndicatorTemplate");
 		self.LoadingIndicator = LoadingIndicator;
 		LoadingIndicator.autoHide = true;
 		LoadingIndicator:Hide();
 		LoadingIndicator:SetFrameLevel(20);
+
+
 		self.FocusSolver = API.CreateFocusSolver(self);
 		self.FocusSolver:SetDelay(0.2);
+
+
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 		self:SetScript("OnEvent", self.OnEvent);
+
 		LoadFramePosition();
+
 		EventRegistry:TriggerEvent("Plumber.DifficultySelector.OnInit", self);
 	end
 
@@ -577,11 +604,9 @@ do
 		self:UnregisterEvent("UPDATE_INSTANCE_INFO");
 		self:UnregisterEvent("GROUP_ROSTER_UPDATE");
 		self:UnregisterEvent("PARTY_LEADER_CHANGED");
-
 		if self.LoadingIndicator then
 			self.LoadingIndicator:Hide();
 		end
-
 		if self.OpaqueFrame then
 			self.OpaqueFrame.t = 0;
 			self.OpaqueFrame:SetScript("OnUpdate", nil);
@@ -589,7 +614,6 @@ do
 	end
 
 	function SelectorUI:OnEvent(event, ...)
-
 		if event == "PLAYER_DIFFICULTY_CHANGED" then
 			self:UpdateDifficulty(true);
 		elseif event == "UPDATE_INSTANCE_INFO" then
@@ -602,41 +626,34 @@ do
 
 	local function FadeIn_OnUpdate(self, elapsed)
 		self.alpha = self.alpha + 5 * elapsed;
-
 		if self.alpha >= 1 then
 			self:SetScript("OnUpdate", nil);
 			self.alpha = 1;
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
 	local function FadeOut_OnUpdate(self, elapsed)
 		self.alpha = self.alpha - 2 * elapsed;
-
 		if self.alpha <= 0 then
 			self:SetScript("OnUpdate", nil);
 			self.alpha = 0;
 			self:Hide();
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
 	local function BarFadeOut_OnUpdate(self, elapsed)
 		self.alpha = self.alpha - 2 * elapsed;
-
 		if self.alpha <= BAR_IDLE_ALPHA then
 			self:SetScript("OnUpdate", nil);
 			self.alpha = BAR_IDLE_ALPHA;
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
 	function SelectorUI:HideUI(instant)
 		self.shown = false;
-
 		if self:IsShown() then
 			if instant then
 				self:Hide();
@@ -661,30 +678,31 @@ do
 	end
 
 	function SelectorUI:ShowInstance(journalInstanceID, uiMapID)
-
 		if self.inEditMode then
 			return
 		end
 
 		if journalInstanceID ~= self.journalInstanceID then
 			local themeID = uiMapID and MapThemes[uiMapID] or 0;
+
 			self.journalInstanceID = journalInstanceID;
 			local instanceInfo = GetInstanceInfoForSelector(journalInstanceID);
 			self.isRaid = instanceInfo.isRaid;
 			self.instanceID = instanceInfo.instanceID;
 			local difficulties = instanceInfo and instanceInfo.difficulties;
-
 			if difficulties and #difficulties > 0 then
 				if self.Init then
 					self:Init();
 				end
 
 				self:SetTheme(themeID);
+
 				self.fallbackDifficultyID = difficulties[#difficulties].difficultyID;
 				self.isValidDifficulty = {};
 				self.instanceName = instanceInfo.name;
 				self.Title:SetText(instanceInfo.name);
 				self.TitleButton:SetWidth(math.max(API.Round(self.Title:GetWrappedWidth() + 8), Def.ButtonMinWidth));
+
 				self.difficultyButtonPool:ReleaseAll();
 				local textWidth = 0;
 				local maxTextWidth = 0;
@@ -692,11 +710,9 @@ do
 				for i, v in ipairs(difficulties) do
 					local button = self.difficultyButtonPool:Acquire();
 					textWidth = button:SetDifficulty(v.difficultyID, v.text);
-
 					if textWidth > maxTextWidth then
 						maxTextWidth = textWidth;
 					end
-
 					self.isValidDifficulty[v.difficultyID] = true;
 				end
 
@@ -714,6 +730,7 @@ do
 
 				self.isLegacyRaid = instanceInfo.isLegacyRaid;
 				self.isSharedLockout = self.isLegacyRaid and IsLegacyDifficulty(self.fallbackDifficultyID);
+
 				self:UpdateLockedDifficultyID();
 				self:UpdateDifficulty(false);
 				self.hasInstanceData = true;
@@ -721,11 +738,9 @@ do
 				if self.difficultyButtonPool then
 					self.difficultyButtonPool:ReleaseAll();
 				end
-
 				self:HideUI();
 				self.hasInstanceData = nil;
 				self.isValidDifficulty = {};
-
 				return
 			end
 		end
@@ -746,6 +761,7 @@ do
 		if themeID == self.themeID then return end;
 		self.themeID = themeID;
 		if self.Init then return end;
+
 		local top = (themeID * 96)/1024;
 		local bottom = ((themeID + 1) * 96)/1024;
 		self.BarBGs[1]:SetTexCoord(0/1024, 40/1024, top, bottom);
@@ -754,25 +770,22 @@ do
 		self.ButtonBGs[1]:SetTexCoord(264/1024, 296/1024, top, bottom);
 		self.ButtonBGs[2]:SetTexCoord(296/1024, 392/1024, top, bottom);
 		self.ButtonBGs[3]:SetTexCoord(392/1024, 424/1024, top, bottom);
-
 		if self.ButtonHighlight then
 			self.ButtonHighlight:SetTexCoord(432/1024, 560/1024, top, bottom);
 		end
 	end
 
 	function SelectorUI:UpdateDifficulty(playAnimation)
-
 		if self.difficultyButtonPool then
 			self.ButtonBackground:Hide();
 			self.ButtonBackground:SetParent(self.Bar);
 			self.LoadingIndicator:Hide();
 			self.InaccuracyAlert:Hide();
-			local selectedDifficulty;
 
+			local selectedDifficulty;
 			if self.isRaid then
 				if IsDisplayedRaidDifficultySolid() then
 					local difficultyID1, difficultyID2 = DataProvider:GetRaidDifficultyID();
-
 					if self.isLegacyRaid then
 						selectedDifficulty = difficultyID2;
 					else
@@ -784,14 +797,13 @@ do
 			else
 				selectedDifficulty = DataProvider:GetDungeonDifficultyID();
 			end
-
 			self.selectedDifficulty = selectedDifficulty;
+
 			self.difficultyButtonPool:CallMethod("UpdateSeleceted", playAnimation);
 		end
 	end
 
 	function SelectorUI:UpdateInstanceProgress()
-
 		if self.difficultyButtonPool then
 			self.difficultyButtonPool:CallMethod("UpdateProgress");
 		end
@@ -799,7 +811,6 @@ do
 
 	local function UpdateFrame_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t >= 0.5 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -814,8 +825,11 @@ do
 
 	function SelectorUI:TrySelectDiffulty(difficultyID)
 		if difficultyID == self.selectedDifficulty then return; end
+
 		if not DataProvider:IsDiffultySelectable(difficultyID) then return; end
+
 		GameTooltip:Hide();
+
 		local canChange = CanChangeDifficulty();
 
 		if self.isRaid then
@@ -835,7 +849,6 @@ do
 	function SelectorUI:HighlightButton(button)
 		self.ButtonHighlight:Hide();
 		self.ButtonHighlight:ClearAllPoints();
-
 		if button then
 			self.ButtonHighlight:SetPoint("CENTER", button, "CENTER", 0, 0);
 			self.ButtonHighlight:Show();
@@ -843,26 +856,21 @@ do
 	end
 
 	function SelectorUI:OpenEncounterJournal()
-
 		if not API.CheckAndDisplayErrorIfInCombat() then
 			if not EncounterJournal_OpenJournal then
 				C_AddOns.LoadAddOn("Blizzard_EncounterJournal");
 			end
-
 			if EncounterJournal_OpenJournal then
 				local difficultyID = self.selectedDifficulty;
-
 				if not self.isValidDifficulty[difficultyID] then
 					difficultyID = self.fallbackDifficultyID;
 				end
-
 				EncounterJournal_OpenJournal(difficultyID, self.journalInstanceID);
 			end
 		end
 	end
 
 	function SelectorUI:GetSavedInstanceIndex(difficultyID)
-
 		if not difficultyID then
 			difficultyID = self.selectedDifficulty;
 		end
@@ -879,21 +887,23 @@ do
 	end
 
 	function SelectorUI:LinkProgressInChat(difficultyID)
-		local index = self:GetSavedInstanceIndex(difficultyID);
+		--Dungeon progress sent as plain text for some reason?
 
+		local index = self:GetSavedInstanceIndex(difficultyID);
 		if index then
-			return API.ChatInsertLink(GetSavedInstanceChatLink(index));
+			return API.ChatInsertLink(GetSavedInstanceChatLink(index));  --Dungeon progress sent as plain text for some reason?
 		end
 	end
 
 	function SelectorUI:UpdateLockedDifficultyID()
+		-- For legacy raids pre SoO
+
 		self.difficultyID = nil;
 
 		if self.isSharedLockout and self.isValidDifficulty then
 			for difficultyID in pairs(self.isValidDifficulty) do
 				local encounters = GetInstanceEncounters(self.journalInstanceID, difficultyID);
 				local anyComplete;
-
 				if encounters then
 					for _, v in ipairs(encounters) do
 						if v.dungeonEncounterID and IsEncounterComplete(self.instanceID, v.dungeonEncounterID, difficultyID) then
@@ -903,67 +913,88 @@ do
 						end
 					end
 				end
-
 				if anyComplete then
+					--print("Active Lockout on:", API.GetRaidDifficultyString(difficultyID));
 				end
 			end
 		end
 	end
 end
-do
+
+
+do  --DifficultyAnnouncer
 	DifficultyAnnouncer:SetFrameStrata("HIGH");
 	local UpdateFrame;
 
 	function DifficultyAnnouncer:Init()
 		self.Init = nil;
+
 		self:SetSize(128, 32);
 		self:SetPoint("TOP", UIParent, "TOP", 0, Def.DefaultTopOffset);
 		self:SetFrameStrata("HIGH");
 		SetupFrameClamp(self);
+
 		local Text1 = self:CreateFontString(nil, "OVERLAY");
 		self.Text1 = Text1;
 		SetupFont(Text1, 12);
 		Text1:SetJustifyH("CENTER");
 		Text1:SetPoint("TOP", self, "TOP", 0, 0);
 		Text1:SetTextColor(0.9, 0.81, 0.67);
+
 		local Text2 = self:CreateFontString(nil, "OVERLAY");
 		self.Text2 = Text2;
 		Text2:SetJustifyH("CENTER");
 		SetupFont(Text2, 16);
 		Text2:SetPoint("TOP", Text1, "BOTTOM", 0, -4);
+
+
+		--[[
+		local Banner = self:CreateTexture(nil, "ARTWORK");
+		self.Banner = Banner;
+		local bannerHeight = 48;
+		local bannerRatio = 6;
+		Banner:SetSize(bannerRatio * bannerHeight, 48);
+		Banner:SetPoint("CENTER", self, "CENTER", 0, 0);
+		Banner:SetTexCoord(0, 0.7617187, 0, 0.65625);
+
+		local offsetH = 0.1;
+		local coordV = (0.7617187 - 2 * offsetH)/bannerRatio/2;
+		Banner:SetTexCoord(offsetH, 0.7617187 - offsetH, 0.65625/2 - coordV, 0.65625/2 + coordV)
+		--]]
+
+
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnMouseDown", self.OnMouseDown);
+
 		LoadFramePosition();
+
 		EventRegistry:TriggerEvent("Plumber.DifficultyAnnouncer.OnInit", self);
 	end
 
 	function DifficultyAnnouncer:Enable(state)
-
 		if state then
+			--self:RegisterEvent("RAID_INSTANCE_WELCOME");
 			self:RegisterEvent("LOADING_SCREEN_DISABLED");
 			self:SetScript("OnEvent", self.OnEvent);
-
 			if not UpdateFrame then
 				UpdateFrame = CreateFrame("Frame");
 			end
 		else
 			self.instanceID = nil;
 			self:Hide();
+			--self:UnregisterEvent("RAID_INSTANCE_WELCOME");
 			self:UnregisterEvent("LOADING_SCREEN_DISABLED");
-
 			if UpdateFrame then
 				UpdateFrame:SetScript("OnUpdate", nil);
 			end
-
 			self:SetScript("OnUpdate", nil);
 		end
 	end
 
 	function DifficultyAnnouncer:OnEvent(event, ...)
-
 		if event == "RAID_INSTANCE_WELCOME" then
 			self:RequestUpdate();
 		elseif event == "LOADING_SCREEN_DISABLED" then
@@ -986,7 +1017,6 @@ do
 
 	local function UpdateFrame_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t > 1 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -1001,22 +1031,18 @@ do
 
 	local function FadeOut_OnUpdate(self, elapsed)
 		self.alpha = self.alpha - 2 * elapsed;
-
 		if self.alpha <= 0 then
 			self:SetScript("OnUpdate", nil);
 			self.alpha = 0;
 			self:Hide();
 		end
-
 		self:SetAlpha(self.alpha);
 	end
 
 	function DifficultyAnnouncer:OnUpdate(elapsed)
-
 		if not self.focused then
 			self.t = self.t + elapsed;
 		end
-
 		if self.t > 4 then
 			self.t = 0;
 			self.alpha = self:GetAlpha();
@@ -1026,26 +1052,27 @@ do
 
 	function DifficultyAnnouncer:Refresh()
 		local name, instanceType, difficultyID, difficultyName, maxPlayers, dynamicDifficulty, isDynamic, instanceID, instanceGroupSize, LfgDungeonID = GetInstanceInfo();
-
 		if instanceID == self.instanceID then
 			return
 		end
 
 		if difficultyID and difficultyID > 0 and instanceID and instanceType and (instanceType == "raid" or instanceType == "party" or instanceType == "scenario") then
+			--local difficultyName = API.GetRaidDifficultyString(difficultyID);
 			self.instanceName = name;
 			self.difficultyName = difficultyName;
 			self.instanceID = instanceID;
 			self.difficultyID = difficultyID;
-
 			if self.Init then
 				self:Init();
 			end
-
 			self.Text1:SetText(name);
 			self.Text2:SetText(difficultyName);
-			local journalInstanceID = C_EncounterJournal.GetInstanceForGameMap(instanceID);
 
+			local journalInstanceID = C_EncounterJournal.GetInstanceForGameMap(instanceID);
 			if journalInstanceID then
+				--EJ_SelectInstance(journalInstanceID);
+				--local instanceName, description, bgImage, _, loreImage, buttonImage, dungeonAreaMapID, _, _, mapID, covenantID = EJ_GetInstanceInfo();
+				--self.Banner:SetTexture(loreImage);
 				self.encounters = GetInstanceEncounters(journalInstanceID, difficultyID);
 			else
 				self.encounters = nil;
@@ -1065,11 +1092,9 @@ do
 	end
 
 	function DifficultyAnnouncer:UpdateProgress()
-
 		if self.encounters and self.difficultyName then
 			local complete = 0;
 			local total = #self.encounters;
-
 			for _, v in ipairs(self.encounters) do
 				if v.dungeonEncounterID and IsEncounterComplete(self.instanceID, v.dungeonEncounterID, self.difficultyID) then
 					complete = complete + 1;
@@ -1077,23 +1102,19 @@ do
 			end
 
 			local colorIndex;
-
 			if complete < total then
 				colorIndex = 1;
 			else
 				colorIndex = 2;
 			end
-
 			self.Text2:SetText(string.format("%s  |cff%s(%d/%d)|r", self.difficultyName, ColorCodes[colorIndex], complete, total));
 		end
 	end
 
 	function DifficultyAnnouncer:OnEnter()
-
 		if self.encounters then
 			ShowLockoutTooltip(self, self.instanceName, self.difficultyName, self.instanceID);
 		end
-
 		self.focused = true;
 	end
 
@@ -1103,10 +1124,8 @@ do
 	end
 
 	function DifficultyAnnouncer:OnMouseDown(button)
-
 		if button == "RightButton" then
 			self:Hide();
-
 			if UpdateFrame then
 				UpdateFrame:SetScript("OnUpdate", nil);
 			end
@@ -1119,21 +1138,20 @@ do
 	end
 
 	addon.CallbackRegistry:RegisterSettingCallback("InstanceDifficulty", function(state, userInput)
-
 		if state and userInput then
 			DifficultyAnnouncer:Refresh();
 		end
 	end);
 end
-do
+
+
+do  --Edit Mode Reposition
 	local DummyFrameMixin = {};
 
 	function RaidCheck.ExitEditMode()
-
 		if DummyFrame then
 			DummyFrame:ExitEditMode();
 		end
-
 		SelectorUI.inEditMode = nil;
 	end
 
@@ -1143,12 +1161,13 @@ do
 		local x1, y1 = GetCursorPosition();
 		local deltaX = (x0 * scale) - x1;
 		local deltaY = (y0 * scale) - y1;
+
 		self.centerX = UIParent:GetCenter();
 		self.snapLeft = self.centerX - 0.5*Def.SnapRangeX;
 		self.snapRight = self.centerX + 0.5*Def.SnapRangeX;
+
 		self.positionGetter = function()
 			local x, y = GetCursorPosition();
-
 			return (x + deltaX) / scale, (y + deltaY) / scale;
 		end
 
@@ -1164,7 +1183,6 @@ do
 		self.snapRight = nil;
 		self.positionGetter = nil;
 		self:SetScript("OnUpdate", nil);
-
 		if self:IsShown() then
 			SaveFramePosition();
 		end
@@ -1178,15 +1196,12 @@ do
 
 	function DummyFrameMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t > 0.016 then
 			self.t = 0;
 			local x, y = self.positionGetter();
-
 			if x > self.snapLeft and x < self.snapRight then
 				x = self.centerX;
 			end
-
 			self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y);
 			self:UpdateInstructionPosition();
 		end
@@ -1203,17 +1218,14 @@ do
 	function DummyFrameMixin:UpdateInstructionPosition()
 		local bottom = self:GetBottom();
 		local position;
-
 		if bottom - self.instructionHeight < 0 then
 			position = 1;
 		else
 			position = -1;
 		end
-
 		if position ~= self.instructionPos then
 			self.instructionPos = position;
 			self.Instruction:ClearAllPoints();
-
 			if position > 0 then
 				self.Instruction:SetPoint("BOTTOM", self, "TOP", 0, 12);
 			else
@@ -1234,16 +1246,15 @@ do
 
 	function DummyFrameMixin:ResetPosition()
 		self:SetPoint("TOP", UIParent, "TOP", 0, Def.DefaultTopOffset);
-
 		if PlumberDB and PlumberDB.InstanceDifficulty_Position then
 			PlumberDB.InstanceDifficulty_Position = nil;
 		end
-
 		LoadFramePosition();
 	end
 
 	local function DummyFrame_Init()
 		if DummyFrame then return end;
+
 		DummyFrame = CreateFrame("Frame", nil, UIParent);
 		local self = DummyFrame;
 		self:SetSize(96, 64);
@@ -1251,8 +1262,10 @@ do
 		self:SetFrameStrata("HIGH");
 		SetupFrameClamp(self);
 		Mixin(self, DummyFrameMixin);
+
 		SelectorUI.CreateBasicElements(self);
 		SelectorUI.SetTheme(self);
+
 		self.Title:SetText(L["Instance Name"]);
 
 		local function CreateButton(text, selected)
@@ -1263,19 +1276,18 @@ do
 			f.ButtonText:SetJustifyH("CENTER");
 			f.ButtonText:SetPoint("CENTER", f, "CENTER", 0, 0);
 			DifficultyButtonMixin.FormatButtonText(f, text, 0, 8);
-
 			if selected then
 				self.ButtonBackground:SetPoint("CENTER", f, "CENTER", 0, 0);
 				f.ButtonText:SetTextColor(1, 1, 1);
 			else
 				f.ButtonText:SetTextColor(1, 0.82, 0);
 			end
-
 			return f
 		end
 
 		local Instruction = self:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		self.Instruction = Instruction;
+
 		Instruction:Hide();
 		Instruction:SetWidth(240);
 		Instruction:SetPoint("TOP", self, "BOTTOM", 0, -12);
@@ -1284,6 +1296,7 @@ do
 		Instruction:SetText(L["EditMode Instruction InstanceDifficulty"]);
 		self.instructionHeight = math.ceil(Instruction:GetHeight() + 12);
 		self:UpdateInstructionPosition();
+
 		local buttonTexts = {PLAYER_DIFFICULTY1, PLAYER_DIFFICULTY2};
 		local numButtons = #buttonTexts;
 		local maxTextWidth = 0;
@@ -1293,7 +1306,6 @@ do
 			local button = CreateButton(text, i == 1);
 			buttons[i] = button;
 			local textWidth = button.ButtonText:GetWrappedWidth();
-
 			if textWidth > maxTextWidth then
 				maxTextWidth = textWidth;
 			end
@@ -1310,13 +1322,17 @@ do
 			obj:SetWidth(buttonWidth);
 		end
 
+
 		self.selectionOffsetTop = 4;
 		local uiName = L["ModuleName InstanceDifficulty"];
 		local hideLabel = true;
 		self.Selection = addon.CreateEditModeSelection(self, uiName, hideLabel);
+
 		addon.AddModuleOptionExitMethod(self, RaidCheck.ExitEditMode);
+
 		LoadFramePosition();
 	end
+
 
 	function RaidCheck.EnterEditMode()
 		DummyFrame_Init();
@@ -1328,7 +1344,6 @@ do
 
 	function RaidCheck.ToggleEditMode()
 		local newState = not (DummyFrame and DummyFrame:IsVisible());
-
 		if newState then
 			RaidCheck.EnterEditMode();
 		else

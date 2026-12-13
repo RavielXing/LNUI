@@ -1,9 +1,10 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 addonTable.Display.RaidMarkerMixin = {}
 
 function addonTable.Display.RaidMarkerMixin:SetUnit(unit)
   self.unit = unit
-
   if self.unit then
     self:RegisterEvent("RAID_TARGET_UPDATE")
     self:UpdateMarker()
@@ -23,7 +24,6 @@ end
 
 function addonTable.Display.RaidMarkerMixin:UpdateMarker()
   local index = GetRaidTargetIndex(self.unit)
-
   if type(index) ~= "nil" then
     self:Show()
     SetRaidTargetIconTexture(self.marker, index)

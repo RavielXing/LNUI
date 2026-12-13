@@ -1,6 +1,7 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
-local isSyncing = false
 
+local isSyncing = false
 local function ApplyBlizzard()
   local backpackCurrencies = {}
 
@@ -12,17 +13,14 @@ local function ApplyBlizzard()
 
   for i = 1, addonTable.Constants.MaxPinnedCurrencies do
     local currencyID, _
-
     if C_CurrencyInfo and C_CurrencyInfo.GetBackpackCurrencyInfo then
       local currencyInfo = C_CurrencyInfo.GetBackpackCurrencyInfo(i)
-
       if currencyInfo then
         currencyID = currencyInfo.currencyTypesID
       end
     elseif GetBackpackCurrencyInfo then
       _, _, _, currencyID = GetBackpackCurrencyInfo(i)
     end
-
     if currencyID and existingCurrencies[currencyID] then
       table.insert(backpackCurrencies, currencyID)
     elseif currencyID then
@@ -33,11 +31,10 @@ local function ApplyBlizzard()
   end
 
   local tracked = addonTable.Config.Get(addonTable.Config.Options.CURRENCIES_TRACKED)
-  local seen = {}
 
+  local seen = {}
   for index = #tracked, 1, -1 do
     local details = tracked[index]
-
     if details.currencyID then
       if tIndexOf(backpackCurrencies, details.currencyID) == nil then
         table.remove(tracked, index)
@@ -57,20 +54,22 @@ local function ApplyBlizzard()
 end
 
 function addonTable.ItemViewCommon.SyncCurrenciesTrackedWithBlizzard()
-
   if isSyncing then
     return
   end
-
   isSyncing = true
+
   ApplyBlizzard()
+
+  -- Update currencies when they are watched/unwatched in Blizz UI
   EventRegistry:RegisterCallback("TokenFrame.OnTokenWatchChanged", function()
     ApplyBlizzard()
   end)
-
+  -- Needed to get currencies to load correctly on classic versions of WoW
   addonTable.Utilities.OnAddonLoaded("Blizzard_TokenUI", function()
     ApplyBlizzard()
 
+    -- Wrath Classic
     if ManageBackpackTokenFrame then
       hooksecurefunc("ManageBackpackTokenFrame", function()
         ApplyBlizzard()
@@ -80,29 +79,23 @@ function addonTable.ItemViewCommon.SyncCurrenciesTrackedWithBlizzard()
 end
 
 function addonTable.ItemViewCommon.SetCurrencyTrackedBlizzard(toTrackCurrencyID, state)
-
   if Syndicator.Constants.IsRetail or Syndicator.Constants.IsForever then
     C_CurrencyInfo.SetCurrencyBackpackByID(toTrackCurrencyID, state)
-  else
+  else -- Only versions of classic with currency (due to checks earlier)
     local index = 0
-
     while index < GetCurrencyListSize() do
       index = index + 1
       local _, isHeader, isHeaderExpanded = GetCurrencyListInfo(index)
-
       if isHeader then
         if not isHeaderExpanded then
           ExpandCurrencyList(index, 1)
         end
       else
         local link = C_CurrencyInfo.GetCurrencyListLink(index)
-
         if link ~= nil then
           local currencyID = tonumber((link:match("|Hcurrency:(%d+)")))
-
           if currencyID == toTrackCurrencyID then
             SetCurrencyBackpack(index, state and 1 or 0)
-
             return
           end
         end

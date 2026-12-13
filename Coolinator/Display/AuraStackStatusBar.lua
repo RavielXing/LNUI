@@ -1,5 +1,7 @@
 local addonTable = select(2, ...)
+
 local LSM = LibStub("LibSharedMedia-3.0")
+
 addonTable.Display.AuraStacksBaseMixin = {}
 
 function addonTable.Display.AuraStacksBaseMixin:OnLoad()
@@ -8,6 +10,7 @@ function addonTable.Display.AuraStacksBaseMixin:OnLoad()
   self:SetScript("OnEvent", self.OnEvent)
   self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
   self:SetCollapsesLayout(true)
+
   self.background = self:CreateTexture(nil, "BACKGROUND")
   self.background:SetPoint("CENTER")
   self.borderWrapper = CreateFrame("Frame", nil, self)
@@ -16,14 +19,15 @@ function addonTable.Display.AuraStacksBaseMixin:OnLoad()
   self.border:SetPoint("CENTER", self)
   self.borderMask = self:CreateMaskTexture()
   self.borderMask:SetAllPoints(self.background)
+
   self.background:AddMaskTexture(self.borderMask)
 end
 
 function addonTable.Display.AuraStacksBaseMixin:Setup(details)
   self.details = details
+
   self.sizingWidth, self.sizingHeight = nil, nil
   self.rawWidth, self.rawHeight = details.width * addonTable.Assets.BarBordersSize.width, details.height * addonTable.Assets.BarBordersSize.height
-
   if details.layout == "vertical" then
     local tmp = self.rawWidth
     self.rawWidth = self.rawHeight
@@ -34,8 +38,8 @@ function addonTable.Display.AuraStacksBaseMixin:Setup(details)
     includeSpellIDs = {[self.details.resource.spellID] = true},
     isFromPlayerOrPlayerPet = true,
   }
-  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
 
+  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
   if linked then
     for _, spellID in ipairs(linked) do
       self.include.includeSpellIDs[spellID] = true
@@ -46,6 +50,7 @@ function addonTable.Display.AuraStacksBaseMixin:Setup(details)
     self.StyleButton(self.helpfulButton, details)
     self.StyleButton(self.helpfulPetButton, details)
     self.StyleButton(self.harmfulButton, details)
+
     addonTable.Display.SetAuraSlotsFilters(self.index, self.include, self.include, self.details.playerSourced)
   end
 
@@ -54,29 +59,34 @@ function addonTable.Display.AuraStacksBaseMixin:Setup(details)
   local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
   assert(borderSliceDetails)
   local backgroundAsset = LSM:Fetch("statusbar", details.background.asset, true) or LSM:Fetch("statusbar", "MM: Solid White")
-  local rawWidth, rawHeight = details.width * addonTable.Assets.BarBordersSize.width, details.height * addonTable.Assets.BarBordersSize.height
 
+  local rawWidth, rawHeight = details.width * addonTable.Assets.BarBordersSize.width, details.height * addonTable.Assets.BarBordersSize.height
   if details.layout == "vertical" then
     local tmp = rawWidth
     rawWidth = rawHeight
     rawHeight = tmp
   end
-
   local borderWidth = rawWidth + (borderSliceDetails.padding.left + borderSliceDetails.padding.right) / 2
   local borderHeight = rawHeight + (borderSliceDetails.padding.top + borderSliceDetails.padding.bottom) / 2
+
   local lowerScale = 1/borderSliceDetails.scaleModifier
+
   self.rawWidth, self.rawHeight, self.borderWidth, self.borderHeight, self.lowerScale = rawWidth, rawHeight, borderWidth, borderHeight, lowerScale
+
   self.background:SetTexture(backgroundAsset)
   self.background:SetVertexColor(details.background.color.r, details.background.color.g, details.background.color.b, details.background.color.a)
   self.background:SetScale(borderSliceDetails.scaleModifier * details.scale)
+
   local maskDetails = borderDetails.mask
   self.borderMask:SetBlockingLoadsRequested(true)
   self.borderMask:SetTexture(maskDetails.file, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
   self.borderMask:SetTextureSliceMargins(maskDetails.margins.left, maskDetails.margins.top, maskDetails.margins.right, maskDetails.margins.bottom)
+
   self.border:SetTexture(borderSliceDetails.file)
   self.border:SetVertexColor(details.border.color.r, details.border.color.g, details.border.color.b, details.border.color.a)
   self.border:SetTextureSliceMargins(borderSliceDetails.margins.left, borderSliceDetails.margins.top, borderSliceDetails.margins.right, borderSliceDetails.margins.bottom)
   self.border:SetScale(borderSliceDetails.scaleModifier * details.scale)
+
   self.borderWrapper:SetFrameLevel(self:GetFrameLevel() + 5)
 end
 
@@ -89,7 +99,6 @@ function addonTable.Display.AuraStacksBaseMixin:Disable()
 end
 
 function addonTable.Display.AuraStacksBaseMixin:ApplyPadding(horizontal, vertical)
-
   if addonTable.Utilities.IsAurasRestricted() then
     return
   end
@@ -114,13 +123,16 @@ function addonTable.Display.AuraStacksBaseMixin:ApplyPadding(horizontal, vertica
       end, candidateFilters = self.include},
       self.details.playerSourced
     )
+
   else
     self.helpfulButton:SetSize(self.sizingWidth + horizontal, self.sizingHeight + vertical)
     self.helpfulButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.helpfulButton:SetFrameLevel(self:GetFrameLevel() + 1)
+
     self.helpfulPetButton:SetSize(self.sizingWidth + horizontal, self.sizingHeight + vertical)
     self.helpfulPetButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.helpfulPetButton:SetFrameLevel(self:GetFrameLevel() + 1)
+
     self.harmfulButton:SetSize(self.sizingWidth + horizontal, self.sizingHeight + vertical)
     self.harmfulButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.harmfulButton:SetFrameLevel(self:GetFrameLevel() + 1)
@@ -141,12 +153,10 @@ function addonTable.Display.AuraStacksBaseMixin:ApplySize(width, height)
   end
 
   local rawWidth, rawHeight = self.rawWidth * self.details.scale, self.rawHeight * self.details.scale
-
   if self.details.autoSize then
     if self.details.layout == "horizontal" and width ~= 0 then
       rawWidth = width or rawWidth
     end
-
     if self.details.layout == "vertical" and height ~= 0 then
       rawHeight = height or rawHeight
     end
@@ -157,6 +167,7 @@ function addonTable.Display.AuraStacksBaseMixin:ApplySize(width, height)
   statusWidth, statusHeight = rawWidth / self.details.scale, rawHeight / self.details.scale
   borderWidth = borderWidth + (statusWidth - self.rawWidth)
   borderHeight = borderHeight + (statusHeight - self.rawHeight)
+
   self.sizingWidth, self.sizingHeight = rawWidth, rawHeight
   self.statusWidth, self.statusHeight = statusWidth, statusHeight
   self.border:SetSize(borderWidth * self.lowerScale, borderHeight * self.lowerScale)
@@ -170,21 +181,18 @@ function addonTable.Display.AuraStacksBaseMixin:ApplySize(width, height)
 end
 
 function addonTable.Display.AuraStacksBaseMixin:OnShow()
-
   if self.index then
     addonTable.Display.SetAuraSlotsEnabled(self.index, true)
   end
 end
 
 function addonTable.Display.AuraStacksBaseMixin:OnHide()
-
   if self.index then
     addonTable.Display.SetAuraSlotsEnabled(self.index, false)
   end
 end
 
 function addonTable.Display.AuraStacksBaseMixin:OnEvent(_, restrictionType, state)
-
   if addonTable.Utilities.WillRestrictionApplySoon(restrictionType, state) then
     self.helpfulButton:SetAlpha(1)
     self.helpfulPetButton:SetAlpha(1)
@@ -193,9 +201,9 @@ function addonTable.Display.AuraStacksBaseMixin:OnEvent(_, restrictionType, stat
 end
 
 addonTable.Display.AuraStacksPipMixin = CreateFromMixins(addonTable.Display.AuraStacksBaseMixin)
-
 function addonTable.Display.AuraStacksPipMixin:OnLoad()
   addonTable.Display.AuraStacksBaseMixin.OnLoad(self)
+
   self.ButtonInit = function(auraButton)
     auraButton:SetMouseMotionEnabled(false)
     auraButton:SetIgnoringChildrenForBounds(true)
@@ -204,18 +212,22 @@ function addonTable.Display.AuraStacksPipMixin:OnLoad()
     auraButton.statusBar:SetStatusBarTexture(LSM:Fetch("statusbar", "MM: Solid Transparency"))
     auraButton.statusBar:SetPoint("CENTER")
     auraButton.statusBar:GetStatusBarTexture():AddMaskTexture(self.borderMask)
+
     auraButton:SetPoint("CENTER", self)
   end
 
   self.StyleButton = function(auraButton, details)
     auraButton:SetMouseMotionEnabled(addonTable.Config.Get(addonTable.Config.Options.SHOW_TOOLTIPS))
     auraButton.details = details
+
     local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "MM: 1px")
     assert(borderDetails)
     local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
     assert(borderSliceDetails)
     local foregroundAsset = LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "MM: Solid White")
+
     auraButton:SetApplicationBar(auraButton.statusBar, {maxApplications = self.applicationLimit, minApplications = self.minApplications})
+
     auraButton.statusBar:SetStatusBarTexture(foregroundAsset)
     auraButton.statusBar:GetStatusBarTexture():SetVertexColor(details.foreground.color.r, details.foreground.color.g, details.foreground.color.b)
     auraButton.statusBar:SetScale(borderSliceDetails.scaleModifier * details.scale)
@@ -235,12 +247,14 @@ function addonTable.Display.AuraStacksPipMixin:Setup(details)
   self.applicationLimit = details.index
   self.minApplications = details.index - 1
   self.cumulativeApplications = addonTable.Constants.AuraStackOverrides[details.resource.spellID] or C_Spell.GetSpellMaxCumulativeAuraApplications(details.resource.spellID)
+
   addonTable.Display.AuraStacksBaseMixin.Setup(self, details)
 end
 
 local textsByKey = {
   Applications = "applications",
 }
+
 local formatter = C_StringUtil.CreateNumericRuleFormatter()
 formatter:AddBreakpoint({
   threshold = 0,
@@ -250,10 +264,11 @@ formatter:AddBreakpoint({
   threshold = 1,
   format = "%d",
 })
-addonTable.Display.AuraStacksBarMixin = CreateFromMixins(addonTable.Display.AuraStacksBaseMixin)
 
+addonTable.Display.AuraStacksBarMixin = CreateFromMixins(addonTable.Display.AuraStacksBaseMixin)
 function addonTable.Display.AuraStacksBarMixin:OnLoad()
   addonTable.Display.AuraStacksBaseMixin.OnLoad(self)
+
   self.ButtonInit = function(auraButton)
     auraButton:SetMouseMotionEnabled(false)
     auraButton:SetIgnoringChildrenForBounds(true)
@@ -261,32 +276,40 @@ function addonTable.Display.AuraStacksBarMixin:OnLoad()
     auraButton.statusBar:SetPoint("CENTER")
     auraButton.statusBar:SetStatusBarTexture(LSM:Fetch("statusbar", "MM: Solid Transparency"))
     auraButton.statusBar:GetStatusBarTexture():AddMaskTexture(self.borderMask)
+
     auraButton.statusBar:SetPoint("CENTER")
+
     auraButton.TextsContainer = CreateFrame("Frame", nil, auraButton)
     auraButton.TextsContainer:SetAllPoints(auraButton.statusBar)
     auraButton.TextsContainer.Applications = auraButton.TextsContainer:CreateFontString(nil, nil, "NumberFontNormal")
     auraButton:SetApplicationCount(auraButton.TextsContainer.Applications, {formatter = formatter})
+
     auraButton:SetPoint("CENTER", self)
   end
 
   self.StyleButton = function(auraButton, details)
     auraButton:SetMouseMotionEnabled(addonTable.Config.Get(addonTable.Config.Options.SHOW_TOOLTIPS))
     auraButton.details = details
+
     local borderDetails = LSM:Fetch("ninesliceborder", details.border.asset, true) or LSM:Fetch("ninesliceborder", "MM: 1px")
     assert(borderDetails)
     local borderSliceDetails = LSM:Fetch("nineslice", borderDetails.nineslice)
     assert(borderSliceDetails)
     local foregroundAsset = LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "MM: Solid White")
+
     auraButton:SetApplicationBar(auraButton.statusBar, {maxApplications = self.applicationLimit, interpolation = Enum.StatusBarInterpolation.ExponentialEaseOut})
+
     auraButton.statusBar:SetStatusBarTexture(foregroundAsset)
     auraButton.statusBar:GetStatusBarTexture():SetVertexColor(details.foreground.color.r, details.foreground.color.g, details.foreground.color.b)
     auraButton.statusBar:SetScale(borderSliceDetails.scaleModifier * details.scale)
+
     auraButton.TextsContainer:SetFrameLevel(auraButton.statusBar:GetFrameLevel() + 4)
     addonTable.Display.ApplyTexts(auraButton, details, textsByKey, details.scale)
   end
 
   self.SizeButton = function(auraButton, width, height)
     auraButton.statusBar:SetSize(self.statusWidth * self.lowerScale, self.statusHeight * self.lowerScale)
+
     auraButton.sizingWidth, auraButton.sizingHeight = self.sizingWidth, self.sizingHeight
     auraButton.TextsContainer.Applications:ClearAllPoints()
     addonTable.Display.SizeTextsForBar(auraButton, self.details, textsByKey, self.details.scale)
@@ -296,6 +319,8 @@ end
 function addonTable.Display.AuraStacksBarMixin:Setup(details)
   self.applicationLimit = addonTable.Constants.AuraStackOverrides[details.resource.spellID] or C_Spell.GetSpellMaxCumulativeAuraApplications(details.resource.spellID)
   self.minApplications = 0
+
   self:Show()
+
   addonTable.Display.AuraStacksBaseMixin.Setup(self, details)
 end

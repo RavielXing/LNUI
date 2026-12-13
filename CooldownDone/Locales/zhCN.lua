@@ -3,7 +3,9 @@ if not(GetLocale() == "zhCN") then
 end
 
 local ADDON_NAME, CooldownDone = ...
+
 local L = CooldownDone.Locale
+
 L["addonName"] = "CD 就绪"
 L["UnknownSpell"] = "未知法术"
 L["UnknownItem"] = "未知物品"
@@ -40,3 +42,4 @@ L["AddBuff"] = "添加 BUFF"
 L["AddBuffTooltip"] = "输入 ID 后点击按钮"
 L["ERR_PlaySoundFile"] = "播放声音文件出错"
 L["ERR_InCombatSettings"] = "战斗中，请脱战后重试"
+

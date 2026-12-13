@@ -153,25 +153,9 @@ talkingHeadWatcher:SetScript("OnEvent", function(_, event, arg)
     end
 end)
 
+-- 与“双击空格关闭台词窗口”的联动在配置里处理（CfgLNui.lua），这里只管开关本身，lnui
 _G["U1Toggle_SkipTalkingHead"] = function(enable, loading)
     skipTalkingHead = enable
-
-    if enable and not loading then
-        local value, cfg = U1GetCfgValue("LNui", "shuangjikongge", true)
-
-        if cfg and value then
-            U1SaveDBValue(cfg, false)
-            U1CfgCallBack(cfg, false, false)
-            U1Message(LOCALE_zhCN and "已同时关闭“双击空格关闭台词窗口”功能。" or "已同時關閉「雙擊空格關閉臺詞窗口」功能。", 0.2, 1.0, 0.2)
-            C_Timer.After(0, function()
-                local u = UUI and UUI()
-
-                if u and u.right and u.right.addonName and UUI.Right and UUI.Right.ShowPageBucket then
-                    UUI.Right.ShowPageBucket(u.right.addonName)
-                end
-            end)
-        end
-    end
 
     ApplySkipTalkingHead()
 end

@@ -1,17 +1,19 @@
 local _, ADDON = ...
-local button, tooltip, doStrip
-ADDON.UI:RegisterUIOverhaulCallback(function(frame)
 
+local button, tooltip, doStrip
+
+ADDON.UI:RegisterUIOverhaulCallback(function(frame)
     if frame ==  MountJournal then
         doStrip = true
     end
 end)
 
 local function BuildButton()
+
     local frame = CreateFrame("Button", "MJEMountSpecialButton", nil, "InsecureActionButtonTemplate,UIPanelButtonNoTooltipTemplate")
     frame:SetText("!")
-    frame:HookScript("OnEnter", function()
 
+    frame:HookScript("OnEnter", function()
         if not tooltip then
             tooltip = CreateFrame("GameTooltip", "MJEMountSpecialButtonToolTip", MountJournal, "SharedTooltipTemplate")
         end
@@ -22,29 +24,27 @@ local function BuildButton()
         GameTooltip_AddInstructionLine(tooltip, ADDON.Api:GetKeyBindingString("CLICK MJEMountSpecialButton:LeftButton"))
         tooltip:Show()
     end)
-
     frame:HookScript("OnLeave", function()
         tooltip:Hide()
     end)
-
     frame.tooltipText = "/mountspecial"
+
     frame:GetFontString():SetJustifyV("MIDDLE")
     frame:SetWidth(frame:GetFontString():GetStringWidth() + 30)
     frame:SetAttributeNoHandler("type", "macro")
     frame:SetAttributeNoHandler("typerelease", "macro")
     frame:SetAttributeNoHandler("macrotext", "/mountspecial");
     frame:SetAttributeNoHandler("pressAndHoldAction", "1");
+
     frame:RegisterEvent("PLAYER_REGEN_DISABLED")
     frame:RegisterEvent("PLAYER_REGEN_ENABLED")
     frame:SetScript("OnEvent", function(self, event)
-
         if event =="PLAYER_REGEN_DISABLED" then
             self:Disable()
         elseif event =="PLAYER_REGEN_ENABLED" and ADDON:IsPlayerMounted() then
             self:Enable()
         end
     end)
-
     if not ADDON:IsPlayerMounted() then
         frame:Disable()
     end
@@ -61,25 +61,26 @@ end)
 ADDON.Events:RegisterCallback("OnLogin", function()
     button = BuildButton()
 end, "mountspecial button")
+
 ADDON.Events:RegisterCallback("loadUI", function()
     button:SetParent(MountJournal)
     button:SetPoint("LEFT", MountJournalMountButton, "RIGHT", 3, 0)
-    local ElvSkin = ADDON.UI:GetElvUI('Skins')
 
+    local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if doStrip and ElvSkin then
         ElvSkin:HandleButton(button)
     end
 
     ADDON:ApplySetting('showMountspecialButton', ADDON.settings.ui.showMountspecialButton)
 end, "mountspecial button")
-ADDON.Events:RegisterCallback("OnMountDown", function(...)
 
+ADDON.Events:RegisterCallback("OnMountDown", function(...)
     if button then
         button:Disable()
     end
 end, 'mountspecial button')
-ADDON.Events:RegisterCallback("OnMountUp", function(...)
 
+ADDON.Events:RegisterCallback("OnMountUp", function(...)
     if button and not InCombatLockdown() then
         button:Enable()
     end

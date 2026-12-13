@@ -1,9 +1,12 @@
 -- 勾选框：暴雪标准的小方框，字写在框右边，点字也算点框。
 -- 业务会直接读.Text（量字宽对齐、改颜色），这个字段名不能改。
 local UI = LibStub('FoehnUI-1.0')
+
 local CheckBox = UI:NewClass('CheckBox', 'CheckButton')
+
 local BOX_SIZE = 20
 local TEXT_GAP = 2
+
 local TEXTURE_UP = [[Interface\Buttons\UI-CheckBox-Up]]
 local TEXTURE_DOWN = [[Interface\Buttons\UI-CheckBox-Down]]
 local TEXTURE_CHECK = [[Interface\Buttons\UI-CheckBox-Check]]
@@ -17,6 +20,7 @@ function CheckBox:Constructor()
     self:SetCheckedTexture(TEXTURE_CHECK)
     self:SetDisabledCheckedTexture(TEXTURE_CHECK_DISABLED)
     self:SetHighlightTexture(TEXTURE_HIGHLIGHT, 'ADD')
+
     self.Text = self:CreateFontString(nil, 'OVERLAY')
     self.Text:SetPoint('LEFT', self, 'RIGHT', TEXT_GAP, 0)
     self:SetFontString(self.Text)

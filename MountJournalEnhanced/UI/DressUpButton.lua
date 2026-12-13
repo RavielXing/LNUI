@@ -3,24 +3,23 @@ local _, ADDON = ...
 local function createJournalButton()
 
     if DressUpFrame.ModelScene then
+
         local AceGUI = LibStub("AceGUI-3.0")
+
         local button = AceGUI:Create("Button")
         button:SetParent({ content = DressUpFrame })
         button:SetText(ADDON.L.DRESSUP_LABEL)
         button:SetAutoWidth(true)
-
         if button.frame:GetWidth() < 81 then
             button:SetWidth(81)
         end
-
         button:SetHeight(22)
         button:SetPoint("BOTTOMLEFT", DressUpFrame, "BOTTOMLEFT", 7, 4)
+
         button:SetCallback("OnClick", function(self)
             local parentFrame = self.parent.content
-
             if parentFrame.mode == "mount" then
                 local mountId = parentFrame:GetAttribute("mountID")
-
                 if mountId then
                     SetCollectionsJournalShown(true, COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS);
                     ADDON.Api:SetSelected(mountId)
@@ -31,9 +30,7 @@ local function createJournalButton()
         hooksecurefunc(DressUpFrame.ModelScene, "ClearScene", function()
             button.frame:Hide()
         end)
-
         hooksecurefunc(DressUpFrame.ModelScene, "AttachPlayerToMount", function()
-
             if ADDON.settings.ui.previewButton then
                 button.frame:Show()
             end
@@ -44,12 +41,12 @@ local function createJournalButton()
 end
 
 local inititalized = false
-ADDON:RegisterUISetting('previewButton', true, ADDON.L.SETTING_PREVIEW_LINK, function(flag)
 
+ADDON:RegisterUISetting('previewButton', true, ADDON.L.SETTING_PREVIEW_LINK, function(flag)
     if flag and not inititalized then
         createJournalButton()
-        hooksecurefunc("DressUpMount", function(mountId)
 
+        hooksecurefunc("DressUpMount", function(mountId)
             if mountId then
                 DressUpFrame:SetAttributeNoHandler("mountID", mountId)
             end

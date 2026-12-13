@@ -1,8 +1,8 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorSingleViewBankViewWarbandViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewWarbandViewMixin)
 
 function BaganatorSingleViewBankViewWarbandViewMixin:GetSearchMatches()
-
   if self.Container.BankTabLive:IsShown() then
     return self.Container.BankTabLive.SearchMonitor:GetMatches()
   else
@@ -24,10 +24,14 @@ function BaganatorSingleViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
 
   self.Container.BankTabLive:SetShown(self.isLive and self.currentTab > 0)
   self.Container.BankTabCached:SetShown(not self.isLive and self.currentTab > 0)
+
   self.Container.BankUnifiedLive:SetShown(self.isLive and self.currentTab == 0)
   self.Container.BankUnifiedCached:SetShown(not self.isLive and self.currentTab == 0)
+
   local bankWidth = addonTable.Config.Get(addonTable.Config.Options.WARBAND_BANK_VIEW_WIDTH)
+
   local refresh = self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] or self.refreshState[addonTable.Constants.RefreshReason.ItemTextures] or self.refreshState[addonTable.Constants.RefreshReason.Flow] or self.refreshState[addonTable.Constants.RefreshReason.Layout]
+
   local activeBank
 
   if self.currentTab > 0 then
@@ -50,7 +54,6 @@ function BaganatorSingleViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
     if refresh then
       local warbandData = Syndicator.API.GetWarband(1)
       local bagData = {}
-
       for _, tab in ipairs(warbandData.bank) do
         table.insert(bagData, tab.slots)
       end
@@ -60,7 +63,6 @@ function BaganatorSingleViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
   end
 
   self.searchToApply = self.searchToApply or refresh
-
   if self.searchToApply then
     local searchText = self:GetParent().SearchWidget.SearchBox:GetText()
     self:ApplySearch(searchText)
@@ -68,14 +70,19 @@ function BaganatorSingleViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
+
     self.bankHeight = activeBank:GetHeight()
+
     activeBank:ClearAllPoints()
     activeBank:SetPoint("TOPLEFT", 0, 0)
+
     self.Container:SetSize(math.max(activeBank:GetWidth(), self:GetButtonsWidth(sideSpacing)), self.bankHeight)
   end
 
   addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
+
   self:OnFinished()
+
   self:GetParent():OnTabFinished()
 end
 

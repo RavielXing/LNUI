@@ -1,5 +1,7 @@
 if not LOCALE_zhTW then return end
+
 local L = select( 2, ...).L
+
 L["%s in Utilities must be enabled to make this indicator work."] = "要使用此指示器，必須先啟用工具標籤頁面中的 %s 功能。"
 L["%s is required"] = "需要%s"
 L["%s lock %s on %s."] = "%s將%s鎖定在%s。"
@@ -136,6 +138,7 @@ L["clear unit"] = "清空單位"
 L["cleuAurasTips"] = "通過戰鬥記錄事件找出看不到的法術效果"
 L["Click to preview"] = "點一下預覽"
 L["Click-Castings"] = "滑鼠點擊施法"
+-- fix from MiliUI: click-casting hints
 L["Click-Casting Hints"] = "滑鼠施法提示"
 L["CLICK_CASTING_HINTS_TIPS"] = "把滑鼠點擊施法設定的法術排成一列顯示在畫面上，附上按鍵與冷卻。預設附著在單位框架旁邊；取消附著後可以解鎖自由拖動。"
 L["CLICK_CASTING_HINTS_JUMP_TIPS"] = "點一下前往「工具 > 滑鼠施法提示」，可以把下面這些設定顯示成畫面上的一列圖示。"
@@ -166,6 +169,9 @@ L["Color By"] = "著色"
 L["Color by Remaining Time"] = "按照持續時間上色"
 L["Pandemic"] = "無損刷新"
 L["Recolor while the aura is in the window where recasting wastes none of its remaining time (Blizzard calls this \"Pandemic\")."] = "光環進入重新施放後不會浪費剩餘時間的區間時換色（暴雪稱為『Pandemic』）"
+L["Remaining Percent"] = "剩餘百分比"
+L["Remaining Seconds"] = "剩餘秒數"
+L["Several colors can apply at once: the smaller threshold of a type wins, and between types it is seconds > Pandemic > percent."] = "同時符合多個條件時：同類型以較小的門檻優先，不同類型之間是 秒數 > 無損刷新 > 百分比。"
 L["Glow Timing"] = "發光時機"
 L["While the aura is present"] = "光環存在時"
 L["During the Pandemic window"] = "無損刷新期間"
@@ -239,6 +245,7 @@ L["bossBadge"] = "首領技能驚嘆號"
 L["bossBadgeTips"] = "「首領／職責減益」這一類的圖示，|左上角會加一個黑邊的黃色小驚嘆號。"
 L["dispelBadge"] = "可驅散加號"
 L["dispelBadgeTips"] = "你目前專精能驅散的減益，|圖示右上角會加一個黑邊的白色「＋」。|這裡顯示的每一類減益都適用。"
+L["showTooltipTips"] = "滑鼠移到圖示上，顯示該光環的浮動提示。|由遊戲本身繪製，戰鬥中也有效。|圖示仍然可以點擊穿透。"
 L["Dispels"] = "驅散"
 L["Display a gradient texture when the unit receives a heal from your certain healing spells."] = "當單位受到你的特定治療法術的治療時，顯示漸層材質。"
 L["Display elapsed time since debuff applied"] = "顯示得到減益後經過的時間"
@@ -654,10 +661,12 @@ L["Show while in a raid"] = "在團隊中時顯示"
 L["Show while not in a group"] = "不在隊伍中時顯示"
 L["showAllSpells"] = "顯示所有法術"
 L["showAnimation"] = "顯示冷卻動畫效果"
+-- fix from MiliUI: per-indicator cooldown animation style
 L["Cooldown Animation"] = "冷卻動畫"
 L["Border Countdown"] = "外框倒數"
 L["Clock Sweep"] = "時鐘掃描"
 L["Falling Shadow"] = "陰影下落"
+-- fix from MiliUI: per-indicator icon ring colour
 L["By Aura Type"] = "依光環類型"
 L["showBackground"] = "顯示背景"
 L["showDuration"] = "顯示持續時間文字"
@@ -801,12 +810,15 @@ L["You can config debuffs in %s"] = "你可以在 %s 中設定減益法術"
 L["You can move it in Preview mode"] = "可以在 \"預覽\" 模式中移動它"
 L["You can't do that while in combat."] = "你不可以在戰鬥中這麼做。"
 L["You don't have permission to do this"] = "你沒有權限這樣做"
+
 -- fix from MiliUI: 分享按鈕不再自己開聊天輸入框
 L["Open the chat edit box first (press Enter), then click Share."] = "請先按 Enter 打開聊天輸入框，再按分享。"
+
 -- fix from MiliUI: 最大生命值降低
 L["Max Health Reduction"] = "最大生命值降低"
 L["Debuffs that lower maximum health, e.g. some dungeon trash."] = "把最大生命值壓低的減益效果，例如部分地城小怪。"
 L["The bar shortens by that share; the lost part takes this color."] = "血條會照比例縮短，少掉的那段畫成這個顏色。"
+
 -- fix from MiliUI: 除錯主控台
 L["Debug Console"] = "除錯主控台"
 L["Select All"] = "全選"
@@ -819,10 +831,12 @@ L["—— Above: log from before the last reload ——"] = "—— 以上是上
 L["toggle the debug console"] = "開關除錯主控台"
 L["aura display diagnostics (inspect, gate, test...)"] = "光環顯示除錯工具（inspect、gate、test…）"
 L["show this command list"] = "顯示這份指令清單"
+
 -- fix from MiliUI: 光環倒數的時間格式
 L["Duration Text Format"] = "持續時間文字格式"
 L["Minutes (%s)"] = "分鐘（%s）"
 L["Minutes:Seconds (%s)"] = "分:秒（%s）"
+
 -- fix from MiliUI: 永恆的名字顯示姓氏
 L["Show surnames in names"] = "名字顯示姓氏"
 L["Adds the surname after every name. Turn it off if names get cut short; players with a nickname still show only the nickname."] = "所有名字後面都會接上姓氏。名字被截斷的話可以關掉；有暱稱的人照樣只顯示暱稱。"

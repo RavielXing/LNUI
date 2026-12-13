@@ -1,8 +1,10 @@
 local _, addon = ...
+
 addon.indexes = {
     collected = {},
     byWord = {},
 }
+
 addon.indexesBuilt = false
 addon.byWordIndexBuilt = false
 
@@ -17,7 +19,6 @@ function addon:ResetAllIndexFlags()
     self.craftingIndexBuilt = false
     self.pvpIndexBuilt = false
     self.renownIndexBuilt = false
-
     if self.ResetZoneIndex then
         self:ResetZoneIndex()
     end
@@ -29,23 +30,20 @@ local function AddToIndex(index, key, recordID)
 end
 
 local function StripSourceMarkup(text)
-
     if C_StringUtil and C_StringUtil.StripHyperlinks then
         return tostring(C_StringUtil.StripHyperlinks(text, false, false, true, false, false))
     end
-
     return text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|n", " ")
 end
 
 function addon:BuildCollectedIndex()
-
     if not self.dataLoaded then
         self:Debug("Cannot build indexes: data not loaded")
-
         return
     end
 
     local startTime = debugprofilestop()
+
     wipe(self.indexes.collected)
 
     for recordID, record in pairs(self.decorRecords) do
@@ -56,6 +54,7 @@ function addon:BuildCollectedIndex()
 
     self.indexesBuilt = true
     wipe(self.countCache)
+
     local elapsedMs = math.floor(debugprofilestop() - startTime)
     self:Debug(string.format("Built collected index in %d ms", elapsedMs))
 end
@@ -63,11 +62,12 @@ end
 function addon:BuildWordIndex()
     if not self.dataLoaded then return end
     if self.byWordIndexBuilt then return end
+
     local startTime = debugprofilestop()
+
     wipe(self.indexes.byWord)
 
     local function TokenizeIntoIndex(text, recordID)
-
         for word in string.gmatch(text, "%w+") do
             if #word >= 2 then
                 AddToIndex(self.indexes.byWord, word, recordID)
@@ -76,7 +76,6 @@ function addon:BuildWordIndex()
     end
 
     local function IndexRecord(recordID, record)
-
         if record.name then
             TokenizeIntoIndex(self:NormalizeSearchText(record.name), recordID)
         end
@@ -105,7 +104,6 @@ function addon:BuildWordIndex()
         for _, vendorEntry in pairs(self.vendorIndex) do
             if vendorEntry.npcName and vendorEntry.decorIds then
                 local nameLower = self:NormalizeSearchText(vendorEntry.npcName)
-
                 for _, decorId in ipairs(vendorEntry.decorIds) do
                     TokenizeIntoIndex(nameLower, decorId)
                 end
@@ -115,15 +113,12 @@ function addon:BuildWordIndex()
 
     if self.GetRenownSourcesForDecor then
         if not self.renownIndexBuilt then self:BuildRenownIndex() end
-
         for decorId, sources in pairs(self.renownSourcesByDecorID or {}) do
             for _, source in ipairs(sources) do
                 local faction = source.faction
-
                 if faction and faction.label then
                     TokenizeIntoIndex(self:NormalizeSearchText(faction.label), decorId)
                 end
-
                 if faction and faction.localizedLabel and faction.localizedLabel ~= faction.label then
                     TokenizeIntoIndex(self:NormalizeSearchText(faction.localizedLabel), decorId)
                 end
@@ -132,30 +127,27 @@ function addon:BuildWordIndex()
     end
 
     self.byWordIndexBuilt = true
+
     local elapsedMs = math.floor(debugprofilestop() - startTime)
     self:Debug(string.format("Built word index in %d ms", elapsedMs))
 end
 
 function addon:SearchByText(searchText)
-
     if not searchText or searchText == "" then
         return self:GetAllRecordIDs()
     end
 
     local results = {}
     local searchLower = self:NormalizeSearchText(searchText)
-
     if string.match(searchLower, "^%d+%.%d+$") or string.match(searchLower, "^%d+%.%d+%.%d+$") then
         for recordID, patch in pairs(self.DecorAddedPatchByRecordID or {}) do
             if patch == searchLower then
                 local record = self:ResolveRecord(recordID)
-
                 if record then
                     table.insert(results, recordID)
                 end
             end
         end
-
         return results
     end
 
@@ -173,7 +165,6 @@ function addon:SearchByText(searchText)
 
     local firstWord = words[1]
     local candidates = {}
-
     for indexWord, recordIDs in pairs(self.indexes.byWord) do
         if string.find(indexWord, firstWord, 1, true) then
             for recordID in pairs(recordIDs) do
@@ -183,15 +174,14 @@ function addon:SearchByText(searchText)
     end
 
     if not next(candidates) then return results end
-    local cleanedSourceCache = {}
 
+    local cleanedSourceCache = {}
     local function getCleanedSource(record)
         if not record.sourceText or record.sourceText == "" then return nil end
         local cached = cleanedSourceCache[record]
         if cached then return cached end
         local lower = self:NormalizeSearchText(StripSourceMarkup(record.sourceText))
         cleanedSourceCache[record] = lower
-
         return lower
     end
 
@@ -206,13 +196,11 @@ function addon:SearchByText(searchText)
                 found = true
             else
                 local record = self:GetRecord(recordID)
-
                 if record then
                     if record.name and string.find(self:NormalizeSearchText(record.name), word, 1, true) then
                         found = true
                     elseif record.sourceText then
                         local cleanSource = getCleanedSource(record)
-
                         if cleanSource and string.find(cleanSource, word, 1, true) then
                             found = true
                         end
@@ -241,6 +229,7 @@ end
 
 local function EnsureRecordSourceSets(owner)
     if owner.recordSourceSetsBuilt then return end
+
     owner.achievementSourceDecorIds = owner.achievementSourceDecorIds or {}
     owner.craftingSourceDecorIds = owner.craftingSourceDecorIds or {}
     wipe(owner.achievementSourceDecorIds)
@@ -268,7 +257,6 @@ function addon:GetRecordSourceKind(recordID)
     if not self.achievementIndexBuilt and self.BuildAchievementIndex then
         self:BuildAchievementIndex()
     end
-
     if self.DecorVendorGateRewards and self.DecorVendorGateRewards[id] then
         return "ACHIEVEMENTS"
     end
@@ -282,7 +270,6 @@ function addon:GetRecordSourceKind(recordID)
     end
 
     EnsureRecordSourceSets(self)
-
     if self.achievementSourceDecorIds and self.achievementSourceDecorIds[id] then
         return "ACHIEVEMENTS"
     end
@@ -290,7 +277,6 @@ function addon:GetRecordSourceKind(recordID)
     if not self.decorDropSourceText and self.BuildDropSourceLookup then
         self:BuildDropSourceLookup()
     end
-
     if self.GetDropSourceText and self:GetDropSourceText(id) then
         return "DROPS"
     end

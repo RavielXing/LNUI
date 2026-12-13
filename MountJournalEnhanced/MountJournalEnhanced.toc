@@ -10,14 +10,14 @@
 ## Category-zhTW: 介面增強
 ## Notes: Extends the default Mount Journal
 ## Author: eXochron
-## Version: 2.57.0
+## Version: 2.58.0
 ## SavedVariablesPerCharacter: MJEPersonalSettings
 ## SavedVariables: MJEGlobalSettings, MJETrackingData
 ## X-Curse-Project-ID: 86372
 ## X-Wago-ID: nQN5m7NB
 
 Libs\LibCopyDialog\LibCopyDialog.lua
-Libs\MountsRarity-2.0\MountsRarity-2.0.xml [AllowLoadGameType standard]
+Libs\MountsRarity-2.0\MountsRarity-2.0.xml [AllowLoadGameType mainline]
 
 Locals.lua
 Database\Database.lua
@@ -25,9 +25,10 @@ Database\colors.db.lua
 Database\customization.db.lua
 Database\families.db.lua
 Database\restrictions.db.lua
-Database\sources.db.lua
+Database\sources.db.lua [ExcludeLoadGameType forever]
 Database\tradable.db.lua
 Database\classic.db.lua [AllowLoadGameType classic]
+Database\forever.db.lua [AllowLoadGameType forever][ExcludeLoadGameType classic]
 
 PlayerConditions.lua
 Filters.lua
@@ -49,10 +50,10 @@ UI\EnhancedList.lua
 UI\EnhancedDisplay.lua
 UI\EnhancedToolbar.lua
 UI\CompactMountList.lua
-UI\AchievementPoints.lua
+UI\AchievementPoints.lua [ExcludeLoadGameType forever]
 UI\MountCount.lua
 UI\DisplayDirector.lua
-UI\EquipmentSlot.lua
+UI\EquipmentSlot.lua [ExcludeLoadGameType forever]
 UI\FavoritesMenu.lua
 UI\FilterDropdown\Main.lua
 UI\FilterDropdown\Color.lua
@@ -62,19 +63,19 @@ UI\FilterDropdown\Sort.lua
 UI\DisplayBackground.lua
 UI\DisplayCamera.lua
 UI\DisplayText.lua
-UI\DRIVEButton.lua
+UI\DRIVEButton.lua [AllowLoadGameType standard]
 UI\SkyridingButtons.lua [AllowLoadGameType standard]
 UI\SyncTarget.lua
 UI\Resize.lua
 UI\DisplayStatistics.lua
 UI\Hotkeys.lua
 UI\MountListDropDown.lua
-UI\MountSpecialButton.lua
+UI\MountSpecialButton.lua [ExcludeLoadGameType forever]
 UI\PetAssignment.lua
 UI\SettingsDropDown.lua
 # no mount preview possible yet in classic
-UI\DressUpButton.lua  [AllowLoadGameType standard]
-UI\RarityNames.lua  [AllowLoadGameType standard]
+UI\DressUpButton.lua [ExcludeLoadGameType classic]
+UI\RarityNames.lua [AllowLoadGameType mainline]
 UI\SummonRandomButton.lua [AllowLoadGameType classic]
 UI\BlizzFixes.lua
 UI\Notes.lua

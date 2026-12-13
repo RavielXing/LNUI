@@ -44,7 +44,9 @@ NewModule 的步骤（顺序是语义的一部分）
   function Panel:SetArguments(tab) self.tab = tab end
   Addon:ShowModule('Panel', 2)
 ]==]
+
 local MAJOR, MINOR = 'FoehnModule-1.0', 1
+
 -- 对外错误串，调用方和用户看到的就是这些字，必须逐字保持。
 local ERR_NAME_TYPE = "Usage: NewModule([object,] name, [prototype, [lib, lib, lib, ...]): 'name' - string expected got '%s'."
 local ERR_PROTOTYPE_TYPE = "Usage: NewModule([object,] name, [prototype, [lib, lib, lib, ...]): 'prototype' - table (prototype), string (lib) or nil expected got '%s'."
@@ -55,14 +57,15 @@ local ERR_HIDE_MISSING = "Cannot hide module '%s' (module not exists)"
 local ERR_HIDE_NOT_UI = "Cannot hide module '%s' (is not uiobject)"
 local ERR_TOGGLE_MISSING = "Cannot toggle module '%s' (module not exists)"
 local ERR_TOGGLE_NOT_UI = "Cannot toggle module '%s' (is not uiobject)"
+
 -- 模块在 AceAddon 登记的全名：<插件名>_<模块名>
 local FULL_NAME_FORMAT = '%s_%s'
 -- 这个名字的模块自己管显隐，不交给暴雪的面板布局
 local SELF_MANAGED_PANEL = 'MainPanel'
 -- Embed 拷给插件对象的方法
 local EMBED_METHODS = { 'NewModule', 'ShowModule', 'HideModule', 'ToggleModule' }
-local lib = LibStub:NewLibrary(MAJOR, MINOR)
 
+local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then
     return
 end
@@ -70,7 +73,9 @@ end
 local type, pairs, select, tostring, error, xpcall = type, pairs, select, tostring, error, xpcall
 local format, tinsert = string.format, table.insert
 local geterrorhandler = geterrorhandler
+
 local AceAddon = LibStub('AceAddon-3.0')
+
 -- 模块对象上的 IsModule；AceAddon 给普通插件对象的版本返回 false。
 local function isModule()
     return true
@@ -84,7 +89,6 @@ end
 function lib:NewModule(objectOrName, ...)
     -- libsFrom：... 里第几个开始是嵌库名（前面是 name、prototype）
     local object, name, prototype, libsFrom
-
     if type(objectOrName) == 'table' then
         object, libsFrom = objectOrName, 3
         name, prototype = ...
@@ -94,31 +98,27 @@ function lib:NewModule(objectOrName, ...)
     end
 
     local nameType, prototypeType = type(name), type(prototype)
-
     if nameType ~= 'string' then
         error(ERR_NAME_TYPE:format(nameType), 2)
     end
-
     if prototypeType ~= 'string' and prototypeType ~= 'table' and prototypeType ~= 'nil' then
         error(ERR_PROTOTYPE_TYPE:format(prototypeType), 2)
     end
-
     if self.modules[name] then
         error(ERR_NAME_TAKEN:format(name), 2)
     end
 
     local fullName = format(FULL_NAME_FORMAT, self.name or tostring(self), name)
     local module
-
     if object then
         module = AceAddon:NewAddon(object, fullName)
     else
         module = AceAddon:NewAddon(fullName)
     end
-
     module.IsModule = isModule
     module:SetEnabledState(self.defaultModuleState)
     module.moduleName = name
+
     -- EmbedLibraries 找不到库时按“再往上两帧”报错，所以这里必须直接调它（不包函数、不尾调用），
     -- 报错才会落在调用 NewModule 的那一行。
     if prototypeType == 'string' then
@@ -126,13 +126,11 @@ function lib:NewModule(objectOrName, ...)
     else
         AceAddon:EmbedLibraries(module, select(libsFrom, ...))
     end
-
     AceAddon:EmbedLibraries(module, unpack(self.defaultModuleLibraries))
 
     if prototypeType ~= 'table' then
         prototype = self.defaultModulePrototype
     end
-
     if type(prototype) == 'table' then
         for key, value in pairs(prototype) do
             module[key] = value
@@ -140,14 +138,12 @@ function lib:NewModule(objectOrName, ...)
     end
 
     local onCreated = self.OnModuleCreated
-
     if onCreated then
         xpcall(onCreated, reportError, self, module)
     end
 
     self.modules[name] = module
     tinsert(self.orderedModules, module)
-
     return module
 end
 
@@ -155,52 +151,40 @@ end
 -- level 3：本函数 → Show/Hide/ToggleModule → 调用它们的那一行。不能被尾调用，否则层数会错。
 local function findUIModule(addon, name, missingMessage, notUIMessage)
     local module = addon:GetModule(name, true)
-
     if not module then
         error(missingMessage:format(name), 3)
     end
-
     if type(module[0]) ~= 'userdata' or not module.GetObjectType then
         error(notUIMessage:format(name), 3)
     end
-
     return module
 end
 
 function lib:ShowModule(name, ...)
     local module = findUIModule(self, name, ERR_SHOW_MISSING, ERR_SHOW_NOT_UI)
-
     if name == SELF_MANAGED_PANEL then
         module:Hide()
         module:Show()
-
         return
     end
-
     HideUIPanel(module)
-
     if type(module.SetArguments) == 'function' then
         module:SetArguments(...)
     end
-
     ShowUIPanel(module)
 end
 
 function lib:HideModule(name)
     local module = findUIModule(self, name, ERR_HIDE_MISSING, ERR_HIDE_NOT_UI)
-
     if name == SELF_MANAGED_PANEL then
         module:Hide()
-
         return
     end
-
     HideUIPanel(module)
 end
 
 function lib:ToggleModule(name, ...)
     local module = findUIModule(self, name, ERR_TOGGLE_MISSING, ERR_TOGGLE_NOT_UI)
-
     if module:IsShown() then
         self:HideModule(name)
     else
@@ -209,7 +193,6 @@ function lib:ToggleModule(name, ...)
 end
 
 function lib:Embed(target)
-
     for _, method in ipairs(EMBED_METHODS) do
         target[method] = self[method]
     end

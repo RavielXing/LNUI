@@ -1,5 +1,7 @@
-﻿local AddonName, Addon = ...
+﻿-- tullaRange localized strings - zhCN by Masini
+local AddonName, Addon = ...
 local L = Addon.L
+
 L.Blue = '蓝'
 L.ColorSettings = '颜色'
 L.ColorSettingsTitle = ('%s颜色设置设定'):format(AddonName)

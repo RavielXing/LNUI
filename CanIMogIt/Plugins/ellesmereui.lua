@@ -1,5 +1,3 @@
--- Adds missing overlays for EllesmereUI: https://ellesmereui.com/
-
 local addon = "EllesmereUI"
 
 local function LoadEUI()
@@ -11,7 +9,6 @@ local function LoadEUI()
 
         local overlay = button.CanIMogItOverlay
 
-        -- Add CIMI overlay if it's missing
         if not overlay then
             overlay = CIMI_AddToFrame(button)
         end
@@ -30,7 +27,6 @@ local function LoadEUI()
         end
     end
 
-    -- Cache buttons locally when we open merchant for the first time
     local function RegisterEUIButtons()
         if not next(buttons) then
             for i=1,EUI_EXTENDED_VENDOR_MAX_BUTTONS do
@@ -42,18 +38,18 @@ local function LoadEUI()
         end
     end
 
-    -- Updates EUI buttons when we need a refresh not done by the merchant item callback
     local function UpdateEUIButtons()
         for _, button in ipairs(buttons) do
             EUI_MerchantFrame_CIMIUpdateIcon(button)
         end
     end
     
-    -- Hooks our function to  EUI merchant item callbacks (called when items are redrawn, e.g. when prev/next page button is clicked)
     local function HookEUIMerchantCallback(event)
         if event ~= "PLAYER_LOGIN" then return end
 
-        EllesmereUI.RegisterMerchantItemCallback("CanIMogIt", EUI_MerchantFrame_CIMIUpdateIcon)
+        if EllesmereUI and EllesmereUI.RegisterMerchantItemCallback then
+            EllesmereUI.RegisterMerchantItemCallback("CanIMogIt", EUI_MerchantFrame_CIMIUpdateIcon)
+        end
     end
 
     CanIMogIt.eventFrame:AddSmartEvent(HookEUIMerchantCallback, {"PLAYER_LOGIN"})

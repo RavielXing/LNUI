@@ -1,15 +1,18 @@
 local _, addon = ...
 local API = addon.API;
+
 local EL = CreateFrame("Frame");
 addon.QuestAreaTrigger = EL;
+
 local QuestCallbacks = {};
+
+
 local IsOnQuest = C_QuestLog.IsOnQuest;
 local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 local IsInsideQuestBlob = C_Minimap.IsInsideQuestBlob;
 
 if addon.IsToCVersionEqualOrNewerThan(110007) and IsInsideQuestBlob then
 	function EL:ListenQuestBlobEvent(state)
-
 		if state then
 			self:RegisterEvent("PLAYER_ENTERING_WORLD");
 			self:RegisterEvent("PLAYER_INSIDE_QUEST_BLOB_STATE_CHANGED");
@@ -20,15 +23,17 @@ if addon.IsToCVersionEqualOrNewerThan(110007) and IsInsideQuestBlob then
 	end
 else
 	function EL:ListenQuestBlobEvent()
+
 	end
 
 	function IsInsideQuestBlob(questID)
 		return false
 	end
 end
+
+
 do
 	function EL:OnEvent(event, ...)
-
 		if event == "PLAYER_ENTERING_WORLD" then
 			self:UnregisterEvent(event);
 			self:RequestUpdateWatcher();
@@ -38,12 +43,10 @@ do
 			self:OnQuestAccepted(...)
 		end
 	end
-
 	EL:SetScript("OnEvent", EL.OnEvent);
-	EL:RegisterEvent("PLAYER_ENTERING_WORLD");
+	EL:RegisterEvent("PLAYER_ENTERING_WORLD");  --debug
 
 	function EL:OnQuestBlobStateChanged(questID, isInside)
-
 		if questID and QuestCallbacks[questID] then
 			for _, callback in ipairs(QuestCallbacks[questID]) do
 				callback(questID, isInside)
@@ -52,10 +55,8 @@ do
 	end
 
 	function EL:OnQuestAccepted(questID)
-
 		if QuestCallbacks[questID] then
 			self:ListenQuestBlobEvent(true);
-
 			if IsInsideQuestBlob(questID) then
 				self:OnQuestBlobStateChanged(questID, true);
 			end
@@ -63,8 +64,8 @@ do
 	end
 end
 
-function EL:AddAreaChangedCallback(questID, callback)
 
+function EL:AddAreaChangedCallback(questID, callback)
 	if not QuestCallbacks[questID] then
 		QuestCallbacks[questID] = {};
 	end
@@ -101,7 +102,6 @@ end
 
 function EL:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
-
 	if self.t > 0 then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);

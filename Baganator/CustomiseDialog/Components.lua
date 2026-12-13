@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacing, callback, rightLabel)
@@ -7,6 +8,7 @@ function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacin
   holder:SetPoint("LEFT", parent, "LEFT", 30, 0)
   holder:SetPoint("RIGHT", parent, "RIGHT", -15, 0)
   local checkBox = CreateFrame("CheckButton", nil, holder, "SettingsCheckboxTemplate")
+
   holder.checkBox = checkBox
   checkBox:SetPoint("LEFT", holder, "CENTER", -15 - spacing, 0)
   checkBox:SetText(label)
@@ -55,13 +57,11 @@ function addonTable.CustomiseDialog.Components.GetHeader(parent, text)
   holder.text:SetPoint("LEFT", 20, -1)
   holder.text:SetPoint("RIGHT", 20, -1)
   holder:SetHeight(40)
-
   return holder
 end
 
 function addonTable.CustomiseDialog.Components.GetTab(parent, text)
   local tab
-
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     tab = CreateFrame("Button", nil, parent, "PanelTopTabButtonTemplate")
     tab:SetScript("OnShow", function(self)
@@ -75,11 +75,9 @@ function addonTable.CustomiseDialog.Components.GetTab(parent, text)
       PanelTemplates_DeselectTab(self)
     end)
   end
-
   tab:SetText(text)
   tab:GetScript("OnShow")(tab)
   addonTable.Skins.AddFrame("TopTabButton", tab)
-
   return tab
 end
 
@@ -89,11 +87,13 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
   holder:SetHeight(40)
   holder:SetPoint("LEFT", parent, "LEFT", 30, 0)
   holder:SetPoint("RIGHT", parent, "RIGHT", -30, 0)
+
   holder.Label = holder:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   holder.Label:SetJustifyH("RIGHT")
   holder.Label:SetPoint("LEFT", 20, 0)
   holder.Label:SetPoint("RIGHT", holder, "CENTER", -50, 0)
   holder.Label:SetText(label)
+
   holder.Slider = CreateFrame("Slider", nil, holder, "MinimalSliderWithSteppersTemplate")
   holder.Slider:SetPoint("LEFT", holder, "CENTER", -32, 0)
   holder.Slider:SetPoint("RIGHT", -45, 0)
@@ -103,6 +103,7 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
       return WHITE_FONT_COLOR:WrapTextInColorCode(formatter(value / scale))
     end)
   })
+
   holder.Slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
     callback(value / scale)
   end)
@@ -128,8 +129,8 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
   end
 
   addonTable.Skins.AddFrame("Slider", holder.Slider)
-  holder:SetScript("OnMouseWheel", function(_, delta)
 
+  holder:SetScript("OnMouseWheel", function(_, delta)
     if holder.Slider.Slider:IsEnabled() then
       holder.Slider:SetValue(holder.Slider.Slider:GetValue() + delta)
     end
@@ -142,6 +143,7 @@ function addonTable.CustomiseDialog.GetDraggable(callback, movedCallback)
   local frame = CreateFrame("Frame", nil, UIParent)
   frame:SetSize(80, 20)
   frame.background = frame:CreateTexture(nil, "OVERLAY", nil)
+  --frame.background:SetColorTexture(0.5, 0, 0.5, 0.5)
   frame.background:SetAtlas("auctionhouse-nav-button-highlight")
   frame.background:SetAllPoints()
   frame.text = frame:CreateFontString(nil, nil, "GameFontNormal")
@@ -152,18 +154,15 @@ function addonTable.CustomiseDialog.GetDraggable(callback, movedCallback)
     callback()
     frame:Hide()
   end)
-
   frame:Hide()
   frame.KeepMoving = function()
     local uiScale = UIParent:GetEffectiveScale()
     local x, y = GetCursorPosition()
     frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / uiScale, y / uiScale)
-
     if movedCallback then
       movedCallback()
     end
   end
-
   frame:SetScript("OnUpdate", frame.KeepMoving)
 
   return frame
@@ -178,7 +177,6 @@ function addonTable.CustomiseDialog.GetContainerForDragAndDrop(parent, callback)
   local scrollView = CreateScrollBoxListLinearView()
   scrollView:SetElementExtent(22)
   scrollView:SetElementInitializer("Button", function(frame, elementData)
-
     if not frame.initialized then
       frame.initialized = true
       frame:SetNormalFontObject(GameFontHighlight)
@@ -186,17 +184,14 @@ function addonTable.CustomiseDialog.GetContainerForDragAndDrop(parent, callback)
       frame:SetScript("OnClick", function(self)
         callback(self.value, self:GetText(), self.indexValue)
       end)
-
       frame.number = frame:CreateFontString(nil, "ARTWORK", "NumberFontNormal")
       frame.number:SetPoint("LEFT", 5, 0)
     end
-
     frame.indexValue = container.ScrollBox:GetDataProvider():FindIndex(elementData)
     frame.number:SetText(frame.indexValue)
     frame.value = elementData.value
     frame:SetText(elementData.label)
   end)
-
   container.ScrollBar = CreateFrame("EventFrame", nil, container, "WowTrimScrollBar")
   container.ScrollBar:SetPoint("TOPRIGHT")
   container.ScrollBar:SetPoint("BOTTOMRIGHT")
@@ -208,7 +203,6 @@ function addonTable.CustomiseDialog.GetContainerForDragAndDrop(parent, callback)
 end
 
 function addonTable.CustomiseDialog.GetMouseOverInContainer(c)
-
   for _, f in c.ScrollBox:EnumerateFrames() do
     if f:IsMouseOver() then
       return f, f:IsMouseOver(0, f:GetHeight()/2), f.indexValue
@@ -220,21 +214,19 @@ function addonTable.CustomiseDialog.GetDropdown(parent)
   local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
   dropdown.SetupOptions = function(_, entries, values)
     dropdown:SetupMenu(function(_, rootDescription)
-
       for index = 1, #entries do
         local entry, value = entries[index], values[index]
         rootDescription:CreateButton(entry, function() dropdown:OnEntryClicked({value = value, label = entry}) end)
       end
     end)
   end
-
   dropdown.disableSelectionText = true
   dropdown.OnEntryClicked = function(_, _) end
   addonTable.Skins.AddFrame("Dropdown", dropdown)
-
   return dropdown
 end
 
+-- Dropdown for selecting and storing an option
 function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   local frame = CreateFrame("Frame", nil, parent)
   local dropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
@@ -250,22 +242,19 @@ function addonTable.CustomiseDialog.GetBasicDropdown(parent)
     frame.option = option.option
     label:SetText(option.text)
     local entries = {}
-
     for index = 1, #option.entries do
       table.insert(entries, {option.entries[index], option.values[index]})
     end
-
     MenuUtil.CreateRadioMenu(dropdown, function(value)
       return addonTable.Config.Get(option.option) == value
     end, function(value)
       addonTable.Config.Set(option.option, value)
     end, unpack(entries))
   end
-
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
+    -- don't need to do anything as dropdown's onshow handles this
   end
-
   frame.Label = label
   frame.DropDown = dropdown
   frame:SetHeight(40)
@@ -276,41 +265,38 @@ end
 
 function addonTable.CustomiseDialog.GetSubTabsContainer(container, tabContainers)
   container.wrappers = {}
+
   local Tabs = {}
   local lastTab
-
   for _, setup in ipairs(tabContainers) do
     local tabContainer = setup.generator(container)
     tabContainer:SetPoint("TOPLEFT", 0, -45)
     tabContainer:SetPoint("BOTTOMRIGHT")
-    local tabButton = addonTable.CustomiseDialog.Components.GetTab(container, setup.name)
 
+    local tabButton = addonTable.CustomiseDialog.Components.GetTab(container, setup.name)
     if lastTab then
       tabButton:SetPoint("LEFT", lastTab, "RIGHT", 5, 0)
     else
       tabButton:SetPoint("TOPLEFT", 0 + addonTable.Constants.ButtonFrameOffset + 10, 0)
     end
-
     lastTab = tabButton
     tabContainer.button = tabButton
     tabButton:SetScript("OnClick", function()
-
       for _, c in ipairs(container.wrappers) do
         PanelTemplates_DeselectTab(c.button)
         c:Hide()
       end
-
       PanelTemplates_SelectTab(tabButton)
       tabContainer:Show()
     end)
-
     tabContainer:Hide()
+
     table.insert(Tabs, tabButton)
     table.insert(container.wrappers, tabContainer)
   end
-
   container.Tabs = Tabs
   PanelTemplates_SetNumTabs(container, #container.Tabs)
+
   container:SetScript("OnShow", function()
     Tabs[1]:Click()
   end)

@@ -1,9 +1,11 @@
 local _, addon = ...
 local ContainerOverlay = {}
 addon.ContainerOverlay = ContainerOverlay
+
 local itemDecorCache = {}
+
 local initialized = false
-local trackedButtons = setmetatable({}, { __mode = "k" })  
+local trackedButtons = setmetatable({}, { __mode = "k" })
 local dirty = false
 local pendingBagUpdates = {}
 local bagRefreshScheduled = false
@@ -14,7 +16,6 @@ end
 
 local function ShouldShowAnyContainerOverlay()
     local settings = addon.db and addon.db.settings
-
     return settings and (settings.showContainerDecorIndicators or settings.showContainerOwnedCheckmark)
 end
 
@@ -23,7 +24,6 @@ local function IsSecretValue(value)
 end
 
 local function CanAccessAllValues(...)
-
     if type(canaccessallvalues) == "function" then
         return canaccessallvalues(...)
     end
@@ -40,7 +40,6 @@ end
 local function IsSafeValue(value)
     if IsSecretValue(value) then return false end
     if not CanAccessAllValues(value) then return false end
-
     return value ~= nil
 end
 
@@ -50,38 +49,39 @@ end
 
 local function GetDecorRecordID(itemID)
     if not IsSafeValue(itemID) then return nil end
-    local cached = itemDecorCache[itemID]
 
+    local cached = itemDecorCache[itemID]
     if cached ~= nil then
         return cached or nil
     end
 
     local catalogInfo = C_HousingCatalog and C_HousingCatalog.GetCatalogEntryInfoByItem
         and C_HousingCatalog.GetCatalogEntryInfoByItem(itemID)
+
     local recordID = catalogInfo and catalogInfo.recordID
     itemDecorCache[itemID] = recordID or false
-
     return recordID
 end
 
 local function IsDecorRecordOwned(recordID)
     local record = recordID and addon:ResolveRecord(recordID)
     if record then return record.isCollected == true end
-
     return addon.indexes and addon.indexes.collected
         and addon.indexes.collected[recordID] == true
 end
 
 function ContainerOverlay:GetOrCreateOverlay(button)
     local overlay = trackedButtons[button]
-
     if overlay then
         return overlay
     end
 
     local frame = addon.CreateItemButtonOverlayFrame("HousingCodexContainerItemButtonOverlayTemplate")
+
     local hcIcon, hcShadow = addon.SetupIconWithShadow(frame.HCIcon, frame.HCShadow)
+
     local checkmark, checkShadow = addon.SetupOwnedCheckmark(frame.Checkmark, frame.CheckShadow)
+
     overlay = {
         frame = frame,
         hcIcon = hcIcon,
@@ -89,6 +89,7 @@ function ContainerOverlay:GetOrCreateOverlay(button)
         checkmark = checkmark,
         checkShadow = checkShadow,
     }
+
     trackedButtons[button] = overlay
 
     return overlay
@@ -96,7 +97,6 @@ end
 
 local function HideButtonOverlay(button)
     local overlay = button and trackedButtons[button]
-
     if overlay then
         overlay.hcShadow:Hide()
         overlay.hcIcon:Hide()
@@ -116,12 +116,12 @@ end
 
 function ContainerOverlay:UpdateButton(button, itemID)
     if not button or not addon.db then return end
+
     local showDecorIcon = addon.db.settings.showContainerDecorIndicators
     local showOwnedCheckmark = addon.db.settings.showContainerOwnedCheckmark
 
     if not ShouldShowAnyContainerOverlay() then
         HideButtonOverlay(button)
-
         return
     end
 
@@ -129,32 +129,28 @@ function ContainerOverlay:UpdateButton(button, itemID)
 
     if not recordID then
         HideButtonOverlay(button)
-
         return
     end
 
     if not addon:ShouldDisplayDecor(recordID) then
         HideButtonOverlay(button)
-
         return
     end
 
     local isOwned = IsDecorRecordOwned(recordID)
     local showCheckmark = isOwned and showOwnedCheckmark
-
     if not showDecorIcon and not showCheckmark then
         HideButtonOverlay(button)
-
         return
     end
 
     if not IsSafeAnchor(button) then
         HideButtonOverlay(button)
-
         return
     end
 
     local overlay = self:GetOrCreateOverlay(button)
+
     overlay.frame:ClearAllPoints()
     overlay.frame:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0)
     overlay.hcShadow:SetShown(showDecorIcon)
@@ -171,7 +167,6 @@ function ContainerOverlay:UpdateContainerFrame(frame, changedBagID)
     for _, itemButton in frame:EnumerateItems() do
         if addon.IsFrameShown(itemButton) then
             local bagID = itemButton:GetBagID()
-
             if not IsSafeValue(bagID) then
                 HideButtonOverlay(itemButton)
             elseif changedBagID == nil or bagID == changedBagID then
@@ -183,7 +178,6 @@ function ContainerOverlay:UpdateContainerFrame(frame, changedBagID)
                     and CanAccessAllValues(bagID, slotID) then
                     itemID = C_Container.GetContainerItemID(bagID, slotID)
                 end
-
                 self:UpdateButton(itemButton, itemID)
             end
         end
@@ -191,16 +185,13 @@ function ContainerOverlay:UpdateContainerFrame(frame, changedBagID)
 end
 
 local function AreBagsVisible()
-
     if addon.IsFrameShown(ContainerFrameCombinedBags) then
         return true
     end
-
     for i = 1, NUM_CONTAINER_FRAMES do
         local f = _G["ContainerFrame"..i]
         if addon.IsFrameShown(f) then return true end
     end
-
     return false
 end
 
@@ -209,11 +200,9 @@ local function IsBankPanelVisible()
 end
 
 function ContainerOverlay:UpdateAllContainerFrames()
-
     for i = 1, NUM_CONTAINER_FRAMES do
         self:UpdateContainerFrame(_G["ContainerFrame"..i])
     end
-
     self:UpdateContainerFrame(ContainerFrameCombinedBags)
 end
 
@@ -223,13 +212,12 @@ function ContainerOverlay:UpdateVisibleBag(bagID)
     for i = 1, NUM_CONTAINER_FRAMES do
         self:UpdateContainerFrame(_G["ContainerFrame"..i], bagID)
     end
-
     self:UpdateContainerFrame(ContainerFrameCombinedBags, bagID)
+
     self:UpdateVisibleBankPanel(bagID)
 end
 
 function ContainerOverlay:HideAllOverlays()
-
     for button in pairs(trackedButtons) do
         HideButtonOverlay(button)
     end
@@ -247,7 +235,6 @@ function ContainerOverlay:UpdateVisibleBankPanel(changedBagID)
 
     for itemButton in bankPanel:EnumerateValidItems() do
         HideButtonOverlay(itemButton)
-
         if ShouldShowAnyContainerOverlay() and addon.IsFrameShown(itemButton) then
             local bagID = itemButton:GetBankTabID()
             local slotID = itemButton:GetContainerSlotID()
@@ -257,36 +244,28 @@ function ContainerOverlay:UpdateVisibleBankPanel(changedBagID)
                 and CanAccessAllValues(bagID, slotID) then
                 itemID = C_Container.GetContainerItemID(bagID, slotID)
             end
-
             self:UpdateButton(itemButton, itemID)
         end
     end
 end
 
 local function RefreshAll()
-
     if not ShouldShowAnyContainerOverlay() then
         dirty = false
         ContainerOverlay:HideAllOverlays()
-
         return
     end
 
     local bagsVisible = AreBagsVisible()
     local bankVisible = IsBankPanelVisible()
-
     if not bagsVisible and not bankVisible then
         dirty = true
-
         return
     end
-
     dirty = false
-
     if bagsVisible then
         ContainerOverlay:UpdateAllContainerFrames()
     end
-
     if bankVisible then
         ContainerOverlay:UpdateVisibleBankPanel()
     end
@@ -294,7 +273,6 @@ end
 
 local function FlushPendingBagUpdates()
     bagRefreshScheduled = false
-
     for bagID in pairs(pendingBagUpdates) do
         pendingBagUpdates[bagID] = nil
         ContainerOverlay:UpdateVisibleBag(bagID)
@@ -305,6 +283,7 @@ local function QueueBagUpdate(bagID)
     if not IsSafeValue(bagID) then return end
     pendingBagUpdates[bagID] = true
     if bagRefreshScheduled then return end
+
     bagRefreshScheduled = true
     C_Timer.After(0, FlushPendingBagUpdates)
 end
@@ -318,9 +297,9 @@ end
 function ContainerOverlay:Initialize()
     if initialized then return end
     initialized = true
+
     hooksecurefunc("ContainerFrame_OnShow", function(frame)
         C_Timer.After(0, function()
-
             if addon.IsFrameShown(frame) then
                 if dirty then
                     RefreshAll()
@@ -330,14 +309,12 @@ function ContainerOverlay:Initialize()
             end
         end)
     end)
-
     addon:Debug("ContainerOverlay: Hooked ContainerFrame_OnShow")
 
     if type(ContainerFrame_OnHide) == "function" then
         hooksecurefunc("ContainerFrame_OnHide", function(frame)
             self:HideContainerFrameOverlays(frame)
         end)
-
         addon:Debug("ContainerOverlay: Hooked ContainerFrame_OnHide")
     end
 
@@ -346,7 +323,6 @@ function ContainerOverlay:Initialize()
             local itemID = button.itemInfo and button.itemInfo.itemID
             self:UpdateButton(button, itemID)
         end)
-
         addon:Debug("ContainerOverlay: Hooked BankPanelItemButtonMixin.Refresh")
     end
 
@@ -356,7 +332,6 @@ function ContainerOverlay:Initialize()
     self.eventFrame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
     self.eventFrame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
     self.eventFrame:SetScript("OnEvent", function(_, event, ...)
-
         if event == "BAG_UPDATE" then
             QueueBagUpdate(...)
         elseif event == "HOUSING_MARKET_AVAILABILITY_UPDATED" then
@@ -364,7 +339,6 @@ function ContainerOverlay:Initialize()
             RefreshAll()
         elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
             local interactionType = ...
-
             if IsBankInteraction(interactionType) then
                 if dirty then
                     RefreshAll()
@@ -374,10 +348,8 @@ function ContainerOverlay:Initialize()
             end
         elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" then
             local interactionType = ...
-
             if IsBankInteraction(interactionType) then
                 self:HideAllOverlays()
-
                 if AreBagsVisible() then
                     self:UpdateAllContainerFrames()
                 end

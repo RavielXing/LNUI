@@ -1,23 +1,28 @@
 local _, addon = ...
+
 local L = addon.L
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
 local WN = CONSTS.WHATSNEW
+
 local BACKDROP = {
     bgFile = "Interface\\Buttons\\WHITE8x8",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     edgeSize = 14,
     insets = { left = 3, right = 3, top = 3, bottom = 3 }
 }
+
 addon.WhatsNew = {}
 local WhatsNew = addon.WhatsNew
+
 WhatsNew.frame = nil
 WhatsNew.currentVariant = nil
 WhatsNew.featureEntries = {}
 WhatsNew.selectedIndex = nil
 WhatsNew.checkboxChecked = false
+
 local twDriver
-local twFullText = ""   
+local twFullText = ""
 local twDescFS
 local twElapsed = 0
 local twActive = false
@@ -28,13 +33,10 @@ local StartTypewriter
 local function ParseVersion(versionStr)
     if not versionStr then return nil end
     local parts = {}
-
     for num in versionStr:gmatch("(%d+)") do
         parts[#parts + 1] = tonumber(num)
     end
-
     if #parts < 3 then return nil end
-
     return parts
 end
 
@@ -42,12 +44,10 @@ local function IsNewerVersion(verA, verB)
     local a = ParseVersion(verA)
     local b = ParseVersion(verB)
     if not a or not b then return false end
-
     for i = 1, 3 do
         if a[i] > b[i] then return true end
         if a[i] < b[i] then return false end
     end
-
     return false
 end
 
@@ -80,17 +80,19 @@ end
 
 function WhatsNew:EnsureFrame()
     if self.frame then return self.frame end
+
     local frame = CreateFrame("Frame", "HousingCodexWhatsNewFrame", UIParent, "BackdropTemplate")
     frame:SetFrameStrata("DIALOG")
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:SetMovable(true)
     frame:Hide()
+
     frame:SetBackdrop(BACKDROP)
     frame:SetBackdropColor(0, 0, 0, 0.95)
     frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
-    frame:SetScript("OnKeyDown", function(f, key)
 
+    frame:SetScript("OnKeyDown", function(f, key)
         if key == "ESCAPE" then
             f:SetPropagateKeyboardInput(false)
             WhatsNew:Close()
@@ -98,19 +100,18 @@ function WhatsNew:EnsureFrame()
             f:SetPropagateKeyboardInput(true)
         end
     end)
-
     frame:EnableKeyboard(true)
+
     frame:SetScript("OnHide", function()
         StopTypewriter()
-
         if WhatsNew.currentVariant == "welcome" and addon.db and addon.db.whatsNew then
             addon.db.whatsNew.hasSeenWelcome = true
         end
     end)
 
     tinsert(UISpecialFrames, "HousingCodexWhatsNewFrame")
-    self.frame = frame
 
+    self.frame = frame
     return frame
 end
 
@@ -119,22 +120,27 @@ local function CreateHeader(frame)
     header:SetPoint("TOPLEFT", 3, -3)
     header:SetPoint("TOPRIGHT", -3, -3)
     header:SetHeight(WN.HEADER_HEIGHT)
+
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart", function() frame:StartMoving() end)
     header:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
+
     local bg = header:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.08, 0.08, 0.1, 0.95)
+
     local icon = header:CreateTexture(nil, "ARTWORK")
     icon:SetSize(48, 48)
     icon:SetPoint("LEFT", 14, 0)
     icon:SetTexture("Interface\\AddOns\\HousingCodex\\HC")
     frame.headerIcon = icon
-    local title = addon:CreateFontString(header, "OVERLAY", "GameFont_Gigantic") 
+
+    local title = addon:CreateFontString(header, "OVERLAY", "GameFont_Gigantic")
     title:SetPoint("LEFT", icon, "RIGHT", 14, 0)
     title:SetTextColor(0.9, 0.85, 0.5, 1)
     frame.headerTitle = title
+
     local closeBtn = CreateFrame("Button", nil, header, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", header, "TOPRIGHT", 0, 0)
     closeBtn:SetScript("OnClick", function()
@@ -155,6 +161,7 @@ end
 local function CreateFeatureEntry(parent, index, feature)
     local entry = CreateFrame("Frame", nil, parent)
     entry:SetHeight(1)
+
     local accent = entry:CreateTexture(nil, "ARTWORK")
     accent:SetWidth(WN.ACCENT_BAR_WIDTH)
     accent:SetPoint("TOPLEFT", 0, 0)
@@ -162,10 +169,12 @@ local function CreateFeatureEntry(parent, index, feature)
     accent:SetColorTexture(unpack(COLORS.GOLD))
     accent:Hide()
     entry.accent = accent
+
     local hoverBg = entry:CreateTexture(nil, "BACKGROUND")
     hoverBg:SetAllPoints()
     hoverBg:SetColorTexture(0.1, 0.1, 0.12, 0)
     entry.hoverBg = hoverBg
+
     local title = addon:CreateFontString(entry, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", WN.ACCENT_BAR_WIDTH + WN.ENTRY_PADDING, -WN.ENTRY_PADDING)
     title:SetPoint("RIGHT", -WN.ENTRY_PADDING, 0)
@@ -173,6 +182,7 @@ local function CreateFeatureEntry(parent, index, feature)
     title:SetText(L[feature.titleKey] or feature.titleKey)
     title:SetTextColor(unpack(COLORS.GOLD))
     entry.title = title
+
     local desc = addon:CreateFontString(entry, "OVERLAY", "GameFontHighlight")
     desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
     desc:SetPoint("RIGHT", -WN.ENTRY_PADDING, 0)
@@ -183,18 +193,16 @@ local function CreateFeatureEntry(parent, index, feature)
     desc:SetTextColor(0.9, 0.9, 0.9, 1)
     entry.desc = desc
     entry.descText = descText
+
     entry:EnableMouse(true)
     entry:SetScript("OnEnter", function()
-
         if WhatsNew.selectedIndex ~= index then
             hoverBg:SetColorTexture(0.1, 0.1, 0.12, 0.6)
         end
-
         WhatsNew:SelectFeature(index)
     end)
 
     entry:SetScript("OnLeave", function()
-
         if WhatsNew.selectedIndex ~= index then
             hoverBg:SetColorTexture(0.1, 0.1, 0.12, 0)
         end
@@ -208,35 +216,42 @@ local function LayoutFeatureEntry(entry)
     local descH = entry.desc:GetStringHeight() or 14
     local totalH = WN.ENTRY_PADDING + titleH + 4 + descH + WN.ENTRY_PADDING
     entry:SetHeight(totalH)
-
     return totalH
 end
 
 local function CreateWelcomeFeatureGrid(parent)
     local features = addon.WelcomeFeatures
     if not features then return end
+
     local entries = {}
     local COLUMNS = 3
     local ROWS = 2
+
     local parentWidth = WN.WELCOME_WIDTH - 12
     local cardGap = 16
     local colWidth = (parentWidth - (cardGap * (COLUMNS + 1))) / COLUMNS
     local cardHeight = 139
+
     local startY = -32
     local startX = cardGap
 
     for i, feature in ipairs(features) do
         if i > COLUMNS * ROWS then break end
+
         local col = (i - 1) % COLUMNS
         local row = math.floor((i - 1) / COLUMNS)
+
         local colX = startX + (col * (colWidth + cardGap))
         local rowY = startY - (row * (cardHeight + cardGap))
+
         local card = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         card:SetSize(colWidth, cardHeight)
         card:SetPoint("TOPLEFT", parent, "TOPLEFT", colX, rowY)
+
         card:SetBackdrop(CONSTS.PANEL_BACKDROP)
         card:SetBackdropColor(0.12, 0.12, 0.14, 0.95)
         card:SetBackdropBorderColor(0.25, 0.25, 0.25, 1)
+
         local accent = card:CreateTexture(nil, "OVERLAY")
         accent:SetPoint("TOPLEFT", 4, -4)
         accent:SetPoint("TOPRIGHT", -4, -4)
@@ -244,6 +259,7 @@ local function CreateWelcomeFeatureGrid(parent)
         accent:SetColorTexture(unpack(COLORS.GOLD))
         accent:SetAlpha(0.15)
         card.accent = accent
+
         local title = addon:CreateFontString(card, "OVERLAY", "GameFontNormalLarge")
         addon:SetFontSize(title, 17)
         title:SetPoint("TOPLEFT", 14, -16)
@@ -251,6 +267,7 @@ local function CreateWelcomeFeatureGrid(parent)
         title:SetJustifyH("LEFT")
         title:SetText(L[feature.titleKey] or feature.titleKey)
         title:SetTextColor(unpack(COLORS.GOLD))
+
         local desc = addon:CreateFontString(card, "OVERLAY", "GameFontHighlight")
         addon:SetFontSize(desc, 15)
         desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
@@ -263,13 +280,13 @@ local function CreateWelcomeFeatureGrid(parent)
         desc:SetTextColor(0.75, 0.75, 0.75, 1)
         card.desc = desc
         card.descText = descText
+
         card:EnableMouse(true)
         card:SetScript("OnEnter", function()
             card:SetBackdropColor(0.18, 0.18, 0.20, 1)
             card:SetBackdropBorderColor(unpack(COLORS.GOLD))
             StartTypewriter(card.desc, card.descText)
         end)
-
         card:SetScript("OnLeave", function()
             card:SetBackdropColor(0.12, 0.12, 0.14, 0.95)
             card:SetBackdropBorderColor(0.25, 0.25, 0.25, 1)
@@ -285,17 +302,16 @@ local function CreateWelcomeFeatureGrid(parent)
     local CARD_COUNT = #entries
     local MIN_ALPHA = 0.15
     local MAX_ALPHA = 0.9
+
     local sweepDriver = CreateFrame("Frame", nil, parent)
     sweepDriver.elapsed = 0
     sweepDriver:SetScript("OnUpdate", function(_, dt)
         sweepDriver.elapsed = sweepDriver.elapsed + dt
         local t = sweepDriver.elapsed % SWEEP_TOTAL
-
         if t > SWEEP_DURATION then
             for _, card in ipairs(entries) do
                 card.accent:SetAlpha(MIN_ALPHA)
             end
-
             return
         end
 
@@ -305,7 +321,6 @@ local function CreateWelcomeFeatureGrid(parent)
             local cardCenter = (idx - 1) + 0.5
             local dist = math.abs(sweepPos - cardCenter)
             local glow
-
             if dist < 0.6 then
                 glow = 1.0
             elseif dist < 1.2 then
@@ -313,7 +328,6 @@ local function CreateWelcomeFeatureGrid(parent)
             else
                 glow = 0
             end
-
             card.accent:SetAlpha(MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * glow)
         end
     end)
@@ -326,9 +340,11 @@ local function CreateFooter(frame, variant)
     footer:SetPoint("BOTTOMLEFT", 3, 3)
     footer:SetPoint("BOTTOMRIGHT", -3, 3)
     footer:SetHeight(WN.FOOTER_HEIGHT)
+
     local bg = footer:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.06, 0.06, 0.08, 0.95)
+
     local border = footer:CreateTexture(nil, "ARTWORK")
     border:SetHeight(1)
     border:SetPoint("TOPLEFT", 0, 0)
@@ -374,6 +390,7 @@ local function CreateQuickSetupRow(contentArea)
     setupRow:SetPoint("BOTTOMLEFT", 12, 10)
     setupRow:SetPoint("BOTTOMRIGHT", -12, 10)
     setupRow:SetHeight(60)
+
     setupRow:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -382,22 +399,27 @@ local function CreateQuickSetupRow(contentArea)
     })
     setupRow:SetBackdropColor(unpack(COLORS.ROW_BG))
     setupRow:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.5)
+
     local centerHarness = CreateFrame("Frame", nil, setupRow)
     centerHarness:SetSize(WN.WELCOME_WIDTH - 60, 40)
     centerHarness:SetPoint("CENTER", 0, 0)
+
     local gearIcon = centerHarness:CreateTexture(nil, "ARTWORK")
     gearIcon:SetSize(22, 22)
     gearIcon:SetPoint("LEFT", 0, 0)
     gearIcon:SetAtlas("QuestNormal")
     gearIcon:SetVertexColor(unpack(COLORS.GOLD))
+
     local label = addon:CreateFontString(centerHarness, "OVERLAY", "GameFontNormalLarge")
     label:SetPoint("LEFT", gearIcon, "RIGHT", 6, 0)
     label:SetText(L["WELCOME_QUICK_SETUP"])
     label:SetTextColor(unpack(COLORS.GOLD))
+
     local div1 = centerHarness:CreateTexture(nil, "ARTWORK")
     div1:SetSize(1, 40)
     div1:SetPoint("LEFT", label, "RIGHT", 20, 0)
     div1:SetColorTexture(0.3, 0.3, 0.3, 1)
+
     local instruction = addon:CreateFontString(centerHarness, "OVERLAY", "GameFontHighlight")
     instruction:SetPoint("LEFT", div1, "RIGHT", 20, 0)
     instruction:SetPoint("RIGHT", centerHarness, "RIGHT", 0, 0)
@@ -425,22 +447,22 @@ end
 function WhatsNew:Build(variant)
     local frame = self:EnsureFrame()
     frame:Hide()
+
     if self.header then ReleaseChild(self.header); self.header = nil end
     if self.footer then ReleaseChild(self.footer); self.footer = nil end
-
     if self.sweepDriver then
         self.sweepDriver:SetScript("OnUpdate", nil)
         self.sweepDriver = nil
     end
-
     StopTypewriter()
     if self.contentArea then ReleaseChild(self.contentArea); self.contentArea = nil end
+
     self.currentVariant = variant
     self.featureEntries = {}
     self.selectedIndex = nil
     self.checkboxChecked = false
-    frame:ClearAllPoints()
 
+    frame:ClearAllPoints()
     if variant == "welcome" then
         frame:SetSize(WN.WELCOME_WIDTH, WN.WELCOME_HEIGHT)
         frame:SetPoint("CENTER", UIParent, "CENTER", 0, 30)
@@ -466,6 +488,7 @@ function WhatsNew:Build(variant)
     end
 
     self.footer = CreateFooter(frame, variant)
+
     local content = CreateFrame("Frame", nil, frame)
     content:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -8)
     content:SetPoint("BOTTOMRIGHT", -3, 3 + WN.FOOTER_HEIGHT)
@@ -490,19 +513,20 @@ function WhatsNew:BuildWhatsNewContent(content)
     local featureList = CreateFrame("Frame", nil, content)
     featureList:SetPoint("TOPLEFT", 0, 0)
     featureList:SetPoint("BOTTOMRIGHT", 0, 0)
+
     local yOffset = -8
 
     for i, feature in ipairs(features) do
         local entry = CreateFeatureEntry(featureList, i, feature)
         entry:SetPoint("TOPLEFT", WN.ENTRY_PADDING, yOffset)
         entry:SetPoint("RIGHT", featureList, "RIGHT", -WN.ENTRY_PADDING, 0)
+
         self.featureEntries[i] = { entry = entry }
     end
 
     C_Timer.After(0, function()
         if not self.frame or not self.frame:IsShown() then return end
         local y = -8
-
         for i, data in ipairs(self.featureEntries) do
             data.entry:ClearAllPoints()
             data.entry:SetPoint("TOPLEFT", featureList, "TOPLEFT", WN.ENTRY_PADDING, y)
@@ -515,23 +539,22 @@ function WhatsNew:BuildWhatsNewContent(content)
             self:SelectFeature(1)
         end
     end)
+
 end
 
 function WhatsNew:BuildWelcomeContent(content)
     self.sweepDriver = CreateWelcomeFeatureGrid(content)
+
     CreateQuickSetupRow(content)
 end
 
 StopTypewriter = function()
-
     if twDriver then
         twDriver:SetScript("OnUpdate", nil)
     end
-
     if twActive and twDescFS then
         twDescFS:SetText(twFullText)
     end
-
     twActive = false
     twDescFS = nil
     twFullText = ""
@@ -539,10 +562,8 @@ StopTypewriter = function()
 end
 
 local function TypewriterOnUpdate(_, dt)
-
     if not twActive or not twDescFS then
         StopTypewriter()
-
         return
     end
 
@@ -553,7 +574,6 @@ local function TypewriterOnUpdate(_, dt)
         twDescFS:SetText(twFullText)
         twActive = false
         twDriver:SetScript("OnUpdate", nil)
-
         return
     end
 
@@ -562,6 +582,7 @@ end
 
 StartTypewriter = function(descFontString, fullText)
     StopTypewriter()
+
     if not fullText or fullText == "" then return end
 
     if not twDriver then
@@ -572,6 +593,7 @@ StartTypewriter = function(descFontString, fullText)
     twFullText = fullText
     twElapsed = 0
     twActive = true
+
     twDescFS:SetText("")
     twDriver:SetScript("OnUpdate", TypewriterOnUpdate)
 end
@@ -592,25 +614,29 @@ function WhatsNew:SelectFeature(index)
         local current = self.featureEntries[index].entry
         current.accent:Show()
         current.hoverBg:SetColorTexture(0.1, 0.1, 0.12, 0.6)
+
         StartTypewriter(current.desc, current.descText)
     end
 end
 
 local function CreateFadeInAnimation(frame)
     local ag = frame:CreateAnimationGroup()
+
     local alpha = ag:CreateAnimation("Alpha")
     alpha:SetFromAlpha(0)
     alpha:SetToAlpha(1)
     alpha:SetDuration(WN.ANIM_FADE_IN)
     alpha:SetSmoothing("OUT")
+
     local translate = ag:CreateAnimation("Translation")
     translate:SetOffset(0, -WN.ANIM_SLIDE_OFFSET)
     translate:SetDuration(WN.ANIM_FADE_IN)
     translate:SetSmoothing("OUT")
+
     ag:SetToFinalAlpha(true)
+
     ag:SetScript("OnFinished", function()
         frame:ClearAllPoints()
-
         if WhatsNew.currentVariant == "welcome" then
             frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         else
@@ -624,11 +650,13 @@ end
 
 local function CreateFadeOutAnimation(frame)
     local ag = frame:CreateAnimationGroup()
+
     local alpha = ag:CreateAnimation("Alpha")
     alpha:SetFromAlpha(1)
     alpha:SetToAlpha(0)
     alpha:SetDuration(WN.ANIM_FADE_OUT)
     alpha:SetSmoothing("IN")
+
     ag:SetToFinalAlpha(true)
     ag:SetScript("OnFinished", function()
         frame:Hide()
@@ -652,7 +680,6 @@ function WhatsNew:Show(variant)
         self.pendingShow = variant
         combatDeferFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         addon:Debug("WhatsNew deferred until combat ends: " .. variant)
-
         return
     end
 
@@ -668,21 +695,22 @@ function WhatsNew:Show(variant)
     if not self.frame.fadeIn then
         self.frame.fadeIn = CreateFadeInAnimation(self.frame)
     end
-
     self.frame.fadeIn:Stop()
     self.frame.fadeIn:Play()
+
     addon:Debug("WhatsNew shown: " .. variant)
 end
 
 function WhatsNew:Close()
     if not self.frame or not self.frame:IsShown() then return end
+
     StopTypewriter()
+
     self:SaveDismissState()
 
     if not self.frame.fadeOut then
         self.frame.fadeOut = CreateFadeOutAnimation(self.frame)
     end
-
     self.frame.fadeOut:Stop()
     self.frame.fadeOut:Play()
 end
@@ -696,7 +724,6 @@ function WhatsNew:SaveDismissState()
         wn.lastSeenVersion = addon.version
         wn.dismissCount = 0
         wn.dontShowForVersion = nil
-
         return
     end
 
@@ -705,7 +732,6 @@ function WhatsNew:SaveDismissState()
         wn.lastSeenVersion = addon.version
     else
         wn.dismissCount = (wn.dismissCount or 0) + 1
-
         if wn.dismissCount >= WN.MAX_DISMISS_COUNT then
             wn.lastSeenVersion = addon.version
         end
@@ -714,6 +740,7 @@ end
 
 function WhatsNew:OnExploreClick()
     if not addon.db or not addon.db.whatsNew then return end
+
     addon.db.whatsNew.lastSeenVersion = addon.version
     addon.db.whatsNew.dontShowForVersion = addon.version
 
@@ -723,7 +750,6 @@ function WhatsNew:OnExploreClick()
 
     if addon.MainFrame then
         addon.MainFrame:Show()
-
         if addon.Tabs then
             addon.Tabs:SelectTab("PROGRESS")
         end
@@ -732,6 +758,7 @@ end
 
 function WhatsNew:OnStartExploringClick()
     if not addon.db or not addon.db.whatsNew then return end
+
     addon.db.whatsNew.hasSeenWelcome = true
     addon.db.whatsNew.lastSeenVersion = addon.version
 
@@ -753,11 +780,10 @@ function WhatsNew:DismissIfShowing()
 end
 
 local autoShowScheduled = false
-addon:RegisterInternalEvent("DATA_LOADED", function()
 
+addon:RegisterInternalEvent("DATA_LOADED", function()
     if addon.db and addon.db.whatsNew then
         local wn = addon.db.whatsNew
-
         if wn.lastSeenVersion and wn.lastSeenVersion ~= addon.version then
             wn.dismissCount = 0
             wn.dontShowForVersion = nil
@@ -766,9 +792,9 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
 
     if autoShowScheduled then return end
     autoShowScheduled = true
+
     C_Timer.After(WN.SHOW_DELAY, function()
         local variant = WhatsNew:ShouldShow()
-
         if variant then
             WhatsNew:Show(variant)
         end

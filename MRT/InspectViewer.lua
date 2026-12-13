@@ -1,17 +1,18 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GlobalAddonName, ExRT = ...
-local VMRT = nil
-local parentModule = ExRT.A.Inspect
 
+local VMRT = nil
+
+local parentModule = ExRT.A.Inspect
 if not parentModule then
 	return
 end
-
 local module = ExRT:New("InspectViewer",ExRT.L.InspectViewer)
 local ELib,L = ExRT.lib,ExRT.L
+
 local GetSpellInfo = ExRT.F.GetSpellInfo or GetSpellInfo
 local GetSpellLink = C_Spell and C_Spell.GetSpellLink or GetSpellLink
 local GetItemInfo, GetItemInfoInstant, GetItemQualityColor = C_Item and C_Item.GetItemInfo or GetItemInfo, C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant, C_Item and C_Item.GetItemQualityColor or GetItemQualityColor
+
 module.db.inspectDB = parentModule.db.inspectDB
 module.db.inspectDBAch = parentModule.db.inspectDBAch
 module.db.inspectQuery = parentModule.db.inspectQuery
@@ -19,8 +20,10 @@ module.db.specIcons = ExRT.A.ExCD2 and ExRT.A.ExCD2.db.specIcons
 module.db.itemsSlotTable = parentModule.db.itemsSlotTable
 module.db.classIDs = ExRT.GDB.ClassID
 module.db.glyphsIDs = {8,9,10,11,12,13}
+
 module.db.statsList = {'intellect','agility','strength','haste','mastery','crit','spellpower','multistrike','versatility','armor','leech','avoidance','speed','corruption'}
 module.db.statsListName = {L.InspectViewerInt,L.InspectViewerAgi,L.InspectViewerStr,L.InspectViewerHaste,L.InspectViewerMastery,L.InspectViewerCrit,L.InspectViewerSpd, L.InspectViewerMS, L.InspectViewerVer, L.InspectViewerBonusArmor, L.InspectViewerLeech, L.InspectViewerAvoidance, L.InspectViewerSpeed,ITEM_MOD_CORRUPTION}
+
 module.db.baseStats = {
 	strength =  {	450,	450,	0,	0,	0,	450,	0,	0,	0,	0,	0,	0,	0},
 	agility =   {	0,	0,	450,	450,	0,	0,	450,	0,	0,	450,	450,	450,	0},
@@ -32,8 +35,10 @@ module.db.raceStatsDiffs = {
 	agility =   {	0,	-4,	4,	-3,	-4,	-2,	2,	2,	2,	-3,	2,	2,	-2,	},
 	intellect = {	0,	-1,	0,	-3,	-4,	-2,	3,	-4,	3,	0,	3,	-4,	-1,	},
 }
+
 module.db.armorType = ExRT.GDB.ClassArmorType
 module.db.roleBySpec = ExRT.GDB.ClassSpecializationRole
+
 module.db.specHasOffhand = {
 	[71]=true,
 	[72]=true,
@@ -48,6 +53,7 @@ module.db.specHasOffhand = {
 	[577]=true,
 	[581]=true,
 }
+
 module.db.socketsBonusIDs = {
 	[523]=true,	[563]=true,	[564]=true,	[565]=true,	[572]=true,
 	[608]=true,	[715]=true,	[716]=true,	[717]=true,	[718]=true,
@@ -108,18 +114,23 @@ module.db.socketsBonusIDs = {
 	[11307]=true,	[12055]=true,	[12056]=true,	[12234]=true,	[12365]=true,
 	[12666]=true,	[12922]=true,	[13534]=true,	[13576]=true,	[13668]=true,
 }
+
 local IS_LOW = UnitLevel'player' < 50
 local IS_BFA = UnitLevel'player' < 60
 local IS_SL = UnitLevel'player' >= 60
 local IS_DF = UnitLevel'player' >= 70 and not ExRT.isClassic
 local IS_TWW = UnitLevel'player' >= 71 and not ExRT.isClassic
 local IS_MN = UnitLevel'player' >= 81 and not ExRT.isClassic
+
 module.db.topEnchGemsCheap = {
+
 }
+
 module.db.topEnchGems = IS_MN and {
 	[3368]="DKWeapon:knight",
 	[3370]="DKWeapon:frost",
 	[3847]="DKWeapon:2h",
+
 	[240855]=2,	[240856]=3,	[240857]=2,	[240858]=3,	[240859]=2,
 	[240860]=3,	[240861]=2,	[240862]=3,	[240863]=2,	[240864]=3,
 	[240865]=2,	[240866]=3,	[240867]=2,	[240868]=3,	[240869]=2,
@@ -135,6 +146,7 @@ module.db.topEnchGems = IS_MN and {
 	[240915]=2,	[240916]=3,	[240917]=2,	[240918]=3,	[240966]=2,
 	[240967]=3,	[240968]=2,	[240969]=3,	[240970]=2,	[240971]=3,
 	[240982]=2,	[240983]=3,
+
 	[7948]=2,	[7949]=3,	[7956]=2,	[7957]=3,	[7958]=2,
 	[7959]=3,	[7960]=2,	[7961]=3,	[7962]=2,	[7963]=3,
 	[7964]=2,	[7965]=3,	[7966]=2,	[7967]=3,	[7968]=2,
@@ -154,6 +166,7 @@ module.db.topEnchGems = IS_MN and {
 	[8034]=2,	[8035]=3,	[8036]=2,	[8037]=3,	[8038]=2,
 	[8039]=3,	[8040]=2,	[8041]=3,	[8042]=2,	[8043]=3,
 	[8044]=2,	[8045]=3,	[8046]=2,	[8047]=3,
+
 	[7905]=3,	[7906]=2,	[7907]=2,
 	[7908]=3,	[7909]=2,	[7910]=3,	[7934]=2,	[7935]=3,
 	[7936]=2,	[7937]=3,	[7938]=2,	[7939]=3,	[8051]=2,
@@ -165,6 +178,7 @@ module.db.topEnchGems = IS_MN and {
 	[3368]="DKWeapon:knight",
 	[3370]="DKWeapon:frost",
 	[3847]="DKWeapon:2h",
+
 	[213453]=1,	[213454]=2,	[213455]=3,	[213456]=1,	[213457]=2,
 	[213458]=3,	[213459]=1,	[213460]=2,	[213461]=3,	[213462]=1,
 	[213463]=2,	[213464]=3,	[213465]=1,	[213466]=2,	[213467]=3,
@@ -183,7 +197,9 @@ module.db.topEnchGems = IS_MN and {
 	[221896]=1,	[221897]=2,	[221898]=3,	[221900]=1,	[221901]=2,
 	[221902]=3,	[221904]=1,	[221905]=2,	[221906]=3,	[221908]=1,
 	[221909]=2,	[221910]=3,
+
 	[238045]=3,	[238042]=3,	[238046]=3,	[238044]=3,
+
 	[7419]=1,	[7420]=2,	[7421]=3,	[7416]=1,	[7417]=2,
 	[7418]=3,	[7422]=1,	[7423]=2,	[7329]=1,	[7330]=2,
 	[7331]=3,	[7332]=1,	[7333]=2,	[7334]=3,	[7335]=1,
@@ -214,6 +230,7 @@ module.db.topEnchGems = IS_MN and {
 	[7473]=3,	[7477]=1,	[7478]=2,	[7479]=3,	[7474]=1,
 	[7475]=2,	[7476]=3,	[7458]=1,	[7459]=2,	[7460]=3,
 	[7361]=3,	[7424]=3,	[7335]=1,	[7336]=2,	[7337]=3,
+
 	[7493]=1,	[7494]=2,	[7495]=3,	[7496]=1,	[7497]=2,
 	[7498]=3,	[7500]=1,	[7501]=2,	[7502]=3,	[7529]=1,
 	[7530]=2,	[7531]=3,	[7532]=1,	[7533]=2,	[7534]=3,
@@ -228,33 +245,43 @@ module.db.topEnchGems = IS_MN and {
 	[6208]="cloak:stamina",
 	[6204]="cloak:stamina:leech",
 	[6203]="cloak:stamina:avoid",
+
 	[6211]="boots:agi",
+
 	[6220]="bracer:int",
+
 	[6230]="chest:stats",
 	[6217]="chest:int:mana",
 	[6214]="chest:str:agi",
 	[6213]="chest:armor:str:agi",
 	[6265]="chest:dmg",
+
 	[6210]="gloves:str",
+
 	[6170]="ring:vers",
 	[6168]="ring:mastery",
 	[6166]="ring:haste",
 	[6164]="ring:crit",
+
 	[6229]="weapon:stat",
 	[6228]="weapon:damage",
 	[6227]="weapon:heal",
 	[6226]="weapon:heal",
 	[6223]="weapon:damage",
+
 	[6195]="HunterWeapon:haste",
 	[6196]="HunterWeapon:crit",
+
 	[173129]="Gem:vers:16",
 	[173127]="Gem:crit:16",
 	[173130]="Gem:mastery:16",
 	[173128]="Gem:haste:16",
 	[168638]="Gem:int:7",
+
 	[3368]="DKWeapon:knight",
 	[3370]="DKWeapon:frost",
 	[3847]="DKWeapon:2h",
+
 	[187079]="Gem:SoD:Unholy",
 	[187076]="Gem:SoD:Unholy",
 	[187073]="Gem:SoD:Unholy",
@@ -264,35 +291,43 @@ module.db.topEnchGems = IS_MN and {
 	[187061]="Gem:SoD:Blood",
 	[187059]="Gem:SoD:Blood",
 	[187057]="Gem:SoD:Blood",
+
 	[192991]=true,
 	[192985]=true,
 	[192982]=true,
 	[192988]=true,
+
 	[192945]=true,
 	[192952]=true,
 	[192948]=true,
 	[192955]=true,
+
 	[192961]=true,
 	[192958]=true,
 	[192964]=true,
 	[192967]=true,
+
 	[192919]=true,
 	[192925]=true,
 	[192922]=true,
 	[192928]=true,
+
 	[192935]=true,
 	[192932]=true,
 	[192938]=true,
 	[192942]=true,
+
 	[192973]=true,
 	[192970]=true,
 	[192976]=true,
 	[192979]=true,
 } or {
+
 	[6108]="Ring:Crit:60",
 	[6109]="Ring:Haste:60",
 	[6110]="Ring:Mastery:60",
 	[6111]="Ring:Vers:60",
+
 	[5946]="Weapon:hot",
 	[5965]="Weapon:crit",
 	[5950]="Weapon:attakspeed",
@@ -302,29 +337,36 @@ module.db.topEnchGems = IS_MN and {
 	[5966]="Weapon:armor",
 	[5949]="Weapon:elemental",
 	[5962]="Weapon:vers",
+
 	[6112]="Weapon:unk",
 	[6150]="Weapon:unk",
 	[6149]="Weapon:unk",
 	[6148]="Weapon:unk",
+
 	[5955]="HunterWeapon:crit",
 	[5956]="HunterWeapon:haste",
 	[5958]="HunterWeapon:frost",
 	[5957]="HunterWeapon:fire",
+
 	[3368]="DKWeapon:knight",
 	[3370]="DKWeapon:frost",
 	[3847]="DKWeapon:2h",
+
 	[153709]="Gem:int:80",
 	[153708]="Gem:agi:80",
 	[153707]="Gem:str:80",
+
 	[168638]="Gem:int:120",
 	[168637]="Gem:agi:120",
 	[168636]="Gem:str:120",
+
 	[168642]="Gem:vers:50",
 	[168640]="Gem:mastery:50",
 	[168639]="Gem:crit:50",
 	[168641]="Gem:haste:50",
 	[169220]="Gem:movespeed:5",
 }
+
 module.db.achievementsList = {
 	{
 		L.S_ZoneT36VA.."/"..L.S_ZoneT36RG,
@@ -398,12 +440,15 @@ module.db.achievementsList = {
 	},{
 		L.S_ZoneT19Nightmare,
 		10818,10819,10820,10821,10822,10823,10824,10825,10826,10827,
+
 	},{
 		EXPANSION_NAME6..": "..DUNGEONS,
 		11164,10800,10806,10816,10785,10782,10789,10809,10797,10813,10803,11183,11184,11185,11162,
+
 	},{
 		EXPANSION_NAME6..": "..QUESTS_LABEL,
 		10617,11124,10877,10852,10746,
+
 	},{
 		L.RaidLootT18HC..":"..L.sencounterWODMythic,
 		10027,10032,10033,10034,10035,10253,10037,10040,10041,10038,10039,10042,10043,
@@ -441,10 +486,15 @@ module.db.achievementsList_statistic = {
 	},{
 		0,0,0,0,{40267,40268,40269,40270},{40271,40272,40273,40274},{40275,40276,40277,40278},{40279,40280,40281,40282},{40283,40284,40285,40286},{40287,40288,40289,40290},{40291,40292,40293,40294},{40295,40296,40297,40298},
 	},{
+
 	},{
+
 	},{
+
 	},{
+
 	},{
+		
 	},{
 		0,0,0,{14422,14419,14420,14421},{14426,14423,14424,14425},{14438,14435,14436,14437},{14434,14431,14432,14433},{14430,14427,14428,14429},{14442,14439,14440,14441},{14446,14443,14444,14445},{14450,14447,14448,14449},{14454,14451,14452,14453},{14458,14455,14456,14457},
 	},{
@@ -462,7 +512,9 @@ module.db.achievementsList_statistic = {
 	},{
 		0,{12777,12778,12779},{12720,12748,12749},{12763},{12728,12729,12745},{12774,12775,12776},{12773},{12780,12781,12782},{12750,12751,12752},{12766,12767,12768},{12783,12784,12785},
 	},{
+
 	},{
+
 	},{
 		0,0,0,0,{10940,10941,10942,10943},{10944,10945,10946,10947},{10948,10949,10950,10951},{10952,10953,10954,10955},{10969,10970,10971,10972},{10965,10966,10967,10968},{10961,10962,10963,10964},{10956,10957,10959,10960},{10973,10974,10975,10976},{10977,10978,10979,10980},
 	},{
@@ -472,8 +524,10 @@ module.db.achievementsList_statistic = {
 	},{
 		{10981,10982},{10890,10891,10892,10893,10894,10895},{10899,10900,10901},{10910},{10881,10882,10883},{10878,10879,10880},{10887,10888,10889},{10902,10903,10904},
 		{10884,10885,10886},{10907},{10896,10897,10898},nil,nil,nil,nil,
+
 	},{
 		nil,nil,nil,nil,nil,
+
 	},{
 		{10201,10202,10203,10204},{10205,10206,10207,10208},{10209,10210,10211,10212},{10213,10214,10215,10216},{10217,10218,10219,10220},{10221,10222,10223,10224},{10225,10226,10227,10228},
 		{10229,10230,10231,10232},{10241,10242,10243,10244},{10233,10234,10235,10236},{10237,10238,10239,10240},{10245,10246,10247,10248},{10249,10250,10251,10252},
@@ -495,44 +549,46 @@ module.db.achievementsList_statistic = {
 }
 
 if ExRT.isFE then
-	module.db.achievementsList = {{}}
-	module.db.achievementsList_statistic = {{}}
+	module.db.achievementsList = {{
+		CLASS or "Class",
+		62007,62008,61503,61504,61992,61993,61995,61996,61998,61999,62001,62002,62004,62005,62010,62011,61500,61501,
+	},{
+		(type(DUNGEONS) == "string" and DUNGEONS or "Dungeons").." "..(type(RAIDS) == "string" and RAIDS or "Raids"),
+		62031,62032,62033,684,62035,62034,
+	}}
+	module.db.achievementsList_statistic = {
+		{},
+		{{15027,63571,15028,63570,1092},{63572,6137,6140,1093,6786,6139},{6141,6142,1094,6143,63575,6144,1095,1096,6145,15030,1097,15031,6146,63593},{1098},{63581},{63580}}
+	}
 end
-
 if (ExRT.isClassic and ExRT.isMoP) then
 	local c = 0
-
 	for i=1,#module.db.achievementsList do
 		if module.db.achievementsList[i][1] == EXPANSION_NAME4 then
 			break
 		end
-
 		c = c + 1
 	end
-
 	for i=1,c do
 		tremove(module.db.achievementsList, 1)
 		tremove(module.db.achievementsList_statistic, 1)
 	end
 end
+
 do
 	local array = parentModule.db.acivementsIDs
-
 	for i=1,#module.db.achievementsList do
 		local from = module.db.achievementsList[i]
 		local size = #from
-
 		for j=2,size do
 			array[#array + 1] = from[j]
 		end
 
 		local from = module.db.achievementsList_statistic[i]
-
 		for j=1,size-1 do
 			if from[j] and from[j]~=0 then
 				for k=1,#from[j] do
 					local id = from[j][k]
-
 					if id > 0 then
 						array[#array + 1] = -id
 					elseif id < 0 then
@@ -556,10 +612,13 @@ module.db.relicLocalizated = {
 	[8] = "|cffff65f5"..RELIC_SLOT_TYPE_ARCANE,
 	[9] = "|cff403cff"..RELIC_SLOT_TYPE_WIND,
 }
+
 module.db.perPage = 19
 module.db.page = 1
+
 module.db.filter = nil
 module.db.filterType = nil
+
 module.db.colorizeNoEnch = true
 module.db.colorizeLowIlvl = true
 module.db.colorizeNoGems = true
@@ -594,12 +653,12 @@ function module:Enable()
 end
 
 function module:Disable()
-
 	if not VMRT or not VMRT.ExCD2 or not VMRT.ExCD2.enabled then
 		parentModule:UnregisterTimer()
 		parentModule:UnregisterEvents('GROUP_ROSTER_UPDATE','INSPECT_READY','UNIT_INVENTORY_CHANGED','PLAYER_EQUIPMENT_CHANGED')
 	end
 end
+
 do
 	local specToStat = {
 		[62] = "int",
@@ -642,7 +701,6 @@ do
 		[1468] = "int",
 		[1473] = "int",
 	}
-
 	function module:GetSpecMainStat(specID)
 		return specToStat[specID or 0]
 	end
@@ -650,8 +708,8 @@ end
 
 function module.options:Load()
 	self:CreateTilte()
-	local GetSpecializationInfoByID = GetSpecializationInfoByID
 
+	local GetSpecializationInfoByID = GetSpecializationInfoByID
 	if ExRT.isClassic and not ExRT.isMoP then
 		GetSpecializationInfoByID = GetSpecializationInfoForSpecID or ExRT.Classic.GetSpecializationInfoByID
 	end
@@ -666,11 +724,9 @@ function module.options:Load()
 			module.options.achievementsDropDown:Hide()
 			module.options.filterDropDown:Show()
 		end
-
 		if clickID == 6 or clickID == 7 then
 			self.selectFunc(self.tabs[5].button)
 		end
-
 		if clickID == 2 then
 			module.options.talentsScrollFrame.prevState = nil
 		end
@@ -680,19 +736,20 @@ function module.options:Load()
 	end
 
 	self.decorationLine = ELib:DecorationLine(self,true):Point("TOPLEFT",self,0,-16):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-36)
-	self.chkItemsTrack = ELib:Template("ExRTTrackingButtonModernTemplate",self)
+
+	self.chkItemsTrack = ELib:Template("ExRTTrackingButtonModernTemplate",self)  
+
 	do
 		local text_az = TOOLTIP_AZERITE_UNLOCK_LEVELS:gsub(" %(.*","")
-
 		if ExRT.locale == "zhTW" or ExRT.locale == "zhCN" then
 			text_az = TOOLTIP_AZERITE_UNLOCK_LEVELS:gsub(" ?%(.*","")
 		end
 
 		local text_relic = RELIC_TOOLTIP_TYPE:gsub("[%( ]*%%s[%) ]*","")
+
 		local extra_list = {}
 		local contentID
-
-		if ExRT.isClassic or (UnitLevel'player' < 40) then
+		if ExRT.isClassic or (UnitLevel'player' < 40) or ExRT.isFE then
 			contentID = 0
 		elseif UnitLevel'player' < 50 then
 			contentID = 1
@@ -708,6 +765,7 @@ function module.options:Load()
 		self.tab = ELib:Tabs(self,0,L.InspectViewerItems.."           ",L.InspectViewerTalents,L.InspectViewerInfo,ACHIEVEMENTS,unpack(extra_list)):Point(0,-36):Size(698,1):SetTo(1)
 		self.tab:SetBackdropBorderColor(0,0,0,0)
 		self.tab:SetBackdropColor(0,0,0,0)
+
 		self.tab.buttonAdditionalFunc = reloadChks
 
 		if self.tab.tabs[5] then
@@ -717,37 +775,32 @@ function module.options:Load()
 
 	local inspectScantip = CreateFrame("GameTooltip", "ExRTInspectViewerScanningTooltip", nil, "GameTooltipTemplate")
 	inspectScantip:SetOwner(WorldFrame, "ANCHOR_NONE")
+
 	local ScanRelicType_STR = RELIC_TOOLTIP_TYPE:gsub("([%(%)])","%%%1"):gsub("%%s","(.-)")
 	local ScanRelicType_Cache = {}
-
 	local function ScanRelicType(relicLink)
 		local _,itemID = strsplit(":",relicLink)
-
 		if ScanRelicType_Cache[itemID] then
 			return ScanRelicType_Cache[itemID]
 		end
-
 		inspectScantip:SetHyperlink(relicLink)
 
 		for j=2, inspectScantip:NumLines() do
 			local text = _G["ExRTInspectViewerScanningTooltipTextLeft"..j]:GetText()
-
 			if text and text:find(ScanRelicType_STR) then
 				local type_name = text:match(ScanRelicType_STR)
-				local type_name_lower = type_name:lower()
 
+				local type_name_lower = type_name:lower()
 				for id,str in pairs(module.db.relicLocalizated) do
 					if str:lower():find(type_name_lower) then
 						inspectScantip:ClearLines()
 						ScanRelicType_Cache[itemID] = id
-
 						return id
 					end
 				end
 
 				inspectScantip:ClearLines()
 				ScanRelicType_Cache[itemID] = type_name
-
 				return type_name
 			end
 		end
@@ -771,29 +824,25 @@ function module.options:Load()
 	module.db.colorizeNoValorUpgrade = VMRT.InspectViewer.ColorizeNoValorUpgrade
 	module.db.minEnchRank = VMRT.InspectViewer.TopEnchGemsMinRank
 	module.db.checkCheap = VMRT.InspectViewer.TopEnchGemsCheckCheap
+
 	local colorizeLowIlvl630 = 233
 	local colorizeLowIlvl685 = 252
-
 	if IS_LOW then
 		colorizeLowIlvl630 = 50
 		colorizeLowIlvl685 = 80
 	end
-
 	if IS_BFA then
 		colorizeLowIlvl630 = 100
 		colorizeLowIlvl685 = 120
 	end
-
 	if IS_DF then
 		colorizeLowIlvl630 = 460
 		colorizeLowIlvl685 = 482
 	end
-
 	if IS_TWW then
 		colorizeLowIlvl630 = 120
 		colorizeLowIlvl685 = 150
 	end
-
 	if IS_MN then
 		colorizeLowIlvl630 = 259
 		colorizeLowIlvl685 = 272
@@ -801,7 +850,9 @@ function module.options:Load()
 
 	self.chkItemsTrackDropDown = ELib:DropDown(self,300,8):Point(50,0):Size(50)
 	self.chkItemsTrackDropDown:Hide()
+
 	local enchRankSubMenu
+
 	enchRankSubMenu = {
 		{text = L.RaidCheckMinRank, isTitle = true},
 		{text = "|A:Professions-ChatIcon-Quality-12-Tier1:20:20|a 1 ("..L.InspectViewerCheap..")", radio = true, arg1 = 2, checkState = (module.db.minEnchRank or 3) == 2 and module.db.checkCheap, func = function(self,checked)
@@ -813,7 +864,6 @@ function module.options:Load()
 			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 2 end end
 			ELib.ScrollDropDown.UpdateChecks()
 		end},
-
 		{text = "|A:Professions-ChatIcon-Quality-12-Tier2:20:20|a 2 ("..L.InspectViewerCheap..")", radio = true, arg1 = 3, checkState = (module.db.minEnchRank or 3) == 3 and module.db.checkCheap, func = function(self,checked)
 			module.db.minEnchRank = nil
 			module.db.checkCheap = true
@@ -823,7 +873,6 @@ function module.options:Load()
 			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 3 end end
 			ELib.ScrollDropDown.UpdateChecks()
 		end},
-
 		{text = "|A:Professions-ChatIcon-Quality-12-Tier1:20:20|a 1", radio = true, arg1 = 5, checkState = (module.db.minEnchRank or 3) == 2 and not module.db.checkCheap, func = function(self,checked)
 			module.db.minEnchRank = 2
 			module.db.checkCheap = false
@@ -833,7 +882,6 @@ function module.options:Load()
 			for k,v in pairs(enchRankSubMenu) do if v.radio then v.checkState = v.arg1 == 5 end end
 			ELib.ScrollDropDown.UpdateChecks()
 		end},
-
 		{text = "|A:Professions-ChatIcon-Quality-12-Tier2:20:20|a 2", radio = true, arg1 = 6, checkState = (module.db.minEnchRank or 3) == 3 and not module.db.checkCheap, func = function(self,checked)
 			module.db.minEnchRank = nil
 			module.db.checkCheap = false
@@ -844,40 +892,41 @@ function module.options:Load()
 			ELib.ScrollDropDown.UpdateChecks()
 		end},
 	}
+
 	self.chkItemsTrackDropDown.List = {
-		{text = L.InspectViewerColorizeNoEnch,checkable = true,checkState = module.db.colorizeNoEnch, checkFunc = function(self,checked)
+		{text = L.InspectViewerColorizeNoEnch,checkable = true,checkState = module.db.colorizeNoEnch, checkFunc = function(self,checked) 
 			module.db.colorizeNoEnch = checked
 			VMRT.InspectViewer.ColorizeNoEnch = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = L.InspectViewerColorizeNoGems,checkable = true,checkState = module.db.colorizeNoGems, checkFunc = function(self,checked)
+		{text = L.InspectViewerColorizeNoGems,checkable = true,checkState = module.db.colorizeNoGems, checkFunc = function(self,checked) 
 			module.db.colorizeNoGems = checked
 			VMRT.InspectViewer.ColorizeNoGems = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = L.InspectViewerColorizeNoTopEnch,checkable = true,checkState = module.db.colorizeNoTopEnchGems, checkFunc = function(self,checked)
+		{text = L.InspectViewerColorizeNoTopEnch,checkable = true,checkState = module.db.colorizeNoTopEnchGems, checkFunc = function(self,checked) 
 			module.db.colorizeNoTopEnchGems = checked
 			VMRT.InspectViewer.ColorizeNoTopEnchGems = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick, subMenu=enchRankSubMenu},
-		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl630),checkable = true,checkState = module.db.colorizeLowIlvl, checkFunc = function(self,checked)
+		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl630),checkable = true,checkState = module.db.colorizeLowIlvl, checkFunc = function(self,checked) 
 			module.db.colorizeLowIlvl = checked
 			VMRT.InspectViewer.ColorizeLowIlvl = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl685),checkable = true,checkState = module.db.colorizeLowIlvl685, checkFunc = function(self,checked)
+		{text = format(L.InspectViewerColorizeLowIlvl,colorizeLowIlvl685),checkable = true,checkState = module.db.colorizeLowIlvl685, checkFunc = function(self,checked) 
 			module.db.colorizeLowIlvl685 = checked
 			VMRT.InspectViewer.ColorizeLowIlvl685 = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
-		{text = L.InspectViewerColorizeLowIlvlCustom,checkable = true,checkState = module.db.colorizeLowIlvlCustom, checkFunc = function(self,checked)
+		{text = L.InspectViewerColorizeLowIlvlCustom,checkable = true,checkState = module.db.colorizeLowIlvlCustom, checkFunc = function(self,checked) 
 			module.db.colorizeLowIlvlCustom = checked
 			VMRT.InspectViewer.ColorizeLowIlvlCustom = checked
 			module.options.ReloadPage()
 		end,func = ItemsTrackDropDownClick},
 		{
 			text = "",
-			isTitle = true,
+			isTitle = true,	
 			slider = {min = ExRT.isFE and 0 or 150, max = 500, val = module.db.colorizeLowIlvlCustomN, func = function(self,val)
 				val = floor(val + .5)
 				module.db.colorizeLowIlvlCustomN = val
@@ -886,25 +935,27 @@ function module.options:Load()
 				module.options.ReloadPage()
 			end}
 		},
+
 		{text = L.minimapmenuclose,checkable = false, padding = 16, func = function()
 			ELib:DropDownClose()
 		end},
 	}
+
 	self.chkItemsTrack:SetPoint("RIGHT", self.tab.tabs[1].button.Text, 0,0)
 	self.chkItemsTrack:SetScale(.8)
 	self.chkItemsTrack.Button:SetScript("OnClick",function (this)
-
 		if ExRT.lib.ScrollDropDown.DropDownList[1]:IsShown() then
 			ELib:DropDownClose()
 		else
 			ExRT.lib.ScrollDropDown.ToggleDropDownMenu(module.options.chkItemsTrackDropDown)
 		end
 	end)
-
 	self.chkItemsTrackDropDown:ClearAllPoints()
 	self.chkItemsTrackDropDown:SetPoint("CENTER",self.chkItemsTrack,0,0)
 	self.chkItemsTrackDropDown.toggleX = -32
+
 	self:SetScript("OnHide",function() ELib:DropDownClose() end)
+
 	local dropDownTable = {
 		[1] = {
 			(ExRT.isClassic or ExRT.isFE) and {
@@ -935,7 +986,6 @@ function module.options:Load()
 			},
 		},
 	}
-
 	if not (ExRT.isClassic or ExRT.isFE) then
 		dropDownTable[4] = {
 			{
@@ -954,7 +1004,6 @@ function module.options:Load()
 				"_WARRIOR_HUNTER_SHAMAN",
 			},
 		}
-
 		if ExRT.isMoP then
 			dropDownTable[1][1][ #dropDownTable[1][1]+1 ] = "MONK"
 			dropDownTable[4][3] = "_WARRIOR_HUNTER_SHAMAN_MONK"
@@ -971,8 +1020,8 @@ function module.options:Load()
 
 	self.filterDropDown = ELib:DropDown(self,250,6):Point("TOPRIGHT",-10,-16-1):Size(150):SetText(L.InspectViewerFilter)
 	self.filterDropDown:_Size(140,18)
-	local EQUIPMENT_SETS_Fixed = EQUIPMENT_SETS or "EQUIPMENT SETS"
 
+	local EQUIPMENT_SETS_Fixed = EQUIPMENT_SETS or "EQUIPMENT SETS"
 	if EQUIPMENT_SETS_Fixed:find(":") then
 		EQUIPMENT_SETS_Fixed = EQUIPMENT_SETS_Fixed:gsub(":.+$","")
 	else
@@ -994,7 +1043,7 @@ function module.options:Load()
 		{text = L.InspectViewerType, subMenu = {}},
 		{text = ROLE, subMenu = {}},
 		{text = EQUIPMENT_SETS_Fixed, subMenu = {}},
-		{text = L.InspectViewerHideInRaid,checkable = true, checkState = VMRT.InspectViewer.HideNotInRaid, checkFunc = function(self,checked)
+		{text = L.InspectViewerHideInRaid,checkable = true, checkState = VMRT.InspectViewer.HideNotInRaid, checkFunc = function(self,checked) 
 			VMRT.InspectViewer.HideNotInRaid = checked
 			module.options.ScrollBar:SetValue(1)
 			module.options.ReloadPage()
@@ -1004,34 +1053,28 @@ function module.options:Load()
 			SetFilter(nil,nil,L.InspectViewerFilter)
 		end},
 	}
-
 	for i=1,#dropDownTable[1][1] do
 		self.filterDropDown.List[1].subMenu[i] = {text = L.classLocalizate[ dropDownTable[1][1][i] ],func = function (self,arg1)
 			SetFilter(arg1,1,L.InspectViewerFilterShort.. L.classLocalizate[ arg1 ])
 		end, arg1 = dropDownTable[1][1][i]}
 	end
-
 	for i=1,#dropDownTable[2][1] do
 		self.filterDropDown.List[2].subMenu[i] = {text = dropDownTable[2][2][i],func = function (self,arg1,arg2)
 			SetFilter(arg1,2,L.InspectViewerFilterShort.. arg2)
 		end, arg1 = dropDownTable[2][1][i], arg2 = dropDownTable[2][2][i]}
 	end
-
 	for i=1,#dropDownTable[3][1] do
 		self.filterDropDown.List[3].subMenu[i] = {text = dropDownTable[3][2][i],func = function (self,arg1,arg2)
 			SetFilter(arg1,3,L.InspectViewerFilterShort.. arg2)
 		end, arg1 = dropDownTable[3][1][i], arg2 = dropDownTable[3][2][i]}
 	end
-
 	for i=1,#dropDownTable[4][1] do
 		local text = ""
-
 		for className,_ in pairs(module.db.classIDs) do
 			if dropDownTable[4][1][i]:find("_"..className) then
 				text = text..(text ~= "" and ", " or "")..L.classLocalizate[ className ]
 			end
 		end
-
 		self.filterDropDown.List[4].subMenu[i] = {text = text,func = function (self,arg1)
 			SetFilter(arg1,4,L.InspectViewerFilterShort.. text)
 		end, arg1 = dropDownTable[4][1][i]}
@@ -1042,7 +1085,6 @@ function module.options:Load()
 	self.achievementsDropDown:_Size(140,18)
 	self.achievementsDropDown:Hide()
 	self.achievementsDropDown.List = {}
-
 	for i=1,#module.db.achievementsList do
 		self.achievementsDropDown.List[i] = {text = module.db.achievementsList[i][1],func = function (self)
 			module.db.achievementList = i
@@ -1051,8 +1093,7 @@ function module.options:Load()
 			ELib:DropDownClose()
 		end}
 	end
-
-	self.achievementsDropDown.List[ #self.achievementsDropDown.List + 1 ] = {text = ENABLE,checkable = true, checkState = VMRT.InspectViewer.EnableA4ivs, checkFunc = function(self,checked)
+	self.achievementsDropDown.List[ #self.achievementsDropDown.List + 1 ] = {text = ENABLE,checkable = true, checkState = VMRT.InspectViewer.EnableA4ivs, checkFunc = function(self,checked) 
 		VMRT.InspectViewer.EnableA4ivs = checked
 	end, func = ItemsTrackDropDownClick}
 	self.achievementsDropDown.List[ #self.achievementsDropDown.List + 1 ] = {text = L.minimapmenuclose,checkable = false,func = function()
@@ -1061,13 +1102,12 @@ function module.options:Load()
 
 	if ExRT.isClassic then
 		self.tab.tabs[3].button:Hide()
-
 		if not ExRT.isMoP then
 			self.tab.tabs[4].button:Hide()
 		end
-
 		if self.tab.tabs[5] then self.tab.tabs[5].button:Hide() end
 		self.chkItemsTrack:Hide()
+
 		tremove(self.filterDropDown.List,3)
 	end
 
@@ -1075,8 +1115,8 @@ function module.options:Load()
 	self.borderList:SetSize(698,module.db.perPage*30)
 	self.borderList:SetPoint("TOP", 0, -40)
 	ELib:Border(self.borderList,0)
-	self.borderList:SetScript("OnMouseWheel",function (self,delta)
 
+	self.borderList:SetScript("OnMouseWheel",function (self,delta)
 		if delta > 0 then
 			module.options.ScrollBar.buttonUP:Click("LeftButton")
 		else
@@ -1087,10 +1127,8 @@ function module.options:Load()
 	self.ScrollBar = ELib:ScrollBar(self.borderList):Size(16,0):Point("TOPRIGHT",-3,-3):Point("BOTTOMRIGHT",-3,3):Range(1,20)
 
 	local function IsItemHasNotGem(link)
-
 		if link then
 			local gem = link:match("item:%d+:[0-9%-]*:([0-9%-]*):")
-
 			if gem == "0" or gem == "" then
 				return true
 			end
@@ -1098,10 +1136,8 @@ function module.options:Load()
 	end
 
 	local function IsArtifactItemHasNot3rdGem(link)
-
 		if link then
 			local gem1,gem2,gem3 = link:match("item:%d+:[0-9%-]*:([0-9%-]*):([0-9%-]*):([0-9%-]*):")
-
 			if (gem1 == "" or gem2 == "" or gem3 == "") and not (gem1 == "" and gem2 == "" and gem3 == "") then
 				return true
 			end
@@ -1109,60 +1145,54 @@ function module.options:Load()
 	end
 
 	local function IsTopEnchAndGems(link)
-
 		if link then
 			local ench,gem = link:match("item:%d+:([0-9%-]*):([0-9%-]*):")
-
 			if ench and gem then
 				local isTop = true
-
 				if ench ~= "0" and ench ~= "" then
 					ench = tonumber(ench)
+
 					local enchLevel = module.db.topEnchGems[ench]
-					if
-						not enchLevel or
+					if 
+						not enchLevel or 
 						(
-						 type(enchLevel) == "number" and
+						 type(enchLevel) == "number" and 
 						 ((enchLevel + (not module.db.topEnchGemsCheap[ench] and 3 or 0)) < ((module.db.minEnchRank or 3) + (module.db.checkCheap and 0 or 3)))
 						)
 					then
 						isTop = false
 					end
 				end
-
 				if gem ~= "0" and gem ~= "" then
 					gem = tonumber(gem)
 					local enchLevel = module.db.topEnchGems[gem]
-					if
-						not enchLevel or
+					if 
+						not enchLevel or 
 						(
-						 type(enchLevel) == "number" and
+						 type(enchLevel) == "number" and 
 						 ((enchLevel + (not module.db.topEnchGemsCheap[gem] and 3 or 0)) < ((module.db.minEnchRank or 3) + (module.db.checkCheap and 0 or 3)))
 						)
 					then
 						isTop = false
 					end
 				end
-
 				return isTop
 			end
 		end
 	end
 
 	local function IsValorUpgraded(link)
-
 		if link then
 			local isUpgraded = true
+
 			local _,itemID,enchant,gem1,gem2,gem3,gem4,suffixID,uniqueID,level,specializationID,upgradeType,instanceDifficultyID,numBonusIDs,restLink = strsplit(":",link,15)
 
 			if upgradeType == "4" and restLink then
 				local upgradeID = select((tonumber(numBonusIDs or "0") or 0) + 1,strsplit(":",restLink))
-
 				if upgradeID ~= "531" then
 					isUpgraded = false
 				end
 			end
-
 			return isUpgraded
 		end
 	end
@@ -1170,7 +1200,6 @@ function module.options:Load()
 	local RefreshArtifactCache = {}
 
 	local function ReloadPage_CreateNowDB(db)
-
 		for _, name in ExRT.F.IterateRoster do
 			if name ~= "" and not ExRT.F.table_find(db,name,1) then
 				db[#db + 1] = {name,nil,true,class = 100}
@@ -1180,42 +1209,40 @@ function module.options:Load()
 
 	function module.options.ReloadPage()
 		local nowDB = {}
-
 		for name,data in pairs(module.db.inspectDB) do
 			table.insert(nowDB,{name,data,class = data.classID or 100})
 		end
-
 		for name,_ in pairs(module.db.inspectQuery) do
 			if not module.db.inspectDB[name] then
 				table.insert(nowDB,{name,class = 100})
 			end
 		end
-
 		ReloadPage_CreateNowDB(nowDB)
+
 		table.sort(nowDB,function(a,b) if a.class == b.class then return a[1] < b[1] else return a.class < b.class end end)
+
 		local isLemix = PlayerGetTimerunningSeasonID and PlayerGetTimerunningSeasonID() == 2
+
 		local scrollNow = ExRT.F.Round(module.options.ScrollBar:GetValue())
 		local counter = 0
-
 		for i=scrollNow,#nowDB do
 			local data = nowDB[i][2]
 			local isInRaid = (not VMRT.InspectViewer.HideNotInRaid) or (VMRT.InspectViewer.HideNotInRaid and data and UnitName( nowDB[i][1] ))
 			if (not module.db.filter or (data and (
-			  (module.db.filterType == 1 and module.db.filter == data.class) or
-			  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or
+			  (module.db.filterType == 1 and module.db.filter == data.class) or 
+			  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or 
 			  (module.db.filterType == 3 and module.db.roleBySpec[ data.spec or 0 ] and module.db.filter:find( module.db.roleBySpec[ data.spec or 0 ] )) or
 			  (module.db.filterType == 4 and module.db.filter:find( "_"..(data.class or "unknown") ))
 			))) and isInRaid then
 				counter = counter + 1
+
 				local name = nowDB[i][1]
 				local line = module.options.lines[counter]
 				line.name:SetText(name)
 				line.unit = name
-
 				if data then
 					local class = data.class
 					local classIconCoords = CLASS_ICON_TCOORDS[class]
-
 					if class == "EVOKER" then
 						line.class.texture:SetTexture("interface/icons/classicon_evoker")
 						line.class.texture:SetTexCoord(0,1,0,1)
@@ -1228,7 +1255,6 @@ function module.options:Load()
 
 					local spec = data.spec
 					local specIcon = module.db.specIcons[spec]
-
 					if not specIcon and VMRT and VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs and VMRT.ExCD2.gnGUIDs[ name ] then
 						spec = VMRT.ExCD2.gnGUIDs[ name ]
 						specIcon = module.db.specIcons[spec]
@@ -1244,37 +1270,33 @@ function module.options:Load()
 						line.spec.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 						line.spec.id = nil
 					end
-
 					line.spec:Show()
-					local ilvl_def = format("%.2f",data.ilvl or 0)
 
+					local ilvl_def = format("%.2f",data.ilvl or 0)
 					if type(data.corruption)=='number' and data.corruption >= 1 then
 						local essenceResist = 0
-
 						if data.essence then
 							local ess_d
-
 							for ess_c=1,#data.essence do
 								ess_d = data.essence[ess_c]
-
 								if ess_d.id == 33 or ess_d.id == 34 or ess_d.id == 35 or ess_d.id == 36 or ess_d.id == 37 or ess_d.id == 16 or ess_d.id == 24 then
 									essenceResist = 10
 									break
 								end
 							end
 						end
-
 						local corrLevel = math.max(data.corruption - (data.corruption_res or 0) - essenceResist,0)
 						ilvl_def = format("%.2f",data.ilvl or 0).."|n".."|T3176469:16:16:0:0:256:128:11:51:24:64|t "..corrLevel
 					end
 
 					line.linkSpecID = spec
 					line.linkClassID = module.db.classIDs[class or "?"]
+
 					line.refreshArtifact:Hide()
 					line.updateAP:Hide()
 					line.refreshSoulbind:Hide()
-					line.apinfo:SetText("")
 
+					line.apinfo:SetText("")
 					for _,item in pairs(line.items) do
 						item:Hide()
 						item.text:SetText("")
@@ -1286,17 +1308,20 @@ function module.options:Load()
 						item.type_icon:Hide()
 						item.showonhover = nil
 					end
-
 					line.perksData = nil
+
 					line.relic1:SetText("")
 					line.relic2:SetText("")
 					line.relic3:SetText("")
+
 					line.time:Hide()
 					line.time2:SetText("")
+
 					line.otherInfo:Hide()
 					line.otherInfoTooltipFrame:Hide()
-					line.ilvl:SetText("")
 
+					line.ilvl:SetText("")
+					
 					if module.db.page == 1 then
 						line.ilvl:SetText(ilvl_def)
 
@@ -1306,40 +1331,36 @@ function module.options:Load()
 
 						local items = data.items
 						local items_ilvl = data.items_ilvl
-
 						if items then
 							for j=1,#module.db.itemsSlotTable do
 								local icon = line.items[j]
 								local slotID = module.db.itemsSlotTable[j]
 								local item = items[slotID]
-
 								if item then
 									item = item:match("|H.-|h") or item
+
 									local itemID,enchantID = string.match(item,"item:(%d*):(%d*):")
 									itemID = itemID and tonumber(itemID) or 0
 									enchantID = enchantID and tonumber(enchantID) or 0
-									local _,_,itemQuality,itemLevel,_,_,_,_,_,itemTexture = GetItemInfo(item)
 
+									local _,_,itemQuality,itemLevel,_,_,_,_,_,itemTexture = GetItemInfo(item)
 									if not itemTexture then
 										local _,_,_,_,t = GetItemInfoInstant(item)
 										itemTexture = t
 									end
-
 									icon.texture:SetTexture(itemTexture)
 									icon.link = item
 									local itemColor = select(4,GetItemQualityColor(itemQuality or 1))
-
 									if itemQuality == 6 then
 										itemLevel = items_ilvl[slotID]
-
 										if slotID == 16 or slotID == 17 then
 											itemLevel = max(items_ilvl[16] or 0,items_ilvl[17] or 0)
 										end
 									end
-
 									itemLevel = items_ilvl[slotID] or itemLevel
 									icon.text:SetText("|c"..(itemColor or "ffffffff")..(itemLevel or ""))
-									local isSlotForEnchant =
+
+									local isSlotForEnchant = 
 										(slotID == 2 and IS_LOW) or
 										slotID == 11 or
 										slotID == 12 or
@@ -1361,11 +1382,12 @@ function module.options:Load()
 									if not ExRT.isClassic and not ExRT.isFE and (
 										(enchantID == 0 and isSlotForEnchant and module.db.colorizeNoEnch) or
 										(items_ilvl[slotID] and items_ilvl[slotID] > 0 and items_ilvl[slotID] < colorizeLowIlvl630 and module.db.colorizeLowIlvl) or
-										(module.db.colorizeNoGems and ExRT.F.IsBonusOnItem(item,module.db.socketsBonusIDs) and IsItemHasNotGem(item)) or
-										(module.db.colorizeNoGems and (slotID == 16 or slotID == 17) and itemQuality == 6 and IsArtifactItemHasNot3rdGem(item)) or
+										(module.db.colorizeNoGems and ExRT.F.IsBonusOnItem(item,module.db.socketsBonusIDs) and IsItemHasNotGem(item)) or 
+										(module.db.colorizeNoGems and (slotID == 16 or slotID == 17) and itemQuality == 6 and IsArtifactItemHasNot3rdGem(item)) or 
 										(module.db.colorizeNoTopEnchGems and not IsTopEnchAndGems(item) and isSlotForEnchant) or
 										(items_ilvl[slotID] and items_ilvl[slotID] > 0 and items_ilvl[slotID] < colorizeLowIlvl685 and module.db.colorizeLowIlvl685) or
 										(module.db.colorizeLowIlvlCustom and items_ilvl[slotID] and items_ilvl[slotID] > 0 and items_ilvl[slotID] < module.db.colorizeLowIlvlCustomN)
+										
 									) then
 										icon.border:Show()
 									end
@@ -1376,58 +1398,59 @@ function module.options:Load()
 						end
 					elseif module.db.page == 2 and ExRT.isClassic and not ExRT.isMoP then
 						local data = data.talentsStr or (VMRT.Inspect and VMRT.Inspect.TalentsClassic and VMRT.Inspect.TalentsClassic[name])
+
 						line.spec:Hide()
 						line.refreshSoulbind:Show()
 
 						if data then
 							local it = -1
+
 							local timeUpdate,tree = strsplit(":",data,2)
 
 							while tree do
 								local spellID,spellRanks,on = strsplit(":",tree,3)
 								tree = on
-								spellID = tonumber(spellID)
 
+								spellID = tonumber(spellID)
 								if spellID and spellID ~= 0 then
 									local rankSelected = spellRanks:sub(1,1)
 									local rankMax = spellRanks:sub(2,2)
-									local icon = line.items[it]
 
+									local icon = line.items[it]
 									if not icon then
 										break
 									end
 
 									local texture = select(3,GetSpellInfo(spellID))
+
 									icon.texture:SetTexture(texture)
 									icon.link = "spell:"..spellID
 									icon.sid = nil
 									icon.text:SetText((rankSelected == rankMax and "|cff00ff00" or "")..rankSelected.."/"..rankMax)
-
 									if not icon.hideonhover then
 										icon:Show()
 									end
-
 									icon.showonhover = true
+
 									it = it + 1
 								end
 							end
 						elseif parentModule.db.TalentNoAddon then
 							local now = GetTime()
 							local prev = parentModule.db.TalentNoAddon[name]
-
 							if prev and now - prev > 1.5 then
 								line.otherInfo:SetText(L.InspectViewerNoExRTAddon)
 								line.otherInfo:Show()
 							end
 						end
 					elseif module.db.page == 2 and not ExRT.isClassic then
+
 					elseif module.db.page == 2 then
 						line.ilvl:SetText(ilvl_def)
 
 						for j=1,7 do
 							local t = data[j]
 							local icon = line.items[j]
-
 							if t and t ~= 0 then
 								if t < 10 then
 									t = (j-1)*3+t
@@ -1439,7 +1462,6 @@ function module.options:Load()
 									icon.texture:SetTexture(spellTexture)
 									icon.link = GetSpellLink(t)
 								end
-
 								icon.sid = nil
 								icon:Show()
 							end
@@ -1449,7 +1471,6 @@ function module.options:Load()
 							for j=9,14 do
 								local t = data[j-1]
 								local icon = line.items[j]
-
 								if t then
 									local _,_,spellTexture = GetSpellInfo( t )
 									icon.texture:SetTexture(spellTexture)
@@ -1462,7 +1483,6 @@ function module.options:Load()
 							for j=9,14 do
 								local t = data[module.db.glyphsIDs[j-8]]
 								local icon = line.items[j]
-
 								if t then
 									local _,_,spellTexture = GetPvpTalentInfoByID( data.talentsIDs[ j - 1 ] )
 									icon.texture:SetTexture(spellTexture)
@@ -1474,53 +1494,46 @@ function module.options:Load()
 						end
 					elseif module.db.page == 3 then
 						line.ilvl:SetText(ilvl_def)
+
 						line.time:Show()
 						line.time:SetText(date("%H:%M:%S",data.time))
-						local result = ""
 
+						local result = ""
 						for k,statName in ipairs(module.db.statsList) do
 							local statValue = data[statName]
-
 							if statValue and statValue >= 10 then
 								if module.db.baseStats[statName] then
 									local classCount = module.db.classIDs[class]
-
 									if classCount then
 										statValue = statValue + module.db.baseStats[statName][classCount]
 										local raceCount = ExRT.F.table_find(module.db.raceList,data.race)
-
 										if raceCount then
 											statValue = statValue + ceil(module.db.raceStatsDiffs[statName][raceCount]/2)
 										end
 									end
 								end
-
 								if k <= 3 then
 									statValue = statValue * 1.05
 								end
-
 								result = result .. module.db.statsListName[k] .. ": " ..floor(statValue)..", "
 							end
-						end
 
+						end
 						result = result:gsub(", $","")
+
 						line.otherInfo:SetText(result)
 						line.otherInfo:Show()
 						line.otherInfoTooltipFrame:Show()
 					elseif module.db.page == 4 then
 						local a4ivsData = module.db.inspectDBAch[name]
-
 						if a4ivsData then
 							line.ilvl:SetText(a4ivsData.points or 0)
-
 							for j=1,18 do
 								local icon = line.items[j]
 								local id = module.db.achievementsList[ module.db.achievementList ][j + 1]
-
 								if id then
 									local _,acivName,_,_,_,_,_,_,_,texture = GetAchievementInfo(id)
 									local link,completed
-
 									if a4ivsData[id] then
 										local c_count = GetAchievementNumCriteria(id)
 										local criteria = (2 ^ c_count) - 1
@@ -1531,13 +1544,10 @@ function module.options:Load()
 									end
 
 									local statisticList = module.db.achievementsList_statistic[ module.db.achievementList ][j]
-
 									if statisticList and statisticList ~= 0 then
 										local additional = {}
-
 										for k=1,#statisticList do
 											local statisticID = statisticList[k]
-
 											if statisticID ~= 0 then
 												local _,statisticName = GetAchievementInfo(statisticID)
 												additional[#additional + 1] = (statisticName or "?")..": |cffffffff"..( a4ivsData[ statisticID ] or 0 ).."|r"
@@ -1545,7 +1555,6 @@ function module.options:Load()
 												additional[#additional + 1] = " "
 											end
 										end
-
 										icon.additional = additional
 									else
 										icon.additional = nil
@@ -1553,7 +1562,6 @@ function module.options:Load()
 
 									icon.texture:SetTexture(texture)
 									icon.link = link
-
 									if not completed then
 										icon.border:Show()
 									end
@@ -1561,23 +1569,25 @@ function module.options:Load()
 									icon:Show()
 								end
 							end
+						elseif not VMRT.InspectViewer.EnableA4ivs then
+							line.otherInfo:SetText(L.InspectViewerOptionDisabled)
+							line.otherInfo:Show()		
 						else
 							line.otherInfo:SetText(L.BossWatcherDamageSwitchTabInfoNoInfo)
 							line.otherInfo:Show()
 						end
 					elseif module.db.page == 5 then
 						local it = -2
-						local db = data.essence
 
+						local db = data.essence
 						if db then
 							if #db > 0 then
 								it = it + 1
 							end
-
 							for j=1,#db do
 								local power = db[j]
-								local icon = line.items[it]
 
+								local icon = line.items[it]
 								if not icon then
 									break
 								end
@@ -1587,31 +1597,26 @@ function module.options:Load()
 								icon.sid = nil
 								local tier = power.link:gsub("%[.-%]","T"..power.tier..(power.isMajor and "+" or ""))
 								icon.text:SetText(tier or "")
-
 								if power.isMajor then
 									icon.star:Show()
 								end
-
 								icon:Show()
+
 								it = it + 1
 							end
 						end
 
 						local db = data.azerite
-
 						if db then
 							local lastItem = 0
-
 							for j=1,#db do
 								local power = db[j]
-
 								if lastItem ~= power.item then
 									it = it + 1
 									lastItem = power.item
 								end
 
 								local icon = line.items[it]
-
 								if not icon then
 									break
 								end
@@ -1622,12 +1627,12 @@ function module.options:Load()
 								local ilvl = select(4,GetItemInfo(power.itemLink))
 								icon.text:SetText(ilvl or "")
 								icon:Show()
+
 								icon.azerite = power
 								icon.azeriteExtra = {}
 
 								for k=1,20 do
 									local p = data.azerite["i"..k]
-
 									if p then
 										for l=1,#p do
 											if p[l].itemLink == power.itemLink and p[l].tier == power.tier then
@@ -1643,27 +1648,23 @@ function module.options:Load()
 					elseif module.db.page == 6 then
 						for j=1,3 do
 							local relicLink = data.items['relic'..j]
-
 							if relicLink then
 								local icon = line.items[j*5]
 								local _,_,_,ilvl,_,_,_,_,_,itemTexture = GetItemInfo(relicLink)
-
 								if not itemTexture then
 									local _,_,_,_,t = GetItemInfoInstant(relicLink)
 									itemTexture = t
 								end
-
 								icon.text:SetText(ilvl or "")
 								icon.texture:SetTexture(itemTexture or "")
 								icon.link = relicLink
 								icon:Show()
-								local relicType = ScanRelicType(relicLink)
 
+								local relicType = ScanRelicType(relicLink)
 								if relicType then
 									if type(relicType) == 'number' then
 										relicType = module.db.relicLocalizated[relicType] or ""
 									end
-
 									line["relic"..j]:SetText(relicType)
 								else
 									line["relic"..j]:SetText("")
@@ -1673,20 +1674,17 @@ function module.options:Load()
 
 						local weaponIlvl = 0
 						local items_ilvl = data.items_ilvl
-
 						if items_ilvl then
 							for slotID=16,17 do
 								weaponIlvl = max(weaponIlvl,items_ilvl[slotID] or 0)
 							end
 						end
-
 						if weaponIlvl > 0 then
 							line.ilvl:SetFormattedText("|cffe5cc7f%d",weaponIlvl)
 						end
 					elseif module.db.page == 7 then
 						local data = VMRT.Inspect and VMRT.Inspect.Soulbinds and VMRT.Inspect.Soulbinds[name]
 						local data2 = VMRT.Inspect and VMRT.Inspect.Soulbinds and VMRT.Inspect.Soulbinds[name.."-"..ExRT.SDB.realmKey]
-
 						if not data then
 							data = data2
 						elseif data2 and tonumber(strsplit(":",data2),10) > tonumber(strsplit(":",data),10) then
@@ -1694,15 +1692,18 @@ function module.options:Load()
 						end
 
 						line.refreshSoulbind:Show()
+
 						line.time2:SetText("")
 
 						if data then
 							local it = 2
+
 							local timeUpdate,covenantID,soulbindID,tree = strsplit(":",data,4)
+
 							line.time2:SetText(date("%d/%m/%Y\n%H:%M:%S",tonumber(timeUpdate),nil))
+
 							do
 								local icon = line.items[it]
-
 								if not icon then
 									break
 								end
@@ -1711,31 +1712,34 @@ function module.options:Load()
 										covenantID == "2" and "shadowlands-landingbutton-venthyr-up" or
 										covenantID == "3" and "shadowlands-landingbutton-NightFae-up" or
 										covenantID == "4" and "shadowlands-landingbutton-necrolord-up"
+
 								icon.texture:SetAtlas(texture)
 								icon.link = nil
 								icon.sid = nil
 								icon:Show()
+
 								it = it + 2
 							end
 
 							while tree do
 								local powerStr,on = strsplit(":",tree,2)
 								tree = on
-								local spellID = tonumber(powerStr)
 
+								local spellID = tonumber(powerStr)
 								if spellID then
 									if spellID ~= 0 then
 										local icon = line.items[it]
-
 										if not icon then
 											break
 										end
 
 										local texture = select(3,GetSpellInfo(spellID))
+
 										icon.texture:SetTexture(texture)
 										icon.link = "spell:"..spellID
 										icon.sid = nil
 										icon:Show()
+
 										it = it + 1
 									end
 								else
@@ -1745,20 +1749,19 @@ function module.options:Load()
 										conduitID = tonumber(conduitID) or 0
 										conduitRank = tonumber(conduitRank) or 0
 										spellID = C_Soulbinds.GetConduitSpellID(conduitID,conduitRank)
-										local icon = line.items[it]
 
+										local icon = line.items[it]
 										if not icon then
 											break
 										end
 
 										local texture = select(3,GetSpellInfo(spellID))
+
 										icon.texture:SetTexture(texture)
 										icon.link = C_Soulbinds.GetConduitHyperlink(conduitID, conduitRank)
-
 										if icon.link == "" or not icon.link then
 											icon.link = "spell:"..spellID
 										end
-
 										icon.sid = nil
 										icon.text:SetText(conduitRank)
 										icon:Show()
@@ -1766,7 +1769,6 @@ function module.options:Load()
 										if conduitType then
 											local atlas
 											conduitType = tonumber(conduitType)
-
 											if conduitType == Enum.SoulbindConduitType.Potency then
 												atlas = "Soulbinds_Tree_Conduit_Icon_Attack"
 											elseif conduitType == Enum.SoulbindConduitType.Endurance then
@@ -1789,7 +1791,6 @@ function module.options:Load()
 					end
 
 					local cR,cG,cB = ExRT.F.classColorNum(class)
-
 					if name and UnitName(name) then
 						line.back:SetGradient("HORIZONTAL",CreateColor(cR,cG,cB, 0.5), CreateColor(cR,cG,cB, 0))
 					else
@@ -1799,25 +1800,32 @@ function module.options:Load()
 					for j=-1,18 do
 						line.items[j]:Hide()
 					end
-
 					line.time:Show()
 					line.time:SetText(L.InspectViewerNoData)
 					line.time2:SetText("")
+
 					line.otherInfo:Hide()
 					line.otherInfoTooltipFrame:Hide()
+
 					line.class.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 					line.class.texture:SetTexCoord(0,1,0,1)
 					line.spec.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 					line.spec.id = nil
 					line.spec:Show()
 					line.ilvl:SetText("")
+
 					line.relic1:SetText("")
 					line.relic2:SetText("")
 					line.relic3:SetText("")
+
 					line.updateAP:Hide()
+
 					line.refreshArtifact:Hide()
+
 					line.apinfo:SetText("")
+
 					line.back:SetGradient("HORIZONTAL",CreateColor(0, 0, 0, 0.5), CreateColor(0, 0, 0, 0))
+
 					line.perksData = nil
 				end
 
@@ -1828,17 +1836,14 @@ function module.options:Load()
 				end
 
 				line:Show()
-
 				if counter >= module.db.perPage then
 					break
 				end
 			end
 		end
-
 		if module.db.page == 2 and not ExRT.isClassic then
 			counter = 0
 		end
-
 		for i=(counter+1),module.db.perPage do
 			module.options.lines[i]:Hide()
 		end
@@ -1846,14 +1851,12 @@ function module.options:Load()
 		if not module.options.ScrollBar.ignore then
 			module.options.ScrollBar:SetMinMaxValues(1,max(#nowDB-module.db.perPage+1,1),nil,true):UpdateButtons()
 		end
-
 		module.options.RaidIlvl()
+
 		module.options.talentsScrollFrame:SetShown(module.db.page == 2 and not ExRT.isClassic)
 		module.options.ScrollBar:SetShown(not (module.db.page == 2 and not ExRT.isClassic))
-
 		if module.db.page == 2 and not ExRT.isClassic then
 			local newmax = (floor(#nowDB / 2)+1)*module.options.talentsScrollFrame.HEIGHT
-
 			if select(2,module.options.talentsScrollFrame.ScrollBar.slider:GetMinMaxValues()) ~= newmax then
 				local val = module.options.talentsScrollFrame.ScrollBar.slider:GetValue()
 				module.options.talentsScrollFrame.ScrollBar:Range(0,newmax)
@@ -1861,54 +1864,48 @@ function module.options:Load()
 			end
 
 			local scrollNow = floor(module.options.talentsScrollFrame.ScrollBar.slider:GetValue() / module.options.talentsScrollFrame.HEIGHT) * 2 + 1
-
 			if scrollNow == module.options.talentsScrollFrame.prevState then
 				return
 			end
-
 			module.options.talentsScrollFrame.prevState = scrollNow
-			local counter = 0
 
+			local counter = 0
 			for i=scrollNow,#nowDB do
 				local data = nowDB[i][2]
 				local isInRaid = (not VMRT.InspectViewer.HideNotInRaid) or (VMRT.InspectViewer.HideNotInRaid and data and UnitName( nowDB[i][1] ))
 				if (not module.db.filter or (data and (
-				  (module.db.filterType == 1 and module.db.filter == data.class) or
-				  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or
+				  (module.db.filterType == 1 and module.db.filter == data.class) or 
+				  (module.db.filterType == 2 and module.db.filter == module.db.armorType[ data.class or "?" ]) or 
 				  (module.db.filterType == 3 and module.db.roleBySpec[ data.spec or 0 ] and module.db.filter:find( module.db.roleBySpec[ data.spec or 0 ] )) or
 				  (module.db.filterType == 4 and module.db.filter:find( "_"..(data.class or "unknown") ))
 				))) and isInRaid then
 					counter = counter + 1
+	
 					local name = nowDB[i][1]
 					local line = module.options.talentsScrollFrame.lines[counter]
-
 					if not line then
 						break
 					end
-
 					line.name:SetText(name)
 					line.unit = name
 
-					for j=1,#line.talentsIcons do
+					for j=1,#line.talentsIcons do 
 						if line.talentsIcons[j]:IsShown() then
 							line.talentsIcons[j]:Hide()
 						else
 							break
 						end
 					end
-
-					for j=1,#line.talentsLines do
+					for j=1,#line.talentsLines do 
 						if line.talentsLines[j]:IsShown() then
 							line.talentsLines[j]:Hide()
 						else
 							break
 						end
 					end
-
 					if data then
 						local class = data.class
 						local cR,cG,cB = ExRT.F.classColorNum(class)
-
 						if name and UnitName(name) then
 							line.back:SetGradient("HORIZONTAL",CreateColor(cR,cG,cB, 0.5), CreateColor(cR,cG,cB, 0))
 						else
@@ -1916,7 +1913,6 @@ function module.options:Load()
 						end
 
 						local classIconCoords = CLASS_ICON_TCOORDS[class]
-
 						if class == "EVOKER" then
 							line.class.texture:SetTexture("interface/icons/classicon_evoker")
 							line.class.texture:SetTexCoord(0,1,0,1)
@@ -1926,15 +1922,14 @@ function module.options:Load()
 						else
 							line.class.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 						end
-
+	
 						local spec = data.spec
 						local specIcon = module.db.specIcons[spec]
-
 						if not specIcon and VMRT and VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs and VMRT.ExCD2.gnGUIDs[ name ] then
 							spec = VMRT.ExCD2.gnGUIDs[ name ]
 							specIcon = module.db.specIcons[spec]
 						end
-
+	
 						if specIcon then
 							line.spec.texture:SetTexture(specIcon)
 							line.spec.id = spec
@@ -1945,24 +1940,27 @@ function module.options:Load()
 							line.spec.texture:SetTexture("Interface\\Icons\\INV_MISC_QUESTIONMARK")
 							line.spec.id = nil
 						end
-
 						line.spec:Show()
+
 						local ilvl_def = format("%.2f",data.ilvl or 0)
 						line.ilvl:SetText(ilvl_def)
-						local tree = parentModule.db.inspectTrees[spec]
 
+						local tree = parentModule.db.inspectTrees[spec]
 						if tree then
 							for j=1,#tree do
 								local node = tree[j]
 								local x = (node.x - tree.minX) / (tree.maxX - tree.minX) * (line.WIDTH - 16 - 20)
 								local y = (node.y - tree.minY) / (tree.maxY - tree.minY) * (line.HEIGHT - 16 - 10)
+	
 								local icon = line:GetTalentIcon(j,true)
 								icon:SetPoint("TOPLEFT",x+10,-y-5)
+	
 								local _,_,spellTexture = GetSpellInfo(node.spellID)
 								icon.texture:SetTexture(spellTexture)
 								icon.link = GetSpellLink(node.spellID)
 								icon.spellID = node.spellID
 								icon.needRank = node.max
+	
 								icon.texture:SetDesaturated(true)
 								icon:SetAlpha(0.5)
 
@@ -1970,48 +1968,45 @@ function module.options:Load()
 									icon:Hide()
 								end
 							end
-
+	
 							for j=1,1000 do
 								local spellID = data[j]
-
 								if not spellID then
 									break
 								end
-
 								local icon = line:GetTalentIcon(tree.spellIDtoNode[spellID])
-
 								if icon then
 									if icon.spellID ~= spellID then
 										local _,_,spellTexture = GetSpellInfo(spellID)
 										icon.texture:SetTexture(spellTexture)
 										icon.link = GetSpellLink(spellID)
 									end
-
+									
 									icon.texture:SetDesaturated(false)
 									icon:SetAlpha(1)
-
+		
 									if icon.needRank and data[-j] then
 										icon.text:SetText(data[-j])
 									end
 								end
 							end
-
+	
 							for j=1,#tree do
 								local node = tree[j]
-
 								if node.edges then
 									for k=1,#node.edges do
 										local l = line:GetTalentLine()
+	
 										local main = line:GetTalentIcon(j)
 										local target = line:GetTalentIcon(tree.nodeIDToNum[ node.edges[k] ])
-
+	
 										if main and target then
 											if main.texture:IsDesaturated() or target.texture:IsDesaturated() then
 												l:SetDesaturated(true)
 											else
 												l:SetDesaturated(false)
 											end
-
+		
 											l:SetStartPoint("CENTER",main,0,-8)
 											l:SetEndPoint("CENTER",target,0,8)
 										end
@@ -2022,21 +2017,17 @@ function module.options:Load()
 					else
 						line.back:SetGradient("HORIZONTAL",CreateColor(0, 0, 0, 0.5), CreateColor(0, 0, 0, 0))
 					end
-
 					line:Show()
 				end
 			end
-
 			for i=(counter+1),#module.options.talentsScrollFrame.lines do
 				module.options.talentsScrollFrame.lines[i]:Hide()
 			end
 		end
 	end
-
 	local ScrollBar_PrevScroll = nil
 	self.ScrollBar:SetScript("OnValueChanged", function(self)
 		local scrollNow = ExRT.F.Round(self:GetValue())
-
 		if scrollNow ~= ScrollBar_PrevScroll then
 			ScrollBar_PrevScroll = scrollNow
 			module.options.ReloadPage()
@@ -2061,21 +2052,17 @@ function module.options:Load()
 
 		if countPeople == 0 then
 			NoIlvl()
-
 			return
 		end
-
 		ilvl = ilvl / countPeople
 		self.raidItemLevel:SetText(L.InspectViewerRaidIlvl..": "..format("%.02f",ilvl).." ("..format(L.InspectViewerRaidIlvlData,countPeople)..")")
 	end
 
 	local function otherInfoHover(self)
 		local parent = self:GetParent()
-
 		if not parent.otherInfo:IsShown() then
 			return
 		end
-
 		if parent.otherInfo:IsTruncated() then
 			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 			GameTooltip:SetText(parent.otherInfo:GetText(),nil, nil, nil, nil,true)
@@ -2084,45 +2071,36 @@ function module.options:Load()
 	end
 
 	local extraIconsDropdown = {}
-
 	local function SetExtraIcon(i,db)
-
 		if not extraIconsDropdown[i] then
 			local item = ELib:Icon(self,nil,21,true)
 			extraIconsDropdown[i] = item
-
 			if i > 1 then
 				item:Point("TOP",extraIconsDropdown[i-1],"BOTTOM")
 			end
-
 			item.texture:SetTexCoord(.1,.9,.1,.9)
 			item:SetFrameStrata("TOOLTIP")
-			item:SetScript("OnEnter",function(self)
+			item:SetScript("OnEnter",function(self) 
 				GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 				GameTooltip:SetAzeritePower(tonumber(self.azerite.itemID), select(4,GetItemInfo(self.azerite.itemLink)), self.azerite.id, self.azerite.itemLink)
 				GameTooltip:Show()
 			end)
-
 			item:SetScript("OnLeave",function() ELib.Tooltip:Hide() ELib.Tooltip:HideAdd() end)
 			item:SetScript("OnUpdate",function(self)
-
 				for j=1,#extraIconsDropdown do
 					if extraIconsDropdown[j]:IsVisible() and extraIconsDropdown[j]:IsMouseOver() then
 						return
 					end
 				end
-
 				if extraIconsDropdown[1] and extraIconsDropdown[1].main and extraIconsDropdown[1].main:IsMouseOver() then
 					return
 				end
-
 				self:Hide()
 				extraIconsDropdown.bl:Hide()
 				extraIconsDropdown.br:Hide()
 				extraIconsDropdown.bb:Hide()
 			end)
 		end
-
 		if not extraIconsDropdown.bl then
 			local bl = CreateFrame("Frame",nil,self)
 			extraIconsDropdown.bl = bl
@@ -2130,12 +2108,14 @@ function module.options:Load()
 			bl.t:SetAllPoints()
 			bl.t:SetColorTexture(0,0,0,1)
 			bl:SetPoint("TOPLEFT",extraIconsDropdown[1],-2,0)
+
 			local br = CreateFrame("Frame",nil,self)
 			extraIconsDropdown.br = br
 			br.t = br:CreateTexture(nil,"BORDER")
 			br.t:SetAllPoints()
 			br.t:SetColorTexture(0,0,0,1)
 			br:SetPoint("TOPLEFT",extraIconsDropdown[1],"TOPRIGHT",0,0)
+
 			local bb = CreateFrame("Frame",nil,self)
 			extraIconsDropdown.bb = bb
 			bb.t = bb:CreateTexture(nil,"BORDER")
@@ -2143,41 +2123,38 @@ function module.options:Load()
 			bb.t:SetColorTexture(0,0,0,1)
 			bb:SetPoint("TOPLEFT",bl,"BOTTOMRIGHT",0,2)
 			bb:SetPoint("BOTTOMRIGHT",br,"BOTTOMLEFT",0,0)
+
 			bl:SetFrameStrata("DIALOG")
 			br:SetFrameStrata("DIALOG")
 			bb:SetFrameStrata("DIALOG")
 		end
-
 		extraIconsDropdown[i].texture:SetTexture(db.icon)
 		extraIconsDropdown[i].azerite = db
 		extraIconsDropdown[i]:Show()
+
 		extraIconsDropdown.bl:SetPoint("BOTTOMRIGHT",extraIconsDropdown[i],"BOTTOMLEFT",0,-2)
 		extraIconsDropdown.br:SetPoint("BOTTOMRIGHT",extraIconsDropdown[i],"BOTTOMRIGHT",2,-2)
+
 		extraIconsDropdown.bl:Show()
 		extraIconsDropdown.br:Show()
 		extraIconsDropdown.bb:Show()
 	end
 
 	local function Lines_SpecIcon_OnEnter(self)
-
 		if self.id then
 			local _,name,descr = GetSpecializationInfoByID(self.id)
 			ELib.Tooltip.Show(self,"ANCHOR_LEFT",name,{descr,1,1,1,true})
 		end
 	end
-
 	local function Lines_ItemIcon_OnEnter(self)
-
 		if self.azerite then
 			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 			GameTooltip:SetAzeritePower(tonumber(self.azerite.itemID), select(4,GetItemInfo(self.azerite.itemLink)), self.azerite.id, self.azerite.itemLink)
 			GameTooltip:Show()
-
 			if self.azeriteExtra then
 				for i=1,#self.azeriteExtra do
 					SetExtraIcon(i,self.azeriteExtra[i])
 				end
-
 				if #self.azeriteExtra > 0 then
 					extraIconsDropdown[1]:ClearAllPoints()
 					extraIconsDropdown[1]:SetPoint("TOP",self,"BOTTOM")
@@ -2189,25 +2166,20 @@ function module.options:Load()
 			local classID = self:GetParent().linkClassID
 			local specID = self:GetParent().linkSpecID
 			ELib.Tooltip.Link(self,self.link,classID,specID)
-
 			if module.db.page == 4 and self.additional then
 				ELib.Tooltip:Add(nil,self.additional,false,true)
 			end
-
 			if IsShiftKeyDown() and IsAltKeyDown() and type(self.link)=="string" then
 				local itemLinkModded = self.link:match("item:[%d:%-]+")
 				ELib.Tooltip:Add(nil,{itemLinkModded},false,true)
 			end
 		end
 	end
-
 	local function Lines_ItemIcon_OnLeave(self)
 		ELib.Tooltip:Hide()
 		ELib.Tooltip:HideAdd()
 	end
-
 	local function Lines_ItemIcon_OnClick(self)
-
 		if self.link then
 			if module.db.page == 1 then
 				ExRT.F.LinkItem(nil, self.link)
@@ -2226,18 +2198,14 @@ function module.options:Load()
 			end
 		end
 	end
-
 	local function Lines_UpdateButton_OnEnter(self)
 		self.texture:SetVertexColor(0.9,0.75,0,1)
 	end
-
 	local function Lines_UpdateButton_OnLeave(self)
 		self.texture:SetVertexColor(1,1,1,0.7)
 	end
-
 	local function Lines_UpdateButton_OnClick(self)
 		local unit = self:GetParent().unit
-
 		if unit then
 			parentModule:AddToQueue(unit)
 			module.options:showPage()
@@ -2246,53 +2214,44 @@ function module.options:Load()
 
 	local function Lines_RefreshArtifactButton_OnClick(self)
 		local unit = self:GetParent().unit
-
 		if unit then
 			self:Hide()
 			C_Timer.NewTimer(1.5,function()
 				module.options:showPage()
 			end)
-
 			RefreshArtifactCache[ unit ] = true
 		end
 	end
 
 	local function Lines_UpdateSoulbindButton_OnClick(self)
 		local t = GetTime()
-
 		if self.prev and (t - self.prev < 5) then
 			return
 		end
-
 		self.prev = t
 		local unit = self:GetParent().unit
-
 		if unit then
 			if ExRT.isClassic then
 				parentModule:TalentClassicReq(unit)
 			else
 				parentModule:SoulbindReq(unit)
 			end
-
 			self:SetAlpha(0)
 			C_Timer.NewTimer(2,function()
 				self:SetAlpha(1)
 				module.options:showPage()
 			end)
-		end
+		end	  
 	end
 
 	local function Line_OnEnter(self)
-
 		for _,item in pairs(self.items) do
 			if item.hideonhover and item.showonhover then
 				item:Show()
 			end
 		end
 	end
-
 	local function Line_OnLeave(self)
-
 		for _,item in pairs(self.items) do
 			if item.hideonhover then
 				item:Hide()
@@ -2301,12 +2260,10 @@ function module.options:Load()
 	end
 
 	self.lines = {}
-
 	for i=1,module.db.perPage do
 		local line = CreateFrame("Frame",nil,self.borderList)
 		self.lines[i] = line
 		line:SetSize(678,30)
-
 		if i==1 then
 			line:SetPoint("TOPLEFT",0,0)
 		else
@@ -2314,34 +2271,45 @@ function module.options:Load()
 		end
 
 		line.name = ELib:Text(line,"Name",11):Color():Point(15,0):Size(109,30):Shadow()
+
 		line.class = ELib:Icon(line,nil,24):Point(125,-3)
+
 		line.spec = ELib:Icon(line,nil,24):Point("LEFT",line.class,30,0)
 		line.spec:SetScript("OnEnter",Lines_SpecIcon_OnEnter)
 		line.spec:SetScript("OnLeave",GameTooltip_Hide)
-		line.apinfo = ELib:Text(line,"",9):Color():Point("LEFT",125,0):Shadow()
-		line.ilvl = ELib:Text(line,"630.52",11):Color():Point(180,0):Size(50,30):Shadow():Center()
-		line.items = {}
 
+		line.apinfo = ELib:Text(line,"",9):Color():Point("LEFT",125,0):Shadow()
+
+		line.ilvl = ELib:Text(line,"630.52",11):Color():Point(180,0):Size(50,30):Shadow():Center()
+
+		line.items = {}
 		for j=-1,25 do
 			local item = ELib:Icon(line,nil,21,true):Point("LEFT",235+(24*(j-1)),0)
 			line.items[j] = item
 			item:SetScript("OnEnter",Lines_ItemIcon_OnEnter)
 			item:SetScript("OnLeave",Lines_ItemIcon_OnLeave)
 			item:SetScript("OnClick",Lines_ItemIcon_OnClick)
+
 			item.text = ELib:Text(item,"",8):Color():Point("BOTTOMRIGHT",2,0):Outline()
+
 			item.texture:SetTexCoord(.1,.9,.1,.9)
+
 			item.border = CreateFrame("Frame",nil,item)
 			item.border:SetPoint("TOPLEFT")
 			item.border:SetPoint("BOTTOMRIGHT")
+
 			ELib:Border(item.border,1,.12,.13,.15,1)
+
 			item.border.background = item.border:CreateTexture(nil,"OVERLAY")
 			item.border.background:SetPoint("TOPLEFT")
 			item.border.background:SetPoint("BOTTOMRIGHT")
+
 			item.star = item:CreateTexture(nil,"ARTWORK")
 			item.star:SetPoint("CENTER",item,"TOPLEFT",2,-2)
 			item.star:SetSize(18,18)
 			item.star:SetTexture("Interface\\AddOns\\"..GlobalAddonName.."\\media\\star")
 			item.star:Hide()
+
 			item.type_icon = item:CreateTexture(nil,"ARTWORK")
 			item.type_icon:SetPoint("CENTER",item,"TOPLEFT",2,-2)
 			item.type_icon:SetSize(18,18)
@@ -2358,6 +2326,7 @@ function module.options:Load()
 		line.relic1 = ELib:Text(line,"",11):Color():Point("RIGHT",line.items[5],"LEFT",-2,0):Size(0,30):Outline()
 		line.relic2 = ELib:Text(line,"",11):Color():Point("RIGHT",line.items[10],"LEFT",-2,0):Size(0,30):Outline()
 		line.relic3 = ELib:Text(line,"",11):Color():Point("RIGHT",line.items[15],"LEFT",-2,0):Size(0,30):Outline()
+
 		line.updateButton = ELib:Icon(line,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128",18,true):Point("RIGHT",-10,0)
 		line.updateButton.texture:SetTexCoord(0.125,0.1875,0.5,0.625)
 		line.updateButton.texture:SetVertexColor(1,1,1,0.7)
@@ -2365,6 +2334,7 @@ function module.options:Load()
 		line.updateButton:SetScript("OnLeave",Lines_UpdateButton_OnLeave)
 		line.updateButton:SetScript("OnClick",Lines_UpdateButton_OnClick)
 		line.updateButton:Hide()
+
 		line.updateAP = ELib:Icon(line,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128",18,true):Point("RIGHT",line.items[0],"LEFT",-2,0)
 		line.updateAP.texture:SetTexCoord(0.125,0.1875,0.5,0.625)
 		line.updateAP.texture:SetVertexColor(1,1,1,0.7)
@@ -2372,20 +2342,26 @@ function module.options:Load()
 		line.updateAP:SetScript("OnLeave",Lines_UpdateButton_OnLeave)
 		line.updateAP:SetScript("OnClick",Lines_RefreshArtifactButton_OnClick)
 		line.updateAP:Hide()
+
 		line.time = ELib:Text(line,date("%H:%M:%S",time()),11):Color():Point(230,0):Size(80,30):Shadow():Center()
 		line.otherInfo = ELib:Text(line,"",10):Color():Point(310,0):Size(335,30):Shadow()
+
 		line.time2 = ELib:Text(line,"",10):Color():Point(180,0):Size(80,30):Shadow():Center()
+
 		line.otherInfoTooltipFrame = CreateFrame("Frame",nil,line)
 		line.otherInfoTooltipFrame:SetAllPoints(line.otherInfo)
 		line.otherInfoTooltipFrame:SetScript("OnEnter",otherInfoHover)
 		line.otherInfoTooltipFrame:SetScript("OnLeave",GameTooltip_Hide)
+
 		line.back = line:CreateTexture(nil, "BACKGROUND", nil, -3)
 		line.back:SetPoint("TOPLEFT",0,0)
 		line.back:SetPoint("BOTTOMRIGHT",0,0)
 		line.back:SetColorTexture(1, 1, 1, 1)
 		line.back:SetGradient("HORIZONTAL",CreateColor(0, 0, 0, 1), CreateColor(0, 0, 0, 0))
+
 		line.refreshArtifact = ELib:Button(line,REFRESH):Point("LEFT",245,0):Size(100,20):OnClick(Lines_RefreshArtifactButton_OnClick)
 		line.refreshArtifact:Hide()
+
 		line.refreshSoulbind = ELib:Icon(line,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128",18,true):Point(235+(24*16)+4,-8)
 		line.refreshSoulbind.texture:SetTexCoord(0.125,0.1875,0.5,0.625)
 		line.refreshSoulbind.texture:SetVertexColor(1,1,1,0.7)
@@ -2393,7 +2369,6 @@ function module.options:Load()
 		line.refreshSoulbind:SetScript("OnLeave",Lines_UpdateButton_OnLeave)
 		line.refreshSoulbind:SetScript("OnClick",Lines_UpdateSoulbindButton_OnClick)
 		line.refreshSoulbind:Hide()
-
 		if ExRT.isClassic then
 			line.refreshSoulbind:NewPoint("LEFT",160,0)
 		end
@@ -2404,51 +2379,45 @@ function module.options:Load()
 
 	local function Line_GetTalentLine(self)
 		local line
-
 		for i=1,#self.talentsLines do
 			if not self.talentsLines[i]:IsShown() then
 				line = self.talentsLines[i]
 				break
 			end
 		end
-
 		if not line then
 			line = self:CreateLine(nil,"BACKGROUND",nil,2)
 			line:SetColorTexture(1,1,0,.5)
 			line:SetThickness(1)
 			self.talentsLines[#self.talentsLines+1] = line
 		end
-
 		line:ClearAllPoints()
 		line:Show()
-
 		return line
 	end
 
 	local function Line_GetTalentIcon(self,pos,isFreshCall)
-
 		if not pos then
 			return
 		end
-
 		local icon = self.talentsIcons[pos]
-
 		if not icon then
 			icon = ELib:Icon(self,nil,16,true)
 			self.talentsIcons[pos] = icon
+
 			icon.text = ELib:Text(icon,"",8):Color():Point("BOTTOMRIGHT",2,0):Outline()
 			icon.text:SetDrawLayer("OVERLAY")
+
 			icon:SetScript("OnEnter",Lines_ItemIcon_OnEnter)
 			icon:SetScript("OnLeave",Lines_ItemIcon_OnLeave)
 			icon:SetScript("OnClick",Lines_ItemIcon_OnClick)
+			
 			icon:Hide()
 		end
-
 		if isFreshCall then
 			icon.text:SetText("")
 			icon:Show()
 		end
-
 		return icon
 	end
 
@@ -2457,25 +2426,24 @@ function module.options:Load()
 	ELib:Border(self.talentsScrollFrame,0)
 	self.talentsScrollFrame:Hide()
 	self.talentsScrollFrame.HEIGHT = talentHeight
+
 	self.talentsScrollFrame.ScrollBar.slider:SetScript("OnValueChanged", function(self,value)
 		local parent = self:GetParent():GetParent()
 		parent:SetVerticalScroll(value % talentHeight)
 		local c = floor(value / talentHeight)
-
 		if self.prev ~= c then
 			module.options.ReloadPage()
 			self.prev = c
 		end
-
 		self:UpdateButtons()
 	end)
 
 	self.talentsScrollFrame.lines = {}
-
 	for i=1,(ceil((module.db.perPage*30)/talentHeight)+1)*2 do
 		local line = CreateFrame("Frame",nil,self.talentsScrollFrame.C)
 		self.talentsScrollFrame.lines[i] = line
 		line:SetSize(678/2,talentHeight)
+
 		line.WIDTH = 678/2
 		line.HEIGHT = talentHeight
 
@@ -2488,44 +2456,47 @@ function module.options:Load()
 		end
 
 		line.name = ELib:Text(line,"Name",11):Color():Point("TOP",0,-2):Shadow():Center()
+
 		line.class = ELib:Icon(line,nil,24):Point("TOP",-13,-20)
+
 		line.spec = ELib:Icon(line,nil,24):Point("TOP",13,-20)
 		line.spec:SetScript("OnEnter",Lines_SpecIcon_OnEnter)
 		line.spec:SetScript("OnLeave",GameTooltip_Hide)
+
 		line.ilvl = ELib:Text(line,"630.52",11):Color():Point("TOP",0,-48):Shadow():Center()
+
 		line.back = line:CreateTexture(nil, "BACKGROUND", nil, -3)
 		line.back:SetPoint("TOPLEFT",0,0)
 		line.back:SetPoint("BOTTOMRIGHT",0,0)
 		line.back:SetColorTexture(1, 1, 1, 1)
 		line.back:SetGradient("HORIZONTAL",CreateColor(0, 0, 0, 1), CreateColor(0, 0, 0, 0))
+
 		line.talentsIcons = {}
 		line.GetTalentIcon = Line_GetTalentIcon
+
 		line.talentsLines = {}
 		line.GetTalentLine = Line_GetTalentLine
 	end
 
 	self.raidItemLevel = ELib:Text(self,"",12):Size(500,20):Point("TOPLEFT",self.borderList,"BOTTOMLEFT",3,-2):Shadow():Color()
+
 	local animationTimer = 0
 	self:SetScript("OnUpdate",function (self, elapsed)
 		animationTimer = animationTimer + elapsed
 		local color = animationTimer
-
 		if color > 1 then
 			color = 2 - color
 		end
-
 		if color < 0 then
 			color = 0
 		end
-
 		local colorR = color / 1.5
-
 		for i=1,module.db.perPage do
 			for j,item in pairs(self.lines[i].items) do
 				local frame = item.border
-
 				if frame:IsVisible() then
 					frame.background:SetColorTexture(1,color,color,.4)
+
 					frame.border_top:SetColorTexture(.7,colorR,colorR,1)
 					frame.border_bottom:SetColorTexture(.7,colorR,colorR,1)
 					frame.border_left:SetColorTexture(.7,colorR,colorR,1)
@@ -2533,26 +2504,25 @@ function module.options:Load()
 				end
 			end
 		end
-
 		if animationTimer > 2 then
 			animationTimer = animationTimer % 2
 		end
 	end)
 
-	self.refreshAllButton = ELib:Button(self,L.InspectViewerRefreshAll):Size(120,20):Point("TOPRIGHT",self.borderList,"BOTTOMRIGHT",-1,1):OnClick(function()
-
+	self.refreshAllButton = ELib:Button(self,L.InspectViewerRefreshAll):Size(120,20):Point("TOPRIGHT",self.borderList,"BOTTOMRIGHT",-1,1):OnClick(function() 
 		for _, name in ExRT.F.IterateRoster do
 			parentModule:AddToQueue(name)
 		end
-
 		module.options:showPage()
 	end)
 
 	self.moreInfoButton = ELib:Button(self,L.InspectViewerMoreInfo):Size(120,20):Point("RIGHT",self.refreshAllButton,"LEFT",-5,0):OnClick(function() module.options.moreInfoWindow:Show() end)
+
 	self.moreInfoWindow = ELib:Popup(L.InspectViewerMoreInfo):Size(250,170)
 	self.moreInfoWindow:SetScript("OnShow",function (self)
 		local armorCloth,armorLeather,armorMail,armorPlate = 0,0,0,0
 		local roleTank,roleMDD,roleRDD,roleHealer = 0,0,0,0
+
 		local gMax = ExRT.F.GetRaidDiffMaxGroup()
 		local ilvl = 0
 		local countPeople = 0
@@ -2560,10 +2530,8 @@ function module.options:Load()
 		for _, name, subgroup in ExRT.F.IterateRoster do
 			if subgroup <= gMax then
 				local data = module.db.inspectDB[name]
-
 				if data then
 					countPeople = countPeople + 1
-
 					if data.class then
 						if module.db.armorType[data.class] == "CLOTH" then
 							armorCloth = armorCloth + 1
@@ -2575,7 +2543,6 @@ function module.options:Load()
 							armorPlate = armorPlate + 1
 						end
 					end
-
 					if data.spec then
 						if module.db.roleBySpec[data.spec] == "TANK" then
 							roleTank = roleTank + 1
@@ -2605,51 +2572,46 @@ function module.options:Load()
 			"   "..L.InspectViewerMoreInfoRoleHealer..": "..roleHealer
 		)
 	end)
-
 	self.moreInfoWindow.textData  = ELib:Text(self.moreInfoWindow,"",11):Size(225,180):Point("TOP",0,-32):Top():Color()
-	self.buttonForce = ELib:Button(self,L.InspectViewerForce):Size(60,20):Point("RIGHT",self.moreInfoButton,"LEFT",-5,0):OnClick(function(self)
-		parentModule:Force()
+
+	self.buttonForce = ELib:Button(self,L.InspectViewerForce):Size(60,20):Point("RIGHT",self.moreInfoButton,"LEFT",-5,0):OnClick(function(self) 
+		parentModule:Force() 
 		self:SetEnabled(false)
 	end)
 
 	function module.options.showPage()
 		local count = 0
 		local nowDB = {}
-
 		for name,data in pairs(module.db.inspectDB) do
 			table.insert(nowDB,{name,data})
 		end
-
 		for name,_ in pairs(module.db.inspectQuery) do
 			if not module.db.inspectDB[name] then
 				table.insert(nowDB,{name})
 			end
 		end
-
 		ReloadPage_CreateNowDB(nowDB)
 		count = #nowDB
+
 		local val = self.ScrollBar:GetValue()
 		local newMax = max(count-module.db.perPage+1,1)
 		self.ScrollBar:SetMinMaxValues(1,newMax)
-
 		if val > newMax then
 			val = newMax
 		end
-
 		self.ScrollBar.ignore = true
 		self.ScrollBar:SetValue(val)
 		self.ScrollBar.ignore = nil
+
 		module.options.ReloadPage()
+
 		module.options.RaidIlvl()
 	end
-
 	function self.UpdatePage_InspectEvent()
 		module.options.talentsScrollFrame.prevState = nil
-
 		if not module.options:IsVisible() then
 			return
 		end
-
 		module.options:showPage()
 		ExRT.F.ScheduleTimer(module.options.showPage, 4)
 	end
@@ -2657,7 +2619,6 @@ function module.options:Load()
 	function self:OnShow()
 		self:showPage()
 	end
-
 	module:RegisterEvents("INSPECT_READY")
 end
 
@@ -2676,13 +2637,12 @@ function ExRT.F:RaidItemLevel()
 	if countPeople == 0 then
 		return 0
 	end
-
 	return ilvl / countPeople
 end
 
 function module:slash(arg)
-
 	if arg == "raid" then
 		ExRT.Options:Open(module.options)
 	end
 end
+

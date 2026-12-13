@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 local helpTooltip
 local animationMenu
 local buttons = {}
@@ -8,8 +9,8 @@ local function UpdateContainer()
     local controlFrame = MountJournal.MountDisplay.ModelScene.ControlFrame
     local hPadding = controlFrame.buttonHorizontalPadding or 0
     local buttonWidth = 0
-    local ElvSkin = ADDON.UI:GetElvUI('Skins')
 
+    local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if controlFrame.IsSkinned then
         hPadding = 1
     end
@@ -23,13 +24,11 @@ local function UpdateContainer()
             end
 
             buttonWidth = button:GetWidth()
-
             if activeButtons == 0 then
                 button:SetPoint("LEFT", 0, 0)
             else
                 button:SetPoint("LEFT", activeButtons * (buttonWidth + hPadding), 0)
             end
-
             activeButtons = activeButtons + 1
         end
     end
@@ -39,15 +38,12 @@ end
 
 local function HideOriginalElements()
     local scene = MountJournal.MountDisplay.ModelScene
-
     if scene.RotateLeftButton then
         scene.RotateLeftButton:Hide()
     end
-
     if scene.RotateRightButton then
         scene.RotateRightButton:Hide()
     end
-
     if scene.TogglePlayer then
         scene.TogglePlayer:Hide()
     end
@@ -55,26 +51,33 @@ end
 
 local function GetAnimationsOfCurrentMount()
     local animations = {
-        ["stand"] = 1,
+        ["stand"] = 0,
         ["walk"] = 1132,
         ["walk_back"] = 4749,
         ["run"] = 603,
         ["fly_idle"] = 2015,
         ["fly"] = 3146,
     }
-
     if ADDON.isClassic then
         animations["walk_back"] = nil
         animations["fly_idle"] = nil
         animations["fly"] = 1273
-    end
-
-    local mountId = ADDON.Api:GetSelected()
-    local _, _, _, _, mountType = C_MountJournal.GetMountInfoExtraByID(mountId)
-
-    if not tContains(ADDON.DB.Type.flying.typeIDs, mountType) then
+    elseif ADDON.isForever then
+        animations["walk"] = 37726
+        animations["walk_back"] = 35376
+        animations["run"] = 32530
         animations["fly_idle"] = nil
         animations["fly"] = nil
+    end
+
+    if ADDON.DB.Type["flying"] then
+        local mountId = ADDON.Api:GetSelected()
+        local _, _, _, _, mountType = C_MountJournal.GetMountInfoExtraByID(mountId)
+
+        if not tContains(ADDON.DB.Type.flying.typeIDs, mountType) then
+            animations["fly_idle"] = nil
+            animations["fly"] = nil
+        end
     end
 
     return animations
@@ -83,10 +86,9 @@ end
 local function PlayAnimationByType(type)
     local animations = GetAnimationsOfCurrentMount()
     local actor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
-
     if actor then
         actor:StopAnimationKit()
-        actor:PlayAnimationKit(animations[type] or 1, true)
+        actor:PlayAnimationKit(animations[type] or 0, true)
     end
 end
 
@@ -94,7 +96,6 @@ local function SetupModelActor()
     local callback = function()
         PlayAnimationByType(ADDON.settings.ui.displayAnimation)
     end
-
     ADDON.Events:RegisterCallback("OnUpdateMountDisplay", callback, 'DisplayDirector')
 end
 
@@ -108,19 +109,15 @@ local function BuildControlContainer()
     frame.buttonHorizontalPadding = -6
     frame.UpdateLayout = function()
     end
-
     frame.GetRotateIncrement = function()
         return 0.05
     end
-
     frame:SetScript("OnShow", function()
         frame:UpdateLayout()
     end)
-
     frame:SetScript("OnEnter", function()
         frame:SetAlpha(1)
     end)
-
     frame:SetScript("OnLeave", function()
         frame:SetAlpha(0.5)
     end)
@@ -129,9 +126,7 @@ local function BuildControlContainer()
     MountJournal.MountDisplay.ModelScene:HookScript("OnEnter", function()
         frame:Show()
     end)
-
     MountJournal.MountDisplay.ModelScene:HookScript("OnLeave", function()
-
         if not frame:IsMouseOver() then
             frame:Hide()
         end
@@ -145,14 +140,11 @@ local function InitButton(button, tooltip, tooltipText)
         button:GetParent():SetAlpha(1);
         helpTooltip:SetOwner(button, "ANCHOR_BOTTOM")
         helpTooltip:SetText(tooltip or button.tooltip, HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
-
         if tooltipText or button.tooltipText then
             helpTooltip:AddLine(tooltipText or button.tooltipText, _, _, _, 1, 1)
         end
-
         helpTooltip:Show()
     end)
-
     button:SetScript("OnLeave", function()
         button:GetParent():SetAlpha(0.5);
         helpTooltip:Hide()
@@ -174,7 +166,6 @@ end
 local function CheckButtonStatus(self)
     self.Icon:ClearAllPoints()
     self.Icon:SetPoint("CENTER")
-
     if self:GetChecked() then
         self.Icon:AdjustPointsOffset(1, -1);
     end
@@ -182,6 +173,7 @@ end
 
 local function BuildCheckButton(tooltip, tooltipText, OnInitShow)
     local button = CreateFrame("CheckButton", nil, MountJournal.MountDisplay.ModelScene.ControlFrame, "ModelSceneControlButtonTemplate")
+
     button:RegisterForClicks("AnyUp")
     InitButton(button, tooltip, tooltipText)
     button:HookScript("OnShow", OnInitShow)
@@ -200,7 +192,6 @@ local function BuildRotateButton(tooltip, icon, direction)
     button:HookScript("OnMouseDown", function()
         MountJournal.MountDisplay.ModelScene:AdjustCameraYaw(direction, button:GetParent():GetRotateIncrement())
     end)
-
     button:HookScript("OnMouseUp", function()
         MountJournal.MountDisplay.ModelScene:StopCameraYaw()
     end)
@@ -210,6 +201,7 @@ end
 
 local function InitializeAnimationDropDown(self, level)
     local animations = GetAnimationsOfCurrentMount()
+
     local order = {"stand", "walk", "walk_back", "run", "fly_idle", "fly"}
     local labels = {
         ["stand"] = ADDON.L.ANIMATION_STAND,
@@ -230,7 +222,6 @@ local function InitializeAnimationDropDown(self, level)
                 checked = function()
                     return ADDON.settings.ui.displayAnimation == type
                 end,
-
                 func = function()
                     ADDON.settings.ui.displayAnimation = type
                     UIDropDownMenu_Refresh(self, nil, level)
@@ -244,34 +235,35 @@ end
 
 local function BuildCameraPanel()
     local L = ADDON.L
+
     local container = MountJournal.MountDisplay.ModelScene.ControlFrame or BuildControlContainer()
+
     helpTooltip = CreateFrame("GameTooltip", "MJEDisplayHelpToolTip", container, "SharedNoHeaderTooltipTemplate")
+
     container.specialButton = BuildButton("/mountspecial")
     container.specialButton.Icon:SetTexture("Interface/GossipFrame/CampaignGossipIcons")
-
     if nil == container.specialButton.Icon:GetTexture() then
         container.specialButton.Icon:SetTexture("Interface/QuestTypeIcons")
         container.specialButton.Icon:SetTexCoord(0, 0.14285714285714285714285714285714, 0.275, 0.575)
     else
         container.specialButton.Icon:SetTexCoord(0.1875, 0.421875, 0.37, 0.85)
     end
-
     container.specialButton:HookScript("OnClick", function()
         local actor = MountJournal.MountDisplay.ModelScene:GetActorByTag("unwrapped")
-
         if actor then
-            actor:PlayAnimationKit(1371)
-            actor:PlayAnimationKit(1371)
+            local animKitId = ADDON.isForever and 38188 or 1371
+            actor:PlayAnimationKit(animKitId)
+            actor:PlayAnimationKit(animKitId)
             ADDON.settings.ui.displayAnimation = "stand"
         end
     end)
+
         container.animationButton = BuildButton(ANIMATION)
         container.animationButton.Icon:SetTexture(516779)
         container.animationButton.Icon:SetDesaturated(true)
         container.animationButton.Icon:SetVertexColor(1, 0.8, 0)
         container.animationButton.Icon:SetSize(25,25)
         container.animationButton:HookScript("OnClick", function(sender)
-
             if animationMenu == nil then
                 animationMenu = CreateFrame("Frame", nil, container.animationButton, "UIDropDownMenuTemplate")
                 UIDropDownMenu_Initialize(animationMenu, InitializeAnimationDropDown, "MENU")
@@ -286,18 +278,15 @@ local function BuildCameraPanel()
         container.togglePlayerButton = BuildCheckButton(MOUNT_JOURNAL_PLAYER, nil, function(self)
             PlayerPreviewToggle.OnShow(self)
         end)
-
         container.togglePlayerButton.Icon:SetTexture(386865)
         container.togglePlayerButton.Icon:SetTexCoord(0.05, 0.2, 0.6, 0.9)
         container.togglePlayerButton.Icon:SetVertexColor(1, 0.7, 0)
         container.togglePlayerButton:HookScript("OnClick", function(self)
-
             if self:GetChecked() then
                 C_CVar.SetCVar("mountJournalShowPlayer", 1)
             else
                 C_CVar.SetCVar("mountJournalShowPlayer", 0)
             end
-
             MountJournal_UpdateMountDisplay(true)
         end)
     end
@@ -307,10 +296,8 @@ local function BuildCameraPanel()
     container.cycleColorButton:HookScript("OnClick", function()
         local mountID, mountVariation = ADDON.Api:GetSelected()
         local creatureData = C_MountJournal.GetMountAllCreatureDisplayInfoByID(mountID)
-
         if nil == mountVariation then
             local creatureDisplayID = C_MountJournal.GetMountInfoExtraByID(mountID)
-
             for i, d in ipairs(creatureData) do
                 if d.creatureDisplayID == creatureDisplayID then
                     mountVariation = i
@@ -318,7 +305,6 @@ local function BuildCameraPanel()
                 end
             end
         end
-
         mountVariation = mountVariation or 1
 
         if #creatureData >= mountVariation + 1 then
@@ -351,7 +337,6 @@ local function BuildCameraPanel()
     container.toggleAutoRotateButton = BuildCheckButton(ADDON.L.AUTO_ROTATE, nil, function(self)
         self:SetChecked(ADDON.settings.ui.autoRotateModel)
     end)
-
     container.toggleAutoRotateButton.Icon:SetTexture("Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\rotate.png")
     container.toggleAutoRotateButton:HookScript("OnClick", function(self)
         ADDON.settings.ui.autoRotateModel = self:GetChecked()
@@ -362,7 +347,6 @@ local function BuildCameraPanel()
     else
         container.rotateLeftButton = BuildRotateButton(ROTATE_LEFT, "rotateleft", "left")
     end
-
     if container.rotateRightButton then
         InitButton(container.rotateRightButton)
     else
@@ -371,6 +355,7 @@ local function BuildCameraPanel()
 
     container.rotateUpButton = BuildRotateButton(L.ROTATE_UP, "rotateleft", "up")
     container.rotateUpButton.Icon:SetRotation(-math.pi / 2)
+
     container.rotateDownButton = BuildRotateButton(L.ROTATE_DOWN, "rotateright", "down")
     container.rotateDownButton.Icon:SetRotation(-math.pi / 2)
 
@@ -381,7 +366,6 @@ local function BuildCameraPanel()
         container.resetButton.Icon:SetAtlas("common-icon-undo")
         container.resetButton:HookScript("OnClick", function()
             local cam = MountJournal.MountDisplay.ModelScene:GetActiveCamera()
-
             if cam then
                 local info = cam.modelSceneCameraInfo
                 cam:SetPitch(info.pitch)
@@ -399,12 +383,11 @@ ADDON.Events:RegisterCallback("loadUI", function()
     HideOriginalElements()
     SetupModelActor()
     BuildCameraPanel()
-    MountJournal.MountDisplay.ModelScene:SetScript("OnUpdate", function(self, elapsed)
 
+    MountJournal.MountDisplay.ModelScene:SetScript("OnUpdate", function(self, elapsed)
         if self.activeCamera then
             local yawDirection = self.yawDirection;
             local increment = self.increment;
-
             if yawDirection == "left" then
                 self.activeCamera:AdjustYaw(-1, 0, increment);
             elseif yawDirection == "right" then
@@ -420,7 +403,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
     end);
 
     MountJournal.MountDisplay.ModelScene:HookScript("OnUpdate", function(self, elapsed)
-
         if ADDON.settings.ui.autoRotateModel then
             self:GetActiveCamera():HandleMouseMovement(ORBIT_CAMERA_MOUSE_MODE_YAW_ROTATION, elapsed * -0.8, false)
         end
@@ -429,20 +411,16 @@ end, "display director")
 
 local function updateVisibility()
     local mountID = ADDON.Api:GetSelected()
-
     if mountID then
         local controlFrame = MountJournal.MountDisplay.ModelScene.ControlFrame
-
         if controlFrame.togglePlayerButton then
             local _, _, _, isSelfMount = C_MountJournal.GetMountInfoExtraByID(mountID)
             controlFrame.togglePlayerButton:SetShown(not isSelfMount)
         end
-
         if controlFrame.cycleColorButton then
             local creatureData = C_MountJournal.GetMountAllCreatureDisplayInfoByID(mountID)
             controlFrame.cycleColorButton:SetShown(#creatureData > 1)
         end
-
         if controlFrame.rotateUpButton and controlFrame.rotateDownButton then
             controlFrame.rotateUpButton:SetShown(ADDON.settings.ui.unlockDisplayCamera)
             controlFrame.rotateDownButton:SetShown(ADDON.settings.ui.unlockDisplayCamera)
@@ -453,7 +431,6 @@ local function updateVisibility()
 end
 
 ADDON.Events:RegisterCallback("OnUpdateMountDisplay", function()
-
     if #buttons < 3 then
         C_Timer.After(0, updateVisibility)
     else

@@ -10,8 +10,10 @@
 ## Author: Tuller
 ## Notes: Out of range coloring based on RedRange
 ## Notes-ruRU: Аддон, который позволяет полностью менять цвет кнопок действий
-## Version: 12.2.1
+## Version: 12.2.2
 ## SavedVariables: TULLARANGE_COLORS
+## AllowAddOnTableAccess: 1
+## X-Website: https://tullamods.com/tullaRange
 
 attackFlash.lua
 actionState.lua

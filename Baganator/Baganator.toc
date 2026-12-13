@@ -7,11 +7,11 @@
 ## Category: 物品装备
 ## Category-zhCN: 物品装备
 ## Category-zhTW: 物品裝備
-## ExcludeLoadGameType: wowhack
-## Version: 872
+## Version: 874
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
-## SavedVariables: BAGANATOR_CONFIG, BAGANATOR_DATA
+## PrivateSavedVariables: 1
+## SavedVariables: BAGANATOR_CONFIG
 ## SavedVariablesPerCharacter: BAGANATOR_CURRENT_PROFILE
 ## AddonCompartmentFunc: Baganator_AddonCompartmentCallback
 

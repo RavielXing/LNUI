@@ -1,7 +1,10 @@
 local _, addon = ...
+
 local InCombatLockdown = InCombatLockdown;
 local GetCVarBool = C_CVar.GetCVarBool;
+
 local TooltipManager = addon.GameTooltipManager:GetMinimapManager();
+
 local MinimapOverlay = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate");
 MinimapOverlay:Hide();
 MinimapOverlay:SetFrameStrata("MEDIUM");
@@ -23,16 +26,15 @@ for _, method in ipairs(Methods) do
 	MinimapOverlay[method] = Dummy;
 end
 
+
 local SubModule = {};
 
 function SubModule:ProcessData(tooltip, leftText)
-
 	if self.enabled then
 		if leftText ~= self.lastLeftText then
 			self.lastLeftText = leftText;
 			MinimapOverlay:SetTargetName(leftText);
 		end
-
 		return true
 	else
 		return false
@@ -97,7 +99,6 @@ end
 
 function SubModule:RequestRemoveOverlay()
 	if not self.overlayAdded then return end;
-
 	if InCombatLockdown() then
 		MinimapOverlay.needRemoval = true;
 		MinimapOverlay.needSetup = false;
@@ -105,20 +106,20 @@ function SubModule:RequestRemoveOverlay()
 		self:RemoveOverlay();
 	end
 end
-do
+
+
+do  --Overlay
 	MinimapOverlay.inCombat = true;
 
 	function MinimapOverlay:SetTargetName(targetName)
-
 		if self.inCombat then
 			self.pendingTargetName = targetName;
-
 			return
 		else
 			self.pendingTargetName = nil;
 		end
-
 		self.targetName = targetName;
+
 		local clickType = "alt-type*";
 		local macroText;
 
@@ -126,6 +127,7 @@ do
 			macroText = "/tar "..targetName;
 			self:UpdateClicks();
 		else
+
 		end
 
 		self:SetAttribute(clickType, "macro");
@@ -134,44 +136,38 @@ do
 
 	function MinimapOverlay:UpdateClicks()
 		local useKeyDown = GetCVarBool("ActionButtonUseKeyDown");
-
 		if useKeyDown ~= self.useKeyDown then
 			local btn1, btn2;
-
 			if useKeyDown then
 				btn1, btn2 = "LeftButtonDown", "RightButtonDown";
 			else
 				btn1, btn2 = "LeftButtonUp", "RightButtonUp";
 			end
-
 			self:RegisterForClicks(btn1, btn2);
 		end
 	end
 
 	function MinimapOverlay:OnEvent(event, ...)
-
 		if event == "PLAYER_REGEN_ENABLED" then
 			self.inCombat = false;
 			SubModule:RequestSetupOverlay();
-
 			if self.pendingTargetName then
 				self:SetTargetName(self.pendingTargetName);
 			end
 		elseif event == "PLAYER_REGEN_DISABLED" then
 			self.inCombat = true;
-
 			if self.targetName then
 				self.targetName = nil;
 				self:SetAttribute("macrotext", nil);
 			end
-
 			SubModule:RequestRemoveOverlay();
 		end
 	end
 end
+
+
 do
 	local function EnableModule(state)
-
 		if state then
 			SubModule:SetEnabled(true);
 			TooltipManager:AddSubModule(SubModule);
@@ -189,5 +185,6 @@ do
 		uiOrder = 20,
 		moduleAddedTime = 1744100000,
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

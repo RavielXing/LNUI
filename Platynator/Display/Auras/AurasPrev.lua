@@ -1,6 +1,10 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 local auraFormatter, _auraPlainFormatter = addonTable.Display.Utilities.GetAuraNumericFormatter()
+
 local LSM = LibStub("LibSharedMedia-3.0")
+
 local pandemicPercentage = 0.3
 local dispelColorMap = {
   ["Magic"] = CreateColorFromHexString("ff007ffb"),
@@ -35,11 +39,13 @@ local function GeneratePandemicAnimation(frame)
     frame.Pandemic.Right:SetPoint("BOTTOMRIGHT")
     frame.Pandemic.Right:SetTexture("Interface/AddOns/Platynator/Assets/Special/pandemic-90.png")
     frame.Pandemic.Right:SetRotation(math.pi)
+
     local pandemicDim = 1
     frame.Pandemic.Top:SetHeight(pandemicDim)
     frame.Pandemic.Bottom:SetHeight(pandemicDim)
     frame.Pandemic.Left:SetWidth(pandemicDim)
     frame.Pandemic.Right:SetWidth(pandemicDim)
+
     local fb = frame.Pandemic.Animation:CreateAnimation("Flipbook")
     fb:SetFlipBookColumns(1)
     fb:SetFlipBookRows(11)
@@ -62,7 +68,6 @@ local function GeneratePandemicAnimation(frame)
     fb:SetTarget(frame.Pandemic.Right)
     frame.Pandemic.Animation:SetLooping("REPEAT")
     frame.Pandemic.Animation:Stop()
-
     function frame.Pandemic:SetVertexColor(...)
       frame.Pandemic.Top:SetVertexColor(...)
       frame.Pandemic.Bottom:SetVertexColor(...)
@@ -75,7 +80,6 @@ end
 local function GetAurasPoolLegacy(self)
   local borderAsset = LSM:Fetch("nineslice", "MM: 1px")
   local dispelAsset = LSM:Fetch("nineslice", "MM: 4px")
-
   return CreateFramePool("Frame", self, "PlatynatorNameplateBuffButtonTemplate", nil, false, function(frame)
     frame.Border = frame:CreateTexture(nil, "OVERLAY")
     frame.Border:SetAllPoints(true)
@@ -96,10 +100,8 @@ local function GetAurasPoolLegacy(self)
       dispelTexture:SetVertexColor(1, 0, 0)
       frame.Dispel.Border = dispelTexture
     end
-
     frame:SetScript("OnEnter", function()
       GameTooltip_SetDefaultAnchor(GameTooltip, frame)
-
       if GameTooltip.SetUnitAuraByAuraInstanceID then
         GameTooltip:SetUnitAuraByAuraInstanceID(self.unit, frame.auraInstanceID)
       elseif frame.auraIndex then
@@ -109,19 +111,15 @@ local function GetAurasPoolLegacy(self)
         end
       else
         local index = 1
-
         while true do
           local aura = C_UnitAuras.GetAuraDataByIndex(self.unit, index, frame.auraFilter)
-
           if not aura then
             break
           end
-
           if aura.auraInstanceID == frame.auraInstanceID then
             frame.auraIndex = index
             break
           end
-
           index = index + 1
         end
 
@@ -133,7 +131,6 @@ local function GetAurasPoolLegacy(self)
         end
       end
     end)
-
     frame:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
@@ -142,11 +139,12 @@ end
 
 local function StyleAura(auraFrame, details)
   auraFrame.kind = details.kind
+
   auraFrame:EnableMouseMotion(details.showTooltips)
+
   auraFrame.CountFrame.Count:SetFontObject(addonTable.CurrentFont)
   auraFrame.CountFrame.Count:ClearAllPoints()
   addonTable.Display.ApplyAnchor(auraFrame.CountFrame.Count, details.texts.stacks.anchor, addonTable.CurrentFontUsesSmoothing and 1/details.texts.stacks.scale or 1)
-
   if addonTable.CurrentFontUsesSmoothing then
     auraFrame.CountFrame.Count:SetTextScale(1)
     auraFrame.CountFrame.Count:SetScale(details.texts.stacks.scale)
@@ -154,17 +152,16 @@ local function StyleAura(auraFrame, details)
     auraFrame.CountFrame.Count:SetTextScale(details.texts.stacks.scale)
     auraFrame.CountFrame.Count:SetScale(1)
   end
-
   local c1 = details.texts.stacks.color
   auraFrame.CountFrame.Count:SetTextColor(c1.r, c1.g, c1.b)
   auraFrame.CountFrame.Count:SetShown(details.texts.stacks.visible);
+
   auraFrame.Cooldown:SetHideCountdownNumbers(not details.texts.countdown.visible)
 
   if details.texts.countdown.visible then
     auraFrame.Cooldown.Text:SetFontObject(addonTable.CurrentFont)
     auraFrame.Cooldown.Text:ClearAllPoints()
     addonTable.Display.ApplyAnchor(auraFrame.Cooldown.Text, details.texts.countdown.anchor, addonTable.CurrentFontUsesSmoothing and 1/details.texts.countdown.scale or 1)
-
     if addonTable.CurrentFontUsesSmoothing then
       auraFrame.Cooldown.Text:SetTextScale(1)
       auraFrame.Cooldown.Text:SetScale(details.texts.countdown.scale)
@@ -172,10 +169,8 @@ local function StyleAura(auraFrame, details)
       auraFrame.Cooldown.Text:SetTextScale(details.texts.countdown.scale)
       auraFrame.Cooldown.Text:SetScale(1)
     end
-
     local c2 = details.texts.countdown.color
     auraFrame.Cooldown.Text:SetTextColor(c2.r, c2.g, c2.b)
-
     if details.texts.countdown.showFractions then
       auraFrame.Cooldown:SetCountdownFormatter(auraFormatter)
     else
@@ -186,13 +181,16 @@ local function StyleAura(auraFrame, details)
 
   auraFrame.CountFrame.Count:SetSmoothScaling(addonTable.CurrentFontUsesSmoothing)
   auraFrame.Cooldown.Text:SetSmoothScaling(addonTable.CurrentFontUsesSmoothing)
+
   auraFrame.Cooldown:SetDrawEdge(details.showSwipe)
   auraFrame.Cooldown:SetDrawSwipe(details.showSwipe)
+
   PixelUtil.SetSize(auraFrame, 20, 20 * details.height)
   PixelUtil.SetSize(auraFrame.Border, 20, 20 * details.height)
   PixelUtil.SetSize(auraFrame.Icon, 20, 20 * details.height)
   local texBase = 0.95 * (1 - details.height) / 2
   auraFrame.Icon:SetTexCoord(0.05, 0.95, 0.05 + texBase, 0.95 - texBase)
+
   auraFrame.Dispel:SetShown(details.showType)
 end
 
@@ -206,14 +204,11 @@ function addonTable.Display.SetupLegacyAuras(self)
 
   local function GetCallback(frame)
     local pool = self.AurasPools[frame:GetParent().kind]
-
     return function(data, auraFilter)
-
       if frame.items then
         for _, item in ipairs(frame.items) do
           pool:Release(item)
         end
-
         frame.items = nil
       end
 
@@ -222,30 +217,27 @@ function addonTable.Display.SetupLegacyAuras(self)
       end
 
       local pandemicDim = PixelUtil.ConvertPixelsToUIForRegion(1, frame)
+
       local details = frame:GetParent().details
       local step = PixelUtil.ConvertPixelsToUIForRegion(20 * (1 + details.padding), frame)
       local currentX = 0
       local currentY = 0
       local xOffset = 0
       local yOffset = 0
-
       if details.direction == "LEFT" then
         xOffset = -step
       elseif details.direction == "RIGHT" then
         xOffset = step
-      else
+      else -- CENTER
         xOffset = step
         currentX = -(math.min(#data, details.limit) - 1) * step / 2
       end
-
       local anchor = details.anchor[1]
-
       if type(anchor) ~= "string" then
         anchor = "CENTER"
       end
 
       frame.items = {}
-
       for index, auraInstanceID in ipairs(data) do
         if index > details.limit then
           break
@@ -255,18 +247,19 @@ function addonTable.Display.SetupLegacyAuras(self)
         local auraFrame = pool:Acquire()
         table.insert(frame.items, auraFrame)
         auraFrame:SetParent(frame)
+
         auraFrame.auraInstanceID = auraInstanceID
         auraFrame.auraIndex = nil
         auraFrame.auraFilter = auraFilter
         auraFrame.duration = aura.duration
         auraFrame.expirationTime = aura.expirationTime
+
         auraFrame.Icon:SetTexture(aura.icon);
         auraFrame.CountFrame.Count:SetText(aura.applicationsString)
 
         if auraFrame.styleIndex ~= self.styleIndex then
           auraFrame.styleIndex = self.styleIndex
           StyleAura(auraFrame, details)
-
           if details.purgeable and details.purgeable.show then
             auraFrame.Pandemic:SetVertexColor(1, 171/255, 26/255)
           elseif details.showPandemic then
@@ -274,7 +267,6 @@ function addonTable.Display.SetupLegacyAuras(self)
           end
 
           auraFrame.Pandemic:SetShown(details.showPandemic or details.showStealable)
-
           if auraFrame.Pandemic:IsShown() then
             auraFrame.Pandemic.Top:SetHeight(pandemicDim)
             auraFrame.Pandemic.Bottom:SetHeight(pandemicDim)
@@ -285,14 +277,11 @@ function addonTable.Display.SetupLegacyAuras(self)
 
         if auraFrame.expirationTime then
           CooldownFrame_Set(auraFrame.Cooldown, aura.expirationTime - aura.duration, aura.duration, aura.duration > 0, true);
-
           if details.showPandemic then
             auraFrame.Pandemic:SetAlpha(aura.duration > 0 and aura.expirationTime - GetTime() <= aura.duration * pandemicPercentage and 1 or 0)
           end
-
           if details.showType then
             local color = dispelColorMap[aura.dispelName]
-
             if color then
               auraFrame.Dispel:SetAlpha(1)
               auraFrame.Dispel.Border:SetVertexColor(color.r, color.g, color.b)
@@ -300,7 +289,6 @@ function addonTable.Display.SetupLegacyAuras(self)
               auraFrame.Dispel:SetAlpha(0)
             end
           end
-
           if details.showStealable then
             auraFrame.Pandemic:SetShown(aura.isStealable)
           end
@@ -311,6 +299,7 @@ function addonTable.Display.SetupLegacyAuras(self)
         end
 
         auraFrame:Show();
+
         PixelUtil.SetPoint(auraFrame, anchor, frame, anchor, currentX, currentY)
         currentX = currentX + xOffset
       end
@@ -326,13 +315,13 @@ function addonTable.Display.SetupLegacyAuras(self)
   self.CrowdControlDisplay.Wrapped = CreateFrame("Frame", nil, self.CrowdControlDisplay)
   self.CrowdControlDisplay.Wrapped:SetSize(10, 10)
   self.CrowdControlDisplay.kind = "crowdControl"
+
   self.AurasManager:SetDebuffsCallback(GetCallback(self.DebuffDisplay.Wrapped))
   self.AurasManager:SetBuffsCallback(GetCallback(self.BuffDisplay.Wrapped))
   self.AurasManager:SetCrowdControlCallback(GetCallback(self.CrowdControlDisplay.Wrapped))
 end
 
 function addonTable.Display:InitializeLegacyAurasWrappedAnchors(designInfo)
-
   if designInfo.debuffs then
     if self.DebuffDisplay.Wrapped then
       self.DebuffDisplay.Wrapped:ClearAllPoints()
@@ -361,6 +350,7 @@ end
 function addonTable.Display.InitializeWidgetsLegacyAuras(self, designInfo)
   addonTable.Display.InitializeLegacyAurasWrappedAnchors(self, designInfo)
   self.AurasManager:PostInit(designInfo.buffs, designInfo.debuffs, designInfo.crowdControl)
+
   self.BuffDisplay.enabled = designInfo.buffs ~= nil
   self.BuffDisplay.details = designInfo.buffs
   self.DebuffDisplay.enabled = designInfo.debuffs ~= nil

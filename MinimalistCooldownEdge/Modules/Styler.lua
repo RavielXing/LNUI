@@ -2,8 +2,10 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Styler = MCE:NewModule("Styler")
+
 local wipe = wipe
 local RunAfter = addon.RunAfter
+
 local Registry, BatchProcessor, StyleEngine, DurationColor, Classifier
 
 function Styler:OnEnable()
@@ -12,6 +14,7 @@ function Styler:OnEnable()
     StyleEngine    = MCE:GetModule("StyleEngine")
     DurationColor  = MCE:GetModule("DurationColorController")
     Classifier     = MCE:GetModule("Classifier")
+
     BatchProcessor:SetStyleCallback(function(cdFrame, forcedCategory)
         StyleEngine:ApplyStyle(cdFrame, forcedCategory)
     end)
@@ -35,7 +38,6 @@ function Styler:QueueUpdate(frame, forcedCategory)
        and Classifier and Classifier:IsBlacklisted(frame) then
         return
     end
-
     BatchProcessor:QueueUpdate(frame, forcedCategory)
 end
 

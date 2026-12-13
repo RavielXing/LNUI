@@ -1,10 +1,8 @@
 local addonTable = select(2, ...)
 local class = "SHAMAN"
-
 if UnitClassBase("player") ~= class then
     return
 end
-
 addonTable.Data.Spells[class] = {
   [1] = {
     ['spells'] = {

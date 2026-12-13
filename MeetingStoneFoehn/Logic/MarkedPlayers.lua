@@ -1,9 +1,12 @@
 BuildEnv(...)
+
 -- 被标记玩家提醒：队伍里有名单上的人时只在本机提醒，不发聊天频道。
 -- 每行是“区域,项目ID,角色GUID后缀,通缉等级,备注”。项目ID等于当前WOW_PROJECT_ID才生效（1是正式服）；
 -- GUID后缀是Player-服务器-后面那段十六进制，改名转服都不变，比名字可靠；通缉等级小于3才提醒。
 -- 数据从NGA风纪区封神榜帖（tid=26097056）抽取，跟原有条目合并去重，只留国服正式服。
 -- 备注只留警告类型，举报人、审核人、曾用名都去掉了，对提醒没用，也免得牵扯第三方姓名。
+MarkedPlayers = {}
+
 local roster = {
     "CN,1,01CA505E,0,致命妖妖-主宰之剑",
     "CN,1,0294C311,1,Hasanmage-无尽之海/@nickname:哈三",
@@ -66,52 +69,79 @@ local roster = {
     "CN,1,0BDA2016,1,菜虚鲲-影之哀伤/经济纠纷/@nga-tid:26349543",
     "CN,1,0E40071B,1,小仙女爱晚睡-克尔苏加德/仙女/@nga-tid:27892682",
 }
--- 加载时解析一遍，滤掉区域、项目、等级不符的，剩下的按GUID后缀建表，查人时只查表。
+
+-- 加载时解析一遍：entries是整张名单，给名单窗看，一行不少；
+-- wantedByGUID只收区域、项目、等级都对得上的，查人时只查它。GUID后缀只在同一个区域里不重复，别的区域的客户端不能拿来对。
 local wantedByGUID = {}
+local entries = {}
+
+-- 备注开头是“名字-服务器”或只有“服务器”，后面跟/分开的说明；认不出来的两样都留空。
+local function ParseRemark(remark)
+    local name, realm = remark:match('^([^/]+)%-([^/]+)')
+    if name and realm then
+        return name, realm
+    end
+    local first = remark:match('^([^/]+)')
+    if first and not first:find(':', 1, true) then
+        return nil, first
+    end
+    return nil, nil
+end
+
 do
     local region, projectID = GetCurrentRegionName(), WOW_PROJECT_ID
-
     for _, line in ipairs(roster) do
         local lineRegion, lineProject, guidSuffix, wantedLevel, remark = line:match('^([^,]*),([^,]*),([^,]*),([^,]*),(.*)$')
-
-        if lineRegion == region and tonumber(lineProject) == projectID and tonumber(wantedLevel) < 3 and guidSuffix then
-            wantedByGUID[guidSuffix] = remark
+        if guidSuffix then
+            local name, realm = ParseRemark(remark)
+            entries[#entries + 1] = { id = guidSuffix, name = name, realm = realm }
+            if lineRegion == region and tonumber(lineProject) == projectID and tonumber(wantedLevel) < 3 then
+                wantedByGUID[guidSuffix] = remark
+            end
         end
     end
+end
+
+function MarkedPlayers:GetList()
+    return entries
+end
+
+function MarkedPlayers:IsEnabled()
+    -- 非国服/非正式服客户端整项不显示，也不参与过滤。
+    return GetCurrentRegionName() == 'CN' and WOW_PROJECT_ID == 1 and Profile:GetExtra('NGA_MARKED_PLAYERS') ~= false
 end
 
 -- 本次上线已经提醒过的，免得每次队伍变动都刷一遍。
 local notified = {}
 
 local function CheckGroupMembers()
+    if not MarkedPlayers:IsEnabled() then
+        return
+    end
     local prefix = IsInRaid() and 'raid' or 'party'
     local count = GetNumGroupMembers()
-
     if not count or count < 1 then
         return
     end
 
     -- 名单里有自己时别提醒自己；取不到就当空，不比较。
     local myGUID = UnitGUID('player')
-
     if issecretvalue and issecretvalue(myGUID) then
         myGUID = nil
     end
 
     for i = 1, count do
         local unit = prefix .. i
-
         if UnitExists(unit) then
             local guid = UnitGUID(unit)
             -- 受限环境（副本、战斗）里可能是secret，读不到就跳过。先判secret再判真假，对secret判真假本身就会报错。
             if not (issecretvalue and issecretvalue(guid)) and guid then
                 local suffix = guid:match('^Player%-.-%-(%x+)$')
                 local remark = suffix and wantedByGUID[suffix]
-
                 if remark and guid ~= myGUID and not notified[guid] then
                     notified[guid] = true
-                    local name = UnitName(unit)
 
+                    local name = UnitName(unit)
                     if issecretvalue and issecretvalue(name) then
                         name = nil
                     end
@@ -131,16 +161,17 @@ end
 local pending = false
 local watcher = CreateFrame('Frame')
 watcher:SetScript('OnEvent', function()
-
     if pending then
         return
     end
-
     pending = true
     C_Timer.After(0, function()
         pending = false
         CheckGroupMembers()
     end)
 end)
-
 watcher:RegisterEvent('GROUP_ROSTER_UPDATE')
+
+function MarkedPlayers:Refresh()
+    CheckGroupMembers()
+end

@@ -1,4 +1,4 @@
-## Interface: 120200, 120107
+## Interface: 120107, 120200
 ## Title:|cff19CCF9[老农整合包]|r !BaudErrorFrame
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 错误信息收集
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 錯誤信息收集
@@ -7,9 +7,11 @@
 ## Category: 管理工具
 ## Category-zhCN: 管理工具
 ## Category-zhTW: 管理工具
-## Notes: 收集和汇总错误信息
+## Notes: 收集和汇总插件错误信息，不弹出暴雪错误框
+## Notes-zhCN: 收集插件错误信息并静默保存，同时屏蔽「界面导致动作失效」等对话框
 ## Author: Baudzilla
-## Version: v20261117
+## X-Credits: Funkeh (!BugGrabber)
+## Version: v20261212
 ## SavedVariables: BaudErrorFrameConfig
 
 BaudErrorFrame.xml

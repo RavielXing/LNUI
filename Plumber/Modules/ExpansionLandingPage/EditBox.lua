@@ -1,8 +1,12 @@
 local _, addon = ...
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local StringTrim = API.StringTrim;
+
+
 local After = C_Timer.After;
+
+
 local EditBoxMixin = {};
 do
 	function EditBoxMixin:OnEnable()
@@ -14,10 +18,8 @@ do
 	end
 
 	function EditBoxMixin:UpdateVisual()
-
 		if self:IsEnabled() then
 			local alpha = 0.25;
-
 			if self:HasFocus() then
 				alpha = 0.6;
 				self:SetTextColor(1, 1, 1);
@@ -26,7 +28,6 @@ do
 			else
 				self:SetTextColor(0.922, 0.871, 0.761);
 			end
-
 			self.HighlightLeft:SetAlpha(alpha);
 			self.HighlightCenter:SetAlpha(alpha);
 			self.HighlightRight:SetAlpha(alpha);
@@ -52,8 +53,8 @@ do
 
 	function EditBoxMixin:OnEnter()
 		self:UpdateVisual();
-		local tooltipText;
 
+		local tooltipText;
 		if self:IsEnabled() then
 		else
 			tooltipText = self.disabledTooltipText;
@@ -81,7 +82,6 @@ do
 		local text = self:GetText();
 		text = StringTrim(text);
 		self:SetText(text or "");
-
 		if text then
 			self.Instruction:Hide();
 		else
@@ -105,7 +105,6 @@ do
 		self.Magnifier:SetVertexColor(1, 1, 1);
 		self:LockHighlight();
 		self:UpdateVisual();
-
 		if self.onEditFocusGainedCallback then
 			self.onEditFocusGainedCallback(self);
 		end
@@ -113,13 +112,11 @@ do
 
 	function EditBoxMixin:UpdateTextInsets()
 		local leftOffset;
-
 		if self.isSearchbox then
 			leftOffset = 28;
 		else
 			leftOffset = 8;
 		end
-
 		self:SetTextInsets(leftOffset, 8, 0, 0);
 		After(0, function()
 			self:SetTextInsets(leftOffset, 8, 0, 0);
@@ -129,7 +126,6 @@ do
 	function EditBoxMixin:SetIsSearchBox(state)
 		self.isSearchbox = state;
 		local leftOffset;
-
 		if state then
 			self.Magnifier:Show();
 			leftOffset = 28;
@@ -137,7 +133,7 @@ do
 			self.Magnifier:Hide();
 			leftOffset = 8;
 		end
-
+		--self:SetTextInsets(leftOffset, 8, 0, 0);    --May not function until next update
 		self.Instruction:SetPoint("LEFT", self, "LEFT", leftOffset, 0);
 		self:UpdateText();
 		self:UpdateVisual();
@@ -158,7 +154,6 @@ do
 
 	function EditBoxMixin:OnEnterPressed()
 		self:ClearFocus();
-
 		if self.isSearchbox then
 			if self.searchResultMenu then
 				return self.searchResultMenu:SelectFirstResult();
@@ -167,7 +162,6 @@ do
 	end
 
 	function EditBoxMixin:OnTextChanged(userInput)
-
 		if userInput and self.hasOnTextChangeCallback then
 			self.t = 0;
 			self:SetScript("OnUpdate", self.OnUpdate);
@@ -180,11 +174,9 @@ do
 
 	function EditBoxMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t > 0.2 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
-
 			if self.searchFunc then
 				if self:IsNumeric() then
 					self.searchFunc(self, self:GetNumber());
@@ -222,6 +214,7 @@ do
 
 	function LandingPageUtil.CreateEditBox(parent)
 		local TEXTURE_FILE = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW";
+
 		local f = CreateFrame("EditBox", nil, parent);
 		f:SetAutoFocus(false);
 		API.Mixin(f, EditBoxMixin);
@@ -233,7 +226,6 @@ do
 		for i = 1, 2 do
 			local setupFunc;
 			local prefix;
-
 			if i == 1 then
 				setupFunc = API.SetupThreeSliceBackground;
 				prefix = "";
@@ -241,7 +233,6 @@ do
 				setupFunc = API.SetupThreeSliceHighlight;
 				prefix = "Highlight";
 			end
-
 			setupFunc(f, TEXTURE_FILE, -2.5, 2.5);
 			f[prefix.."Left"]:SetSize(16, 32);
 			f[prefix.."Left"]:SetTexCoord(768/1024, 800/1024, 384/1024, 448/1024);
@@ -256,6 +247,7 @@ do
 		f.Instruction:SetPoint("LEFT", f, "LEFT", 8, 0);
 		f.Instruction:SetPoint("RIGHT", f, "RIGHT", -8, 0);
 		f.Instruction:SetMaxLines(1);
+
 		f.Magnifier = f:CreateTexture(nil, "OVERLAY");
 		f.Magnifier:SetSize(24, 24);
 		f.Magnifier:SetPoint("LEFT", f, "LEFT", 2, 0);
@@ -263,6 +255,7 @@ do
 		f.Magnifier:SetTexCoord(956/1024, 1004/1024, 328/1024, 376/1024);
 		f.Magnifier:SetVertexColor(0.5, 0.5, 0.5);
 		f.Magnifier:Hide();
+
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnEditFocusGained", f.OnEditFocusGained);
@@ -273,6 +266,7 @@ do
 		f:SetScript("OnDisable", f.OnDisable);
 		f:SetScript("OnHide", f.OnHide);
 		f:SetScript("OnTextChanged", f.OnTextChanged);
+
 		f:UpdateVisual();
 
 		return f

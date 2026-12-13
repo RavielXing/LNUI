@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorItemViewCommonNewItemsTrackingMixin = {}
 
@@ -6,13 +7,14 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
   self:RegisterEvent("BANKFRAME_CLOSED")
   self:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
   self:RegisterEvent("PLAYER_ENTERING_WORLD")
+
   self.firstStart = true
   self.seenInventoryChanged = false
   self.startupCooldown = false
   self.timeout = addonTable.Config.Get(addonTable.Config.Options.RECENT_TIMEOUT)
   self.includeOwned = addonTable.Config.Get(addonTable.Config.Options.RECENT_INCLUDE_OWNED)
-  addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
 
+  addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
     if settingName == addonTable.Config.Options.RECENT_TIMEOUT then
       self.timeout = addonTable.Config.Get(addonTable.Config.Options.RECENT_TIMEOUT)
     elseif settingName == addonTable.Config.Options.RECENT_INCLUDE_OWNED then
@@ -21,9 +23,12 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
   end)
 
   self.recentByContainer = {}
+
   self.recentTimeout = {}
   self.recentByContainerTimeout = {}
+
   self.seenGUIDs = {}
+
   self.guidsByContainer = {}
   self.guidsEquipped = {}
 
@@ -34,22 +39,19 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
 
   local function ScanBagData(bagID, bagData)
     local containerGuids = {}
-
     for slotID = 1, #bagData do
       local location = {bagID = bagID, slotIndex = slotID}
       self.recentByContainerTimeout[bagID][slotID] = nil
       local slotData = bagData[slotID]
-
       if slotData.itemID and C_Item.DoesItemExist(location) then
         local guid = C_Item.GetItemGUID(location)
         containerGuids[slotID] = guid
-
         if self.recentTimeout[guid] then
+          -- Move bag item marker to reflect new item position
           local timeout = self.recentTimeout[guid]
           timeout.bagID, timeout.slotID = bagID, slotID
           self.recentByContainerTimeout[bagID][slotID] = guid
         end
-
         if self.recentByContainer[bagID][slotID] ~= guid then
           self.recentByContainer[bagID][slotID] = nil
         end
@@ -58,10 +60,8 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
         containerGuids[slotID] = -1
       end
     end
-
     self.guidsByContainer[bagID] = containerGuids
-
-    if self.bankOpen and not self.includeOwned then
+    if self.bankOpen and not self.includeOwned then -- Items from the character/warband bank never count as new
       for _, guid in ipairs(containerGuids) do
         self.seenGUIDs[guid] = true
       end
@@ -70,45 +70,37 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
 
   Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate", function(_, character, updatedBags)
     local characterData = Syndicator.API.GetCharacter(character)
-
     for bagID in pairs(updatedBags.bags) do
       local bagIndex = tIndexOf(Syndicator.Constants.AllBagIndexes, bagID)
       ScanBagData(bagID, characterData.bags[bagIndex])
     end
-
     if self.firstStart then
       if not self.startupCooldown and self.seenInventoryChanged then
         self.startupCooldown = true
+        -- Cooldown for further "first start" events to fire on login
         C_Timer.After(5, function()
           self.firstStart = false
         end)
       end
-
       for _, containerGuids in pairs(self.guidsByContainer) do
         for _, guid in ipairs(containerGuids) do
           self.seenGUIDs[guid] = true
         end
       end
-
       for guid in pairs(self.guidsEquipped) do
         self.seenGUIDs[guid] = true
       end
     end
-
     addonTable.CallbackRegistry:TriggerEvent("BagCacheAfterNewItemsUpdate", character, updatedBags)
   end)
 
   Syndicator.CallbackRegistry:RegisterCallback("EquippedCacheUpdate", function(_, character)
-
     if self.includeOwned then
       return
     end
-
     local characterData = Syndicator.API.GetCharacter(character)
-
     for slot = 1, #characterData.equipped do
       local location = ItemLocation:CreateFromEquipmentSlot(slot - Syndicator.Constants.EquippedInventorySlotOffset)
-
       if characterData.equipped[slot].itemID and C_Item.DoesItemExist(location) then
         local guid = C_Item.GetItemGUID(location)
         self.guidsEquipped[guid] = true
@@ -118,7 +110,6 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
 end
 
 function BaganatorItemViewCommonNewItemsTrackingMixin:OnEvent(eventName, ...)
-
   if eventName == "BANKFRAME_OPENED" or eventName == "BANKFRAME_CLOSED" then
     self.bankOpen = eventName == "BANKFRAME_OPENED"
   elseif eventName == "UNIT_INVENTORY_CHANGED" then
@@ -129,17 +120,17 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnEvent(eventName, ...)
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
     local _, isReload = ...
     self.seenInventoryChanged = self.seenInventoryChanged or isReload
-
     if self.seenInventoryChanged then
       self:UnregisterEvent("UNIT_INVENTORY_CHANGED")
     end
   end
 end
 
+-- Compare previous set of seen items to the current items to determine which
+-- are new
 function BaganatorItemViewCommonNewItemsTrackingMixin:ImportNewItems(timeout)
   local newSeenGUIDs = {}
   local newItemLocations = {}
-
   for bagID, containerGuids in pairs(self.guidsByContainer) do
     for slotID, guid in ipairs(containerGuids) do
       if self.recentByContainer[bagID] then
@@ -147,21 +138,18 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:ImportNewItems(timeout)
           if self.recentByContainer[bagID][slotID] then
             self.recentByContainer[bagID][slotID] = nil
           end
-
           if self.recentByContainerTimeout[bagID][slotID] then
             self.recentByContainerTimeout[bagID][slotID] = nil
           end
         elseif not self.seenGUIDs[guid] and self.recentByContainer[bagID] then
           table.insert(newItemLocations, {bagID = bagID, slotIndex = slotID})
           self.recentByContainer[bagID][slotID] = guid
-
           if timeout then
             self.recentTimeout[guid] = {time = GetTime(), bagID = bagID, slotID = slotID}
             self.recentByContainerTimeout[bagID][slotID] = guid
           end
         end
       end
-
       newSeenGUIDs[guid] = true
     end
   end
@@ -171,12 +159,13 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:ImportNewItems(timeout)
   end
 
   self.seenGUIDs = newSeenGUIDs
+
   addonTable.CallbackRegistry:TriggerEvent("NewItemsAcquired", newItemLocations)
 end
 
+-- Update any recents on a timeout
 function BaganatorItemViewCommonNewItemsTrackingMixin:ClearNewItemsForTimeout()
   local anyChanges = false
-
   if self.timeout < 0 then
     for guid, details in pairs(self.recentTimeout) do
       if not self.seenGUIDs[guid] then
@@ -186,12 +175,10 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:ClearNewItemsForTimeout()
     end
   else
     local time = GetTime()
-
     for guid, details in pairs(self.recentTimeout) do
       if not self.seenGUIDs[guid] or time - details.time >= self.timeout then
         anyChanges = true
         self.recentTimeout[guid] = nil
-
         if self.recentByContainerTimeout[details.bagID][details.slotID] == guid then
           self.recentByContainerTimeout[details.bagID][details.slotID] = nil
         end
@@ -204,12 +191,10 @@ end
 
 function BaganatorItemViewCommonNewItemsTrackingMixin:ForceClearNewItemsForTimeout()
   local any = next(self.recentTimeout) ~= nil
-
   for guid, details in pairs(self.recentTimeout) do
     self.recentTimeout[guid] = nil
     self.recentByContainerTimeout[details.bagID][details.slotID] = nil
   end
-
   if any then
     addonTable.CallbackRegistry:TriggerEvent("ForceClearedNewItems")
   end
@@ -223,18 +208,17 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:IsNewItemTimeout(bagID, sl
   return self.recentByContainerTimeout[bagID] ~= nil and self.recentByContainerTimeout[bagID][slotID] ~= nil
 end
 
+-- Mark a given item as no longer new
 function BaganatorItemViewCommonNewItemsTrackingMixin:ClearNewItem(bagID, slotID)
-
   if self.recentByContainer[bagID] then
     self.recentByContainer[bagID][slotID] = nil
   end
 end
 
+-- Mark a given item as no longer new for timeout tracking
 function BaganatorItemViewCommonNewItemsTrackingMixin:ClearNewItemTimeout(bagID, slotID)
-
   if self.recentByContainerTimeout[bagID] then
     local guid = self.recentByContainerTimeout[bagID][slotID]
-
     if guid then
       self.recentTimeout[guid] = nil
       self.recentByContainerTimeout[bagID][slotID] = nil
@@ -243,11 +227,9 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:ClearNewItemTimeout(bagID,
 end
 
 function BaganatorItemViewCommonNewItemsTrackingMixin:MarkNewItemTimeout(bagID, slotID, guid)
-
-  if not self.recentByContainerTimeout[bagID] then
+  if not self.recentByContainerTimeout[bagID] then -- Ignore bank/etc. items
     return
   end
-
   self.recentTimeout[guid] = {time = GetTime(), bagID = bagID, slotID = slotID}
   self.recentByContainerTimeout[bagID][slotID] = guid
 end

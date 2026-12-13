@@ -1,4 +1,5 @@
 local addonName, Cell = ...
+
 local callbacks = {}
 
 function Cell.RegisterCallback(eventName, onEventFuncName, onEventFunc)

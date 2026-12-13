@@ -1,7 +1,9 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
+
 local SecondsToClock = API.SecondsToClock;
+
 local Round = API.Round;
 local C_Navigation = C_Navigation;
 local C_SuperTrack = C_SuperTrack;
@@ -24,63 +26,62 @@ local floor = math.floor;
 local deg = math.deg;
 local PI2 = 2*math.pi;
 local sqrt = math.sqrt;
+
 local FORMAT_RANGE = IN_GAME_NAVIGATION_RANGE;
 local ALPHA_CLAMPED_TIMER = 0.6;
-local CLICK_THRESHOLD = 0.2;
-local LOCK_TO_USER_WAYPOINT = true;
+local CLICK_THRESHOLD = 0.2;			--Right Mouse Button Down/Up within this time window is considered a Right Click
+local LOCK_TO_USER_WAYPOINT = true;		--Game will try to track auto-accepted World Quest when passing through, we need to re-set it to our waypoint
+
 local MainFrame;
 local UpdateFrame = CreateFrame("Frame");
 
-local function GetSuperTrackFrame()
 
+local function GetSuperTrackFrame()
 	if not MainFrame then
 		MainFrame = CreateFrame("Frame", nil, UIParent, "PlumberSuperTrackingTemplate");
 	end
-
 	return MainFrame
 end
-
 addon.GetSuperTrackFrame = GetSuperTrackFrame;
+
 
 local function InterpolateDimension(lastValue, targetValue, amount, elapsed)
 	return lastValue and amount and DeltaLerp(lastValue, targetValue, amount, elapsed) or targetValue;
 end
 
+
 PlumberSuperTrackingMixin = {};
 
 function PlumberSuperTrackingMixin:SetArrowAngle(radian)
-
 	if radian < 0 then
 		radian = -radian;
 	else
 		radian = PI2 - radian;
 	end
 
-	local n = floor(( deg(radian) + 2.5) * 0.2 ) + 1;
-
+	local n = floor(( deg(radian) + 2.5) * 0.2 ) + 1;    -- /5
 	if n > 72 then
 		n = 1;
 	end
-
 	local row = floor(n / 8);
 	local col = floor(n % 8);
-
 	if col == 0 then
 		col = 8;
 		row = row - 1;
 	end
-
 	col = col - 1;
 	self.Arrow:SetTexCoord(0.125*col, 0.125*col + 0.125, 0.0625*row, 0.0625*row + 0.0625);
 end
 
 function PlumberSuperTrackingMixin:OnLoad()
 	MainFrame = self;
+
 	self.useTitle = true;
 	self.t = 0;
 	self.mouseToNavVec = CreateVector2D(0, 0);
 	self.indicatorVec = CreateVector2D(0, 0);
 	self.circularVec = CreateVector2D(0, 0);
+
 	UpdateFrame:SetParent(self);
 	self.Arrow:SetTexture("Interface/AddOns/Plumber/Art/SuperTracking/DirectionArrow_Angle.png", nil, nil, "LINEAR");
 	self:SetArrowAngle(0);
@@ -103,6 +104,7 @@ function PlumberSuperTrackingMixin:EnableSuperTracking(state)
 		C_Map.ClearUserWaypoint();
 		f:InitializeNavigationFrame();
 		f:Show();
+
 	elseif state and not self.enabled then
 		self.enabled = true;
 		self:RegisterEvent("NAVIGATION_FRAME_CREATED");
@@ -120,25 +122,25 @@ function PlumberSuperTrackingMixin:EnableSuperTracking(state)
 end
 
 function PlumberSuperTrackingMixin:TryEnableByModule()
-
 	if PlumberDB.Navigator_MasterSwitch then
 		self:EnableSuperTracking(true);
 	end
 end
 
-function PlumberSuperTrackingMixin:OnEvent(event, ...)
 
+
+function PlumberSuperTrackingMixin:OnEvent(event, ...)
 	if event == "NAVIGATION_FRAME_CREATED" then
 		self:InitializeNavigationFrame();
 	elseif event == "NAVIGATION_FRAME_DESTROYED" then
 		self:ShutdownNavigationFrame();
 	elseif event == "SUPER_TRACKING_CHANGED" then
 		self:OnSuperTrackingChanged();
+		--print(event, ...)
 	elseif event == "QUEST_ACCEPTED" then
 		self:OnQuestAccepted(...);
 	elseif event == "GLOBAL_MOUSE_DOWN" then
 		local button = ...
-
 		if button == "RightButton" then
 			self:OnMouseStateChanged(true);
 		end
@@ -148,20 +150,19 @@ function PlumberSuperTrackingMixin:OnEvent(event, ...)
 end
 
 function PlumberSuperTrackingMixin:OnMouseStateChanged(rightButtonDown)
-
 	if rightButtonDown then
 		self.rightButtonDownTime = 0;
 	else
 		if self.rightButtonDownTime and self.rightButtonDownTime < CLICK_THRESHOLD then
 			if self.Icon:IsMouseOver(-6, 6, 6, -6) and GetMouseFocus() == WorldFrame then
-				if self.isClamped or (self.distance and self.distance > 15) then
-					if not InCombatLockdown() or (self.Icon:IsMouseOver(-8, 8, 8, -8)) then
+				--Shrink from 32 to 20
+				if self.isClamped or (self.distance and self.distance > 15) then	--Hack to avoid conflict with interacting with NPC, objects...
+					if not InCombatLockdown() or (self.Icon:IsMouseOver(-8, 8, 8, -8)) then	--Sticker rules to trigger right-click during combat
 						self:ToggleMenu();
 					end
 				end
 			end
 		end
-
 		self.rightButtonDownTime = nil;
 	end
 end
@@ -171,7 +172,6 @@ function PlumberSuperTrackingMixin:OnUpdate(elapsed)
 
 	if self.navFrame then
 		self.t = self.t + elapsed;
-
 		if self.t > 1 then
 			self.t = 0;
 			self.requestUpdate = true;
@@ -180,7 +180,6 @@ function PlumberSuperTrackingMixin:OnUpdate(elapsed)
 
 		if self.rightButtonDownTime then
 			self.rightButtonDownTime = self.rightButtonDownTime + elapsed;
-
 			if self.rightButtonDownTime > 0.5 then
 				self.rightButtonDownTime = nil;
 			end
@@ -192,6 +191,7 @@ function PlumberSuperTrackingMixin:OnUpdate(elapsed)
 		self:UpdateArrow();
 		self:UpdateDistance();
 		self:UpdateAlpha();
+
 		self.requestUpdate = false;
 	end
 
@@ -209,12 +209,10 @@ function PlumberSuperTrackingMixin:UpdateClampedState()
 end
 
 function PlumberSuperTrackingMixin:OnClampedChanged()
-
 	if self.isClamped then
 		if self.keepTitle then
 			self.Title:SetAlpha(ALPHA_CLAMPED_TIMER);
 		end
-
 		self:TransitToTimer(false);
 		self:ShowTimer();
 	else
@@ -226,13 +224,14 @@ function PlumberSuperTrackingMixin:OnClampedChanged()
 
 	self:UpdateTitleVisibility();
 end
+
 do
 	local navStateToTargetAlpha =
 	{
-		[Enum.NavigationState.Invalid] = 0.5,
-		[Enum.NavigationState.Occluded] = 0.6,
-		[Enum.NavigationState.InRange] = 1.0,
-		[Enum.NavigationState.Disabled] = 0.0,
+		[Enum.NavigationState.Invalid] = 0.5,   --0		--state change to 0 within 70 yds
+		[Enum.NavigationState.Occluded] = 0.6,  --1
+		[Enum.NavigationState.InRange] = 1.0,   --2
+		[Enum.NavigationState.Disabled] = 0.0,  --3
 	};
 
 	function PlumberSuperTrackingMixin:GetTargetAlphaBaseValue()
@@ -252,9 +251,10 @@ do
 
 		local alpha = navStateToTargetAlpha[state];
 
+
 		if alpha and alpha > 0 then
 			if self.isClamped then
-				return 1;
+				return 1; -- Just to make the indicator easier to see
 			end
 		end
 
@@ -262,7 +262,6 @@ do
 	end
 
 	function PlumberSuperTrackingMixin:GetTargetAlpha()
-
 		if not C_Navigation.HasValidScreenPosition() then
 			return 0;
 		end
@@ -278,7 +277,6 @@ do
 			self.mouseToNavVec:SetXY(mouseX - centerX, mouseY - centerY);
 			local mouseToNavDistanceSq = self.mouseToNavVec:GetLengthSquared();
 			additionalFade = ClampedPercentageBetween(mouseToNavDistanceSq, 0, self.navFrameRadiusSq * 2);
-
 			if additionalFade < 0.2 then
 				additionalFade = 0.2;
 			end
@@ -295,7 +293,8 @@ do
 		self:SetAlpha(self:GetTargetAlpha());
 	end
 end
-do
+
+do	--Menu
 	local ContextMenu;
 
 	local function ChangePriority_NewSeeds()
@@ -303,7 +302,7 @@ do
 		LOCK_TO_USER_WAYPOINT = true;
 		MainFrame:SetManualMode(false);
 
-		return true
+		return true	--Auto-close
 	end
 
 	local function ChangePriority_CollecRewards()
@@ -324,31 +323,29 @@ do
 	local function StopTracking_OnClick()
 		MainFrame:EnableSuperTracking(false);
 		PlumberDB.Navigator_MasterSwitch = false;
-
 		return true
 	end
 
 	local warningColor = { API.GetColorByName("WarningRed") };
+
 	local ContextMenuData = {
 		{text = L["Priority"], type = "title"},
 		{text = L["Priority New Seeds"], level = 1, type = "radio", onClickFunc = ChangePriority_NewSeeds,},
 		{text = L["Priority Rewards"], level = 1, type = "radio", onClickFunc = ChangePriority_CollecRewards},
 		{text = L["Priority Default"], level = 1, type = "radio", onClickFunc = TrackingSeedSwitch_OnClick, tooltip = L["Priority Default Tooltip"]},
+
 		{type = "divider"},
+
 		{text = L["Stop Tracking"], color = warningColor, onClickFunc = StopTracking_OnClick, tooltip = L["Stop Tracking Dreamseed Tooltip"]},
 	};
 
 	function PlumberSuperTrackingMixin:ToggleMenu()
-
 		if not ContextMenu then
 			ContextMenu = addon.GetSharedContextMenu();
 		end
-
 		local menu = ContextMenu;
-
 		if menu:IsShown() then
 			menu:CloseMenu();
-
 			return
 		end
 
@@ -363,7 +360,6 @@ do
 		else
 			selectedButtonIndex = 1;
 		end
-
 		selectedButtonIndex = selectedButtonIndex + 1;
 
 		for i = 2, 4 do
@@ -374,11 +370,14 @@ do
 		menu:SetOwner(self.Icon);
 		menu:ClearAllPoints();
 		menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", cursorX + 8, cursorY);
+
 		local forceUpdate = true;
 		menu:SetContent(ContextMenuData, forceUpdate);
+
 		menu:Show();
 	end
 end
+
 do
 	local UP_VECTOR = CreateVector2D(0, 1);
 	local RIGHT_VECTOR = CreateVector2D(1, 0);
@@ -386,20 +385,23 @@ do
 	local function GetCenterScreenPoint()
 		local centerX, centerY = WorldFrame:GetCenter();
 		local scale = UIParent:GetEffectiveScale() or 1;
-
 		return centerX / scale, centerY / scale;
 	end
 
 	function PlumberSuperTrackingMixin:UpdateArrow()
-
 		if self.isClamped then
 			local centerScreenX, centerScreenY = GetCenterScreenPoint();
 			local indicatorX, indicatorY = self:GetCenter();
+
 			local indicatorVec = self.indicatorVec;
 			indicatorVec:SetXY(indicatorX - centerScreenX, indicatorY - centerScreenY);
+
 			local angle = Vector2D_CalculateAngleBetween(indicatorVec.x, indicatorVec.y, UP_VECTOR.x, UP_VECTOR.y);
+			--self.Arrow:SetRotation(-angle);
+
 			local toArrowX, toArrowY = Vector2D_Normalize(indicatorVec.x, indicatorVec.y);
 			self.Arrow:SetPoint("CENTER", self, "CENTER", toArrowX * self.navFrameRadius, toArrowY * self.navFrameRadius);
+
 			self:SetArrowAngle(angle);
 		end
 
@@ -419,6 +421,8 @@ do
 	function PlumberSuperTrackingMixin:ClampElliptical()
 		local centerX, centerY = GetCenterScreenPoint();
 		local navX, navY = self.navFrame:GetCenter();
+
+		-- This is the point we want to find the intersection, translated to origin
 		local pX = navX - centerX;
 		local pY = navY - centerY;
 		local denominator = sqrt(self.majorAxisSquared * pY * pY + self.minorAxisSquared * pX * pX);
@@ -427,12 +431,12 @@ do
 			local ratio = self.axesMultiplied / denominator;
 			local intersectionX = pX * ratio;
 			local intersectionY = pY * ratio;
+
 			self:SetPoint("CENTER", WorldFrame, "CENTER", intersectionX, intersectionY);
 		end
 	end
 
 	function PlumberSuperTrackingMixin:UpdatePosition()
-
 		if self.isClamped or self.clampedChanged then
 			self:ClearAllPoints();
 
@@ -442,9 +446,9 @@ do
 				else
 					self:ClampElliptical();
 				end
-
 				self.useInterpolation = false;
 			else
+				--self:SetPoint("CENTER", self.navFrame, "CENTER");
 				if self.clampedChanged then
 					self.interpolatedTargetX, self.interpolatedTargetY = self:GetCenter();
 					self.useInterpolation = true;
@@ -457,17 +461,15 @@ do
 	end
 
 	function PlumberSuperTrackingMixin:UpdateInterpolation(elapsed)
-
 		if self.useInterpolation then
 			local targetX, targetY = self.navFrame:GetCenter();
 			self.targetInterpolationAmount = self.targetInterpolationAmount + 0.65*elapsed;
-
 			if self.targetInterpolationAmount >= 1 then
 				self.targetInterpolationAmount = 1;
 				self.useInterpolation = false;
 			end
 
-			self.interpolatedTargetX = InterpolateDimension(self.interpolatedTargetX, targetX, self.targetInterpolationAmount, elapsed);
+			self.interpolatedTargetX = InterpolateDimension(self.interpolatedTargetX, targetX, self.targetInterpolationAmount, elapsed);	--targetInterpolationAmount: 0.15
 			self.interpolatedTargetY = InterpolateDimension(self.interpolatedTargetY, targetY, self.targetInterpolationAmount, elapsed);
 			self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", self.interpolatedTargetX, self.interpolatedTargetY);
 
@@ -475,7 +477,6 @@ do
 				local diffX = targetX - self.interpolatedTargetX;
 				local diffY = targetY - self.interpolatedTargetY;
 				local diff = diffX*diffX + diffY*diffY;
-
 				if diff <= 0.5 then
 					self.useInterpolation = false;
 				end
@@ -485,7 +486,6 @@ do
 				if self.clampedChanged then
 					self:ClearAllPoints();
 				end
-
 				self:SetPoint("CENTER", self.navFrame, "CENTER");
 			end
 		end
@@ -493,8 +493,7 @@ do
 end
 
 local function GetDistanceString(distance)
-
-	if distance < 9000 then
+	if distance < 9000 then --1000
 		return tostring(distance);
 	else
 		return AbbreviateNumbers(distance);
@@ -502,7 +501,6 @@ local function GetDistanceString(distance)
 end
 
 function PlumberSuperTrackingMixin:UpdateDistance()
-
 	if not self.isClamped then
 		local distance = Round(C_Navigation.GetDistance());
 
@@ -514,21 +512,17 @@ function PlumberSuperTrackingMixin:UpdateDistance()
 		if self.requestUpdate then
 			if self.lastDistance and distance then
 				local distanceDiff = self.lastDistance - distance;
-
-				if distanceDiff > 100 then
+				if distanceDiff > 100 then	--after chaning waypoint
 					distanceDiff = 0;
 				end
-
-				self.speed = distanceDiff;
+				self.speed = distanceDiff;	--distanceDiff/1
 			else
 				self.speed = 0;
 			end
-
 			self.lastDistance = distance;
 
 			if self.speed and self.speed > 0 and distance > 40 then
 				local seconds = distance / self.speed;
-
 				if seconds < 300 then
 					local eta = SecondsToClock(seconds);
 					self.ETAText:SetText(eta);
@@ -546,21 +540,20 @@ function PlumberSuperTrackingMixin:UpdateDistance()
 end
 
 function PlumberSuperTrackingMixin:UpdateIconSize()
-	self.navFrameRadius = 32;
+	self.navFrameRadius = 32;	--math.max(self.Icon:GetSize())
 	self.navFrameRadiusSq = self.navFrameRadius * self.navFrameRadius;
 end
 
 function PlumberSuperTrackingMixin:UpdateTimer()
+	--called every second
 
 	if self.hasTimer and self.remainingSeconds and self.remainingSeconds >= 1 then
 		self.keepTitle = true;
 		self.remainingSeconds = self.remainingSeconds - 1;
 		local clock = SecondsToClock(self.remainingSeconds);
-
 		if self.pauseTimer then
 			return
 		end
-
 		self.Title:SetText(clock);
 	else
 		self.keepTitle = false;
@@ -568,15 +561,16 @@ function PlumberSuperTrackingMixin:UpdateTimer()
 end
 
 local ICON_NAME_LOOKUP = {
-	[0] = "Quest",
-	[1] = "Waypoint",
-	[2] = "Corpse",
-	[3] = "Waypoint",
-	[4] = "Waypoint",
+	[0] = "Quest",		--Quest		Navigation-Tracked-Icon
+	[1] = "Waypoint",	--Content	Waypoint-MapPin-Tracked
+	--UserWaypoint
+	[2] = "Corpse",		--Corpse	Navigation-Tombstone-Icon
+	[3] = "Waypoint",	--Scenario
+	[4] = "Waypoint",	--Content	Waypoint-MapPin-Tracked
 };
 
-function PlumberSuperTrackingMixin:SetIconTexture(iconName)
 
+function PlumberSuperTrackingMixin:SetIconTexture(iconName)
 	if iconName then
 		self.Icon:SetTexture("Interface/AddOns/Plumber/Art/SuperTracking/"..iconName..".png");
 	else
@@ -585,7 +579,10 @@ function PlumberSuperTrackingMixin:SetIconTexture(iconName)
 end
 
 function PlumberSuperTrackingMixin:UpdateIcon(setByPlumber)
-
+	--local superTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType() or Enum.SuperTrackingType.Quest;
+	--local atlas = iconLookup[superTrackingType] or "Navigation-Tracked-Icon";
+	--self.Icon:SetAtlas(atlas, true);
+	--print("superTrackingType", self.superTrackingType)
 	if self.superTrackingType and (not setByPlumber) and ICON_NAME_LOOKUP[self.superTrackingType] then
 		self:SetIconTexture(ICON_NAME_LOOKUP[self.superTrackingType]);
 	end
@@ -600,9 +597,15 @@ function PlumberSuperTrackingMixin:InitializeNavigationFrame()
 	if self.navFrame then
 		self:SetPoint("CENTER", self.navFrame);
 		self:UpdateIcon();
+
+		--0:Circular  1: Elliptical
 		self.clampMode = 1;
+
+		-- Circular
 		self.clampRadius = 350;
-		self:SetEllipticalRadii(320, 180);
+
+		-- Elliptical
+		self:SetEllipticalRadii(320, 180);	--500, 200
 	end
 end
 
@@ -615,7 +618,6 @@ function PlumberSuperTrackingMixin:SetEllipticalRadii(major, minor)
 end
 
 function PlumberSuperTrackingMixin:CheckInitializeNavigationFrame()
-
 	if not self.navFrame then
 		self:InitializeNavigationFrame();
 		self.frameReady = true;
@@ -628,18 +630,16 @@ function PlumberSuperTrackingMixin:ShutdownNavigationFrame()
 	self:MonitorClicks(false);
 end
 
+
 local function UpdateFrame_OnUpdate_FadeIn(self, elapsed)
 	self.alpha = self.alpha + 4*elapsed;
-
 	if self.alpha >= 1 then
 		self.alpha = 1;
 		self:SetScript("OnUpdate", nil);
-
 		if self.callback then
 			self.callback(self);
 		end
 	end
-
 	self.object:SetAlpha(self.alpha);
 end
 
@@ -655,12 +655,10 @@ local function UpdateFrame_OnUpdate_FadeOut(self, elapsed)
 		self.alpha = 0;
 		alpha = 0;
 		self:SetScript("OnUpdate", nil);
-
 		if self.callback then
 			self.callback(self);
 		end
 	end
-
 	self.object:SetAlpha(alpha);
 end
 
@@ -669,7 +667,6 @@ local function ResumeTimer()
 end
 
 function PlumberSuperTrackingMixin:ShowTimer()
-
 	if MainFrame.hasTimer and MainFrame.remainingSeconds and MainFrame.remainingSeconds >= 1 then
 		local clock = SecondsToClock(MainFrame.remainingSeconds);
 		MainFrame.Title:SetText(clock);
@@ -685,12 +682,12 @@ local function TitleTimer_FadeOut_Callback()
 	UpdateFrame:SetScript("OnUpdate", UpdateFrame_OnUpdate_FadeIn);
 end
 
-function PlumberSuperTrackingMixin:TransitToTimer(state)
 
+function PlumberSuperTrackingMixin:TransitToTimer(state)
 	if state then
 		self.pauseTimer = true;
 		UpdateFrame.object = self.Title;
-		UpdateFrame.alpha = self.Title:GetAlpha() + 4;
+		UpdateFrame.alpha = self.Title:GetAlpha() + 4;	--Keep name for 1 second
 		UpdateFrame.callback = TitleTimer_FadeOut_Callback;
 		UpdateFrame:SetScript("OnUpdate", UpdateFrame_OnUpdate_FadeOut);
 	else
@@ -700,7 +697,6 @@ function PlumberSuperTrackingMixin:TransitToTimer(state)
 end
 
 function PlumberSuperTrackingMixin:UpdateTitleVisibility()
-
 	if self.useTitle then
 		if self.isClamped then
 			if self.keepTitle then
@@ -720,11 +716,21 @@ local PreviousPoint;
 
 function PlumberSuperTrackingMixin:SetTarget(name, uiMapID, x, y, iconName)
 	if not (self.enabled and self.frameReady) then return end;
+
 	local point = {
 		uiMapID = uiMapID,
 		position = CreateVector2D(x, y);
 	};
+
 	self.setByPlumber = true
+	--[[
+	if PreviousPoint then
+		if PreviousPoint.position:IsEqualTo(point.position) then
+			self.setByPlumber = true;
+		end
+	end
+	--]]
+
 	SetUserWaypoint(point);
 	SetSuperTrackedUserWaypoint(true);
 
@@ -732,7 +738,6 @@ function PlumberSuperTrackingMixin:SetTarget(name, uiMapID, x, y, iconName)
 		self.waypointName = name;
 		self.Title:SetText(name);
 		UpdateFrame:SetScript("OnUpdate", nil);
-
 		if self.hasTimer and not self.isClamped then
 			self:TransitToTimer(true);
 		end
@@ -744,6 +749,7 @@ function PlumberSuperTrackingMixin:SetTarget(name, uiMapID, x, y, iconName)
 end
 
 function PlumberSuperTrackingMixin:SetTimerTarget(name, uiMapID, x, y, iconName, hasTimer, remainingSeconds)
+	--Show Name on the Title first, then replace it with a timer
 	self:SetTarget(name, uiMapID, x, y, iconName);
 	self.hasTimer = hasTimer;
 	self.remainingSeconds = remainingSeconds;
@@ -773,11 +779,9 @@ function PlumberSuperTrackingMixin:OnQuestAccepted(questID)
 end
 
 function PlumberSuperTrackingMixin:SetUseTitle(useTitle)
-
 	if useTitle ~= self.useTitle then
 		self.useTitle = useTitle;
 		self.DistanceText:ClearAllPoints();
-
 		if useTitle then
 			self.DistanceText:SetPoint("TOP", self.Title, "BOTTOM", 0, -2);
 		else
@@ -792,8 +796,8 @@ function PlumberSuperTrackingMixin:SetUseTitle(useTitle)
 end
 
 function PlumberSuperTrackingMixin:SetManualMode(isUserInput)
+	--SuperTrack changed by player manually
 	self.isUserInput = isUserInput;
-
 	if isUserInput then
 		self:SetUseTitle(false);
 		self.Title:SetText(nil);
@@ -813,8 +817,8 @@ function PlumberSuperTrackingMixin:CanReceiveDataFromNavigator()
 	return self.enabled and not self:IsManualMode()
 end
 
-function PlumberSuperTrackingMixin:MonitorClicks(state)
 
+function PlumberSuperTrackingMixin:MonitorClicks(state)
 	if state then
 		self:RegisterEvent("GLOBAL_MOUSE_DOWN");
 		self:RegisterEvent("GLOBAL_MOUSE_UP");
@@ -827,13 +831,17 @@ end
 function PlumberSuperTrackingMixin:OnSuperTrackingChanged()
 	local superTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType();
 	self.superTrackingType = superTrackingType;
+
+
 	local isSetByPlumber = self.setByPlumber;
 	self.setByPlumber = false;
 
 	if isSetByPlumber then
 		self:SetManualMode(false);
+		--print("Changed by Plumber", superTrackingType);
 	else
 		self:SetManualMode(true);
+		--print("Not by", superTrackingType);
 	end
 
 	if C_SuperTrack.IsSuperTrackingAnything() then

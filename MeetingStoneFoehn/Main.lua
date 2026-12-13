@@ -1,4 +1,6 @@
+
 BuildEnv(...)
+
 -- 默认设置。整合包要改默认值就改这里，玩家自己改过的不受影响。
 -- account和character：存档只存跟默认不一样的值，改了默认，没改过这一项的玩家都会跟着变。
 -- extra：存在MEETINGSTONE_UI_DB根上。开关（不是表的那些）第一次加载时由Profile:OnInitialize写进存档，读写走Profile:GetExtra/SetExtra；
@@ -81,6 +83,8 @@ DEFAULT_CONFIG = {
     extra = {
         IGNORE_TIPS_LOG = false,
         MODIFIER_BLOCK  = false,
+        -- 设置页“过滤与屏蔽”：内置的NGA封神榜屏蔽名单（Logic/MarkedPlayers.lua），默认开；关掉只停提醒，不改名单。
+        NGA_MARKED_PLAYERS = true,
         -- 坦克、治疗、输出、多选-或搬去character.roleFilters了，账号根上的老键留着不删（老版本、别的分叉还在读），也不再写。
         FILTER_JOB      = false,
         SCORE           = false,
@@ -119,8 +123,10 @@ DEFAULT_CONFIG = {
             damageOn = false, damageMin = 0, damageMax = 3,
             scoreOn  = false, scoreMin  = 0, scoreMax   = 9999,
         },
-        -- 设置页“额外功能”：登录或换角色进入游戏后10秒内自动拒绝普通组队邀请（LoginInviteGuard.lua），默认关。
+        -- 设置页“额外功能”：登录或换角色进入游戏后一段时间内自动拒绝普通组队邀请（LoginInviteGuard.lua），默认关。
         AUTO_DECLINE_LOGIN_INVITE = false,
+        -- 上面那个的秒数（1到120的整数），默认10。读走LoginInviteGuard.GetWindow，缺键、乱填都按这个默认。
+        AUTO_DECLINE_LOGIN_WINDOW = 10,
         -- 设置页“额外功能”：进组后在本机聊天框记一行活动名、队长、标题（JoinedNotice.lua），默认开。全账号一个，老存档缺键补true。
         JOINED_NOTICE = false,
         -- 过滤已拒绝队伍，开关在通用过滤面板上，全账号一个，所有分类都生效。哪些队伍拒过我不存档，只看这次登录里暴雪给的申请状态。
@@ -138,6 +144,11 @@ DEFAULT_CONFIG = {
         LAONONG_MARQUEE = true,
         -- 设置页“界面”：悬浮窗申请摘要（DataBroker.lua）。队长挂着队伍、主窗关着时悬浮窗往下伸出申请人数和三个职责数，默认开。
         BROKER_APPLICANT_SUMMARY = true,
+        -- 设置页“界面”：平滑动画效果。悬浮窗申请摘要、右侧面板、下拉菜单展开收起时带过渡，关了就是瞬变。默认开，改了当场生效。
+        SMOOTH_ANIMATIONS = true,
+        -- 设置页“界面”：使用其他字体（Module/Fonts.lua）。开关默认关；路径是空串时等于跟随游戏，关着时路径留着。改了当场生效。
+        CUSTOM_FONT_ENABLED = false,
+        CUSTOM_FONT_PATH = '',
         -- 设置页“列表显示”：保留过期队伍（LfgService:ExpireActivity）。开着时过期/下架/满员的队伍置灰留在原位，刷新、重新搜索后清空，默认关。
         KEEP_EXPIRED_GROUPS = false,
         -- 管理活动页的申请人过滤。specs是选中的专精（specID → true），职责圈、职业圈都按它推出来，不另存。
@@ -165,44 +176,41 @@ DEFAULT_CONFIG = {
         globalStorage  = { point = 'CENTER', x = 0, y = 0 },
     },
 }
+
 -- 存档根上的配置表（DEFAULT_CONFIG.extra里是表的那几项：申请人过滤、浏览页三组过滤、专精过滤），ApplicantFilter、GroupFilter的GetConfig共用。
 -- 没有就建，缺的键按默认补上；以后加字段，老存档缺的也在这里补。DEFAULT_CONFIG运行时不能改：子表（specs、bosses）另复制一份再放进去，
 -- 直接把默认的那张塞进存档的话，勾一下就改到默认值上了。默认表里有mode的（申请人过滤、专精过滤）只认need和avoid，别的值改回默认。
 function GetExtraConfig(key)
     local defaults = DEFAULT_CONFIG.extra[key]
     local config = MEETINGSTONE_UI_DB[key]
-
     if type(config) ~= 'table' then
         config = {}
         MEETINGSTONE_UI_DB[key] = config
     end
-
     for k, v in pairs(defaults) do
         if config[k] == nil then
             if type(v) == 'table' then
                 local copy = {}
-
                 for k2, v2 in pairs(v) do
                     copy[k2] = v2
                 end
-
                 v = copy
             end
-
             config[k] = v
         end
     end
-
     if defaults.mode ~= nil and config.mode ~= 'need' and config.mode ~= 'avoid' then
         config.mode = defaults.mode
     end
-
     return config
 end
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local DisableAddOn = C_AddOns.DisableAddOn
+
+
 Addon = LibStub('AceAddon-3.0'):NewAddon('MeetingStone', 'AceEvent-3.0', 'FoehnModule-1.0', 'FoehnClass-1.0', 'AceHook-3.0')
+
 UI = LibStub('FoehnUI-1.0')
 
 function Addon:OnInitialize()
@@ -217,15 +225,12 @@ function Addon:OnInitialize()
         if C_LFGList.IsCensoredActiveEntryUnresolved() then
             return
         end
-
         -- 战斗中插件收不了UI面板：12.1的HideUIPanel会拦下非安全调用并提示“插件阻止了界面操作”，
         -- 收不掉还开自家面板就是两个窗口叠着。这次窗口归暴雪，脱战后再点就照常。
         if InCombatLockdown() then
             return
         end
-
         HideUIPanel(PVEFrame)
-
         if toggle or not MainPanel:IsShown() then
             self:Toggle()
         end
@@ -236,14 +241,13 @@ function Addon:OnInitialize()
     if lfgTooManyDialog and lfgTooManyDialog.text and GetLocale() == 'zhCN' then
         lfgTooManyDialog.text = L['你的队伍成员已经达到当前队伍类型的人数上限，队伍已经自动撤下。']
     end
-
     InitMeetingStoneClass()
+
     -- 小地图图标隐藏后有人打不开面板，留着/ms和/meetingstone命令兜底。
     SlashCmdList["MeetingStone"] = function(msg)
         Addon:CheckLevel()
         MainPanel:Show()
     end;
-
     _G["SLASH_MeetingStone1"] = "/ms";
     _G["SLASH_MeetingStone2"] = "/meetingstone";
 end
@@ -256,7 +260,6 @@ function Addon:OnEnable()
     if IsAddOnLoaded('RaidBuilder') then
         DisableAddOn('RaidBuilder')
         UI:CallWarningDialog(L.FoundRaidBuilder, true, nil, ReloadUI)
-
         return
     end
 
@@ -265,7 +268,6 @@ end
 
 function Addon:Toggle()
     Addon:CheckLevel()
-
     if MainPanel:IsShown() then
         Addon:HideModule('MainPanel')
     else
@@ -281,7 +283,6 @@ end
 
 function Addon:CheckLevel()
     local level = UnitLevel("player")
-
     if level<50 then
         print(L['11.0后等级低于50级无法使用集合石'])
     end
@@ -290,17 +291,13 @@ end
 -- 要等存档和模块都就绪才能跑的代码在这里登记，OnEnable时统一执行。
 -- 不能用IsLoggedIn()判断：装了AddonLoader时插件是登录后才加载的，那时它已经为真，但存档还没读。
 function Addon:OnReady(fn)
-
     if type(fn) ~= 'function' then
         return
     end
-
     if self.ready then
         fn()
-
         return
     end
-
     self.readyHooks = self.readyHooks or {}
     self.readyHooks[#self.readyHooks + 1] = fn
 end
@@ -313,11 +310,9 @@ function Addon:OnLoadedReady(fn)
     local loader = CreateFrame('Frame')
     loader:RegisterEvent('ADDON_LOADED')
     loader:SetScript('OnEvent', function(frame, event, addonName)
-
         if addonName ~= ADDON_NAME then
             return
         end
-
         frame:UnregisterEvent('ADDON_LOADED')
         Addon:OnReady(fn)
     end)
@@ -328,16 +323,13 @@ function Addon:RunReadyHooks()
     -- 先取出再清空登记表：回调里要是又有人OnReady，那时ready已经为真，会当场跑掉，不会往置了nil的表里写。
     local hooks = self.readyHooks
     self.readyHooks = nil
-
     if not hooks then
         return
     end
-
     for i = 1, #hooks do
         -- 逐个pcall，一个挂了不拖累后面的。但错误一定要报出来：这些钩子装的是过滤面板、Ctrl屏蔽、高级过滤初始化这类整段增强，
         -- 挂掉时界面上什么都不缺，只是功能不见了，从现象看不出是这里。
         local ok, err = pcall(hooks[i])
-
         if not ok then
             local msg = format(L['有一项功能没能装上（第%d项），错误：%s'], i, tostring(err))
             print('|cffff2020[' .. L['集合石'] .. ']|r ' .. msg)

@@ -1,7 +1,6 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
-
 function addonTable.Transfers.AddToTrade(toMove)
-
   if #toMove == 0 then
     return
   end
@@ -9,19 +8,15 @@ function addonTable.Transfers.AddToTrade(toMove)
   local tradeSlot = 1
   local missing = false
   local moveAttempted = false
-
   for _, item in ipairs(toMove) do
     while select(2, GetTradePlayerItemInfo(tradeSlot)) do
       tradeSlot = tradeSlot + 1
     end
-
     if tradeSlot > 6 then
       break
     end
-
     moveAttempted = true
     local location = ItemLocation:CreateFromBagAndSlot(item.bagID, item.slotID)
-
     if not C_Item.DoesItemExist(location) then
       missing = true
     elseif not C_Item.IsLocked(location) then

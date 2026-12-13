@@ -1,15 +1,12 @@
-
 CanIMogIt.BindData = {}
 CanIMogIt.BindData.__index = CanIMogIt.BindData
-
 
 CanIMogIt.BindTypes = {
     Soulbound = "Soulbound",
     Warbound = "Warbound",
     BoE = "BoE",
-    Consumable = "Consumable",  -- Pets
+    Consumable = "Consumable",
 }
-
 
 function CanIMogIt.BindData:new(itemLink, bag, slot, tooltipData)
     if not itemLink then return nil end
@@ -20,11 +17,9 @@ function CanIMogIt.BindData:new(itemLink, bag, slot, tooltipData)
     this.slot = slot
     this.tooltipData = tooltipData
     this.type = this:CalculateType()
-    -- If the type is nil, then the item is likely not ready yet.
     if this.type == nil then return nil end
     return this
 end
-
 
 function CanIMogIt.BindData.CalculateKey(itemLink, bag, slot, tooltipData)
     if not itemLink then return nil end
@@ -47,9 +42,7 @@ function CanIMogIt.BindData.CalculateKey(itemLink, bag, slot, tooltipData)
     end
 end
 
-
 function CanIMogIt.BindData:CalculateType()
-    -- Pets don't return a value on checks below, so we need to check early
     if CanIMogIt:IsItemPet(self.itemLink) then
         return CanIMogIt.BindTypes.Consumable
     end

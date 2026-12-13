@@ -1,37 +1,44 @@
+-- Show how many to-be-donated items you have on the bottom right of PlayerChoiceFrame
+
 local _, addon = ...
+
 local GetCreatureIDFromGUID = addon.API.GetCreatureIDFromGUID;
 local TokenDisplay;
 local TimerFrame;
-local PlayerChoiceXCurrency = {
-	[838] = {1, 212493},
-	[841] = {0, 3090},
-};
-do
-	local RadiantEcho = {1, 246771};
-	local ChoiceIDs = {827, 829, 830, 831, 832, 833, 854, 855};
 
+
+local PlayerChoiceXCurrency = {
+	--[choiceID] = {type, id}     --type: 0(currency) 1(item)
+	[838] = {1, 212493},    --
+	[841] = {0, 3090},      --Flame-Blessed Iron (Siren Isle Command Map)
+};
+
+do  --Radian Echo
+	local RadiantEcho = {1, 246771};    --Worldsoul Memory
+	local ChoiceIDs = {827, 829, 830, 831, 832, 833, 854, 855};
 	for _, choiceID in ipairs(ChoiceIDs) do
 		PlayerChoiceXCurrency[choiceID] = RadiantEcho;
 	end
 end
-do
+
+do  --Latent Arcana
 	local Runestone = {1, 242241};
 	local ChoiceIDs = {890, 897, 896, 905, 910};
-
 	for _, choiceID in ipairs(ChoiceIDs) do
 		PlayerChoiceXCurrency[choiceID] = Runestone;
 	end
 end
 
+
 local GUIDXCurrency = {};
+
+
 local EL = CreateFrame("Frame");
 
 local function HideWigets()
-
 	if TokenDisplay then
 		TokenDisplay:HideTokenFrame();
 	end
-
 	if TimerFrame then
 		TimerFrame:Hide();
 		TimerFrame:Clear();
@@ -43,19 +50,17 @@ local function UpdateChoiceCurrency()
 
 	if not (f and f:IsShown() and f.choiceInfo and f.choiceInfo.choiceID and f.choiceInfo.objectGUID) then
 		HideWigets();
-
 		return
 	end
 
 	local choiceID = f.choiceInfo.choiceID;
 	local itemType, tokenInfo;
-
+	--print(choiceID)   --debug
 	if PlayerChoiceXCurrency[choiceID] then
 		itemType = 0;
 		tokenInfo = PlayerChoiceXCurrency[choiceID];
 	else
 		local creatureID = GetCreatureIDFromGUID(f.choiceInfo.objectGUID);
-
 		if GUIDXCurrency[creatureID] then
 			itemType = 0;
 			tokenInfo = GUIDXCurrency[creatureID];
@@ -66,8 +71,7 @@ local function UpdateChoiceCurrency()
 		if not TokenDisplay then
 			TokenDisplay = addon.CreateTokenDisplay(f);
 		end
-
-		TokenDisplay:DisplayCurrencyOnFrame(tokenInfo, f, "BOTTOM");
+		TokenDisplay:DisplayCurrencyOnFrame(tokenInfo, f, "BOTTOM"); --BOTTOMRIGHT
 	else
 		HideWigets();
 	end
@@ -78,8 +82,9 @@ local function EL_OnUpdate(self, elapsed)
 	UpdateChoiceCurrency();
 end
 
-EL:SetScript("OnEvent", function(self, event, ...)
 
+
+EL:SetScript("OnEvent", function(self, event, ...)
 	if event == "PLAYER_CHOICE_UPDATE" then
 		self:RegisterEvent("PLAYER_CHOICE_CLOSE");
 		self:SetScript("OnUpdate", EL_OnUpdate);
@@ -91,7 +96,6 @@ EL:SetScript("OnEvent", function(self, event, ...)
 end);
 
 local function EnableModule(state)
-
 	if state then
 		EL:RegisterEvent("PLAYER_CHOICE_UPDATE");
 		EL:RegisterEvent("PLAYER_CHOICE_CLOSE");
@@ -101,6 +105,7 @@ local function EnableModule(state)
 		HideWigets();
 	end
 end
+
 do
 	local moduleData = {
 		name = addon.L["ModuleName PlayerChoiceFrameToken"],
@@ -114,5 +119,6 @@ do
 			"Inventory",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

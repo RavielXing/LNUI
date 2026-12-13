@@ -1,12 +1,16 @@
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local Module = ItemInfoOverlay:NewModule("tooltip")
 local L = ItemInfoOverlay.Locale
+
 local issecretvalue = issecretvalue or function(unit)
     return false
 end
 
 local CONFIG_ITEM_LEVEL = "itemLevel.enable"
+
 local playerItemLevelCache = { }
+
 local itemLevelLine
 local itemLevelTooltip
 local itemLevelGuid
@@ -14,13 +18,9 @@ local isBlzInspecting
 local isIIOInspecting
 local lastInspectTime
 local lastInspectGuid
--- lnui 观察请求全局节流: 连续发送 NotifyInspect 会被服务器限流并造成客户端卡顿
-local lastNotifyInspectTime = 0
-local NOTIFY_INSPECT_INTERVAL = 1
 
 local function GetTooltipUnitInfo(self)
     local info = self:GetPrimaryTooltipInfo()
-
     if info and info.tooltipData and info.tooltipData.type then
         if issecretvalue(info.tooltipData.type) then
             return
@@ -28,13 +28,11 @@ local function GetTooltipUnitInfo(self)
 
         if self:IsTooltipType(Enum.TooltipDataType.Unit) then
             local guid = info.tooltipData.guid
-
             if issecretvalue(guid) then
                 return
             end
 
             local unit = guid and UnitTokenFromGUID(guid)
-
             if issecretvalue(unit) then
                 return
             end
@@ -45,13 +43,11 @@ local function GetTooltipUnitInfo(self)
 end
 
 local function RefreshItemLevelTooltip()
-
     if not itemLevelLine or not itemLevelTooltip then
         return
     end
 
     local unit, guid = GetTooltipUnitInfo(itemLevelTooltip)
-
     if not unit or guid ~= itemLevelGuid then
         return
     end
@@ -66,10 +62,8 @@ local function RefreshItemLevelTooltip()
 end
 
 local function TryNotifyInspect(unit)
-
     if not UnitIsUnit("player", unit) and CanInspect(unit) then
         local guid = UnitGUID(unit)
-
         if issecretvalue(guid) then
             return
         end
@@ -90,14 +84,6 @@ local function TryNotifyInspect(unit)
                 (lastInspectTime + 3 > GetTime())
             )
         ) then
-            -- lnui 全局节流: 1秒内最多发起一次观察请求
-            local now = GetTime()
-
-            if now - lastNotifyInspectTime < NOTIFY_INSPECT_INTERVAL then
-                return
-            end
-
-            lastNotifyInspectTime = now
             ClearInspectPlayer()
             NotifyInspect(unit)
             isIIOInspecting = true
@@ -106,26 +92,25 @@ local function TryNotifyInspect(unit)
 end
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(self, data)
-
     if Module:GetConfig(CONFIG_ITEM_LEVEL) then
         local unit, guid = GetTooltipUnitInfo(self)
 
         if unit and UnitIsPlayer(unit) then
             if not UnitIsUnit("player", unit) then
                 self:AddDoubleLine(STAT_AVERAGE_ITEM_LEVEL..":", "...", nil, nil, nil, 1, 1, 1)
+
                 itemLevelTooltip = self
                 itemLevelGuid = guid
-                local line
 
+                local line
                 if self.GetRightLine then
                     line = self:GetRightLine(self:NumLines())
                 end
-
                 if not line and self:GetName() then
                     line = _G[self:GetName().."TextRight"..self:NumLines()]
                 end
-
                 itemLevelLine = line
+
                 RefreshItemLevelTooltip()
             end
         end
@@ -140,6 +125,7 @@ end)
 hooksecurefunc("NotifyInspect", function(unit)
     lastInspectTime = GetTime()
     lastInspectGuid = UnitGUID(unit)
+
     RefreshItemLevelTooltip()
 end)
 
@@ -155,10 +141,10 @@ function Module:INSPECT_READY(guid)
 
     if Module:GetConfig(CONFIG_ITEM_LEVEL) then
         local unit = UnitTokenFromGUID(guid)
-
         if unit then
             local itemLevel = C_PaperDollInfo.GetInspectItemLevel(unit)
             playerItemLevelCache[guid] = { GetTime(), itemLevel }
+
             RefreshItemLevelTooltip()
         end
 
@@ -170,14 +156,11 @@ function Module:INSPECT_READY(guid)
         TryNotifyInspect("mouseover")
     end
 end
-
 Module:RegisterEvent("INSPECT_READY")
 
 function Module:UPDATE_MOUSEOVER_UNIT()
-
     if Module:GetConfig(CONFIG_ITEM_LEVEL) then
         TryNotifyInspect("mouseover")
     end
 end
-
 Module:RegisterEvent("UPDATE_MOUSEOVER_UNIT")

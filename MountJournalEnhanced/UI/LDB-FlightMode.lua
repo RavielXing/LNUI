@@ -27,19 +27,16 @@ actionButton:HookScript("PreClick", function(self)
         self:SetAttributeNoHandler("typerelease", "")
     end
 end)
-
 actionButton:HookScript("PostClick", function(self)
-
     if not InCombatLockdown() then
         self:SetAttributeNoHandler("type", "spell")
         self:SetAttributeNoHandler("typerelease", "spell")
     end
 end)
-
 actionButton:Hide()
+
 ADDON.Events:RegisterCallback("OnLogin", function()
     local ldb = LibStub("LibDataBroker-1.1", true)
-
     if not ldb or not C_MountJournal.IsDragonridingUnlocked() then
         return
     end
@@ -48,6 +45,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     tooltipProxy:Hide()
     tooltipProxy:HookScript("OnShow", function(self)
         local point, relativeTo, relativePoint, offsetX, offsetY = self:GetPoint(1)
+
         local actionHookTarget = self:GetParent() or relativeTo
         actionButton:SetParent(actionHookTarget)
         actionButton:SetAllPoints(actionHookTarget)
@@ -65,16 +63,14 @@ ADDON.Events:RegisterCallback("OnLogin", function()
         GameTooltip:SetSpellByID(C_MountJournal.GetDynamicFlightModeSpellID())
         GameTooltip:Show()
     end)
-
     tooltipProxy:HookScript("OnHide", function()
         GameTooltip:Hide()
-
         if not actionButton:GetParent():IsMouseOver() then
             actionButton:Hide()
         end
     end)
-
     tooltipProxy.SetOwner = ADDON.UI.SetOwner
+
     local ldbName = ADDON_NAME.." Flight Mode"
     local ldbData = { type = "data source", tooltip = tooltipProxy }
     updateLDB(ldbData)
@@ -88,4 +84,5 @@ ADDON.Events:RegisterCallback("OnLogin", function()
     actionButton:SetScript("OnEvent", function()
         updateLDB(dataObject)
     end)
+
 end, "ldb-flightmode")

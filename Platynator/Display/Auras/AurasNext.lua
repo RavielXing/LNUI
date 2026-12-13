@@ -1,9 +1,11 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 local LSM = LibStub("LibSharedMedia-3.0")
+
 local auraFormatter, auraPlainFormatter = addonTable.Display.Utilities.GetAuraNumericFormatter()
 
 local function GenerateDispelTexture(frame)
-
   if frame.DispelBorder then
     return
   end
@@ -20,7 +22,6 @@ local function GenerateDispelTexture(frame)
 end
 
 local function GeneratePandemicAnimation(frame)
-
   if frame.PandemicAnimation then
     return
   end
@@ -49,11 +50,13 @@ local function GeneratePandemicAnimation(frame)
     frame.PandemicRight:SetTexture("Interface/AddOns/Platynator/Assets/Special/pandemic-90.png")
     frame.PandemicRight:SetRotation(math.pi)
     frame.PandemicRight:SetRoundLayoutToNearestPixel(true)
+
     local pandemicDim = 1
     frame.PandemicTop:SetHeight(pandemicDim)
     frame.PandemicBottom:SetHeight(pandemicDim)
     frame.PandemicLeft:SetWidth(pandemicDim)
     frame.PandemicRight:SetWidth(pandemicDim)
+
     local fb = frame.PandemicAnimation:CreateAnimation("Flipbook")
     fb:SetFlipBookColumns(1)
     fb:SetFlipBookRows(11)
@@ -81,13 +84,13 @@ end
 
 local function StyleAura(auraFrame, details, container, key)
   auraFrame.kind = details.kind
+
   auraFrame:EnableMouseMotion(details.showTooltips)
 
   if auraFrame.Applications then
     auraFrame.Applications:SetFontObject(addonTable.CurrentFont)
     auraFrame.Applications:ClearAllPoints()
     addonTable.Display.ApplyAnchor(auraFrame.Applications, details.texts.stacks.anchor, addonTable.CurrentFontUsesSmoothing and 1/details.texts.stacks.scale or 1)
-
     if addonTable.CurrentFontUsesSmoothing then
       auraFrame.Applications:SetTextScale(1)
       auraFrame.Applications:SetScale(details.texts.stacks.scale)
@@ -95,7 +98,6 @@ local function StyleAura(auraFrame, details, container, key)
       auraFrame.Applications:SetTextScale(details.texts.stacks.scale)
       auraFrame.Applications:SetScale(1)
     end
-
     local c1 = details.texts.stacks.color
     auraFrame.Applications:SetTextColor(c1.r, c1.g, c1.b)
     auraFrame.Applications:SetShown(details.texts.stacks.visible);
@@ -103,12 +105,10 @@ local function StyleAura(auraFrame, details, container, key)
   end
 
   auraFrame.Countdown:SetShown(details.texts.countdown.visible)
-
   if details.texts.countdown.visible then
     auraFrame.Countdown:SetFontObject(addonTable.CurrentFont)
     auraFrame.Countdown:ClearAllPoints()
     addonTable.Display.ApplyAnchor(auraFrame.Countdown, details.texts.countdown.anchor, addonTable.CurrentFontUsesSmoothing and 1/details.texts.countdown.scale or 1)
-
     if addonTable.CurrentFontUsesSmoothing then
       auraFrame.Countdown:SetTextScale(1)
       auraFrame.Countdown:SetScale(details.texts.countdown.scale)
@@ -116,11 +116,9 @@ local function StyleAura(auraFrame, details, container, key)
       auraFrame.Countdown:SetTextScale(details.texts.countdown.scale)
       auraFrame.Countdown:SetScale(1)
     end
-
     local c2 = details.texts.countdown.color
     auraFrame.Countdown:SetTextColor(c2.r, c2.g, c2.b)
     auraFrame:ClearDurationText()
-
     if details.texts.countdown.showFractions then
       auraFrame:SetDurationText(auraFrame.Countdown, {textFormatter = auraFormatter})
     else
@@ -129,8 +127,10 @@ local function StyleAura(auraFrame, details, container, key)
   end
 
   auraFrame.Countdown:SetSmoothScaling(addonTable.CurrentFontUsesSmoothing)
+
   auraFrame.Cooldown:SetDrawEdge(details.showSwipe)
   auraFrame.Cooldown:SetDrawSwipe(details.showSwipe)
+
   local width = 20
   local height = 20 * details.height
   auraFrame:SetSize(width, height)
@@ -138,11 +138,11 @@ local function StyleAura(auraFrame, details, container, key)
   auraFrame.Icon:SetSize(width, height)
   local texBase = 0.95 * (1 - details.height) / 2
   auraFrame.Icon:SetTexCoord(0.05, 0.95, 0.05 + texBase, 0.95 - texBase)
+
   auraFrame:ClearPandemicActiveAnimations()
   auraFrame:ClearAuraAssignedAnimations()
   auraFrame:ClearPandemicRegions()
   auraFrame:ClearDispelTypeTextures()
-
   if details.showType then
     GenerateDispelTexture(auraFrame, details)
     auraFrame.DispelBorder:Show()
@@ -209,7 +209,6 @@ end
 local function GetAurasInitializerModern(container, key)
   local borderAsset = LSM:Fetch("nineslice", "MM: 1px")
   local kind = container.details.kind
-
   return function(frame)
     table.insert(container.frames, frame)
     frame:SetFlattensRenderLayers(true)
@@ -220,13 +219,14 @@ local function GetAurasInitializerModern(container, key)
     frame.Cooldown:SetDrawEdge(true)
     frame.Cooldown:SetReverse(true)
     frame:SetDurationCooldown(frame.Cooldown)
+
     frame.Icon = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
     frame.Icon:SetPoint("CENTER", frame)
     frame:SetIcon(frame.Icon)
+
     frame.Countdown = frame:CreateFontString(nil, nil, "GameFontHighlight")
     frame.Countdown:SetDrawLayer("OVERLAY", 6)
     frame.Countdown:SetPoint("CENTER")
-
     if kind ~= "crowdControl" then
       frame.Applications = frame:CreateFontString(nil, nil, "GameFontHighlight")
       frame.Applications:SetDrawLayer("OVERLAY", 7)
@@ -240,7 +240,9 @@ local function GetAurasInitializerModern(container, key)
     frame.Border:SetTexture(borderAsset.file)
     frame.Border:SetTextureSliceMargins(borderAsset.margins.left, borderAsset.margins.top, borderAsset.margins.right, borderAsset.margins.bottom)
     frame.Border:SetVertexColor(0, 0, 0)
+
     frame.key = key
+
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(frame, true)
 
     if container.details then
@@ -255,7 +257,9 @@ function addonTable.Display.AurasManagerNextMixin:OnLoad()
   self.buffs = CreateFrame("AuraContainer", nil, self, "CustomAuraContainerTemplate")
   self.debuffs = CreateFrame("AuraContainer", nil, self, "CustomAuraContainerTemplate")
   self.crowdControl = CreateFrame("AuraContainer", nil, self, "CustomAuraContainerTemplate")
+
   self.slots = CreateFrame("AuraContainer", nil, self, "CustomAuraContainerTemplate")
+
   self.buffs:SetEnabled(false)
   self.buffs:SetRoundLayoutToNearestPixel(true)
   self.debuffs:SetEnabled(false)
@@ -264,18 +268,19 @@ function addonTable.Display.AurasManagerNextMixin:OnLoad()
   self.crowdControl:SetRoundLayoutToNearestPixel(true)
   self.slots:SetEnabled(false)
   self.slots:SetRoundLayoutToNearestPixel(true)
+
   self.initialSetup = true
+
   self.crowdControl.frames = {}
   self.buffs.frames = {}
   self.debuffs.frames = {}
   self.slots.framesByKey = {}
   self.slots.occupied = 0
   self.slots.available = 0
-  addonTable.CallbackRegistry:RegisterCallback("SpecializationChanged", function()
 
+  addonTable.CallbackRegistry:RegisterCallback("SpecializationChanged", function()
     if not self.initialSetup then
       self:InitializeWidgets(self.parent, self.auraDetails, true)
-
       if self.unit then
         self:SetUnit(self.unit)
       end
@@ -288,6 +293,7 @@ local directionMap = {
   CENTER = "CENTER",
   RIGHT = "LEFT",
 }
+
 local anchorMap = {
   LEFT = "TOPRIGHT",
   CENTER = "TOPLEFT",
@@ -296,7 +302,6 @@ local anchorMap = {
 
 local function ProcessSpells(kind)
   local settings
-
   if kind == "crowdControl" or addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS_GLOBAL) then
     settings = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)[kind]
   else
@@ -308,18 +313,15 @@ local function ProcessSpells(kind)
 
   for spellID, priority in pairs(settings.include) do
     exclude[spellID] = true
-
     if settings.includeAllPlayers[spellID] then
       if not includeAllPlayers[priority] then
         includeAllPlayers[priority] = {}
       end
-
       includeAllPlayers[priority][spellID] = true
     else
       if not include[priority] then
         include[priority] = {}
       end
-
       include[priority][spellID] = true
     end
   end
@@ -342,7 +344,6 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
   local output = table.create(6)
   local include, exclude, includeAllPlayers = ProcessSpells(kind)
   local includeFilter, includeFilterAllPlayers
-
   if kind == "buffs" then
     includeFilter = settings.filters.playerFromYou and "HELPFUL|PLAYER" or "HELPFUL"
     includeFilterAllPlayers = "HELPFUL"
@@ -353,16 +354,13 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
     includeFilter = settings.filters.fromYou and "HARMFUL|PLAYER" or "HARMFUL"
     includeFilterAllPlayers = "HARMFUL"
   end
-
   local customKind = kind == "buffs" and Kind.Friendly or Kind.Enemy
   local start, tail, deduplicate = 0, 0, 0
-
   for i = 1, 2 do
     if include[i] then
       start = start + 1
       table.insert(output, {includeFilter, {includeSpellIDs = include[i]}, customKind})
     end
-
     if includeAllPlayers[i] then
       start = start + 1
       table.insert(output, {includeFilterAllPlayers, {includeSpellIDs = includeAllPlayers[i]}, customKind})
@@ -370,7 +368,6 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
   end
 
   local deduplicateAllClasses = addonTable.Config.Get(addonTable.Config.Options.AURA_DEDUPLICATE)
-
   if kind == "debuffs" and deduplicateAllClasses[class] then
     for _, spellID in ipairs(deduplicateAllClasses[class]) do
       if not exclude[spellID] then
@@ -386,34 +383,27 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
 
   if kind == "buffs" then
     local maxDuration = 300
-
     if settings.filters.showLongDurations then
       maxDuration = nil
     end
-
     local dispelTypes = nil
-
     if settings.filters.enrage or settings.filters.magic then
       dispelTypes = {}
-
       if settings.filters.enrage then
         dispelTypes["Enrage"] = true
       end
-
       if settings.filters.magic then
         dispelTypes["Magic"] = true
       end
     end
 
     table.insert(output, {"HELPFUL|PLAYER", {excludeSpellIDs = exclude, maxDuration = maxDuration}, Kind.Friendly})
-
     if settings.filters.defensive then
       table.insert(output, {"HELPFUL|BIG_DEFENSIVE|!PLAYER", {excludeSpellIDs = exclude, maxDuration = maxDuration}, Kind.All})
       table.insert(output, {"HELPFUL|EXTERNAL_DEFENSIVE|!BIG_DEFENSIVE|!PLAYER", {excludeSpellIDs = exclude, maxDuration = maxDuration}, Kind.All})
       table.insert(output, {"HELPFUL|RAID_IN_COMBAT|!EXTERNAL_DEFENSIVE|!BIG_DEFENSIVE|!PLAYER", {excludeSpellIDs = exclude, maxDuration = maxDuration}, Kind.All})
     elseif settings.filters.important then
       table.insert(output, {"HELPFUL|IMPORTANT|!PLAYER", {excludeSpellIDs = exclude, maxDuration = maxDuration}, Kind.All})
-
       if dispelTypes then
         table.insert(output, {"HELPFUL|!IMPORTANT|!PLAYER", {
           includeDispelTypes = dispelTypes,
@@ -421,7 +411,6 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
           maxDuration = maxDuration,
         }, Kind.Enemy})
       end
-
       if settings.filters.dispellable then
         table.insert(output, {"HELPFUL|!IMPORTANT|!PLAYER", {excludeSpellIDs = exclude, excludeDispelTypes = dispelTypes, isStealable = true, maxDuration = maxDuration}, Kind.Enemy})
       end
@@ -430,7 +419,6 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
         if dispelTypes then
           table.insert(output, {"HELPFUL|!PLAYER", {excludeSpellIDs = exclude, includeDispelTypes = dispelTypes, maxDuration = maxDuration}, Kind.Enemy})
         end
-
         if settings.filters.dispellable then
           table.insert(output, {"HELPFUL|!PLAYER", {excludeSpellIDs = exclude, isStealable = true, excludeDispelTypes = dispelTypes, maxDuration = maxDuration}, Kind.Enemy})
         end
@@ -440,17 +428,13 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
     end
   elseif kind == "debuffs" then
     local playerFilter = ""
-
     if settings.filters.fromYou then
       playerFilter = "|PLAYER"
     end
-
     local nameplateShowAll = nil
-
     if not settings.filters.includeExtras then
       nameplateShowAll = false
     end
-
     if settings.filters.important then
       table.insert(output, {"HARMFUL|!CROWD_CONTROL" .. playerFilter, {excludeSpellIDs = exclude, nameplateShowAll = nameplateShowAll, nameplateShowPersonal = true}, Kind.All})
     else
@@ -459,13 +443,11 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
   elseif kind == "crowdControl" then
     if settings.filters.fromYou then
       table.insert(output, {"HARMFUL|CROWD_CONTROL|PLAYER", {excludeSpellIDs = exclude}, Kind.All})
-
       if settings.filters.includeExtras then
         table.insert(output, {"HARMFUL|!CROWD_CONTROL|PLAYER", {nameplateShowAll = true}, Kind.All})
       end
     else
       table.insert(output, {"HARMFUL|CROWD_CONTROL", {excludeSpellIDs = exclude}, Kind.All})
-
       if settings.filters.includeExtras then
         table.insert(output, {"HARMFUL|!CROWD_CONTROL", {nameplateShowAll = true}, Kind.All})
       end
@@ -483,7 +465,6 @@ function addonTable.Display.AurasManagerNextMixin:GetFilters(kind, settings)
   end
 
   local friendlyCount, enemyCount = 0, 0
-
   for _, entry in ipairs(output) do
     if entry[3] == Kind.Friendly then
       friendlyCount = friendlyCount + 1
@@ -500,21 +481,28 @@ end
 
 function addonTable.Display.AurasManagerNextMixin:InitializeWidgets(parent, auraDetails, doNotSize)
   local newFont = addonTable.Core.GetDesignByName(addonTable.Display.Context:GetDefaultEnemyNPCDesign()).font
+
   local isSameFont = self.lastFont and tCompare(self.lastFont, newFont) or false
+
   self.lastKind = nil
+
   self.parent = parent
+
   self.buffs:ClearAllPoints()
   self.debuffs:ClearAllPoints()
   self.crowdControl:ClearAllPoints()
+
   self.buffs.details = auraDetails.buffs
   self.debuffs.details = auraDetails.debuffs
   self.crowdControl.details = auraDetails.crowdControl
+
   self.buffs:Hide()
   self.buffs:SetParent(parent.BuffDisplay)
   self.debuffs:Hide()
   self.debuffs:SetParent(parent.DebuffDisplay)
   self.crowdControl:Hide()
   self.crowdControl:SetParent(parent.CrowdControlDisplay)
+
   self.buffs:SetEnabled(false)
   self.debuffs:SetEnabled(false)
   self.crowdControl:SetEnabled(false)
@@ -522,9 +510,11 @@ function addonTable.Display.AurasManagerNextMixin:InitializeWidgets(parent, aura
 
   for kind, details in pairs(auraDetails) do
     local groups, required = self:GetFilters(kind, details)
+
     self[kind].groupLiveCount = required
     self[kind].friendlyGroups = tFilter(groups, function(g) return g[3] == Kind.All or g[3] == Kind.Friendly end, true)
     self[kind].enemyGroups = tFilter(groups, function(g) return g[3] == Kind.All or g[3] == Kind.Enemy end, true)
+
     self[kind]:SetScale(details.scale)
     self[kind]:SetPoint(directionMap[details.direction])
     self[kind]:SetFlowLayoutAnchorPoint(anchorMap[details.direction])
@@ -534,14 +524,13 @@ function addonTable.Display.AurasManagerNextMixin:InitializeWidgets(parent, aura
         local key = tostring(i)
         self[kind]:AddAuraGroup(key, "", {initializeFrame = GetAurasInitializerModern(self[kind], key)})
       end
-
       self[kind].groupsCount = required
     end
 
     local padding = 20 * details.padding
+
     local sort = details.sorting.kind == "blizzard" and AuraContainerSortMethod.Default or AuraContainerSortMethod.ExpirationOnly
     local reverse = details.sorting.reversed and AuraContainerSortDirection.Reverse or AuraContainerSortDirection.Normal
-
     for i = 1, self[kind].groupsCount do
       local key = tostring(i)
       self[kind]:SetAuraGroupLayout(key, {elementSpacing = padding, lineSpacing = padding})
@@ -566,11 +555,11 @@ function addonTable.Display.AurasManagerNextMixin:InitializeWidgets(parent, aura
 
   self.auraDetails = CopyTable(auraDetails)
   self.lastFont = CopyTable(newFont)
+
   self.initialSetup = false
 end
 
 local function ApplyGroups(auras, groups, limit)
-
   for i, group in ipairs(groups) do
     local key = tostring(i)
     auras:SetAuraGroupFilterString(key, group[1])
@@ -587,7 +576,6 @@ local function ApplyGroups(auras, groups, limit)
 end
 
 function addonTable.Display.AurasManagerNextMixin:ReleaseSlots()
-
   if addonTable.Utilities.IsChangesRestricted() then
     return
   end
@@ -602,23 +590,19 @@ end
 function addonTable.Display.AurasManagerNextMixin:AcquireSlot(height, point, filterString, spellID)
   self.slots.occupied = self.slots.occupied + 1
   local key = tostring(self.slots.occupied)
-
   if self.slots.available >= self.slots.occupied then
     local frame = self.slots.framesByKey[key]
-
     if not addonTable.Utilities.IsChangesRestricted() then
       frame.height = height
       frame:SetHeight(height)
       frame:ClearAllPoints()
       frame:SetPoint(unpack(point))
     end
-
     self.slots:SetAuraSlotEnabled(key, true)
     self.slots:SetAuraSlotFilterString(key, filterString)
     self.slots:SetAuraSlotCandidateFilters(key, {
       includeSpellIDs = {[spellID] = true}
     })
-
     return self.slots.framesByKey[key]
   end
 
@@ -631,7 +615,9 @@ function addonTable.Display.AurasManagerNextMixin:AcquireSlot(height, point, fil
     auraFrame:EnableMouseMotion(false)
     auraFrame:SetRoundLayoutToNearestPixel(true)
   end, candidateFilters = { includeSpellIDs = {[spellID] = true} } })
+
   self.slots.framesByKey[key] = frame
+
   self.slots.available = self.slots.available + 1
 
   return frame
@@ -639,13 +625,11 @@ end
 
 function addonTable.Display.AurasManagerNextMixin:SetUnit(unit)
   self.unit = unit
-
   if not unit then
     self.buffs:SetEnabled(false)
     self.debuffs:SetEnabled(false)
     self.crowdControl:SetEnabled(false)
     self.slots:SetEnabled(false)
-
     return
   end
 
@@ -654,15 +638,12 @@ function addonTable.Display.AurasManagerNextMixin:SetUnit(unit)
       if self.debuffs.details then
         ApplyGroups(self.debuffs, self.debuffs.friendlyGroups, self.debuffs.details.limit)
       end
-
       if self.crowdControl.details then
         ApplyGroups(self.crowdControl, self.crowdControl.friendlyGroups, self.crowdControl.details.limit)
       end
-
       if self.buffs.details then
         ApplyGroups(self.buffs, self.buffs.friendlyGroups, self.buffs.details.limit)
       end
-
       self.lastKind = Kind.Friendly
     end
   else
@@ -670,15 +651,12 @@ function addonTable.Display.AurasManagerNextMixin:SetUnit(unit)
       if self.debuffs.details then
         ApplyGroups(self.debuffs, self.debuffs.enemyGroups, self.debuffs.details.limit)
       end
-
       if self.crowdControl.details then
         ApplyGroups(self.crowdControl, self.crowdControl.enemyGroups, self.crowdControl.details.limit)
       end
-
       if self.buffs.details then
         ApplyGroups(self.buffs, self.buffs.enemyGroups, self.buffs.details.limit)
       end
-
       self.lastKind = Kind.Enemy
     end
   end
@@ -687,6 +665,7 @@ function addonTable.Display.AurasManagerNextMixin:SetUnit(unit)
   self.debuffs:SetUnit(unit)
   self.crowdControl:SetUnit(unit)
   self.slots:SetUnit(unit)
+
   self.buffs:SetEnabled(self.buffs.details ~= nil and (not UnitTreatAsPlayerForDisplay(unit) or not addonTable.Display.Utilities.IsInRelevantInstance({delve = true})))
   self.debuffs:SetEnabled(self.debuffs.details ~= nil)
   self.crowdControl:SetEnabled(self.crowdControl.details ~= nil)

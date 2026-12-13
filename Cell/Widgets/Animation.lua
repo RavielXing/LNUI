@@ -2,10 +2,18 @@ local addonName, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
+---@class CellAnimations
 local A = Cell.animations
+
+-----------------------------------------
+-- forked from ElvUI
+-----------------------------------------
 local FADEFRAMES, FADEMANAGER = {}, CreateFrame('FRAME')
 FADEMANAGER.interval = 0.025
 
+-----------------------------------------
+-- fade manager onupdate
+-----------------------------------------
 local function Fading(_, elapsed)
     FADEMANAGER.timer = (FADEMANAGER.timer or 0) + elapsed
 
@@ -15,7 +23,7 @@ local function Fading(_, elapsed)
         for frame, info in next, FADEFRAMES do
             if frame:IsVisible() then
                 info.fadeTimer = (info.fadeTimer or 0) + (elapsed + FADEMANAGER.interval)
-            else
+            else -- faster for hidden frames
                 info.fadeTimer = info.timeToFade + 1
             end
 
@@ -27,23 +35,26 @@ local function Fading(_, elapsed)
                 end
             else
                 frame:SetAlpha(info.endAlpha)
-
+                -- NOTE: remove from FADEFRAMES
                 if frame and FADEFRAMES[frame] then
                     if frame.fade then
                         frame.fade.fadeTimer = nil
                     end
-
                     FADEFRAMES[frame] = nil
                 end
             end
         end
 
         if not next(FADEFRAMES) then
+            -- print("FINISHED FADING!")
             FADEMANAGER:SetScript('OnUpdate', nil)
         end
     end
 end
 
+-----------------------------------------
+-- fade
+-----------------------------------------
 local function FrameFade(frame, info)
     frame:SetAlpha(info.startAlpha)
 
@@ -59,18 +70,21 @@ local function FrameFade(frame, info)
     end
 end
 
+-- fix from MiliUI: the start alpha is GetAlpha() at every call site, and in 12.1 it can be
+-- secret (SetAlphaFromBoolean, the health-fade curve). A plain SetAlpha afterwards does NOT make
+-- GetAlpha readable again -- the aspect sticks until SetToDefaults, which a secure unit button
+-- can't take -- so callers can't snap-then-read. No readable start = nothing to animate from:
+-- land on the end value, and drop any running fade so it stops writing over it.
 local function SnapIfSecretStart(frame, startAlpha, endAlpha)
     if F.IsValueNonSecret(startAlpha) then return false end
     FADEFRAMES[frame] = nil
     if frame.fade then frame.fade.fadeTimer = nil end
     frame:SetAlpha(endAlpha)
-
     return true
 end
 
 function A.FrameFadeIn(frame, timeToFade, startAlpha, endAlpha)
     if SnapIfSecretStart(frame, startAlpha, endAlpha) then return end
-
     if frame.fade then
         frame.fade.fadeTimer = nil
     else
@@ -82,12 +96,12 @@ function A.FrameFadeIn(frame, timeToFade, startAlpha, endAlpha)
     frame.fade.startAlpha = startAlpha
     frame.fade.endAlpha = endAlpha
     frame.fade.diffAlpha = endAlpha - startAlpha
+
     FrameFade(frame, frame.fade)
 end
 
 function A.FrameFadeOut(frame, timeToFade, startAlpha, endAlpha)
     if SnapIfSecretStart(frame, startAlpha, endAlpha) then return end
-
     if frame.fade then
         frame.fade.fadeTimer = nil
     else
@@ -99,30 +113,32 @@ function A.FrameFadeOut(frame, timeToFade, startAlpha, endAlpha)
     frame.fade.startAlpha = startAlpha
     frame.fade.endAlpha = endAlpha
     frame.fade.diffAlpha = startAlpha - endAlpha
+
     FrameFade(frame, frame.fade)
 end
 
+-- fix from MiliUI: drop a running fade so it stops writing alpha (the caller sets it itself).
 function A.FrameFadeStop(frame)
-
     if FADEFRAMES[frame] then
         FADEFRAMES[frame] = nil
         if frame.fade then frame.fade.fadeTimer = nil end
     end
 end
 
+-----------------------------------------
+-- fade in/out on mouseover/mouseout
+-----------------------------------------
 function A.ApplyFadeInOutToParent(parent, condition, ...)
-
     for _, f in pairs({...}) do
         f:SetHitRectInsets(-2, -2, -2, -2)
-        f:HookScript("OnEnter", function()
 
+        f:HookScript("OnEnter", function()
             if condition() then
                 A.FrameFadeIn(parent, 0.25, parent:GetAlpha(), 1)
             end
         end)
 
         f:HookScript("OnLeave", function()
-
             if condition() then
                 A.FrameFadeOut(parent, 0.25, parent:GetAlpha(), 0)
             end
@@ -130,6 +146,9 @@ function A.ApplyFadeInOutToParent(parent, condition, ...)
     end
 end
 
+-----------------------------------------
+-- add fade in/out
+-----------------------------------------
 function A.CreateFadeIn(frame, fromAlpha, toAlpha, duration, delay, onFinished)
     local fadeIn = frame:CreateAnimationGroup()
     frame.fadeIn = fadeIn
@@ -138,8 +157,8 @@ function A.CreateFadeIn(frame, fromAlpha, toAlpha, duration, delay, onFinished)
     fadeIn.alpha:SetToAlpha(toAlpha)
     fadeIn.alpha:SetDuration(duration)
     if delay then fadeIn.alpha:SetStartDelay(delay) end
-    fadeIn:SetScript("OnPlay", function()
 
+    fadeIn:SetScript("OnPlay", function()
         if frame.fadeOut then
             frame.fadeOut:Stop()
         end
@@ -163,8 +182,8 @@ function A.CreateFadeOut(frame, fromAlpha, toAlpha, duration, delay, onFinished)
     fadeOut.alpha:SetToAlpha(toAlpha)
     fadeOut.alpha:SetDuration(duration)
     if delay then fadeOut.alpha:SetStartDelay(delay) end
-    fadeOut:SetScript("OnPlay", function()
 
+    fadeOut:SetScript("OnPlay", function()
         if frame.fadeIn then
             frame.fadeIn:Stop()
         end
@@ -183,6 +202,9 @@ function A.CreateFadeOut(frame, fromAlpha, toAlpha, duration, delay, onFinished)
     end
 end
 
+-----------------------------------------
+-- apply fade in/out to menu
+-----------------------------------------
 function A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
     local fadingIn, fadedIn, fadingOut, fadedOut
     anchorFrame.fadeIn = anchorFrame:CreateAnimationGroup()
@@ -195,7 +217,6 @@ function A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
         anchorFrame.fadeOut:Finish()
         fadingIn = true
     end)
-
     anchorFrame.fadeIn:SetScript("OnFinished", function()
         fadingIn = false
         fadingOut = false
@@ -218,7 +239,6 @@ function A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
         anchorFrame.fadeIn:Finish()
         fadingOut = true
     end)
-
     anchorFrame.fadeOut:SetScript("OnFinished", function()
         fadingIn = false
         fadingOut = false
@@ -233,37 +253,38 @@ function A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
 
     hoverFrame:SetScript("OnEnter", function()
         if not CellDB["general"]["fadeOut"] then return end
-
         if not (fadingIn or fadedIn) then
             anchorFrame.fadeIn:Play()
         end
     end)
-
     hoverFrame:SetScript("OnLeave", function()
         if not CellDB["general"]["fadeOut"] then return end
         if hoverFrame:IsMouseOver() then return end
-
         if not (fadingOut or fadedOut) then
             anchorFrame.fadeOut:Play()
         end
     end)
 end
 
+-----------------------------------------
+-- blink
+-----------------------------------------
 function A.CreateBlinkAnimation(region, duration, enableShowHideHook)
     local blink = region:CreateAnimationGroup()
     region.blink = blink
+
     local alpha = blink:CreateAnimation("Alpha")
     blink.alpha = alpha
     alpha:SetFromAlpha(0.25)
     alpha:SetToAlpha(1)
     alpha:SetDuration(duration or 0.5)
+
     blink:SetLooping("BOUNCE")
 
     if enableShowHideHook then
         region:HookScript("OnShow", function()
             blink:Play()
         end)
-
         region:HookScript("OnHide", function()
             blink:Stop()
         end)

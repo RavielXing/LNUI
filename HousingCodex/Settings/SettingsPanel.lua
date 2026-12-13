@@ -1,5 +1,7 @@
 local _, addon = ...
+
 addon.Settings = {}
+
 local BINDING_ACTION = addon.BINDING_ACTION
 local GetKeybindDisplayText = addon.GetKeybindDisplayText
 local L = addon.L
@@ -9,11 +11,9 @@ local function SetToggleBinding(fullKey)
     if key1 then SetBinding(key1, nil) end
     if key2 then SetBinding(key2, nil) end
     SetBinding(fullKey, BINDING_ACTION)
-
     if key2 and key2 ~= fullKey then
         SetBinding(key2, BINDING_ACTION)
     end
-
     SaveBindings(GetCurrentBindingSet())
 end
 
@@ -26,12 +26,12 @@ StaticPopupDialogs["HOUSINGCODEX_KEYBIND_CONFLICT"] = {
         SetToggleBinding(data.fullKey)
         if data.updateFunc then data.updateFunc() end
     end,
-
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
     preferredIndex = 3,
 }
+
 StaticPopupDialogs["HOUSINGCODEX_CUSTOM_FONT_CONFIRM"] = {
     text = "%s",
     button1 = YES,
@@ -40,12 +40,12 @@ StaticPopupDialogs["HOUSINGCODEX_CUSTOM_FONT_CONFIRM"] = {
         if not data then return end
         addon:SetCustomFontEnabled(data.enabled)
     end,
-
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
     preferredIndex = 3,
 }
+
 local checkboxRefreshers = {}
 
 local function CreateCheckbox(parent, label, tooltip, getValue, setValue)
@@ -53,12 +53,12 @@ local function CreateCheckbox(parent, label, tooltip, getValue, setValue)
     checkboxRefreshers[#checkboxRefreshers + 1] = function()
         check:SetChecked(getValue())
     end
-
     check.Text:SetFontObject(addon:GetFontObject("GameFontNormal"))
     addon:RegisterFontString(check.Text, "GameFontNormal")
     check.Text:SetTextColor(1, 0.82, 0)
     check.Text:SetText(label)
     check:SetChecked(getValue())
+
     check:SetScript("OnClick", function(self)
         setValue(self:GetChecked())
     end)
@@ -80,8 +80,8 @@ end
 local function RefreshVisibleVendorMapPins()
     local provider = addon.vendorMapProvider
     if not provider then return end
-    local map = provider:GetMap()
 
+    local map = provider:GetMap()
     if addon.IsFrameShown(map) then
         provider:RefreshAllData()
     end
@@ -100,6 +100,7 @@ local function CreateSectionHeader(parent, text, yOffset)
     label:SetPoint("TOPLEFT", 16, yOffset)
     label:SetText(text)
     label:SetTextColor(1, 1, 1)
+
     local divider = parent:CreateTexture(nil, "ARTWORK")
     divider:SetHeight(1)
     divider:SetPoint("LEFT", label, "RIGHT", 8, 0)
@@ -120,11 +121,9 @@ local function CreateResetButton(parent, labelKey, tooltipKey, onClick)
         GameTooltip:SetText(L[tooltipKey])
         GameTooltip:Show()
     end)
-
     btn:SetScript("OnLeave", function()
         GameTooltip:Hide()
     end)
-
     return btn
 end
 
@@ -132,11 +131,9 @@ local function CreateSettingsActionButton(parent, label, tooltipText, onClick)
     return addon:CreateActionButton(parent, label, onClick, function(btn)
         GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
         GameTooltip:SetText(label, 1, 0.82, 0)
-
         if tooltipText then
             GameTooltip:AddLine(tooltipText, 1, 1, 1, true)
         end
-
         GameTooltip:Show()
     end)
 end
@@ -167,90 +164,94 @@ end
 
 function addon.Settings:Initialize()
     if self.panel then return end
+
     local panel = CreateFrame("Frame", "HousingCodexSettingsPanel", UIParent)
     panel.name = L["ADDON_NAME"]
     self.panel = panel
+
     local titleIcon = panel:CreateTexture(nil, "ARTWORK")
     titleIcon:SetSize(24, 24)
     titleIcon:SetPoint("TOPLEFT", 16, -16)
     titleIcon:SetTexture("Interface\\AddOns\\HousingCodex\\HC64")
+
     local title = addon:CreateFontString(panel, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("LEFT", titleIcon, "RIGHT", 6, 0)
     title:SetText(L["ADDON_NAME"])
     title:SetTextColor(1, 0.82, 0)
     addon:SetFontSize(title, 16)
+
     local yOffset = -50
     local COL1_X = 16
     local COL2_X = 300
+
     CreateSectionHeader(panel, L["OPTIONS_SECTION_DISPLAY"], yOffset)
     yOffset = yOffset - 20
+
     local collectedCheck = CreateCheckbox(
         panel,
         L["OPTIONS_SHOW_COLLECTED"],
         L["OPTIONS_SHOW_COLLECTED_TOOLTIP"],
         function() return addon.db and addon.db.settings.showCollectedIndicator end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showCollectedIndicator = checked
-
                 if addon.Grid and addon.MainFrame and addon.MainFrame.frame and addon.MainFrame.frame:IsShown() then
                     addon.Grid:Refresh()
                 end
             end
         end
     )
-
     collectedCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.collectedCheck = collectedCheck
+
     local autoRotateCheck = CreateCheckbox(
         panel,
         L["OPTIONS_AUTO_ROTATE_PREVIEW"],
         L["OPTIONS_AUTO_ROTATE_PREVIEW_TOOLTIP"],
         function() return addon.db and addon.db.settings.autoRotatePreview end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.autoRotatePreview = checked
             end
         end
     )
-
     autoRotateCheck:SetPoint("TOPLEFT", COL2_X, yOffset)
     self.autoRotateCheck = autoRotateCheck
     yOffset = yOffset - 26
+
     local minimapCheck = CreateCheckbox(
         panel,
         L["OPTIONS_SHOW_MINIMAP"],
         L["OPTIONS_SHOW_MINIMAP_TOOLTIP"],
         function() return addon.db and addon.db.settings.showMinimapButton end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showMinimapButton = checked
-
                 if addon.LDB then
                     addon.LDB:SetMinimapShown(checked)
                 end
             end
         end
     )
-
     minimapCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.minimapCheck = minimapCheck
     yOffset = yOffset - 26
+
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_KEYBIND"], yOffset)
     yOffset = yOffset - 20
+
     local keybindLabel = addon:CreateFontString(panel, "ARTWORK", "GameFontNormal")
     keybindLabel:SetPoint("TOPLEFT", 16, yOffset)
     keybindLabel:SetText(L["OPTIONS_TOGGLE_KEYBIND"])
     keybindLabel:SetTextColor(1, 0.82, 0)
+
     local keybindBtn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     keybindBtn:SetPoint("LEFT", keybindLabel, "RIGHT", 10, 0)
     keybindBtn:SetSize(140, 28)
     addon:RegisterButtonFont(keybindBtn, "GameFontNormal")
     keybindBtn:RegisterForClicks("AnyUp")
+
     local hintText = addon:CreateFontString(panel, "ARTWORK", "GameFontNormalSmall")
     hintText:SetPoint("LEFT", keybindBtn, "RIGHT", 12, 0)
     hintText:SetText(L["OPTIONS_KEYBIND_HINT"])
@@ -260,11 +261,10 @@ function addon.Settings:Initialize()
         local displayText = GetKeybindDisplayText()
         keybindBtn:SetText(displayText or L["OPTIONS_NOT_BOUND"])
     end
-
     UpdateKeybindButtonText()
+
     panel:RegisterEvent("UPDATE_BINDINGS")
     panel:SetScript("OnEvent", function(_, event)
-
         if event == "UPDATE_BINDINGS" then
             UpdateKeybindButtonText()
         end
@@ -287,7 +287,6 @@ function addon.Settings:Initialize()
 
         if key == "ESCAPE" or InCombatLockdown() then
             StopKeyCapture(btn)
-
             return
         end
 
@@ -296,16 +295,17 @@ function addon.Settings:Initialize()
         if IsControlKeyDown() then modifiers[#modifiers + 1] = "CTRL" end
         if IsShiftKeyDown() then modifiers[#modifiers + 1] = "SHIFT" end
         modifiers[#modifiers + 1] = key
-        local fullKey = table.concat(modifiers, "-")
-        StopKeyCapture(btn)
-        local existingAction = GetBindingAction(fullKey)
 
+        local fullKey = table.concat(modifiers, "-")
+
+        StopKeyCapture(btn)
+
+        local existingAction = GetBindingAction(fullKey)
         if existingAction and existingAction ~= "" and existingAction ~= BINDING_ACTION then
             local existingName = GetBindingName(existingAction)
             local keyDisplay = GetBindingText(fullKey)
             local msg = L["OPTIONS_KEYBIND_CONFLICT"]:format(keyDisplay, existingName)
             StaticPopup_Show("HOUSINGCODEX_KEYBIND_CONFLICT", msg, nil, { fullKey = fullKey, updateFunc = UpdateKeybindButtonText })
-
             return
         end
 
@@ -314,7 +314,6 @@ function addon.Settings:Initialize()
 
     keybindBtn:SetScript("OnEnter", function(btn)
         local displayText = GetKeybindDisplayText()
-
         if displayText then
             GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
             GameTooltip:AddLine(L["ADDON_NAME"] .. " (" .. displayText .. ")", 1, 1, 1)
@@ -328,18 +327,15 @@ function addon.Settings:Initialize()
     end)
 
     keybindBtn:SetScript("OnClick", function(btn, button)
-
         if button == "RightButton" then
             if InCombatLockdown() then return end
             local key1, key2 = GetBindingKey(BINDING_ACTION)
             if key1 then SetBinding(key1, nil) end
             if key2 then SetBinding(key2, nil) end
-
             if key1 or key2 then
                 SaveBindings(GetCurrentBindingSet())
                 addon:Debug("Keybind cleared via standard system")
             end
-
             UpdateKeybindButtonText()
             GameTooltip:Hide()
         else
@@ -355,83 +351,77 @@ function addon.Settings:Initialize()
     end)
 
     yOffset = yOffset - 26
+
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_MAP_NAV"], yOffset)
     yOffset = yOffset - 20
+
     local vendorMapPinsCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_MAP_PINS"],
         L["OPTIONS_VENDOR_MAP_PINS_TOOLTIP"],
         function() return addon.db and addon.db.settings.showVendorMapPins end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showVendorMapPins = checked
                 RefreshVisibleVendorMapPins()
             end
         end
     )
-
     vendorMapPinsCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.vendorMapPinsCheck = vendorMapPinsCheck
+
     local zoneOverlayCheck = CreateCheckbox(
         panel,
         L["OPTIONS_ZONE_OVERLAY"],
         L["OPTIONS_ZONE_OVERLAY_TOOLTIP"],
         function() return addon.db and addon.db.settings.showZoneOverlay end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showZoneOverlay = checked
-
                 if addon.ZoneOverlay then
                     addon.ZoneOverlay:UpdateVisibility()
                 end
             end
         end
     )
-
     zoneOverlayCheck:SetPoint("TOPLEFT", COL2_X, yOffset)
     self.zoneOverlayCheck = zoneOverlayCheck
     yOffset = yOffset - 26
+
     local treasureHuntCheck = CreateCheckbox(
         panel,
         L["OPTIONS_TREASURE_HUNT_WAYPOINTS"],
         L["OPTIONS_TREASURE_HUNT_WAYPOINTS_TOOLTIP"],
         function() return addon.db and addon.db.settings.treasureHuntWaypoints end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.treasureHuntWaypoints = checked
-
                 if addon.TreasureHuntWaypoints then
                     addon.TreasureHuntWaypoints.UpdateListenerState()
                 end
             end
         end
     )
-
     treasureHuntCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.treasureHuntCheck = treasureHuntCheck
+
     local tomtomCheck = CreateCheckbox(
         panel,
         L["OPTIONS_USE_TOMTOM_NOT_INSTALLED"],
         L["OPTIONS_USE_TOMTOM_TOOLTIP"],
         function() return addon.db and addon.db.settings.useTomTom end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.useTomTom = checked
             end
         end
     )
-
     tomtomCheck:SetPoint("TOPLEFT", COL2_X, yOffset)
     self.tomtomCheck = tomtomCheck
 
     local function UpdateTomTomState()
         local available = addon.Waypoints and addon.Waypoints:IsTomTomAvailable()
-
         if available then
             tomtomCheck:Enable()
             tomtomCheck.Text:SetText(L["OPTIONS_USE_TOMTOM"])
@@ -442,22 +432,21 @@ function addon.Settings:Initialize()
             tomtomCheck.Text:SetTextColor(0.5, 0.5, 0.5)
         end
     end
-
     UpdateTomTomState()
     yOffset = yOffset - 26
+
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_VENDOR"], yOffset)
     yOffset = yOffset - 20
+
     local vendorCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_INDICATORS"],
         L["OPTIONS_VENDOR_INDICATORS_TOOLTIP"],
         function() return addon.db and addon.db.settings.showVendorDecorIndicators end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showVendorDecorIndicators = checked
-
                 if addon.MerchantOverlay then
                     if checked then
                         addon.MerchantOverlay:UpdateMerchantButtons()
@@ -468,78 +457,72 @@ function addon.Settings:Initialize()
             end
         end
     )
-
     vendorCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.vendorCheck = vendorCheck
+
     local vendorOwnedCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_OWNED_CHECKMARK"],
         L["OPTIONS_VENDOR_OWNED_CHECKMARK_TOOLTIP"],
         function() return addon.db and addon.db.settings.showVendorOwnedCheckmark end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showVendorOwnedCheckmark = checked
-
                 if addon.MerchantOverlay then
                     if not checked then
                         addon.MerchantOverlay:HideAllOverlays()
                     end
-
                     addon.MerchantOverlay:UpdateMerchantButtons()
                 end
             end
         end
     )
-
     vendorOwnedCheck:SetPoint("TOPLEFT", COL2_X, yOffset)
     self.vendorOwnedCheck = vendorOwnedCheck
     yOffset = yOffset - 26
+
     local vendorTooltipsCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_TOOLTIPS"],
         L["OPTIONS_VENDOR_TOOLTIPS_TOOLTIP"],
         function() return addon.db and addon.db.settings.showVendorTooltips end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showVendorTooltips = checked
             end
         end
     )
-
     vendorTooltipsCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.vendorTooltipsCheck = vendorTooltipsCheck
+
     local silvermoonProfessionVendorsCheck = CreateCheckbox(
         panel,
         L["OPTIONS_SILVERMOON_PROFESSION_VENDOR_FILTER"],
         L["OPTIONS_SILVERMOON_PROFESSION_VENDOR_FILTER_TOOLTIP"],
         function() return addon.db and addon.db.settings.onlyShowLearnedSilvermoonProfessionVendors end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.onlyShowLearnedSilvermoonProfessionVendors = checked
                 RefreshVendorVisibility()
             end
         end
     )
-
     silvermoonProfessionVendorsCheck:SetPoint("TOPLEFT", COL2_X, yOffset)
     self.silvermoonProfessionVendorsCheck = silvermoonProfessionVendorsCheck
     yOffset = yOffset - 26
+
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_CONTAINERS"], yOffset)
     yOffset = yOffset - 20
+
     local containerCheck = CreateCheckbox(
         panel,
         L["OPTIONS_CONTAINER_INDICATORS"],
         L["OPTIONS_CONTAINER_INDICATORS_TOOLTIP"],
         function() return addon.db and addon.db.settings.showContainerDecorIndicators end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showContainerDecorIndicators = checked
-
                 if addon.ContainerOverlay then
                     if checked then
                         addon.ContainerOverlay:UpdateAllContainerFrames()
@@ -551,19 +534,17 @@ function addon.Settings:Initialize()
             end
         end
     )
-
     containerCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.containerCheck = containerCheck
+
     local containerOwnedCheck = CreateCheckbox(
         panel,
         L["OPTIONS_CONTAINER_OWNED_CHECKMARK"],
         L["OPTIONS_CONTAINER_OWNED_CHECKMARK_TOOLTIP"],
         function() return addon.db and addon.db.settings.showContainerOwnedCheckmark end,
         function(checked)
-
             if addon.db then
                 addon.db.settings.showContainerOwnedCheckmark = checked
-
                 if addon.ContainerOverlay then
                     addon.ContainerOverlay:UpdateAllContainerFrames()
                     addon.ContainerOverlay:UpdateVisibleBankPanel()
@@ -571,23 +552,22 @@ function addon.Settings:Initialize()
             end
         end
     )
-
     containerOwnedCheck:SetPoint("TOPLEFT", COL2_X, yOffset)
     self.containerOwnedCheck = containerOwnedCheck
     yOffset = yOffset - 26
+
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_ENDEAVORS"], yOffset)
     yOffset = yOffset - 20
+
     local endeavorsEnabledCheck = CreateCheckbox(
         panel,
         L["OPTIONS_ENDEAVORS_ENABLED"],
         L["OPTIONS_ENDEAVORS_ENABLED_TOOLTIP"],
         function() return addon.db and addon.db.endeavors and addon.db.endeavors.enabled end,
         function(checked)
-
             if addon.db and addon.db.endeavors then
                 addon.db.endeavors.enabled = checked
-
                 if addon.EndeavorsPanel and addon.EndeavorsData then
                     if checked then
                         addon.EndeavorsData:RecheckNeighborhoodZone()
@@ -599,54 +579,52 @@ function addon.Settings:Initialize()
             end
         end
     )
-
     endeavorsEnabledCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.endeavorsEnabledCheck = endeavorsEnabledCheck
-    local endeavorsBtn = CreateResetButton(panel, "ENDEAVORS_OPTIONS", "ENDEAVORS_OPTIONS_TOOLTIP", function(self)
 
+    local endeavorsBtn = CreateResetButton(panel, "ENDEAVORS_OPTIONS", "ENDEAVORS_OPTIONS_TOOLTIP", function(self)
         if addon.EndeavorsPanel then
             addon.EndeavorsPanel:OpenConfigFromSettings(self)
         end
     end)
-
     endeavorsBtn:SetPoint("LEFT", endeavorsEnabledCheck, "RIGHT", 140, 0)
     yOffset = yOffset - 26
+
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_TROUBLESHOOTING"], yOffset)
     yOffset = yOffset - 20
-    local resetWindowBtn = CreateSettingsActionButton(panel, L["OPTIONS_RESET_WINDOW"], L["OPTIONS_RESET_WINDOW_TOOLTIP"], function()
 
+    local resetWindowBtn = CreateSettingsActionButton(panel, L["OPTIONS_RESET_WINDOW"], L["OPTIONS_RESET_WINDOW_TOOLTIP"], function()
         if addon.MainFrame then
             addon.MainFrame:ResetPosition()
             addon.MainFrame:ResetSize()
         end
     end)
-
     resetWindowBtn:SetPoint("TOPLEFT", COL1_X, yOffset)
+
     local commandHelpBtn = CreateCommandHelpButton(panel)
     AnchorButtonAfter(commandHelpBtn, resetWindowBtn)
-    local welcomeBtn = CreateSettingsActionButton(panel, L["OPTIONS_SHOW_WELCOME"], L["OPTIONS_SHOW_WELCOME_TOOLTIP"], function()
 
+    local welcomeBtn = CreateSettingsActionButton(panel, L["OPTIONS_SHOW_WELCOME"], L["OPTIONS_SHOW_WELCOME_TOOLTIP"], function()
         if addon.WhatsNew then
             addon.WhatsNew:ForceShow("welcome")
         end
     end)
-
     AnchorButtonAfter(welcomeBtn, commandHelpBtn)
-    local hiddenItemsBtn = CreateSettingsActionButton(panel, L["OPTIONS_SEE_HIDDEN_ITEMS"], L["OPTIONS_SEE_HIDDEN_ITEMS_TOOLTIP"], function()
 
+    local hiddenItemsBtn = CreateSettingsActionButton(panel, L["OPTIONS_SEE_HIDDEN_ITEMS"], L["OPTIONS_SEE_HIDDEN_ITEMS_TOOLTIP"], function()
         if addon.HiddenItemsFrame then
             addon.HiddenItemsFrame:ShowFrame()
         end
     end)
-
     hiddenItemsBtn:SetPoint("TOPLEFT", COL1_X, yOffset - 28)
+
     local versionText = addon:CreateFontString(panel, "ARTWORK", "GameFontNormalSmall")
     versionText:SetPoint("RIGHT", panel, "TOPRIGHT", -16, yOffset - 28 - addon.CONSTANTS.ACTION_BUTTON.HEIGHT / 2)
     versionText:SetText(string.format(L["VERSION_FORMAT"], addon.version))
     versionText:SetTextColor(unpack(addon.CONSTANTS.COLORS.TEXT_DISABLED))
-    local customFontBtn
 
+    local customFontBtn
     local function UpdateCustomFontButtonText()
         if not customFontBtn then return end
         local useCustomFont = addon.db and addon.db.settings.useCustomFont
@@ -669,34 +647,33 @@ function addon.Settings:Initialize()
         GameTooltip:AddLine(L["OPTIONS_DISABLE_CUSTOM_FONT_TOOLTIP"], 1, 1, 1, true)
         GameTooltip:Show()
     end)
-
     AnchorButtonAfter(customFontBtn, welcomeBtn)
     self.UpdateCustomFontButtonText = UpdateCustomFontButtonText
     UpdateCustomFontButtonText()
+
     local category = Settings.RegisterCanvasLayoutCategory(panel, L["SETTINGS_CATEGORY_NAME"])
     Settings.RegisterAddOnCategory(category)
     self.category = category
+
     local settings = self
     panel.OnRefresh = function()
         local db = addon.db
         if not db then return end
         local s = db.settings
         if not s then return end
-
         for _, refresh in ipairs(checkboxRefreshers) do
             refresh()
         end
-
         settings.UpdateCustomFontButtonText()
         UpdateKeybindButtonText()
     end
 
     addon:RegisterInternalEvent("DATA_LOADED", UpdateTomTomState)
+
     addon:Debug("Settings panel initialized")
 end
 
 function addon.Settings:Open()
-
     if self.category then
         Settings.OpenToCategory(self.category:GetID())
     end

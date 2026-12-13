@@ -2,7 +2,6 @@ local ADDON_NAME, ADDON = ...
 
 function ADDON.UI:RestoreWindowSize()
     ADDON.settings.ui.windowSize = { 0, 0 }
-
     if not InCombatLockdown() then
         ADDON.UI:RestoreSize(CollectionsJournal)
     end
@@ -13,11 +12,9 @@ local function IsMJTabActive()
 end
 
 local function SetJournalSize()
-
     if not InCombatLockdown() then
         if CollectionsJournal:IsShown() and IsMJTabActive() then
             local setting = ADDON.settings.ui.windowSize
-
             if setting[1] > 0 and setting[2] > 0 then
                 CollectionsJournal:SetSize(setting[1], setting[2])
             end
@@ -32,10 +29,10 @@ local function BuildResizeButton()
     button:SetScript("OnEnter", nil)
     button:SetPoint("BOTTOMRIGHT", -3, 3)
     button:SetDontSavePosition(true)
+
     button:SetScript("OnMouseDown", function()
         CollectionsJournal:StartSizing("BOTTOMRIGHT")
     end)
-
     button:SetScript("OnMouseUp", function()
         CollectionsJournal:StopMovingOrSizing()
     end)
@@ -45,19 +42,14 @@ end
 
 local function init()
     local CJ = CollectionsJournal
+
     ADDON.UI:SaveSize(CJ)
     CJ:SetResizeBounds(CJ:GetWidth(), CJ:GetHeight())
-
     if not InCombatLockdown() then
         CJ:SetClampedToScreen(true)
     end
 
-    if WardrobeTransmogFrame then
-        WardrobeTransmogFrame.ToggleSecondaryAppearanceCheckbox.Label:SetPoint("RIGHT", WardrobeTransmogFrame.ToggleSecondaryAppearanceCheckbox, "RIGHT", 140, 0)
-    end
-
     CJ:HookScript("OnSizeChanged", function(_, width, height)
-
         if CJ:IsResizable() and IsMJTabActive() then
             ADDON.settings.ui.windowSize = { width, height }
         end
@@ -66,7 +58,6 @@ end
 
 local button
 ADDON:RegisterUISetting("showResizeEdge", true, ADDON.L["SETTING_SHOW_RESIZE_EDGE"], function(value)
-
     if ADDON.initialized then
         if value and not button then
             button = BuildResizeButton()
@@ -74,7 +65,6 @@ ADDON:RegisterUISetting("showResizeEdge", true, ADDON.L["SETTING_SHOW_RESIZE_EDG
                 button:SetShown(activate)
             end)
         end
-
         CollectionsJournal:SetResizable(value)
     end
 end)
@@ -86,8 +76,8 @@ ADDON.Events:RegisterCallback("loadUI", function()
     ADDON:ApplySetting('showResizeEdge', ADDON.settings.ui.showResizeEdge)
     loaded = true
 end, "Resize")
-EventRegistry:RegisterCallback("MountJournal.OnShow", function()
 
+EventRegistry:RegisterCallback("MountJournal.OnShow", function()
     if loaded then
         SetJournalSize()
         CollectionsJournal:SetResizable(ADDON.settings.ui.showResizeEdge and IsMJTabActive())
@@ -97,21 +87,18 @@ EventRegistry:RegisterCallback("MountJournal.OnHide", function()
     SetJournalSize()
     CollectionsJournal:SetResizable(false)
 end, ADDON_NAME .. '_Resize')
-ADDON.Events:RegisterFrameEventAndCallback("PLAYER_REGEN_DISABLED", function()
 
+ADDON.Events:RegisterFrameEventAndCallback("PLAYER_REGEN_DISABLED", function()
     if CollectionsJournal then
         CollectionsJournal:SetResizable(false)
     end
 end, ADDON_NAME .. '_Resize')
 ADDON.Events:RegisterFrameEventAndCallback("PLAYER_REGEN_ENABLED", function()
-
     if loaded then
         SetJournalSize()
-
         if not CollectionsJournal:IsClampedToScreen() then
             CollectionsJournal:SetClampedToScreen(true)
         end
-
         CollectionsJournal:SetResizable(ADDON.settings.ui.showResizeEdge and IsMJTabActive())
     end
 end, ADDON_NAME .. '_Resize')

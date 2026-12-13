@@ -1,9 +1,10 @@
 local AddonName, Data = ...
+
 Data.Mixins = Data.Mixins or {}
+
 local BackportedScrollBoxSelectorMixin = {};
 
 function BackportedScrollBoxSelectorMixin:OnShow()
-
 	if not self.initialized then
 		self:Init();
 	end
@@ -11,6 +12,7 @@ end
 
 function BackportedScrollBoxSelectorMixin:Init()
 	local view = CreateScrollBoxListGridView(self:GetStride());
+
 	view:SetElementExtent(self:GetButtonHeight());
 	view:SetPadding(self:GetPadding());
 
@@ -20,13 +22,15 @@ function BackportedScrollBoxSelectorMixin:Init()
 
 	local templateType, buttonTemplate = self:GetButtonTemplate();
 	view:SetElementInitializer(templateType, buttonTemplate, InitializeGridSelectorScrollButton);
+
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view);
+
 	self.initialized = true;
+
 	self:UpdateSelections();
 end
 
 function BackportedScrollBoxSelectorMixin:UpdateSelections()
-
 	if self.initialized then
 		local dataProvider = CreateIndexRangeDataProvider(self:GetNumSelections());
 		self.ScrollBox:SetDataProvider(dataProvider);
@@ -36,11 +40,9 @@ end
 function BackportedScrollBoxSelectorMixin:EnumerateButtons()
 	local enumerateFramesIteratorFunction, table, initialIteratorKey = self.ScrollBox:EnumerateFrames();
 	local savedKey = initialIteratorKey;
-
 	local function GridSelectorScrollEnumerateButtons(tbl)
 		local nextKey, nextValue = enumerateFramesIteratorFunction(tbl, savedKey);
 		savedKey = nextKey;
-
 		return nextValue;
 	end
 

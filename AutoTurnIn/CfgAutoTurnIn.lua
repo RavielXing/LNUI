@@ -60,6 +60,19 @@ U1RegisterAddon("AutoTurnIn", {
         callback = function(cfg, v, loading)
 			Settings.OpenToCategory(U1GetSettingCategoryIDByName("AutoTurnIn"))
         end
+    },
+    {
+        text = LOCALE_zhCN and "已忽略的NPC" or "已忽略的NPC",
+        callback = function(cfg, v, loading)
+			local dialog = LibStub and LibStub("AceConfigDialog-3.0", true)
+
+			if not dialog then
+				return
+			end
+
+			-- 第一个参数必须是注册名，子页用后面的路径参数；"AutoTurnIn/ignored_npcs" 这种写法会被当成未注册的表名
+			dialog:Open("AutoTurnIn", "ignored_npcs")
+        end
     }
 });
 

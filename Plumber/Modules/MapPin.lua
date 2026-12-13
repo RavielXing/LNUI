@@ -3,26 +3,31 @@ local API = addon.API;
 local L = addon.L;
 local SetDBValue = addon.SetDBValue;
 local GetDBValue = addon.GetDBValue;
+
 local MapFrame = WorldMapFrame;
 local TooltipFrame = GameTooltip;
 local InCombatLockdown = InCombatLockdown;
 local C_UIWidgetManager = C_UIWidgetManager;
+
 local PIN_TEMPLATE_NAME = "PlumberWorldMapPinTemplate";
-local PinController = CreateFrame("Frame");
+
+local PinController = CreateFrame("Frame");     --Events driven, updates Pin
 addon.MapPinController = PinController;
-local MapTracker = CreateFrame("Frame");
+local MapTracker = CreateFrame("Frame");        --Attach to WorldMapFrame to monitor changes to map, scale...
 MapTracker:Hide();
 local WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin);
 local BlizzardUIUtil = {};
-do
+
+
+do  --BlizzardUIUtil
 	local QuestDetailsFrame = QuestMapFrame and QuestMapFrame.DetailsFrame;
 
 	function BlizzardUIUtil:IsViewingQuestDetails()
 		return QuestDetailsFrame and QuestDetailsFrame:IsVisible();
 	end
 
+	--Map Filter Menu
 	function BlizzardUIUtil:HookIntoMenu()
-
 		if not self.isMenuHooked then
 			self.isMenuHooked = true;
 		else
@@ -34,13 +39,13 @@ do
 		if Menu and Menu.ModifyMenu then
 			Menu.ModifyMenu("MENU_WORLD_MAP_TRACKING", function(owner, rootDescription, contextData)
 				if not (PinController.isEnabled and PinController.pinEnabled) then return end;
-				local options = PinController:GetFilterOptionsForCurrentMap();
 
+				local options = PinController:GetFilterOptionsForCurrentMap();
 				if options then
 					rootDescription:CreateDivider();
 					rootDescription:CreateTitle("Plumber");
-
 					for _, option in ipairs(options) do
+						--rootDescription:CreateButton("Button", function() print("Text here!" end);
 						local function IsSelected()
 							return GetDBValue(option.dbKey);
 						end
@@ -53,13 +58,16 @@ do
 						end
 
 						local checkbox = rootDescription:CreateCheckbox(option.name, IsSelected, SetSelected);
+
 						checkbox:AddInitializer(function(button, description, menu)
 							local rightTexture = button:AttachTexture();
 							rightTexture:SetPoint("RIGHT");
 							option.iconSetupFunc(rightTexture);
+
 							local fontString = button.fontString;
 							fontString:SetPoint("RIGHT", rightTexture, "LEFT");
 							fontString:SetTextColor(1, 1, 1);
+
 							local pad = 20;
 							local width = pad + fontString:GetUnboundedStringWidth() + rightTexture:GetWidth();
 							local height = 20;
@@ -76,7 +84,6 @@ do
 
 					local function SetSelected(index)
 						SetDBValue("WorldMapPin_Size", index, true);
-
 						return (MenuResponse and MenuResponse.Refresh) or 2
 					end
 
@@ -88,10 +95,13 @@ do
 		end
 	end
 end
-do
+
+
+do  --PinController
 	PinController.pins = {};
 	PinController.mapDataProviders = {};
 	PinController.dbKeyXdataprovider = {};
+
 	local tinsert = table.insert;
 	local ipairs = ipairs;
 
@@ -100,11 +110,9 @@ do
 	end
 
 	function PinController:AddMapDataProvider(mapID, dataProvider)
-
 		if not self.mapDataProviders[mapID] then
 			self.mapDataProviders[mapID] = {};
 		end
-
 		tinsert(self.mapDataProviders[mapID], dataProvider);
 
 		if not self.dbKeyXdataprovider[dataProvider.OptionData.dbKey] then
@@ -120,11 +128,9 @@ do
 		if self.mapDataProviders then
 			local masterState = GetDBValue("WorldMapPin_TWW");
 			self.pinEnabled = masterState;
-
 			for mapID, dataProviders in pairs(self.mapDataProviders) do
 				for _, dataProvider in ipairs(dataProviders) do
 					dataProvider.enabled = masterState and GetDBValue(dataProvider.OptionData.dbKey);
-
 					if dataProvider.enabled then
 						anyEnabled = true;
 					end
@@ -135,7 +141,6 @@ do
 		if self.mapProcessors then
 			for processors in pairs(self.mapProcessors) do
 				processors.enabled = GetDBValue(processors.dbKey);
-
 				if processors.enabled then
 					anyEnabled = true;
 				end
@@ -155,14 +160,12 @@ do
 
 	function PinController:EnableMapDataProvider(dbKey, state)
 		local dataProvider = self.dbKeyXdataprovider[dbKey];
-
 		if dataProvider then
 			dataProvider.enabled = state == true or state == nil;
 		end
 	end
 
 	function PinController:DoesMapHaveData(mapID)
-
 		if mapID and self.mapDataProviders[mapID] then
 			for _, dataProvider in ipairs(self.mapDataProviders[mapID]) do
 				if dataProvider.enabled then
@@ -180,11 +183,9 @@ do
 		for i, dataProvider in ipairs(self.mapDataProviders[mapID]) do
 			if dataProvider.enabled then
 				pinData = dataProvider:GetPinDataForMap(mapID);
-
 				if pinData then
 					for _, data in ipairs(pinData) do
 						pin = MapFrame:AcquirePin(PIN_TEMPLATE_NAME, data);
-
 						if pin then
 							anyPins = true;
 							pin:SetSizeScale(pinSizeScale);
@@ -199,27 +200,23 @@ do
 
 	function PinController:GetFilterOptionsForCurrentMap()
 		local mapID = MapTracker:GetMapID();
-
 		if mapID and self.mapDataProviders[mapID] then
 			local options;
 			local n = 0;
-
 			for _, dataProvider in ipairs(self.mapDataProviders[mapID]) do
 				if not options then
 					options = {};
 				end
-
 				n = n + 1;
 				options[n] = dataProvider.OptionData;
+				--option = {name=, iconSetupFunc=, enabled=}
 			end
-
 			return options
 		end
 	end
 
 	function PinController:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t >= 0.2 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
@@ -228,12 +225,12 @@ do
 	end
 
 	function PinController:RequestUpdate()
+		--Called by sub module when data is recieved
 		self.t = 0;
 		self:SetScript("OnUpdate", self.OnUpdate);
 	end
 
 	function PinController:ListenEvents(state)
-
 		if state and not self.listening then
 			self.listening = true;
 			self:RegisterEvent("AREA_POIS_UPDATED");
@@ -246,16 +243,19 @@ do
 	end
 
 	function PinController:OnEvent(event, ...)
-
 		if event == "AREA_POIS_UPDATED" then
 			self:RequestUpdate();
 		end
 	end
 
 	function PinController:UpdatePinScale()
+
 	end
 
+
+	--Custom Pin Size
 	local PinSizeIndexSizeScale = {
+		--[pinSizeIndex] = scale,
 		[1] = 1.0,
 		[2] = 1.25,
 		[3] = 1.5,
@@ -263,11 +263,9 @@ do
 
 	function PinController:GetPinSizeChoices()
 		local tbl = {};
-
 		for i, scale in ipairs(PinSizeIndexSizeScale) do
 			tbl[i] = string.format("%.0f%%", scale * 100);
 		end
-
 		return tbl
 	end
 
@@ -280,32 +278,27 @@ do
 	end
 
 	function PinController:SetPinSizeIndex(index, useInput)
-
 		if not (index and PinSizeIndexSizeScale[index]) then
 			index = 1;
 		end
-
 		self.pinSizeIndex = index;
 		self.pinSizeScale = PinSizeIndexSizeScale[index];
-
 		if useInput then
 			MapTracker:OnMapChanged();
 		end
 	end
-
 	addon.CallbackRegistry:Register("SettingChanged.WorldMapPin_Size", PinController.SetPinSizeIndex, PinController);
 
-	function PinController:AddMapProcessor(processor)
 
+	--Generic Map Triggers
+	function PinController:AddMapProcessor(processor)
 		if not self.mapProcessors then
 			self.mapProcessors = {};
 		end
-
 		self.mapProcessors[processor] = true;
 	end
 
 	function PinController:TriggerMapProcessor(uiMapID)
-
 		if self.mapProcessors then
 			for processor in pairs(self.mapProcessors) do
 				processor:OnMapChanged(uiMapID, MapTracker.mapScale);
@@ -314,7 +307,6 @@ do
 	end
 
 	function PinController:TriggerModifierStateChanged()
-
 		if self.mapProcessors then
 			for processor in pairs(self.mapProcessors) do
 				if processor.OnModifiderStateChanged then
@@ -325,7 +317,6 @@ do
 	end
 
 	function PinController:TriggerCanvasScaleChanged(scale)
-
 		if self.mapProcessors then
 			for processor in pairs(self.mapProcessors) do
 				if processor.OnCanvasScaleChanged then
@@ -336,7 +327,6 @@ do
 	end
 
 	function PinController:RequestLoadSettings()
-
 		if not self.pauseUpdate then
 			self.pauseUpdate = true;
 			C_Timer.After(0, function()
@@ -346,12 +336,15 @@ do
 		end
 	end
 end
-do
+
+
+do  --WorldMapDataProvider
 	function WorldMapDataProvider:GetPinTemplate()
 		return PIN_TEMPLATE_NAME
 	end
 
 	function WorldMapDataProvider:OnShow()
+
 	end
 
 	function WorldMapDataProvider:OnHide()
@@ -359,10 +352,11 @@ do
 	end
 
 	function WorldMapDataProvider:OnEvent(event, ...)
+		--This significantly increase RAM usage count
+		--So we monitor Events using another frame (PinController)
 	end
 
 	function WorldMapDataProvider:RemoveAllIfNeeded()
-
 		if self.anyPins then
 			self:RemoveAllData();
 		end
@@ -380,7 +374,6 @@ do
 
 	function WorldMapDataProvider:RefreshAllDataIfPossible()
 		self:RemoveAllIfNeeded();
-
 		if not BlizzardUIUtil:IsViewingQuestDetails() then
 			self:ShowAllPins();
 		end
@@ -392,14 +385,16 @@ do
 	end
 
 	function WorldMapDataProvider:OnCanvasScaleChanged()
+		--Fires multiple times when opening WorldMapFrame
 		PinController:UpdatePinScale();
 	end
 end
+
+
 do
 	local MapScrollContainer = WorldMapFrame.ScrollContainer;
 
 	function MapTracker:Attach()
-
 		if not self.attached then
 			self.attached = true;
 			self:SetParent(MapFrame);
@@ -409,7 +404,6 @@ do
 	end
 
 	function MapTracker:Detach()
-
 		if self.attached then
 			self.attached = nil;
 			self.mapID = nil;
@@ -427,8 +421,8 @@ do
 
 		if self.t1 > 0.016 then
 			self.t1 = 0;
-			self.newMapID = MapFrame.mapID;
 
+			self.newMapID = MapFrame.mapID;
 			if self.newMapID ~= self.mapID then
 				self.mapID = self.newMapID;
 				self:OnMapChanged(self.mapID);
@@ -436,14 +430,12 @@ do
 			end
 
 			self.newScale = MapScrollContainer.targetScale;
-
 			if self.newScale ~= self.mapScale then
 				self.mapScale = self.newScale;
 				self:OnCanvasScaleChanged(self.mapScale);
 			end
 
 			self.newMaximized = MapFrame.isMaximized;
-
 			if self.newMaximized ~= self.maximized then
 				self.maximized = self.newMaximized;
 				self.anyChange = true;
@@ -453,7 +445,6 @@ do
 		if self.t2 > 0.1 then
 			self.t2 = 0;
 			self.detailsVisiblity = BlizzardUIUtil:IsViewingQuestDetails();
-
 			if self.detailsVisiblity ~= self.isViewingDetails then
 				self.isViewingDetails = self.detailsVisiblity;
 				self:OnViewingQuestDetailsChanged();
@@ -480,10 +471,8 @@ do
 	end
 
 	function MapTracker:OnEvent(event, ...)
-
 		if event == "MODIFIER_STATE_CHANGED" then
 			local key, down = ...
-
 			if down == 1 and (key == "LALT" or key == "RALT") then
 				PinController:TriggerModifierStateChanged();
 			end
@@ -512,7 +501,6 @@ do
 	end
 
 	function MapTracker:OnMapChanged(mapID)
-
 		if not mapID then
 			mapID = self:GetMapID();
 		end
@@ -534,13 +522,15 @@ do
 	end
 
 	function MapTracker:OnViewingQuestDetailsChanged()
-
 		if self.isViewingDetails then
+
 		else
 			self:OnMapChanged();
 		end
 	end
 end
+
+
 do
 	PlumberWorldMapPinMixin = CreateFromMixins(MapCanvasPinMixin);
 
@@ -548,6 +538,7 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnCreated()
+		--When frame being created
 		self.originalSetPassThroughButtons = self.SetPassThroughButtons;
 		self.SetPassThroughButtons = Dummy_SetPassThroughButtons;
 		self:AllowPassThroughRightButton(true);
@@ -555,17 +546,18 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnLoad()
+		--newPin (see MapCanvasMixin:AcquirePin)
 		self:SetScalingLimits(1, 1.0, 1.2);
-		self.pinFrameLevelType = "PIN_FRAME_LEVEL_GROUP_MEMBER";
+		self.pinFrameLevelType = "PIN_FRAME_LEVEL_GROUP_MEMBER";    --PIN_FRAME_LEVEL_VIGNETTE  PIN_FRAME_LEVEL_AREA_POI   PIN_FRAME_LEVEL_WAYPOINT_LOCATION  PIN_FRAME_LEVEL_GROUP_MEMBER
 		self.pinFrameLevelIndex = 1;
 		self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/SeedPlanting-Empty-Distant");
 	end
 
 	function PlumberWorldMapPinMixin:AllowPassThroughRightButton(unpackedPrimitiveType)
-
+		--Original "SetPassThroughButtons" (see SimpleScriptRegionAPI for details) has chance to taint when called
+		--So we overwrite it
 		if (not self.isRightButtonAllowed) and (not InCombatLockdown()) then
 			self.isRightButtonAllowed = true;
-
 			if self.originalSetPassThroughButtons then
 				self.originalSetPassThroughButtons(self, "RightButton");
 			end
@@ -585,33 +577,31 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnMouseLeave()
+		--BaseMapPoiPinMixin.OnMouseLeave(self);
 		TooltipFrame:Hide();
 	end
 
 	function PlumberWorldMapPinMixin:SetClickable(state)
-
 		if state ~= self.isClickable then
 			self.isClickable = state;
 		end
-
 		self:SetMouseClickEnabled(state);
 	end
 
 	function PlumberWorldMapPinMixin:OnAcquired(data)
-
 		if self.mixin ~= data.mixin then
 			self.mixin = data.mixin;
 			Mixin(self, data.mixin);
 		end
 
 		self:SetClickable(data.clickable);
+
 		self.data = data;
 		self:UpdatePosition();
 		self:Update();
 	end
 
 	function PlumberWorldMapPinMixin:UpdatePosition()
-
 		if self.data then
 			self:SetPosition(self.data.x, self.data.y);
 		end
@@ -652,11 +642,11 @@ do
 	function PlumberWorldMapPinMixin:AttachWidgetSetToTooltip(tooltip, widgetSetID, textRule)
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
 
+		--We only show TextWithState
 		if widgets then
 			for _, info in ipairs(widgets) do
 				if info.widgetType == 8 then
 					local widgetInfo = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo(info.widgetID);
-
 					if widgetInfo and widgetInfo.shownState ~= 0 and widgetInfo.text then
 						if (not textRule) or (textRule(widgetInfo.text)) then
 							local color = GetTextColorForEnabledState(widgetInfo.enabledState);
@@ -671,14 +661,17 @@ do
 
 	function PlumberWorldMapPinMixin:AddQuestTimeToTooltip(tooltip, questID)
 		if not questID then return end;
-		local formattedTime, color, secondsRemaining = WorldMap_GetQuestTimeForTooltip(questID);
 
+		local formattedTime, color, secondsRemaining = WorldMap_GetQuestTimeForTooltip(questID);
 		if formattedTime and color then
 			GameTooltip_AddColoredLine(tooltip, formattedTime, color);
 		end
 	end
 
+
+	--Overwrite by module
 	function PlumberWorldMapPinMixin:PostMouseEnter()
+
 	end
 
 	function PlumberWorldMapPinMixin:IsMouseClickEnabled()
@@ -686,16 +679,44 @@ do
 	end
 
 	function PlumberWorldMapPinMixin:OnMouseClickAction(mouseButton)
+
 	end
 
 	function PlumberWorldMapPinMixin:Update()
+
 	end
 end
+
+
+--Disabled. We only have one map pin module "PlayerPing" now
+--[[
 do
+	local function EnableMapPinSystem(state)
+		PinController:RequestLoadSettings();
+	end
+
+	local moduleData = {
+		name = addon.L["ModuleName WorldMapPin_TWW"],
+		dbKey = "WorldMapPin_TWW",
+		description = string.format(L["ModuleDescription WorldMapPin_TWW"], L["Bountiful Delve"], L["Special Assignment"]);
+		toggleFunc = EnableMapPinSystem,
+		categoryID = 1,
+		uiOrder = 1101,
+		moduleAddedTime = 1721730000,
+		categoryKeys = {
+			"Map",
+		},
+	};
+
+	addon.ControlCenter:AddModule(moduleData);
+end
+--]]
+
+
+do  --Dev Tool
 	local DevTool;
 
 	local function SavePOIPosition(poiData)
-
 		if not DevTool then
 			DevTool = CreateFrame("Frame");
 		end
@@ -703,9 +724,9 @@ do
 		DevTool.poiData = poiData;
 		DevTool.index = 0;
 		DevTool.t = 0;
+
 		DevTool:SetScript("OnUpdate", function(self, elapsed)
 			self.t = self.t + elapsed;
-
 			if self.t > 0.25 then
 				self.t = 0;
 			else
@@ -714,10 +735,8 @@ do
 
 			self.index = self.index + 1;
 			local data = self.poiData[self.index];
-
 			if not data then
 				self:SetScript("OnUpdate", nil);
-
 				return
 			end
 
@@ -737,6 +756,5 @@ do
 			end
 		end);
 	end
-
 	addon.SavePOIPosition = SavePOIPosition;
 end

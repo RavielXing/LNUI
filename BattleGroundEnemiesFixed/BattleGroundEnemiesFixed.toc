@@ -8,7 +8,7 @@
 ## Category: PVP相关
 ## Category-zhCN: PVP相关
 ## Category-zhTW: PVP相關
-## Version: 12.1.7.1
+## Version: 12.1.7.2
 ## Author: RBGDEV
 ## Notes: Credit to BattleGroundEnemies for the original code, author: Bullsei
 ## SavedVariables: BattleGroundEnemiesDB

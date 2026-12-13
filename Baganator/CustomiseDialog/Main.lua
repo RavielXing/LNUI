@@ -1,4 +1,8 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
+
+local SetSV, GetSV = addonTable.Utilities.SetSV, addonTable.Utilities.GetSV
+
 local IsRetailCheck = function()
   return addonTable.Constants.IsRetail
 end
@@ -9,6 +13,7 @@ end
 
 local GENERAL_OPTIONS = {
 }
+
 local LAYOUT_COMMON_OPTIONS = {
   {
     type = "dropdown",
@@ -88,6 +93,7 @@ local LAYOUT_COMMON_OPTIONS = {
     option = "setting_anchors",
   },
 }
+
 local LAYOUT_SIZE_OPTIONS = {
   {
     type = "slider",
@@ -134,6 +140,7 @@ local function GetButtonsOption(label, option, check)
   return {
     type = "dropdown",
     text = label,
+
     entries = {
       DEFAULT,
       HIDE,
@@ -146,6 +153,7 @@ local function GetButtonsOption(label, option, check)
       "show",
       "alt",
     },
+
     option = "buttons." .. option,
     check = check,
   }
@@ -171,12 +179,14 @@ local LAYOUT_BUTTON_OPTIONS = {
   GetButtonsOption(addonTable.Locales.ALL_CHARACTERS, "allCharacters"),
   GetButtonsOption(addonTable.Locales.BAG_SLOTS, "bagSlots"),
   { type = "spacing" },
+  --GetButtonsOption(addonTable.Locales.LOCK_ITEMS, "lockItems"),
   GetButtonsOption(addonTable.Locales.SWAP_LAYOUT, "swap"),
   GetButtonsOption(addonTable.Locales.GROUP_IDENTICAL_ITEMS,  "toggleGrouping"),
   GetButtonsOption(addonTable.Locales.TRANSFER, "transfer"),
   GetButtonsOption(addonTable.Locales.SORT, "sort"),
   GetButtonsOption(addonTable.Locales.CUSTOMISE, "customise"),
 }
+
 local ICON_OPTIONS = {
   {
     type = "checkbox",
@@ -310,6 +320,11 @@ local OPEN_CLOSE_OPTIONS = {
     text = addonTable.Locales.CHARACTER_PANEL,
     option = "auto_open.character_panel",
   },
+  {
+    type = "checkbox",
+    text = addonTable.Locales.SPELL_TARGETING_ITEM,
+    option = "auto_open.spell_targets_item",
+  },
 }
 local SORTING_OPTIONS = {
   {
@@ -366,6 +381,7 @@ local SORTING_OPTIONS = {
     option = "sort_ignore_bank_slots_count",
   },
 }
+
 table.sort(OPEN_CLOSE_OPTIONS, function(a, b)
   return a.text < b.text
 end)
@@ -374,11 +390,9 @@ local function GenerateFrames(options, parent)
   local lastFrame = nil
   local allFrames = {}
   local offsetY = 0
-
   for _, option in ipairs(options) do
     if not option.check or option.check() then
       local frame
-
       if option.type == "checkbox" then
         frame = addonTable.CustomiseDialog.Components.GetCheckbox(parent, option.text, 20, function(checked)
           addonTable.Config.Set(option.option, checked)
@@ -388,7 +402,6 @@ local function GenerateFrames(options, parent)
         frame:SetPoint("RIGHT", parent, -40, 0)
       elseif option.type == "slider" then
         frame = addonTable.CustomiseDialog.Components.GetSlider(parent, option.text, option.min, option.max, option.scale, function(value)
-
           if option.valuePattern then
             return option.valuePattern:format(value * (option.scale or 1))
           else
@@ -397,7 +410,6 @@ local function GenerateFrames(options, parent)
         end, function(value)
           addonTable.Config.Set(option.option, value)
         end)
-
         frame:SetPoint("TOP", lastFrame, "BOTTOM", 0, offsetY)
       elseif option.type == "dropdown" then
         frame = addonTable.CustomiseDialog.GetBasicDropdown(parent)
@@ -409,7 +421,6 @@ local function GenerateFrames(options, parent)
       elseif option.type == "spacing" then
         offsetY = -30
       end
-
       if frame then
         frame.option = option.option
         offsetY = 0
@@ -457,6 +468,7 @@ local function GetWrapperFrame(parent)
   frame:SetPoint("RIGHT")
   frame:SetPoint("BOTTOM")
   frame:Hide()
+
   table.insert(parent.Views, frame)
 
   return frame
@@ -476,10 +488,12 @@ function BaganatorCustomiseDialogMixin:OnLoad()
   end
 
   self:SetTitle(addonTable.Locales.CUSTOMISE_BAGANATOR)
+
   self.Tabs = {}
   self.Views = {}
   self.lowestFrames = {}
   self.optionFrames = {}
+
   self:SetupGeneral()
   self:SetupLayout()
   self:SetupTheme()
@@ -487,10 +501,13 @@ function BaganatorCustomiseDialogMixin:OnLoad()
   self:SetupOpenClose()
   self:SetupSorting()
   self:SetupCategoriesOptions()
+
   PanelTemplates_SetNumTabs(self, #self.Tabs)
+
   self:RegisterForDrag("LeftButton")
   self:SetMovable(true)
   self:SetClampedToScreen(true)
+
   addonTable.Skins.AddFrame("ButtonFrame", self, {"customise"})
 end
 
@@ -505,37 +522,44 @@ function BaganatorCustomiseDialogMixin:OnDragStop()
 end
 
 function BaganatorCustomiseDialogMixin:SetIndex(index)
-
   for _, v in ipairs(self.Views) do
     v:Hide()
   end
-
   self.Views[index]:Show()
+
   PanelTemplates_SetTab(self, index)
   self.lastIndex = index
 end
 
 function BaganatorCustomiseDialogMixin:SetupGeneral()
   local tab = GetTab(self, addonTable.Locales.GENERAL)
+
   local frame = GetWrapperFrame(self)
+
   local infoInset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
+
   local options = CopyTable(GENERAL_OPTIONS)
+
   do
     infoInset:SetPoint("TOP")
     infoInset:SetPoint("LEFT", 20 + addonTable.Constants.ButtonFrameOffset, 0)
     infoInset:SetPoint("RIGHT", -20, 0)
     infoInset:SetHeight(75)
     addonTable.Skins.AddFrame("InsetFrame", infoInset)
+
     local logo = infoInset:CreateTexture(nil, "ARTWORK")
     logo:SetTexture("Interface\\AddOns\\Baganator\\Assets\\logo")
     logo:SetSize(52, 52)
     logo:SetPoint("LEFT", 8, 0)
+
     local name = infoInset:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
     name:SetText(addonTable.Locales.BAGANATOR)
     name:SetPoint("TOPLEFT", logo, "TOPRIGHT", 10, 0)
+
     local credit = infoInset:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     credit:SetText(addonTable.Locales.BY_PLUSMOUSE)
     credit:SetPoint("BOTTOMLEFT", name, "BOTTOMRIGHT", 5, 0)
+
     local discordButton = CreateFrame("Button", nil, infoInset, "UIPanelDynamicResizeButtonTemplate")
     discordButton:SetText(addonTable.Locales.JOIN_THE_DISCORD)
     DynamicResizeButton_Resize(discordButton)
@@ -543,28 +567,25 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     discordButton:SetScript("OnClick", function()
       addonTable.Dialogs.ShowCopy("https://discord.gg/P2YwS8pM2N")
     end)
-
     addonTable.Skins.AddFrame("Button", discordButton)
     local discordText = infoInset:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     discordText:SetPoint("LEFT", discordButton, "RIGHT", 10, 0)
     discordText:SetText(addonTable.Locales.DISCORD_DESCRIPTION)
   end
+
   do
     local junkPlugins = {
       {label = addonTable.Locales.POOR_QUALITY, id = "poor_quality"},
     }
-
     for id, pluginDetails in pairs(addonTable.API.JunkPlugins) do
       table.insert(junkPlugins, {
         label = pluginDetails.label,
         id = id,
       })
     end
-
     table.sort(junkPlugins, function(a, b)
       return a.label < b.label
     end)
-
     local dropdown = {
       type = "dropdown",
       text = addonTable.Locales.JUNK_DETECTION_2,
@@ -572,34 +593,30 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
       entries = {},
       values = {},
     }
-
     for _, pluginInfo in ipairs(junkPlugins) do
       table.insert(dropdown.entries, pluginInfo.label)
       table.insert(dropdown.values, pluginInfo.id)
     end
-
     if addonTable.API.JunkPlugins[addonTable.Config.Get("junk_plugin")] == nil then
       addonTable.Config.ResetOne("junk_plugin")
     end
 
     table.insert(options, dropdown)
   end
+
   do
     local upgradePlugins = {
       {label = addonTable.Locales.NONE, id = "none"},
     }
-
     for id, pluginDetails in pairs(addonTable.API.UpgradePlugins) do
       table.insert(upgradePlugins, {
         label = pluginDetails.label,
         id = id,
       })
     end
-
     table.sort(upgradePlugins, function(a, b)
       return a.label < b.label
     end)
-
     local dropdown = {
       type = "dropdown",
       text = addonTable.Locales.UPGRADE_DETECTION,
@@ -607,12 +624,10 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
       entries = {},
       values = {},
     }
-
     for _, pluginInfo in ipairs(upgradePlugins) do
       table.insert(dropdown.entries, pluginInfo.label)
       table.insert(dropdown.values, pluginInfo.id)
     end
-
     if addonTable.API.UpgradePlugins[addonTable.Config.Get("upgrade_plugin")] == nil then
       addonTable.Config.ResetOne("upgrade_plugin")
     end
@@ -621,6 +636,7 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
   end
 
   local allFrames = {infoInset}
+
   do
     local function GetTipsSection(rowContainer, details)
       local header = rowContainer:CreateFontString(nil, "ARTWORK", "GameFontHighlightMedium")
@@ -642,17 +658,14 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
       rowContainer:SetPoint("LEFT", 35 + addonTable.Constants.ButtonFrameOffset, 0)
       rowContainer:SetPoint("RIGHT", -35, 0)
       rowContainer:SetHeight(110)
-
       for _, row in ipairs(GetTipsSection(rowContainer, details1)) do
         row:SetPoint("LEFT")
         row:SetPoint("RIGHT", rowContainer, "CENTER", -15, 0)
       end
-
       for _, row in ipairs(GetTipsSection(rowContainer, details2)) do
         row:SetPoint("RIGHT")
         row:SetPoint("LEFT", rowContainer, "CENTER", 15, 0)
       end
-
       return rowContainer
     end
 
@@ -672,18 +685,18 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
         text = addonTable.Locales.TIPS_THEMES,
       }),
     }
-
     for _, row in ipairs(tipsRows) do
       row:SetPoint("TOP", allFrames[#allFrames], "BOTTOM")
       table.insert(allFrames, row)
     end
-
     tipsRows[1]:SetPoint("TOP", allFrames[#allFrames - #tipsRows], "BOTTOM", 0, -30)
+
     local searchHelpButton = CreateFrame("Button", nil, tipsRows[1], "BaganatorHelpButtonTemplate")
     searchHelpButton:SetPoint("TOP", 0, -2)
     searchHelpButton:SetPoint("RIGHT", tipsRows[1], "CENTER", -15, 0)
     searchHelpButton:SetScript("OnClick", function() addonTable.Help.ShowSearchDialog() end)
   end
+
   do
     local DONATE_OPTIONS = {{
       type = "header",
@@ -693,6 +706,7 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     local optionFrames = GenerateFrames(DONATE_OPTIONS, frame)
     optionFrames[1]:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, 0)
     tAppendAll(allFrames, optionFrames)
+
     local donateFrame = CreateFrame("Frame", nil, frame)
     donateFrame:SetPoint("LEFT")
     donateFrame:SetPoint("RIGHT")
@@ -702,6 +716,7 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     text:SetPoint("RIGHT", donateFrame, "CENTER", -50, 0)
     text:SetText(addonTable.Locales.DONATE)
     text:SetJustifyH("RIGHT")
+
     local button = CreateFrame("Button", nil, donateFrame, "UIPanelDynamicResizeButtonTemplate")
     button:SetText(addonTable.Locales.LINK)
     DynamicResizeButton_Resize(button)
@@ -709,7 +724,6 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     button:SetScript("OnClick", function()
       addonTable.Dialogs.ShowCopy("https://linktr.ee/plusmouse")
     end)
-
     addonTable.Skins.AddFrame("Button", button)
     table.insert(allFrames, donateFrame)
   end
@@ -718,34 +732,29 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
   profileDropdown.Label:SetText(addonTable.Locales.PROFILES)
   do
     profileDropdown.SetValue = nil
+
     local clone = false
-
     local function ValidateAndCreate(profileName)
-
-      if profileName ~= "" and BAGANATOR_CONFIG.Profiles[profileName] == nil then
+      if profileName ~= "" and GetSV("BAGANATOR_CONFIG").Profiles[profileName] == nil then
         addonTable.Config.MakeProfile(profileName, clone)
         profileDropdown.DropDown:GenerateMenu()
-
         if not clone then
           self:Hide()
           addonTable.ShowWelcome()
         end
       end
     end
-
     profileDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
     profileDropdown.DropDown:SetupMenu(function(menu, rootDescription)
       local profiles = addonTable.Config.GetProfileNames()
       table.sort(profiles, function(a, b) return a:lower() < b:lower() end)
-
       for _, name in ipairs(profiles) do
         local button = rootDescription:CreateRadio(name ~= "DEFAULT" and name or LIGHTBLUE_FONT_COLOR:WrapTextInColorCode(DEFAULT), function()
-          return BAGANATOR_CURRENT_PROFILE == name
+          return GetSV("BAGANATOR_CURRENT_PROFILE") == name
         end, function()
           addonTable.Config.ChangeProfile(name)
         end)
-
-        if name ~= "DEFAULT" and name ~= BAGANATOR_CURRENT_PROFILE then
+        if name ~= "DEFAULT" and name ~= GetSV("BAGANATOR_CURRENT_PROFILE") then
           button:AddInitializer(function(button, description, menu)
             local delete = MenuTemplates.AttachAutoHideButton(button, "transmog-icon-remove")
             delete:SetPoint("RIGHT")
@@ -757,27 +766,24 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
                 addonTable.Config.DeleteProfile(name)
               end)
             end)
-
             MenuUtil.HookTooltipScripts(delete, function(tooltip)
               GameTooltip_SetTitle(tooltip, DELETE);
             end);
           end)
         end
       end
-
       rootDescription:CreateButton(NORMAL_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.NEW_PROFILE_CLONE), function()
         clone = true
         addonTable.Dialogs.ShowEditBox(addonTable.Locales.ENTER_PROFILE_NAME, ACCEPT, CANCEL, ValidateAndCreate)
       end)
-
       rootDescription:CreateButton(NORMAL_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.NEW_PROFILE_BLANK), function()
         clone = false
         addonTable.Dialogs.ShowEditBox(addonTable.Locales.ENTER_PROFILE_NAME, ACCEPT, CANCEL, ValidateAndCreate)
       end)
     end)
   end
-
   table.insert(allFrames, profileDropdown)
+
   do
     local exportButton = CreateFrame("Button", nil, frame, "UIPanelDynamicResizeButtonTemplate")
     exportButton:SetPoint("TOPLEFT", allFrames[#allFrames], "BOTTOM", -33, -10)
@@ -788,21 +794,17 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
       tmp.addon = "Baganator"
       tmp.version = 3
       tmp.kind = "profile"
-
       for key in pairs(addonTable.Config.MapKeysForExport) do
         local new = {}
-
         for k, v in pairs(tmp[key]) do
           new[tostring(k)] = v
         end
-
         tmp[key] = new
       end
-
       addonTable.Dialogs.ShowCopy("BGR!1!" .. C_EncodingUtil.EncodeBase64(C_EncodingUtil.CompressString(C_EncodingUtil.SerializeCBOR(tmp))))
     end)
-
     addonTable.Skins.AddFrame("Button", exportButton)
+
     local importButton = CreateFrame("Button", nil, frame, "UIPanelDynamicResizeButtonTemplate")
     importButton:SetPoint("TOPRIGHT", allFrames[#allFrames], "BOTTOM", -45, -10)
     importButton:SetText(addonTable.Locales.IMPORT)
@@ -810,63 +812,46 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     importButton:SetScript("OnClick", function()
       addonTable.CustomiseDialog.ShowImportDialog(function(text)
         local import
-
         if text:sub(1, 1) == "{" then
           local status
           status, import = pcall(C_EncodingUtil.DeserializeJSON, text)
-
           if not status or type(import) ~= "table" or import.addon ~= "Baganator" then
             addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
-
             return
           end
         else
           local prefix = text:match("^BGR!1!")
-
           if not prefix then
             addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
-
             return
           end
-
           local status, decoded = pcall(C_EncodingUtil.DecodeBase64, text:sub(7))
-
           if not status then
             addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
-
             return
           end
-
           local status, decompressed = pcall(C_EncodingUtil.DecompressString, decoded)
-
           if not status then
             addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
-
             return
           end
-
           status, import = pcall(C_EncodingUtil.DeserializeCBOR, decompressed)
-
           if not status or type(import) ~= "table" or import.addon ~= "Baganator" then
             addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
-
             return
           end
         end
-
         if import.version <= 2 or import.kind == "categories" then
           addonTable.CustomiseDialog.ImportData(import)
         elseif import.kind == "profile" then
           addonTable.Dialogs.ShowDualChoice(addonTable.Locales.OVERWRITE_CURRENT_PROFILE, addonTable.Locales.OVERWRITE, addonTable.Locales.MAKE_NEW,
             function()
-              addonTable.CustomiseDialog.ImportData(import, BAGANATOR_CURRENT_PROFILE, true)
+              addonTable.CustomiseDialog.ImportData(import, GetSV("BAGANATOR_CURRENT_PROFILE"), true)
               profileDropdown.DropDown:GenerateMenu()
             end,
-
             function()
               addonTable.Dialogs.ShowEditBox(addonTable.Locales.ENTER_THE_NEW_PROFILE_NAME, OKAY, CANCEL, function(value)
-
-                if BAGANATOR_CONFIG.Profiles[value] == nil then
+                if GetSV("BAGANATOR_CONFIG").Profiles[value] == nil then
                   addonTable.CustomiseDialog.ImportData(import, value, false)
                   profileDropdown.DropDown:GenerateMenu()
                 else
@@ -878,12 +863,13 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
         end
       end)
     end)
-
     addonTable.Skins.AddFrame("Button", importButton)
   end
+
   do
     local optionFrames = GenerateFrames(options, frame)
     optionFrames[1]:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -70)
+
     tAppendAll(allFrames, optionFrames)
   end
 
@@ -904,13 +890,11 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     button:SetScript("OnClick", function()
       Settings.OpenToCategory(Syndicator.OptionsCategory:GetID())
     end)
-
     addonTable.Skins.AddFrame("Button", button)
     table.insert(allFrames, tooltipButtonFrame)
   end
 
   frame:SetScript("OnShow", function()
-
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -930,24 +914,26 @@ end
 
 function BaganatorCustomiseDialogMixin:SetupIcon()
   local tab = GetTab(self, addonTable.Locales.ICONS)
+
   local frame = GetWrapperFrame(self)
+
   local allFrames = GenerateFrames(ICON_OPTIONS, frame)
+
   local cornersEditor = addonTable.CustomiseDialog.GetCornersEditor(frame)
   cornersEditor:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -3)
   table.insert(allFrames, cornersEditor)
-  local itemButton
 
+  local itemButton
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     itemButton = CreateFrame("ItemButton", nil, frame)
   else
     itemButton = CreateFrame("Button", nil, frame, "ItemButtonTemplate")
   end
-
   itemButton.SlotBackground = itemButton:CreateTexture(nil, "BACKGROUND")
   itemButton:SetPoint("CENTER", cornersEditor, 0, 0)
   addonTable.Skins.AddFrame("ItemButton", itemButton)
-  frame:SetScript("OnShow", function()
 
+  frame:SetScript("OnShow", function()
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -960,10 +946,12 @@ end
 
 function BaganatorCustomiseDialogMixin:SetupOpenClose()
   local tab = GetTab(self, addonTable.Locales.AUTO_OPEN)
-  local frame = GetWrapperFrame(self)
-  local allFrames = GenerateFrames(OPEN_CLOSE_OPTIONS, frame)
-  frame:SetScript("OnShow", function()
 
+  local frame = GetWrapperFrame(self)
+
+  local allFrames = GenerateFrames(OPEN_CLOSE_OPTIONS, frame)
+
+  frame:SetScript("OnShow", function()
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -976,8 +964,11 @@ end
 
 function BaganatorCustomiseDialogMixin:SetupSorting()
   local tab = GetTab(self, addonTable.Locales.SORTING)
+
   local options = CopyTable(SORTING_OPTIONS)
+
   local frame = GetWrapperFrame(self)
+
   do
     local commonModes = {
       {"type", addonTable.Locales.ITEM_TYPE},
@@ -986,6 +977,7 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
       {"item-level", addonTable.Locales.ITEM_LEVEL},
       {"expansion", addonTable.Locales.EXPANSION},
     }
+
     local rawModes = {
       {"combine_stacks_only", addonTable.Locales.COMBINE_STACKS_ONLY},
     }
@@ -993,11 +985,13 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
     for id, details in pairs(addonTable.API.ExternalContainerSorts) do
       table.insert(rawModes, {id, details.label})
     end
-
     tAppendAll(rawModes, commonModes)
+
     table.insert(commonModes, {"manual", addonTable.Locales.MANUAL})
+
     table.sort(commonModes, function(a, b) return a[2] < b[2] end)
     table.sort(rawModes, function(a, b) return a[2] < b[2] end)
+
     local category = {
       type = "dropdown",
       text = addonTable.Locales.CATEGORY_SORT_METHOD,
@@ -1005,6 +999,7 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
       entries = {},
       values = {},
     }
+
     local raw = {
       type = "dropdown",
       text = addonTable.Locales.SORT_METHOD_2,
@@ -1040,8 +1035,8 @@ function BaganatorCustomiseDialogMixin:SetupSorting()
   end
 
   local allFrames = GenerateFrames(options, frame)
-  frame:SetScript("OnShow", function()
 
+  frame:SetScript("OnShow", function()
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -1054,11 +1049,11 @@ end
 
 local function GetLayoutCommonTab(parent)
   local frame = CreateFrame("Frame", nil, parent)
+
   local allFrames = GenerateFrames(LAYOUT_COMMON_OPTIONS, frame)
   frame.allFrames = allFrames
 
   local function UpdateValues()
-
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -1067,14 +1062,11 @@ local function GetLayoutCommonTab(parent)
   end
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
-
     if settingName == "bag_view_type" or settingName == "bank_view_type" then
       local value = addonTable.Config.Get(settingName)
-
       if value ~= addonTable.Config.Get("view_type") then
         addonTable.Config.Set("view_type", "unset")
       end
-
       UpdateValues()
     elseif settingName == "category_item_grouping" then
       UpdateValues()
@@ -1089,10 +1081,11 @@ local function GetLayoutCommonTab(parent)
   frame.ResetFramePositions:SetScript("OnClick", function()
     addonTable.CallbackRegistry:TriggerEvent("ResetFramePositions")
   end)
-
   frame.ResetFramePositions:SetFrameLevel(10000)
   addonTable.Skins.AddFrame("Button", frame.ResetFramePositions)
+
   resetAnchor.checkBox.HoverBackground:SetPoint("RIGHT", frame.ResetFramePositions, "LEFT")
+
   frame:SetScript("OnShow", UpdateValues)
 
   return frame
@@ -1100,11 +1093,11 @@ end
 
 local function GetLayoutSizingTab(parent)
   local frame = CreateFrame("Frame", nil, parent)
+
   local allFrames = GenerateFrames(LAYOUT_SIZE_OPTIONS, frame)
   frame.allFrames = allFrames
 
   local function UpdateValues()
-
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -1113,14 +1106,11 @@ local function GetLayoutSizingTab(parent)
   end
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
-
     if settingName == "bag_view_type" or settingName == "bank_view_type" then
       local value = addonTable.Config.Get(settingName)
-
       if value ~= addonTable.Config.Get("view_type") then
         addonTable.Config.Set("view_type", "unset")
       end
-
       UpdateValues()
     end
   end)
@@ -1132,11 +1122,11 @@ end
 
 local function GetLayoutButtonsTab(parent)
   local frame = CreateFrame("Frame", nil, parent)
+
   local allFrames = GenerateFrames(LAYOUT_BUTTON_OPTIONS, frame)
   frame.allFrames = allFrames
 
   local function UpdateValues()
-
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -1145,14 +1135,11 @@ local function GetLayoutButtonsTab(parent)
   end
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
-
     if settingName == "bag_view_type" or settingName == "bank_view_type" then
       local value = addonTable.Config.Get(settingName)
-
       if value ~= addonTable.Config.Get("view_type") then
         addonTable.Config.Set("view_type", "unset")
       end
-
       UpdateValues()
     end
   end)
@@ -1166,36 +1153,37 @@ function BaganatorCustomiseDialogMixin:SetupLayout()
   local tab = GetTab(self, addonTable.Locales.LAYOUT)
   local frame = GetWrapperFrame(self)
   frame:SetPoint("TOP", 0, -60)
+
   local tabContainers = {
     {name = addonTable.Locales.COMMON, generator = GetLayoutCommonTab},
     {name = addonTable.Locales.SIZING, generator = GetLayoutSizingTab},
     {name = addonTable.Locales.BUTTONS, generator = GetLayoutButtonsTab},
   }
-  local container = addonTable.CustomiseDialog.GetSubTabsContainer(frame, tabContainers)
 
+  local container = addonTable.CustomiseDialog.GetSubTabsContainer(frame, tabContainers)
   for _, wrapper in ipairs(container.wrappers) do
     table.insert(self.lowestFrames, wrapper.allFrames[#wrapper.allFrames])
   end
 
   return frame
+
 end
 
 function BaganatorCustomiseDialogMixin:SetupTheme()
   local tab = GetTab(self, addonTable.Locales.THEME)
-  local chooseSkinValues = {}
 
+  local chooseSkinValues = {}
   for key in pairs(addonTable.Skins.availableSkins) do
     table.insert(chooseSkinValues, key)
   end
-
   table.sort(chooseSkinValues)
   local chooseSkinEntries = {}
-
   for _, key in ipairs(chooseSkinValues) do
     table.insert(chooseSkinEntries, addonTable.Skins.availableSkins[key].label)
   end
 
   local options = {}
+
   table.insert(options, {
     type = "dropdown",
     text = addonTable.Locales.THEME,
@@ -1203,22 +1191,21 @@ function BaganatorCustomiseDialogMixin:SetupTheme()
     entries = chooseSkinEntries,
     values = chooseSkinValues,
   })
-  local currentSkinKey = addonTable.Config.Get(addonTable.Config.Options.CURRENT_SKIN)
 
+  local currentSkinKey = addonTable.Config.Get(addonTable.Config.Options.CURRENT_SKIN)
   for _, opt in ipairs(addonTable.Skins.availableSkins[currentSkinKey].options) do
     local processedOpt = CopyTable(opt)
-
     if processedOpt.option then
        processedOpt.option = "skins." .. currentSkinKey .. "." ..  processedOpt.option
     end
-
     table.insert(options,  processedOpt)
   end
 
   local frame = GetWrapperFrame(self)
-  local allFrames = GenerateFrames(options, frame)
-  frame:SetScript("OnShow", function()
 
+  local allFrames = GenerateFrames(options, frame)
+
+  frame:SetScript("OnShow", function()
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
@@ -1238,8 +1225,11 @@ end
 
 function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
   local tab = GetTab(self, addonTable.Locales.CATEGORIES)
+
   local frame = GetWrapperFrame(self)
+
   local allFrames = {}
+
   local showAddButtons, editorHeader = unpack(GenerateFrames({{
     type = "dropdown",
     text = addonTable.Locales.SHOW_ADD_BUTTONS,
@@ -1264,34 +1254,41 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
   editorHeader:SetPoint("LEFT", frame, "CENTER", addonTable.Constants.ButtonFrameOffset, 0)
   editorHeader:SetPoint("RIGHT", frame, -28, 0)
   table.insert(allFrames, editorHeader)
+
   showAddButtons:SetPoint("RIGHT", frame, -28, 0)
   showAddButtons.DropDown:SetWidth(155)
   showAddButtons:SetPoint("LEFT", frame, "CENTER", addonTable.Constants.ButtonFrameOffset - 10, 0)
+
   local editors = {}
+
   local categoriesEditor = CreateFrame("Frame", nil, frame, "BaganatorCustomiseDialogCategoriesEditorTemplate")
   categoriesEditor:SetPoint("TOP", editorHeader, "BOTTOM")
   categoriesEditor:SetPoint("RIGHT", frame, -28, 0)
   categoriesEditor:SetPoint("LEFT", frame, "CENTER", addonTable.Constants.ButtonFrameOffset - 10, 0)
   editors["EditCategory"] = categoriesEditor
   table.insert(allFrames, categoriesEditor)
+
   local categoriesSectionEditor = CreateFrame("Frame", nil, frame, "BaganatorCustomiseDialogCategoriesSectionEditorTemplate")
   categoriesSectionEditor:SetPoint("TOP", editorHeader, "BOTTOM")
   categoriesSectionEditor:SetPoint("RIGHT", frame, -28, 0)
   categoriesSectionEditor:SetPoint("LEFT", frame, "CENTER", addonTable.Constants.ButtonFrameOffset - 10, 0)
   editors["EditCategorySection"] = categoriesSectionEditor
   table.insert(allFrames, categoriesSectionEditor)
+
   local categoriesRecentEditor = addonTable.CustomiseDialog.GetCategoriesRecentEditor(frame)
   categoriesRecentEditor:SetPoint("TOP", editorHeader, "BOTTOM")
   categoriesRecentEditor:SetPoint("RIGHT", frame, -28, 0)
   categoriesRecentEditor:SetPoint("LEFT", frame, "CENTER", addonTable.Constants.ButtonFrameOffset - 10, 0)
   editors["EditCategoryRecent"] = categoriesRecentEditor
   table.insert(allFrames, categoriesRecentEditor)
+
   local categoriesEmptyEditor = addonTable.CustomiseDialog.GetCategoriesEmptyEditor(frame)
   categoriesEmptyEditor:SetPoint("TOP", editorHeader, "BOTTOM")
   categoriesEmptyEditor:SetPoint("RIGHT", frame, -28, 0)
   categoriesEmptyEditor:SetPoint("LEFT", frame, "CENTER", addonTable.Constants.ButtonFrameOffset - 10, 0)
   editors["EditCategoryEmpty"] = categoriesEmptyEditor
   table.insert(allFrames, categoriesEmptyEditor)
+
   local categoriesDividerEditor = CreateFrame("Frame", nil, frame, "BaganatorCustomiseDialogCategoriesDividerEditorTemplate")
   categoriesDividerEditor:SetPoint("TOP", editorHeader, "BOTTOM")
   categoriesDividerEditor:SetPoint("RIGHT", frame, -28, 0)
@@ -1300,22 +1297,17 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
   table.insert(allFrames, categoriesDividerEditor)
 
   local function ShowEditor(event)
-
     for key, editor in pairs(editors) do
       editor:SetShown(key == event)
     end
   end
-
   for event, editor in pairs(editors) do
     addonTable.CallbackRegistry:RegisterCallback(event, function()
-
       if not self:IsVisible() then
         return
       end
-
       ShowEditor(event)
     end)
-
     editor.Return = function()
       categoriesEditor:Disable()
       ShowEditor("EditCategory")
@@ -1328,8 +1320,8 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
   table.insert(allFrames, categoriesOrder)
   categoriesOrder:SetPoint("LEFT", frame, addonTable.Constants.ButtonFrameOffset + 20, 0)
   categoriesOrder:SetPoint("RIGHT", frame, "CENTER")
-  addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
 
+  addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
     if frame:IsVisible() and tIndexOf(addonTable.CategoryViews.Constants.RedisplaySettings, settingName) ~= nil then
       if addonTable.Config.Get("bag_view_type") ~= "category" and addonTable.Config.Get("bank_view_type") ~= "category" then
         addonTable.Dialogs.ShowConfirm(addonTable.Locales.ENABLE_CATEGORY_MODE_WARNING, ENABLE, CANCEL, function()
@@ -1345,20 +1337,18 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
     frame:UnregisterEvent("PLAYER_LOGOUT")
   end)
-
+  -- Ensure the setting resets if the player does /reload  or /logout
   frame:SetScript("OnEvent", function()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
   end)
-
   frame:SetScript("OnShow", function()
-
     for _, frame in ipairs(allFrames) do
       if frame.SetValue then
         frame:SetValue(addonTable.Config.Get(frame.option))
       end
     end
-
     ShowEditor("EditCategory")
+
     prevTooltips = {
       keywords = addonTable.Config.Get(addonTable.Config.Options.DEBUG_KEYWORDS),
     }
@@ -1371,7 +1361,6 @@ end
 
 function BaganatorCustomiseDialogMixin:RefreshOptions()
   local bottom = self.lowestFrames[1]:GetBottom()
-
   for _, f in ipairs(self.lowestFrames) do
     bottom = math.min(bottom, f:GetBottom())
   end
@@ -1382,8 +1371,11 @@ end
 function BaganatorCustomiseDialogMixin:OnShow()
   self:SetIndex(self.lastIndex or 1)
   self:RefreshOptions()
+
   local tabsWidth = self.Tabs[#self.Tabs]:GetRight() - self.Tabs[1]:GetLeft()
+
   self:SetWidth(math.max(self:GetWidth(), tabsWidth + 20))
+
   addonTable.Gamepad.AnnounceShow(self)
 end
 

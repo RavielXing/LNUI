@@ -6,9 +6,11 @@ end
 
 local actionButtons = addonTable.Constants.ActionButtons
 local bonusActionButtons = addonTable.Constants.BonusActionButtons
+
 local mapping = addonTable.Constants.ActionButtonsRemapping.Default
 local useActionsAsIndex = false
 local style = "actionBarBlizzard"
+
 addonTable.Utilities.OnAddonLoaded("ElvUI", function()
   mapping = addonTable.Constants.ActionButtonsRemapping.ElvUI
   style = "actionBarSquare"
@@ -24,6 +26,7 @@ addonTable.Designer.ActionBarsMixin = {}
 
 function addonTable.Designer.ActionBarsMixin:OnLoad()
   self:SetScript("OnEvent", self.OnEvent)
+
   self.pools = {
     icon = addonTable.Display.GeneratePool(addonTable.Designer.IconMixin, ""),
     stack = addonTable.Display.GeneratePool(addonTable.Display.StackMixin, ""),
@@ -34,28 +37,25 @@ function addonTable.Designer.ActionBarsMixin:OnLoad()
       b:SetScale(0.7)
       f.button = b
     end),
-
     wrappers = CreateFramePool("Frame", UIParent),
   }
+
   self.auraFrame = addonTable.Designer.GetAuraDialog()
   self.hoverMarker = addonTable.Designer.GetSelectorMarker(CreateFrame("Frame", nil, UIParent), false)
   self.hoverMarker:SetFrameLevel(9999)
-  addonTable.CallbackRegistry:RegisterCallback("Designer.Open", function()
 
+  addonTable.CallbackRegistry:RegisterCallback("Designer.Open", function()
     if addonTable.Config.Get(addonTable.Config.Options.APPLY_ACTION_BAR_WIDGETS) then
       self.open = true
       self:Layout()
       self:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
     end
   end)
-
   addonTable.CallbackRegistry:RegisterCallback("Designer.Layout", function()
-
     if self.open then
       self:Layout()
     end
   end)
-
   addonTable.CallbackRegistry:RegisterCallback("Designer.Close", function()
     self:Delayout()
     self:UnregisterEvent("UPDATE_BONUS_ACTIONBAR")
@@ -71,12 +71,12 @@ function addonTable.Designer.ActionBarsMixin:GetIcon(details)
   icon:Setup(details)
   icon:SetScale(details.scale)
   icon.DebuffBorder:Hide()
-
   return icon
 end
 
 function addonTable.Designer.ActionBarsMixin:Layout()
   self:Delayout()
+
   local assignments = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS_ASSIGNMENTS)
   local specID = addonTable.Utilities.GetSpecID()
   local associations = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)[specID][assignments[specID]]
@@ -90,12 +90,11 @@ function addonTable.Designer.ActionBarsMixin:Layout()
   for _, info in pairs(actionButtons) do
     for index = 1, info.count do
       local buttonWidget = info.widgetPrefix and _G[(mapping[info.widgetPrefix] or info.widgetPrefix) .. (index + (useActionsAsIndex and info.start - 1 or 0))]
-
       if buttonWidget and buttonWidget:IsVisible() then
         local action = buttonWidget:CalculateAction()
         local actionType, id, subType = GetActionInfo(action)
-        local details
 
+        local details
         if actionType == "spell" or actionType == "macro" and subType == "spell"then
           details = associations.mapping.ability[C_Spell.GetBaseSpell(id)]
         elseif actionType == "item" or actionType == "macro" and subType == "item"then
@@ -105,7 +104,6 @@ function addonTable.Designer.ActionBarsMixin:Layout()
         local widget
         local width = buttonWidget:GetWidth()
         local scale = width * buttonWidget:GetEffectiveScale() / UIParent:GetEffectiveScale() / (addonTable.Constants.nativeSize - 4)
-
         if details then
           if details.kind == "icon" then
             widget = self:GetIcon(details)
@@ -120,8 +118,8 @@ function addonTable.Designer.ActionBarsMixin:Layout()
           widget:SetParent(wrapper)
           wrapper:SetFrameLevel(300)
           wrapper:SetScale(scale)
-          widget:SetPoint("CENTER", buttonWidget)
 
+          widget:SetPoint("CENTER", buttonWidget)
           if widget.ApplySize then
             widget:ApplySize()
           end
@@ -132,7 +130,6 @@ function addonTable.Designer.ActionBarsMixin:Layout()
           widget:SetScale(scale)
           widget.action = action
         end
-
         if widget then
           widget:SetHitRectInsets(width * 0.25, width * 0.25, width * 0.25, width * 0.25)
           widget:SetFrameLevel(300)
@@ -148,18 +145,17 @@ function addonTable.Designer.ActionBarsMixin:Layout()
               GameTooltip:Show()
             end
           end)
-
           target:SetScript("OnLeave", function()
             self.hoverMarker:SetAllPoints(widget)
             self.hoverMarker:Hide()
           end)
-
           target:SetScript("OnMouseDown", function()
             MenuUtil.CreateContextMenu(widget, function(_, rootDescription)
               self:AddEntryToInsert(rootDescription, details, function(new)
                 assignments = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS_ASSIGNMENTS)
                 specID = addonTable.Utilities.GetSpecID()
                 associations = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)[specID][assignments[specID]]
+
                 actionType, id, _subType = GetActionInfo(action)
 
                 if actionType == "spell" or actionType == "macro" and subType == "spell"then
@@ -167,7 +163,6 @@ function addonTable.Designer.ActionBarsMixin:Layout()
                 elseif actionType == "item" or actionType == "macro" and subType == "item"then
                   associations.mapping.item[id] = new
                 end
-
                 Announce()
               end)
             end)
@@ -179,7 +174,6 @@ function addonTable.Designer.ActionBarsMixin:Layout()
 end
 
 function addonTable.Designer.ActionBarsMixin:Delayout()
-
   for _, pool in pairs(self.pools) do
     pool:ReleaseAll()
   end
@@ -187,11 +181,9 @@ end
 
 function addonTable.Designer.ActionBarsMixin:AddEntryToInsert(rootDescription, origin, inserter, noGroups)
   local insertDescriptor = rootDescription
-
   if origin then
     if origin.kind == "stack" then
       local options = rootDescription:CreateButton(addonTable.Locales.OPTIONS)
-
       for _, e in ipairs(origin.entries) do
         options:CreateButton(addonTable.Designer.GetLabel(e), function()
           addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {e})
@@ -202,10 +194,8 @@ function addonTable.Designer.ActionBarsMixin:AddEntryToInsert(rootDescription, o
         addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {origin})
       end)
     end
-
     insertDescriptor = rootDescription:CreateButton(addonTable.Locales.REPLACE)
   end
-
   insertDescriptor:CreateButton(addonTable.Locales.AURA, function()
     self.auraFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AuraIconActionBar)
@@ -213,7 +203,6 @@ function addonTable.Designer.ActionBarsMixin:AddEntryToInsert(rootDescription, o
       inserter(new)
     end)
   end)
-
   if origin then
     rootDescription:CreateDivider()
     rootDescription:CreateButton(addonTable.Locales.DELETE, function()
@@ -223,7 +212,6 @@ function addonTable.Designer.ActionBarsMixin:AddEntryToInsert(rootDescription, o
 end
 
 function addonTable.Designer.ActionBarsMixin:OnEvent(eventName)
-
   if eventName == "UPDATE_BONUS_ACTIONBAR" then
     self:Layout()
   end

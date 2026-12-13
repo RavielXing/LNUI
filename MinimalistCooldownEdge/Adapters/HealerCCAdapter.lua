@@ -2,10 +2,13 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("HealerCCAdapter")
+
 local pairs, type = pairs, type
 local gsub, strmatch = string.gsub, string.match
+
 local CATEGORY = C.Categories
 local HCC = C.Adapter.HealerCC
+
 local Registry
 local trackedCooldowns = setmetatable({}, addon.weakMeta)
 
@@ -33,24 +36,20 @@ end
 
 local function GetHealerCCContainerAndAnchor(cooldown)
     local frame = cooldown
-
     for _ = 1, HCC.ContainerDepth do
         frame = frame and frame.GetParent and frame:GetParent() or nil
-
         if not frame then
             return nil, nil
         end
     end
 
     local containerName = MCE:GetFrameName(frame)
-
     if not IsHealerCCContainerName(containerName) then
         return nil, nil
     end
 
     local anchor = frame.GetParent and frame:GetParent() or nil
     local anchorName = MCE:GetFrameName(anchor)
-
     if not IsHealerCCAnchorName(anchorName) then
         return nil, nil
     end
@@ -59,7 +58,6 @@ local function GetHealerCCContainerAndAnchor(cooldown)
 end
 
 local function IsHealerCCCooldown(cooldown)
-
     if not MCE:IsHealerCCAvailable() or not cooldown or MCE:IsForbidden(cooldown) then
         return false
     end
@@ -69,31 +67,25 @@ local function IsHealerCCCooldown(cooldown)
     end
 
     local container = GetHealerCCContainerAndAnchor(cooldown)
-
     return container ~= nil
 end
 
 local function RegisterCooldown(cooldown)
-
     if IsHealerCCCooldown(cooldown) then
         Registry:Register(cooldown, CATEGORY.HealerCC)
     end
 end
 
 local function RegisterAnchorCooldowns(anchor)
-
     if not anchor or MCE:IsForbidden(anchor) or not anchor.GetChildren then
         return
     end
 
     local children = { anchor:GetChildren() }
-
     for i = 1, #children do
         local container = children[i]
-
         if container and not MCE:IsForbidden(container) then
             local containerName = MCE:GetFrameName(container)
-
             if IsHealerCCContainerName(containerName) then
                 local cooldownName = gsub(containerName, "Container$", "Cooldown", 1)
                 RegisterCooldown(_G[cooldownName])
@@ -104,6 +96,7 @@ end
 
 function Adapter:Rebuild()
     if not MCE:IsHealerCCAvailable() then return end
+
     RegisterAnchorCooldowns(_G[HCC.FriendlyAnchorName])
     RegisterAnchorCooldowns(_G[HCC.EnemyAnchorName])
 
@@ -117,12 +110,9 @@ function Adapter:Rebuild()
 end
 
 function Adapter:TryClaim(cooldown)
-
     if IsHealerCCCooldown(cooldown) then
         trackedCooldowns[cooldown] = true
-
         return CATEGORY.HealerCC
     end
-
     return nil
 end

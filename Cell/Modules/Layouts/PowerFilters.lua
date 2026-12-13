@@ -2,12 +2,17 @@ local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
+
 local powerFilters = Cell.CreateFrame("CellOptionsFrame_PowerFilters", Cell.frames.layoutsTab, 285, 205)
 Cell.frames.powerFilters = powerFilters
 powerFilters:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
-local selectedLayout, selectedLayoutTable
-local CLASS_ROLES
 
+local selectedLayout, selectedLayoutTable
+
+-----------------------------------------
+-- power filter
+-----------------------------------------
+local CLASS_ROLES
 if Cell.isTBC or Cell.isVanilla then
     CLASS_ROLES = {
         ["DRUID"] = {"TANK", "HEALER", "DAMAGER"},
@@ -46,7 +51,6 @@ end
 
 local function UpdateButton(b, enabled)
     b.tex:SetDesaturated(not enabled)
-
     if enabled then
         b:SetBackdropColor(unpack(b.hoverColor))
         b:SetScript("OnEnter", nil)
@@ -56,7 +60,6 @@ local function UpdateButton(b, enabled)
         b:SetScript("OnEnter", function()
             b:SetBackdropColor(unpack(b.hoverColor))
         end)
-
         b:SetScript("OnLeave", function()
             b:SetBackdropColor(unpack(b.color))
         end)
@@ -67,9 +70,9 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
     local filter = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Cell.StylizeFrame(filter, color, bgColor)
     P.Size(filter, 135, 20)
+
     filter.text = filter:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     filter.text:SetPoint("LEFT", 5, 0)
-
     if class == "VEHICLE" or class == "PET" or class == "NPC" then
         filter.text:SetText("|cff00ff33"..L[class])
     else
@@ -78,7 +81,6 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
 
     filter.buttons = {}
     local last
-
     for i = #buttons, 1, -1 do
         local b = Cell.CreateButton(filter, nil, "accent-hover", {20, 20})
         filter.buttons[buttons[i]] = b
@@ -89,11 +91,10 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
         else
             b:SetPoint("BOTTOMRIGHT", filter)
         end
-
         last = b
+
         b:SetScript("OnClick", function()
             local selected
-
             if type(selectedLayoutTable["powerFilters"][class]) == "boolean" then
                 selectedLayoutTable["powerFilters"][class] = not selectedLayoutTable["powerFilters"][class]
                 selected = selectedLayoutTable["powerFilters"][class]
@@ -101,9 +102,8 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
                 selectedLayoutTable["powerFilters"][class][buttons[i]] = not selectedLayoutTable["powerFilters"][class][buttons[i]]
                 selected = selectedLayoutTable["powerFilters"][class][buttons[i]]
             end
-
             UpdateButton(b, selected)
-
+            -- update now, if selectedLayout == currentLayout
             if selectedLayout == Cell.vars.currentLayout then
                 Cell.Fire("UpdateLayout", selectedLayout, "powerFilter")
             end
@@ -111,7 +111,6 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
     end
 
     function filter:Load()
-
         if type(selectedLayoutTable["powerFilters"][class]) == "boolean" then
             UpdateButton(filter.buttons["DAMAGER"], selectedLayoutTable["powerFilters"][class])
         else
@@ -124,6 +123,9 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
     return filter
 end
 
+-------------------------------------------------
+-- filters
+-------------------------------------------------
 local dkF, dhF, druidF, evokerF, hunterF, mageF, monkF, paladinF, priestF, rogueF, shamanF, warlockF, warriorF, petF, vehicleF, npcF
 
 local function CreateFilters()
@@ -142,10 +144,12 @@ local function CreateFilters()
 
     if Cell.isRetail then
         P.Height(powerFilters, 205)
+
         dkF = CreatePowerFilter(powerFilters, "DEATHKNIGHT", CLASS_ROLES["DEATHKNIGHT"])
         dhF = CreatePowerFilter(powerFilters, "DEMONHUNTER", CLASS_ROLES["DEMONHUNTER"])
         monkF = CreatePowerFilter(powerFilters, "MONK", CLASS_ROLES["MONK"])
         evokerF = CreatePowerFilter(powerFilters, "EVOKER", CLASS_ROLES["EVOKER"])
+
         dkF:SetPoint("TOPLEFT", 5, -5)
         dhF:SetPoint("TOPLEFT", 145, -5)
         druidF:SetPoint("TOPLEFT", dkF, "BOTTOMLEFT", 0, -5)
@@ -162,10 +166,13 @@ local function CreateFilters()
         petF:SetPoint("TOPLEFT", warlockF, "BOTTOMLEFT", 0, -5)
         vehicleF:SetPoint("TOPLEFT", warriorF, "BOTTOMLEFT", 0, -5)
         npcF:SetPoint("TOPLEFT", petF, "BOTTOMLEFT", 0, -5)
+
     elseif Cell.isMists then
         P.Height(powerFilters, 180)
+
         dkF = CreatePowerFilter(powerFilters, "DEATHKNIGHT", CLASS_ROLES["DEATHKNIGHT"])
         monkF = CreatePowerFilter(powerFilters, "MONK", CLASS_ROLES["MONK"])
+
         dkF:SetPoint("TOPLEFT", 5, -5)
         druidF:SetPoint("TOPLEFT", 145, -5)
         hunterF:SetPoint("TOPLEFT", dkF, "BOTTOMLEFT", 0, -5)
@@ -180,9 +187,12 @@ local function CreateFilters()
         petF:SetPoint("TOPLEFT", warlockF, "BOTTOMLEFT", 0, -5)
         vehicleF:SetPoint("TOPLEFT", warriorF, "BOTTOMLEFT", 0, -5)
         npcF:SetPoint("TOPLEFT", petF, "BOTTOMLEFT", 0, -5)
+
     elseif Cell.isCata or Cell.isWrath then
         P.Height(powerFilters, 180)
+
         dkF =  CreatePowerFilter(powerFilters, "DEATHKNIGHT", CLASS_ROLES["DEATHKNIGHT"])
+
         dkF:SetPoint("TOPLEFT", 5, -5)
         druidF:SetPoint("TOPLEFT", 145, -5)
         hunterF:SetPoint("TOPLEFT", dkF, "BOTTOMLEFT", 0, -5)
@@ -196,8 +206,10 @@ local function CreateFilters()
         petF:SetPoint("TOPLEFT", warlockF, "BOTTOMLEFT", 0, -5)
         vehicleF:SetPoint("TOPLEFT", warriorF, "BOTTOMLEFT", 0, -5)
         npcF:SetPoint("TOPLEFT", petF, "BOTTOMLEFT", 0, -5)
+
     elseif Cell.isTBC or Cell.isVanilla then
         P.Height(powerFilters, 155)
+
         druidF:SetPoint("TOPLEFT", 5, -5)
         hunterF:SetPoint("TOPLEFT", 145, -5)
         mageF:SetPoint("TOPLEFT", druidF, "BOTTOMLEFT", 0, -5)
@@ -213,6 +225,9 @@ local function CreateFilters()
     end
 end
 
+-------------------------------------------------
+-- scripts
+-------------------------------------------------
 powerFilters:SetScript("OnHide", function()
     powerFilters:Hide()
     Cell.frames.layoutsTab.mask:Hide()
@@ -220,7 +235,6 @@ powerFilters:SetScript("OnHide", function()
 end)
 
 local init
-
 function F.ShowPowerFilters(l, lt)
     selectedLayout, selectedLayoutTable = l, lt
 
@@ -238,6 +252,8 @@ function F.ShowPowerFilters(l, lt)
         powerFilters:Show()
         Cell.frames.layoutsTab.powerFilterBtn:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
         Cell.frames.layoutsTab.mask:Show()
+
+        -- load db
         druidF:Load()
         hunterF:Load()
         mageF:Load()

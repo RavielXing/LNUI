@@ -1,19 +1,25 @@
+-- Modifications prevent player from opening Dressing Room during combat
+
+
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
+
+
 local Loader = CreateFrame("Frame", nil, UIParent);
+
+
 local AppendItemModelMixin = {};
 do
 	local Model_ApplyUICamera = Model_ApplyUICamera;
 	local After = C_Timer.After;
 
 	function AppendItemModelMixin:OnModelLoaded()
-
 		if ( self.cameraID ) then
 			Model_ApplyUICamera(self, self.cameraID);
 		end
-
 		self.desaturated = false;
+
 		if not Loader.enabled then return end;
 
 		if Loader.isWeapon then
@@ -27,7 +33,6 @@ do
 	end
 
 	function AppendItemModelMixin:SetUnit(unit, blend, useNativeForm)
-
 		if Loader.enabled then
 			Loader:QueueModelWidget(self, unit, blend, useNativeForm);
 		else
@@ -35,36 +40,40 @@ do
 		end
 	end
 
-	function AppendItemModelMixin:SetItemAppearance(...)
 
+	function AppendItemModelMixin:SetItemAppearance(...)
+		--appearanceVisualID, visualID, appearanceVisualSubclass
 		if Loader.enabled then
 			Loader:RemoveWidgetFromQueue(self);
 		end
-
 		self.RealSetItemAppearance(self, ...);
 	end
 
 	function AppendItemModelMixin:OnMouseDown(button)
-
 		if (IsModifiedClick("DRESSUP")) and API.CheckAndDisplayErrorIfInCombat() then
 			return
 		end
-
 		WardrobeItemModelMixin.OnMouseDown(self, button);
 	end
 end
+
+
 do
 	Loader.delayBetweenLoading = 0.1;
 	Loader.queue = {};
 	Loader.queuedModels = {};
+
 	local tremove = table.remove;
+
+
 	local ModelLayoutOptions = {
-		{2, 3},
+		--{row, col}
+		{2, 3},     --Addon Default
 		{2, 4},
 		{3, 3},
 		{3, 4},
 		{3, 5},
-		{3, 6},
+		{3, 6},     --Game Default
 	};
 
 	function Loader:ClearQueue()
@@ -80,14 +89,11 @@ do
 	end
 
 	function Loader:RemoveWidgetFromQueue(widget)
-
 		if self.queuedModels[widget] then
 			self.queuedModels[widget] = nil;
-
 			for i, widgetInfo in ipairs(self.queue) do
 				if widgetInfo.widget == widget then
 					tremove(self.queue, i);
-
 					return
 				end
 			end
@@ -96,16 +102,13 @@ do
 
 	function Loader:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t > self.delayBetweenLoading then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
 			local widgetInfo = tremove(self.queue, 1);
-
 			if widgetInfo then
 				local widget = widgetInfo.widget;
 				self.queuedModels[widget] = nil;
-
 				if widget:IsVisible() then
 					widget.RealSetUnit(widget, widgetInfo.unit, widgetInfo.blend, widgetInfo.useNativeForm);
 				else
@@ -117,6 +120,7 @@ do
 
 	function Loader:QueueModelWidget(widget, unit, blend, useNativeForm)
 		self:RemoveWidgetFromQueue(widget);
+
 		local index = self.queuedModels[widget];
 
 		if not index then
@@ -125,18 +129,21 @@ do
 		end
 
 		widget:ClearModel();
+
 		self.queue[index] = {
 			widget = widget,
 			unit = unit,
 			blend = blend,
 			useNativeForm = useNativeForm,
 		};
+
 		self:LoadNextModel();
 	end
 
 	function Loader:LoadWidgetVisualInfo(model)
 		local visualInfo = model.visualInfo;
 		if not (visualInfo and model:IsVisible()) then return end;
+
 		local f = WardrobeCollectionFrame.ItemsCollectionFrame;
 		local canDisplayVisuals = f.transmogLocation and f.transmogLocation:IsIllusion() or visualInfo.canDisplayOnPlayer;
 		if not f.activeCategory then return end;
@@ -155,9 +162,11 @@ do
 
 	function Loader:Init()
 		self.Init = nil;
+
 		local parentFrame = WardrobeCollectionFrame;
 		local appearanceTab = parentFrame and parentFrame.ItemsCollectionFrame;
 		if not appearanceTab then return end;
+
 		local Mixin = Mixin;
 
 		for i, model in ipairs(appearanceTab.Models) do
@@ -170,7 +179,6 @@ do
 
 		local processed = false;
 		parentFrame:HookScript("OnKeyDown", function(_self, key)
-
 			if (not processed) and (key == "ESCAPE" and not InCombatLockdown()) then
 				processed = true;
 				_self:SetPropagateKeyboardInput(true);
@@ -181,27 +189,26 @@ do
 			parentFrame:SetPropagateKeyboardInput(true);
 		end
 
-		hooksecurefunc(appearanceTab, "SetActiveCategory", function(f, category)
 
+		hooksecurefunc(appearanceTab, "SetActiveCategory", function(f, category)
 			if category then
 				local _, isWeapon = C_TransmogCollection.GetCategoryInfo(category);
-
 				if isWeapon or (appearanceTab.transmogLocation and appearanceTab.transmogLocation:IsIllusion()) then
 					Loader.isWeapon = true;
 				else
 					Loader.isWeapon = false;
 				end
-			else
+			else    --Illusion
 				Loader.isWeapon = true;
 			end
-
 			self.activeCategory = category;
 		end);
+
 
 		self.lastPages = {};
 
 		local function SaveCurrentPage(lastPage)
-			local category = appearanceTab.activeCategory or -1;
+			local category = appearanceTab.activeCategory or -1;  --illusion has no category
 			lastPage = lastPage or 1;
 			self.lastPages[category] = lastPage;
 		end
@@ -212,14 +219,21 @@ do
 
 		hooksecurefunc(appearanceTab.PagingFrame, "NextPage", PagingFrameChangePageCallback);
 		hooksecurefunc(appearanceTab.PagingFrame, "PreviousPage", PagingFrameChangePageCallback);
+
+
 		hooksecurefunc(appearanceTab.PagingFrame, "SetMaxPages", function(f, maxPages)
+			--print("maxPages", maxPages)
 		end);
+
+
+
+
+		--Override WardrobeItemsCollectionMixin.ResetPage
 		do
 			local function ItemsCollectionFrame_ResetPage(f)
 				local category = appearanceTab.activeCategory or -1;
 				local page = Loader.enabled and Loader.lastPages[category] or 1;
 				local selectedVisualID = NO_TRANSMOG_VISUAL_ID;
-
 				if ( C_TransmogCollection.IsSearchInProgress(f:GetParent():GetSearchType()) ) then
 					f.resetPageOnSearchUpdated = true;
 				else
@@ -231,10 +245,8 @@ do
 						f.jumpToLatestAppearanceID = nil;
 					end
 				end
-
 				if ( selectedVisualID and selectedVisualID ~= NO_TRANSMOG_VISUAL_ID ) then
 					local visualsList = f:GetFilteredVisualsList();
-
 					for i = 1, #visualsList do
 						if ( visualsList[i].visualID == selectedVisualID ) then
 							page = CollectionWardrobeUtil.GetPage(i, f.PAGE_SIZE);
@@ -242,13 +254,11 @@ do
 						end
 					end
 				end
-
 				f.PagingFrame:SetCurrentPage(page);
 				f:UpdateItems();
 			end
 
 			function appearanceTab:ResetPage()
-
 				if ( C_TransmogCollection.IsSearchInProgress(self:GetParent():GetSearchType()) ) then
 					self.resetPageOnSearchUpdated = true;
 				end
@@ -257,7 +267,6 @@ do
 					self.pendingResetPage = true;
 					C_Timer.After(0, function()
 						self.pendingResetPage = nil;
-
 						if self:IsVisible() then
 							ItemsCollectionFrame_ResetPage(self);
 						end
@@ -265,15 +274,15 @@ do
 				end
 			end
 		end
+
+		--When you are already viewing the corresponding category, click the slot button again to go to page 1
 		do
 			local function ItemsCollectionSlotButtonMixin_OnClick(f, button)
-
 				if f.SelectedTexture:IsShown() then
 					if appearanceTab.PagingFrame:GetCurrentPage() >= 1 then
 						SaveCurrentPage(1);
 						appearanceTab:ResetPage();
 					end
-
 					return
 				else
 					WardrobeItemsCollectionSlotButtonMixin.OnClick(f, button);
@@ -288,17 +297,16 @@ do
 		end
 
 		self:HookIntoMenu();
+
 		self:LoadSettings();
 	end
 
 	function Loader:LoadSettings(userInput)
 		local values = ModelLayoutOptions;
 		local optionIndex = addon.GetDBValue("AppearanceTab_ModelCount");
-
 		if not (optionIndex and values[optionIndex]) then
 			optionIndex = 1;
 		end
-
 		self.modelLayoutOptionIndex = optionIndex;
 		self:SetRowAndCol(values[optionIndex][1], values[optionIndex][2], userInput);
 	end
@@ -307,10 +315,15 @@ do
 		local gapH, gapV = 16, 24;
 		local modelWidth, modelHeight = 78, 104;
 		local pageSize = numRow * numCol;
+
 		local appearanceTab = WardrobeCollectionFrame.ItemsCollectionFrame;
+
+		-- luacheck: push ignore 122
 		appearanceTab.NUM_ROWS = numRow;
 		appearanceTab.NUM_COLS = numCol;
 		appearanceTab.PAGE_SIZE = pageSize;
+		-- luacheck: pop
+
 		local fromOffsetY = -92;
 		local fromOffsetX = -math.floor(0.5 * (numCol * (modelWidth + gapH) - gapH));
 		local row = 0;
@@ -322,12 +335,10 @@ do
 				model:ClearModel();
 			else
 				col = col + 1;
-
 				if col > numCol then
 					col = 1;
 					row = row + 1;
 				end
-
 				model:ClearAllPoints();
 				model:SetPoint("TOPLEFT", appearanceTab, "TOP", fromOffsetX + (col - 1) * (modelWidth + gapH), fromOffsetY - row * (modelHeight + gapV));
 			end
@@ -335,31 +346,25 @@ do
 
 		if userInput and appearanceTab:IsVisible() then
 			local reloadSlot = appearanceTab:GetActiveSlot();
-
 			if reloadSlot then
 				self:ClearQueue();
-
 				for i, model in ipairs(appearanceTab.Models) do
 					model:ClearModel();
 					model.visualInfo = nil;
 					model:Reload(reloadSlot);
 				end
 			end
-
 			if appearanceTab.filteredVisualsList then
 				appearanceTab.PagingFrame:SetMaxPages(math.ceil(#appearanceTab.filteredVisualsList / appearanceTab.PAGE_SIZE));
 			end
-
 			appearanceTab:ResetPage();
 		end
 	end
 
 	function Loader:OnEvent(event, addOnName)
-
 		if addOnName == "Blizzard_Collections" then
 			self:UnregisterEvent(event);
 			self:SetScript("OnEvent", nil);
-
 			if self.Init then
 				self:Init();
 			end
@@ -367,7 +372,6 @@ do
 	end
 
 	function Loader:HookIntoMenu()
-
 		if not self.isMenuHooked then
 			self.isMenuHooked = true;
 		else
@@ -379,8 +383,10 @@ do
 		if Menu and Menu.ModifyMenu then
 			Menu.ModifyMenu("MENU_WARDROBE_FILTER", function(owner, rootDescription, contextData)
 				if not Loader.enabled then return end;
+
 				rootDescription:CreateDivider();
 				rootDescription:CreateTitle("Plumber");
+
 				local submenu = rootDescription:CreateButton(L["Model Layout"]);
 
 				local function IsSelected(index)
@@ -390,7 +396,6 @@ do
 				local function SetSelected(index)
 					addon.SetDBValue("AppearanceTab_ModelCount", index, true);
 					Loader:LoadSettings(true);
-
 					return (MenuResponse and MenuResponse.Refresh) or 2
 				end
 
@@ -403,10 +408,8 @@ do
 	end
 
 	function Loader:EnableModule(state)
-
 		if state and not self.enabled then
 			self.enabled = true;
-
 			if self.Init then
 				if C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
 					self:Init();
@@ -421,7 +424,6 @@ do
 			self.enabled = nil;
 			self:UnregisterEvent("ADDON_LOADED");
 			self:SetScript("OnEvent", nil);
-
 			if not self.Init then
 				self:SetRowAndCol(3, 6);
 			end
@@ -429,9 +431,14 @@ do
 	end
 end
 
+
+
+
 local function EnableModule(state)
 	Loader:EnableModule(state);
 end
+
+
 do
 	local moduleData = {
 		name = L["ModuleName AppearanceTab"],
@@ -445,5 +452,6 @@ do
 			"Collection",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

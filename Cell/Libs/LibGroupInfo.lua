@@ -1,11 +1,21 @@
+---------------------------------------------------------------------
+-- File: Cell\Libs\LibGroupInfo.lua
+-- Author: enderneko (enderneko-dev@outlook.com)
+-- Created : 2022-07-29 15:04 +08:00
+-- Modified: 2025-07-07 08:59 +08:00
+---------------------------------------------------------------------
+
 local MAJOR, MINOR = "LibGroupInfo", 7
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
-if not lib then return end
+if not lib then return end -- already loaded
+
 lib.callbacks = LibStub("CallbackHandler-1.0"):New(lib)
 if not lib.callbacks then error(MAJOR.." requires CallbackHandler") end
-local UPDATE_EVENT = "GroupInfo_Update" 
-local UPDATE_BASE_EVENT = "GroupInfo_UpdateBase" 
+
+local UPDATE_EVENT = "GroupInfo_Update" -- guid, unit, cache[guid]
+local UPDATE_BASE_EVENT = "GroupInfo_UpdateBase" -- guid, unit, cache[guid]
 local QUEUE_EVENT = "GroupInfo_QueueStatus"
+
 local PLAYER_GUID
 local RETRY_INTERVAL = 1.5
 local MAX_ATTEMPTS = 3
@@ -17,99 +27,131 @@ local IS_FOREVER = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_
 local IS_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or IS_FOREVER
 local IS_WRATH = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 local IS_MISTS = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-local _issecretvalue = rawget(_G, "issecretvalue")
 
+-- Cell addon integration: check for secret values on Midnight 12.0.0+
+-- issecretvalue is cached at file scope for library independence;
+-- Cell files should use F.IsValueNonSecret() instead.
+local _issecretvalue = rawget(_G, "issecretvalue")
 local function IsValueSecret(val)
     if _issecretvalue and _issecretvalue(val) then return true end
-
     return false
 end
 
 local debugMode = false
-
 local function Print(...)
-
     if debugMode then
         print(...)
     end
 end
 
+-- store inspect data
 local cache = {
+    -- [guid] = {
+    --     unit = (string),
+    --     name = (string),
+    --     realm = (string),
+    --     class = (string, EN uppercase),
+    --     level = (number),
+    --     race = (string, EN),
+    --     gender = ("unknown", "male", "female"),
+    --     faction = ("Alliance", "Horde", "Neutral", nil),
+    --     assignedRole = ("TANK", "HEALER", "DAMAGER", "NONE"),
+    --     specId = (number),
+    --     specName = (string),
+    --     specRole = ("TANK", "MELEE", "RANGED", "DAMAGER", "HEALER"),
+    --     specIcon = (number),
+    --     inspected = (boolean),
+    -- }
 }
 lib.cache = cache
 
 function lib:GetCachedInfo(guid)
     if not guid or IsValueSecret(guid) then return end
-
     return cache[guid]
 end
 
 function lib:GuidToUnit(guid)
     if not guid or IsValueSecret(guid) then return end
-
     if cache[guid] then
         return cache[guid].unit
     end
 end
 
+-- static data
 local genders = {"unknown", "male", "female"}
 local specData = {}
 local specRoles = {
-    [250] = "TANK", 
-    [251] = "MELEE", 
-    [252] = "MELEE", 
+    -- Death Knight
+    [250] = "TANK", -- Blood
+    [251] = "MELEE", -- Frost
+    [252] = "MELEE", -- Unholy
     [1455] = "DAMAGER",
-    [577] = "MELEE", 
-    [581] = "TANK", 
+    -- Demon Hunter
+    [577] = "MELEE", -- Havoc
+    [581] = "TANK", -- Vengeance
     [1456] = "DAMAGER",
-    [102] = "RANGED", 
-    [103] = "MELEE", 
-    [104] = "TANK", 
-    [105] = "HEALER", 
+    -- Druid
+    [102] = "RANGED", -- Balance
+    [103] = "MELEE", -- Feral
+    [104] = "TANK", -- Guardian
+    [105] = "HEALER", -- Restoration
     [1447] = "DAMAGER",
-    [1467] = "RANGED", 
-    [1468] = "HEALER", 
-    [1473] = "RANGED", 
+    -- Evoker
+    [1467] = "RANGED", -- Devastation
+    [1468] = "HEALER", -- Preservation
+    [1473] = "RANGED", -- Augmentation
     [1465] = "DAMAGER",
-    [253] = "RANGED", 
-    [254] = "RANGED", 
-    [255] = "MELEE", 
+    -- Hunter
+    [253] = "RANGED", -- Beast Mastery
+    [254] = "RANGED", -- Marksmanship
+    [255] = "MELEE", -- Survival
     [1448] = "DAMAGER",
-    [62] = "RANGED", 
-    [63] = "RANGED", 
-    [64] = "RANGED", 
+    -- Mage
+    [62] = "RANGED", -- Arcane
+    [63] = "RANGED", -- Fire
+    [64] = "RANGED", -- Frost
     [1449] = "DAMAGER",
-    [268] = "TANK", 
-    [269] = "MELEE", 
-    [270] = "HEALER", 
+    -- Monk
+    [268] = "TANK", -- Brewmaster
+    [269] = "MELEE", -- Windwalker
+    [270] = "HEALER", -- Mistweaver
     [1450] = "DAMAGER",
-    [65] = "HEALER", 
-    [66] = "TANK", 
-    [70] = "MELEE", 
+    -- Paladin
+    [65] = "HEALER", -- Holy
+    [66] = "TANK", -- Protection
+    [70] = "MELEE", -- Retribution
     [1451] = "DAMAGER",
-    [256] = "HEALER", 
-    [257] = "HEALER", 
-    [258] = "RANGED", 
+    -- Priest
+    [256] = "HEALER", -- Discipline
+    [257] = "HEALER", -- Holy
+    [258] = "RANGED", -- Shadow
     [1452] = "DAMAGER",
-    [259] = "MELEE", 
-    [260] = "MELEE", 
-    [261] = "MELEE", 
+    -- Rogue
+    [259] = "MELEE", -- Assassination
+    [260] = "MELEE", -- Combat
+    [261] = "MELEE", -- Subtlety
     [1453] = "DAMAGER",
-    [262] = "RANGED", 
-    [263] = "MELEE", 
-    [264] = "HEALER", 
+    -- Shaman
+    [262] = "RANGED", -- Elemental
+    [263] = "MELEE", -- Enhancement
+    [264] = "HEALER", -- Restoration
     [1444] = "DAMAGER",
-    [265] = "RANGED", 
-    [266] = "RANGED", 
-    [267] = "RANGED", 
+    -- Warlock
+    [265] = "RANGED", -- Affliction
+    [266] = "RANGED", -- Demonology
+    [267] = "RANGED", -- Destruction
     [1454] = "DAMAGER",
-    [71] = "MELEE", 
-    [72] = "MELEE", 
-    [73] = "TANK", 
+    -- Warrior
+    [71] = "MELEE", -- Arms
+    [72] = "MELEE", -- Fury
+    [73] = "TANK", -- Protection
     [1446] = "DAMAGER",
 }
+
 lib.specData = specData
 lib.specRoles = specRoles
+
+-- functions
 local NotifyInspect = NotifyInspect
 local UnitGUID = UnitGUID
 local UnitClassBase = UnitClassBase
@@ -139,42 +181,73 @@ local GetNumGroupMembers = GetNumGroupMembers
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
+
 local locale = GetLocale()
 local GetSpecName = GetSpecName
 local GetSpecIcon = GetSpecIcon
 local GetSpecRole = GetSpecRole
+
 local GetNumTalentTabs = GetNumTalentTabs
 local GetTalentTabInfo = GetTalentTabInfo
+
+-- event frame
 local frame = CreateFrame("Frame", MAJOR.."Frame")
 frame:Hide()
 frame:RegisterEvent("PLAYER_LOGIN")
+-- frame:RegisterEvent("PLAYER_LOGOUT")
 frame:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
 
+-- prepare spec data (name, icon, role)
+-- local function CacheSpecData()
+--     for classId = 1, GetNumClasses() do
+--         for specIndex = 1, GetNumSpecializationsForClassID(classId) do
+--             local id, name, description, icon, role = GetSpecializationInfoForClassID(classId, specIndex)
+--             if id then
+--                 specData[id] = {
+--                     ["name"] = name,
+--                     ["icon"] = icon,
+--                     ["role"] = specRoles[id],
+--                 }
+--             end
+--         end
+--         -- initials
+--         if IS_RETAIL then
+--             local id, name, description, icon, role = GetSpecializationInfoForClassID(classId, 5)
+--             specData[id] = {
+--                 ["name"] = name,
+--                 ["icon"] = icon,
+--                 ["role"] = specRoles[id],
+--             }
+--         end
+--     end
+-- end
+
 local function UpdateBaseInfo(unit, guid)
     if not guid then return end
-    if not cache[guid] then cache[guid] = {} end
 
+    if not cache[guid] then cache[guid] = {} end
     if IS_WRATH then
         if not cache[guid]["talents"] then
             cache[guid]["talents"] = {}
         end
     end
 
+    -- general
     cache[guid].unit = unit
     cache[guid].name, cache[guid].realm = UnitNameUnmodified(unit)
-
     if not cache[guid].realm then
         cache[guid].realm = GetNormalizedRealmName()
     end
-
     cache[guid].class = UnitClassBase(unit)
     cache[guid].level = UnitLevel(unit)
     cache[guid].race = select(2, UnitRace(unit))
     cache[guid].gender = genders[UnitSex(unit)]
     cache[guid].faction = UnitFactionGroup(unit)
     cache[guid].assignedRole = UnitGroupRolesAssigned(unit)
+
+    --! fire
     lib.callbacks:Fire(UPDATE_BASE_EVENT, guid, unit, cache[guid])
 
     return guid
@@ -182,26 +255,34 @@ end
 
 local function BuildAndNotify(unit)
     Print("|cffff7777LGI:BuildAndNotify|r", unit)
+
     local guid = UnitGUID(unit)
     if not guid then return end
+
     UpdateBaseInfo(unit, guid)
+
     local specId, role
 
     if IS_FOREVER then
         -- fix from MiliUI: 永恆沒有專精，自己與隊友都不查（specId 留 nil → 下面寫成 0／沒有專精）
     elseif UnitIsUnit(unit, "player") then
         local specIndex = GetSpecialization()
-
         if specIndex then
             specId, _, _, _, role = GetSpecializationInfo(specIndex)
         end
     else
         specId = GetInspectSpecialization(unit)
         role = select(5, GetSpecializationInfoByID(specId))
+        -- if not (UnitIsConnected(unit) or UnitIsVisible(unit)) then
+        --     cache[guid].notVisible = true
+        -- else
+        --     cache[guid].notVisible = nil
+        -- end
     end
 
     cache[guid].role = role
 
+    -- spec
     if specId then
         cache[guid].specId = specId
         cache[guid].specName = GetSpecName(specId, locale)
@@ -216,13 +297,17 @@ local function BuildAndNotify(unit)
         cache[guid].inspected = nil
     end
 
+    --! fire
     lib.callbacks:Fire(UPDATE_EVENT, guid, unit, cache[guid])
 end
 
 local function BuildAndNotify_Wrath(unit)
     Print("|cffff7777LGI:BuildAndNotify_Wrath|r", unit)
+
     local guid = UnitGUID(unit)
     UpdateBaseInfo(unit, guid)
+
+    -- spec
     local isInspect = not UnitIsUnit(unit, "player")
     local maxPoints = 0
 
@@ -258,11 +343,14 @@ local function BuildAndNotify_Wrath(unit)
         end
     end
 
+    --! fire
     lib.callbacks:Fire(UPDATE_EVENT, guid, unit, cache[guid])
 end
 
 local function Query(unit)
+    -- if InCombatLockdown() then return end
     if UnitIsDead("player") then return end
+
     if IsInGroup() and not (UnitInParty(unit) or UnitInRaid(unit)) then return end
 
     if IS_RETAIL or IS_MISTS then
@@ -272,14 +360,19 @@ local function Query(unit)
     end
 end
 
+---------------------------------------------------------------------
+-- login & reload & enter/leave instance
+---------------------------------------------------------------------
 function frame:PLAYER_LOGIN()
     PLAYER_GUID = UnitGUID("player")
 
     if IS_RETAIL or IS_MISTS then
         cache[PLAYER_GUID] = {}
+        -- CacheSpecData()
         frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     else
         cache[PLAYER_GUID] = {["talents"]={}}
+        -- frame:RegisterEvent("UNIT_AURA")
     end
 
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -289,21 +382,23 @@ function frame:PLAYER_LOGIN()
     frame:RegisterEvent("GROUP_ROSTER_UPDATE")
     frame:RegisterEvent("UNIT_LEVEL")
     frame:RegisterEvent("UNIT_NAME_UPDATE")
+    -- frame:RegisterEvent("UNIT_PHASE")
+    -- frame:RegisterEvent("PARTY_MEMBER_ENABLE")
 end
 
 local inInstance
-
 function frame:PLAYER_ENTERING_WORLD(isLogin, isReload)
     local isIn, iType = IsInInstance()
+
     local shouldUpdate
 
-    if isIn then
+    if isIn then -- enter
         inInstance = true
         shouldUpdate = true
-    elseif inInstance then
+    elseif inInstance then -- leave
         inInstance = nil
         shouldUpdate = true
-    elseif isLogin or isReload then
+    elseif isLogin or isReload then -- login/reload
         shouldUpdate = true
     end
 
@@ -316,23 +411,28 @@ function frame:PLAYER_ENTERING_WORLD(isLogin, isReload)
             t.inspected = nil
         end
 
+        -- update self
         Query("player")
+
+        -- update group
         frame:GROUP_ROSTER_UPDATE(true)
     end
 end
 
+---------------------------------------------------------------------
+-- inspection queue
+---------------------------------------------------------------------
 local queue = {}
 lib.queue = queue
 local queueGUIDs = {}
 lib.queueGUIDs = queueGUIDs
+
 local elapsedTime = 0
 frame:SetScript("OnUpdate", function(self, elapsed)
     elapsedTime = elapsedTime + elapsed
-
     if elapsedTime >= 0.25 then
         elapsedTime = 0
         local guid = queue[1]
-
         if guid then
             if queueGUIDs[guid] then
                 if queueGUIDs[guid].status == "waiting" then
@@ -342,7 +442,7 @@ frame:SetScript("OnUpdate", function(self, elapsed)
                     Print("|cffffff33LGI:INSPECT_REQUESTING|r", guid, queueGUIDs[guid].unit)
                     lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_REQUESTING")
                     NotifyInspect(queueGUIDs[guid].unit)
-                elseif queueGUIDs[guid].status == "requesting" then 
+                elseif queueGUIDs[guid].status == "requesting" then -- give it another shot
                     if queueGUIDs[guid].attempts < MAX_ATTEMPTS then
                         if GetTime() - queueGUIDs[guid].lastRequest >= RETRY_INTERVAL then
                             queueGUIDs[guid].attempts = queueGUIDs[guid].attempts + 1
@@ -351,17 +451,17 @@ frame:SetScript("OnUpdate", function(self, elapsed)
                             lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_RETRYING")
                             NotifyInspect(queueGUIDs[guid].unit)
                         end
-                    else
+                    else -- reach max attempts
                         Print("|cffffff33LGI:INSPECT_FAILED|r", guid, queueGUIDs[guid].unit)
                         lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_FAILED")
                         tremove(queue, 1)
                         queueGUIDs[guid] = nil
                     end
                 end
-            else
+            else -- INSPECT_READY
                 tremove(queue, 1)
             end
-        else
+        else -- none left
             frame:Hide()
             wipe(queue)
             wipe(queueGUIDs)
@@ -374,26 +474,24 @@ local function AddToQueue(unit, guid)
     -- 白白佔掉觀察（會跟玩家自己開的觀察視窗、Tooltip 的裝等觀察搶），查回來也永遠是「沒有專精」
     if IS_FOREVER then
         UpdateBaseInfo(unit, guid)
-
         return
     end
 
     if IS_WRATH or IS_MISTS then
         if not UnitIsConnected(unit) or not CheckInteractDistance(unit, 1) or not CanInspect(unit) then
             UpdateBaseInfo(unit, guid)
-
             return
         end
     else
         if not UnitIsConnected(unit) or not CanInspect(unit) then
             UpdateBaseInfo(unit, guid)
-
             return
         end
     end
 
     Print("|cffffff33LGI:AddToQueue|r", guid, unit)
     lib.callbacks:Fire(QUEUE_EVENT, guid, unit, "INSPECT_WAITING")
+
     queueGUIDs[guid] = {
         ["unit"] = unit,
         ["attempts"] = 0,
@@ -406,8 +504,10 @@ local function AddToQueue(unit, guid)
     end
 end
 
+---------------------------------------------------------------------
+-- INSPECT_READY: ready to query
+---------------------------------------------------------------------
 function frame:INSPECT_READY(guid)
-
     if queueGUIDs[guid] then
         Print("|cffffff33LGI:INSPECT_READY|r", guid, queueGUIDs[guid].unit)
         lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_READY")
@@ -416,52 +516,51 @@ function frame:INSPECT_READY(guid)
     end
 end
 
+---------------------------------------------------------------------
+-- GROUP_ROSTER_UPDATE: update queue
+---------------------------------------------------------------------
 local wasInGroup
-
 local function IterateAllUnits()
     cache[PLAYER_GUID].unit = "player"
+
     local currentMembers = {[PLAYER_GUID] = true}
 
     if IsInRaid() then
         wasInGroup = true
-
         for i = 1, GetNumGroupMembers() do
             local unit = "raid"..i
             local guid = UnitGUID(unit)
             currentMembers[guid] = true
-
             if not (UnitIsUnit(unit, "player") or (cache[guid] and cache[guid].inspected) or queueGUIDs[guid]) then
                 AddToQueue(unit, guid)
             end
         end
-
         cache[PLAYER_GUID].unit = "raid"..UnitInRaid("player")
+
     elseif IsInGroup() then
         wasInGroup = true
-
         for i = 1, GetNumGroupMembers()-1 do
             local unit = "party"..i
             local guid = UnitGUID(unit)
             currentMembers[guid] = true
-
             if not ((cache[guid] and cache[guid].inspected) or queueGUIDs[guid]) then
                 AddToQueue(unit, guid)
             end
         end
+
     elseif wasInGroup then
         wasInGroup = nil
-
         for guid in pairs(cache) do
             if guid ~= PLAYER_GUID then
                 cache[guid] = nil
             end
         end
-
         frame:Hide()
         wipe(queueGUIDs)
         wipe(queue)
     end
 
+    -- remove not in group
     if wasInGroup then
         for guid in pairs(cache) do
             if not currentMembers[guid] then
@@ -473,7 +572,6 @@ local function IterateAllUnits()
 end
 
 local timer
-
 function frame:GROUP_ROSTER_UPDATE(immediate)
     if timer then timer:Cancel() end
 
@@ -485,9 +583,9 @@ function frame:GROUP_ROSTER_UPDATE(immediate)
 end
 
 local forceUpdateAvailable = true
-
 function lib:ForceUpdate()
     if not forceUpdateAvailable then return end
+
     forceUpdateAvailable = false
     C_Timer.After(10, function()
         forceUpdateAvailable = true
@@ -496,6 +594,9 @@ function lib:ForceUpdate()
     frame:PLAYER_ENTERING_WORLD(true)
 end
 
+---------------------------------------------------------------------
+-- other events: update
+---------------------------------------------------------------------
 function frame:PLAYER_SPECIALIZATION_CHANGED(unit)
     if not UnitIsPlayer(unit) then return end
     if strfind(unit, "target") or strfind(unit, "nameplate") then return end
@@ -504,14 +605,13 @@ function frame:PLAYER_SPECIALIZATION_CHANGED(unit)
         Query(unit)
     else
         local guid = UnitGUID(unit)
+        -- Midnight 12.0.0+: arena/enemy GUIDs may be secret; cannot use as table key
         if not guid or IsValueSecret(guid) then return end
-
         if cache[guid] then
             cache[guid].inspected = nil
         end
-
         if queueGUIDs[guid] then
-            queueGUIDs[guid].attempts = 0
+            queueGUIDs[guid].attempts = 0 -- reset attempts if exists in queue
         else
             AddToQueue(unit, guid)
         end
@@ -522,17 +622,41 @@ function frame:UNIT_NAME_UPDATE(unit)
     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
 end
 
+-- function frame:UNIT_PHASE(unit)
+--     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
+-- end
+
+-- function frame:PARTY_MEMBER_ENABLE(unit)
+--     frame:PLAYER_SPECIALIZATION_CHANGED(unit)
+-- end
+
 function frame:UNIT_LEVEL(unit)
     local guid = UnitGUID(unit)
+    -- Midnight 12.0.0+: nameplate GUIDs may be secret; cannot use as table key
     if not guid or IsValueSecret(guid) then return end
-
     if cache[guid] then
         cache[guid].level = UnitLevel(unit)
     end
 end
 
-function frame:PLAYER_REGEN_ENABLED()
+-- local lastUpdate = {}
+-- function frame:UNIT_AURA(unit)
+--     print(unit)
+--     if InCombatLockdown() then return end
+--     if not (strfind(unit, "^party") or strfind(unit, "^raid")) then return end
+--     if not UnitIsPlayer(unit) then return end
 
+--     local guid = UnitGUID(unit)
+--     if not lastUpdate[guid] or GetTime() - lastUpdate[guid] > 600 then
+--         lastUpdate[guid] = GetTime()
+--         AddToQueue(unit, guid)
+--     end
+-- end
+
+---------------------------------------------------------------------
+-- combat check
+---------------------------------------------------------------------
+function frame:PLAYER_REGEN_ENABLED()
     if #queue ~= 0 then
         frame:Show()
     end

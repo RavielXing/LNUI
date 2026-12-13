@@ -1,20 +1,25 @@
 -- 大秘境、团本、PVP面板上的过滤行：人数区间、嗜血/逃兵勾选、队长评分框，以及重置、嗜血红字、主面板职责开关的接管置灰。
 -- 只定义BrowsePanel的方法；面板骨架在BrowseSeasonPanel.lua。
 BuildEnv(...)
+
 local BrowsePanel = Addon:GetModule('BrowsePanel')
 local Profile = Addon:GetModule('Profile')
+
 -- 跟BrowseSeasonPanel.lua共用的尺寸，在那边定（BrowsePanel.SeasonLayout），这里取成局部。
 local Layout = BrowsePanel.SeasonLayout
 local CONTENT_MARGIN = Layout.CONTENT_MARGIN
 local DUNGEON_EXTRA_LEFT = Layout.DUNGEON_EXTRA_LEFT
 local CHECK_TEXT_LEFT = Layout.CHECK_TEXT_LEFT
+
 -- 过滤行的行距：行高22，留4的空。
 local EXTRA_ROW_HEIGHT = 26
+
 -- 三个面板上的过滤行。人数三行都有；同职过滤、嗜血、逃兵、队长大秘境评分只在大秘境，队长PVP评分只在PVP。团本的BOSS过滤不是这种行，见BuildRaidBossBlock。
 -- “过滤已拒绝队伍”在通用过滤面板上（BrowsePanel.lua），这几个面板没有。
 -- 跟着面板一起建（大秘境名单到了整个面板重建时也重建），值都从存档读，重建不丢。
 -- 这些行不进FilterChecks：团队副本模式下FilterChecks整个藏掉，这些行由各自的extra框管显隐。
 local ROLE_ROW_TEXT = { tank = L['坦克人数'], healer = L['治疗人数'], damage = L['输出人数'] }
+
 -- 改了一行：写回存档，主面板那几个开关的置灰和嗜血那行的红字跟着对一遍，再刷列表。
 function BrowsePanel:OnGroupFilterChanged()
     self:UpdateTakeover()
@@ -39,22 +44,17 @@ local function AddRangeRow(self, extra, key, field, text, maxValue, tooltip)
         local c = GroupFilter.GetConfig(key)
         -- 空框存false（不限）：存nil的话/reload后GetConfig会按默认值补回去，重置时pairs也遍历不到。
         local on, low, high = r:GetValues()
-
         if low == nil then
             low = false
         end
-
         if high == nil then
             high = false
         end
-
         c[field .. 'On'], c[field .. 'Min'], c[field .. 'Max'] = on, low, high
         self:OnGroupFilterChanged()
     end)
-
     row.field = field
     table.insert(extra.rows, row)
-
     return row
 end
 
@@ -73,14 +73,11 @@ local function AddCheckRow(extra, text, checked, onChanged, tooltip)
     box:SetCallback('OnChanged', function(b)
         onChanged(b.Check:GetChecked() and true or false)
     end)
-
     table.insert(extra.rows, box)
-
     return box
 end
 
 local function AddRoleRows(self, extra, key, maxValue)
-
     for _, item in ipairs(GroupFilter.ROLES) do
         local text = ROLE_ROW_TEXT[item.key]
         AddRangeRow(self, extra, key, item.key, text, maxValue,
@@ -92,15 +89,12 @@ end
 -- 顺带算出这组最少要多宽（needWidth），面板宽度按它定。勾选行的字没设宽，量出来多长就占多长。
 local function FinishExtra(extra)
     local labelWidth = 0
-
     for _, row in ipairs(extra.rows) do
         if row.field then
             labelWidth = math.max(labelWidth, row:GetTextWidth() + 2)
         end
     end
-
     local needWidth = 0
-
     for _, row in ipairs(extra.rows) do
         if row.field then
             row:SetLabelWidth(labelWidth)
@@ -109,7 +103,6 @@ local function FinishExtra(extra)
             needWidth = math.max(needWidth, CHECK_TEXT_LEFT + math.ceil(row.Check:GetFontString():GetStringWidth()))
         end
     end
-
     extra.needWidth = needWidth
     extra:SetHeight(#extra.rows * EXTRA_ROW_HEIGHT)
 end
@@ -124,6 +117,7 @@ local SCORE_BOX_MAX = 9999
 local SCORE_BOX_HEIGHT = 60
 -- 第二行：勾选框22宽的缩进，两个60宽的数字框，中间“-”两边各空5（FilterBox.lua），“-”按8算。
 local SCORE_BOX_INPUT_WIDTH = 22 + 60 + 5 + 8 + 5 + 60
+
 -- 填框时数字框会一路发OnValueChanged，FilterBox跟着按数字重算勾选、发OnChanged，
 -- 不挡的话填到一半就把“有数就勾上”写回存档，存着的“关”会被冲成“开”。所以先挡住，最后再按存档设勾选。
 local function FillScoreBox(box, config)
@@ -148,24 +142,18 @@ local function AddScoreBox(self, extra, key, text)
     -- 程序填框、失焦没改数都不动；玩家改数/清空照旧。lastMin/lastMax记当前值。
     local baseUpdateCheck = box.UpdateCheck
     box.lastMin, box.lastMax = box.MinBox:GetNumber(), box.MaxBox:GetNumber()
-
     function box:UpdateCheck()
         local low, high = self.MinBox:GetNumber(), self.MaxBox:GetNumber()
-
         if low == self.lastMin and high == self.lastMax then
             return
         end
-
         self.lastMin, self.lastMax = low, high
         baseUpdateCheck(self)
     end
-
     box:SetCallback('OnChanged', function(b)
-
         if b.filling then
             return
         end
-
         local c = GroupFilter.GetConfig(key)
         -- 空框存false（不限，存nil的话/reload后会被补回默认值），填了0就存0（0也是不限，但框里要能留住这个0）。
         local low, high = b.MinBox:GetNumber(), b.MaxBox:GetNumber()
@@ -174,7 +162,6 @@ local function AddScoreBox(self, extra, key, text)
         c.scoreMax = b.MaxBox:GetText() ~= '' and high or false
         self:OnGroupFilterChanged()
     end)
-
     extra.ScoreBox = box
     extra.needWidth = math.max(extra.needWidth, SCORE_BOX_INPUT_WIDTH,
         CHECK_TEXT_LEFT + math.ceil(box.Check:GetFontString():GetStringWidth()))
@@ -229,24 +216,19 @@ end
 -- 竞技场和练习赛都是pvp模式，模式没变也要按分类重算，所以UpdateSeasonFilterMode每次都调。
 function BrowsePanel:UpdatePvpScoreBox(categoryId)
     local box = self.PvpExtra and self.PvpExtra.ScoreBox
-
     if not box then
         return
     end
-
     local enabled = not GroupFilter.IsPvpCategory(categoryId) or GroupFilter.IsRatedPvpCategory(categoryId)
     local check = box.Check
-
     if not check.SetTooltip then
         UI:Embed(check, 'Tooltip')
         check:SetTooltipAnchor('ANCHOR_RIGHT')
         check:SetMotionScriptsWhileDisabled(true)
     end
-
     check:SetEnabled(enabled)
     box.MinBox:SetEnabled(enabled)
     box.MaxBox:SetEnabled(enabled)
-
     if enabled then
         check:SetTooltip(nil)
     else
@@ -255,6 +237,7 @@ function BrowsePanel:UpdatePvpScoreBox(categoryId)
 end
 
 -- 团本格下面那几行（人数）。锚点在UpdateSeasonFilterMode里挂：团本区换赛季会整块重建，得跟着新的那块走。
+
 function BrowsePanel:BuildRaidExtra()
     local panel = self.SeasonFilterPanel
     local extra = CreateFrame('Frame', nil, panel.Inset)
@@ -268,31 +251,25 @@ end
 function BrowsePanel:ResetGroupFilter(key, extra)
     local config = GroupFilter.GetConfig(key)
     local defaults = DEFAULT_CONFIG.extra[key]
-
     for k in pairs(config) do
         local v = defaults[k]
         -- 子表（团本的bosses）给一张新的空表：把DEFAULT_CONFIG里那张交出去，之后勾选就直接改到默认值上了。
         if type(v) == 'table' then
             v = {}
         end
-
         config[k] = v
     end
-
     for _, row in ipairs(extra.rows) do
         if row.field then
             row:SetValues(config[row.field .. 'On'], config[row.field .. 'Min'], config[row.field .. 'Max'])
         end
     end
-
     if extra.LustRow then
         extra.LustRow.Check:SetChecked(config.lustOn)
     end
-
     if extra.LeaverRow then
         extra.LeaverRow.Check:SetChecked(config.leaverOn)
     end
-
     if extra.ScoreBox then
         FillScoreBox(extra.ScoreBox, config)
     end
@@ -301,11 +278,9 @@ end
 -- 一行标红、换说明，或者恢复。只在真变了时动（row.warning记着上次的）。
 -- 换字体对象而不是SetTextColor：按钮换状态时会按字体对象重设颜色，直接改色一悬停就没了。
 local function SetRowWarning(row, warn, title, warnText, normalText)
-
     if row.warning == warn then
         return
     end
-
     row.warning = warn
     local check = row.Check
     check:SetNormalFontObject(warn and 'GameFontRedSmall' or 'GameFontHighlightSmall')
@@ -316,11 +291,9 @@ end
 -- 嗜血那行：只在“职业过滤不要四个嗜血职业的全部专精＋过滤无嗜血”这个组合下标红、换说明（见GroupFilter.IsLustContradiction）。
 function BrowsePanel:UpdateLustWarning()
     local row = self.DungeonExtra and self.DungeonExtra.LustRow
-
     if not row then
         return
     end
-
     SetRowWarning(row, GroupFilter.IsLustContradiction(), L['过滤无嗜血/英勇队伍'],
         L['你同时在职业过滤里选了不要萨满、法师、猎人、唤魔师的全部专精，再过滤无嗜血就一个队伍都不剩。'],
         L['按成员职业判断（萨满、法师、猎人、唤魔师），不代表一定开得出。成员读不到时不隐藏。'])
@@ -336,11 +309,9 @@ local TAKEOVER_SWITCHES = {
 
 function BrowsePanel:UpdateTakeover()
     local boxes = self.MemberFilterBoxes
-
     if not boxes then
         return
     end
-
     local item = self.ActivityDropdown:GetItem()
     local categoryId = item and item.categoryId
     local takeover = GroupFilter.GetRoleTakeover(categoryId)
@@ -349,10 +320,8 @@ function BrowsePanel:UpdateTakeover()
     -- PVP面板开一行就三项全接管（GroupFilter.GetRoleTakeover），说明不点名是哪一行。
     local pvpText = pvp and format(L['%s面板上开着人数过滤，这一项暂时不生效'], panelName)
     local taken = 0
-
     for _, sw in ipairs(TAKEOVER_SWITCHES) do
         local box = boxes[sw.db]
-
         if takeover[sw.role] then
             taken = taken + 1
             box:Disable()
@@ -362,9 +331,7 @@ function BrowsePanel:UpdateTakeover()
             box:SetTooltip(L['说明'], box.defaultTooltip)
         end
     end
-
     local multy = boxes.FILTER_MULTY
-
     if taken == #TAKEOVER_SWITCHES then
         multy:Disable()
         multy:SetTooltip(L['说明'], pvpText or format(L['%s面板上三个人数都开着，这一项暂时不生效'], panelName))

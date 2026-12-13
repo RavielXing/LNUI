@@ -1,9 +1,16 @@
 local addonName, Cell = ...
 local L = Cell.L
+---@type CellFuncs
 local F = Cell.funcs
+---@type CellIndicatorFuncs
 local I = Cell.iFuncs
+---@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
+
+-----------------------------------------
+-- Color
+-----------------------------------------
 local colors = {
     grey = {s="|cFFA7A7A7", t={0.7, 0.7, 0.7}},
     yellow = {s="|cFFFFD100", t= {1, 0.82, 0}},
@@ -12,14 +19,17 @@ local colors = {
     skyblue = {s="|cFF00CCFF", t={0, 0.8, 1}},
     chartreuse = {s="|cFF80FF00", t={0.5, 1, 0}},
 }
+
 local class = select(2, UnitClass("player"))
 local classColor = {s="|cCCB2B2B2", t={0.7, 0.7, 0.7}}
-
 if class then
     classColor.t[1], classColor.t[2], classColor.t[3], classColor.s = GetClassColor(class)
     classColor.s = "|c"..classColor.s
 end
 
+-----------------------------------------
+-- Font
+-----------------------------------------
 local font_title_name = strupper(addonName).."_FONT_WIDGET_TITLE"
 local font_title_disable_name = strupper(addonName).."_FONT_WIDGET_TITLE_DISABLE"
 local font_name = strupper(addonName).."_FONT_WIDGET"
@@ -27,7 +37,11 @@ local font_disable_name = strupper(addonName).."_FONT_WIDGET_DISABLE"
 local font_special_name = strupper(addonName).."_FONT_SPECIAL"
 local font_class_title_name = strupper(addonName).."_FONT_CLASS_TITLE"
 local font_class_name = strupper(addonName).."_FONT_CLASS"
-local settingWidgets = {}
+
+-----------------------------------------
+-- indicator settings widgets
+-----------------------------------------
+local settingWidgets = {} -- store all created widgets
 
 local function CreateSetting_Enabled(parent)
     local widget
@@ -35,13 +49,16 @@ local function CreateSetting_Enabled(parent)
     if not settingWidgets["enabled"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Enabled", parent, 240, 30)
         settingWidgets["enabled"] = widget
+
         widget.cb = Cell.CreateCheckButton(widget, L["Enabled"])
         widget.cb:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb.onClick = func
         end
 
+        -- show db value
         function widget:SetDBValue(checked)
             widget.cb:SetChecked(checked)
         end
@@ -50,12 +67,10 @@ local function CreateSetting_Enabled(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
 local anchorPoints = {"BOTTOM", "BOTTOMLEFT", "BOTTOMRIGHT", "CENTER", "LEFT", "RIGHT", "TOP", "TOPLEFT", "TOPRIGHT"}
-
 local function CreateSetting_Position(parent)
     local widget
 
@@ -67,10 +82,10 @@ local function CreateSetting_Position(parent)
             return {widget.anchor:GetSelected(), widget.relativeTo:GetSelected(), widget.relativePoint:GetSelected(), widget.x:GetValue(), widget.y:GetValue()}
         end
 
+        -- anchor
         widget.anchor = Cell.CreateDropdown(widget, 110)
         widget.anchor:SetPoint("TOPLEFT", 5, -20)
         local items = {}
-
         for _, point in pairs(anchorPoints) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -80,15 +95,16 @@ local function CreateSetting_Position(parent)
                 end,
             })
         end
-
         widget.anchor:SetItems(items)
+
         widget.anchorText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.anchorText:SetText(L["Anchor Point"])
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
+
+        -- relative point
         widget.relativePoint = Cell.CreateDropdown(widget, 110)
         widget.relativePoint:SetPoint("TOPLEFT", widget.anchor, "TOPRIGHT", 25, 0)
         items = {}
-
         for _, point in pairs(anchorPoints) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -98,11 +114,13 @@ local function CreateSetting_Position(parent)
                 end,
             })
         end
-
         widget.relativePoint:SetItems(items)
+
         widget.relativePointText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.relativePointText:SetText(L["Relative Point"])
         widget.relativePointText:SetPoint("BOTTOMLEFT", widget.relativePoint, "TOPLEFT", 0, 1)
+
+        -- relative to
         widget.relativeTo = Cell.CreateDropdown(widget, 110)
         widget.relativeTo:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -25)
         widget.relativeTo:SetItems({
@@ -121,25 +139,31 @@ local function CreateSetting_Position(parent)
                 end,
             }
         })
+
         widget.relativeToText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.relativeToText:SetText(L["Relative To"])
         widget.relativeToText:SetPoint("BOTTOMLEFT", widget.relativeTo, "TOPLEFT", 0, 1)
+
+        -- x
         widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, 110, 1)
         widget.x:SetPoint("TOPLEFT", widget.relativeTo, "BOTTOMLEFT", 0, -25)
         widget.x.afterValueChangedFn = function(value)
             widget.func(GetResult())
         end
 
+        -- y
         widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
         widget.y:SetPoint("TOPLEFT", widget.x, "TOPRIGHT", 25, 0)
         widget.y.afterValueChangedFn = function(value)
             widget.func(GetResult())
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(positionTable)
             widget.anchor:SetSelectedValue(positionTable[1])
             widget.relativePoint:SetSelectedValue(positionTable[3])
@@ -152,12 +176,10 @@ local function CreateSetting_Position(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
 local anchorPoints_noHCenter = {"BOTTOMLEFT", "BOTTOMRIGHT", "LEFT", "RIGHT", "TOPLEFT", "TOPRIGHT"}
-
 local function CreateSetting_PositionNoHCenter(parent)
     local widget
 
@@ -169,10 +191,10 @@ local function CreateSetting_PositionNoHCenter(parent)
             return {widget.anchor:GetSelected(), widget.relativeTo:GetSelected(), widget.relativePoint:GetSelected(), widget.x:GetValue(), widget.y:GetValue()}
         end
 
+        -- anchor
         widget.anchor = Cell.CreateDropdown(widget, 110)
         widget.anchor:SetPoint("TOPLEFT", 5, -20)
         local items = {}
-
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -182,15 +204,16 @@ local function CreateSetting_PositionNoHCenter(parent)
                 end,
             })
         end
-
         widget.anchor:SetItems(items)
+
         widget.anchorText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.anchorText:SetText(L["Anchor Point"])
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
+
+        -- relative point
         widget.relativePoint = Cell.CreateDropdown(widget, 110)
         widget.relativePoint:SetPoint("TOPLEFT", widget.anchor, "TOPRIGHT", 25, 0)
         items = {}
-
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -200,11 +223,13 @@ local function CreateSetting_PositionNoHCenter(parent)
                 end,
             })
         end
-
         widget.relativePoint:SetItems(items)
+
         widget.relativePointText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.relativePointText:SetText(L["Relative Point"])
         widget.relativePointText:SetPoint("BOTTOMLEFT", widget.relativePoint, "TOPLEFT", 0, 1)
+
+        -- relative to
         widget.relativeTo = Cell.CreateDropdown(widget, 110)
         widget.relativeTo:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -25)
         widget.relativeTo:SetItems({
@@ -223,25 +248,31 @@ local function CreateSetting_PositionNoHCenter(parent)
                 end,
             }
         })
+
         widget.relativeToText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.relativeToText:SetText(L["Relative To"])
         widget.relativeToText:SetPoint("BOTTOMLEFT", widget.relativeTo, "TOPLEFT", 0, 1)
+
+        -- x
         widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, 110, 1)
         widget.x:SetPoint("TOPLEFT", widget.relativeTo, "BOTTOMLEFT", 0, -25)
         widget.x.afterValueChangedFn = function(value)
             widget.func(GetResult())
         end
 
+        -- y
         widget.y = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
         widget.y:SetPoint("TOPLEFT", widget.x, "TOPRIGHT", 25, 0)
         widget.y.afterValueChangedFn = function(value)
             widget.func(GetResult())
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(positionTable)
             widget.anchor:SetSelectedValue(positionTable[1])
             widget.relativePoint:SetSelectedValue(positionTable[3])
@@ -254,7 +285,6 @@ local function CreateSetting_PositionNoHCenter(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -264,10 +294,10 @@ local function CreateSetting_ShieldBarPosition(parent)
     if not settingWidgets["shieldBarPosition"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_PositionNoHCenter", parent, 240, 95)
         settingWidgets["shieldBarPosition"] = widget
+
         widget.anchor = Cell.CreateDropdown(widget, 110)
         widget.anchor:SetPoint("TOPLEFT", 5, -20)
         local items = {}
-
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -278,7 +308,6 @@ local function CreateSetting_ShieldBarPosition(parent)
                 end,
             })
         end
-
         tinsert(items, 1, {
             ["text"] = L["Health Bar"],
             ["value"] = "HEALTH_BAR",
@@ -288,13 +317,14 @@ local function CreateSetting_ShieldBarPosition(parent)
             end,
         })
         widget.anchor:SetItems(items)
+
         widget.anchorText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.anchorText:SetText(L["Anchor Point"])
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
+
         widget.relativePoint = Cell.CreateDropdown(widget, 110)
         widget.relativePoint:SetPoint("LEFT", widget.anchor, "RIGHT", 25, 0)
         items = {}
-
         for _, point in pairs(anchorPoints_noHCenter) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -304,11 +334,12 @@ local function CreateSetting_ShieldBarPosition(parent)
                 end,
             })
         end
-
         widget.relativePoint:SetItems(items)
+
         widget.relativePointText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.relativePointText:SetText(L["To UnitButton's"])
         widget.relativePointText:SetPoint("BOTTOMLEFT", widget.relativePoint, "TOPLEFT", 0, 1)
+
         widget.x = Cell.CreateSlider(L["X Offset"], widget, -150, 150, 110, 1)
         widget.x:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -25)
         widget.x.afterValueChangedFn = function(value)
@@ -321,15 +352,18 @@ local function CreateSetting_ShieldBarPosition(parent)
             widget.func({widget.anchor:GetSelected(), nil, widget.relativePoint:GetSelected(), widget.x:GetValue(), value})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(positionTable)
             widget.anchor:SetSelectedValue(positionTable[1])
             widget.relativePoint:SetSelectedValue(positionTable[3])
             widget.x:SetValue(positionTable[4])
             widget.y:SetValue(positionTable[5])
+
             Cell.SetEnabled(positionTable[1] ~= "HEALTH_BAR", widget.relativePointText, widget.relativePoint, widget.x, widget.y)
         end
     else
@@ -337,7 +371,6 @@ local function CreateSetting_ShieldBarPosition(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -347,8 +380,10 @@ local function CreateSetting_Anchor(parent)
     if not settingWidgets["anchor"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Anchor", parent, 240, 50)
         settingWidgets["anchor"] = widget
+
         widget.anchor = Cell.CreateDropdown(widget, 170)
         widget.anchor:SetPoint("TOPLEFT", 5, -20)
+
         widget.anchor:SetItems({
             {
                 ["text"] = L["Health Bar"].." ("..L["Current"]..")",
@@ -379,14 +414,17 @@ local function CreateSetting_Anchor(parent)
                 end
             },
         })
+
         widget.anchorText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.anchorText:SetText(L["Anchor To"])
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(anchor)
             widget.anchor:SetSelectedValue(anchor)
         end
@@ -395,7 +433,6 @@ local function CreateSetting_Anchor(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -405,16 +442,19 @@ local function CreateSetting_FrameLevel(parent)
     if not settingWidgets["frameLevel"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_FrameLevel", parent, 240, 50)
         settingWidgets["frameLevel"] = widget
+
         widget.frameLevel = Cell.CreateSlider(L["Frame Level"], widget, 1, 100, 110, 1)
         widget.frameLevel:SetPoint("TOPLEFT", widget, 5, -20)
         widget.frameLevel.afterValueChangedFn = function(value)
             widget.func(value)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(frameLevel, maxFrameLevel)
             widget.frameLevel:UpdateMinMaxValues(1, maxFrameLevel)
             widget.frameLevel:SetValue(frameLevel)
@@ -424,7 +464,6 @@ local function CreateSetting_FrameLevel(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -434,6 +473,7 @@ local function CreateSetting_Size(parent)
     if not settingWidgets["size"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Size", parent, 240, 50)
         settingWidgets["size"] = widget
+
         widget.width = Cell.CreateSlider(L["Width"], widget, 3, 500, 110, 1)
         widget.width:SetPoint("TOPLEFT", widget, 5, -20)
         widget.width.afterValueChangedFn = function(value)
@@ -446,11 +486,16 @@ local function CreateSetting_Size(parent)
             widget.func({widget.width:GetValue(), value})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(sizeTable)
+            -- Layouts saved before the debuff row moved to an AuraContainer store the
+            -- "size-normal-big" shape {{w,h},{w,h}}. The container has ONE element size, so
+            -- take the normal size and let Revise rewrite the saved value.
             if type(sizeTable[1]) == "table" then sizeTable = sizeTable[1] end
             widget.width:SetValue(sizeTable[1])
             widget.height:SetValue(sizeTable[2])
@@ -460,9 +505,45 @@ local function CreateSetting_Size(parent)
     end
 
     widget:Show()
-
     return widget
 end
+
+-- local function CreateSetting_SizeBar(parent)
+--     local widget
+
+--     if not settingWidgets["size-bar"] then
+--         widget = Cell.CreateFrame("CellIndicatorSettings_SizeBar", parent, 240, 50)
+--         settingWidgets["size-bar"] = widget
+
+--         widget.width = Cell.CreateSlider(L["Width"], widget, 3, 500, 110, 1)
+--         widget.width:SetPoint("TOPLEFT", widget, 5, -20)
+--         widget.width.afterValueChangedFn = function(value)
+--             widget.func({value, widget.height:GetValue()})
+--         end
+
+--         widget.height = Cell.CreateSlider(L["Height"], widget, 3, 500, 110, 1)
+--         widget.height:SetPoint("LEFT", widget.width, "RIGHT", 25, 0)
+--         widget.height.afterValueChangedFn = function(value)
+--             widget.func({widget.width:GetValue(), value})
+--         end
+
+--         -- callback
+--         function widget:SetFunc(func)
+--             widget.func = func
+--         end
+
+--         -- show db value
+--         function widget:SetDBValue(sizeTable)
+--             widget.width:SetValue(sizeTable[1])
+--             widget.height:SetValue(sizeTable[2])
+--         end
+--     else
+--         widget = settingWidgets["size-bar"]
+--     end
+
+--     widget:Show()
+--     return widget
+-- end
 
 local function CreateSetting_SizeSquare(parent)
     local widget
@@ -470,16 +551,19 @@ local function CreateSetting_SizeSquare(parent)
     if not settingWidgets["size-square"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_SizeSquare", parent, 240, 50)
         settingWidgets["size-square"] = widget
+
         widget.size = Cell.CreateSlider(L["Size"], widget, 1, 200, 110, 1)
         widget.size:SetPoint("TOPLEFT", widget, 5, -20)
         widget.size.afterValueChangedFn = function(value)
             widget.func({value, value})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(sizeTable)
             widget.size:SetValue(sizeTable[1])
         end
@@ -488,7 +572,6 @@ local function CreateSetting_SizeSquare(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -498,6 +581,7 @@ local function CreateSetting_Spacing(parent)
     if not settingWidgets["spacing"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Spacing", parent, 240, 50)
         settingWidgets["spacing"] = widget
+
         widget.x = Cell.CreateSlider(L["Spacing"].." X", widget, -1, 50, 110, 1)
         widget.x:SetPoint("TOPLEFT", widget, 5, -20)
         widget.x.afterValueChangedFn = function(value)
@@ -512,10 +596,12 @@ local function CreateSetting_Spacing(parent)
             widget.func(widget.spacing)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(spacing)
             widget.spacing = spacing
             widget.x:SetValue(spacing[1])
@@ -526,7 +612,6 @@ local function CreateSetting_Spacing(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -536,16 +621,19 @@ local function CreateSetting_Thickness(parent)
     if not settingWidgets["thickness"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Thickness", parent, 240, 50)
         settingWidgets["thickness"] = widget
+
         widget.size = Cell.CreateSlider(L["Size"], widget, 1, 15, 110, 1)
         widget.size:SetPoint("TOPLEFT", widget, 5, -20)
         widget.size.afterValueChangedFn = function(value)
             widget.func(value)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(n)
             widget.size:SetValue(n)
         end
@@ -554,7 +642,6 @@ local function CreateSetting_Thickness(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -564,6 +651,7 @@ local function CreateSetting_SizeNormalBig(parent)
     if not settingWidgets["size-normal-big"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_SizeNormalBig", parent, 240, 50)
         settingWidgets["size-normal-big"] = widget
+
         widget.sizeNormal = Cell.CreateSlider(L["Size"], widget, 1, 200, 110, 1)
         widget.sizeNormal:SetPoint("TOPLEFT", widget, 5, -20)
         widget.sizeNormal.afterValueChangedFn = function(value)
@@ -576,10 +664,12 @@ local function CreateSetting_SizeNormalBig(parent)
             widget.func({{widget.sizeNormal:GetValue(), widget.sizeNormal:GetValue()}, {value, value}})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(sizeTable)
             widget.sizeNormal:SetValue(sizeTable[1][1])
             widget.sizeBig:SetValue(sizeTable[2][1])
@@ -589,7 +679,6 @@ local function CreateSetting_SizeNormalBig(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -599,6 +688,7 @@ local function CreateSetting_SizeAndBorder(parent)
     if not settingWidgets["size-border"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_SizeAndBorder", parent, 240, 50)
         settingWidgets["size-border"] = widget
+
         widget.size = Cell.CreateSlider(L["Size"], widget, 1, 200, 110, 1)
         widget.size:SetPoint("TOPLEFT", widget, 5, -20)
         widget.size.afterValueChangedFn = function(value)
@@ -611,20 +701,21 @@ local function CreateSetting_SizeAndBorder(parent)
             widget.func({widget.size:GetValue(), widget.size:GetValue(), value})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(sizeTable, border)
             widget.size:SetValue(sizeTable[1])
-            widget.border:SetValue(border or 1)
+            widget.border:SetValue(border or 1) -- before r33 there's no border value
         end
     else
         widget = settingWidgets["size-border"]
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -634,16 +725,19 @@ local function CreateSetting_Height(parent)
     if not settingWidgets["height"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Height", parent, 240, 50)
         settingWidgets["height"] = widget
+
         widget.height = Cell.CreateSlider(L["Height"], widget, 1, 300, 110, 1)
         widget.height:SetPoint("TOPLEFT", widget, 5, -20)
         widget.height.afterValueChangedFn = function(value)
             widget.func(value)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(height)
             widget.height:SetValue(height)
         end
@@ -652,7 +746,6 @@ local function CreateSetting_Height(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -662,6 +755,7 @@ local function CreateSetting_TextWidth(parent)
     if not settingWidgets["textWidth"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_TextWidth", parent, 240, 50)
         settingWidgets["textWidth"] = widget
+
         widget.textWidth = Cell.CreateDropdown(widget, 110)
         widget.textWidth:SetPoint("TOPLEFT", 5, -20)
         widget.textWidth:SetItems({
@@ -702,6 +796,7 @@ local function CreateSetting_TextWidth(parent)
                 end,
             },
         })
+
         widget.percent = Cell.CreateDropdown(widget, 75)
         widget.percent:SetPoint("TOPLEFT", widget.textWidth, "TOPRIGHT", 25, 0)
         Cell.SetTooltips(widget.percent.button, "ANCHOR_TOP", 0, 3, L["Name Width / UnitButton Width"])
@@ -735,32 +830,33 @@ local function CreateSetting_TextWidth(parent)
                 end,
             },
         })
+
         widget.length = Cell.CreateEditBox(widget, 34, 20, false, false, true)
         widget.length:SetPoint("TOPLEFT", widget.textWidth, "TOPRIGHT", 25, 0)
+
         widget.enText = widget.length:CreateFontString(nil, "OVERLAY", font_name)
         widget.enText:SetText(L["En"])
         widget.enText:SetPoint("BOTTOMLEFT", widget.length, "TOPLEFT", 0, 1)
+
         widget.length.confirmBtn = Cell.CreateButton(widget.length, "OK", "accent", {27, 20})
         widget.length.confirmBtn:SetPoint("TOPLEFT", widget.length, "TOPRIGHT", -1, 0)
         widget.length.confirmBtn:Hide()
         widget.length.confirmBtn:SetScript("OnHide", function()
             widget.length.confirmBtn:Hide()
         end)
-
         widget.length.confirmBtn:SetScript("OnClick", function()
             local length = tonumber(widget.length:GetText())
             widget.length:SetText(length)
             widget.length:ClearFocus()
             widget.length.confirmBtn:Hide()
             widget.lengthValue = length
+
             widget.func({"length", length, tonumber(widget.length2:GetText()) or widget.lengthValue2})
         end)
 
         widget.length:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local length = tonumber(self:GetText())
-
                 if length and length ~= widget.lengthValue and length ~= 0 then
                     widget.length.confirmBtn:Show()
                 else
@@ -771,30 +867,30 @@ local function CreateSetting_TextWidth(parent)
 
         widget.length2 = Cell.CreateEditBox(widget, 33, 20, false, false, true)
         widget.length2:SetPoint("TOPLEFT", widget.length, "TOPRIGHT", 25, 0)
+
         widget.nonEnText = widget.length2:CreateFontString(nil, "OVERLAY", font_name)
         widget.nonEnText:SetText(L["Non-En"])
         widget.nonEnText:SetPoint("BOTTOMLEFT", widget.length2, "TOPLEFT", 0, 1)
+
         widget.length2.confirmBtn = Cell.CreateButton(widget.length2, "OK", "accent", {27, 20})
         widget.length2.confirmBtn:SetPoint("TOPLEFT", widget.length2, "TOPRIGHT", -1, 0)
         widget.length2.confirmBtn:Hide()
         widget.length2.confirmBtn:SetScript("OnHide", function()
             widget.length2.confirmBtn:Hide()
         end)
-
         widget.length2.confirmBtn:SetScript("OnClick", function()
             local length = tonumber(widget.length2:GetText())
             widget.length2:SetText(length)
             widget.length2:ClearFocus()
             widget.length2.confirmBtn:Hide()
             widget.lengthValue2 = length
+
             widget.func({"length", tonumber(widget.length:GetText()) or widget.lengthValue, length})
         end)
 
         widget.length2:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local length = tonumber(self:GetText())
-
                 if length and length ~= widget.lengthValue2 and length ~= 0 then
                     widget.length2.confirmBtn:Show()
                 else
@@ -807,12 +903,13 @@ local function CreateSetting_TextWidth(parent)
         widget.widthText:SetText(L["Text Width"])
         widget.widthText:SetPoint("BOTTOMLEFT", widget.textWidth, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(width)
-
             if width == "unlimited" then
                 widget.textWidth:SetSelectedItem(1)
                 widget.percent:Hide()
@@ -840,9 +937,10 @@ local function CreateSetting_TextWidth(parent)
     end
 
     widget:Show()
-
     return widget
 end
+
+
 
 local function CreateSetting_Alpha(parent)
     local widget
@@ -850,16 +948,19 @@ local function CreateSetting_Alpha(parent)
     if not settingWidgets["alpha"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Alpha", parent, 240, 50)
         settingWidgets["alpha"] = widget
+
         widget.alpha = Cell.CreateSlider(L["Alpha"], widget, 0, 1, 110, 0.01)
         widget.alpha:SetPoint("TOPLEFT", widget, 5, -20)
         widget.alpha.afterValueChangedFn = function(value)
             widget.func(value)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(alpha)
             widget.alpha:SetValue(alpha)
         end
@@ -868,7 +969,6 @@ local function CreateSetting_Alpha(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -878,16 +978,19 @@ local function CreateSetting_Num(parent)
     if not settingWidgets["num"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Num", parent, 240, 50)
         settingWidgets["num"] = widget
+
         widget.num = Cell.CreateSlider(L["Max Displayed"], widget, 1, 5, 110, 1)
         widget.num:SetPoint("TOPLEFT", 5, -20)
         widget.num.afterValueChangedFn = function(value)
             widget.func(value)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(num, maxN)
             widget.num:UpdateMinMaxValues(1, maxN)
             widget.num:SetValue(num)
@@ -897,7 +1000,6 @@ local function CreateSetting_Num(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -907,16 +1009,19 @@ local function CreateSetting_NumPerLine(parent)
     if not settingWidgets["numPerLine"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_NumPerLine", parent, 240, 50)
         settingWidgets["numPerLine"] = widget
+
         widget.num = Cell.CreateSlider(L["Displayed Per Line"], widget, 1, 5, 110, 1)
         widget.num:SetPoint("TOPLEFT", 5, -20)
         widget.num.afterValueChangedFn = function(value)
             widget.func(value)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(num, maxN)
             widget.num:UpdateMinMaxValues(2, maxN)
             widget.num:SetValue(num)
@@ -926,7 +1031,6 @@ local function CreateSetting_NumPerLine(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -936,6 +1040,7 @@ local function CreateSetting_HealthFormat(parent)
     if not settingWidgets["healthFormat"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_HealthFormat", parent, 240, 380)
         settingWidgets["healthFormat"] = widget
+
         local health, healthMax = 213777, 300000
         local shield = 65535
         local healAbsorb = 88127
@@ -944,12 +1049,12 @@ local function CreateSetting_HealthFormat(parent)
             local health1Enabled = widget.format.health1.format ~= "none"
             widget.health1ColorDropdown:SetEnabled(health1Enabled)
             widget.health1ColorPicker:SetEnabled(health1Enabled)
+
             local health2Enabled = widget.format.health2.format ~= "none"
             widget.health2DelimiterEB:SetEnabled(health2Enabled)
             widget.health2DelimiterEB.confirmBtn:Hide()
             widget.health2ColorDropdown:SetEnabled(health2Enabled)
             widget.health2ColorPicker:SetEnabled(health2Enabled)
-
             if health2Enabled then
                 widget.health2DelimiterText:SetTextColor(1, 1, 1)
             else
@@ -961,7 +1066,6 @@ local function CreateSetting_HealthFormat(parent)
             widget.shieldDelimiterEB.confirmBtn:Hide()
             widget.shieldColorDropdown:SetEnabled(shieldEnabled)
             widget.shieldColorPicker:SetEnabled(shieldEnabled)
-
             if shieldEnabled then
                 widget.shieldDelimiterText:SetTextColor(1, 1, 1)
             else
@@ -973,7 +1077,6 @@ local function CreateSetting_HealthFormat(parent)
             widget.healAbsorbDelimiterEB.confirmBtn:Hide()
             widget.healAbsorbColorDropdown:SetEnabled(healAbsorbEnabled)
             widget.healAbsorbColorPicker:SetEnabled(healAbsorbEnabled)
-
             if healAbsorbEnabled then
                 widget.healAbsorbDelimiterText:SetTextColor(1, 1, 1)
             else
@@ -983,7 +1086,6 @@ local function CreateSetting_HealthFormat(parent)
 
         local function GetItems(which, list)
             local items = {}
-
             for _, v in pairs(list) do
                 tinsert(items, {
                     ["text"] = v[1],
@@ -995,7 +1097,6 @@ local function CreateSetting_HealthFormat(parent)
                     end,
                 })
             end
-
             return items
         end
 
@@ -1015,12 +1116,16 @@ local function CreateSetting_HealthFormat(parent)
             {F.Round((health - healthMax) / healthMax * 100) .. "%", "deficit_percent"},
             {F.Round((health - healthMax) / healthMax * 100), "deficit_percent_no_sign"},
         }
+
+        -- health1 ------------------------------
         widget.health1FormatDropdown = Cell.CreateDropdown(widget, 127)
         widget.health1FormatDropdown:SetPoint("TOPLEFT", 5, -20)
         widget.health1FormatDropdown:SetItems(GetItems("health1", healthList))
+
         local health1Text = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         health1Text:SetPoint("BOTTOMLEFT", widget.health1FormatDropdown, "TOPLEFT", 0, 1)
         health1Text:SetText(L["Health"] .. " 1")
+
         widget.health1ColorDropdown = Cell.CreateDropdown(widget, 127)
         widget.health1ColorDropdown:SetPoint("TOPLEFT", widget.health1FormatDropdown, "BOTTOMLEFT", 0, -10)
         widget.health1ColorDropdown:SetItems({
@@ -1043,20 +1148,24 @@ local function CreateSetting_HealthFormat(parent)
                 end,
             },
         })
+
         widget.health1ColorPicker = Cell.CreateColorPicker(widget, "", false, function(r, g, b)
             widget.format.health1.color[2][1] = r
             widget.format.health1.color[2][2] = g
             widget.format.health1.color[2][3] = b
             widget.func()
         end)
-
         widget.health1ColorPicker:SetPoint("LEFT", widget.health1ColorDropdown, "RIGHT", 5, 0)
+
+        -- health2 ------------------------------
         widget.health2FormatDropdown = Cell.CreateDropdown(widget, 127)
         widget.health2FormatDropdown:SetPoint("TOPLEFT", widget.health1ColorDropdown, "BOTTOMLEFT", 0, -35)
         widget.health2FormatDropdown:SetItems(GetItems("health2", healthList))
+
         local health2Text = widget:CreateFontString(nil, "OVERLAY", font_name)
         health2Text:SetPoint("BOTTOMLEFT", widget.health2FormatDropdown, "TOPLEFT", 0, 1)
         health2Text:SetText(L["Health"] .. " 2")
+
         widget.health2DelimiterEB = Cell.CreateEditBox(widget, 50, 20)
         widget.health2DelimiterEB:SetPoint("TOPLEFT", widget.health2FormatDropdown, "TOPRIGHT", 25, 0)
         widget.health2DelimiterEB:SetMaxLetters(5)
@@ -1068,6 +1177,7 @@ local function CreateSetting_HealthFormat(parent)
         widget.health2DelimiterText = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         widget.health2DelimiterText:SetPoint("BOTTOMLEFT", widget.health2DelimiterEB, "TOPLEFT", 0, 1)
         widget.health2DelimiterText:SetText(L["Delimiter"])
+
         widget.health2ColorDropdown = Cell.CreateDropdown(widget, 127)
         widget.health2ColorDropdown:SetPoint("TOPLEFT", widget.health2FormatDropdown, "BOTTOMLEFT", 0, -10)
         widget.health2ColorDropdown:SetItems({
@@ -1090,14 +1200,16 @@ local function CreateSetting_HealthFormat(parent)
             end,
             },
         })
+
         widget.health2ColorPicker = Cell.CreateColorPicker(widget, "", false, function(r, g, b)
             widget.format.health2.color[2][1] = r
             widget.format.health2.color[2][2] = g
             widget.format.health2.color[2][3] = b
             widget.func()
         end)
-
         widget.health2ColorPicker:SetPoint("LEFT", widget.health2ColorDropdown, "RIGHT", 5, 0)
+
+        -- shield -------------------------------
         local shieldList = {
             {L["None"], "none"},
             {shield, "shields"},
@@ -1105,12 +1217,16 @@ local function CreateSetting_HealthFormat(parent)
             {F.Round(shield / healthMax * 100) .. "%", "shields_percent"},
             {F.Round(shield / healthMax * 100), "shields_percent_no_sign"},
         }
+
         widget.shieldFormatDropdown = Cell.CreateDropdown(widget, 127)
         widget.shieldFormatDropdown:SetPoint("TOPLEFT", widget.health2ColorDropdown, "BOTTOMLEFT", 0, -35)
         widget.shieldFormatDropdown:SetItems(GetItems("shields", shieldList))
+
         local shieldText = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         shieldText:SetPoint("BOTTOMLEFT", widget.shieldFormatDropdown, "TOPLEFT", 0, 1)
         shieldText:SetText(L["Shields"])
+
+        -- delimiter
         widget.shieldDelimiterEB = Cell.CreateEditBox(widget, 50, 20)
         widget.shieldDelimiterEB:SetPoint("TOPLEFT", widget.shieldFormatDropdown, "TOPRIGHT", 25, 0)
         widget.shieldDelimiterEB:SetMaxLetters(5)
@@ -1122,6 +1238,8 @@ local function CreateSetting_HealthFormat(parent)
         widget.shieldDelimiterText = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         widget.shieldDelimiterText:SetPoint("BOTTOMLEFT", widget.shieldDelimiterEB, "TOPLEFT", 0, 1)
         widget.shieldDelimiterText:SetText(L["Delimiter"])
+
+        -- color
         widget.shieldColorDropdown = Cell.CreateDropdown(widget, 127)
         widget.shieldColorDropdown:SetPoint("TOPLEFT", widget.shieldFormatDropdown, "BOTTOMLEFT", 0, -10)
         widget.shieldColorDropdown:SetItems({
@@ -1144,14 +1262,16 @@ local function CreateSetting_HealthFormat(parent)
                 end,
             },
         })
+
         widget.shieldColorPicker = Cell.CreateColorPicker(widget, "", false, function(r, g, b)
             widget.format.shields.color[2][1] = r
             widget.format.shields.color[2][2] = g
             widget.format.shields.color[2][3] = b
             widget.func()
         end)
-
         widget.shieldColorPicker:SetPoint("LEFT", widget.shieldColorDropdown, "RIGHT", 5, 0)
+
+        -- heal absorb --------------------------
         local healAbsorbList = {
             {L["None"], "none"},
             {healAbsorb, "healabsorbs"},
@@ -1159,12 +1279,16 @@ local function CreateSetting_HealthFormat(parent)
             {F.Round(healAbsorb / healthMax * 100) .. "%", "healabsorbs_percent"},
             {F.Round(healAbsorb / healthMax * 100), "healabsorbs_percent_no_sign"},
         }
+
         widget.healAbsorbFormatDropdown = Cell.CreateDropdown(widget, 127)
         widget.healAbsorbFormatDropdown:SetPoint("TOPLEFT", widget.shieldColorDropdown, "BOTTOMLEFT", 0, -35)
         widget.healAbsorbFormatDropdown:SetItems(GetItems("healAbsorbs", healAbsorbList))
+
         local healAbsorbText = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         healAbsorbText:SetPoint("BOTTOMLEFT", widget.healAbsorbFormatDropdown, "TOPLEFT", 0, 1)
         healAbsorbText:SetText(L["Heal Absorbs"])
+
+        -- delimiter
         widget.healAbsorbDelimiterEB = Cell.CreateEditBox(widget, 50, 20)
         widget.healAbsorbDelimiterEB:SetPoint("TOPLEFT", widget.healAbsorbFormatDropdown, "TOPRIGHT", 25, 0)
         widget.healAbsorbDelimiterEB:SetMaxLetters(5)
@@ -1176,6 +1300,8 @@ local function CreateSetting_HealthFormat(parent)
         widget.healAbsorbDelimiterText = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         widget.healAbsorbDelimiterText:SetPoint("BOTTOMLEFT", widget.healAbsorbDelimiterEB, "TOPLEFT", 0, 1)
         widget.healAbsorbDelimiterText:SetText(L["Delimiter"])
+
+        -- color
         widget.healAbsorbColorDropdown = Cell.CreateDropdown(widget, 127)
         widget.healAbsorbColorDropdown:SetPoint("TOPLEFT", widget.healAbsorbFormatDropdown, "BOTTOMLEFT", 0, -10)
         widget.healAbsorbColorDropdown:SetItems({
@@ -1198,33 +1324,43 @@ local function CreateSetting_HealthFormat(parent)
                 end,
             }
         })
+
         widget.healAbsorbColorPicker = Cell.CreateColorPicker(widget, "", false, function(r, g, b)
             widget.format.healAbsorbs.color[2][1] = r
             widget.format.healAbsorbs.color[2][2] = g
             widget.format.healAbsorbs.color[2][3] = b
             widget.func()
         end)
-
         widget.healAbsorbColorPicker:SetPoint("LEFT", widget.healAbsorbColorDropdown, "RIGHT", 5, 0)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(format)
             widget.format = format
             UpdateWidgets()
+
+            -- health1
             widget.health1FormatDropdown:SetSelectedValue(format.health1.format)
             widget.health1ColorDropdown:SetSelectedValue(format.health1.color[1])
             widget.health1ColorPicker:SetColor(unpack(format.health1.color[2]))
+
+            -- health2
             widget.health2FormatDropdown:SetSelectedValue(format.health2.format)
             widget.health2DelimiterEB:SetText(format.health2.delimiter)
             widget.health2ColorDropdown:SetSelectedValue(format.health2.color[1])
             widget.health2ColorPicker:SetColor(unpack(format.health2.color[2]))
+
+            -- shields
             widget.shieldFormatDropdown:SetSelectedValue(format.shields.format)
             widget.shieldDelimiterEB:SetText(format.shields.delimiter)
             widget.shieldColorDropdown:SetSelectedValue(format.shields.color[1])
             widget.shieldColorPicker:SetColor(unpack(format.shields.color[2]))
+
+            -- heal absorbs
             widget.healAbsorbFormatDropdown:SetSelectedValue(format.healAbsorbs.format)
             widget.healAbsorbDelimiterEB:SetText(format.healAbsorbs.delimiter)
             widget.healAbsorbColorDropdown:SetSelectedValue(format.healAbsorbs.color[1])
@@ -1235,7 +1371,6 @@ local function CreateSetting_HealthFormat(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1245,6 +1380,7 @@ local function CreateSetting_PowerFormat(parent)
     if not settingWidgets["powerFormat"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_PowerFormat", parent, 240, 50)
         settingWidgets["powerFormat"] = widget
+
         widget.format = Cell.CreateDropdown(widget, 127)
         widget.format:SetPoint("TOPLEFT", 5, -20)
         widget.format:SetItems({
@@ -1270,14 +1406,17 @@ local function CreateSetting_PowerFormat(parent)
                 end,
             },
         })
+
         widget.formatText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.formatText:SetText(L["Format"])
         widget.formatText:SetPoint("BOTTOMLEFT", widget.format, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(format)
             widget.format:SetSelectedValue(format)
         end
@@ -1286,7 +1425,6 @@ local function CreateSetting_PowerFormat(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1296,6 +1434,7 @@ local function CreateSetting_Orientation(parent)
     if not settingWidgets["orientation"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Orientation", parent, 240, 50)
         settingWidgets["orientation"] = widget
+
         widget.orientation = Cell.CreateDropdown(widget, 245)
         widget.orientation:SetPoint("TOPLEFT", 5, -20)
         widget.orientation:SetItems({
@@ -1324,14 +1463,17 @@ local function CreateSetting_Orientation(parent)
                 end,
             },
         })
+
         widget.orientationText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.orientationText:SetText(L["Orientation"])
         widget.orientationText:SetPoint("BOTTOMLEFT", widget.orientation, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(orientation)
             widget.orientation:SetSelected(L[orientation])
         end
@@ -1340,10 +1482,11 @@ local function CreateSetting_Orientation(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-- icon ring colour: {"type"} follows the aura (dispel school / debuff red / buff green),
+-- {"custom", {r, g, b, a}} is one colour for every aura. Absent in the layout = "type".
 local BORDER_COLOR_DEFAULT = {0, 0, 0, 1}
 
 local function CreateSetting_BorderColor(parent)
@@ -1353,18 +1496,23 @@ local function CreateSetting_BorderColor(parent)
         widget = Cell.CreateFrame("CellIndicatorSettings_BorderColor", parent, 240, 50)
         settingWidgets["borderColor"] = widget
 
+        -- ⚠ Always a FRESH colour table. GetColor returns the picker's own table, which
+        -- SetDBValue overwrites in place for the next indicator shown -- storing it would tie
+        -- every indicator's saved colour to whichever one was opened last.
         local function Value(mode)
             local c = widget.colorPicker:GetColor()
-
             return {mode, {c[1] or 0, c[2] or 0, c[3] or 0, 1}}
         end
 
+        -- The animation widget below belongs to the same indicator; it has to learn about a
+        -- dark ring now, not the next time the pane is opened. If the ring just went dark
+        -- while "border countdown" is picked, move to the falling shadow -- a greyed-out item
+        -- that is still the selected one would be showing nothing with no way to tell why.
         local function Apply(value)
             widget.func(value)
             local anim = settingWidgets["animationStyle"]
             if not (anim and anim:IsShown()) then return end
             anim:SetBorderColor(value)
-
             if not I.IsBorderCountdownUsable(value) and anim.style:GetSelected() == "border" and anim.func then
                 anim.style:SetSelectedValue("vertical")
                 anim.func("vertical")
@@ -1378,6 +1526,7 @@ local function CreateSetting_BorderColor(parent)
                 ["text"] = L["By Aura Type"],
                 ["value"] = "type",
                 ["onClick"] = function()
+                    -- an open picker would keep firing onChange and flip it back to custom
                     Cell.HideColorPicker()
                     widget.colorPicker:Hide()
                     Apply(Value("type"))
@@ -1392,25 +1541,27 @@ local function CreateSetting_BorderColor(parent)
                 end,
             },
         })
+
         local text = widget:CreateFontString(nil, "OVERLAY", font_name)
         text:SetPoint("BOTTOMLEFT", widget.colorDropdown, "TOPLEFT", 0, 1)
         text:SetText(L["Border Color"])
+
         widget.colorPicker = Cell.CreateColorPicker(widget, "", false, function()
             Apply(Value("custom"))
         end)
-
         widget.colorPicker:SetPoint("LEFT", widget.colorDropdown, "RIGHT", 5, 0)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(borderColor)
             local fixed = I.GetFixedBorderColor(borderColor)
             local c = fixed or (type(borderColor) == "table" and type(borderColor[2]) == "table"
                 and type(borderColor[2][1]) == "number" and borderColor[2]) or BORDER_COLOR_DEFAULT
             widget.colorPicker:SetColor(c[1], c[2] or 0, c[3] or 0, 1)
-
             if fixed then
                 widget.colorDropdown:SetSelectedValue("custom")
                 widget.colorPicker:Show()
@@ -1424,16 +1575,20 @@ local function CreateSetting_BorderColor(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-- Cooldown animation style. All three are the same idea -- something dark grows as the
+-- aura runs out -- and differ only in WHERE it grows: on the border ("border", Cell's
+-- long-standing look), over the icon in a clock sweep ("clock", how Blizzard draws a
+-- spell cooldown), or falling from the top ("vertical").
 local function CreateSetting_AnimationStyle(parent)
     local widget
 
     if not settingWidgets["animationStyle"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_AnimationStyle", parent, 240, 50)
         settingWidgets["animationStyle"] = widget
+
         widget.style = Cell.CreateDropdown(widget, 245)
         widget.style:SetPoint("TOPLEFT", 5, -20)
         widget.borderItem = {
@@ -1467,29 +1622,31 @@ local function CreateSetting_AnimationStyle(parent)
                 end,
             },
         })
+
         widget.styleText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.styleText:SetText(L["Cooldown Animation"])
         widget.styleText:SetPoint("BOTTOMLEFT", widget.style, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- "border countdown" is a black sweep eating the coloured ring: on a dark fixed ring
+        -- there is nothing left to see, so the item is greyed out (see I.IsBorderCountdownUsable)
         function widget:SetBorderColor(borderColor)
             local disabled = not I.IsBorderCountdownUsable(borderColor)
-
             if widget.borderItem.disabled ~= disabled then
                 widget.borderItem.disabled = disabled
-                widget.style.reloadRequired = true
+                widget.style.reloadRequired = true -- the list re-reads item.disabled on next open
             end
         end
 
+        -- show db value
         function widget:SetDBValue(style, borderColor)
-
             if style ~= "border" and style ~= "clock" and style ~= "vertical" and style ~= "none" then
                 style = "border"
             end
-
             widget.style:SetSelectedValue(style)
             widget:SetBorderColor(borderColor)
         end
@@ -1498,7 +1655,6 @@ local function CreateSetting_AnimationStyle(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1508,6 +1664,7 @@ local function CreateSetting_BarOrientation(parent)
     if not settingWidgets["barOrientation"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_BarOrientation", parent, 240, 50)
         settingWidgets["barOrientation"] = widget
+
         widget.orientation = Cell.CreateDropdown(widget, 153)
         widget.orientation:SetPoint("TOPLEFT", 5, -20)
         widget.orientation:SetItems({
@@ -1526,14 +1683,17 @@ local function CreateSetting_BarOrientation(parent)
                 end,
             },
         })
+
         widget.orientationText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.orientationText:SetText(L["Orientation"])
         widget.orientationText:SetPoint("BOTTOMLEFT", widget.orientation, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(orientation)
             widget.orientation:SetSelectedValue(orientation)
         end
@@ -1542,7 +1702,6 @@ local function CreateSetting_BarOrientation(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1552,6 +1711,7 @@ local function CreateSetting_VehicleNamePosition(parent)
     if not settingWidgets["vehicleNamePosition"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_VehicleNamePosition", parent, 240, 50)
         settingWidgets["vehicleNamePosition"] = widget
+
         widget.position = Cell.CreateDropdown(widget, 110)
         widget.position:SetPoint("TOPLEFT", 5, -20)
         widget.position:SetItems({
@@ -1577,19 +1737,23 @@ local function CreateSetting_VehicleNamePosition(parent)
                 end,
             },
         })
+
         widget.positionText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.positionText:SetText(L["Vehicle Name Position"])
         widget.positionText:SetPoint("BOTTOMLEFT", widget.position, "TOPLEFT", 0, 1)
+
         widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -50, 50, 110, 1)
         widget.yOffset:SetPoint("TOPLEFT", widget.position, "TOPRIGHT", 25, 0)
         widget.yOffset.afterValueChangedFn = function(value)
             widget.func({widget.position:GetSelected(), value})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(pTable)
             widget.position:SetSelected(L[pTable[1]])
             widget.yOffset:SetValue(pTable[2])
@@ -1599,7 +1763,6 @@ local function CreateSetting_VehicleNamePosition(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1609,6 +1772,7 @@ local function CreateSetting_StatusPosition(parent)
     if not settingWidgets["statusPosition"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_StatusPosition", parent, 240, 95)
         settingWidgets["statusPosition"] = widget
+
         widget.position = Cell.CreateDropdown(widget, 110)
         widget.position:SetPoint("TOPLEFT", 5, -20)
         widget.position:SetItems({
@@ -1627,9 +1791,11 @@ local function CreateSetting_StatusPosition(parent)
                 end,
             },
         })
+
         widget.positionText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.positionText:SetText(L["Status Text Position"])
         widget.positionText:SetPoint("BOTTOMLEFT", widget.position, "TOPLEFT", 0, 1)
+
         widget.justify = Cell.CreateDropdown(widget, 110)
         widget.justify:SetPoint("TOPLEFT", widget.position, "TOPRIGHT", 25, 0)
         widget.justify:SetItems({
@@ -1655,16 +1821,19 @@ local function CreateSetting_StatusPosition(parent)
                 end,
             },
         })
+
         widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -150, 150, 110, 1)
         widget.yOffset:SetPoint("TOPLEFT", widget.position, "BOTTOMLEFT", 0, -25)
         widget.yOffset.afterValueChangedFn = function(value)
             widget.func({widget.position:GetSelected(), value, widget.justify:GetSelected()})
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(pTable)
             widget.position:SetSelectedValue(pTable[1])
             widget.yOffset:SetValue(pTable[2])
@@ -1675,7 +1844,6 @@ local function CreateSetting_StatusPosition(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1685,6 +1853,7 @@ local function CreateSetting_FontNoOffset(parent)
     if not settingWidgets["font-noOffset"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_FontNoOffset", parent, 240, 95)
         settingWidgets["font-noOffset"] = widget
+
         widget.Update = function()
             widget.fontTable[1] = widget.font:GetSelected() or "Cell ".._G.DEFAULT
             widget.fontTable[2] = widget.fontSize:GetValue()
@@ -1696,15 +1865,15 @@ local function CreateSetting_FontNoOffset(parent)
         widget.font = Cell.CreateDropdown(widget, 110, "font")
         widget.font:SetPoint("TOPLEFT", 5, -20)
         local items, fonts, defaultFontName, defaultFont = F.GetFontItems()
-
         for _, item in pairs(items) do
             item["onClick"] = widget.Update
         end
-
         widget.font:SetItems(items)
+
         widget.fontText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.fontText:SetText(L["Font"])
         widget.fontText:SetPoint("BOTTOMLEFT", widget.font, "TOPLEFT", 0, 1)
+
         widget.outline = Cell.CreateDropdown(widget, 110)
         widget.outline:SetPoint("LEFT", widget.font, "RIGHT", 25, 0)
         widget.outline:SetItems({
@@ -1724,19 +1893,24 @@ local function CreateSetting_FontNoOffset(parent)
                 ["onClick"] = widget.Update,
             },
         })
+
         widget.outlineText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.outlineText:SetText(L["Outline"])
         widget.outlineText:SetPoint("BOTTOMLEFT", widget.outline, "TOPLEFT", 0, 1)
+
         widget.fontSize = Cell.CreateSlider(L["Size"], widget, 5, 50, 110, 1)
         widget.fontSize:SetPoint("TOPLEFT", widget.font, "BOTTOMLEFT", 0, -25)
         widget.fontSize.afterValueChangedFn = widget.Update
+
         widget.shadow = Cell.CreateCheckButton(widget, L["Shadow"], widget.Update)
         widget.shadow:SetPoint("TOPLEFT", widget.fontSize, "TOPRIGHT", 25, -3)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(fontTable)
             widget.fontTable = fontTable
             widget.font:SetSelected(fontTable[1], fonts[fontTable[1]])
@@ -1749,7 +1923,6 @@ local function CreateSetting_FontNoOffset(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1759,6 +1932,7 @@ local function CreateSetting_Font(parent, index)
     if not settingWidgets[index] then
         widget = Cell.CreateFrame("CellIndicatorSettings_"..F.UpperFirst(index), parent, 240, 145)
         settingWidgets[index] = widget
+
         widget.Update = function()
             widget.fontTable[1] = widget.font:GetSelected() or "Cell ".._G.DEFAULT
             widget.fontTable[2] = widget.fontSize:GetValue()
@@ -1770,19 +1944,24 @@ local function CreateSetting_Font(parent, index)
             widget.func()
         end
 
+        -- title
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
         widget.title:SetPoint("TOPLEFT", 5, -5)
-        widget.font = Cell.CreateDropdown(widget, 110, "font")
-        local items, fonts, defaultFontName, defaultFont = F.GetFontItems()
 
+        -- font
+        widget.font = Cell.CreateDropdown(widget, 110, "font")
+        -- widget.font:SetPoint("TOPLEFT", 5, -40)
+        local items, fonts, defaultFontName, defaultFont = F.GetFontItems()
         for _, item in pairs(items) do
             item["onClick"] = widget.Update
         end
-
         widget.font:SetItems(items)
+
         widget.fontText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.fontText:SetText(L["Font"])
         widget.fontText:SetPoint("BOTTOMLEFT", widget.font, "TOPLEFT", 0, 1)
+
+        -- outline
         widget.outline = Cell.CreateDropdown(widget, 110)
         widget.outline:SetPoint("TOPLEFT", widget.font, "TOPRIGHT", 25, 0)
         widget.outline:SetItems({
@@ -1802,18 +1981,24 @@ local function CreateSetting_Font(parent, index)
                 ["onClick"] = widget.Update
             },
         })
+
         widget.outlineText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.outlineText:SetText(L["Outline"])
         widget.outlineText:SetPoint("BOTTOMLEFT", widget.outline, "TOPLEFT", 0, 1)
+
+        -- size
         widget.fontSize = Cell.CreateSlider(L["Size"], widget, 5, 50, 110, 1)
         widget.fontSize:SetPoint("TOPLEFT", widget.font, "BOTTOMLEFT", 0, -25)
         widget.fontSize.afterValueChangedFn = widget.Update
+
+        -- shadow
         widget.shadow = Cell.CreateCheckButton(widget, L["Shadow"], widget.Update)
         widget.shadow:SetPoint("TOPLEFT", widget.fontSize, "TOPRIGHT", 25, -3)
+
+        -- anchor
         widget.anchor = Cell.CreateDropdown(widget, 110)
         widget.anchor:SetPoint("TOPLEFT", widget.fontSize, "BOTTOMLEFT", 0, -45)
         local items = {}
-
         for _, point in pairs(anchorPoints) do
             tinsert(items, {
                 ["text"] = L[point],
@@ -1821,30 +2006,37 @@ local function CreateSetting_Font(parent, index)
                 ["onClick"] = widget.Update,
             })
         end
-
         widget.anchor:SetItems(items)
+
         widget.anchorText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.anchorText:SetText(L["Anchor Point"])
         widget.anchorText:SetPoint("BOTTOMLEFT", widget.anchor, "TOPLEFT", 0, 1)
+
+        -- x
         widget.xOffset = Cell.CreateSlider(L["X Offset"], widget, -50, 50, 110, 1)
         widget.xOffset:SetPoint("TOPLEFT", widget.anchor, "TOPRIGHT", 25, 0)
         widget.xOffset.afterValueChangedFn = widget.Update
+
+        -- y
         widget.yOffset = Cell.CreateSlider(L["Y Offset"], widget, -50, 50, 110, 1)
         widget.yOffset:SetPoint("TOPLEFT", widget.xOffset, "BOTTOMLEFT", 0, -40)
         widget.yOffset.afterValueChangedFn = widget.Update
+
+        -- color
         widget.color = Cell.CreateColorPicker(widget, L["Color"], false, function(r, g, b)
             widget.fontTable[8][1] = r
             widget.fontTable[8][2] = g
             widget.fontTable[8][3] = b
             widget.func()
         end)
-
         widget.color:SetPoint("TOPLEFT", widget.anchor, "BOTTOMLEFT", 0, -30)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(fontTable, title)
             widget.fontTable = fontTable
             widget.font:SetSelected(fontTable[1], fonts[fontTable[1]])
@@ -1854,8 +2046,10 @@ local function CreateSetting_Font(parent, index)
             widget.anchor:SetSelectedValue(fontTable[5])
             widget.xOffset:SetValue(fontTable[6])
             widget.yOffset:SetValue(fontTable[7])
+
             local height = 200
 
+            -- title
             if title then
                 widget.title:SetText(L[title])
                 widget.font:SetPoint("TOPLEFT", 5, -40)
@@ -1864,6 +2058,7 @@ local function CreateSetting_Font(parent, index)
                 widget.font:SetPoint("TOPLEFT", 5, -20)
             end
 
+            -- color
             if fontTable[8] then
                 widget.color:Show()
                 widget.color:SetColor(fontTable[8])
@@ -1884,7 +2079,6 @@ local function CreateSetting_Font(parent, index)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1894,19 +2088,21 @@ local function CreateSetting_Color(parent)
     if not settingWidgets["color"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Color", parent, 240, 30)
         settingWidgets["color"] = widget
+
         local colorPicker = Cell.CreateColorPicker(widget, L["Color"], false, function(r, g, b, a)
             widget.colorTable[1] = r
             widget.colorTable[2] = g
             widget.colorTable[3] = b
             widget.func(widget.colorTable)
         end)
-
         colorPicker:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorTable)
             widget.colorTable = colorTable
             colorPicker:SetColor(colorTable)
@@ -1916,7 +2112,6 @@ local function CreateSetting_Color(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1926,6 +2121,7 @@ local function CreateSetting_ColorAlpha(parent)
     if not settingWidgets["color-alpha"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_ColorAlpha", parent, 240, 30)
         settingWidgets["color-alpha"] = widget
+
         local colorPicker = Cell.CreateColorPicker(widget, L["Color"], true, function(r, g, b, a)
             widget.colorTable[1] = r
             widget.colorTable[2] = g
@@ -1933,13 +2129,14 @@ local function CreateSetting_ColorAlpha(parent)
             widget.colorTable[4] = a
             widget.func(widget.colorTable)
         end)
-
         colorPicker:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorTable)
             widget.colorTable = colorTable
             colorPicker:SetColor(colorTable)
@@ -1949,7 +2146,6 @@ local function CreateSetting_ColorAlpha(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -1959,6 +2155,7 @@ local function CreateSetting_Colors(parent)
     if not settingWidgets["colors"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Colors", parent, 240, 96)
         settingWidgets["colors"] = widget
+
         local normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
             widget.colorsTable[1][1] = r
             widget.colorsTable[1][2] = g
@@ -1966,15 +2163,16 @@ local function CreateSetting_Colors(parent)
             widget.colorsTable[1][4] = a
             widget.func(widget.colorsTable)
         end)
-
         normalColor:SetPoint("TOPLEFT", 5, -8)
+
         local percentColor, percentDropdown
+
         local percentCB = Cell.CreateCheckButton(widget, "", function(checked)
             widget.colorsTable[2][1] = checked
             Cell.SetEnabled(checked, percentColor, percentDropdown)
         end)
-
         percentCB:SetPoint("TOPLEFT", normalColor, "BOTTOMLEFT", 0, -8)
+
         percentColor = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[2][3][1] = r
             widget.colorsTable[2][3][2] = g
@@ -1982,15 +2180,16 @@ local function CreateSetting_Colors(parent)
             widget.colorsTable[2][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         percentColor:SetPoint("TOPLEFT", percentCB, "TOPRIGHT", 2, 0)
+
         local secColor, secEditBox, secText
+
         local secCB = Cell.CreateCheckButton(widget, "", function(checked)
             widget.colorsTable[3][1] = checked
             Cell.SetEnabled(checked, secColor, secEditBox, secText)
         end)
-
         secCB:SetPoint("TOPLEFT", percentCB, "BOTTOMLEFT", 0, -8)
+
         secColor = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[3][3][1] = r
             widget.colorsTable[3][3][2] = g
@@ -1998,8 +2197,8 @@ local function CreateSetting_Colors(parent)
             widget.colorsTable[3][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         secColor:SetPoint("TOPLEFT", secCB, "TOPRIGHT", 2, 0)
+
         local borderColor = Cell.CreateColorPicker(widget, L["Border Color"], true, function(r, g, b, a)
             widget.colorsTable[4][1] = r
             widget.colorsTable[4][2] = g
@@ -2007,8 +2206,8 @@ local function CreateSetting_Colors(parent)
             widget.colorsTable[4][4] = a
             widget.func(widget.colorsTable)
         end)
-
         borderColor:SetPoint("TOPLEFT", secCB, "BOTTOMLEFT", 0, -8)
+
         local bgColor = Cell.CreateColorPicker(widget, L["Background Color"], true, function(r, g, b, a)
             widget.colorsTable[5][1] = r
             widget.colorsTable[5][2] = g
@@ -2016,8 +2215,9 @@ local function CreateSetting_Colors(parent)
             widget.colorsTable[5][4] = a
             widget.func(widget.colorsTable)
         end)
-
         bgColor:SetPoint("TOPLEFT", borderColor, "BOTTOMLEFT", 0, -8)
+
+
         percentDropdown = Cell.CreateDropdown(widget, 60)
         percentDropdown:SetPoint("LEFT", percentColor.label, "RIGHT", 5, 0)
         percentDropdown:SetItems({
@@ -2054,16 +2254,17 @@ local function CreateSetting_Colors(parent)
                 end,
             },
         })
+
         secEditBox = Cell.CreateEditBox(widget, 43, 20, false, false, true)
         secEditBox:SetPoint("LEFT", secColor.label, "RIGHT", 5, 0)
         secEditBox:SetMaxLetters(4)
+
         secEditBox.confirmBtn = Cell.CreateButton(widget, "OK", "accent", {27, 20})
         secEditBox.confirmBtn:SetPoint("LEFT", secEditBox, "RIGHT", -1, 0)
         secEditBox.confirmBtn:Hide()
         secEditBox.confirmBtn:SetScript("OnHide", function()
             secEditBox.confirmBtn:Hide()
         end)
-
         secEditBox.confirmBtn:SetScript("OnClick", function()
             local newSec = tonumber(secEditBox:GetText())
             widget.colorsTable[3][2] = newSec
@@ -2074,10 +2275,8 @@ local function CreateSetting_Colors(parent)
         end)
 
         secEditBox:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local newSec = tonumber(self:GetText())
-
                 if newSec and newSec ~= widget.colorsTable[3][2] then
                     secEditBox.confirmBtn:Show()
                 else
@@ -2090,16 +2289,20 @@ local function CreateSetting_Colors(parent)
         secText:SetPoint("LEFT", secEditBox, "RIGHT", 5, 0)
         secText:SetText(L["sec"])
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorsTable)
             widget.colorsTable = colorsTable
+
             percentCB:SetChecked(colorsTable[2][1])
             Cell.SetEnabled(colorsTable[2][1], percentColor, percentDropdown)
             secCB:SetChecked(colorsTable[3][1])
             Cell.SetEnabled(colorsTable[3][1], secColor, secEditBox, secText)
+
             normalColor:SetColor(colorsTable[1])
             percentColor:SetColor(colorsTable[2][3])
             secColor:SetColor(colorsTable[3][3])
@@ -2129,109 +2332,192 @@ local function CreateSetting_Colors(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-- Colours of a BUFF rect / BUFF block (12.1). Both render through an AuraContainer, where the
+-- remaining time is secret -- yet every time-based row here is still honoured, because the
+-- ENGINE does the timing: the remaining-time bands are colour curves on companion slots
+-- (AuraDisplay's BuildBandSlot), and Pandemic is the engine's own window (AddPandemicRegion
+-- -- it shows our fill while recasting would waste none of the aura's remaining time). The
+-- countdown's colour curve is the separate durationColor widget.
+-- Debuff rects keep the shared `colors` widget, debuff blocks the full `blockColors` one.
+-- ⚠ A separate widget on purpose: the shared one treats [5] as a bar's background colour.
+-- One builder, two layouts: the two types keep the same things at different slots of their
+-- colours table (block prepends its "Color By" mode), so the builder takes an index map
+--   rect  {normal = 1, pct = 2, sec = 3, border = 4}
+--   block {normal = 2, pct = 3, sec = 4, border = 5}   ([1] stays "duration", see Indicators.lua)
+-- Each type still gets its OWN widget instance: settingWidgets caches by key.
+-- fix from MiliUI (2026-12-11): GROUPED BY TYPE, several thresholds per type. The rows of a
+-- type are colors.timeBands.pct / .sec (F.EnsureTimeBands -- the old [pct] / [sec] slots
+-- follow the first row). No ordering control on purpose: within a type the smaller
+-- threshold is the more urgent one, and between types it is always
+-- seconds > Pandemic > percent (AuraDisplay's EFFECT_LAYER).
+-- SetDBValue(colors, pandemicColor): colors = the indicator's colours table; pandemicColor =
+-- {en, {r,g,b,a}}.
+-- SetFunc(func): func(key, value), key being "colors" or "pandemicColor".
 local function CreateTimeColorsWidget(parent, key, frameName, IX)
     local widget
 
     if not settingWidgets[key] then
         widget = Cell.CreateFrame(frameName, parent, 240, 96)
         settingWidgets[key] = widget
+
+        local ROW, TITLE = 22, 18
+        local PCT_CHOICES = {0.9, 0.75, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.1}
+        local PCT_NEW = {0.5, 0.3, 0.75, 0.25, 0.1, 0.9}
+        local SEC_NEW = {3, 5, 10, 1, 15, 2}
+        local Refresh
+
+        -- every change goes out as "colors": on the container path a band is structural
+        -- (thresholds and colours are baked into its slot), and nothing else would push it
+        local function Fire()
+            F.EnsureTimeBands(widget.colorsTable, IX.pct, IX.sec)
+            widget.func("colors", widget.colorsTable)
+        end
+
+        local function Place(region, x, y)
+            region:ClearAllPoints()
+            region:SetPoint("TOPLEFT", widget, "TOPLEFT", x, -y)
+        end
+
+        local function Title(text)
+            local fs = widget:CreateFontString(nil, "OVERLAY", font_class_name)
+            fs:SetText(text)
+            return fs
+        end
+
         local normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
             local c = widget.colorsTable[IX.normal]
             c[1], c[2], c[3], c[4] = r, g, b, a
             widget.func("colors", widget.colorsTable)
         end)
 
-        normalColor:SetPoint("TOPLEFT", 5, -8)
-        local percentColor, percentDropdown
-        local percentCB = Cell.CreateCheckButton(widget, "", function(checked)
-            widget.colorsTable[IX.pct][1] = checked
-            Cell.SetEnabled(checked, percentColor, percentDropdown)
-            widget.func("colors", widget.colorsTable)
-        end)
+        -- one pooled row: checkbox, colour, threshold (dropdown for percent, edit box for
+        -- seconds), delete. row.data is the {enabled, threshold, colour} it currently shows.
+        local rows = { pct = {}, sec = {} }
+        local function CreateRow(kind, index)
+            local row = { parts = {} }
 
-        percentCB:SetPoint("TOPLEFT", normalColor, "BOTTOMLEFT", 0, -8)
-        percentColor = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
-            local c = widget.colorsTable[IX.pct][3]
-            c[1], c[2], c[3], c[4] = r, g, b, a
-            widget.func("colors", widget.colorsTable)
-        end)
+            row.cb = Cell.CreateCheckButton(widget, "", function(checked)
+                row.data[1] = checked
+                Cell.SetEnabled(checked, row.color, row.value, row.unit)
+                Fire()
+            end)
 
-        percentColor:SetPoint("TOPLEFT", percentCB, "TOPRIGHT", 2, 0)
-        percentDropdown = Cell.CreateDropdown(widget, 60)
-        percentDropdown:SetPoint("LEFT", percentColor.label, "RIGHT", 5, 0)
-        local percentItems = {}
+            row.color = Cell.CreateColorPicker(widget, "<", true, function(r, g, b, a)
+                local c = row.data[3]
+                c[1], c[2], c[3], c[4] = r, g, b, a
+                Fire()
+            end)
+            row.color:SetPoint("TOPLEFT", row.cb, "TOPRIGHT", 2, 0)
 
-        for _, item in ipairs({{"75%", 0.75}, {"50%", 0.5}, {"30%", 0.3}, {"25%", 0.25}}) do
-            local v = item[2]
-            percentItems[#percentItems + 1] = {
-                ["text"] = item[1],
-                ["value"] = v,
-                ["onClick"] = function()
-                    widget.colorsTable[IX.pct][2] = v
-                    widget.func("colors", widget.colorsTable)
-                end,
-            }
+            if kind == "pct" then
+                row.value = Cell.CreateDropdown(widget, 60)
+                row.value:SetPoint("LEFT", row.color.label, "RIGHT", 5, 0)
+                local items = {}
+                for _, v in ipairs(PCT_CHOICES) do
+                    items[#items + 1] = {
+                        ["text"] = (v * 100) .. "%",
+                        ["value"] = v,
+                        ["onClick"] = function()
+                            row.data[2] = v
+                            Fire()
+                        end,
+                    }
+                end
+                row.value:SetItems(items)
+            else
+                local eb = Cell.CreateEditBox(widget, 43, 20, false, false, true)
+                row.value = eb
+                eb:SetPoint("LEFT", row.color.label, "RIGHT", 5, 0)
+                eb:SetMaxLetters(4)
+
+                eb.confirmBtn = Cell.CreateButton(widget, "OK", "accent", {27, 20})
+                eb.confirmBtn:SetPoint("LEFT", eb, "RIGHT", -1, 0)
+                eb.confirmBtn:Hide()
+                eb.confirmBtn:SetScript("OnHide", function()
+                    eb.confirmBtn:Hide()
+                end)
+                eb.confirmBtn:SetScript("OnClick", function()
+                    -- a blank / zero entry would store a band that can never fire: keep the old
+                    local newSec = tonumber(eb:GetText())
+                    if newSec and newSec > 0 then
+                        row.data[2] = newSec
+                    end
+                    eb:SetText(row.data[2])
+                    eb:ClearFocus()
+                    eb.confirmBtn:Hide()
+                    Fire()
+                end)
+                eb:SetScript("OnTextChanged", function(self, userChanged)
+                    if userChanged then
+                        local newSec = tonumber(self:GetText())
+                        if newSec and newSec > 0 and newSec ~= row.data[2] then
+                            eb.confirmBtn:Show()
+                        else
+                            eb.confirmBtn:Hide()
+                        end
+                    end
+                end)
+
+                row.unit = widget:CreateFontString(nil, "OVERLAY", font_name)
+                row.unit:SetPoint("LEFT", eb, "RIGHT", 5, 0)
+                row.unit:SetText(L["sec"])
+            end
+
+            row.del = Cell.CreateButton(widget, "×", "red-hover", {18, 18}, false, false, "CELL_FONT_SPECIAL", "CELL_FONT_SPECIAL")
+            row.del:SetScript("OnClick", function()
+                local list = widget.colorsTable.timeBands[kind]
+                tremove(list, row.index)
+                Fire()
+                Refresh()
+            end)
+
+            function row:SetShown(shown)
+                self.cb:SetShown(shown)
+                self.color:SetShown(shown)
+                self.value:SetShown(shown)
+                self.del:SetShown(shown)
+                if self.unit then self.unit:SetShown(shown) end
+                if not shown and self.value.confirmBtn then self.value.confirmBtn:Hide() end
+            end
+
+            rows[kind][index] = row
+            return row
         end
 
-        percentDropdown:SetItems(percentItems)
-        local secColor, secEditBox, secText
-        local secCB = Cell.CreateCheckButton(widget, "", function(checked)
-            widget.colorsTable[IX.sec][1] = checked
-            Cell.SetEnabled(checked, secColor, secEditBox, secText)
-            widget.func("colors", widget.colorsTable)
-        end)
-
-        secCB:SetPoint("TOPLEFT", percentCB, "BOTTOMLEFT", 0, -8)
-        secColor = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
-            local c = widget.colorsTable[IX.sec][3]
-            c[1], c[2], c[3], c[4] = r, g, b, a
-            widget.func("colors", widget.colorsTable)
-        end)
-
-        secColor:SetPoint("TOPLEFT", secCB, "TOPRIGHT", 2, 0)
-        secEditBox = Cell.CreateEditBox(widget, 43, 20, false, false, true)
-        secEditBox:SetPoint("LEFT", secColor.label, "RIGHT", 5, 0)
-        secEditBox:SetMaxLetters(4)
-        secEditBox.confirmBtn = Cell.CreateButton(widget, "OK", "accent", {27, 20})
-        secEditBox.confirmBtn:SetPoint("LEFT", secEditBox, "RIGHT", -1, 0)
-        secEditBox.confirmBtn:Hide()
-        secEditBox.confirmBtn:SetScript("OnHide", function()
-            secEditBox.confirmBtn:Hide()
-        end)
-
-        secEditBox.confirmBtn:SetScript("OnClick", function()
-            local newSec = tonumber(secEditBox:GetText())
-
-            if newSec and newSec > 0 then
-                widget.colorsTable[IX.sec][2] = newSec
-            end
-
-            secEditBox:SetText(widget.colorsTable[IX.sec][2])
-            secEditBox:ClearFocus()
-            secEditBox.confirmBtn:Hide()
-            widget.func("colors", widget.colorsTable)
-        end)
-
-        secEditBox:SetScript("OnTextChanged", function(self, userChanged)
-
-            if userChanged then
-                local newSec = tonumber(self:GetText())
-
-                if newSec and newSec > 0 and newSec ~= widget.colorsTable[IX.sec][2] then
-                    secEditBox.confirmBtn:Show()
-                else
-                    secEditBox.confirmBtn:Hide()
+        local function FirstUnused(list, choices)
+            for _, v in ipairs(choices) do
+                local used
+                for _, b in ipairs(list) do
+                    if b[2] == v then used = true; break end
                 end
+                if not used then return v end
             end
-        end)
+            return choices[1]
+        end
 
-        secText = widget:CreateFontString(nil, "OVERLAY", font_name)
-        secText:SetPoint("LEFT", secEditBox, "RIGHT", 5, 0)
-        secText:SetText(L["sec"])
+        local addBtn = {}
+        for _, kind in ipairs({"pct", "sec"}) do
+            addBtn[kind] = Cell.CreateButton(widget, L["Add"], "accent-hover", {60, 18})
+            addBtn[kind]:SetScript("OnClick", function()
+                local list = widget.colorsTable.timeBands[kind]
+                if #list >= F.TIME_BAND_MAX then return end
+                if kind == "pct" then
+                    list[#list + 1] = { true, FirstUnused(list, PCT_NEW), { 1, 1, 0, 1 } }
+                else
+                    list[#list + 1] = { true, FirstUnused(list, SEC_NEW), { 1, 0, 0, 1 } }
+                end
+                Fire()
+                Refresh()
+            end)
+        end
+
+        local pctTitle = Title(L["Remaining Percent"])
+        local pandemicTitle = Title(L["Pandemic"])
+        local secTitle = Title(L["Remaining Seconds"])
+
         local pandemicColor
         local pandemicCB = Cell.CreateCheckButton(widget, "", function(checked)
             widget.pandemicTable[1] = checked
@@ -2239,28 +2525,103 @@ local function CreateTimeColorsWidget(parent, key, frameName, IX)
             widget.func("pandemicColor", widget.pandemicTable)
         end)
 
-        pandemicCB:SetPoint("TOPLEFT", secCB, "BOTTOMLEFT", 0, -8)
         pandemicColor = Cell.CreateColorPicker(widget, L["Pandemic"], true, function(r, g, b, a)
             local c = widget.pandemicTable[2]
             c[1], c[2], c[3], c[4] = r, g, b, a
             widget.func("pandemicColor", widget.pandemicTable)
         end)
-
         pandemicColor:SetPoint("TOPLEFT", pandemicCB, "TOPRIGHT", 2, 0)
-        local desc = widget:CreateFontString(nil, "OVERLAY", font_name)
-        desc:SetPoint("TOPLEFT", pandemicCB, "BOTTOMLEFT", 0, -4)
-        desc:SetWidth(230)
-        desc:SetJustifyH("LEFT")
-        desc:SetWordWrap(true)
-        desc:SetTextColor(0.72, 0.72, 0.72, 1)
-        desc:SetText(L["Recolor while the aura is in the window where recasting wastes none of its remaining time (Blizzard calls this \"Pandemic\")."])
+
+        local function GreyText(text)
+            local fs = widget:CreateFontString(nil, "OVERLAY", font_name)
+            fs:SetWidth(230)
+            fs:SetJustifyH("LEFT")
+            fs:SetWordWrap(true)
+            fs:SetTextColor(0.72, 0.72, 0.72, 1)
+            fs:SetText(text)
+            return fs
+        end
+
+        -- the options' explanations, each on its own grey line under its control
+        local desc = GreyText(L["Recolor while the aura is in the window where recasting wastes none of its remaining time (Blizzard calls this \"Pandemic\")."])
+        local orderNote = GreyText(L["Several colors can apply at once: the smaller threshold of a type wins, and between types it is seconds > Pandemic > percent."])
+
         local borderColor = Cell.CreateColorPicker(widget, L["Border Color"], true, function(r, g, b, a)
             local c = widget.colorsTable[IX.border]
             c[1], c[2], c[3], c[4] = r, g, b, a
             widget.func("colors", widget.colorsTable)
         end)
 
-        borderColor:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -6)
+        -- lay everything out top to bottom; called on load and after every add / delete
+        Refresh = function()
+            local colors, pandemic = widget.colorsTable, widget.pandemicTable
+            local tb = F.EnsureTimeBands(colors, IX.pct, IX.sec)
+            local y = 8
+
+            normalColor:SetColor(colors[IX.normal])
+            Place(normalColor, 5, y)
+            y = y + ROW
+
+            local function Group(kind, title)
+                Place(title, 5, y + 2)
+                y = y + TITLE
+                local list = tb[kind]
+                for i = 1, math.max(#list, #rows[kind]) do
+                    local data = list[i]
+                    local row = rows[kind][i]
+                    if data and i <= F.TIME_BAND_MAX then
+                        row = row or CreateRow(kind, i)
+                        row.index, row.data = i, data
+                        if type(data[3]) ~= "table" then data[3] = { 1, 1, 1, 1 } end
+                        row:SetShown(true)
+                        Place(row.cb, 5, y)
+                        row.del:ClearAllPoints()
+                        row.del:SetPoint("TOPRIGHT", widget, "TOPRIGHT", -5, -(y - 2))
+                        row.cb:SetChecked(data[1])
+                        row.color:SetColor(data[3])
+                        if kind == "pct" then
+                            row.value:SetSelectedValue(data[2])
+                        else
+                            row.value:SetText(data[2])
+                            row.value.confirmBtn:Hide()
+                        end
+                        Cell.SetEnabled(data[1], row.color, row.value, row.unit)
+                        y = y + ROW
+                    elseif row then
+                        row:SetShown(false)
+                    end
+                end
+                local canAdd = #list < F.TIME_BAND_MAX
+                addBtn[kind]:SetShown(canAdd)
+                if canAdd then
+                    Place(addBtn[kind], 5, y - 2)
+                    y = y + ROW
+                end
+            end
+
+            Group("pct", pctTitle)
+
+            Place(pandemicTitle, 5, y + 2)
+            y = y + TITLE
+            Place(pandemicCB, 5, y)
+            pandemicCB:SetChecked(pandemic[1])
+            pandemicColor:SetColor(pandemic[2])
+            Cell.SetEnabled(pandemic[1], pandemicColor)
+            y = y + ROW - 4
+            Place(desc, 5, y)
+            y = y + math.ceil(desc:GetStringHeight()) + 6
+
+            Group("sec", secTitle)
+
+            Place(orderNote, 5, y)
+            y = y + math.ceil(orderNote:GetStringHeight()) + 8
+
+            borderColor:SetColor(colors[IX.border])
+            Place(borderColor, 5, y)
+            y = y + ROW
+
+            P.Height(widget, y)
+        end
 
         function widget:SetFunc(func)
             widget.func = func
@@ -2269,28 +2630,13 @@ local function CreateTimeColorsWidget(parent, key, frameName, IX)
         function widget:SetDBValue(colorsTable, pandemicTable)
             widget.colorsTable = colorsTable
             widget.pandemicTable = pandemicTable
-            normalColor:SetColor(colorsTable[IX.normal])
-            percentCB:SetChecked(colorsTable[IX.pct][1])
-            Cell.SetEnabled(colorsTable[IX.pct][1], percentColor, percentDropdown)
-            percentColor:SetColor(colorsTable[IX.pct][3])
-            percentDropdown:SetSelectedValue(colorsTable[IX.pct][2])
-            secCB:SetChecked(colorsTable[IX.sec][1])
-            Cell.SetEnabled(colorsTable[IX.sec][1], secColor, secEditBox, secText)
-            secColor:SetColor(colorsTable[IX.sec][3])
-            secEditBox:SetText(colorsTable[IX.sec][2])
-            secEditBox.confirmBtn:Hide()
-            pandemicCB:SetChecked(pandemicTable[1])
-            pandemicColor:SetColor(pandemicTable[2])
-            Cell.SetEnabled(pandemicTable[1], pandemicColor)
-            borderColor:SetColor(colorsTable[IX.border])
-            P.Height(widget, 12 + 5 * 21 + math.ceil(desc:GetStringHeight()) + 2)
+            Refresh()
         end
     else
         widget = settingWidgets[key]
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -2304,8 +2650,14 @@ local function CreateSetting_BlockColorsTime(parent)
         { normal = 2, pct = 3, sec = 4, border = 5 })
 end
 
+-- Unified countdown colour-by-time widget (12.1). Master toggle + base colour + two
+-- Colour-by-remaining-time block, embedded in the duration text sections (icon types and
+-- the text indicator) so "show the countdown" and "colour the countdown" live in one box.
 -- SECONDS thresholds ("剩餘時間 < N 秒 -> colour"). Feeds the AuraContainer duration colour
-local DURATION_COLOR_BLOCK_HEIGHT = 88
+-- curve (RemainingDuration). No percent band -- a seconds curve can't carry one.
+-- DB shape: { [1]=enabled(bool), [2]=base{r,g,b,a}, [3]={en,sec,{r,g,b,a}}, [4]={en,sec,{r,g,b,a}} }
+-- Reads widget.colorsTable, notifies through widget.colorFunc(colorsTable).
+local DURATION_COLOR_BLOCK_HEIGHT = 88 -- toggle + base + 2 threshold rows, incl. bottom padding
 
 local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
     local block = {}
@@ -2323,8 +2675,8 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
         RefreshEnabled()
         widget.colorFunc(widget.colorsTable)
     end)
-
     enableCB:SetPoint("TOPLEFT", anchorTo, "BOTTOMLEFT", xOffset, yOffset)
+
     normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
         widget.colorsTable[2][1] = r
         widget.colorsTable[2][2] = g
@@ -2332,8 +2684,8 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
         widget.colorsTable[2][4] = a
         widget.colorFunc(widget.colorsTable)
     end)
-
     normalColor:SetPoint("TOPLEFT", enableCB, "BOTTOMLEFT", 0, -8)
+
     -- one seconds-threshold row: checkbox + colour + "剩餘時間 < [N] 秒". idx = colorsTable slot.
     local function BuildThresholdRow(idx, rowAnchor)
         local cb, cp, eb, txt
@@ -2342,8 +2694,8 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
             Cell.SetEnabled(widget.colorsTable[1] and checked, cp, eb, txt)
             widget.colorFunc(widget.colorsTable)
         end)
-
         cb:SetPoint("TOPLEFT", rowAnchor, "BOTTOMLEFT", 0, -8)
+
         cp = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[idx][3][1] = r
             widget.colorsTable[idx][3][2] = g
@@ -2351,8 +2703,8 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
             widget.colorsTable[idx][3][4] = a
             widget.colorFunc(widget.colorsTable)
         end)
-
         cp:SetPoint("TOPLEFT", cb, "TOPRIGHT", 2, 0)
+
         eb = Cell.CreateEditBox(widget, 43, 20, false, false, true)
         eb:SetPoint("LEFT", cp.label, "RIGHT", 5, 0)
         eb:SetMaxLetters(4)
@@ -2368,9 +2720,7 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
             eb.confirmBtn:Hide()
             widget.colorFunc(widget.colorsTable)
         end)
-
         eb:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local n = tonumber(self:GetText())
                 if n and n ~= widget.colorsTable[idx][2] then eb.confirmBtn:Show() else eb.confirmBtn:Hide() end
@@ -2380,16 +2730,15 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
         txt = widget:CreateFontString(nil, "OVERLAY", font_name)
         txt:SetPoint("LEFT", eb, "RIGHT", 5, 0)
         txt:SetText(L["sec"])
-
         return cb, cp, eb, txt
     end
 
     th1CB, th1Color, th1EB, th1Text = BuildThresholdRow(3, normalColor)
     th2CB, th2Color, th2EB, th2Text = BuildThresholdRow(4, th1CB)
+
     local regions = {enableCB, normalColor, th1CB, th1Color, th1EB, th1Text, th2CB, th2Color, th2EB, th2Text}
 
     function block:SetShown(shown)
-
         for _, r in pairs(regions) do
             r:SetShown(shown)
         end
@@ -2407,7 +2756,14 @@ local function BuildDurationColorBlock(widget, anchorTo, xOffset, yOffset)
     return block
 end
 
-local DURATION_TEXT_BASE_HEIGHT = 70
+-- Duration text section (icon-style indicators): class-coloured title, the show-duration
+-- dropdown and -- when the indicator's countdown colour is engine-driven -- the
+-- colour-by-remaining-time block. Always immediately followed by the duration font section,
+-- so everything about the countdown is configured in one place.
+-- Percentage thresholds are gone: they need the aura's TOTAL duration, which is secret.
+-- Second thresholds only need the remaining time, which the container's own formatter
+-- can band (RDC's NumericRuleFormatter adds a `format = ""` breakpoint above the cutoff).
+local DURATION_TEXT_BASE_HEIGHT = 70 -- title + label + dropdown
 
 local function CreateSetting_DurationText(parent)
     local widget
@@ -2415,9 +2771,11 @@ local function CreateSetting_DurationText(parent)
     if not settingWidgets["durationText"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_DurationText", parent, 240, DURATION_TEXT_BASE_HEIGHT)
         settingWidgets["durationText"] = widget
+
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
         widget.title:SetPoint("TOPLEFT", 5, -5)
         widget.title:SetText(L["durationText"])
+
         widget.durationVisibility = Cell.CreateDropdown(widget, 245)
         widget.durationVisibility:SetPoint("TOPLEFT", 5, -40)
         widget.durationVisibility:SetItems({
@@ -2464,22 +2822,26 @@ local function CreateSetting_DurationText(parent)
                 end,
             },
         })
+
         widget.durationVisibilityText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.durationVisibilityText:SetText(L["showDuration"])
         widget.durationVisibilityText:SetPoint("BOTTOMLEFT", widget.durationVisibility, "TOPLEFT", 0, 1)
+
         widget.colorBlock = BuildDurationColorBlock(widget, widget.durationVisibility, 0, -10)
 
+        -- callback
         function widget:SetFunc(func, colorFunc)
             widget.func = func
             widget.colorFunc = colorFunc
         end
 
+        -- show db value; colorsTable nil = this indicator has no engine-driven countdown colour
         function widget:SetDBValue(showDuration, colorsTable)
-
+            -- PERCENTAGE thresholds (0 < v < 1) are impossible now: coerce to "Always" for
+            -- display; second thresholds map to themselves. The saved value isn't modified.
             if type(showDuration) == "number" and showDuration > 0 and showDuration < 1 then
                 showDuration = true
             end
-
             widget.durationVisibility:SetSelectedValue(showDuration)
 
             if colorsTable then
@@ -2497,28 +2859,33 @@ local function CreateSetting_DurationText(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-- Stack text section: class-coloured title + the show-stack toggle. Always immediately
+-- followed by the stack font section (same reasoning as the duration text section).
 local function CreateSetting_StackText(parent)
     local widget
 
     if not settingWidgets["stackText"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_StackText", parent, 240, 50)
         settingWidgets["stackText"] = widget
+
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
         widget.title:SetPoint("TOPLEFT", 5, -5)
         widget.title:SetText(L["stackText"])
+
         widget.cb = Cell.CreateCheckButton(widget, L["showStack"])
         widget.cb:SetPoint("TOPLEFT", 5, -28)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb.onClick = function(checked)
                 func(checked)
             end
         end
 
+        -- show db value
         function widget:SetDBValue(checked)
             widget.cb:SetChecked(checked)
         end
@@ -2527,7 +2894,6 @@ local function CreateSetting_StackText(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -2537,11 +2903,15 @@ local function CreateSetting_BlockColors(parent)
     if not settingWidgets["blockColors"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_BlockColors", parent, 240, 136)
         settingWidgets["blockColors"] = widget
+
+        -- colorBy
         local colorBy = Cell.CreateDropdown(widget, 260)
         colorBy:SetPoint("TOPLEFT", 5, -20)
+
         colorByText = widget:CreateFontString(nil, "OVERLAY", font_name)
         colorByText:SetText(L["Color By"])
         colorByText:SetPoint("BOTTOMLEFT", colorBy, "TOPLEFT", 0, 1)
+
         local normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
             widget.colorsTable[2][1] = r
             widget.colorsTable[2][2] = g
@@ -2549,18 +2919,21 @@ local function CreateSetting_BlockColors(parent)
             widget.colorsTable[2][4] = a
             widget.func(widget.colorsTable)
         end)
-
         normalColor:SetPoint("TOPLEFT", colorBy, "BOTTOMLEFT", 0, -8)
+
+        -- duration pane --------------------------------------------------------------------------
         local durationPane = CreateFrame("Frame", nil, widget)
         P.Size(durationPane, 260, 36)
         durationPane:SetPoint("TOPLEFT", normalColor, "BOTTOMLEFT", 0, -8)
+
         local percentColor, percentDropdown
+
         local percentCB = Cell.CreateCheckButton(durationPane, "", function(checked)
             widget.colorsTable[3][1] = checked
             Cell.SetEnabled(checked, percentColor, percentDropdown)
         end)
-
         percentCB:SetPoint("TOPLEFT")
+
         percentColor = Cell.CreateColorPicker(durationPane, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[3][3][1] = r
             widget.colorsTable[3][3][2] = g
@@ -2568,15 +2941,16 @@ local function CreateSetting_BlockColors(parent)
             widget.colorsTable[3][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         percentColor:SetPoint("TOPLEFT", percentCB, "TOPRIGHT", 2, 0)
+
         local secColor, secEditBox, secText
+
         local secCB = Cell.CreateCheckButton(durationPane, "", function(checked)
             widget.colorsTable[4][1] = checked
             Cell.SetEnabled(checked, secColor, secEditBox, secText)
         end)
-
         secCB:SetPoint("TOPLEFT", percentCB, "BOTTOMLEFT", 0, -8)
+
         secColor = Cell.CreateColorPicker(durationPane, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[4][3][1] = r
             widget.colorsTable[4][3][2] = g
@@ -2584,8 +2958,8 @@ local function CreateSetting_BlockColors(parent)
             widget.colorsTable[4][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         secColor:SetPoint("TOPLEFT", secCB, "TOPRIGHT", 2, 0)
+
         percentDropdown = Cell.CreateDropdown(durationPane, 60)
         percentDropdown:SetPoint("LEFT", percentColor.label, "RIGHT", 5, 0)
         percentDropdown:SetItems({
@@ -2622,16 +2996,17 @@ local function CreateSetting_BlockColors(parent)
                 end,
             },
         })
+
         secEditBox = Cell.CreateEditBox(durationPane, 43, 20, false, false, true)
         secEditBox:SetPoint("LEFT", secColor.label, "RIGHT", 5, 0)
         secEditBox:SetMaxLetters(4)
+
         secEditBox.confirmBtn = Cell.CreateButton(durationPane, "OK", "accent", {27, 20})
         secEditBox.confirmBtn:SetPoint("LEFT", secEditBox, "RIGHT", -1, 0)
         secEditBox.confirmBtn:Hide()
         secEditBox.confirmBtn:SetScript("OnHide", function()
             secEditBox.confirmBtn:Hide()
         end)
-
         secEditBox.confirmBtn:SetScript("OnClick", function()
             local newSec = tonumber(secEditBox:GetText())
             widget.colorsTable[4][2] = newSec
@@ -2642,10 +3017,8 @@ local function CreateSetting_BlockColors(parent)
         end)
 
         secEditBox:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local newSec = tonumber(self:GetText())
-
                 if newSec and newSec ~= widget.colorsTable[3][2] then
                     secEditBox.confirmBtn:Show()
                 else
@@ -2657,17 +3030,21 @@ local function CreateSetting_BlockColors(parent)
         secText = durationPane:CreateFontString(nil, "OVERLAY", font_name)
         secText:SetPoint("LEFT", secEditBox, "RIGHT", 5, 0)
         secText:SetText(L["sec"])
+
+        -- stack pane -----------------------------------------------------------------------------
         local stackPane = CreateFrame("Frame", nil, widget)
         P.Size(stackPane, 260, 36)
         stackPane:SetPoint("TOPLEFT", normalColor, "BOTTOMLEFT", 0, -8)
+
         local stackColor1, stackEB1
+
         local stackCB1 = Cell.CreateCheckButton(stackPane, "", function(checked)
             widget.colorsTable[3][1] = checked
             Cell.SetEnabled(checked, stackColor1, stackEB1)
             widget.func(widget.colorsTable)
         end)
-
         stackCB1:SetPoint("TOPLEFT")
+
         stackColor1 = Cell.CreateColorPicker(stackPane, L["Stack"].." >=", true, function(r, g, b, a)
             widget.colorsTable[3][3][1] = r
             widget.colorsTable[3][3][2] = g
@@ -2675,16 +3052,17 @@ local function CreateSetting_BlockColors(parent)
             widget.colorsTable[3][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         stackColor1:SetPoint("TOPLEFT", stackCB1, "TOPRIGHT", 2, 0)
+
         local stackColor2, stackEB2
+
         local stackCB2 = Cell.CreateCheckButton(stackPane, "", function(checked)
             widget.colorsTable[4][1] = checked
             Cell.SetEnabled(checked, stackColor2, stackEB2)
             widget.func(widget.colorsTable)
         end)
-
         stackCB2:SetPoint("TOPLEFT", stackCB1, "BOTTOMLEFT", 0, -8)
+
         stackColor2 = Cell.CreateColorPicker(stackPane, L["Stack"].." >=", true, function(r, g, b, a)
             widget.colorsTable[4][3][1] = r
             widget.colorsTable[4][3][2] = g
@@ -2692,18 +3070,19 @@ local function CreateSetting_BlockColors(parent)
             widget.colorsTable[4][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         stackColor2:SetPoint("TOPLEFT", stackCB2, "TOPRIGHT", 2, 0)
+
+        -- eb
         stackEB1 = Cell.CreateEditBox(stackPane, 43, 20, false, false, true)
         stackEB1:SetPoint("LEFT", stackColor1.label, "RIGHT", 5, 0)
         stackEB1:SetMaxLetters(3)
+
         stackEB1.confirmBtn = Cell.CreateButton(stackPane, "OK", "accent", {27, 20})
         stackEB1.confirmBtn:SetPoint("LEFT", stackEB1, "RIGHT", -1, 0)
         stackEB1.confirmBtn:Hide()
         stackEB1.confirmBtn:SetScript("OnHide", function()
             stackEB1.confirmBtn:Hide()
         end)
-
         stackEB1.confirmBtn:SetScript("OnClick", function()
             local newStack = tonumber(stackEB1:GetText())
             widget.colorsTable[3][2] = newStack
@@ -2714,10 +3093,8 @@ local function CreateSetting_BlockColors(parent)
         end)
 
         stackEB1:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local newStack = tonumber(self:GetText())
-
                 if newStack and newStack ~= widget.colorsTable[3][2] then
                     stackEB1.confirmBtn:Show()
                 else
@@ -2729,13 +3106,13 @@ local function CreateSetting_BlockColors(parent)
         stackEB2 = Cell.CreateEditBox(stackPane, 43, 20, false, false, true)
         stackEB2:SetPoint("LEFT", stackColor2.label, "RIGHT", 5, 0)
         stackEB2:SetMaxLetters(3)
+
         stackEB2.confirmBtn = Cell.CreateButton(stackPane, "OK", "accent", {27, 20})
         stackEB2.confirmBtn:SetPoint("LEFT", stackEB2, "RIGHT", -1, 0)
         stackEB2.confirmBtn:Hide()
         stackEB2.confirmBtn:SetScript("OnHide", function()
             stackEB2.confirmBtn:Hide()
         end)
-
         stackEB2.confirmBtn:SetScript("OnClick", function()
             local newStack = tonumber(stackEB2:GetText())
             widget.colorsTable[4][2] = newStack
@@ -2746,10 +3123,8 @@ local function CreateSetting_BlockColors(parent)
         end)
 
         stackEB2:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local newStack = tonumber(self:GetText())
-
                 if newStack and newStack ~= widget.colorsTable[4][2] then
                     stackEB2.confirmBtn:Show()
                 else
@@ -2758,6 +3133,7 @@ local function CreateSetting_BlockColors(parent)
             end
         end)
 
+        -- control
         colorBy:SetItems({
             {
                 ["text"] = L["Duration"],
@@ -2792,6 +3168,8 @@ local function CreateSetting_BlockColors(parent)
                 end,
             },
         })
+
+        -- border color
         local borderColor = Cell.CreateColorPicker(widget, L["Border Color"], true, function(r, g, b, a)
             widget.colorsTable[5][1] = r
             widget.colorsTable[5][2] = g
@@ -2799,17 +3177,18 @@ local function CreateSetting_BlockColors(parent)
             widget.colorsTable[5][4] = a
             widget.func(widget.colorsTable)
         end)
-
         borderColor:SetPoint("TOPLEFT", stackPane, "BOTTOMLEFT", 0, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorsTable)
             widget.colorsTable = colorsTable
-            colorBy:SetSelectedValue(colorsTable[1])
 
+            colorBy:SetSelectedValue(colorsTable[1])
             if colorsTable[1] == "duration" then
                 durationPane:Show()
                 stackPane:Hide()
@@ -2820,14 +3199,17 @@ local function CreateSetting_BlockColors(parent)
 
             normalColor:SetColor(colorsTable[2])
             borderColor:SetColor(colorsTable[5])
+
             Cell.SetEnabled(colorsTable[3][1], percentColor, percentDropdown, stackColor1, stackEB1)
             Cell.SetEnabled(colorsTable[4][1], secColor, secEditBox, secText, stackColor2, stackEB2)
+
             percentCB:SetChecked(colorsTable[3][1])
             percentColor:SetColor(colorsTable[3][3])
             percentDropdown:SetSelectedValue(colorsTable[3][2])
             secCB:SetChecked(colorsTable[4][1])
             secColor:SetColor(colorsTable[4][3])
             secEditBox:SetText(colorsTable[4][2])
+
             stackCB1:SetChecked(colorsTable[3][1])
             stackColor1:SetColor(colorsTable[3][3])
             stackEB1:SetText(colorsTable[3][2])
@@ -2840,7 +3222,6 @@ local function CreateSetting_BlockColors(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -2850,6 +3231,7 @@ local function CreateSetting_OverlayColors(parent)
     if not settingWidgets["overlayColors"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_ColorsWithBG", parent, 240, 74)
         settingWidgets["overlayColors"] = widget
+
         local normalColor = Cell.CreateColorPicker(widget, L["Normal"], true, function(r, g, b, a)
             widget.colorsTable[1][1] = r
             widget.colorsTable[1][2] = g
@@ -2857,16 +3239,17 @@ local function CreateSetting_OverlayColors(parent)
             widget.colorsTable[1][4] = a
             widget.func(widget.colorsTable)
         end)
-
         normalColor:SetPoint("TOPLEFT", 5, -8)
+
         local percentColor, percentDropdown
+
         local percentCB = Cell.CreateCheckButton(widget, "", function(checked)
             widget.colorsTable[2][1] = checked
             Cell.SetEnabled(checked, percentColor, percentDropdown)
             widget.func(widget.colorsTable)
         end)
-
         percentCB:SetPoint("TOPLEFT", normalColor, "BOTTOMLEFT", 0, -8)
+
         percentColor = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[2][3][1] = r
             widget.colorsTable[2][3][2] = g
@@ -2874,16 +3257,17 @@ local function CreateSetting_OverlayColors(parent)
             widget.colorsTable[2][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         percentColor:SetPoint("TOPLEFT", percentCB, "TOPRIGHT", 2, 0)
+
         local secColor, secEditBox, secText
+
         local secCB = Cell.CreateCheckButton(widget, "", function(checked)
             widget.colorsTable[3][1] = checked
             Cell.SetEnabled(checked, secColor, secEditBox, secText)
             widget.func(widget.colorsTable)
         end)
-
         secCB:SetPoint("TOPLEFT", percentCB, "BOTTOMLEFT", 0, -8)
+
         secColor = Cell.CreateColorPicker(widget, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[3][3][1] = r
             widget.colorsTable[3][3][2] = g
@@ -2891,8 +3275,8 @@ local function CreateSetting_OverlayColors(parent)
             widget.colorsTable[3][3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         secColor:SetPoint("TOPLEFT", secCB, "TOPRIGHT", 2, 0)
+
         percentDropdown = Cell.CreateDropdown(widget, 60)
         percentDropdown:SetPoint("LEFT", percentColor.label, "RIGHT", 5, 0)
         percentDropdown:SetItems({
@@ -2929,16 +3313,17 @@ local function CreateSetting_OverlayColors(parent)
                 end,
             },
         })
+
         secEditBox = Cell.CreateEditBox(widget, 43, 20, false, false, true)
         secEditBox:SetPoint("LEFT", secColor.label, "RIGHT", 5, 0)
         secEditBox:SetMaxLetters(4)
+
         secEditBox.confirmBtn = Cell.CreateButton(widget, "OK", "accent", {27, 20})
         secEditBox.confirmBtn:SetPoint("LEFT", secEditBox, "RIGHT", -1, 0)
         secEditBox.confirmBtn:Hide()
         secEditBox.confirmBtn:SetScript("OnHide", function()
             secEditBox.confirmBtn:Hide()
         end)
-
         secEditBox.confirmBtn:SetScript("OnClick", function()
             local newSec = tonumber(secEditBox:GetText())
             widget.colorsTable[3][2] = newSec
@@ -2949,10 +3334,8 @@ local function CreateSetting_OverlayColors(parent)
         end)
 
         secEditBox:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local newSec = tonumber(self:GetText())
-
                 if newSec and newSec ~= widget.colorsTable[3][2] then
                     secEditBox.confirmBtn:Show()
                 else
@@ -2965,19 +3348,24 @@ local function CreateSetting_OverlayColors(parent)
         secText:SetPoint("LEFT", secEditBox, "RIGHT", 5, 0)
         secText:SetText(L["sec"])
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorsTable)
             widget.colorsTable = colorsTable
+
             percentCB:SetChecked(colorsTable[2][1])
             Cell.SetEnabled(colorsTable[2][1], percentColor, percentDropdown)
             secCB:SetChecked(colorsTable[3][1])
             Cell.SetEnabled(colorsTable[3][1], secColor, secEditBox, secText)
+
             normalColor:SetColor(colorsTable[1])
             percentColor:SetColor(colorsTable[2][3])
             secColor:SetColor(colorsTable[3][3])
+
             percentDropdown:SetSelectedValue(colorsTable[2][2])
             secEditBox:SetText(colorsTable[3][2])
         end
@@ -2986,7 +3374,6 @@ local function CreateSetting_OverlayColors(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -2996,8 +3383,11 @@ local function CreateSetting_CustomColors(parent)
     if not settingWidgets["customColors"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_CustomColors", parent, 240, 50)
         settingWidgets["customColors"] = widget
+
+        -- dropdown
         widget.color = Cell.CreateDropdown(widget, 170)
         widget.color:SetPoint("TOPLEFT", 5, -20)
+
         widget.buffItems = {
             {
                 ["text"] = L["Solid"],
@@ -3060,6 +3450,7 @@ local function CreateSetting_CustomColors(parent)
                 end
             },
         }
+
         widget.debuffItems = {
             {
                 ["text"] = L["Solid"],
@@ -3134,9 +3525,11 @@ local function CreateSetting_CustomColors(parent)
                 end
             },
         }
+
         widget.colorText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.colorText:SetText(L["Color"])
         widget.colorText:SetPoint("BOTTOMLEFT", widget.color, "TOPLEFT", 0, 1)
+
         widget.colorPicker1 = Cell.CreateColorPicker(widget, "", true, function(r, g, b, a)
             widget.colorsTable[2][1] = r
             widget.colorsTable[2][2] = g
@@ -3144,8 +3537,8 @@ local function CreateSetting_CustomColors(parent)
             widget.colorsTable[2][4] = a
             widget.func(widget.colorsTable)
         end)
-
         widget.colorPicker1:SetPoint("LEFT", widget.color, "RIGHT", 5, 0)
+
         widget.colorPicker2 = Cell.CreateColorPicker(widget, "", true, function(r, g, b, a)
             widget.colorsTable[3][1] = r
             widget.colorsTable[3][2] = g
@@ -3153,11 +3546,12 @@ local function CreateSetting_CustomColors(parent)
             widget.colorsTable[3][4] = a
             widget.func(widget.colorsTable)
         end)
-
         widget.colorPicker2:SetPoint("LEFT", widget.colorPicker1, "RIGHT", 5, 0)
+
         widget.cotFrame = CreateFrame("Frame", nil, widget)
         widget.cotFrame:SetSize(170, 50)
         widget.cotFrame:SetPoint("TOPLEFT", widget.color, "BOTTOMLEFT", 0, -8)
+
         local normalColor = Cell.CreateColorPicker(widget.cotFrame, L["Normal"], true, function(r, g, b, a)
             widget.colorsTable[4][1] = r
             widget.colorsTable[4][2] = g
@@ -3165,8 +3559,8 @@ local function CreateSetting_CustomColors(parent)
             widget.colorsTable[4][4] = a
             widget.func(widget.colorsTable)
         end)
-
         normalColor:SetPoint("TOPLEFT")
+
         local percentColor = Cell.CreateColorPicker(widget.cotFrame, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[5][2][1] = r
             widget.colorsTable[5][2][2] = g
@@ -3174,8 +3568,8 @@ local function CreateSetting_CustomColors(parent)
             widget.colorsTable[5][2][4] = a
             widget.func(widget.colorsTable)
         end)
-
         percentColor:SetPoint("TOPLEFT", normalColor, "BOTTOMLEFT", 0, -8)
+
         local secColor = Cell.CreateColorPicker(widget.cotFrame, L["Remaining Time"].." <", true, function(r, g, b, a)
             widget.colorsTable[6][2][1] = r
             widget.colorsTable[6][2][2] = g
@@ -3183,8 +3577,8 @@ local function CreateSetting_CustomColors(parent)
             widget.colorsTable[6][2][4] = a
             widget.func(widget.colorsTable)
         end)
-
         secColor:SetPoint("TOPLEFT", percentColor, "BOTTOMLEFT", 0, -8)
+
         local percentDropdown = Cell.CreateDropdown(widget.cotFrame, 60)
         percentDropdown:SetPoint("LEFT", percentColor.label, "RIGHT", 5, 0)
         percentDropdown:SetItems({
@@ -3229,16 +3623,17 @@ local function CreateSetting_CustomColors(parent)
                 end,
             },
         })
+
         local secEditBox = Cell.CreateEditBox(widget.cotFrame, 43, 20, false, false, true)
         secEditBox:SetPoint("LEFT", secColor.label, "RIGHT", 5, 0)
         secEditBox:SetMaxLetters(4)
+
         secEditBox.confirmBtn = Cell.CreateButton(widget.cotFrame, "OK", "accent", {27, 20})
         secEditBox.confirmBtn:SetPoint("LEFT", secEditBox, "RIGHT", -1, 0)
         secEditBox.confirmBtn:Hide()
         secEditBox.confirmBtn:SetScript("OnHide", function()
             secEditBox.confirmBtn:Hide()
         end)
-
         secEditBox.confirmBtn:SetScript("OnClick", function()
             local newSec = tonumber(secEditBox:GetText())
             widget.colorsTable[6][1] = newSec
@@ -3249,10 +3644,8 @@ local function CreateSetting_CustomColors(parent)
         end)
 
         secEditBox:SetScript("OnTextChanged", function(self, userChanged)
-
             if userChanged then
                 local newSec = tonumber(self:GetText())
-
                 if newSec and newSec ~= widget.colorsTable[6][1] then
                     secEditBox.confirmBtn:Show()
                 else
@@ -3265,19 +3658,20 @@ local function CreateSetting_CustomColors(parent)
         secText:SetPoint("LEFT", secEditBox, "RIGHT", 5, 0)
         secText:SetText(L["sec"])
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorsTable, auraType)
             widget.colorsTable = colorsTable
 
             if auraType == "buff" then
                 widget.color:SetItems(widget.buffItems)
-            else
+            else -- debuff
                 widget.color:SetItems(widget.debuffItems)
             end
-
             widget.color:SetSelectedValue(colorsTable[1])
 
             if colorsTable[1] == "solid" then
@@ -3300,7 +3694,7 @@ local function CreateSetting_CustomColors(parent)
                 widget.colorPicker1:Hide()
                 widget.colorPicker2:Hide()
                 widget.cotFrame:Hide()
-            else
+            else -- gradient
                 P.Height(widget, 50)
                 widget.colorPicker1:Show()
                 widget.colorPicker2:Show()
@@ -3309,9 +3703,11 @@ local function CreateSetting_CustomColors(parent)
 
             widget.colorPicker1:SetColor(colorsTable[2])
             widget.colorPicker2:SetColor(colorsTable[3])
+
             normalColor:SetColor(colorsTable[4])
             percentColor:SetColor(colorsTable[5][2])
             secColor:SetColor(colorsTable[6][2])
+
             percentDropdown:SetSelectedValue(colorsTable[5][1])
             secEditBox:SetText(colorsTable[6][1])
         end
@@ -3320,7 +3716,6 @@ local function CreateSetting_CustomColors(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3330,6 +3725,7 @@ local function CreateSetting_ClassColor(parent)
     if not settingWidgets["classColor"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_ClassColor", parent, 240, 50)
         settingWidgets["classColor"] = widget
+
         widget.colorDropdown = Cell.CreateDropdown(widget, 127)
         widget.colorDropdown:SetPoint("TOPLEFT", 5, -20)
         widget.colorDropdown:SetItems({
@@ -3350,23 +3746,25 @@ local function CreateSetting_ClassColor(parent)
                 end,
             },
         })
+
         local text = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         text:SetPoint("BOTTOMLEFT", widget.colorDropdown, "TOPLEFT", 0, 1)
         text:SetText(L["Color"])
+
         widget.colorPicker = Cell.CreateColorPicker(widget, "", false, function(r, g, b)
             widget.func({widget.colorDropdown:GetSelected(), {r, g, b}})
         end)
-
         widget.colorPicker:SetPoint("LEFT", widget.colorDropdown, "RIGHT", 5, 0)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(cTable)
             widget.colorDropdown:SetSelectedValue(cTable[1])
             widget.colorPicker:SetColor(cTable[2])
-
             if cTable[1] == "custom_color" then
                 widget.colorPicker:Show()
             else
@@ -3378,7 +3776,6 @@ local function CreateSetting_ClassColor(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3388,6 +3785,7 @@ local function CreateSetting_PowerColor(parent)
     if not settingWidgets["powerColor"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_PowerColor", parent, 240, 50)
         settingWidgets["powerColor"] = widget
+
         widget.colorDropdown = Cell.CreateDropdown(widget, 127)
         widget.colorDropdown:SetPoint("TOPLEFT", 5, -20)
         widget.colorDropdown:SetItems({
@@ -3416,23 +3814,25 @@ local function CreateSetting_PowerColor(parent)
                 end,
             },
         })
+
         local text = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         text:SetPoint("BOTTOMLEFT", widget.colorDropdown, "TOPLEFT", 0, 1)
         text:SetText(L["Color"])
+
         widget.colorPicker = Cell.CreateColorPicker(widget, "", false, function(r, g, b)
             widget.func({widget.colorDropdown:GetSelected(), {r, g, b}})
         end)
-
         widget.colorPicker:SetPoint("LEFT", widget.colorDropdown, "RIGHT", 5, 0)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(cTable)
             widget.colorDropdown:SetSelectedValue(cTable[1])
             widget.colorPicker:SetColor(cTable[2])
-
             if cTable[1] == "custom_color" then
                 widget.colorPicker:Show()
             else
@@ -3444,7 +3844,6 @@ local function CreateSetting_PowerColor(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3454,6 +3853,7 @@ local function CreateSetting_StatusColors(parent)
     if not settingWidgets["statusColors"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_StatusColors", parent, 240, 100)
         settingWidgets["statusColors"] = widget
+
         local afkColor = Cell.CreateColorPicker(widget, L["AFK"], true, function(r, g, b, a)
             widget.colorsTable["AFK"][1] = r
             widget.colorsTable["AFK"][2] = g
@@ -3461,8 +3861,8 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["AFK"][4] = a
             widget.func()
         end)
-
         afkColor:SetPoint("TOPLEFT", 5, -7)
+
         local offlineColor = Cell.CreateColorPicker(widget, L["OFFLINE"], true, function(r, g, b, a)
             widget.colorsTable["OFFLINE"][1] = r
             widget.colorsTable["OFFLINE"][2] = g
@@ -3470,8 +3870,8 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["OFFLINE"][4] = a
             widget.func()
         end)
-
         offlineColor:SetPoint("TOPLEFT", afkColor, "TOPRIGHT", 70, 0)
+
         local deadColor = Cell.CreateColorPicker(widget, L["DEAD"], true, function(r, g, b, a)
             widget.colorsTable["DEAD"][1] = r
             widget.colorsTable["DEAD"][2] = g
@@ -3479,8 +3879,8 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["DEAD"][4] = a
             widget.func()
         end)
-
         deadColor:SetPoint("TOPLEFT", offlineColor, "TOPRIGHT", 70, 0)
+
         local ghostColor = Cell.CreateColorPicker(widget, L["GHOST"], true, function(r, g, b, a)
             widget.colorsTable["GHOST"][1] = r
             widget.colorsTable["GHOST"][2] = g
@@ -3488,8 +3888,8 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["GHOST"][4] = a
             widget.func()
         end)
-
         ghostColor:SetPoint("TOPLEFT", afkColor, "BOTTOMLEFT", 0, -8)
+
         local feignColor = Cell.CreateColorPicker(widget, L["FEIGN"], true, function(r, g, b, a)
             widget.colorsTable["FEIGN"][1] = r
             widget.colorsTable["FEIGN"][2] = g
@@ -3497,8 +3897,8 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["FEIGN"][4] = a
             widget.func()
         end)
-
         feignColor:SetPoint("TOPLEFT", ghostColor, "TOPRIGHT", 70, 0)
+
         local drinkingColor = Cell.CreateColorPicker(widget, L["DRINKING"], true, function(r, g, b, a)
             widget.colorsTable["DRINKING"][1] = r
             widget.colorsTable["DRINKING"][2] = g
@@ -3506,8 +3906,8 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["DRINKING"][4] = a
             widget.func()
         end)
-
         drinkingColor:SetPoint("TOPLEFT", feignColor, "TOPRIGHT", 70, 0)
+
         local pendingColor = Cell.CreateColorPicker(widget, L["PENDING"], true, function(r, g, b, a)
             widget.colorsTable["PENDING"][1] = r
             widget.colorsTable["PENDING"][2] = g
@@ -3515,9 +3915,9 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["PENDING"][4] = a
             widget.func()
         end)
-
         pendingColor:SetPoint("TOPLEFT", ghostColor, "BOTTOMLEFT", 0, -8)
         pendingColor:SetEnabled(Cell.isRetail)
+
         local acceptedColor = Cell.CreateColorPicker(widget, L["ACCEPTED"], true, function(r, g, b, a)
             widget.colorsTable["ACCEPTED"][1] = r
             widget.colorsTable["ACCEPTED"][2] = g
@@ -3525,9 +3925,9 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["ACCEPTED"][4] = a
             widget.func()
         end)
-
         acceptedColor:SetPoint("TOPLEFT", pendingColor, "TOPRIGHT", 70, 0)
         acceptedColor:SetEnabled(Cell.isRetail)
+
         local declinedColor = Cell.CreateColorPicker(widget, L["DECLINED"], true, function(r, g, b, a)
             widget.colorsTable["DECLINED"][1] = r
             widget.colorsTable["DECLINED"][2] = g
@@ -3535,9 +3935,9 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["DECLINED"][4] = a
             widget.func()
         end)
-
         declinedColor:SetPoint("TOPLEFT", acceptedColor, "TOPRIGHT", 70, 0)
         declinedColor:SetEnabled(Cell.isRetail)
+
         local resetBtn = Cell.CreateButton(widget, L["Reset All"], "accent", {70, 20})
         resetBtn:SetPoint("TOPLEFT", pendingColor, "BOTTOMLEFT", 0, -8)
         resetBtn:SetScript("OnClick", function()
@@ -3550,6 +3950,7 @@ local function CreateSetting_StatusColors(parent)
             widget.colorsTable["PENDING"] = {1, 1, 0.12, 1}
             widget.colorsTable["ACCEPTED"] = {0.12, 1, 0.12, 1}
             widget.colorsTable["DECLINED"] = {1, 0.19, 0.19, 1}
+
             afkColor:SetColor(widget.colorsTable["AFK"])
             offlineColor:SetColor(widget.colorsTable["OFFLINE"])
             deadColor:SetColor(widget.colorsTable["DEAD"])
@@ -3559,15 +3960,19 @@ local function CreateSetting_StatusColors(parent)
             pendingColor:SetColor(widget.colorsTable["PENDING"])
             acceptedColor:SetColor(widget.colorsTable["ACCEPTED"])
             declinedColor:SetColor(widget.colorsTable["DECLINED"])
+
             widget.func()
         end)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(colorsTable)
             widget.colorsTable = colorsTable
+
             afkColor:SetColor(colorsTable["AFK"])
             offlineColor:SetColor(colorsTable["OFFLINE"])
             deadColor:SetColor(colorsTable["DEAD"])
@@ -3583,7 +3988,6 @@ local function CreateSetting_StatusColors(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3593,19 +3997,21 @@ local function CreateSetting_CheckButton(parent)
     if not settingWidgets["checkbutton"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton", parent, 240, 30)
         settingWidgets["checkbutton"] = widget
+
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton")
         widget.cb:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb.onClick = function(checked)
                 func(checked)
             end
         end
 
+        -- show db value
         function widget:SetDBValue(settingName, checked, tooltip)
             widget.cb:SetChecked(checked)
             widget.cb:SetText(L[settingName])
-
             if tooltip then
                 Cell.SetTooltips(widget.cb, "ANCHOR_TOPLEFT", 0, 2, L[settingName], string.split("|", tooltip))
             else
@@ -3617,7 +4023,6 @@ local function CreateSetting_CheckButton(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3627,19 +4032,21 @@ local function CreateSetting_CheckButton2(parent)
     if not settingWidgets["checkbutton2"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton2", parent, 240, 30)
         settingWidgets["checkbutton2"] = widget
+
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton2")
         widget.cb:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb.onClick = function(checked)
                 func(checked)
             end
         end
 
+        -- show db value
         function widget:SetDBValue(settingName, checked, tooltip)
             widget.cb:SetChecked(checked)
             widget.cb:SetText(L[settingName])
-
             if tooltip then
                 Cell.SetTooltips(widget.cb, "ANCHOR_TOPLEFT", 0, 2, L[settingName], string.split("|", tooltip))
             else
@@ -3651,7 +4058,6 @@ local function CreateSetting_CheckButton2(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3661,19 +4067,21 @@ local function CreateSetting_CheckButton3(parent)
     if not settingWidgets["checkbutton3"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton3", parent, 240, 30)
         settingWidgets["checkbutton3"] = widget
+
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton3")
         widget.cb:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb.onClick = function(checked)
                 func(checked)
             end
         end
 
+        -- show db value
         function widget:SetDBValue(settingName, checked, tooltip)
             widget.cb:SetChecked(checked)
             widget.cb:SetText(L[settingName])
-
             if tooltip then
                 Cell.SetTooltips(widget.cb, "ANCHOR_TOPLEFT", 0, 2, L[settingName], string.split("|", tooltip))
             else
@@ -3685,7 +4093,6 @@ local function CreateSetting_CheckButton3(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3695,19 +4102,21 @@ local function CreateSetting_CheckButton4(parent)
     if not settingWidgets["checkbutton4"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_CheckButton4", parent, 240, 30)
         settingWidgets["checkbutton4"] = widget
+
         widget.cb = Cell.CreateCheckButton(widget, "checkbutton4")
         widget.cb:SetPoint("TOPLEFT", 5, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb.onClick = function(checked)
                 func(checked)
             end
         end
 
+        -- show db value
         function widget:SetDBValue(settingName, checked, tooltip)
             widget.cb:SetChecked(checked)
             widget.cb:SetText(L[settingName])
-
             if tooltip then
                 Cell.SetTooltips(widget.cb, "ANCHOR_TOPLEFT", 0, 2, L[settingName], string.split("|", tooltip))
             else
@@ -3719,7 +4128,6 @@ local function CreateSetting_CheckButton4(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3727,35 +4135,44 @@ local function CreateSetting_Duration(parent)
     local widget
 
     if not settingWidgets["duration"] then
+        -- 117 = title + 3 rows; the colour block is always shown for the text indicator
         widget = Cell.CreateFrame("CellIndicatorSettings_Duration", parent, 240, 117 + DURATION_COLOR_BLOCK_HEIGHT)
         settingWidgets["duration"] = widget
+
+        -- title
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
         widget.title:SetPoint("TOPLEFT", 5, -5)
         widget.title:SetText(L["durationText"])
+
+        -- duration
         widget.durationCB = Cell.CreateCheckButton(widget, L["showDuration"], function(checked, self)
             widget.durationTbl[1] = checked
             widget.func(widget.durationTbl)
         end)
-
         widget.durationCB:SetPoint("TOPLEFT", 5, -28)
+
+        -- duration round up
         widget.durationRoundUpCB = Cell.CreateCheckButton(widget, L["Round Up Duration Text"], function(checked, self)
             CellDropdownList:Hide()
             widget.durationTbl[2] = checked
             Cell.SetEnabled(not checked, widget.durationDecimalText1, widget.durationDecimalText2, widget.durationDecimalDropdown)
             widget.func(widget.durationTbl)
         end)
-
         widget.durationRoundUpCB:SetPoint("TOPLEFT", widget.durationCB, "BOTTOMLEFT", 0, -8)
+
+        -- duration decimal
         widget.durationDecimalText1 = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         widget.durationDecimalText1:SetPoint("TOPLEFT", widget.durationRoundUpCB, "BOTTOMLEFT", 1, -10)
         widget.durationDecimalText1:SetText(L["Display One Decimal Place When"])
+
         widget.durationDecimalText2 = widget:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         widget.durationDecimalText2:SetPoint("TOPLEFT", widget.durationDecimalText1, "BOTTOMLEFT", 0, -5)
         widget.durationDecimalText2:SetText(L["Remaining Time"].." <")
+
         widget.durationDecimalDropdown = Cell.CreateDropdown(widget, 60)
         widget.durationDecimalDropdown:SetPoint("LEFT", widget.durationDecimalText2, "RIGHT", 5, 0)
-        local items = {}
 
+        local items = {}
         for i = 5, 0, -1 do
             tinsert(items, {
                 ["text"] = i == 0 and _G.NONE or i,
@@ -3766,15 +4183,19 @@ local function CreateSetting_Duration(parent)
                 end
             })
         end
-
         widget.durationDecimalDropdown:SetItems(items)
+
+        -- colour by remaining time (text's base colour lives in colorsTable[2])
         widget.colorBlock = BuildDurationColorBlock(widget, widget.durationDecimalText2, -1, -14)
 
+        -- callback
         function widget:SetFunc(func, colorFunc)
+            -- NOTE: to notify indicator update
             widget.func = func
             widget.colorFunc = colorFunc
         end
 
+        -- show db value
         function widget:SetDBValue(durationTbl, colorsTable)
             widget.durationTbl = durationTbl
             widget.durationCB:SetChecked(durationTbl[1])
@@ -3788,7 +4209,6 @@ local function CreateSetting_Duration(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3798,15 +4218,21 @@ local function CreateSetting_Stack(parent)
     if not settingWidgets["stack"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Stack", parent, 240, 72)
         settingWidgets["stack"] = widget
+
+        -- title
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
         widget.title:SetPoint("TOPLEFT", 5, -5)
         widget.title:SetText(L["stackText"])
+
+        -- show stack
         widget.stackCB = Cell.CreateCheckButton(widget, L["showStack"], function(checked, self)
             widget.stackTbl[1] = checked
             widget.func(widget.stackTbl)
+            -- widget.circledStackCB:SetEnabled(checked)
         end)
-
         widget.stackCB:SetPoint("TOPLEFT", 5, -28)
+
+        -- circled stack nums
         widget.circledStackCB = Cell.CreateCheckButton(widget, L["circledStackNums"], function(checked, self)
             CellDropdownList:Hide()
             widget.stackTbl[2] = checked
@@ -3815,21 +4241,24 @@ local function CreateSetting_Stack(parent)
         end, L["circledStackNums"], L["Require font support"])
         widget.circledStackCB:SetPoint("TOPLEFT", widget.stackCB, "BOTTOMLEFT", 0, -8)
 
+        -- callback
         function widget:SetFunc(func)
+            -- NOTE: to notify indicator update
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(stackTbl)
             widget.stackTbl = stackTbl
             widget.stackCB:SetChecked(stackTbl[1])
             widget.circledStackCB:SetChecked(stackTbl[2])
+            -- widget.circledStackCB:SetEnabled(stackTbl[1])
         end
     else
         widget = settingWidgets["stack"]
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3839,8 +4268,10 @@ local function CreateSetting_RoleTexture(parent)
     if not settingWidgets["roleTexture"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_RoleTexture", parent, 240, 180)
         settingWidgets["roleTexture"] = widget
+
         widget.texture = Cell.CreateDropdown(widget, 260)
         widget.texture:SetPoint("TOPLEFT", 5, -20)
+
         local blizzard = F.UpperFirst(SLASH_TEXTTOSPEECH_BLIZZARD)
         local indices = {"default", "default2", "blizzard", "blizzard2", "blizzard3", "blizzard4", "ffxiv", "miirgui", "mattui", "custom"}
         local ICON_PATH = " |TInterface\\AddOns\\Cell\\Media\\Roles\\Preview_%s:0:4|t"
@@ -3856,8 +4287,8 @@ local function CreateSetting_RoleTexture(parent)
             ["mattui"] = "MattUI"..format(ICON_PATH, "MattUI"),
             ["custom"] = _G.CUSTOM,
         }
-        local items = {}
 
+        local items = {}
         for _, v in ipairs(indices) do
             tinsert(items, {
                 ["text"] = options[v],
@@ -3872,11 +4303,12 @@ local function CreateSetting_RoleTexture(parent)
                 end
             })
         end
-
         widget.texture:SetItems(items)
+
         widget.textureText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.textureText:SetText(L["Texture"])
         widget.textureText:SetPoint("BOTTOMLEFT", widget.texture, "TOPLEFT", 0, 1)
+
         widget.eb1 = Cell.CreateEditBox(widget, 260, 20)
         widget.eb1:SetPoint("TOPLEFT", widget.texture, "BOTTOMLEFT", 0, -25)
         widget.eb1:SetScript("OnEnterPressed", function(self)
@@ -3888,9 +4320,11 @@ local function CreateSetting_RoleTexture(parent)
         widget.text1 = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text1:SetPoint("BOTTOMLEFT", widget.eb1, "TOPLEFT", 0, 1)
         widget.text1:SetText(_G["TANK"])
+
         widget.texture1 = widget:CreateTexture(nil, "ARTWORK")
         widget.texture1:SetPoint("BOTTOMLEFT", widget.text1, "BOTTOMRIGHT", 3, 0)
         widget.texture1:SetSize(16, 16)
+
         widget.eb2 = Cell.CreateEditBox(widget, 260, 20)
         widget.eb2:SetPoint("TOPLEFT", widget.eb1, "BOTTOMLEFT", 0, -25)
         widget.eb2:SetScript("OnEnterPressed", function(self)
@@ -3902,9 +4336,11 @@ local function CreateSetting_RoleTexture(parent)
         widget.text2 = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text2:SetPoint("BOTTOMLEFT", widget.eb2, "TOPLEFT", 0, 1)
         widget.text2:SetText(_G["HEALER"])
+
         widget.texture2 = widget:CreateTexture(nil, "ARTWORK")
         widget.texture2:SetPoint("BOTTOMLEFT", widget.text2, "BOTTOMRIGHT", 3, 0)
         widget.texture2:SetSize(16, 16)
+
         widget.eb3 = Cell.CreateEditBox(widget, 260, 20)
         widget.eb3:SetPoint("TOPLEFT", widget.eb2, "BOTTOMLEFT", 0, -25)
         widget.eb3:SetScript("OnEnterPressed", function(self)
@@ -3916,14 +4352,17 @@ local function CreateSetting_RoleTexture(parent)
         widget.text3 = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text3:SetPoint("BOTTOMLEFT", widget.eb3, "TOPLEFT", 0, 1)
         widget.text3:SetText(_G["DAMAGER"])
+
         widget.texture3 = widget:CreateTexture(nil, "ARTWORK")
         widget.texture3:SetPoint("BOTTOMLEFT", widget.text3, "BOTTOMRIGHT", 3, 0)
         widget.texture3:SetSize(16, 16)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(t)
             widget.texture:SetSelectedValue(t[1])
             Cell.SetEnabled(t[1] == "custom",
@@ -3947,7 +4386,6 @@ local function CreateSetting_RoleTexture(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -3957,6 +4395,7 @@ local function CreateSetting_Glow(parent)
     if not settingWidgets["glow"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Glow", parent, 240, 145)
         settingWidgets["glow"] = widget
+
         widget.glowType = Cell.CreateDropdown(widget, 110)
         widget.glowType:SetPoint("TOPLEFT", 5, -20)
         widget.glowType:SetItems({
@@ -4089,65 +4528,77 @@ local function CreateSetting_Glow(parent)
                 end,
             },
         })
+
         widget.glowTypeText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.glowTypeText:SetText(L["Glow Type"])
         widget.glowTypeText:SetPoint("BOTTOMLEFT", widget.glowType, "TOPLEFT", 0, 1)
+
         widget.glowColor = Cell.CreateColorPicker(widget, L["Glow Color"], false, function(r, g, b)
             widget.glow[2] = {r, g, b, 1}
             widget.func(widget.glow)
         end)
-
         widget.glowColor:SetPoint("LEFT", widget.glowType, "RIGHT", 25, 0)
+
+        -- glowNumber
         widget.glowLines = Cell.CreateSlider(L["Lines"], widget, 1, 30, 110, 1, function(value)
             widget.glow[3] = value
             widget.func(widget.glow)
         end)
-
         widget.glowLines:SetPoint("TOPLEFT", widget.glowType, "BOTTOMLEFT", 0, -25)
+
         widget.glowParticles = Cell.CreateSlider(L["Particles"], widget, 1, 30, 110, 1, function(value)
             widget.glow[3] = value
             widget.func(widget.glow)
         end)
-
         widget.glowParticles:SetPoint("TOPLEFT", widget.glowType, "BOTTOMLEFT", 0, -25)
+
+        -- glowDuration
         widget.glowDuration = Cell.CreateSlider(L["Duration"], widget, 0.1, 3, 110, 0.1, function(value)
             widget.glow[3] = value
             widget.func(widget.glow)
         end)
-
         widget.glowDuration:SetPoint("TOPLEFT", widget.glowType, "BOTTOMLEFT", 0, -25)
+
+        -- glowFrequency
         widget.glowFrequency = Cell.CreateSlider(L["Frequency"], widget, -2, 2, 110, 0.01, function(value)
             widget.glow[4] = value
             widget.func(widget.glow)
         end)
-
         widget.glowFrequency:SetPoint("TOPLEFT", widget.glowLines, "TOPRIGHT", 25, 0)
+
+        -- glowLength
         widget.glowLength = Cell.CreateSlider(L["Length"], widget, 1, 50, 110, 1, function(value)
             widget.glow[5] = value
             widget.func(widget.glow)
         end)
-
         widget.glowLength:SetPoint("TOPLEFT", widget.glowLines, "BOTTOMLEFT", 0, -40)
+
+        -- glowThickness
         widget.glowThickness = Cell.CreateSlider(L["Thickness"], widget, 1, 20, 110, 1, function(value)
             widget.glow[6] = value
             widget.func(widget.glow)
         end)
-
         widget.glowThickness:SetPoint("TOPLEFT", widget.glowLength, "TOPRIGHT", 25, 0)
+
+        -- glowScale
         widget.glowScale = Cell.CreateSlider(L["Scale"], widget, 50, 500, 110, 1, function(value)
             widget.glow[5] = value/100
             widget.func(widget.glow)
         end, nil, true)
         widget.glowScale:SetPoint("TOPLEFT", widget.glowLines, "BOTTOMLEFT", 0, -40)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(t, hideNone)
-            widget.useSmallerSize = not hideNone
+            widget.useSmallerSize = not hideNone -- TODO: may require addtional arg
             widget.glowType.items[1].disabled = hideNone
             widget.glowType.items[5].disabled = not Cell.isRetail
+
+            -- {"Pixel", {0.95,0.95,0.32,1}, 9, 0.25, 8, 2},
             widget.glow = t
             widget.glowType:SetSelectedValue(t[1])
             widget.glowColor:SetColor(t[2])
@@ -4156,7 +4607,6 @@ local function CreateSetting_Glow(parent)
                 if t[1] == "None" then
                     widget.glowColor:Hide()
                 end
-
                 widget.glowLines:Hide()
                 widget.glowParticles:Hide()
                 widget.glowDuration:Hide()
@@ -4167,7 +4617,6 @@ local function CreateSetting_Glow(parent)
                 widget:SetHeight(50)
             else
                 widget.glowColor:Show()
-
                 if t[1] == "Pixel" then
                     widget.glowLines:Show()
                     widget.glowLines:SetValue(t[3])
@@ -4177,10 +4626,12 @@ local function CreateSetting_Glow(parent)
                     widget.glowLength:SetValue(t[5])
                     widget.glowThickness:Show()
                     widget.glowThickness:SetValue(t[6])
+
                     widget.glowParticles:Hide()
                     widget.glowDuration:Hide()
                     widget.glowScale:Hide()
                     widget:SetHeight(145)
+
                 elseif t[1] == "Shine" then
                     widget.glowParticles:Show()
                     widget.glowParticles:SetValue(t[3])
@@ -4188,14 +4639,17 @@ local function CreateSetting_Glow(parent)
                     widget.glowFrequency:SetValue(t[4])
                     widget.glowScale:Show()
                     widget.glowScale:SetValue(t[5]*100)
+
                     widget.glowLines:Hide()
                     widget.glowDuration:Hide()
                     widget.glowLength:Hide()
                     widget.glowThickness:Hide()
                     widget:SetHeight(145)
+
                 elseif t[1] == "Proc" then
                     widget.glowDuration:Show()
                     widget.glowDuration:SetValue(t[3])
+
                     widget.glowLines:Hide()
                     widget.glowParticles:Hide()
                     widget.glowFrequency:Hide()
@@ -4211,28 +4665,45 @@ local function CreateSetting_Glow(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-- Glow section (every indicator with a glow except the glow indicator itself, targeted
+-- spells and raid debuffs): class-coloured title (like stackText / durationText),
+-- then WHEN it glows -- on top, because "none" switches everything below it off -- then the
+-- glow type, colour and per-type parameters. The controls and the per-type show / hide rules
+-- are CreateSetting_Glow's, minus its "None" type: on these indicators "off" is a timing.
+-- Timing "none" greys the rest out (Cell.SetEnabled) instead of hiding it, so the section
+-- does not jump in height when the player toggles it.
+-- Two keys build it ("glowSection", "glowSection:manual"), one shared instance.
+-- SetDBValue(glowOptions, glowTiming, allowPandemic); SetFunc(func): func(key, value) -- key "glowOptions"
+-- (value = the whole table, already changed in place, as with CreateSetting_Glow) or
+-- "glowTiming" (value = "none" / "aura" / "pandemic").
 local function CreateSetting_GlowSection(parent)
     local widget
 
     if not settingWidgets["glowSection"] then
+        -- title + timing row + type row; the parameter rows add PARAM_HEIGHT (the same
+        -- 45 / 95 CreateSetting_Glow adds to its 50)
         local BASE_HEIGHT = 115
         local PARAM_HEIGHT = {["Normal"] = 0, ["Proc"] = 45, ["Pixel"] = 95, ["Shine"] = 95}
+        -- what a type switch starts from ([3]..[6]): CreateSetting_Glow's small-size set,
+        -- which is what it writes for every indicator except the glow indicator
         local TYPE_DEFAULTS = {
             ["Normal"] = {},
             ["Pixel"] = {4, 0.25, 4, 1},
             ["Shine"] = {4, 0.5, 0.7},
             ["Proc"] = {1},
         }
+
         widget = Cell.CreateFrame("CellIndicatorSettings_GlowSection", parent, 240, BASE_HEIGHT)
         settingWidgets["glowSection"] = widget
+
         widget.title = widget:CreateFontString(nil, "OVERLAY", font_class_name)
         widget.title:SetPoint("TOPLEFT", 5, -5)
         widget.title:SetText(L["Glow"])
 
+        -- timing ---------------------------------------------------------------------------
         local function SetTiming(value)
             widget.glowTiming = value
             widget:UpdateEnabled()
@@ -4264,10 +4735,14 @@ local function CreateSetting_GlowSection(parent)
                 end,
             },
         })
+
         widget.timingText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.timingText:SetText(L["Glow Timing"])
         widget.timingText:SetPoint("BOTTOMLEFT", widget.timing, "TOPLEFT", 0, 1)
 
+        -- type + colour --------------------------------------------------------------------
+        -- a type switch keeps the colour (the old widget reset it to yellow: that reset was
+        -- the "None" -> something path's job, and "None" is not a type here)
         local function SetType(glowType)
             local g = widget.glow
             local d = TYPE_DEFAULTS[glowType]
@@ -4281,7 +4756,6 @@ local function CreateSetting_GlowSection(parent)
         widget.glowType = Cell.CreateDropdown(widget, 110)
         widget.glowType:SetPoint("TOPLEFT", widget.timing, "BOTTOMLEFT", 0, -25)
         local typeItems = {}
-
         for _, glowType in ipairs({"Normal", "Pixel", "Shine", "Proc"}) do
             tinsert(typeItems, {
                 ["text"] = L[glowType],
@@ -4291,18 +4765,19 @@ local function CreateSetting_GlowSection(parent)
                 end,
             })
         end
-
         widget.glowType:SetItems(typeItems)
+
         widget.glowTypeText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.glowTypeText:SetText(L["Glow Type"])
         widget.glowTypeText:SetPoint("BOTTOMLEFT", widget.glowType, "TOPLEFT", 0, 1)
+
         widget.glowColor = Cell.CreateColorPicker(widget, L["Glow Color"], false, function(r, g, b)
             widget.glow[2] = {r, g, b, 1}
             widget.func("glowOptions", widget.glow)
         end)
-
         widget.glowColor:SetPoint("LEFT", widget.glowType, "RIGHT", 25, 0)
 
+        -- parameters (same sliders, ranges and slots as CreateSetting_Glow) ----------------
         local function Param(label, low, high, step, index, isPercentage)
             return Cell.CreateSlider(label, widget, low, high, 110, step, function(value)
                 widget.glow[index] = isPercentage and value / 100 or value
@@ -4312,26 +4787,35 @@ local function CreateSetting_GlowSection(parent)
 
         widget.glowLines = Param(L["Lines"], 1, 30, 1, 3)
         widget.glowLines:SetPoint("TOPLEFT", widget.glowType, "BOTTOMLEFT", 0, -25)
+
         widget.glowParticles = Param(L["Particles"], 1, 30, 1, 3)
         widget.glowParticles:SetPoint("TOPLEFT", widget.glowType, "BOTTOMLEFT", 0, -25)
+
         widget.glowDuration = Param(L["Duration"], 0.1, 3, 0.1, 3)
         widget.glowDuration:SetPoint("TOPLEFT", widget.glowType, "BOTTOMLEFT", 0, -25)
+
         widget.glowFrequency = Param(L["Frequency"], -2, 2, 0.01, 4)
         widget.glowFrequency:SetPoint("TOPLEFT", widget.glowLines, "TOPRIGHT", 25, 0)
+
         widget.glowLength = Param(L["Length"], 1, 50, 1, 5)
         widget.glowLength:SetPoint("TOPLEFT", widget.glowLines, "BOTTOMLEFT", 0, -40)
+
         widget.glowThickness = Param(L["Thickness"], 1, 20, 1, 6)
         widget.glowThickness:SetPoint("TOPLEFT", widget.glowLength, "TOPRIGHT", 25, 0)
+
         widget.glowScale = Param(L["Scale"], 50, 500, 1, 5, true)
         widget.glowScale:SetPoint("TOPLEFT", widget.glowLines, "BOTTOMLEFT", 0, -40)
 
+        -- show the type's controls and values; height follows the type
         function widget:Refresh()
             local g = widget.glow
             local glowType = g[1]
             local d = TYPE_DEFAULTS[glowType] or TYPE_DEFAULTS["Normal"]
             local pixel, shine, proc = glowType == "Pixel", glowType == "Shine", glowType == "Proc"
+
             widget.glowType:SetSelectedValue(glowType)
             widget.glowColor:SetColor(g[2])
+
             widget.glowLines:SetShown(pixel)
             widget.glowLength:SetShown(pixel)
             widget.glowThickness:SetShown(pixel)
@@ -4356,6 +4840,7 @@ local function CreateSetting_GlowSection(parent)
             P.Height(widget, BASE_HEIGHT + (PARAM_HEIGHT[glowType] or 0))
         end
 
+        -- timing "none": everything below the timing row greyed out, still in place
         function widget:UpdateEnabled()
             Cell.SetEnabled(widget.glowTiming ~= "none",
                 widget.glowType, widget.glowTypeText, widget.glowColor,
@@ -4363,18 +4848,20 @@ local function CreateSetting_GlowSection(parent)
                 widget.glowLength, widget.glowThickness, widget.glowScale)
         end
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value (the options page has already normalised both: see Indicators.lua).
+        -- allowPandemic == false: a manual-path indicator ("glowSection:manual") -- the
+        -- Pandemic timing is greyed out, and a stored one shows as "aura"
         function widget:SetDBValue(glowOptions, glowTiming, allowPandemic)
-            widget.glowType.items[4].disabled = not Cell.isRetail
-            widget.timing.items[3].disabled = allowPandemic == false
-
+            widget.glowType.items[4].disabled = not Cell.isRetail -- Proc
+            widget.timing.items[3].disabled = allowPandemic == false -- Pandemic window
             if allowPandemic == false and glowTiming == "pandemic" then
                 glowTiming = "aura"
             end
-
             widget.glow = glowOptions
             widget.glowTiming = glowTiming
             widget.timing:SetSelectedValue(glowTiming)
@@ -4386,7 +4873,6 @@ local function CreateSetting_GlowSection(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -4396,15 +4882,18 @@ local function CreateSetting_Texture(parent)
     if not settingWidgets["texture"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Texture", parent, 240, 100)
         settingWidgets["texture"] = widget
+
         widget.pathBox = Cell.CreateFrame(nil, widget, 216, 20)
         Cell.StylizeFrame(widget.pathBox, {0.115, 0.115, 0.115, 1}, {0, 0, 0, 1})
         widget.pathBox:SetPoint("TOPLEFT", 5, -20)
         widget.pathBox:Show()
+
         widget.path = widget.pathBox:CreateFontString(nil, "OVERLAY", font_name)
         widget.path:SetPoint("LEFT", 5, 0)
         widget.path:SetPoint("RIGHT", -5, 0)
         widget.path:SetJustifyH("LEFT")
         widget.path:SetWordWrap(false)
+
         widget.button = Cell.CreateButton(widget, "...", "accent", {30, 20})
         widget.button:SetPoint("TOPLEFT", widget.pathBox, "TOPRIGHT", P.Scale(-1), 0)
         widget.button:SetScript("OnClick", function()
@@ -4418,6 +4907,7 @@ local function CreateSetting_Texture(parent)
         widget.pathText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.pathText:SetText(L["Texture"])
         widget.pathText:SetPoint("BOTTOMLEFT", widget.pathBox, "TOPLEFT", 0, 1)
+
         widget.rotation = Cell.CreateSlider(L["Rotation"], widget, -180, 180, 110, 1)
         widget.rotation:SetPoint("TOPLEFT", widget.pathBox, "BOTTOMLEFT", 0, -25)
         widget.rotation.afterValueChangedFn = function(value)
@@ -4427,13 +4917,14 @@ local function CreateSetting_Texture(parent)
         widget.colorPicker = Cell.CreateColorPicker(widget, L["Color"], true, function(r, g, b, a)
             widget.func({widget.selected, widget.rotation:GetValue(), {r, g, b, a}})
         end)
-
         widget.colorPicker:SetPoint("TOPLEFT", widget.rotation, "TOPRIGHT", 25, 0)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(t)
             widget.selected = t[1]
             F.FitWidth(widget.path, t[1], "right")
@@ -4445,30 +4936,27 @@ local function CreateSetting_Texture(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
 local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons, isZeroValid, hasColorPicker, updateHeightFunc)
     local n = #auraTable
 
+    -- tooltip
     if not parent.popupEditBox then
         local popup = Cell.CreatePopupEditBox(parent)
         popup:SetNumeric(true)
+
         popup:SetScript("OnTextChanged", function()
             local spellId = tonumber(popup:GetText())
-
             if not spellId then
                 CellSpellTooltip:Hide()
-
                 return
             end
 
             local name, tex = F.GetSpellInfo(spellId)
-
             if not name then
                 CellSpellTooltip:Hide()
-
                 return
             end
 
@@ -4483,6 +4971,7 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
         end)
     end
 
+    -- new
     if not auraButtons[0] then
         auraButtons[0] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
         auraButtons[0]:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\new", {16, 16}, {"RIGHT", -1, 0})
@@ -4494,14 +4983,13 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
         local popup = Cell.CreatePopupEditBox(parent, function(text)
             local spellId = tonumber(text)
             local spellName = F.GetSpellInfo(spellId)
-
             if (spellId and spellName) or (spellId == 0 and isZeroValid) then
+                -- update db
                 if hasColorPicker then
                     tinsert(auraTable, {spellId, {1, 0.26667, 0.4, 1}})
                 else
                     tinsert(auraTable, spellId)
                 end
-
                 parent.func(auraTable)
                 CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons, isZeroValid, hasColorPicker, updateHeightFunc)
                 updateHeightFunc(#auraTable, 19)
@@ -4509,11 +4997,9 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                 F.Print(L["Invalid spell id."])
             end
         end)
-
         popup:SetPoint("TOPLEFT", self)
         popup:SetPoint("BOTTOMRIGHT", self)
         popup:ShowEditBox("")
-
         if isZeroValid then
             parent.popupEditBox:SetTips("|cffababab"..L["Input spell id"]..", 0 = "..L["all"])
         else
@@ -4521,29 +5007,40 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
         end
     end)
 
+
     for i, spell in ipairs(auraTable) do
+        -- creation
         if not auraButtons[i] then
             auraButtons[i] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
+
+            -- spellIcon
             auraButtons[i].spellIconBg = auraButtons[i]:CreateTexture(nil, "BORDER")
             auraButtons[i].spellIconBg:SetSize(16, 16)
             auraButtons[i].spellIconBg:SetPoint("TOPLEFT", 2, -2)
             auraButtons[i].spellIconBg:SetColorTexture(0, 0, 0, 1)
             auraButtons[i].spellIconBg:Hide()
+
             auraButtons[i].spellIcon = auraButtons[i]:CreateTexture(nil, "OVERLAY")
             auraButtons[i].spellIcon:SetPoint("TOPLEFT", auraButtons[i].spellIconBg, 1, -1)
             auraButtons[i].spellIcon:SetPoint("BOTTOMRIGHT", auraButtons[i].spellIconBg, -1, 1)
             auraButtons[i].spellIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             auraButtons[i].spellIcon:Hide()
+
+            -- spellId text
             auraButtons[i].spellIdText = auraButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
             auraButtons[i].spellIdText:SetPoint("LEFT", auraButtons[i].spellIconBg, "RIGHT", 5, 0)
             auraButtons[i].spellIdText:SetPoint("RIGHT", auraButtons[i], "LEFT", 80, 0)
             auraButtons[i].spellIdText:SetWordWrap(false)
             auraButtons[i].spellIdText:SetJustifyH("LEFT")
+
+            -- spellName text
             auraButtons[i].spellNameText = auraButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
             auraButtons[i].spellNameText:SetPoint("LEFT", auraButtons[i].spellIdText, "RIGHT", 5, 0)
             auraButtons[i].spellNameText:SetPoint("RIGHT", -70, 0)
             auraButtons[i].spellNameText:SetWordWrap(false)
             auraButtons[i].spellNameText:SetJustifyH("LEFT")
+
+            -- del
             auraButtons[i].del = Cell.CreateButton(auraButtons[i], "", "none", {18, 20}, true, true)
             auraButtons[i].del:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\delete", {16, 16}, {"CENTER", 0, 0})
             auraButtons[i].del:SetPoint("RIGHT")
@@ -4552,12 +5049,26 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                 auraButtons[i]:GetScript("OnEnter")(auraButtons[i])
                 auraButtons[i].del.tex:SetVertexColor(1, 1, 1, 1)
             end)
-
             auraButtons[i].del:SetScript("OnLeave",  function()
                 auraButtons[i]:GetScript("OnLeave")(auraButtons[i])
                 auraButtons[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
             end)
 
+            -- edit
+            -- auraButtons[i].edit = Cell.CreateButton(auraButtons[i], "", "none", {18, 20}, true, true)
+            -- auraButtons[i].edit:SetPoint("RIGHT", auraButtons[i].del, "LEFT", 1, 0)
+            -- auraButtons[i].edit:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\info", {16, 16}, {"CENTER", 0, 0})
+            -- auraButtons[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
+            -- auraButtons[i].edit:SetScript("OnEnter", function()
+            --     auraButtons[i]:GetScript("OnEnter")(auraButtons[i])
+            --     auraButtons[i].edit.tex:SetVertexColor(1, 1, 1, 1)
+            -- end)
+            -- auraButtons[i].edit:SetScript("OnLeave",  function()
+            --     auraButtons[i]:GetScript("OnLeave")(auraButtons[i])
+            --     auraButtons[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
+            -- end)
+
+            -- down
             auraButtons[i].down = Cell.CreateButton(auraButtons[i], "", "none", {18, 20}, true, true)
             auraButtons[i].down:SetPoint("RIGHT", auraButtons[i].del, "LEFT", 1, 0)
             auraButtons[i].down:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\down", {16, 16}, {"CENTER", 0, 0})
@@ -4566,12 +5077,12 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                 auraButtons[i]:GetScript("OnEnter")(auraButtons[i])
                 auraButtons[i].down.tex:SetVertexColor(1, 1, 1, 1)
             end)
-
             auraButtons[i].down:SetScript("OnLeave",  function()
                 auraButtons[i]:GetScript("OnLeave")(auraButtons[i])
                 auraButtons[i].down.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
             end)
 
+            -- up
             auraButtons[i].up = Cell.CreateButton(auraButtons[i], "", "none", {18, 20}, true, true)
             auraButtons[i].up:SetPoint("RIGHT", auraButtons[i].down, "LEFT", 1, 0)
             auraButtons[i].up:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\up", {16, 16}, {"CENTER", 0, 0})
@@ -4580,30 +5091,29 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                 auraButtons[i]:GetScript("OnEnter")(auraButtons[i])
                 auraButtons[i].up.tex:SetVertexColor(1, 1, 1, 1)
             end)
-
             auraButtons[i].up:SetScript("OnLeave",  function()
                 auraButtons[i]:GetScript("OnLeave")(auraButtons[i])
                 auraButtons[i].up.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
             end)
 
+            -- color
             auraButtons[i].colorPicker = Cell.CreateColorPicker(auraButtons[i], "", true)
             auraButtons[i].colorPicker:SetPoint("RIGHT", auraButtons[i].up, "LEFT", -1, 0)
             auraButtons[i].colorPicker:SetPoint("TOP", 0, -3)
             auraButtons[i].colorPicker:HookScript("OnEnter", function()
                 auraButtons[i]:GetScript("OnEnter")(auraButtons[i])
             end)
-
             auraButtons[i].colorPicker:HookScript("OnLeave", function()
                 auraButtons[i]:GetScript("OnLeave")(auraButtons[i])
             end)
 
+            -- spell tooltip
             auraButtons[i]:HookScript("OnEnter", function(self)
                 if parent.popupEditBox:IsShown() then return end
-                local name = F.GetSpellInfo(self.spellId)
 
+                local name = F.GetSpellInfo(self.spellId)
                 if not name then
                     CellSpellTooltip:Hide()
-
                     return
                 end
 
@@ -4612,9 +5122,7 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                 CellSpellTooltip:SetSpellByID(self.spellId, self.spellTex)
                 CellSpellTooltip:Show()
             end)
-
             auraButtons[i]:HookScript("OnLeave", function()
-
                 if not parent.popupEditBox:IsShown() then
                     CellSpellTooltip:Hide()
                 end
@@ -4622,7 +5130,6 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
         end
 
         local color
-
         if hasColorPicker then
             color = spell[2]
             spell = spell[1]
@@ -4640,7 +5147,6 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
             auraButtons[i].spellId = spell
             auraButtons[i].spellTex = icon
             auraButtons[i].spellNameText:SetText(name or "|cffff2222"..L["Invalid"])
-
             if icon then
                 auraButtons[i].spellIcon:SetTexture(icon)
                 auraButtons[i].spellIconBg:Show()
@@ -4651,11 +5157,11 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
             end
         end
 
+        -- points
         auraButtons[i]:ClearAllPoints()
-
-        if i == 1 then
+        if i == 1 then -- first
             auraButtons[i]:SetPoint("TOPLEFT")
-
+            -- update buttons
             if noUpDownButtons then
                 auraButtons[i].up:Hide()
                 auraButtons[i].down:Hide()
@@ -4663,9 +5169,9 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                 auraButtons[i].up:Hide()
                 auraButtons[i].down:Show()
             end
-        elseif i == n then
+        elseif i == n then -- last
             auraButtons[i]:SetPoint("TOPLEFT", auraButtons[i-1], "BOTTOMLEFT", 0, P.Scale(1))
-
+            -- update buttons
             if noUpDownButtons then
                 auraButtons[i].up:Hide()
                 auraButtons[i].down:Hide()
@@ -4675,7 +5181,7 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
             end
         else
             auraButtons[i]:SetPoint("TOPLEFT", auraButtons[i-1], "BOTTOMLEFT", 0, P.Scale(1))
-
+            -- update buttons
             if noUpDownButtons then
                 auraButtons[i].down:Hide()
                 auraButtons[i].up:Hide()
@@ -4685,6 +5191,7 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
             end
         end
 
+        -- update spellNameText width
         if noUpDownButtons then
             auraButtons[i].spellNameText:SetPoint("RIGHT", auraButtons[i].del, "LEFT", -5, 0)
         elseif hasColorPicker then
@@ -4695,10 +5202,11 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
 
         auraButtons[i]:SetPoint("RIGHT")
         auraButtons[i]:Show()
+
+        -- functions
         auraButtons[i]:SetScript("OnClick", function()
             local popup = Cell.CreatePopupEditBox(parent, function(text)
                 local spellId = tonumber(text)
-
                 if spellId == 0 then
                     if isZeroValid then
                         auraButtons[i].spellIdText:SetText("0")
@@ -4711,21 +5219,19 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                     end
                 else
                     local spellName, spellIcon = F.GetSpellInfo(spellId)
-
                     if spellId and spellName then
+                        -- update text
                         auraButtons[i].spellIdText:SetText(spellId)
                         auraButtons[i].spellId = spellId
                         auraButtons[i].spellTex = spellIcon
                         auraButtons[i].spellNameText:SetText(spellName)
-
+                        -- update db
                         if hasColorPicker then
                             auraTable[i][1] = spellId
                         else
                             auraTable[i] = spellId
                         end
-
                         parent.func(auraTable)
-
                         if spellIcon then
                             auraButtons[i].spellIcon:SetTexture(spellIcon)
                             auraButtons[i].spellIconBg:Show()
@@ -4738,8 +5244,8 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
                         F.Print(L["Invalid spell id."])
                     end
                 end
-            end)
 
+            end)
             popup:SetPoint("TOPLEFT", auraButtons[i])
             popup:SetPoint("BOTTOMRIGHT", auraButtons[i])
             popup:ShowEditBox(auraButtons[i].spellId or "")
@@ -4784,6 +5290,7 @@ local function CreateAuraButtons(parent, auraButtons, auraTable, noUpDownButtons
         end
     end
 
+    -- check up down
     if n == 1 then
         auraButtons[1].up:Hide()
         auraButtons[1].down:Hide()
@@ -4798,33 +5305,25 @@ end
 local function GetExportString(t)
     local s = ""
     local n = 0
-
     for i, id in ipairs(t) do
         local color = ""
-
         if type(id) == "table" then
             color = " {"
-
             for j, c in pairs(id[2]) do
                 color = color .. F.Round(c, 3)
-
                 if j ~= 4 then
                     color = color .. ","
                 end
             end
-
             color = color .. "}"
             id = id[1]
         end
-
         local name = F.GetSpellInfo(id)
-
         if name then
             s = s .. (i == 1 and "" or "\n") .. id .. ", -- " .. name .. color
             n = n + 1
         end
     end
-
     return s, n
 end
 
@@ -4833,25 +5332,22 @@ local auraImportExportFrame
 
 local function ConvertAuraData(text)
     if not text or text == "" then return end
+
     local data = {}
 
     if auraImportExportFrame.parent.hasColorPicker then
         for i, line in pairs({strsplit("\n", text)}) do
             line = strtrim(line)
-
             if line ~= "" then
                 local id = strmatch(line, "^(%d+).*$")
                 id = tonumber(id)
-
                 if id then
                     local color = strmatch(line, "^%d+, %-%- .+ %{(.+)%}$")
-
                     if color then
                         color = F.StringToTable(color, ",", true)
                     else
                         color = {1, 0.26667, 0.4, 1}
                     end
-
                     tinsert(data, {id, color})
                 end
             end
@@ -4861,7 +5357,6 @@ local function ConvertAuraData(text)
             line = strtrim(line)
             local id = strmatch(line, "^(%d+),.+$")
             id = tonumber(id)
-
             if id then
                 tinsert(data, id)
             end
@@ -4893,11 +5388,9 @@ local function CreateSetting_Auras(parent, index)
         end)
 
         auraImportExportFrame.textArea = Cell.CreateScrollEditBox(auraImportExportFrame, function(eb, userChanged)
-
             if userChanged then
                 if auraImportExportFrame.isImport then
                     local data = ConvertAuraData(eb:GetText())
-
                     if data and #data ~= 0 then
                         auraImportExportFrame.data = data
                         auraImportExportFrame.info:SetText(Cell.GetAccentColorString()..L["Spells"]..":|r "..#data)
@@ -4913,14 +5406,13 @@ local function CreateSetting_Auras(parent, index)
                 end
             end
         end)
-
         Cell.StylizeFrame(auraImportExportFrame.textArea.scrollFrame, {0, 0, 0, 0}, Cell.GetAccentColorTable())
         auraImportExportFrame.textArea:SetPoint("TOPLEFT", 5, -22)
         auraImportExportFrame.textArea:SetPoint("BOTTOMRIGHT", -5, 5)
         auraImportExportFrame.textArea.eb:SetAutoFocus(true)
+
         auraImportExportFrame.textArea.eb:SetScript("OnEditFocusGained", function() auraImportExportFrame.textArea.eb:HighlightText() end)
         auraImportExportFrame.textArea.eb:SetScript("OnMouseUp", function()
-
             if not auraImportExportFrame.isImport then
                 auraImportExportFrame.textArea.eb:HighlightText()
             end
@@ -4928,27 +5420,30 @@ local function CreateSetting_Auras(parent, index)
 
         auraImportExportFrame.info = auraImportExportFrame:CreateFontString(nil, "OVERLAY", font_name)
         auraImportExportFrame.info:SetPoint("BOTTOMLEFT", auraImportExportFrame.textArea, "TOPLEFT", 0, 3)
+
         auraImportExportFrame.closeBtn = Cell.CreateButton(auraImportExportFrame, "×", "red", {18, 18}, false, false, "CELL_FONT_SPECIAL", "CELL_FONT_SPECIAL")
         auraImportExportFrame.closeBtn:SetPoint("BOTTOMRIGHT", auraImportExportFrame.textArea, "TOPRIGHT", 0, 1)
         auraImportExportFrame.closeBtn:SetScript("OnClick", function() auraImportExportFrame:Hide() end)
+
         auraImportExportFrame.importBtn = Cell.CreateButton(auraImportExportFrame, L["Import"], "green", {57, 18})
         auraImportExportFrame.importBtn:SetPoint("TOPRIGHT", auraImportExportFrame.closeBtn, "TOPLEFT", P.Scale(1), 0)
         auraImportExportFrame.importBtn:SetScript("OnClick", function()
+            -- replace old
             wipe(auraImportExportFrame.parent.t)
-
             for _, data in pairs(auraImportExportFrame.data) do
                 tinsert(auraImportExportFrame.parent.t, data)
             end
-
+            -- update list
             auraImportExportFrame.parent:SetDBValue(auraImportExportFrame.parent.title,
                 auraImportExportFrame.parent.t,
                 auraImportExportFrame.parent.noUpDownButtons,
                 auraImportExportFrame.parent.isZeroValid,
                 auraImportExportFrame.parent.hasColorPicker
             )
-
             auraImportExportFrame:Hide()
+            -- update height
             Cell.UpdateIndicatorSettingsHeight()
+            -- event
             auraImportExportFrame.parent.frame.func(auraImportExportFrame.parent.t)
         end)
     end
@@ -4956,13 +5451,16 @@ local function CreateSetting_Auras(parent, index)
     if not settingWidgets["auras"..index] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Auras"..index, parent, 240, 128)
         settingWidgets["auras"..index] = widget
+
         widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
         widget.frame:SetPoint("TOPLEFT", 5, -22)
         widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
+
         widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text:SetPoint("BOTTOMLEFT", widget.frame, "TOPLEFT", 0, 3)
+
         widget.export = Cell.CreateButton(widget, nil, "accent-hover", {21, 17}, nil, nil, nil, nil, nil, L["Export"])
         widget.export:SetPoint("BOTTOMRIGHT", widget.frame, "TOPRIGHT", 0, 1)
         widget.export:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\export", {15, 15}, {"CENTER", 0, 0})
@@ -4975,7 +5473,7 @@ local function CreateSetting_Auras(parent, index)
             auraImportExportFrame.textArea:SetText(auraImportExportFrame.exported)
             auraImportExportFrame.importBtn:Hide()
             auraImportExportFrame:ShowUp()
-
+            -- hide editbox
             if widget.frame.popupEditBox then
                 widget.frame.popupEditBox:Hide()
             end
@@ -4992,7 +5490,7 @@ local function CreateSetting_Auras(parent, index)
             auraImportExportFrame.importBtn:Show()
             auraImportExportFrame.importBtn:SetEnabled(false)
             auraImportExportFrame:ShowUp()
-
+            -- hide editbox
             if widget.frame.popupEditBox then
                 widget.frame.popupEditBox:Hide()
             end
@@ -5002,31 +5500,38 @@ local function CreateSetting_Auras(parent, index)
         widget.clear:SetPoint("BOTTOMRIGHT", widget.import, "BOTTOMLEFT", -1, 0)
         widget.clear:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\trash", {15, 15}, {"CENTER", 0, 0})
         widget.clear:SetScript("OnClick", function(self, button)
-
             if button == "LeftButton" and IsControlKeyDown() then
                 wipe(widget.t)
+                -- update list
                 widget:SetDBValue(widget.title, widget.t, widget.noUpDownButtons, widget.isZeroValid, widget.hasColorPicker)
+                -- update height
                 Cell.UpdateIndicatorSettingsHeight()
+                -- event
                 widget.frame.func(widget.t)
-
+                -- hide editbox
                 if widget.frame.popupEditBox then
                     widget.frame.popupEditBox:Hide()
                 end
             end
         end)
 
+        -- callback
         function widget:SetFunc(func)
             widget.frame.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(title, t, noUpDownButtons, isZeroValid, hasColorPicker)
             widget.title = title
             widget.t = t
             widget.noUpDownButtons = noUpDownButtons
             widget.isZeroValid = isZeroValid
             widget.hasColorPicker = hasColorPicker
+
             widget.text:SetText(title)
+
             if not auraButtons[index] then auraButtons[index] = {} end
+
             CreateAuraButtons(widget.frame, auraButtons[index], t, noUpDownButtons, isZeroValid, hasColorPicker, function(n, diff)
                 local height = (n + 1) * P.Scale(20) - n * P.Scale(1)
                 widget.frame:SetHeight(height)
@@ -5043,10 +5548,345 @@ local function CreateSetting_Auras(parent, index)
     end
 
     widget:Show()
-
     return widget
 end
 
+--[=[
+local cleuAuraButtons = {}
+local function CreateCleuAuraButtons(parent, auraTable, updateHeightFunc)
+    local n = #auraTable
+
+    -- tooltip
+    if not parent.inputs then
+        local inputs = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+        Cell.StylizeFrame(inputs, {0.115, 0.115, 0.115, 1})
+        inputs:SetFrameStrata("DIALOG")
+        inputs:Hide()
+        inputs:SetScript("OnHide", function()
+            inputs:Hide()
+            inputs.spellEB.isValid = false
+            inputs.durationEB.isValid = false
+            inputs.spellEB:SetText("")
+            inputs.durationEB:SetText("")
+            inputs.okBtn:SetEnabled(false)
+            CellSpellTooltip:Hide()
+        end)
+
+        local function Validate()
+            inputs.okBtn:SetEnabled(inputs.spellEB.isValid and inputs.durationEB.isValid)
+        end
+
+        local spellEB = Cell.CreateEditBox(inputs, 20, 20, false, false, true)
+        spellEB:SetAutoFocus(true)
+        spellEB.tip = spellEB:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+        spellEB.tip:SetTextColor(0.4, 0.4, 0.4, 1)
+        spellEB.tip:SetText("ID")
+        spellEB.tip:SetPoint("RIGHT", -5, 0)
+        spellEB:SetScript("OnTextChanged", function()
+            spellEB.isValid = false
+            local spellId = tonumber(spellEB:GetText())
+            if not spellId then
+                CellSpellTooltip:Hide()
+                Validate()
+                return
+            end
+
+            local name = F.GetSpellInfo(spellId)
+            if not name then
+                CellSpellTooltip:Hide()
+                Validate()
+                return
+            end
+
+            CellSpellTooltip:SetOwner(spellEB, "ANCHOR_NONE")
+            CellSpellTooltip:SetPoint("TOPLEFT", spellEB, "BOTTOMLEFT", 0, -1)
+            CellSpellTooltip:SetSpellByID(spellId)
+            CellSpellTooltip:Show()
+            spellEB.isValid = true
+            Validate()
+        end)
+        spellEB:HookScript("OnHide", function()
+            CellSpellTooltip:Hide()
+        end)
+        spellEB:SetScript("OnEscapePressed", function()
+            inputs:Hide()
+        end)
+
+        local durationEB = Cell.CreateEditBox(inputs, 20, 20, false, false, true)
+        durationEB:SetAutoFocus(true)
+        durationEB:SetMaxLetters(2)
+        durationEB.tip = durationEB:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
+        durationEB.tip:SetTextColor(0.4, 0.4, 0.4, 1)
+        durationEB.tip:SetText(_G.AUCTION_DURATION)
+        durationEB.tip:SetPoint("RIGHT", -5, 0)
+        durationEB:SetScript("OnTextChanged", function()
+            durationEB.isValid = false
+            local duration = tonumber(durationEB:GetText())
+            if not duration or duration == 0 then
+                Validate()
+                return
+            end
+            durationEB.isValid = true
+            Validate()
+        end)
+        durationEB:SetScript("OnEscapePressed", function()
+            inputs:Hide()
+        end)
+
+        spellEB:SetScript("OnTabPressed", function()
+            durationEB:SetFocus(true)
+        end)
+        durationEB:SetScript("OnTabPressed", function()
+            spellEB:SetFocus(true)
+        end)
+
+        local okBtn = Cell.CreateButton(inputs, "OK", "green", {40, 20})
+        okBtn:SetEnabled(false)
+
+        spellEB:SetPoint("TOPLEFT")
+        spellEB:SetPoint("BOTTOMRIGHT", inputs, "BOTTOMLEFT", 120, 0)
+        okBtn:SetPoint("BOTTOMRIGHT")
+        okBtn:SetPoint("TOPLEFT", inputs, "TOPRIGHT", -30, 0)
+        durationEB:SetPoint("TOPLEFT", spellEB, "TOPRIGHT", -1, 0)
+        durationEB:SetPoint("BOTTOMRIGHT", okBtn, "BOTTOMLEFT", 1, 0)
+
+        parent.inputs = inputs
+        inputs.spellEB = spellEB
+        inputs.durationEB = durationEB
+        inputs.okBtn = okBtn
+    end
+
+    -- new
+    if not cleuAuraButtons[0] then
+        cleuAuraButtons[0] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
+        cleuAuraButtons[0]:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\new", {16, 16}, {"RIGHT", -1, 0})
+        cleuAuraButtons[0]:SetPoint("BOTTOMLEFT")
+        cleuAuraButtons[0]:SetPoint("RIGHT")
+    end
+
+    cleuAuraButtons[0]:SetScript("OnClick", function(self)
+        parent.inputs:SetPoint("TOPLEFT", self)
+        parent.inputs:SetPoint("BOTTOMRIGHT", self)
+        parent.inputs:Show()
+        parent.inputs.spellEB:SetText("")
+        parent.inputs.durationEB:SetText("")
+        parent.inputs.okBtn:SetEnabled(false)
+        parent.inputs.okBtn:SetScript("OnClick", function()
+            local spellId = tonumber(parent.inputs.spellEB:GetText())
+            local duration = tonumber(parent.inputs.durationEB:GetText())
+            -- update db
+            tinsert(auraTable, {spellId, duration})
+            parent.func(auraTable)
+            CreateCleuAuraButtons(parent, auraTable, updateHeightFunc)
+            updateHeightFunc(19)
+            parent.inputs:Hide()
+        end)
+    end)
+
+    for i, t in ipairs(auraTable) do
+        -- creation
+        if not cleuAuraButtons[i] then
+            cleuAuraButtons[i] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
+
+            -- spellIcon
+            cleuAuraButtons[i].spellIconBg = cleuAuraButtons[i]:CreateTexture(nil, "BORDER")
+            cleuAuraButtons[i].spellIconBg:SetSize(16, 16)
+            cleuAuraButtons[i].spellIconBg:SetPoint("TOPLEFT", 2, -2)
+            cleuAuraButtons[i].spellIconBg:SetColorTexture(0, 0, 0, 1)
+            cleuAuraButtons[i].spellIconBg:Hide()
+
+            cleuAuraButtons[i].spellIcon = cleuAuraButtons[i]:CreateTexture(nil, "OVERLAY")
+            cleuAuraButtons[i].spellIcon:SetPoint("TOPLEFT", cleuAuraButtons[i].spellIconBg, 1, -1)
+            cleuAuraButtons[i].spellIcon:SetPoint("BOTTOMRIGHT", cleuAuraButtons[i].spellIconBg, -1, 1)
+            cleuAuraButtons[i].spellIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            cleuAuraButtons[i].spellIcon:Hide()
+
+            -- spellId text
+            cleuAuraButtons[i].spellIdText = cleuAuraButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
+            cleuAuraButtons[i].spellIdText:SetPoint("LEFT", cleuAuraButtons[i].spellIconBg, "RIGHT", 5, 0)
+            cleuAuraButtons[i].spellIdText:SetPoint("RIGHT", cleuAuraButtons[i], "LEFT", 80, 0)
+            cleuAuraButtons[i].spellIdText:SetWordWrap(false)
+            cleuAuraButtons[i].spellIdText:SetJustifyH("LEFT")
+
+            -- spellName text
+            cleuAuraButtons[i].spellNameText = cleuAuraButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
+            cleuAuraButtons[i].spellNameText:SetPoint("LEFT", cleuAuraButtons[i].spellIdText, "RIGHT", 5, 0)
+            cleuAuraButtons[i].spellNameText:SetPoint("RIGHT", -70, 0)
+            cleuAuraButtons[i].spellNameText:SetWordWrap(false)
+            cleuAuraButtons[i].spellNameText:SetJustifyH("LEFT")
+
+            -- duration text
+            cleuAuraButtons[i].durationText = cleuAuraButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
+            cleuAuraButtons[i].durationText:SetPoint("LEFT", cleuAuraButtons[i].spellNameText, "RIGHT", 5, 0)
+            cleuAuraButtons[i].durationText:SetPoint("RIGHT", -40, 0)
+            cleuAuraButtons[i].durationText:SetWordWrap(false)
+            cleuAuraButtons[i].durationText:SetJustifyH("LEFT")
+
+            -- del
+            cleuAuraButtons[i].del = Cell.CreateButton(cleuAuraButtons[i], "", "none", {18, 20}, true, true)
+            cleuAuraButtons[i].del:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\delete", {16, 16}, {"CENTER", 0, 0})
+            cleuAuraButtons[i].del:SetPoint("RIGHT")
+            cleuAuraButtons[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
+            cleuAuraButtons[i].del:SetScript("OnEnter", function()
+                cleuAuraButtons[i]:GetScript("OnEnter")(cleuAuraButtons[i])
+                cleuAuraButtons[i].del.tex:SetVertexColor(1, 1, 1, 1)
+            end)
+            cleuAuraButtons[i].del:SetScript("OnLeave",  function()
+                cleuAuraButtons[i]:GetScript("OnLeave")(cleuAuraButtons[i])
+                cleuAuraButtons[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
+            end)
+
+            -- edit
+            cleuAuraButtons[i].edit = Cell.CreateButton(cleuAuraButtons[i], "", "none", {18, 20}, true, true)
+            cleuAuraButtons[i].edit:SetPoint("RIGHT", cleuAuraButtons[i].del, "LEFT", 1, 0)
+            cleuAuraButtons[i].edit:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\info", {16, 16}, {"CENTER", 0, 0})
+            cleuAuraButtons[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
+            cleuAuraButtons[i].edit:SetScript("OnEnter", function()
+                cleuAuraButtons[i]:GetScript("OnEnter")(cleuAuraButtons[i])
+                cleuAuraButtons[i].edit.tex:SetVertexColor(1, 1, 1, 1)
+            end)
+            cleuAuraButtons[i].edit:SetScript("OnLeave",  function()
+                cleuAuraButtons[i]:GetScript("OnLeave")(cleuAuraButtons[i])
+                cleuAuraButtons[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
+            end)
+
+            -- spell tooltip
+            cleuAuraButtons[i]:HookScript("OnEnter", function(self)
+                if parent.inputs:IsShown() then return end
+
+                local name = F.GetSpellInfo(self.spellId)
+                if not name then
+                    CellSpellTooltip:Hide()
+                    return
+                end
+
+                CellSpellTooltip:SetOwner(cleuAuraButtons[i], "ANCHOR_NONE")
+                CellSpellTooltip:SetPoint("TOPRIGHT", cleuAuraButtons[i], "TOPLEFT", -1, 0)
+                CellSpellTooltip:SetSpellByID(self.spellId)
+                CellSpellTooltip:Show()
+            end)
+            cleuAuraButtons[i]:HookScript("OnLeave", function()
+                if parent.inputs:IsShown() then return end
+                CellSpellTooltip:Hide()
+            end)
+        end
+
+        local name, icon = F.GetSpellInfo(t[1])
+        cleuAuraButtons[i].spellIdText:SetText(t[1])
+        cleuAuraButtons[i].spellNameText:SetText(name or L["Invalid"])
+        cleuAuraButtons[i].durationText:SetText(t[2])
+        if icon then
+            cleuAuraButtons[i].spellIcon:SetTexture(icon)
+            cleuAuraButtons[i].spellIconBg:Show()
+            cleuAuraButtons[i].spellIcon:Show()
+        else
+            cleuAuraButtons[i].spellIconBg:Hide()
+            cleuAuraButtons[i].spellIcon:Hide()
+        end
+        cleuAuraButtons[i].spellId = t[1]
+        cleuAuraButtons[i].duration = t[2]
+
+        -- points
+        cleuAuraButtons[i]:ClearAllPoints()
+        if i == 1 then -- first
+            cleuAuraButtons[i]:SetPoint("TOPLEFT")
+        else
+            cleuAuraButtons[i]:SetPoint("TOPLEFT", cleuAuraButtons[i-1], "BOTTOMLEFT", 0, 1)
+        end
+        cleuAuraButtons[i]:SetPoint("RIGHT")
+        cleuAuraButtons[i]:Show()
+
+        -- functions
+        cleuAuraButtons[i].edit:SetScript("OnClick", function()
+            parent.inputs:SetPoint("TOPLEFT", cleuAuraButtons[i])
+            parent.inputs:SetPoint("BOTTOMRIGHT", cleuAuraButtons[i])
+            parent.inputs:Show()
+            parent.inputs.spellEB:SetText(cleuAuraButtons[i].spellId)
+            parent.inputs.durationEB:SetText(cleuAuraButtons[i].duration)
+            parent.inputs.okBtn:SetEnabled(false)
+            parent.inputs.okBtn:SetScript("OnClick", function()
+                local spellId = tonumber(parent.inputs.spellEB:GetText())
+                local duration = tonumber(parent.inputs.durationEB:GetText())
+                local spellName, spellIcon = F.GetSpellInfo(spellId)
+                -- update text
+                cleuAuraButtons[i].spellIdText:SetText(spellId)
+                cleuAuraButtons[i].spellNameText:SetText(spellName)
+                cleuAuraButtons[i].durationText:SetText(duration)
+                cleuAuraButtons[i].spellId = spellId
+                cleuAuraButtons[i].duration = duration
+                -- update db
+                auraTable[i] = {spellId, duration}
+                parent.func(auraTable)
+                if spellIcon then
+                    cleuAuraButtons[i].spellIcon:SetTexture(spellIcon)
+                    cleuAuraButtons[i].spellIconBg:Show()
+                    cleuAuraButtons[i].spellIcon:Show()
+                else
+                    cleuAuraButtons[i].spellIconBg:Hide()
+                    cleuAuraButtons[i].spellIcon:Hide()
+                end
+                parent.inputs:Hide()
+            end)
+        end)
+
+        cleuAuraButtons[i].del:SetScript("OnClick", function()
+            tremove(auraTable, i)
+            parent.func(auraTable)
+            CreateCleuAuraButtons(parent, auraTable, updateHeightFunc)
+            updateHeightFunc(-19)
+        end)
+    end
+
+    for i = n+1, #cleuAuraButtons do
+        cleuAuraButtons[i]:Hide()
+        cleuAuraButtons[i]:ClearAllPoints()
+    end
+end
+
+local function CreateSetting_CleuAuras(parent)
+    local widget
+
+    if not settingWidgets["cleuAuras"] then
+        widget = Cell.CreateFrame("CellIndicatorSettings_CleuAuras", parent, 240, 128)
+        settingWidgets["cleuAuras"] = widget
+
+        widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
+        widget.frame:SetPoint("TOPLEFT", 5, -20)
+        widget.frame:SetPoint("RIGHT", -5, 0)
+        widget.frame:Show()
+        Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
+
+        widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
+        widget.text:SetPoint("BOTTOMLEFT", widget.frame, "TOPLEFT", 0, 1)
+
+        -- callback
+        function widget:SetFunc(func)
+            widget.frame.func = func
+        end
+
+        -- show db value
+        function widget:SetDBValue(t)
+            widget.text:SetText(L["cleuAurasTips"])
+            CreateCleuAuraButtons(widget.frame, t, function(diff)
+                widget.frame:SetHeight((#t+1)*19+1)
+                widget:SetHeight((#t+1)*19+1 + 20 + 5)
+                if diff then parent:SetHeight(parent:GetHeight()+diff) end
+            end)
+            widget.frame:SetHeight((#t+1)*19+1)
+            widget:SetHeight((#t+1)*19+1 + 20 + 5)
+        end
+    else
+        widget = settingWidgets["cleuAuras"]
+    end
+
+    widget:Show()
+    return widget
+end
+]=]
+
+-------------------------------------------------
+-- CreateSetting_BuiltIns
+-------------------------------------------------
 local classOrder = {"DEATHKNIGHT", "DEMONHUNTER", "DRUID", "EVOKER", "HUNTER", "MAGE", "MONK", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR", "UNCATEGORIZED"}
 local classFrames = {}
 local spellButtons = {}
@@ -5054,7 +5894,6 @@ local buttonIndex = 1
 local builtInUpdater
 
 local function UpdateSpellButton(btn, class, isDisabled)
-
     if isDisabled then
         btn:SetBackdropColor(0.6, 0.6, 0.6, 0.85)
         btn.icon:SetDesaturated(true)
@@ -5066,7 +5905,6 @@ local function UpdateSpellButton(btn, class, isDisabled)
             local r, g, b = F.GetClassColor(class)
             btn:SetBackdropColor(r, g, b, 0.85)
         end
-
         btn.icon:SetDesaturated(false)
         btn:SetAlpha(1)
     end
@@ -5074,12 +5912,12 @@ end
 
 local function CreateSpellButtons(parent, class, spells, disableds)
     local n = 1
-
     for spellId in pairs(spells) do
         if not spellButtons[buttonIndex] then
             spellButtons[buttonIndex] = CreateFrame("Button", "CellIndicatorSettings_BuiltIns_SpellButton"..buttonIndex, parent:GetParent(), "BackdropTemplate")
             spellButtons[buttonIndex]:SetBackdrop({bgFile = Cell.vars.whiteTexture})
             P.Size(spellButtons[buttonIndex], 20, 20)
+
             spellButtons[buttonIndex].icon = spellButtons[buttonIndex]:CreateTexture(nil, "ARTWORK")
             spellButtons[buttonIndex].icon:SetTexCoord(0.12, 0.88, 0.12, 0.88)
             P.Point(spellButtons[buttonIndex].icon, "TOPLEFT", 2, -2)
@@ -5088,25 +5926,25 @@ local function CreateSpellButtons(parent, class, spells, disableds)
 
         spellButtons[buttonIndex]:SetParent(parent)
         spellButtons[buttonIndex]:Show()
+
+        -- tooltips
         spellButtons[buttonIndex]:SetScript("OnEnter", function(self)
             CellSpellTooltip:SetOwner(self, "ANCHOR_NONE")
             CellSpellTooltip:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, P.Scale(3))
             CellSpellTooltip:SetSpellByID(spellId)
             CellSpellTooltip:Show()
         end)
-
         spellButtons[buttonIndex]:SetScript("OnLeave", function()
             CellSpellTooltip:Hide()
         end)
 
+        -- click
         spellButtons[buttonIndex]:SetScript("OnClick", function(self)
-
             if disableds[spellId] then
                 disableds[spellId] = nil
             else
                 disableds[spellId] = true
             end
-
             UpdateSpellButton(self, class, disableds[spellId])
             builtInUpdater()
         end)
@@ -5120,8 +5958,8 @@ local function CreateSpellButtons(parent, class, spells, disableds)
         end
 
         UpdateSpellButton(spellButtons[buttonIndex], class, disableds[spellId])
-        spellButtons[buttonIndex]:ClearAllPoints()
 
+        spellButtons[buttonIndex]:ClearAllPoints()
         if n == 1 then
             spellButtons[buttonIndex]:SetPoint("TOPLEFT", 5, -20)
         elseif (n - 1) % 10 == 0 then
@@ -5135,7 +5973,6 @@ local function CreateSpellButtons(parent, class, spells, disableds)
     end
 
     local row = ceil((n - 1) / 10)
-
     return row * 20 + (row - 1) * 5
 end
 
@@ -5153,25 +5990,28 @@ local function CreateClassFrames(parent, builtIns, disableds)
         local f = classFrames[class]
 
         if builtIns[class] then
+            -- set position
             f:Show()
             f:ClearAllPoints()
-
             if last then
                 f:SetPoint("TOPLEFT", last, "BOTTOMLEFT")
             else
                 f:SetPoint("TOPLEFT")
             end
-
             f:SetPoint("RIGHT")
             last = f
 
+            -- update text
             if class == "UNCATEGORIZED" then
                 f.text:SetText("|cffbababa"..L["Uncategorized"])
             else
                 f.text:SetText(F.GetClassColorStr(class)..F.GetLocalizedClassName(class))
             end
 
+            -- create buttons
             local buttonHeight = CreateSpellButtons(f, class, builtIns[class], disableds)
+
+            -- update height
             f:SetHeight(buttonHeight + 20 + 5)
             height = height + buttonHeight + 20 + 5
         else
@@ -5179,6 +6019,7 @@ local function CreateClassFrames(parent, builtIns, disableds)
         end
     end
 
+    -- hide unused spell buttons
     for i = buttonIndex, #spellButtons do
         spellButtons[i]:Hide()
     end
@@ -5192,19 +6033,24 @@ local function CreateSetting_BuiltIns(parent)
     if not settingWidgets["builtIns"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_BuiltIns", parent, 240, 128)
         settingWidgets["builtIns"] = widget
+
         widget.frame = Cell.CreateFrame(nil, widget, 20, 20)
         widget.frame:SetPoint("TOPLEFT", 5, -20)
         widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
+
         widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text:SetPoint("BOTTOMLEFT", widget.frame, "TOPLEFT", 0, 1)
         widget.text:SetText(L["Built-in Spells"])
 
+
+        -- callback
         function widget:SetFunc(func)
             builtInUpdater = func
         end
 
+        -- show db value
         function widget:SetDBValue(builtIns, disableds)
             buttonIndex = 1
             local height = CreateClassFrames(widget.frame, builtIns, disableds)
@@ -5216,7 +6062,6 @@ local function CreateSetting_BuiltIns(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -5225,9 +6070,11 @@ local function CreateActionPreview(parent, style)
     f:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
     f:SetBackdropColor(0.2, 0.2, 0.2, 1)
     f:SetBackdropBorderColor(0, 0, 0, 1)
+
     local text = f:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     text:SetPoint("CENTER")
     text:SetText("Type "..style)
+
     I.CreateActions(f, true)
 
     function f:UpdateTicker(speed)
@@ -5239,7 +6086,6 @@ local function CreateActionPreview(parent, style)
         end)
 
         f:SetScript("OnHide", function()
-
             if f.ticker then
                 f.ticker:Cancel()
                 f.ticker = nil
@@ -5256,33 +6102,43 @@ local function CreateSetting_ActionsPreview(parent)
     if not settingWidgets["actionsPreview"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_ActionsPreview", parent, 240, 220)
         settingWidgets["actionsPreview"] = widget
+
         local typeA = CreateActionPreview(widget, "A")
         typeA:SetSize(70, 50)
         typeA:SetPoint("TOPLEFT", 5, -5)
+
         local typeB = CreateActionPreview(widget, "B")
         typeB:SetSize(70, 50)
         typeB:SetPoint("TOPLEFT", typeA, "TOPRIGHT", 5, 0)
+
         local typeD = CreateActionPreview(widget, "D")
         typeD:SetSize(70, 50)
         typeD:SetPoint("TOPLEFT", typeB, "TOPRIGHT", 5, 0)
+
         local typeC1 = CreateActionPreview(widget, "C1")
         typeC1:SetSize(70, 50)
         typeC1:SetPoint("TOPLEFT", typeA, "BOTTOMLEFT", 0, -5)
+
         local typeC2 = CreateActionPreview(widget, "C2")
         typeC2:SetSize(70, 50)
         typeC2:SetPoint("TOPLEFT", typeC1, "TOPRIGHT", 5, 0)
+
         local typeC3 = CreateActionPreview(widget, "C3")
         typeC3:SetSize(70, 50)
         typeC3:SetPoint("TOPLEFT", typeC2, "TOPRIGHT", 5, 0)
+
         local typeE = CreateActionPreview(widget, "E")
         typeE:SetSize(70, 50)
         typeE:SetPoint("TOPLEFT", typeC1, "BOTTOMLEFT", 0, -5)
+
         local typeF = CreateActionPreview(widget, "F")
         typeF:SetSize(70, 50)
         typeF:SetPoint("TOPLEFT", typeE, "TOPRIGHT", 5, 0)
+
         local typeG = CreateActionPreview(widget, "G")
         typeG:SetSize(70, 50)
         typeG:SetPoint("TOPLEFT", typeF, "TOPRIGHT", 5, 0)
+
         local previews = {
             A = typeA,
             B = typeB,
@@ -5294,6 +6150,7 @@ local function CreateSetting_ActionsPreview(parent)
             F = typeF,
             G = typeG,
         }
+
         local speedSlider = Cell.CreateSlider(_G.SPEED, widget, 0.5, 1.5, 145, 0.01)
         speedSlider:SetPoint("TOPLEFT", typeE, "BOTTOMLEFT", 0, -25)
         speedSlider.afterValueChangedFn = function(value)
@@ -5326,12 +6183,20 @@ local function CreateSetting_ActionsPreview(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
 local actionButtons = {}
-
+-- Every row below closes over its index into spellTable, and spellTable IS CellDB["actions"],
+-- so the on-screen order is the array order -- sorting the array is what sorts the display.
+-- Safe to reorder: I.ConvertActions keys the lookup by spell id, so the indicator never reads
+-- the array order. Animation type first (plain string compare already gives A < B < C1 < C2 <
+-- C3 < D < E < F < G), then spell id ascending.
+--
+-- Called only when the rows are (re)built, never straight after an in-place edit: the style
+-- dropdown and the colour picker write through spellTable[i], so re-sorting under a live row
+-- would silently repoint it at a different spell. Changing a type therefore leaves that row
+-- where it is until the panel is reopened, which is the intended trade.
 local function SortActionsForDisplay(spellTable)
     table.sort(spellTable, function(a, b)
         local aType = type(a) == "table" and type(a[2]) == "table" and a[2][1]
@@ -5339,9 +6204,9 @@ local function SortActionsForDisplay(spellTable)
         aType = type(aType) == "string" and aType or ""
         bType = type(bType) == "string" and bType or ""
         if aType ~= bType then return aType < bType end
+
         local aId = type(a) == "table" and tonumber(a[1]) or 0
         local bId = type(b) == "table" and tonumber(b[1]) or 0
-
         return (aId or 0) < (bId or 0)
     end)
 end
@@ -5350,23 +6215,21 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
     SortActionsForDisplay(spellTable)
     local n = #spellTable
 
+    -- tooltip
     if not parent.popupEditBox then
         local popup = Cell.CreatePopupEditBox(parent)
         popup:SetNumeric(true)
+
         popup:SetScript("OnTextChanged", function()
             local spellId = tonumber(popup:GetText())
-
             if not spellId then
                 CellSpellTooltip:Hide()
-
                 return
             end
 
             local name = F.GetSpellInfo(spellId)
-
             if not name then
                 CellSpellTooltip:Hide()
-
                 return
             end
 
@@ -5381,6 +6244,7 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
         end)
     end
 
+    -- new
     if not actionButtons[0] then
         actionButtons[0] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
         actionButtons[0]:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\new", {16, 16}, {"RIGHT", -1, 0})
@@ -5392,8 +6256,8 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
         local popup = Cell.CreatePopupEditBox(parent, function(text)
             local spellId = tonumber(text)
             local spellName = F.GetSpellInfo(spellId)
-
             if spellId and spellName then
+                -- update db
                 tinsert(spellTable, {
                     spellId,
                     {"A", {1, 1, 1}}
@@ -5405,62 +6269,72 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
                 F.Print(L["Invalid spell id."])
             end
         end)
-
         popup:SetPoint("TOPLEFT", self)
         popup:SetPoint("BOTTOMRIGHT", self)
         popup:ShowEditBox("")
         parent.popupEditBox:SetTips("|cffababab"..L["Input spell id"])
     end)
 
+
     for i, spell in ipairs(spellTable) do
+        -- creation
         if not actionButtons[i] then
             actionButtons[i] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
+
+            -- spellIcon
             actionButtons[i].spellIconBg = actionButtons[i]:CreateTexture(nil, "BORDER")
             actionButtons[i].spellIconBg:SetSize(16, 16)
             actionButtons[i].spellIconBg:SetPoint("TOPLEFT", 2, -2)
             actionButtons[i].spellIconBg:SetColorTexture(0, 0, 0, 1)
             actionButtons[i].spellIconBg:Hide()
+
             actionButtons[i].spellIcon = actionButtons[i]:CreateTexture(nil, "OVERLAY")
             actionButtons[i].spellIcon:SetPoint("TOPLEFT", actionButtons[i].spellIconBg, 1, -1)
             actionButtons[i].spellIcon:SetPoint("BOTTOMRIGHT", actionButtons[i].spellIconBg, -1, 1)
             actionButtons[i].spellIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             actionButtons[i].spellIcon:Hide()
+
+            -- spellId text
             actionButtons[i].spellIdText = actionButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
             actionButtons[i].spellIdText:SetPoint("LEFT", actionButtons[i].spellIconBg, "RIGHT", 5, 0)
             actionButtons[i].spellIdText:SetPoint("RIGHT", actionButtons[i], "LEFT", 80, 0)
             actionButtons[i].spellIdText:SetWordWrap(false)
             actionButtons[i].spellIdText:SetJustifyH("LEFT")
+
+            -- spellName text
             actionButtons[i].spellNameText = actionButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
             actionButtons[i].spellNameText:SetPoint("LEFT", actionButtons[i].spellIdText, "RIGHT", 5, 0)
             actionButtons[i].spellNameText:SetPoint("RIGHT", -90, 0)
             actionButtons[i].spellNameText:SetWordWrap(false)
             actionButtons[i].spellNameText:SetJustifyH("LEFT")
+
+            -- style dropdown
             actionButtons[i].styleDropdown = Cell.CreateDropdown(actionButtons[i], 30, nil, true)
             P.Height(actionButtons[i].styleDropdown, 16)
             actionButtons[i].styleDropdown:SetPoint("TOPLEFT", actionButtons[i], 180, -2)
             actionButtons[i].styleDropdown.button:HookScript("OnEnter", function()
                 actionButtons[i]:GetScript("OnEnter")(actionButtons[i])
             end)
-
             actionButtons[i].styleDropdown.button:HookScript("OnLeave", function()
                 actionButtons[i]:GetScript("OnLeave")(actionButtons[i])
             end)
 
             local items = {}
-
             for _, style in pairs({"A", "B", "C1", "C2", "C3", "D", "E", "F", "G"}) do
                 tinsert(items, {
                     ["text"] = style,
                     ["onClick"] = function()
                         CellIndicatorsPreviewButton.indicators.actions:Display(style, actionButtons[i].animationColor)
                         actionButtons[i].animationType = style
+                        -- update db
                         spellTable[i][2][1] = style
                         parent.func(spellTable)
                     end,
                 })
             end
-
             actionButtons[i].styleDropdown:SetItems(items)
+
+            -- color
             actionButtons[i].colorPicker = Cell.CreateColorPicker(actionButtons[i], "", false, nil, function(r, g, b, a)
                 spellTable[i][2][2][1] = r
                 spellTable[i][2][2][2] = g
@@ -5469,16 +6343,15 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
                 actionButtons[i].animationColor = {r, g, b}
                 CellIndicatorsPreviewButton.indicators.actions:Display(actionButtons[i].animationType, actionButtons[i].animationColor)
             end)
-
             actionButtons[i].colorPicker:SetPoint("TOPLEFT", actionButtons[i].styleDropdown, "TOPRIGHT", 2, -1)
             actionButtons[i].colorPicker:HookScript("OnEnter", function()
                 actionButtons[i]:GetScript("OnEnter")(actionButtons[i])
             end)
-
             actionButtons[i].colorPicker:HookScript("OnLeave", function()
                 actionButtons[i]:GetScript("OnLeave")(actionButtons[i])
             end)
 
+            -- del
             actionButtons[i].del = Cell.CreateButton(actionButtons[i], "", "none", {18, 20}, true, true)
             actionButtons[i].del:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\delete", {16, 16}, {"CENTER", 0, 0})
             actionButtons[i].del:SetPoint("RIGHT")
@@ -5487,12 +6360,12 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
                 actionButtons[i]:GetScript("OnEnter")(actionButtons[i])
                 actionButtons[i].del.tex:SetVertexColor(1, 1, 1, 1)
             end)
-
             actionButtons[i].del:SetScript("OnLeave",  function()
                 actionButtons[i]:GetScript("OnLeave")(actionButtons[i])
                 actionButtons[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
             end)
 
+            -- edit
             actionButtons[i].edit = Cell.CreateButton(actionButtons[i], "", "none", {18, 20}, true, true)
             actionButtons[i].edit:SetPoint("RIGHT", actionButtons[i].del, "LEFT", 1, 0)
             actionButtons[i].edit:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\info", {16, 16}, {"CENTER", 0, 0})
@@ -5501,24 +6374,22 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
                 actionButtons[i]:GetScript("OnEnter")(actionButtons[i])
                 actionButtons[i].edit.tex:SetVertexColor(1, 1, 1, 1)
             end)
-
             actionButtons[i].edit:SetScript("OnLeave",  function()
                 actionButtons[i]:GetScript("OnLeave")(actionButtons[i])
                 actionButtons[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
             end)
 
+            -- preview
             actionButtons[i]:SetScript("OnClick", function(self, button)
                 CellIndicatorsPreviewButton.indicators.actions:Display(actionButtons[i].animationType, actionButtons[i].animationColor)
             end)
 
+            -- spell tooltip
             actionButtons[i]:HookScript("OnEnter", function(self)
-
                 if not parent.popupEditBox:IsShown() then
                     local name = F.GetSpellInfo(self.spellId)
-
                     if not name then
                         CellSpellTooltip:Hide()
-
                         return
                     end
 
@@ -5528,20 +6399,18 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
                     CellSpellTooltip:Show()
                 end
             end)
-
             actionButtons[i]:HookScript("OnLeave", function()
-
                 if not parent.popupEditBox:IsShown() then
                     CellSpellTooltip:Hide()
                 end
             end)
         end
 
+        -- fill data
         local name, icon = F.GetSpellInfo(spell[1])
         actionButtons[i].spellIdText:SetText(spell[1])
         actionButtons[i].spellId = spell[1]
         actionButtons[i].spellNameText:SetText(name or L["Invalid"])
-
         if icon then
             actionButtons[i].spellIcon:SetTexture(icon)
             actionButtons[i].spellIconBg:Show()
@@ -5555,28 +6424,30 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
         actionButtons[i].styleDropdown:SetSelected(spell[2][1])
         actionButtons[i].animationColor = spell[2][2]
         actionButtons[i].colorPicker:SetColor(spell[2][2])
-        actionButtons[i]:ClearAllPoints()
 
-        if i == 1 then
+        -- points
+        actionButtons[i]:ClearAllPoints()
+        if i == 1 then -- first
             actionButtons[i]:SetPoint("TOPLEFT")
         else
             actionButtons[i]:SetPoint("TOPLEFT", actionButtons[i-1], "BOTTOMLEFT", 0, 1)
         end
-
         actionButtons[i]:SetPoint("RIGHT")
         actionButtons[i]:Show()
+
+        -- functions
         actionButtons[i].edit:SetScript("OnClick", function()
             local popup = Cell.CreatePopupEditBox(parent, function(text)
                 local spellId = tonumber(text)
                 local spellName, spellIcon = F.GetSpellInfo(spellId)
-
                 if spellId and spellName then
+                    -- update text
                     actionButtons[i].spellIdText:SetText(spellId)
                     actionButtons[i].spellId = spellId
                     actionButtons[i].spellNameText:SetText(spellName)
+                    -- update db
                     spellTable[i][1] = spellId
                     parent.func(spellTable)
-
                     if spellIcon then
                         actionButtons[i].spellIcon:SetTexture(spellIcon)
                         actionButtons[i].spellIconBg:Show()
@@ -5589,7 +6460,6 @@ local function CreateActionButtons(parent, spellTable, updateHeightFunc)
                     F.Print(L["Invalid spell id."])
                 end
             end)
-
             popup:SetPoint("TOPLEFT", actionButtons[i])
             popup:SetPoint("BOTTOMRIGHT", actionButtons[i])
             popup:ShowEditBox(actionButtons[i].spellId or "")
@@ -5616,14 +6486,15 @@ local function CreateSetting_ActionsList(parent)
     if not settingWidgets["actionsList"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_ActionsList", parent, 240, 128)
         settingWidgets["actionsList"] = widget
+
         widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text:SetPoint("TOPLEFT", 7, -7)
         widget.text:SetText(L["Click to preview"])
+
         widget.debug = Cell.CreateButton(widget, L["Debug Mode"], "accent", {100, 17})
         widget.debug:SetPoint("TOPRIGHT", -5, -5)
         widget.debug.enabled = false
         widget.debug:SetScript("OnClick", function(self)
-
             if self.enabled then
                 self.enabled = false
                 LCG.PixelGlow_Stop(widget.debug)
@@ -5631,7 +6502,6 @@ local function CreateSetting_ActionsList(parent)
                 self.enabled = true
                 LCG.PixelGlow_Start(widget.debug, {0,1,0,1}, 9, 0.25, 8, 1)
             end
-
             Cell.vars.actionsDebugModeEnabled = self.enabled
             if I.PrintActionsDebugStatus then I.PrintActionsDebugStatus(self.enabled) end
         end)
@@ -5642,17 +6512,18 @@ local function CreateSetting_ActionsList(parent)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
 
+        -- callback
         function widget:SetFunc(func)
             widget.frame.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(t)
             CreateActionButtons(widget.frame, t, function(diff)
                 widget.frame:SetHeight((#t+1)*19+1)
                 widget:SetHeight((#t+1)*19+1 + 27 + 5)
                 if diff then parent:SetHeight(parent:GetHeight()+diff) end
             end)
-
             widget.frame:SetHeight((#t+1)*19+1)
             widget:SetHeight((#t+1)*19+1 + 27 + 5)
         end
@@ -5661,15 +6532,14 @@ local function CreateSetting_ActionsList(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
 local thresholdButtons = {}
-
 local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
     local n = #thresholdTable
 
+    -- new
     if not thresholdButtons[0] then
         thresholdButtons[0] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
         thresholdButtons[0]:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\new", {16, 16}, {"RIGHT", -1, 0})
@@ -5684,16 +6554,19 @@ local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
         updateHeightFunc(19)
     end)
 
+
     for i, t in ipairs(thresholdTable) do
+        -- creation
         if not thresholdButtons[i] then
             thresholdButtons[i] = Cell.CreateButton(parent, "", "transparent-accent", {20, 20})
+
+            -- threshold
             thresholdButtons[i].eb = Cell.CreateEditBox(thresholdButtons[i], 35, 16, false, false, true)
             thresholdButtons[i].eb:SetPoint("TOPLEFT", 2, -2)
             thresholdButtons[i].eb:SetMaxLetters(2)
             thresholdButtons[i].eb:HookScript("OnEnter", function()
                 thresholdButtons[i]:GetScript("OnEnter")(thresholdButtons[i])
             end)
-
             thresholdButtons[i].eb:HookScript("OnLeave", function()
                 thresholdButtons[i]:GetScript("OnLeave")(thresholdButtons[i])
             end)
@@ -5704,15 +6577,12 @@ local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
             thresholdButtons[i].confirmBtn:SetScript("OnHide", function()
                 thresholdButtons[i].confirmBtn:Hide()
             end)
-
             thresholdButtons[i].confirmBtn:HookScript("OnEnter", function()
                 thresholdButtons[i]:GetScript("OnEnter")(thresholdButtons[i])
             end)
-
             thresholdButtons[i].confirmBtn:HookScript("OnLeave", function()
                 thresholdButtons[i]:GetScript("OnLeave")(thresholdButtons[i])
             end)
-
             thresholdButtons[i].confirmBtn:SetScript("OnClick", function()
                 local newThreshold = tonumber(thresholdButtons[i].eb:GetText())
                 thresholdTable[i][1] = newThreshold / 100
@@ -5723,10 +6593,8 @@ local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
             end)
 
             thresholdButtons[i].eb:SetScript("OnTextChanged", function(self, userChanged)
-
                 if userChanged then
                     local newThreshold = tonumber(self:GetText())
-
                     if newThreshold and newThreshold ~= thresholdTable[i][1] * 100 then
                         thresholdButtons[i].confirmBtn:Show()
                     else
@@ -5735,9 +6603,12 @@ local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
                 end
             end)
 
+            -- percentSign
             thresholdButtons[i].percentSign = thresholdButtons[i]:CreateFontString(nil, "OVERLAY", font_name)
             thresholdButtons[i].percentSign:SetPoint("LEFT", thresholdButtons[i].eb, "RIGHT", 2, 0)
             thresholdButtons[i].percentSign:SetText("%")
+
+            -- color
             thresholdButtons[i].colorPicker = Cell.CreateColorPicker(thresholdButtons[i], "", true, nil, function(r, g, b, a)
                 thresholdTable[i][2][1] = r
                 thresholdTable[i][2][2] = g
@@ -5745,16 +6616,15 @@ local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
                 thresholdTable[i][2][4] = a
                 parent.func(thresholdTable)
             end)
-
             thresholdButtons[i].colorPicker:SetPoint("TOPLEFT", thresholdButtons[i].eb, "TOPRIGHT", P.Scale(30), P.Scale(-1))
             thresholdButtons[i].colorPicker:HookScript("OnEnter", function()
                 thresholdButtons[i]:GetScript("OnEnter")(thresholdButtons[i])
             end)
-
             thresholdButtons[i].colorPicker:HookScript("OnLeave", function()
                 thresholdButtons[i]:GetScript("OnLeave")(thresholdButtons[i])
             end)
 
+            -- del
             thresholdButtons[i].del = Cell.CreateButton(thresholdButtons[i], "", "none", {18, 20}, true, true)
             thresholdButtons[i].del:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\delete", {16, 16}, {"CENTER", 0, 0})
             thresholdButtons[i].del:SetPoint("RIGHT")
@@ -5763,25 +6633,27 @@ local function CreateThresholdButtons(parent, thresholdTable, updateHeightFunc)
                 thresholdButtons[i]:GetScript("OnEnter")(thresholdButtons[i])
                 thresholdButtons[i].del.tex:SetVertexColor(1, 1, 1, 1)
             end)
-
             thresholdButtons[i].del:SetScript("OnLeave",  function()
                 thresholdButtons[i]:GetScript("OnLeave")(thresholdButtons[i])
                 thresholdButtons[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
             end)
         end
 
+        -- fill data
         thresholdButtons[i].eb:SetText(t[1]*100)
         thresholdButtons[i].colorPicker:SetColor(t[2])
-        thresholdButtons[i]:ClearAllPoints()
 
-        if i == 1 then
+        -- points
+        thresholdButtons[i]:ClearAllPoints()
+        if i == 1 then -- first
             thresholdButtons[i]:SetPoint("TOPLEFT")
         else
             thresholdButtons[i]:SetPoint("TOPLEFT", thresholdButtons[i-1], "BOTTOMLEFT", 0, P.Scale(1))
         end
-
         thresholdButtons[i]:SetPoint("RIGHT")
         thresholdButtons[i]:Show()
+
+        -- functions
         thresholdButtons[i].del:SetScript("OnClick", function()
             tremove(thresholdTable, i)
             parent.func(thresholdTable)
@@ -5802,25 +6674,29 @@ local function CreateSetting_Thresholds(parent)
     if not settingWidgets["thresholds"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Thresholds", parent, 240, 128)
         settingWidgets["thresholds"] = widget
+
         widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.text:SetPoint("TOPLEFT", 7, -7)
         widget.text:SetText(L["Only one threshold is displayed at a time"])
+
         widget.frame = Cell.CreateFrame(nil, widget, 100, 20)
         widget.frame:SetPoint("TOPLEFT", 5, -27)
+        -- widget.frame:SetPoint("RIGHT", -5, 0)
         widget.frame:Show()
         Cell.StylizeFrame(widget.frame, {0.15, 0.15, 0.15, 1})
 
+        -- callback
         function widget:SetFunc(func)
             widget.frame.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(t)
             CreateThresholdButtons(widget.frame, t, function(diff)
                 widget.frame:SetHeight((#t+1)*19+1)
                 widget:SetHeight((#t+1)*19+1 + 27 + 5)
                 if diff then parent:SetHeight(parent:GetHeight()+diff) end
             end)
-
             widget.frame:SetHeight((#t+1)*19+1)
             widget:SetHeight((#t+1)*19+1 + 27 + 5)
         end
@@ -5829,7 +6705,6 @@ local function CreateSetting_Thresholds(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -5838,7 +6713,9 @@ local function CreateSetting_HighlightType(parent)
 
     if not settingWidgets["highlightType"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_HighlightType", parent, 240, 50)
+        -- widget = Cell.CreateFrame("CellIndicatorSettings_HighlightType", parent, 240, 117)
         settingWidgets["highlightType"] = widget
+
         widget.highlightType = Cell.CreateDropdown(widget, 245)
         widget.highlightType:SetPoint("TOPLEFT", 5, -20)
         widget.highlightType:SetItems({
@@ -5885,23 +6762,71 @@ local function CreateSetting_HighlightType(parent)
                 end,
             },
         })
+
         widget.highlightTypeText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.highlightTypeText:SetText(L["Highlight Type"])
         widget.highlightTypeText:SetPoint("BOTTOMLEFT", widget.highlightType, "TOPLEFT", 0, 1)
 
+        --[[
+        -- curse
+        widget.curseCP = Cell.CreateColorPicker(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t "..L["Curse"], false, nil, function(r, g, b)
+            I.SetDebuffTypeColor("Curse", r, g, b)
+            widget.func(widget.highlightType:GetSelected())
+        end)
+        widget.curseCP:SetPoint("TOPLEFT", widget.highlightType, "BOTTOMLEFT", 0, -7)
+
+        -- disease
+        widget.diseaseCP = Cell.CreateColorPicker(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Disease:0|t "..L["Disease"], false, nil, function(r, g, b)
+            I.SetDebuffTypeColor("Disease", r, g, b)
+            widget.func(widget.highlightType:GetSelected())
+        end)
+        widget.diseaseCP:SetPoint("TOPLEFT", widget.curseCP, "TOPRIGHT", 110, 0)
+
+        -- magic
+        widget.magicCP = Cell.CreateColorPicker(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Magic:0|t "..L["Magic"], false, nil, function(r, g, b)
+            I.SetDebuffTypeColor("Magic", r, g, b)
+            widget.func(widget.highlightType:GetSelected())
+        end)
+        widget.magicCP:SetPoint("TOPLEFT", widget.curseCP, "BOTTOMLEFT", 0, -7)
+
+        -- poison
+        widget.poisonCP = Cell.CreateColorPicker(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Poison:0|t "..L["Poison"], false, nil, function(r, g, b)
+            I.SetDebuffTypeColor("Poison", r, g, b)
+            widget.func(widget.highlightType:GetSelected())
+        end)
+        widget.poisonCP:SetPoint("TOPLEFT", widget.magicCP, "TOPRIGHT", 110, 0)
+
+        -- reset
+        widget.resetBtn = Cell.CreateButton(widget, L["Reset All"], "accent-hover", {70, 20})
+        widget.resetBtn:SetPoint("TOPLEFT", widget.magicCP, "BOTTOMLEFT", 0, -7)
+        widget.resetBtn:SetScript("OnClick", function()
+            I.ResetDebuffTypeColor()
+            widget.curseCP:SetColor(I.GetDebuffTypeColor("Curse"))
+            widget.diseaseCP:SetColor(I.GetDebuffTypeColor("Disease"))
+            widget.magicCP:SetColor(I.GetDebuffTypeColor("Magic"))
+            widget.poisonCP:SetColor(I.GetDebuffTypeColor("Poison"))
+            widget.func(widget.highlightType:GetSelected())
+        end)
+        ]]
+
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(highlightType)
             widget.highlightType:SetSelectedValue(highlightType)
+            -- widget.curseCP:SetColor(I.GetDebuffTypeColor("Curse"))
+            -- widget.diseaseCP:SetColor(I.GetDebuffTypeColor("Disease"))
+            -- widget.magicCP:SetColor(I.GetDebuffTypeColor("Magic"))
+            -- widget.poisonCP:SetColor(I.GetDebuffTypeColor("Poison"))
         end
     else
         widget = settingWidgets["highlightType"]
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -5911,22 +6836,24 @@ local function CreateSetting_PrivateAuraOptions(parent)
     if not settingWidgets["privateAuraOptions"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_PrivateAuraOptions", parent, 240, 55)
         settingWidgets["privateAuraOptions"] = widget
+
         widget.cb1 = Cell.CreateCheckButton(widget, L["Show countdown swipe"])
         widget.cb1:SetPoint("TOPLEFT", 5, -8)
         widget.cb2 = Cell.CreateCheckButton(widget, L["Show countdown number"])
         widget.cb2:SetPoint("TOPLEFT", widget.cb1, "BOTTOMLEFT", 0, -7)
 
+        -- callback
         function widget:SetFunc(func)
             widget.cb1.onClick = function(checked)
                 widget.cb2:SetEnabled(checked)
                 func({checked, widget.cb2:GetChecked()})
             end
-
             widget.cb2.onClick = function(checked)
                 func({widget.cb1:GetChecked(), checked})
             end
         end
 
+        -- show db value
         function widget:SetDBValue(t)
             widget.cb1:SetChecked(t[1])
             widget.cb2:SetChecked(t[2])
@@ -5937,7 +6864,6 @@ local function CreateSetting_PrivateAuraOptions(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -5947,13 +6873,17 @@ local function CreateSetting_Tips(parent, text)
     if not settingWidgets["tips"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Tips", parent, 240, 30)
         settingWidgets["tips"] = widget
+
+        -- widget.text = widget:CreateFontString(nil, "OVERLAY", font_name)
+        -- widget.text:SetPoint("LEFT", 5, 0)
+        -- widget.text:SetPoint("RIGHT", -5, 0)
+        -- widget.text:SetJustifyH("LEFT")
         widget.text = Cell.CreateScrollTextFrame(widget, "", 0.02, nil, nil, true)
         widget.text:SetPoint("LEFT", 5, 0)
         widget.text:SetPoint("RIGHT", -5, 0)
 
         function widget:SetDBValue()
         end
-
         function widget:SetFunc()
         end
     else
@@ -5962,7 +6892,6 @@ local function CreateSetting_Tips(parent, text)
 
     widget.text:SetText(text)
     widget:Show()
-
     return widget
 end
 
@@ -5972,12 +6901,16 @@ local function CreateSetting_Shape(parent)
     if not settingWidgets["shape"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_Shape", parent, 240, 50)
         settingWidgets["shape"] = widget
+
         local shapes = {"circle", "square", "rhombus", "hexagon", "octagon"}
+
         widget.buttons = {}
 
         for i, s in pairs(shapes) do
             widget.buttons[s] = Cell.CreateButton(widget, nil, "accent-hover", {22, 22})
             widget.buttons[s]:SetTexture("Interface\\AddOns\\Cell\\Media\\Shapes\\"..shapes[i].."_filled", {18, 18}, {"CENTER", 0, 0})
+
+            -- button group
             widget.buttons[s].id = s
 
             if i == 1 then
@@ -5991,15 +6924,65 @@ local function CreateSetting_Shape(parent)
             widget.func(shape)
         end)
 
+        -- widget.shape = Cell.CreateDropdown(widget, 153)
+        -- widget.shape:SetPoint("TOPLEFT", 5, -20)
+        -- widget.shape:SetItems({
+        --     {
+        --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\circle_filled:0|t",
+        --         ["value"] = "circle",
+        --         ["onClick"] = function()
+        --             widget.func("circle")
+        --         end,
+        --     },
+        --     {
+        --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\square_filled:0|t",
+        --         ["value"] = "square",
+        --         ["onClick"] = function()
+        --             widget.func("square")
+        --         end,
+        --     },
+        --     {
+        --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\rhombus_filled:0|t",
+        --         ["value"] = "rhombus",
+        --         ["onClick"] = function()
+        --             widget.func("rhombus")
+        --         end,
+        --     },
+        --     {
+        --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\hexagon_filled:0|t",
+        --         ["value"] = "hexagon",
+        --         ["onClick"] = function()
+        --             widget.func("hexagon")
+        --         end,
+        --     },
+        --     {
+        --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\octagon_filled:0|t",
+        --         ["value"] = "octagon",
+        --         ["onClick"] = function()
+        --             widget.func("octagon")
+        --         end,
+        --     },
+        --     {
+        --         ["text"] = "|TInterface\\AddOns\\Cell\\Media\\Shapes\\star_filled:0|t",
+        --         ["value"] = "star",
+        --         ["onClick"] = function()
+        --             widget.func("star")
+        --         end,
+        --     },
+        -- })
+
         widget.shapeText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.shapeText:SetText(L["Shape"])
         widget.shapeText:SetPoint("BOTTOMLEFT", widget.buttons[shapes[1]], "TOPLEFT", 0, 2)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(shape)
+            -- widget.shape:SetSelectedValue(shape)
             widget.highlight(shape)
         end
     else
@@ -6007,7 +6990,6 @@ local function CreateSetting_Shape(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -6017,30 +6999,33 @@ local function CreateSetting_TargetCounterFilters(parent)
     if not settingWidgets["targetCounterFilters"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_TargetCounterFilters", parent, 240, 74)
         settingWidgets["targetCounterFilters"] = widget
+
         widget.outdoor = Cell.CreateCheckButton(widget, L["Outdoor"])
         widget.outdoor:SetPoint("TOPLEFT", 5, -8)
+
         widget.pve = Cell.CreateCheckButton(widget, "PvE")
         widget.pve:SetPoint("TOPLEFT", widget.outdoor, "BOTTOMLEFT", 0, -8)
+
         widget.pvp = Cell.CreateCheckButton(widget, "PvP")
         widget.pvp:SetPoint("TOPLEFT", widget.pve, "BOTTOMLEFT", 0, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.outdoor.onClick = function(checked)
                 widget.filters.outdoor = checked
                 func()
             end
-
             widget.pve.onClick = function(checked)
                 widget.filters.pve = checked
                 func()
             end
-
             widget.pvp.onClick = function(checked)
                 widget.filters.pvp = checked
                 func()
             end
         end
 
+        -- show db value
         function widget:SetDBValue(filters)
             widget.filters = filters
             widget.outdoor:SetChecked(filters["outdoor"])
@@ -6052,95 +7037,110 @@ local function CreateSetting_TargetCounterFilters(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-- 12.1: the five categories the central "Important Debuffs" container asks Blizzard for.
+-- Every one of them is a Blizzard-side predicate we cannot evaluate ourselves -- the aura's
+-- spell, duration and school are all secret -- so these toggles add or drop a whole
+-- AuraGroup rather than filtering anything in Lua. See BuildRecords in AuraDisplay.lua.
 local function CreateSetting_RaidDebuffFilters(parent)
     local widget
 
     if not settingWidgets["raidDebuffFilters"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_RaidDebuffFilters", parent, 240, 140)
         settingWidgets["raidDebuffFilters"] = widget
+
         widget.bossRole = Cell.CreateCheckButton(widget, L["Boss/Role Debuffs"])
         widget.bossRole:SetPoint("TOPLEFT", 5, -8)
+
         widget.priority = Cell.CreateCheckButton(widget, L["Priority Debuffs"])
         widget.priority:SetPoint("TOPLEFT", widget.bossRole, 135, 0)
+
         widget.crowdControl = Cell.CreateCheckButton(widget, L["Crowd Controls"])
         widget.crowdControl:SetPoint("TOPLEFT", widget.bossRole, "BOTTOMLEFT", 0, -8)
+
         widget.raid = Cell.CreateCheckButton(widget, L["Raid-wide Debuffs"])
         widget.raid:SetPoint("TOPLEFT", widget.crowdControl, 135, 0)
+
         widget.dispellable = Cell.CreateCheckButton(widget, L["Dispellable"])
         widget.dispellable:SetPoint("TOPLEFT", widget.crowdControl, "BOTTOMLEFT", 0, -8)
+
+        -- The two duration options (both OFF by default), each with its seconds slider
+        -- directly underneath. Duration is the only thing that still separates a debuff
+        -- Blizzard forgot to flag from one it flagged by mistake -- see BuildRecords.
         widget.short = Cell.CreateCheckButton(widget, L["Short Debuffs"], nil,
             L["Short Debuffs"], L["shortDebuffsTips"])
         widget.short:SetPoint("TOPLEFT", widget.dispellable, "BOTTOMLEFT", 0, -8)
+
         widget.limit = Cell.CreateCheckButton(widget, L["Duration Limit"], nil,
             L["Duration Limit"], L["durationLimitTips"])
         widget.limit:SetPoint("TOPLEFT", widget.short, 135, 0)
+
         widget.shortSeconds = Cell.CreateSlider(L["Max Seconds"], widget, 1, 30, 110, 1)
         widget.shortSeconds:SetPoint("TOPLEFT", widget.short, "BOTTOMLEFT", 0, -22)
+
         widget.limitSeconds = Cell.CreateSlider(L["Max Seconds"], widget, 10, 300, 110, 5)
         widget.limitSeconds:SetPoint("LEFT", widget.shortSeconds, "RIGHT", 25, 0)
 
+        -- callback
         function widget:SetFunc(func)
             widget.bossRole.onClick = function(checked)
                 widget.filters.bossRole = checked
                 func()
             end
-
             widget.priority.onClick = function(checked)
                 widget.filters.priority = checked
                 func()
             end
-
             widget.crowdControl.onClick = function(checked)
                 widget.filters.crowdControl = checked
                 func()
             end
-
             widget.raid.onClick = function(checked)
                 widget.filters.raid = checked
                 func()
             end
-
             widget.dispellable.onClick = function(checked)
                 widget.filters.dispellable = checked
                 func()
             end
-
             widget.short.onClick = function(checked)
                 widget.filters.short = checked
                 widget.shortSeconds:SetEnabled(checked)
                 func()
             end
-
             widget.limit.onClick = function(checked)
                 widget.filters.limit = checked
                 widget.limitSeconds:SetEnabled(checked)
                 func()
             end
-
+            -- afterValueChangedFn: the slider only reports once the mouse is released, so a
+            -- drag rebuilds the containers once, not once per step
             widget.shortSeconds.afterValueChangedFn = function(value)
                 widget.filters.shortSeconds = value
                 func()
             end
-
             widget.limitSeconds.afterValueChangedFn = function(value)
                 widget.filters.limitSeconds = value
                 func()
             end
         end
 
+        -- show db value
         function widget:SetDBValue(filters)
             widget.filters = filters
-
+            -- absent == on, matching ConfigureContainer: a layout saved before these toggles
+            -- existed showed every category, and opening the panel must not silently
+            -- represent that as "all off" and then write it back on the first click.
             local function on(k) return filters[k] == nil or filters[k] and true or false end
             widget.bossRole:SetChecked(on("bossRole"))
             widget.priority:SetChecked(on("priority"))
             widget.crowdControl:SetChecked(on("crowdControl"))
             widget.raid:SetChecked(on("raid"))
             widget.dispellable:SetChecked(on("dispellable"))
+            -- ⚠ ...except the duration options, where absent == OFF -- again matching
+            -- ConfigureContainer (and Built-in's debuff row, which reads `limit` too).
             local secs = Cell.defaults.importantDebuffSeconds
             local shortOn, limitOn = filters.short == true, filters.limit == true
             widget.short:SetChecked(shortOn)
@@ -6155,7 +7155,6 @@ local function CreateSetting_RaidDebuffFilters(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -6165,51 +7164,54 @@ local function CreateSetting_DispelFilters(parent)
     if not settingWidgets["dispelFilters"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_DispelFilters", parent, 240, 96)
         settingWidgets["dispelFilters"] = widget
+
         widget.dispellableByMe = Cell.CreateCheckButton(widget, L["dispellableByMe"])
         widget.dispellableByMe:SetPoint("TOPLEFT", 5, -8)
+
         widget.curse = Cell.CreateCheckButton(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"])
         widget.curse:SetPoint("TOPLEFT", widget.dispellableByMe, "BOTTOMLEFT", 0, -8)
+
         widget.disease = Cell.CreateCheckButton(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Disease:0|t"..L["Disease"])
         widget.disease:SetPoint("TOPLEFT", widget.curse, 135, 0)
+
         widget.magic = Cell.CreateCheckButton(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Magic:0|t"..L["Magic"])
         widget.magic:SetPoint("TOPLEFT", widget.curse, "BOTTOMLEFT", 0, -8)
+
         widget.poison = Cell.CreateCheckButton(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Poison:0|t"..L["Poison"])
         widget.poison:SetPoint("TOPLEFT", widget.magic, 135, 0)
+
         widget.bleed = Cell.CreateCheckButton(widget, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Bleed:0|t"..L["Bleed"])
         widget.bleed:SetPoint("TOPLEFT", widget.magic, "BOTTOMLEFT", 0, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.dispellableByMe.onClick = function(checked)
                 widget.filters.dispellableByMe = checked
                 func()
             end
-
             widget.curse.onClick = function(checked)
                 widget.filters.Curse = checked
                 func()
             end
-
             widget.disease.onClick = function(checked)
                 widget.filters.Disease = checked
                 func()
             end
-
             widget.magic.onClick = function(checked)
                 widget.filters.Magic = checked
                 func()
             end
-
             widget.poison.onClick = function(checked)
                 widget.filters.Poison = checked
                 func()
             end
-
             widget.bleed.onClick = function(checked)
                 widget.filters.Bleed = checked
                 func()
             end
         end
 
+        -- show db value
         function widget:SetDBValue(filters)
             widget.filters = filters
             widget.dispellableByMe:SetChecked(filters.dispellableByMe)
@@ -6224,7 +7226,6 @@ local function CreateSetting_DispelFilters(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -6234,6 +7235,7 @@ local function CreateSetting_CastBy(parent)
     if not settingWidgets["castBy"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_CastBy", parent, 240, 50)
         settingWidgets["castBy"] = widget
+
         widget.castBy = Cell.CreateDropdown(widget, 245)
         widget.castBy:SetPoint("TOPLEFT", 5, -20)
         widget.castBy:SetItems({
@@ -6259,14 +7261,17 @@ local function CreateSetting_CastBy(parent)
                 end,
             },
         })
+
         widget.castByText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.castByText:SetText(L["Cast By"])
         widget.castByText:SetPoint("BOTTOMLEFT", widget.castBy, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(castBy)
             widget.castBy:SetSelectedValue(castBy)
         end
@@ -6275,9 +7280,76 @@ local function CreateSetting_CastBy(parent)
     end
 
     widget:Show()
-
     return widget
 end
+
+-- local function CreateSetting_ShowOn(parent)
+--     local widget
+
+--     if not settingWidgets["showOn"] then
+--         widget = Cell.CreateFrame("CellIndicatorSettings_ShowOn", parent, 240, 50)
+--         settingWidgets["showOn"] = widget
+
+--         widget.showOn = Cell.CreateDropdown(widget, 245)
+--         widget.showOn:SetPoint("TOPLEFT", 5, -20)
+--         widget.showOn:SetItems({
+--             {
+--                 ["text"] = L["All"],
+--                 ["value"] = "all",
+--                 ["onClick"] = function()
+--                     widget.func("all")
+--                 end,
+--             },
+--             {
+--                 ["text"] = L["Main"],
+--                 ["value"] = "main",
+--                 ["onClick"] = function()
+--                     widget.func("main")
+--                 end,
+--             },
+--             {
+--                 ["text"] = L["Spotlight"],
+--                 ["value"] = "spotlight",
+--                 ["onClick"] = function()
+--                     widget.func("spotlight")
+--                 end,
+--             },
+--             {
+--                 ["text"] = L["Pet"],
+--                 ["value"] = "pet",
+--                 ["onClick"] = function()
+--                     widget.func("pet")
+--                 end,
+--             },
+--             {
+--                 ["text"] = L["NPC"],
+--                 ["value"] = "npc",
+--                 ["onClick"] = function()
+--                     widget.func("npc")
+--                 end,
+--             },
+--         })
+
+--         widget.showOnText = widget:CreateFontString(nil, "OVERLAY", font_name)
+--         widget.showOnText:SetText(L["Show On"])
+--         widget.showOnText:SetPoint("BOTTOMLEFT", widget.showOn, "TOPLEFT", 0, 1)
+
+--         -- callback
+--         function widget:SetFunc(func)
+--             widget.func = func
+--         end
+
+--         -- show db value
+--         function widget:SetDBValue(showOn)
+--             widget.showOn:SetSelectedValue(showOn)
+--         end
+--     else
+--         widget = settingWidgets["showOn"]
+--     end
+
+--     widget:Show()
+--     return widget
+-- end
 
 local function CreateSetting_MaxValue(parent)
     local widget
@@ -6285,12 +7357,13 @@ local function CreateSetting_MaxValue(parent)
     if not settingWidgets["maxValue"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_MaxValue", parent, 240, 80)
         settingWidgets["maxValue"] = widget
+
         widget.cb = Cell.CreateCheckButton(widget, L["Set Bar Max Value"], function(checked)
             Cell.SetEnabled(checked, widget.maxValue, widget.secText, widget.allowSmaller)
             widget.func({checked, tonumber(widget.maxValue:GetText()) or 0, widget.allowSmaller:GetChecked()})
         end)
-
         widget.cb:SetPoint("TOPLEFT", 5, -8)
+
         widget.maxValue = Cell.CreateEditBox(widget, 50, 20, nil, nil, true)
         widget.maxValue:SetPoint("TOPLEFT", widget.cb, "BOTTOMLEFT", 0, -8)
         widget.maxValue:SetMaxLetters(3)
@@ -6299,19 +7372,22 @@ local function CreateSetting_MaxValue(parent)
             widget.maxValue:SetText(value)
             widget.func({widget.cb:GetChecked(), value, widget.allowSmaller:GetChecked()})
         end, "number")
+
         widget.secText = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.secText:SetPoint("LEFT", widget.maxValue, "RIGHT", 5, 0)
         widget.secText:SetText(L["sec"])
+
         widget.allowSmaller = Cell.CreateCheckButton(widget, L["Allow smaller value"], function(checked)
             widget.func({widget.cb:GetChecked(), tonumber(widget.maxValue:GetText()) or 0, checked})
         end)
-
         widget.allowSmaller:SetPoint("TOPLEFT", widget.maxValue, "BOTTOMLEFT", 0, -8)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(maxValue)
             widget.cb:SetChecked(maxValue[1])
             widget.maxValue:SetText(maxValue[2])
@@ -6323,7 +7399,6 @@ local function CreateSetting_MaxValue(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -6333,8 +7408,11 @@ local function CreateSetting_IconStyle(parent)
     if not settingWidgets["iconStyle"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_IconStyle", parent, 240, 50)
         settingWidgets["iconStyle"] = widget
+
         widget.iconStyle = Cell.CreateDropdown(widget, 245)
         widget.iconStyle:SetPoint("TOPLEFT", 5, -20)
+
+        -- dispels
         do
             local dispels = {
                 {
@@ -6345,12 +7423,14 @@ local function CreateSetting_IconStyle(parent)
                     end,
                 },
                 {
+                    -- ["text"] = "blizzard",
                     ["value"] = "blizzard",
                     ["onClick"] = function()
                         widget.func("blizzard")
                     end,
                 },
                 {
+                    -- ["text"] = "rhombus",
                     ["value"] = "rhombus",
                     ["onClick"] = function()
                         widget.func("rhombus")
@@ -6358,14 +7438,20 @@ local function CreateSetting_IconStyle(parent)
                 },
             }
             widget.dispels = dispels
+
             local types = {"Magic", "Curse", "Disease", "Poison", "Bleed"}
+
+            -- blizzard
             local blizzard = ""
             local blizzard_icon = "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\%s:0|t"
+
+            -- rhombus
             local rhombus = ""
             local rhombus_icon = "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Rhombus:0:0:0:0:16:16:0:16:0:16:%s:%s:%s|t"
 
             for _, t in pairs(types) do
                 blizzard = blizzard .. blizzard_icon:format(t) .. " "
+
                 local r, g, b = F.ConvertRGB_256(I.GetDebuffTypeColor(t))
                 rhombus = rhombus .. rhombus_icon:format(r, g, b) .. " "
             end
@@ -6378,10 +7464,12 @@ local function CreateSetting_IconStyle(parent)
         widget.iconStyleText:SetText(L["Icon Style"])
         widget.iconStyleText:SetPoint("BOTTOMLEFT", widget.iconStyle, "TOPLEFT", 0, 1)
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(iconStyle, indicatorName)
             widget.iconStyle:SetItems(widget[indicatorName])
             widget.iconStyle:SetSelectedValue(iconStyle)
@@ -6391,7 +7479,6 @@ local function CreateSetting_IconStyle(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -6401,6 +7488,7 @@ local function CreateSetting_TargetedSpellsDisplayMode(parent)
     if not settingWidgets["targetedSpellsDisplayMode"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_TargetedSpellsDisplayMode", parent, 240, 50)
         settingWidgets["targetedSpellsDisplayMode"] = widget
+
         widget.dropdown = Cell.CreateDropdown(widget, 245)
         widget.dropdown:SetPoint("TOPLEFT", 5, -20)
         widget.dropdown:SetItems({
@@ -6426,6 +7514,7 @@ local function CreateSetting_TargetedSpellsDisplayMode(parent)
                 end,
             },
         })
+
         widget.label = widget:CreateFontString(nil, "OVERLAY", font_name)
         widget.label:SetText(L["Display Mode"])
         widget.label:SetPoint("BOTTOMLEFT", widget.dropdown, "TOPLEFT", 0, 1)
@@ -6442,7 +7531,6 @@ local function CreateSetting_TargetedSpellsDisplayMode(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
@@ -6467,7 +7555,6 @@ local CLASS_ROLES = {
 
 local function RoleFilter_UpdateButton(b, enabled)
     b.tex:SetDesaturated(not enabled)
-
     if enabled then
         b:SetBackdropColor(unpack(b.hoverColor))
         b:SetScript("OnEnter", nil)
@@ -6477,20 +7564,20 @@ local function RoleFilter_UpdateButton(b, enabled)
         b:SetScript("OnEnter", function()
             b:SetBackdropColor(unpack(b.hoverColor))
         end)
-
         b:SetScript("OnLeave", function()
             b:SetBackdropColor(unpack(b.color))
         end)
     end
 end
 
+
 local function CreateRoleFilter(parent, class, roles)
     local filter = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     Cell.StylizeFrame(filter)
     P.Size(filter, 170, 20)
+
     filter.text = filter:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     filter.text:SetPoint("LEFT", 5, 0)
-
     if class == "VEHICLE" or class == "PET" or class == "NPC" then
         filter.text:SetText("|cff00ff33"..L[class])
     else
@@ -6499,7 +7586,6 @@ local function CreateRoleFilter(parent, class, roles)
 
     filter.buttons = {}
     local last
-
     for i = #roles, 1, -1 do
         local b = Cell.CreateButton(filter, nil, "accent-hover", {20, 20})
         filter.buttons[roles[i]] = b
@@ -6510,12 +7596,11 @@ local function CreateRoleFilter(parent, class, roles)
         else
             b:SetPoint("BOTTOMRIGHT", filter)
         end
-
         last = b
+
         b:SetScript("OnClick", function()
             local settingsTable = parent.settingsTable
             local enabled
-
             if type(settingsTable[class]) == "boolean" then
                 settingsTable[class] = not settingsTable[class]
                 enabled = settingsTable[class]
@@ -6523,14 +7608,12 @@ local function CreateRoleFilter(parent, class, roles)
                 settingsTable[class][roles[i]] = not settingsTable[class][roles[i]]
                 enabled = settingsTable[class][roles[i]]
             end
-
             RoleFilter_UpdateButton(b, enabled)
-            parent.func()
+            parent.func() -- fire
         end)
     end
 
     function filter:Load(t)
-
         if type(t) == "boolean" then
             RoleFilter_UpdateButton(filter.buttons["DAMAGER"], t)
         else
@@ -6549,18 +7632,18 @@ local function CreateSetting_RoleFilters(parent)
     if not settingWidgets["roleFilters"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_RoleFilters", parent, 240, 50)
         settingWidgets["roleFilters"] = widget
-        widget.filters = {}
-        local last
 
+        -- filters
+        widget.filters = {}
+
+        local last
         for class in F.IterateClasses() do
             widget.filters[class] = CreateRoleFilter(widget, class, Cell.isVanilla and {"TANK", "HEALER", "DAMAGER"} or CLASS_ROLES[class])
-
             if last then
                 widget.filters[class]:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -5)
             else
                 widget.filters[class]:SetPoint("TOPLEFT", 5, -5)
             end
-
             last = widget.filters[class]
         end
 
@@ -6573,13 +7656,14 @@ local function CreateSetting_RoleFilters(parent)
         local n = F.Getn(widget.filters)
         P.Height(widget, 10 + 20 * n + 5 * (n - 1))
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(settings)
             widget.settingsTable = settings
-
             for class, filter in pairs(widget.filters) do
                 filter:Load(settings[class])
             end
@@ -6589,13 +7673,11 @@ local function CreateSetting_RoleFilters(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
 local function ClassFilter_UpdateButton(b, enabled)
     b.tex:SetDesaturated(not enabled)
-
     if enabled then
         b.fs:SetTextColor(unpack(b.classColor))
     else
@@ -6606,6 +7688,7 @@ end
 local function CreateClassFilter(parent, class)
     local filter = Cell.CreateButton(parent, class, "accent-hover", {120, 20})
     filter:SetTexture("classicon-"..strlower(class), {16, 16}, {"LEFT", 2, 0}, true, true)
+
 
     if class == "VEHICLE" or class == "PET" or class == "NPC" then
         filter.classColor = {0, 1, 0.2}
@@ -6619,7 +7702,7 @@ local function CreateClassFilter(parent, class)
         local settingsTable = parent.settingsTable
         settingsTable[class] = not settingsTable[class]
         ClassFilter_UpdateButton(filter, settingsTable[class])
-        parent.func()
+        parent.func() -- fire
     end)
 
     function filter:Load(enabled)
@@ -6635,21 +7718,21 @@ local function CreateSetting_ClassFilters(parent)
     if not settingWidgets["classFilters"] then
         widget = Cell.CreateFrame("CellIndicatorSettings_ClassFilters", parent, 240, 50)
         settingWidgets["classFilters"] = widget
-        widget.filters = {}
-        local classes = {}
 
+        -- filters
+        widget.filters = {}
+
+        local classes = {}
         for class in F.IterateClasses() do
             tinsert(classes, class)
         end
-
         tinsert(classes, "PET")
         tinsert(classes, "VEHICLE")
         tinsert(classes, "NPC")
-        local i, last, lastRow = 1
 
+        local i, last, lastRow = 1
         for _, class in pairs(classes) do
             widget.filters[class] = CreateClassFilter(widget, class)
-
             if last then
                 if i % 2 == 1 then
                     widget.filters[class]:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, -5)
@@ -6661,7 +7744,6 @@ local function CreateSetting_ClassFilters(parent)
                 widget.filters[class]:SetPoint("TOPLEFT", 5, -5)
                 lastRow = widget.filters[class]
             end
-
             i = i + 1
             last = widget.filters[class]
         end
@@ -6669,13 +7751,14 @@ local function CreateSetting_ClassFilters(parent)
         local n = ceil(F.Getn(widget.filters) / 2)
         P.Height(widget, 10 + 20 * n + 5 * (n - 1))
 
+        -- callback
         function widget:SetFunc(func)
             widget.func = func
         end
 
+        -- show db value
         function widget:SetDBValue(settings)
             widget.settingsTable = settings
-
             for class, filter in pairs(widget.filters) do
                 filter:Load(settings[class])
             end
@@ -6685,25 +7768,27 @@ local function CreateSetting_ClassFilters(parent)
     end
 
     widget:Show()
-
     return widget
 end
 
+-----------------------------------------
+-- update parent height
+-----------------------------------------
 local settingsParent
-
 function Cell.UpdateIndicatorSettingsHeight()
     local count, height = 0, 0
-
     for _, w in pairs(settingWidgets) do
         if w:IsShown() then
             count = count + 1
             height = height + w:GetHeight()
         end
     end
-
     settingsParent:SetHeight(height + (count-1)*P.Scale(10))
 end
 
+-----------------------------------------
+-- create
+-----------------------------------------
 local builders = {
     ["enabled"] = CreateSetting_Enabled,
     ["vehicleNamePosition"] = CreateSetting_VehicleNamePosition,
@@ -6713,6 +7798,7 @@ local builders = {
     ["size"] = CreateSetting_Size,
     ["size-normal-big"] = CreateSetting_SizeNormalBig,
     ["size-square"] = CreateSetting_SizeSquare,
+    -- ["size-bar"] = CreateSetting_SizeBar,
     ["size-border"] = CreateSetting_SizeAndBorder,
     ["spacing"] = CreateSetting_Spacing,
     ["thickness"] = CreateSetting_Thickness,
@@ -6746,6 +7832,8 @@ local builders = {
     ["glow"] = CreateSetting_Glow,
     ["glowOptions"] = CreateSetting_Glow,
     ["glowSection"] = CreateSetting_GlowSection,
+    -- manual-path indicators: the same widget instance, told apart by SetDBValue's
+    -- allowPandemic (see Indicators.lua)
     ["glowSection:manual"] = CreateSetting_GlowSection,
     ["targetedSpellsGlow"] = CreateSetting_Glow,
     ["texture"] = CreateSetting_Texture,
@@ -6763,6 +7851,7 @@ local builders = {
     ["dispelFilters"] = CreateSetting_DispelFilters,
     ["raidDebuffFilters"] = CreateSetting_RaidDebuffFilters,
     ["castBy"] = CreateSetting_CastBy,
+    -- ["showOn"] = CreateSetting_ShowOn,
     ["maxValue"] = CreateSetting_MaxValue,
     ["iconStyle"] = CreateSetting_IconStyle,
     ["targetedSpellsDisplayMode"] = CreateSetting_TargetedSpellsDisplayMode,
@@ -6771,13 +7860,16 @@ local builders = {
 
 function Cell.CreateIndicatorSettings(parent, settingsTable)
     settingsParent = parent
+
     local widgetsTable = {}
 
+    -- hide all
     for _, w in pairs(settingWidgets) do
         w:Hide()
         w:ClearAllPoints()
     end
 
+    -- return and show
     for _, setting in pairs(settingsTable) do
         if builders[setting] then
             tinsert(widgetsTable, builders[setting](parent))
@@ -6792,6 +7884,7 @@ function Cell.CreateIndicatorSettings(parent, settingsTable)
         elseif string.find(setting, "^numPerLine:") then
             tinsert(widgetsTable, CreateSetting_NumPerLine(parent))
         elseif string.find(setting, "^font%-noOffset:") then
+            -- Midnight: simplified font widget for paired font configs (no anchor/offset)
             tinsert(widgetsTable, CreateSetting_FontNoOffset(parent))
         elseif string.find(setting, "^font") then
             tinsert(widgetsTable, CreateSetting_Font(parent, string.match(setting, "^(font%d?):?.*$")))
@@ -6809,7 +7902,9 @@ function Cell.CreateIndicatorSettings(parent, settingsTable)
             tinsert(widgetsTable, CreateSetting_Auras(parent, 1))
         elseif setting == "auras2" or setting == "bigDebuffs" then
             tinsert(widgetsTable, CreateSetting_Auras(parent, 2))
-        else
+        -- elseif setting == "cleuAuras" then
+        --     tinsert(widgetsTable, CreateSetting_CleuAuras(parent))
+        else -- tips
             tinsert(widgetsTable, CreateSetting_Tips(parent, setting))
         end
     end

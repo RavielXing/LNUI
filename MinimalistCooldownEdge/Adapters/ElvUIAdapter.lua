@@ -2,13 +2,17 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("ElvUIAdapter", "AceEvent-3.0")
+
 local pairs, type = pairs, type
 local strfind = string.find
 local hooksecurefunc = hooksecurefunc
+
 local CATEGORY = C.Categories
 local frameState = addon.frameState
+
 local Registry
 local providerAvailable = false
+
 local ELVUI_ADDON_NAME = "ElvUI"
 local AURA_CONTAINER_TYPES = {
     auras = true,
@@ -21,12 +25,14 @@ local ACTIONBAR_HOLDER_NAMES = {
     ElvUI_ExtraActionBarHolder = true,
     ElvUI_ZoneAbilityHolder = true,
 }
+
 local modules = {
     E = nil,
     AB = nil,
     UF = nil,
     NP = nil,
 }
+
 local hooksInstalled = {
     actionStyle = false,
     actionCharge = false,
@@ -40,13 +46,11 @@ end
 
 local function GetElvUIModule(name)
     local E = _G.ElvUI
-
     if type(E) ~= "table" or type(E.GetModule) ~= "function" then
         return nil
     end
 
     local ok, module = pcall(E.GetModule, E, name, true)
-
     if ok then
         return module
     end
@@ -74,7 +78,6 @@ end
 
 local function MarkSupportedCooldown(cooldown)
     local state = frameState[cooldown]
-
     if not state then
         state = {}
         frameState[cooldown] = state
@@ -85,7 +88,6 @@ local function MarkSupportedCooldown(cooldown)
 end
 
 local function RegisterCooldown(cooldown, category)
-
     if not IsEnabled() or not IsCooldownFrame(cooldown) then
         return
     end
@@ -100,18 +102,15 @@ end
 
 local function IsElvUIFrameName(frame, prefix)
     local name = GetFrameName(frame)
-
     return type(name) == "string" and strfind(name, prefix, 1, true) == 1
 end
 
 local function IsElvUIActionButton(button)
-
     if not button or MCE:IsForbidden(button) then
         return false
     end
 
     local AB = modules.AB
-
     if AB and type(AB.handledbuttons) == "table" and AB.handledbuttons[button] then
         return true
     end
@@ -127,20 +126,17 @@ local function IsElvUIActionButton(button)
     end
 
     local holder = button.holder
-
     if holder and ACTIONBAR_HOLDER_NAMES[GetFrameName(holder) or ""] then
         return true
     end
 
     local current = button.GetParent and button:GetParent() or nil
-
     for _ = 1, 3 do
         if not current or MCE:IsForbidden(current) then
             break
         end
 
         local name = GetFrameName(current)
-
         if name and (ACTIONBAR_HOLDER_NAMES[name] or strfind(name, "ElvUI_Bar", 1, true) == 1) then
             return true
         end
@@ -152,7 +148,6 @@ local function IsElvUIActionButton(button)
 end
 
 local function RegisterActionButton(button)
-
     if not IsElvUIActionButton(button) then
         return
     end
@@ -163,7 +158,6 @@ end
 
 local function ResolveActionButton(cooldown)
     local button = cooldown and cooldown.GetParent and cooldown:GetParent() or nil
-
     if not button or MCE:IsForbidden(button) then
         return nil
     end
@@ -181,7 +175,6 @@ local function ResolveActionButton(cooldown)
 end
 
 local function IsAuraContainer(container)
-
     if not container or MCE:IsForbidden(container) then
         return false
     end
@@ -190,7 +183,6 @@ local function IsAuraContainer(container)
 end
 
 local function IsElvUIUnitFrame(frame)
-
     if not frame or MCE:IsForbidden(frame) or frame.isNamePlate then
         return false
     end
@@ -203,7 +195,6 @@ local function IsElvUIUnitFrame(frame)
 end
 
 local function IsElvUINameplate(frame)
-
     if not frame or MCE:IsForbidden(frame) then
         return false
     end
@@ -217,7 +208,6 @@ end
 
 local function ResolveAuraButtonAndContainer(cooldown)
     local button = cooldown and cooldown.GetParent and cooldown:GetParent() or nil
-
     if not button or MCE:IsForbidden(button) then
         return nil, nil
     end
@@ -227,7 +217,6 @@ local function ResolveAuraButtonAndContainer(cooldown)
     end
 
     local container = button.GetParent and button:GetParent() or nil
-
     if not IsAuraContainer(container) then
         return nil, nil
     end
@@ -237,13 +226,11 @@ end
 
 local function ResolveUnitframeAuraCooldown(cooldown)
     local _, container = ResolveAuraButtonAndContainer(cooldown)
-
     if not container or container.isNamePlate then
         return nil
     end
 
     local owner = container.GetParent and container:GetParent() or nil
-
     if IsElvUIUnitFrame(owner) then
         return owner
     end
@@ -253,13 +240,11 @@ end
 
 local function ResolveNameplateAuraCooldown(cooldown)
     local _, container = ResolveAuraButtonAndContainer(cooldown)
-
     if not container then
         return nil
     end
 
     local owner = container.__owner or (container.GetParent and container:GetParent() or nil)
-
     if IsElvUINameplate(owner) then
         return owner
     end
@@ -268,16 +253,13 @@ local function ResolveNameplateAuraCooldown(cooldown)
 end
 
 local function ScanAuraContainer(container, category)
-
     if not IsAuraContainer(container) or not container.GetChildren then
         return
     end
 
     local children = { container:GetChildren() }
-
     for i = 1, #children do
         local button = children[i]
-
         if button and not MCE:IsForbidden(button) then
             RegisterCooldown(button.Cooldown or button.cooldown, category)
         end
@@ -285,7 +267,6 @@ local function ScanAuraContainer(container, category)
 end
 
 local function RegisterUnitFrame(frame)
-
     if not IsElvUIUnitFrame(frame) then
         return
     end
@@ -296,7 +277,6 @@ local function RegisterUnitFrame(frame)
 end
 
 local function RegisterNameplate(frame)
-
     if not IsElvUINameplate(frame) then
         return
     end
@@ -307,13 +287,11 @@ local function RegisterNameplate(frame)
 end
 
 local function ScanHeaderFrames(header)
-
     if not header or MCE:IsForbidden(header) or not header.GetChildren then
         return
     end
 
     local children = { header:GetChildren() }
-
     for i = 1, #children do
         RegisterUnitFrame(children[i])
     end
@@ -321,60 +299,49 @@ end
 
 local function InstallHooks()
     local AB = modules.AB
-
     if AB and not hooksInstalled.actionStyle and type(AB.StyleButton) == "function" then
         hooksecurefunc(AB, "StyleButton", function(_, button)
             RegisterActionButton(button)
         end)
-
         hooksInstalled.actionStyle = true
     end
 
     if AB and not hooksInstalled.actionCharge and type(AB.LAB_ChargeCreated) == "function" then
         hooksecurefunc(AB, "LAB_ChargeCreated", function(_, _, cooldown)
             local button = cooldown and cooldown.GetParent and cooldown:GetParent() or nil
-
             if IsElvUIActionButton(button) then
                 RegisterCooldown(cooldown, CATEGORY.Actionbar)
             end
         end)
-
         hooksInstalled.actionCharge = true
     end
 
     local UF = modules.UF
-
     if UF and not hooksInstalled.unitAura and type(UF.Construct_AuraIcon) == "function" then
         hooksecurefunc(UF, "Construct_AuraIcon", function(_, button)
             RegisterCooldown(button and (button.Cooldown or button.cooldown), CATEGORY.Unitframe)
         end)
-
         hooksInstalled.unitAura = true
     end
 
     local NP = modules.NP
-
     if NP and not hooksInstalled.nameplateAura and type(NP.Construct_AuraIcon) == "function" then
         hooksecurefunc(NP, "Construct_AuraIcon", function(_, button)
             RegisterCooldown(button and (button.Cooldown or button.cooldown), CATEGORY.Nameplate)
         end)
-
         hooksInstalled.nameplateAura = true
     end
 end
 
 function Adapter:InitializeElvUI()
     RefreshModules()
-
     if not IsElvUILoaded() then
         providerAvailable = false
-
         return false
     end
 
     providerAvailable = true
     InstallHooks()
-
     return true
 end
 
@@ -383,6 +350,7 @@ function Adapter:OnEnable()
     Registry:RegisterAdapter(CATEGORY.Actionbar, self)
     Registry:RegisterAdapter(CATEGORY.Unitframe, self)
     Registry:RegisterAdapter(CATEGORY.Nameplate, self)
+
     self:InitializeElvUI()
     self:RegisterEvent("ADDON_LOADED")
 end
@@ -392,7 +360,6 @@ function Adapter:OnDisable()
 end
 
 function Adapter:ADDON_LOADED(_, addonName)
-
     if type(addonName) ~= "string" or strfind(addonName, ELVUI_ADDON_NAME, 1, true) ~= 1 then
         return
     end
@@ -401,13 +368,11 @@ function Adapter:ADDON_LOADED(_, addonName)
 end
 
 function Adapter:Rebuild()
-
     if not IsEnabled() or not self:InitializeElvUI() then
         return
     end
 
     local AB = modules.AB
-
     if AB and type(AB.handledbuttons) == "table" then
         for button in pairs(AB.handledbuttons) do
             RegisterActionButton(button)
@@ -415,7 +380,6 @@ function Adapter:Rebuild()
     end
 
     local UF = modules.UF
-
     if UF then
         if type(UF.units) == "table" then
             for _, frame in pairs(UF.units) do
@@ -426,8 +390,8 @@ function Adapter:Rebuild()
         if type(UF.headers) == "table" then
             for _, header in pairs(UF.headers) do
                 ScanHeaderFrames(header)
-                local groups = header and header.groups
 
+                local groups = header and header.groups
                 if type(groups) == "table" then
                     for i = 1, #groups do
                         ScanHeaderFrames(groups[i])
@@ -438,7 +402,6 @@ function Adapter:Rebuild()
     end
 
     local NP = modules.NP
-
     if NP and type(NP.Plates) == "table" then
         for frame in pairs(NP.Plates) do
             RegisterNameplate(frame)
@@ -447,28 +410,23 @@ function Adapter:Rebuild()
 end
 
 function Adapter:TryClaim(cooldown)
-
     if not IsEnabled() or not providerAvailable or not IsCooldownFrame(cooldown) then
         return nil
     end
 
     local actionButton = ResolveActionButton(cooldown)
-
     if actionButton then
         RegisterActionButton(actionButton)
-
         return CATEGORY.Actionbar
     end
 
     if ResolveUnitframeAuraCooldown(cooldown) then
         RegisterCooldown(cooldown, CATEGORY.Unitframe)
-
         return CATEGORY.Unitframe
     end
 
     if ResolveNameplateAuraCooldown(cooldown) then
         RegisterCooldown(cooldown, CATEGORY.Nameplate)
-
         return CATEGORY.Nameplate
     end
 

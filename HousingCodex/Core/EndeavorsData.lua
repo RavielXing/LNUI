@@ -1,7 +1,10 @@
 local _, addon = ...
+
 local EndeavorsData = {}
 addon.EndeavorsData = EndeavorsData
+
 local CONST = addon.CONSTANTS.ENDEAVORS
+
 local state = {
     isInNeighborhood = false,
     hasHouse = false,
@@ -21,20 +24,20 @@ local state = {
     initiativeDataFresh = false,
 }
 EndeavorsData.state = state
+
 local zoneCheckTimer = nil
 local initiativeUpdateTimer = nil
 local initiativePollTicker = nil
+
 local houseListRetryCount = 0
 local HOUSE_LIST_MAX_RETRIES = 3
 
 local function ParseTaskProgress(text)
     if not text then return nil, nil end
     local current, max = text:match("(%d+)%s*/%s*(%d+)")
-
     if current and max then
         return tonumber(current), tonumber(max)
     end
-
     return nil, nil
 end
 
@@ -42,22 +45,19 @@ local function SafeCall(func, ...)
     local ok, result = pcall(func, ...)
     if ok then return result end
     addon:Debug("Endeavors: SafeCall failed:", result)
-
     return nil
 end
 
 local function CheckNeighborhoodZone()
-
     if not (addon.db and addon.db.endeavors and addon.db.endeavors.enabled) then
         state.isInNeighborhood = false
-
         return
     end
-
     local wasInNeighborhood = state.isInNeighborhood
     local isOnMap = C_Housing.IsOnNeighborhoodMap()
     local isInHouse = C_Housing.IsInsideHouseOrPlot()
     state.isInNeighborhood = isOnMap or isInHouse
+
     addon:Debug("Endeavors: CheckNeighborhoodZone - onMap:", isOnMap, "inHouse:", isInHouse, "was:", wasInNeighborhood, "now:", state.isInNeighborhood)
 
     if state.isInNeighborhood and not wasInNeighborhood then
@@ -69,6 +69,7 @@ end
 
 function EndeavorsData:OnEnterNeighborhood()
     addon:Debug("Endeavors: entered neighborhood")
+
     C_Housing.GetPlayerOwnedHouses()
 
     if addon.db and addon.db.endeavors and addon.db.endeavors.showEndeavorProgress then
@@ -76,13 +77,16 @@ function EndeavorsData:OnEnterNeighborhood()
     end
 
     state.maxHouseLevel = C_Housing.GetMaxHouseLevel() or 0
+
     addon:FireEvent("ENDEAVORS_ZONE_CHANGED", true)
 end
 
 function EndeavorsData:OnLeaveNeighborhood()
     addon:Debug("Endeavors: left neighborhood")
+
     self:StopInitiativePoll()
     houseListRetryCount = 0
+
     state.hasHouse = false
     state.houseGUID = nil
     state.houseLevel = 0
@@ -96,6 +100,7 @@ function EndeavorsData:OnLeaveNeighborhood()
     wipe(state.taskSnapshots)
     state.lastNeighborhoodGUID = nil
     state.lastCycleID = nil
+
     addon:FireEvent("ENDEAVORS_ZONE_CHANGED", false)
 end
 
@@ -106,7 +111,6 @@ local function OnHouseListUpdated(houseInfoList)
         state.hasHouse = false
         state.houseGUID = nil
         addon:FireEvent("ENDEAVORS_HOUSE_LEVEL_UPDATED")
-
         return
     end
 
@@ -126,12 +130,10 @@ local function OnHouseListUpdated(houseInfoList)
         houseListRetryCount = houseListRetryCount + 1
         addon:Debug("Endeavors: neighborhoodGUID nil, retry", houseListRetryCount)
         C_Timer.After(1.0, function()
-
             if state.isInNeighborhood then
                 C_Housing.GetPlayerOwnedHouses()
             end
         end)
-
         return
     end
 
@@ -139,7 +141,6 @@ local function OnHouseListUpdated(houseInfoList)
         state.hasHouse = false
         state.houseGUID = nil
         addon:FireEvent("ENDEAVORS_HOUSE_LEVEL_UPDATED")
-
         return
     end
 
@@ -158,14 +159,14 @@ local function OnHouseLevelFavorUpdated(houseLevelFavor)
     if not state.isInNeighborhood then return end
     if not houseLevelFavor then return end
     if houseLevelFavor.houseGUID ~= state.houseGUID then return end
+
     state.houseLevel = houseLevelFavor.houseLevel or 0
     state.houseFavor = houseLevelFavor.houseFavor or 0
-
     if state.maxHouseLevel <= 0 then
         state.maxHouseLevel = C_Housing.GetMaxHouseLevel() or 0
     end
-
     state.isMaxLevel = state.maxHouseLevel > 0 and state.houseLevel >= state.maxHouseLevel
+
     state.houseFavorTotal = state.houseFavor
 
     if state.isMaxLevel then
@@ -209,20 +210,16 @@ local function DiffTaskProgress(info)
     end
 
     local hasChanges = false
-
     for _, task in ipairs(info.tasks) do
         local taskID = task.ID
-
         if taskID then
             local current, max
-
             if task.requirementsList then
                 for _, reqEntry in ipairs(task.requirementsList) do
                     current, max = ParseTaskProgress(reqEntry.requirementText)
                     if current and max then break end
                 end
             end
-
             if current and max then
                 local oldSnapshot = state.taskSnapshots[taskID]
                 local isCompleted = task.completed
@@ -230,7 +227,6 @@ local function DiffTaskProgress(info)
 
                 if oldSnapshot then
                     local delta = current - oldSnapshot.current
-
                     if delta > 0 or (isCompleted and not (prevProgress and prevProgress.completed)) then
                         hasChanges = true
                         state.sessionProgress[taskID] = {
@@ -263,13 +259,15 @@ end
 local function OnInitiativeUpdated()
     addon:Debug("Endeavors: OnInitiativeUpdated - isInNeighborhood:", state.isInNeighborhood)
     if not state.isInNeighborhood then return end
+
     local info = C_NeighborhoodInitiative.GetNeighborhoodInitiativeInfo()
     addon:Debug("Endeavors: info:", info ~= nil, "isLoaded:", info and info.isLoaded, "tasks:", info and info.tasks and #info.tasks or 0)
     if not info or not info.isLoaded then return end
+
     state.initiativeInfo = info
+
     local scopeChanged = info.neighborhoodGUID and info.currentCycleID
         and (state.lastNeighborhoodGUID ~= info.neighborhoodGUID or state.lastCycleID ~= info.currentCycleID)
-
     if scopeChanged then
         wipe(state.taskSnapshots)
         wipe(state.sessionProgress)
@@ -330,15 +328,12 @@ function EndeavorsData:IsMaxLevel()
 end
 
 function EndeavorsData:GetHouseXPProgress()
-
     if state.isMaxLevel then
         return 1, 1, true
     end
-
     if not state.houseFavorNeeded or state.houseFavorNeeded <= 0 then
         return 0, 1, false
     end
-
     return state.houseFavor, state.houseFavorNeeded, false
 end
 
@@ -353,7 +348,6 @@ end
 function EndeavorsData:GetTaskCompletionCount(taskID, taskName)
     local tasksByID = {}
     local info = state.initiativeInfo
-
     if info and info.tasks then
         for _, task in ipairs(info.tasks) do
             if task.ID then
@@ -363,7 +357,6 @@ function EndeavorsData:GetTaskCompletionCount(taskID, taskName)
     end
 
     local task = taskID and (tasksByID[taskID] or state.sessionProgress[taskID])
-
     if not task and taskName and info and info.tasks then
         for _, candidate in ipairs(info.tasks) do
             if candidate.taskName == taskName and (not candidate.supersedes or candidate.supersedes == 0) then
@@ -379,10 +372,8 @@ function EndeavorsData:GetTaskCompletionCount(taskID, taskName)
 
     local current = task
     local seen = {}
-
     while current and current.supersedes and current.supersedes ~= 0 do
         local currentID = current.ID
-
         if currentID then
             if seen[currentID] then break end
             seen[currentID] = true
@@ -405,18 +396,17 @@ function EndeavorsData:GetAvailableHouseXP()
     if not fn then return 0 end
     local ok, value = pcall(fn)
     if not ok or type(value) ~= "number" then return 0 end
-
     return value
 end
 
 function EndeavorsData:GetActiveTasks()
     if not state.initiativeDataFresh then return {} end
+
     local now = GetTime()
     local result = {}
 
     for taskID, entry in pairs(state.sessionProgress) do
         local age = now - entry.lastChangedTime
-
         if age < CONST.TASK_FADE_TIMEOUT and entry.delta > 0 and not entry.completed then
             result[#result + 1] = {
                 taskID = taskID,
@@ -469,19 +459,15 @@ function EndeavorsData:StartInitiativePoll()
     if initiativePollTicker then return end
     if not state.isInNeighborhood then return end
     initiativePollTicker = C_Timer.NewTicker(CONST.INITIATIVE_POLL_INTERVAL, function()
-
         if not state.isInNeighborhood then
             EndeavorsData:StopInitiativePoll()
-
             return
         end
-
         C_NeighborhoodInitiative.RequestNeighborhoodInitiativeInfo()
     end)
 end
 
 function EndeavorsData:StopInitiativePoll()
-
     if initiativePollTicker then
         initiativePollTicker:Cancel()
         initiativePollTicker = nil
@@ -495,34 +481,28 @@ function addon:OpenHousingDashboard(tabID, hideMainFrame)
         or C_PlayerInfo.IsPlayerNPERestricted() then
         return
     end
-
     if not HousingDashboardFrame then
         pcall(C_AddOns.LoadAddOn, "Blizzard_HousingDashboard")
     end
-
     if not HousingDashboardFrame then return end
 
     local function SetDashboardTab(dashboardFrame, tab)
         local setTab = dashboardFrame and dashboardFrame.SetTab
         if type(setTab) ~= "function" or tab == nil then return false end
-
         return pcall(setTab, dashboardFrame, tab)
     end
 
     if hideMainFrame and self.MainFrame then
         self.MainFrame:Hide()
     end
-
     ShowUIPanel(HousingDashboardFrame)
     if not SetDashboardTab(HousingDashboardFrame, HousingDashboardFrame.houseInfoTab) then return end
     local contentFrame = HousingDashboardFrame.HouseInfoContent
         and HousingDashboardFrame.HouseInfoContent.ContentFrame
-
     if contentFrame then
         if not contentFrame.tabsInitialized then
             pcall(contentFrame.Initialize, contentFrame)
         end
-
         if contentFrame[tabID] then
             SetDashboardTab(contentFrame, contentFrame[tabID])
         end
@@ -538,6 +518,7 @@ addon:RegisterWoWEvent("ZONE_CHANGED_NEW_AREA", ScheduleZoneCheck)
 addon:RegisterWoWEvent("ZONE_CHANGED",          ScheduleZoneCheck)
 addon:RegisterWoWEvent("ZONE_CHANGED_INDOORS",  ScheduleZoneCheck)
 addon:RegisterWoWEvent("PLAYER_MAP_CHANGED",    ScheduleZoneCheck)
+
 addon:RegisterWoWEvent("PLAYER_ENTERING_WORLD", function()
     C_Timer.After(1.0, CheckNeighborhoodZone)
 end)
@@ -549,9 +530,11 @@ addon:RegisterWoWEvent("HOUSE_PLOT_ENTERED", function()
 end)
 
 addon:RegisterWoWEvent("HOUSE_PLOT_EXITED", ScheduleZoneCheck)
+
 addon:RegisterWoWEvent("PLAYER_HOUSE_LIST_UPDATED", OnHouseListUpdated)
 addon:RegisterWoWEvent("HOUSE_LEVEL_FAVOR_UPDATED", OnHouseLevelFavorUpdated)
 addon:RegisterWoWEvent("HOUSE_LEVEL_CHANGED", OnHouseLevelChanged)
+
 addon:RegisterWoWEvent("NEIGHBORHOOD_INITIATIVE_UPDATED", ScheduleInitiativeUpdate)
 addon:RegisterWoWEvent("INITIATIVE_TASKS_TRACKED_LIST_CHANGED", ScheduleInitiativeUpdate)
 addon:RegisterWoWEvent("INITIATIVE_TASKS_TRACKED_UPDATED", ScheduleInitiativeUpdate)

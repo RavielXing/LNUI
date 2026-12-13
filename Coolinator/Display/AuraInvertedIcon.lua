@@ -1,13 +1,17 @@
 local addonTable = select(2, ...)
+
 addonTable.Display.AuraInvertedIconMixin = {}
+
 local offsetSize = addonTable.Constants.nativeSize - 4
 local wrapperSize = 100
 
 function addonTable.Display.AuraInvertedIconMixin:OnLoad()
   self:SetSize(offsetSize, offsetSize)
   self:SetIgnoringChildrenForBounds(true)
+
   self:SetScript("OnShow", self.OnShow)
   self:SetScript("OnHide", self.OnHide)
+
   self.ButtonInit = function(auraButton)
     auraButton:SetCollapsesLayout(true)
     auraButton:SetMouseMotionEnabled(false)
@@ -43,6 +47,7 @@ function addonTable.Display.AuraInvertedIconMixin:OnLoad()
   self.Icon.Tint:SetAllPoints()
   self.Icon.Tint:Hide()
   self.iconWrapper.Icon = self.Icon
+
   self.Glow = addonTable.Utilities.InitFrameWithMixin(self.iconWrapper, addonTable.Display.GlowMixin)
   self.Glow:SetAllPoints(self.Icon)
   self.Glow:Hide()
@@ -63,7 +68,6 @@ function addonTable.Display.AuraInvertedIconMixin:GetDefaultSize()
 end
 
 function addonTable.Display.AuraInvertedIconMixin:ApplyPadding(horizontal, vertical)
-
   if addonTable.Utilities.IsAurasRestricted() then
     return
   end
@@ -75,13 +79,11 @@ function addonTable.Display.AuraInvertedIconMixin:ApplyPadding(horizontal, verti
         self.ButtonInit(auraButton)
         self.SizeButton(auraButton, self.details)
         auraButton:SetPoint("LEFT", self.AuraWrapper, "LEFT")
-
         if doneHelpful then
           self.AuraWrapper.helpfulPetSizing:SetPoint("LEFT", auraButton, "RIGHT")
         else
           self.AuraWrapper.helpfulSizing:SetPoint("LEFT", auraButton, "RIGHT")
         end
-
         doneHelpful = true
       end, candidateFilters = self.include},
       {initializeFrame = function(auraButton)
@@ -92,10 +94,12 @@ function addonTable.Display.AuraInvertedIconMixin:ApplyPadding(horizontal, verti
       end, candidateFilters = self.include},
       self.details.playerSourced
     )
+
   else
     self.SizeButton(self.helpfulButton, self.details)
     self.SizeButton(self.helpfulPetButton, self.details)
     self.SizeButton(self.harmfulButton, self.details)
+
     self.AuraWrapper.helpfulSizing:SetPoint("LEFT", self.helpfulButton, "RIGHT")
     self.AuraWrapper.helpfulPetSizing:SetPoint("LEFT", self.helpfulPetButton, "RIGHT")
     self.AuraWrapper.harmfulSizing:SetPoint("LEFT", self.harmfulButton, "RIGHT")
@@ -107,12 +111,13 @@ end
 function addonTable.Display.AuraInvertedIconMixin:Setup(details)
   self.details = details
   self.iconWrapper.details = details
+
   self.include = {
     includeSpellIDs = {[self.details.resource.spellID] = true},
     isFromPlayerOrPlayerPet = true,
   }
-  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
 
+  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
   if linked then
     for _, spellID in ipairs(linked) do
       self.include.includeSpellIDs[spellID] = true
@@ -132,10 +137,8 @@ function addonTable.Display.AuraInvertedIconMixin:Setup(details)
   else
     self.Glow:Hide()
   end
-
   self.Icon:SetDesaturated(details.whenInactive == "desaturate")
   self.Icon.Tint:SetShown(details.whenInactive == "tint")
-
   if details.whenInactive == "tint" then
     local color = details.tintColor
     self.Icon.Tint:SetVertexColor(color.r, color.g, color.b, color.a)
@@ -150,14 +153,12 @@ function addonTable.Display.AuraInvertedIconMixin:ApplySize()
 end
 
 function addonTable.Display.AuraInvertedIconMixin:OnShow()
-
   if self.index then
     addonTable.Display.SetAuraSlotsEnabled(self.index, true)
   end
 end
 
 function addonTable.Display.AuraInvertedIconMixin:OnHide()
-
   if self.index then
     addonTable.Display.SetAuraSlotsEnabled(self.index, false)
   end

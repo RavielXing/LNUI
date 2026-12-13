@@ -1,12 +1,12 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
+
 addonTable.BankTransferManagerMixin = {}
 
 function addonTable.BankTransferManagerMixin:OnLoad()
-
   if not C_Bank then
     return
   end
-
   self.allocatedSlots = {}
   self.queue = {}
 end
@@ -17,7 +17,6 @@ local function GetMatching(depositFlags, item)
     [Enum.BagSlotFlags.ExpansionCurrent] = xpac and xpac == LE_EXPANSION_LEVEL_CURRENT or false,
     [Enum.BagSlotFlags.ExpansionLegacy] = xpac and xpac ~= LE_EXPANSION_LEVEL_CURRENT or false,
   }
-
   for flag, state in pairs(expansionFlags) do
     if FlagsUtil.IsSet(depositFlags, flag) then
       if not state then
@@ -34,29 +33,24 @@ local function GetMatching(depositFlags, item)
     [Enum.BagSlotFlags.ClassJunk] = item.quality == 0,
   }
   local typesSet = false
-
   for flag, state in pairs(typeFlags) do
     if FlagsUtil.IsSet(depositFlags, flag) then
       typesSet = true
-
       if state then
         return true
       end
     end
   end
-
   return not typesSet and depositFlags ~= 0 and depositFlags ~= Enum.BagSlotFlags.DisableAutoSort
 end
 
 function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
-
   if not addonTable.ViewManagement.GetBankFrame():IsShown() then
     return
   end
-
   ClearCursor()
-  local location = {bagID = bagID, slotIndex = slotID}
 
+  local location = {bagID = bagID, slotIndex = slotID}
   if not C_Item.DoesItemExist(location) or C_Item.IsLocked(location) then
     return
   end
@@ -70,7 +64,6 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
 
   local tabData, indexes
   local bankFrame = addonTable.ViewManagement.GetBankFrame()
-
   if bankFrame.Character:IsVisible() then
     tabData = Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bankTabs
     indexes = Syndicator.Constants.AllBankIndexes
@@ -85,7 +78,6 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
   local match
 
   local function CheckTargets(targets)
-
     for index, item in ipairs(targets) do
       if (self.allocatedSlots[item.bagID] == nil or not self.allocatedSlots[item.bagID][item.slotID]) and (
         item.itemID == nil or (item.itemID == source.itemID and item.itemCount < stackLimit)
@@ -97,7 +89,6 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
   end
 
   local function CheckStackTargets(targets)
-
     for index, item in ipairs(targets) do
       if (self.allocatedSlots[item.bagID] == nil or not self.allocatedSlots[item.bagID][item.slotID]) and (
         item.itemID ~= nil and item.itemID == source.itemID and item.itemCount < stackLimit
@@ -108,22 +99,20 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
     end
   end
 
+  -- Tabs with specific items in them prioritised
   for tabIndex, tabDetails in ipairs(tabData) do
     local targets = addonTable.Transfers.GetBagsSlots({tabDetails.slots}, {indexes[tabIndex]})
     CheckStackTargets(targets)
-
     if match then
       break
     end
   end
-
+  -- Then scan for tabs with matching settings
   if not match then
     for tabIndex, tabDetails in ipairs(tabData) do
       local targets = addonTable.Transfers.GetBagsSlots({tabDetails.slots}, {indexes[tabIndex]})
-
       if GetMatching(tabDetails.depositFlags, source) then
         CheckTargets(targets)
-
         if match then
           break
         end
@@ -131,17 +120,18 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
     end
   end
 
+  -- Fallback to current view
   if not match then
     local targets = addonTable.Transfers.GetCurrentBankSlots()
     CheckTargets(targets)
   end
-
   C_Container.PickupContainerItem(bagID, slotID)
-
   if match then
     self.allocatedSlots[match.bagID] = self.allocatedSlots[match.bagID] or {}
     self.allocatedSlots[match.bagID][match.slotID] = true
+
     C_Container.PickupContainerItem(match.bagID, match.slotID)
+
     Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate", self.BagUpdate, self)
     Syndicator.CallbackRegistry:RegisterCallback("WarbandBankCacheUpdate", self.BagUpdate, self)
 
@@ -157,28 +147,23 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
 end
 
 function addonTable.BankTransferManagerMixin:BagUpdate()
-
   if not BankPanel:IsShown() then
     self.allocatedSlots = {}
   end
-
   if #self.queue > 0 then
     local item = table.remove(self.queue)
     self:Queue(item.bagID, item.slotID)
   end
-
   for bagID, slots in pairs(self.allocatedSlots) do
     for slotID, state in pairs(slots) do
       if C_Item.DoesItemExist({bagID = bagID, slotIndex = slotID}) then
         slots[slotID] = nil
       end
     end
-
     if next(slots) == nil then
       self.allocatedSlots[bagID] = nil
     end
   end
-
   if next(self.allocatedSlots) == nil then
     Syndicator.CallbackRegistry:UnregisterCallback("BagCacheUpdate", self)
     Syndicator.CallbackRegistry:UnregisterCallback("WarbandBankCacheUpdate", self)

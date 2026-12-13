@@ -1,6 +1,6 @@
 local addonTable = select(2, ...)
-addonTable.Display.SpacerMixin = {}
 
+addonTable.Display.SpacerMixin = {}
 function addonTable.Display.SpacerMixin:OnLoad()
 end
 

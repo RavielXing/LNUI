@@ -1,14 +1,13 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.GetRectFromRegion(region, scale, anchor, shouldScaleAnchor)
   local width = region.width * scale * addonTable.Assets.BarBordersSize.width
   local height = region.height * scale * addonTable.Assets.BarBordersSize.height
   local left, bottom
-
   if not shouldScaleAnchor then
     scale = 1
   end
-
   if anchor[1] == "BOTTOMLEFT" then
     left = anchor[2] and anchor[2] * scale or 0
     bottom = anchor[3] and anchor[3] * scale or 0
@@ -37,7 +36,6 @@ function addonTable.Utilities.GetRectFromRegion(region, scale, anchor, shouldSca
     left = -width / 2
     bottom = -height / 2
   end
-
   return {left = left, bottom = bottom, width = width, height = height}
 end
 
@@ -46,14 +44,12 @@ function addonTable.Utilities.GenerateRects(design)
   local left, right, top, bottom
 
   local function CacheSize(rect)
-
     if left == nil then
       left = rect.left
       bottom = rect.bottom
       right = rect.left + rect.width
       top = rect.bottom + rect.height
     end
-
     left = math.min(left, rect.left)
     bottom = math.min(bottom, rect.bottom)
     top = math.max(rect.bottom + rect.height, top)
@@ -86,18 +82,16 @@ function addonTable.Utilities.GenerateRects(design)
       right = addonTable.Assets.BarBordersSize.width / 2
       left = -right
     end
-
     if top == bottom then
       top = addonTable.Assets.BarBordersSize.height / 2
       bottom = -top
     end
-
     stack = {left = left, bottom = bottom, width = (right - left), height = (top - bottom)}
   else
     stack = {left = 0, bottom = 0, width = 0, height = 0}
   end
-
   hit = CopyTable(stack)
+
   local stackWidth, stackHeight = stack.width * 1.1, stack.height * 1.2
   stack.left = stack.left - (stackWidth - stack.width) / 2
   stack.bottom = stack.bottom - (stackHeight - stack.height) / 2
@@ -137,7 +131,6 @@ function addonTable.Utilities.ConvertRectToWidget(rect)
   end
 
   local anchor
-
   if point == "" then
     anchor = {}
   elseif x == 0 and y == 0 then

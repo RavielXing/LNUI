@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 SLASH_MOUNTJOURNALENHANCED1, SLASH_MOUNTJOURNALENHANCED2 = '/mountjournalenhanced', '/mje'
 
 local function printHelp()
@@ -19,25 +20,19 @@ function SlashCmdList.MOUNTJOURNALENHANCED(input)
         ADDON:OpenOptions()
     else
         local setMount, setYear, setMonth, setDay = string.match(input, "set date (.+) (%d%d%d%d)-(%d%d)-(%d%d)")
-
         if setMount then
             local spellId = string.match(input, "mount:(%d+):")
-
             if not spellId then
                 spellId = string.match(input, "spell:(%d+):")
             end
-
             if not spellId then
                 spellId = C_Spell.GetSpellIDForSpellIdentifier(setMount)
             end
-
             if spellId then
                 local mountId = C_MountJournal.GetMountFromSpell(spellId)
-
                 if mountId then
                     ADDON:SetLearnedDate(mountId, setYear + 0, setMonth + 0, setDay + 0)
                     print("learned date set.")
-
                     return
                 end
             end

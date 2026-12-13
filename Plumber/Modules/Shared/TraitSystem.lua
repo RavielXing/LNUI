@@ -1,20 +1,26 @@
 local _, addon = ...
 local API = addon.API;
 
+
 if not (C_Traits and C_Traits.GetNodeInfo) then
 	function API.HasAnyPurchasableTraitInSystem()
 		return false;
 	end
 end
 
+
 local Def = {
 	Art = "Interface/AddOns/Plumber/Art/Frame/TraitSystem.png",
 	ButtonSize = 40,
 	ButtonGap = 10,
 };
+
+
 local SharedNodeFocusSolver;
 local CommitUtil = CreateFrame("Frame");
 local Easing_OutQuart = addon.EasingFunctions.outQuart;
+
+
 local NodeButtonMixin = {};
 do
 	function NodeButtonMixin:OnLoad()
@@ -31,6 +37,7 @@ do
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnDragStart", self.OnDragStart);
 		self:SetScript("OnClick", self.OnClick);
+
 
 		local function AnimSheen_OnPlay()
 			self.SheenMask:Show();
@@ -53,7 +60,6 @@ do
 
 	function NodeButtonMixin:OnLeave()
 		self.ownerFrame:HoverNode();
-
 		if self.entryIDs or self.isFlyoutButton then
 			if not self.ownerFrame:IsNodeFlyoutFocused(self) then
 				self.ownerFrame:CloseNodeFlyout();
@@ -62,10 +68,10 @@ do
 	end
 
 	function NodeButtonMixin:OnDragStart()
+
 	end
 
 	function NodeButtonMixin:OnFocused()
-
 		if self.entryIDs then
 			self.ownerFrame:ShowNodeFlyout(self);
 		else
@@ -91,9 +97,9 @@ do
 		self.maxRanks = entryInfo.maxRanks;
 
 		if self.entryType ~= 0 then
-			if entryInfo.type == 1 then
+			if entryInfo.type == 1 then --SpendSquare
 				self:SetSquare();
-			elseif entryInfo.type == 2 then
+			elseif entryInfo.type == 2 then --SpendCircle
 				self:SetCircle();
 			end
 		end
@@ -129,6 +135,8 @@ do
 	end
 
 	function NodeButtonMixin:SetVisualState(visualState)
+		--0:Disabled  1:Yellow  2:Green
+
 		self.visualState = visualState;
 		local disabled = visualState == 0;
 
@@ -167,7 +175,6 @@ do
 	end
 
 	function NodeButtonMixin:CanPurchaseRank()
-
 		if self.nodeInfo then
 			if self.nodeInfo.canPurchaseRank and self:CanAfford() then
 				return true;
@@ -175,7 +182,6 @@ do
 				return self.entryID and self.entryID ~= self.nodeInfo.entryIDsWithCommittedRanks[1];
 			end
 		end
-
 		return false;
 	end
 
@@ -184,11 +190,9 @@ do
 	end
 
 	function NodeButtonMixin:IsSelectionNode()
-
 		if not self.nodeInfo then
 			self.nodeInfo = self.ownerFrame:GetNodeInfo(self.nodeID);
 		end
-
 		return self.nodeInfo and self.nodeInfo.type == 2;
 	end
 
@@ -215,7 +219,7 @@ do
 
 			self.entryID = entryID;
 
-			if nodeInfo.type == 2 and (not self.isFlyoutButton) then
+			if nodeInfo.type == 2 and (not self.isFlyoutButton) then  --Enum.TraitNodeType.Selection
 				self:SetHex();
 				self.entryIDs = nodeInfo.entryIDs;
 			else
@@ -227,9 +231,9 @@ do
 			self.maxRanks = entryInfo.maxRanks;
 
 			if self.entryType ~= 0 then
-				if entryInfo.type == 1 then
+				if entryInfo.type == 1 then --SpendSquare
 					self:SetSquare();
-				elseif entryInfo.type == 2 then
+				elseif entryInfo.type == 2 then --SpendCircle
 					self:SetCircle();
 				end
 			end
@@ -240,20 +244,20 @@ do
 
 		if self.entryIDs then
 			self:Refresh_SelectionNode(nodeInfo, playAnimation);
-
 			return
 		end
 
 		if self.isFlyoutButton then
 			self:Refresh_FlyoutButton(nodeInfo, playAnimation);
-
 			return
 		end
 
 		local currentRank = nodeInfo.currentRank or 0;
 		local ranksPurchased = nodeInfo.ranksPurchased or 0;
+
 		local isActive = ranksPurchased > 0;
 		self.isActive = isActive;
+
 		local visualState;
 		local rankText;
 		local useGreenGlow = false;
@@ -285,7 +289,6 @@ do
 					useGreenGlow = true;
 				end
 			end
-
 			self.RankText:SetTextColor(1, 0.82, 0);
 		end
 
@@ -299,8 +302,8 @@ do
 		local activeEntryID;
 		local committedEntryID;
 		local rankText;
-		local isEntryCommitted = false;
 
+		local isEntryCommitted = false;
 		if nodeInfo.entryIDsWithCommittedRanks then
 			local id = nodeInfo.entryIDsWithCommittedRanks[1];
 			committedEntryID = id;
@@ -321,6 +324,7 @@ do
 		end
 
 		self.selectedEntryID = committedEntryID;
+
 		local entryChanged;
 		local visualState;
 		local useGreenGlow = false;
@@ -331,7 +335,6 @@ do
 			visualState = 1;
 			rankText = currentRank;
 			self.RankText:SetTextColor(1, 0.82, 0);
-
 			if self.shouldPlaySheen then
 				self.shouldPlaySheen = nil;
 				self:PlaySheen();
@@ -339,7 +342,6 @@ do
 		else
 			entryChanged = activeEntryID ~= self.selectedEntryID;
 			self:SetEntry(self.selectedEntryID or activeEntryID or nodeInfo.entryIDs[1]);
-
 			if self:CanPurchaseRank() then
 				visualState = 2;
 				useGreenGlow = true;
@@ -351,7 +353,6 @@ do
 		if visualState ~= 0 and entryChanged then
 			if self.shouldPlaySheen then
 				self.shouldPlaySheen = nil;
-
 				if playAnimation then
 					self:PlaySheen();
 				end
@@ -374,7 +375,6 @@ do
 					if currentRank == 0 then
 						currentRank = totalIncreased;
 					end
-
 					increasedRanks = totalIncreased;
 					break
 				end
@@ -382,11 +382,9 @@ do
 		end
 
 		local committedEntryID;
-
 		if nodeInfo.entryIDsWithCommittedRanks then
 			for _, id in ipairs(nodeInfo.entryIDsWithCommittedRanks) do
 				committedEntryID = id;
-
 				if committedEntryID then
 					break
 				end
@@ -426,7 +424,6 @@ do
 	end
 
 	local function AddLine(oldText, newText)
-
 		if oldText then
 			return oldText.."\n"..newText
 		else
@@ -436,7 +433,6 @@ do
 
 	function NodeButtonMixin:ShowTooltip()
 		local name = C_Spell.GetSpellName(self.spellID);
-
 		if not name then
 			name = RETRIEVING_DATA;
 		end
@@ -444,8 +440,9 @@ do
 		local nodeInfo = self.ownerFrame:GetNodeInfo(self.nodeID);
 		local currentRank = nodeInfo.currentRank or 0;
 		local ranksPurchased = nodeInfo.ranksPurchased or 0;
-		local increasedRanks = nodeInfo.entryIDToRanksIncreased and nodeInfo.entryIDToRanksIncreased[self.entryID] or 0;
 
+		--Bonus Ranks
+		local increasedRanks = nodeInfo.entryIDToRanksIncreased and nodeInfo.entryIDToRanksIncreased[self.entryID] or 0;
 		if self.isFlyoutButton then
 			if nodeInfo.entryIDsWithCommittedRanks then
 				for _, _entryID in ipairs(nodeInfo.entryIDsWithCommittedRanks) do
@@ -470,8 +467,8 @@ do
 		local activeEntryID = self.entryID;
 		description = AddLine(description, " ");
 		description = API.ConvertTooltipInfoToOneString(description, "GetTraitEntry", activeEntryID, currentRank);
-		local nextEntryInfo = nodeInfo.nextEntry;
 
+		local nextEntryInfo = nodeInfo.nextEntry;  --(self.maxRanks and self.maxRanks > 1) and self.entryType ~= 1 and self.entryID; --self.nodeInfo.nextEntry;  --debug
 		if nextEntryInfo and currentRank > 0 then
 			description = AddLine(description, " ");
 			description = AddLine(description, TALENT_BUTTON_TOOLTIP_NEXT_RANK);
@@ -483,6 +480,7 @@ do
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
 		tooltip:SetText(name, 1, 1, 1);
 		tooltip:AddLine(description, 1, 1, 1, true);
+
 		local instructionText, r, g, b;
 
 		if self:CanPurchaseRank() then
@@ -495,16 +493,15 @@ do
 
 		if instructionText then
 			tooltip:AddLine(" ");
-
 			if InCombatLockdown() then
 				instructionText = addon.L["Error Change Trait In Combat"];
 				r, g, b = 1.000, 0.125, 0.125;
 			end
-
 			tooltip:AddLine(instructionText, r, g, b, true);
 		end
 
 		tooltip:Show();
+
 		self.UpdateTooltip = self.ShowTooltip;
 	end
 
@@ -527,16 +524,17 @@ do
 					self.ownerFrame:TryPurchaseSelectionNodeByIndex(self.nodeID, self.entryChoiceIndex);
 					self.ownerFrame:CloseNodeFlyout();
 				elseif self:IsSelectionNode() then
+					--self.ownerFrame:TryPurchaseSelectionNodeByIndex(self.nodeID);
 					return;
 				else
 					self.ownerFrame:TryPurchaseRank(self.nodeID);
 				end
-
 				PlaySound(SOUNDKIT.UI_CLASS_TALENT_LEARN_TALENT);
 			end
 		end
 	end
 end
+
 
 local TraitContainerMixin = {};
 do
@@ -548,11 +546,11 @@ do
 			Mixin(obj, NodeButtonMixin);
 			obj.ownerFrame = self;
 			obj:OnLoad();
-
 			return obj;
 		end
 
 		self.nodeButtonPool = API.CreateObjectPool(createObjectFunc);
+
 		local highlight = CreateFrame("Frame", nil, self);
 		self.SharedNodeHighlight = highlight;
 		highlight:Hide();
@@ -573,16 +571,18 @@ do
 		local configInfo = configID and C_Traits.GetConfigInfo(configID) or nil;
 		if not configInfo then return; end
 		self.configID = configID;
+
 		self.treeID = configInfo.treeIDs[1];
 		if not self.treeID then return; end
+
 		local treeNodes = C_Traits.GetTreeNodes(self.treeID);
+
 		local nodeIDs = {};
 		local nodePos = {};
 		local n = 0;
 
 		for _, nodeID in ipairs(treeNodes) do
 			local nodeInfo = self:GetNodeInfo(nodeID);
-
 			if nodeInfo then
 				nodePos[nodeID] = {nodeInfo.posX, nodeInfo.posY};
 				n = n + 1;
@@ -591,7 +591,7 @@ do
 		end
 
 		local function SortFunc(a, b)
-
+			-- Currently sort by posY, displays vertical layout horizontally
 			if nodePos[a][2] ~= nodePos[b][2] then
 				return nodePos[a][2] < nodePos[b][2];
 			end
@@ -604,6 +604,7 @@ do
 		end
 
 		table.sort(nodeIDs, SortFunc);
+
 		self:LoadNodeIDs(nodeIDs);
 	end
 
@@ -621,16 +622,15 @@ do
 
 		local totalWidth = math.max(Def.ButtonSize, offsetX - Def.ButtonGap);
 		self:SetWidth(totalWidth);
+
 		self:Refresh();
 	end
 
 	function TraitContainerMixin:Refresh()
-
 		if self.nodeButtonPool then
 			for _, nodeButton in self.nodeButtonPool:EnumerateActive() do
 				nodeButton:Refresh();
 			end
-
 			self:UpdateNodeFlyoutFrame();
 		end
 	end
@@ -640,6 +640,7 @@ do
 		f:Hide();
 		f:ClearAllPoints();
 		GameTooltip:Hide();
+
 		SharedNodeFocusSolver:SetParent(self);
 		SharedNodeFocusSolver:SetFocus(nodeButton);
 
@@ -647,7 +648,6 @@ do
 			f:SetParent(nodeButton);
 			f:SetPoint("TOPLEFT", nodeButton.Border, "TOPLEFT", 0, 0);
 			f:SetPoint("BOTTOMRIGHT", nodeButton.Border, "BOTTOMRIGHT", 0, 0);
-
 			if nodeButton.entryType == 1 then
 				f.Texture:SetTexCoord(0/1024, 128/1024, 384/1024, 512/1024);
 			elseif nodeButton.entryType == 2 then
@@ -655,33 +655,30 @@ do
 			elseif nodeButton.entryType == 0 then
 				f.Texture:SetTexCoord(256/1024, 384/1024, 384/1024, 512/1024);
 			end
-
 			f:SetAlpha(1);
 			f:Show();
+
+			--nodeButton:OnFocused();
 		end
 	end
 
 	function TraitContainerMixin:GetNodeInfo(nodeID)
-
 		if self.configID then
 			return C_Traits.GetNodeInfo(self.configID, nodeID);
 		end
 	end
 
 	function TraitContainerMixin:GetEntryInfo(entryID)
-
 		if self.configID then
 			return C_Traits.GetEntryInfo(self.configID, entryID);
 		end
 	end
 
 	function TraitContainerMixin:CanAffordNode(nodeID)
-
 		if self.configID and self.treeID and nodeID then
 			local treeCurrencyInfo = C_Traits.GetTreeCurrencyInfo(self.configID, self.treeID, false);
 			local costs = C_Traits.GetNodeCost(self.configID, nodeID);
 			local idToCost = {};
-
 			if costs and treeCurrencyInfo then
 				for _, cost in ipairs(costs) do
 					idToCost[cost.ID] = cost.amount;
@@ -691,7 +688,6 @@ do
 			end
 
 			local idToAmount = {};
-
 			for _, info in ipairs(treeCurrencyInfo) do
 				idToAmount[info.traitCurrencyID] = info.quantity;
 			end
@@ -707,18 +703,16 @@ do
 	end
 
 	function TraitContainerMixin:TryPurchaseRank(nodeID)
-
 		if self.configID and nodeID then
 			CommitUtil:TryPurchaseRank(self.configID, nodeID, self.shouldAutoCommit);
 		end
 	end
 
 	function TraitContainerMixin:TryPurchaseSelectionNodeByIndex(nodeID, entryChoiceIndex)
-
 		if self.configID and nodeID then
 			local entryID;
-			local nodeInfo = C_Traits.GetNodeInfo(self.configID, nodeID);
 
+			local nodeInfo = C_Traits.GetNodeInfo(self.configID, nodeID);
 			if nodeInfo and nodeInfo.entryIDs then
 				entryID = entryChoiceIndex and nodeInfo.entryIDs[entryChoiceIndex] or nodeInfo.entryIDs[1];
 			end
@@ -730,7 +724,6 @@ do
 	end
 
 	function TraitContainerMixin:TryRefundRank(nodeID)
-
 		if self.configID and nodeID then
 			CommitUtil:TryRefundRank(self.configID, nodeID, self.shouldAutoCommit);
 		end
@@ -741,17 +734,14 @@ do
 	end
 
 	function TraitContainerMixin:CloseNodeFlyout()
-
 		if self.NodeFlyoutFrame then
 			self.NodeFlyoutFrame:Hide();
 		end
 	end
 
 	function TraitContainerMixin:IsNodeFlyoutFocused(nodeButton)
-
 		if self.NodeFlyoutFrame then
 			if not self.NodeFlyoutFrame:IsVisible() then return end;
-
 			if self.NodeFlyoutFrame:IsMouseOver() then
 				return true;
 			end
@@ -775,7 +765,6 @@ do
 	end
 
 	function TraitContainerMixin:UpdateNodeFlyoutFrame()
-
 		if self.NodeFlyoutFrame and self.NodeFlyoutFrame:IsVisible() then
 			for _, button in ipairs(self.flyoutButtonPool:GetActiveObjects()) do
 				button:Refresh();
@@ -785,8 +774,8 @@ do
 
 	function TraitContainerMixin:ShowNodeFlyout(nodeButton)
 		if not nodeButton.entryIDs then return; end
-		local f = self.NodeFlyoutFrame;
 
+		local f = self.NodeFlyoutFrame;
 		if not f then
 			f = CreateFrame("Frame", nil, self);
 			self.NodeFlyoutFrame = f;
@@ -795,8 +784,8 @@ do
 			f:SetSize(80, 80);
 			f:SetAttribute("nodeignoremime", true);
 			f:SetClampedToScreen(true);
-			f:SetScript("OnLeave", function()
 
+			f:SetScript("OnLeave", function()
 				if not(f:IsMouseOver() or (f.owner and f.owner:IsVisible() and f.owner:IsMouseOver())) then
 					self:CloseNodeFlyout();
 				end
@@ -817,10 +806,8 @@ do
 				shadow:SetSize(128, 128);
 				shadow:SetTexture(Def.Art);
 				shadow:SetTexCoord(384/1024, 480/1024, 160/1024, 256/1024);
-
 				return obj
 			end
-
 			self.flyoutButtonPool = API.CreateObjectPool(FlyoutButton_Create);
 		end
 
@@ -830,6 +817,7 @@ do
 
 		f:ClearAllPoints();
 		self.flyoutButtonPool:Release();
+
 		local buttonSize = Def.ButtonSize;
 		local gapH = 4;
 		local offsetX = 0;
@@ -852,27 +840,25 @@ do
 		f:SetPoint("BOTTOM", nodeButton, "TOP", 0, -4 -bottomPadding);
 		f:SetFrameStrata("DIALOG");
 		f.owner = nodeButton;
+
 		local duration = 0.2;
 		local toScale = 1.5;
 
 		local function FlyoutFrame_OnUpdate(_self, elapsed)
 			_self.t = _self.t + elapsed;
 			local scale;
-
 			if _self.t < duration then
 				scale = Easing_OutQuart(_self.t, 1.0, toScale, duration);
 			else
 				scale = toScale;
 				_self:SetScript("OnUpdate", nil);
 			end
-
 			_self:SetScale(scale);
-			local alpha = _self.t * 8;
 
+			local alpha = _self.t * 8;
 			if alpha > 1 then
 				alpha = 1;
 			end
-
 			_self:SetAlpha(alpha);
 		end
 
@@ -883,13 +869,14 @@ do
 		f:Show();
 	end
 end
+
+
 do
 	function CommitUtil:IsCommittingInProcess()
 		return self.committingConfigID ~= nil;
 	end
 
 	function CommitUtil:StartCommitting(configID)
-
 		if (not configID) and (InCombatLockdown() or self:IsCommittingInProcess()) then
 			return;
 		end
@@ -900,6 +887,7 @@ do
 		self:SetScript("OnEvent", self.OnEvent);
 		self:RegisterEvent("TRAIT_CONFIG_UPDATED");
 		self:RegisterEvent("CONFIG_COMMIT_FAILED");
+
 		C_Traits.CommitConfig(configID);
 	end
 
@@ -909,17 +897,16 @@ do
 		self:SetScript("OnUpdate", nil);
 		self:UnregisterEvent("TRAIT_CONFIG_UPDATED");
 		self:UnregisterEvent("CONFIG_COMMIT_FAILED");
-
 		if self.commitResult == 1 then
+			--addon.CallbackRegistry:Trigger("TraitSystem.CommitSucceeded", configID);
 		elseif self.commitResult == 0 then
+			--addon.CallbackRegistry:Trigger("TraitSystem.CommitFailed", configID);
 		end
-
 		self.commitResult = nil;
 	end
 
 	function CommitUtil:OnUpdate_Committing(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t >= 1 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -928,16 +915,13 @@ do
 	end
 
 	function CommitUtil:OnEvent(event, ...)
-
 		if event == "TRAIT_CONFIG_UPDATED" then
 			local configID = ...
-
 			if configID == self.committingConfigID then
 				self.commitResult = 1;
 			end
 		elseif event == "CONFIG_COMMIT_FAILED" then
 			local configID = ...
-
 			if configID == self.committingConfigID then
 				self.commitResult = 0;
 			end
@@ -949,28 +933,23 @@ do
 	end
 
 	function CommitUtil:TryPurchaseRank(configID, nodeID, autoCommit)
-
 		if self:IsCommittingInProcess() then
 			return;
 		end
 
 		local success = C_Traits.PurchaseRank(configID, nodeID);
-
 		if success and autoCommit then
 			self:StartCommitting(configID);
 		end
-
 		return success;
 	end
 
 	function CommitUtil:TryPurchaseSelectionNode(configID, nodeID, entryID, autoCommit)
-
 		if self:IsCommittingInProcess() then
 			return;
 		end
 
 		local nodeInfo = C_Traits.GetNodeInfo(configID, nodeID);
-
 		if nodeInfo then
 			local isNewEntryIDValid;
 
@@ -984,6 +963,7 @@ do
 			end
 
 			if not isNewEntryIDValid then return end;
+
 			local canChangeEntry = true;
 
 			if nodeInfo.entryIDsWithCommittedRanks then
@@ -997,31 +977,27 @@ do
 
 			if canChangeEntry then
 				local success = C_Traits.SetSelection(configID, nodeID, entryID);
-
 				if success and autoCommit then
 					self:StartCommitting(configID);
 				end
-
 				return success;
 			end
 		end
 	end
 
 	function CommitUtil:TryRefundRank(configID, nodeID, autoCommit)
-
 		if self:IsCommittingInProcess() then
 			return;
 		end
 
 		local success = C_Traits.RefundRank(configID, nodeID);
-
 		if success and autoCommit then
 			self:StartCommitting(configID);
 		end
-
 		return success;
 	end
 end
+
 
 function addon.CreateTraitContainer(parent)
 	local f = CreateFrame("Frame", nil, parent);
@@ -1038,40 +1014,34 @@ end
 
 function API.HasAnyPurchasableTraitInSystem(systemID)
 	local configID = C_Traits.GetConfigIDBySystemID(systemID);
-
 	if not configID then
 		return false;
 	end
 
 	local configInfo = C_Traits.GetConfigInfo(configID);
 	local treeID = configInfo and configInfo.treeIDs and configInfo.treeIDs[1];
-
 	if not treeID then
 		return false;
 	end
 
 	local excludeStagedChanges = false;
 	local treeCurrencies = C_Traits.GetTreeCurrencyInfo(configID, treeID, excludeStagedChanges);
-
 	if #treeCurrencies <= 0 then
 		return false;
 	end
 
 	local unspentCurrency = treeCurrencies[1] and treeCurrencies[1].quantity or 0;
-
 	if unspentCurrency <= 0 then
 		return false;
 	end
 
 	local nodeIDs = C_Traits.GetTreeNodes(treeID);
-
 	for _nodeIndex, nodeID in ipairs(nodeIDs) do
 		local nodeCosts = C_Traits.GetNodeCost(configID, nodeID);
+		-- Assume only 1 type of currency is needed
 		local canAffordNode = (not nodeCosts) or (#nodeCosts == 0) or (unspentCurrency >= nodeCosts[1].amount);
-
 		if canAffordNode then
 			local nodeInfo = C_Traits.GetNodeInfo(configID, nodeID);
-
 			for _entryIndex, entryID in ipairs(nodeInfo.entryIDs) do
 				if C_Traits.CanPurchaseRank(configID, nodeID, entryID) then
 					return true;

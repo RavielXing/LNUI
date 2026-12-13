@@ -1,10 +1,13 @@
 local _, addon = ...
 local L = addon.L
+
 local Waypoints = {}
 addon.Waypoints = Waypoints
+
 local WAYPOINT_OWNER_GENERIC = addon.CONSTANTS.WAYPOINT_OWNER_GENERIC
 local _, _, _, interfaceVersion = GetBuildInfo()
 local SET_USER_WAYPOINT_RETURNS_RESULT = type(interfaceVersion) == "number" and interfaceVersion >= 120100
+
 local tomtomAvailable = false
 local activeTomTomUid = nil
 local activeWaypoint = nil
@@ -24,28 +27,23 @@ end
 local function ShowInvalidMapFeedback()
     local message = _G.MAP_PIN_INVALID_MAP or L["VENDOR_MAP_RESTRICTED"]
     local errorsFrame = _G.UIErrorsFrame
-
     if errorsFrame and type(errorsFrame.AddMessage) == "function" then
         local ok = pcall(errorsFrame.AddMessage, errorsFrame, message)
         if ok then return end
     end
-
     addon:Print(message)
 end
 
 local function ClearExistingWaypointState()
-
     if activeTomTomUid then
         if TomTom and type(TomTom.RemoveWaypoint) == "function" then
             pcall(TomTom.RemoveWaypoint, TomTom, activeTomTomUid)
         end
-
         activeTomTomUid = nil
     end
 
     local shouldClearNative = ownsNativeWaypoint and C_Map.HasUserWaypoint()
     ownsNativeWaypoint = false
-
     if shouldClearNative then
         isClearingWaypoint = true
         C_Map.ClearUserWaypoint()
@@ -79,22 +77,18 @@ function Waypoints:Set(mapID, normX, normY, title, options)
             crazy = true,
             from = "HousingCodex",
         })
-
         if ok and uid then
             ClearExistingWaypointState()
             activeTomTomUid = uid
             activeWaypoint = { mapID = mapID, x = normX, y = normY, title = title, owner = owner }
             FireWaypointChanged("set", owner)
-
             return true
         end
-
         addon:Debug("Waypoints: TomTom AddWaypoint failed, falling back to native")
     end
 
     if not C_Map.CanSetUserWaypointOnMap(mapID) then
         ShowInvalidMapFeedback()
-
         return false
     end
 
@@ -103,24 +97,21 @@ function Waypoints:Set(mapID, normX, normY, title, options)
     isSettingWaypoint = true
     local callSucceeded, wasSet = pcall(C_Map.SetUserWaypoint, point)
     isSettingWaypoint = false
-
     if not callSucceeded or wasSet == false or (SET_USER_WAYPOINT_RETURNS_RESULT and wasSet ~= true) then
         ShowInvalidMapFeedback()
-
         return false
     end
-
     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
     ownsNativeWaypoint = true
     activeWaypoint = { mapID = mapID, x = normX, y = normY, title = title, owner = owner }
     FireWaypointChanged("set", owner)
-
     return true
 end
 
 function Waypoints:Clear(options)
     local owner = GetWaypointOwner(options)
     local hadWaypoint = activeTomTomUid ~= nil or ownsNativeWaypoint or activeWaypoint ~= nil
+
     ClearExistingWaypointState()
 
     if hadWaypoint then
@@ -134,7 +125,6 @@ end
 
 function Waypoints:GetHyperlink()
     if self:IsTomTomActive() then return nil end
-
     return C_Map.HasUserWaypoint() and C_Map.GetUserWaypointHyperlink() or nil
 end
 
@@ -148,8 +138,10 @@ local function ReconcileOwnership()
     end
 
     if not C_Map.HasUserWaypoint() then return DropOwnership() end
+
     local point = C_Map.GetUserWaypoint()
     if not point or not point.position or not activeWaypoint then return DropOwnership() end
+
     local x, y = point.position.x, point.position.y
     local EPSILON = addon.CONSTANTS.WAYPOINT_MATCH_EPSILON
     if x == nil or y == nil
@@ -164,6 +156,7 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
     tomtomAvailable = (TomTom ~= nil
         and type(TomTom.AddWaypoint) == "function"
         and type(TomTom.RemoveWaypoint) == "function")
+
     addon:Debug("Waypoints: TomTom " .. (tomtomAvailable and "available" or "not found"))
 
     if not waypointEventRegistered then

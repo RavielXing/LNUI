@@ -22,7 +22,7 @@
 					</MaskedTextures>
 				</MaskTexture>
 				<FontString parentKey="Label" inherits="GameFontNormal" justifyH="LEFT" spacing="2" maxLines="2">
-					<Size x="216" y="38"/>	
+					<Size x="216" y="38"/>	<!--  width-120  -->
 					<Anchors>
 						<Anchor point="LEFT" relativeKey="$parent" relativePoint="LEFT" x="64" y="0"/>
 					</Anchors>

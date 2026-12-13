@@ -1,21 +1,25 @@
 local _, addon = ...
+
 local UIParentTracker;
 
 local function TempFix_RestoreActionBarEndCaps()
+	--Something happened in 12.0.5 causing EndCaps (gryphons) to appear after Hide/Show UI
+	--BorderArt seems unaffected
+
 	MainActionBar.EndCaps:SetShown(MainActionBar.BorderArt:IsShown());
 end
 
 local function OnEvent()
+	-- Just one UPDATE_OVERRIDE_ACTIONBAR
 	TempFix_RestoreActionBarEndCaps();
 end
 
 local function EnableModule(state)
-
 	if state then
 		if not UIParentTracker then
 			UIParentTracker = CreateFrame("Frame", nil, UIParent);
-			UIParentTracker:SetScript("OnShow", function()
 
+			UIParentTracker:SetScript("OnShow", function()
 				if UIParentTracker.enabled then
 					TempFix_RestoreActionBarEndCaps();
 				end
@@ -23,7 +27,6 @@ local function EnableModule(state)
 
 			UIParentTracker:SetScript("OnEvent", OnEvent);
 		end
-
 		UIParentTracker.enabled = true;
 		UIParentTracker:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR");
 		TempFix_RestoreActionBarEndCaps();
@@ -34,6 +37,7 @@ local function EnableModule(state)
 		end
 	end
 end
+
 do
 	local moduleData = {
 		name = addon.L["ModuleName BlizzFixActionBarArt"],
@@ -45,5 +49,6 @@ do
 			"Housing",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

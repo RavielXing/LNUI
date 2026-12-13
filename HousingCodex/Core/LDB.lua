@@ -1,6 +1,8 @@
 local ADDON_NAME, addon = ...
+
 addon.LDB = {}
 local LDB = addon.LDB
+
 local L = addon.L
 local dataObject = nil
 local libDBIcon = nil
@@ -8,6 +10,7 @@ local brokerPopup = nil
 
 local function CreateBrokerPopup()
     if brokerPopup then return brokerPopup end
+
     local popup = CreateFrame("Frame", "HousingCodexBrokerPopup", UIParent, "BackdropTemplate")
     popup:SetSize(220, 168)
     popup:SetFrameStrata("DIALOG")
@@ -17,7 +20,9 @@ local function CreateBrokerPopup()
     popup:Hide()
     popup:SetClampedToScreen(true)
     popup:EnableMouse(true)
+
     tinsert(UISpecialFrames, "HousingCodexBrokerPopup")
+
     local title = addon:CreateFontString(popup, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOP", 0, -10)
     title:SetText(L["LDB_POPUP_TITLE"])
@@ -35,7 +40,6 @@ local function CreateBrokerPopup()
             addon.db.settings[self.settingsKey] = self:GetChecked()
             LDB:UpdateText()
         end)
-
         return check
     end
 
@@ -46,33 +50,28 @@ local function CreateBrokerPopup()
         CreatePopupCheckbox(popup, -100, L["LDB_POPUP_TOTAL_ITEMS"], "ldbShowTotal"),
         CreatePopupCheckbox(popup, -124, L["LDB_POPUP_PERCENT"], "ldbShowPercent"),
     }
-    brokerPopup = popup
 
+    brokerPopup = popup
     return popup
 end
 
 local function ToggleBrokerPopup(anchorFrame)
-
     if brokerPopup and brokerPopup:IsShown() then
         brokerPopup:Hide()
-
         return
     end
 
     if InCombatLockdown() then
         addon:Print(L["COMBAT_LOCKDOWN_MESSAGE"])
-
         return
     end
 
     local popup = CreateBrokerPopup()
-
     for _, check in ipairs(popup.checks) do
         check:SetChecked(addon.db.settings[check.settingsKey])
     end
 
     popup:ClearAllPoints()
-
     if anchorFrame and anchorFrame.GetCenter then
         popup:SetPoint("TOP", anchorFrame, "BOTTOM", 0, -5)
     else
@@ -85,7 +84,6 @@ local function ToggleBrokerPopup(anchorFrame)
 end
 
 local function HandleClick(clickedFrame, button)
-
     if button == "LeftButton" then
         if IsAltKeyDown() then
             ToggleBrokerPopup(clickedFrame)
@@ -95,19 +93,15 @@ local function HandleClick(clickedFrame, button)
     elseif button == "RightButton" then
         if InCombatLockdown() then
             addon:Print(L["COMBAT_LOCKDOWN_MESSAGE"])
-
             return
         end
-
         if IsShiftKeyDown() then
             if addon.MainFrame then
                 addon.MainFrame:Show()
                 addon.Tabs:SelectTab("PROGRESS")
             end
-
             return
         end
-
         if addon.Settings then
             addon.Settings:Open()
         end
@@ -124,11 +118,13 @@ local function ShowTooltip(tooltip)
         local decorPct = decorTotal > 0 and (decorCollected / decorTotal * 100) or 0
         local roomsCollected = addon:GetRoomCollectedCount()
         local roomsTotal = addon:GetRoomRecordCount()
+
         tooltip:AddLine(" ")
         tooltip:AddLine(L["LDB_TOOLTIP_DECOR_HEADER"], 1, 0.82, 0, 1)
         tooltip:AddDoubleLine(L["LDB_POPUP_UNIQUE"], string.format("%d / %d (%.1f%%)", decorCollected, decorTotal, decorPct), 0.8, 0.8, 0.8, 0.4, 0.9, 0.4)
         tooltip:AddDoubleLine(L["LDB_POPUP_ROOMS"], string.format("%d / %d", roomsCollected, roomsTotal), 0.8, 0.8, 0.8, 0.5, 0.8, 1.0)
         tooltip:AddDoubleLine(L["LDB_POPUP_TOTAL_OWNED"], tostring(addon:GetVisibleTotalDecorOwnedCount()), 0.8, 0.8, 0.8, 0.95, 0.85, 0.3)
+
         tooltip:AddDoubleLine(L["LDB_TOOLTIP_WISHLIST"], string.format(L["LDB_TOOLTIP_WISHLIST_COUNT"], addon:GetWishlistCount()), 0.8, 0.8, 0.8, 0.9, 0.55, 0.3)
     end
 
@@ -141,10 +137,13 @@ end
 
 function LDB:Initialize()
     if dataObject then return end
+
     local LibStub = _G.LibStub
     if not LibStub then return end
+
     local LDBLib = LibStub:GetLibrary("LibDataBroker-1.1", true)
     if not LDBLib then return end
+
     dataObject = LDBLib:NewDataObject(ADDON_NAME, {
         type = "data source",
         icon = "Interface\\AddOns\\HousingCodex\\HC",
@@ -152,9 +151,10 @@ function LDB:Initialize()
         OnClick = HandleClick,
         OnTooltipShow = ShowTooltip,
     })
-    addon:Debug("LDB data object created")
-    libDBIcon = LibStub("LibDBIcon-1.0", true)
 
+    addon:Debug("LDB data object created")
+
+    libDBIcon = LibStub("LibDBIcon-1.0", true)
     if libDBIcon then
         addon.db.minimap = addon.db.minimap or {}
         libDBIcon:Register(ADDON_NAME, dataObject, addon.db.minimap)
@@ -180,11 +180,10 @@ end
 
 function LDB:UpdateText()
     if not dataObject then return end
-    local settings = addon.db and addon.db.settings
 
+    local settings = addon.db and addon.db.settings
     if not settings then
         dataObject.text = ""
-
         return
     end
 
@@ -219,7 +218,6 @@ function LDB:UpdateText()
 end
 
 local updatePending = false
-
 local function DebouncedRefresh()
     if updatePending then return end
     updatePending = true

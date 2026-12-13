@@ -1,6 +1,7 @@
 local _, addon = ...
 local L = addon.L
 local PVP_ACHIEVEMENT_CATEGORY_ID = addon.CONSTANTS.PVP_ACHIEVEMENT_CATEGORY_ID
+
 local PVP_SOURCE_CATEGORY_INFO = {
     ["achievements"] = {
         icon = "Interface\\Icons\\Achievement_General",
@@ -18,13 +19,16 @@ local PVP_SOURCE_CATEGORY_INFO = {
         order = 3,
     },
 }
+
 local PVP_VENDOR_NPC_IDS = {
     [254603] = true,
     [254606] = true,
     [219217] = true,
     [13217]  = true,
 }
+
 local PVP_DROP_KEYWORDS = {}
+
 addon.pvpHierarchy = {}
 addon.pvpIndexBuilt = false
 addon.pvpCategoryProgressCache = {}
@@ -38,30 +42,28 @@ function addon:GetPvPSourceCategoryInfo(category)
 end
 
 function addon:BuildPvPIndex()
-
     if not self.dataLoaded then
         self:Debug("Deferring BuildPvPIndex: data not loaded yet")
-
         return
     end
 
     if not self.AchievementSourceData then
         self:Debug("Cannot build PvP index: AchievementSourceData not loaded")
-
         return
     end
 
     local startTime = debugprofilestop()
+
     wipe(self.pvpHierarchy)
     wipe(self.pvpCategoryProgressCache)
-    local sourceCount, decorCount = 0, 0
-    local achievementSources = {}
 
+    local sourceCount, decorCount = 0, 0
+
+    local achievementSources = {}
     for achievementId, achievementData in pairs(self.AchievementSourceData) do
         local wowCategoryId = self:GetWoWAchievementCategory(achievementId)
         local isPvP = wowCategoryId == PVP_ACHIEVEMENT_CATEGORY_ID
             or (wowCategoryId == nil and achievementData.category == "PvP")
-
         if isPvP and achievementData.decorIds then
             local entry = {
                 sourceName    = addon:GetAchievementName(achievementId),
@@ -88,7 +90,6 @@ function addon:BuildPvPIndex()
             for zoneName, vendors in pairs(zones) do
                 for _, vendorData in ipairs(vendors) do
                     local npcId = vendorData.npcId
-
                     if npcId and PVP_VENDOR_NPC_IDS[npcId] and not vendorSeen[npcId] then
                         vendorSeen[npcId] = true
                         local entry = {
@@ -118,7 +119,6 @@ function addon:BuildPvPIndex()
         if self.DropSourceData and self.DropSourceData[dropCategory] then
             for sourceIndex, sourceData in ipairs(self.DropSourceData[dropCategory]) do
                 local name = sourceData.sourceName or ""
-
                 for _, keyword in ipairs(PVP_DROP_KEYWORDS) do
                     if name:find(keyword, 1, true) then
                         local entry = {
@@ -144,39 +144,35 @@ function addon:BuildPvPIndex()
 
     self.pvpIndexBuilt = true
     self:InvalidateProgressCache()
+
     self:Debug(string.format("Built PvP index: %d sources, %d decor items in %d ms",
         sourceCount, decorCount, math.floor(debugprofilestop() - startTime)))
 end
 
 function addon:GetSortedPvPCategories()
     local categories = {}
-
     for category in pairs(self.pvpHierarchy) do
         table.insert(categories, category)
     end
-
     table.sort(categories, function(a, b)
         local aInfo = PVP_SOURCE_CATEGORY_INFO[a]
         local bInfo = PVP_SOURCE_CATEGORY_INFO[b]
-
         return (aInfo and aInfo.order or 99) < (bInfo and bInfo.order or 99)
     end)
-
     return categories
 end
 
 function addon:GetPvPSourcesForCategory(category)
     local catData = self.pvpHierarchy[category]
-
     return catData and catData.sources or {}
 end
 
 function addon:GetPvPCategoryCollectionProgress(category)
     local cached = self.pvpCategoryProgressCache[category]
     if cached then return cached.owned, cached.total end
+
     local owned, total = 0, 0
     local seen = {}
-
     for _, source in ipairs(self:GetPvPSourcesForCategory(category)) do
         for _, decorId in ipairs(source.decorIds or {}) do
             if not seen[decorId] and self:ShouldDisplayDecor(decorId) then
@@ -188,7 +184,6 @@ function addon:GetPvPCategoryCollectionProgress(category)
     end
 
     self.pvpCategoryProgressCache[category] = { owned = owned, total = total }
-
     return owned, total
 end
 
@@ -213,11 +208,9 @@ end
 
 function addon:GetPvPSourceCount()
     local count = 0
-
     for _, catData in pairs(self.pvpHierarchy) do
         count = count + #catData.sources
     end
-
     return count
 end
 

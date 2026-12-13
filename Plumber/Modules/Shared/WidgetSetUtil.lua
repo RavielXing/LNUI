@@ -1,9 +1,12 @@
 local _, addon = ...
 local API = addon.API;
+
 local C_UIWidgetManager = C_UIWidgetManager;
+
 
 if not(C_UIWidgetManager and Enum.UIWidgetVisualizationType) then
 	function API.GetWidgetText(widgetType, widgetID, includeHidden)
+
 	end
 
 	function API.AddWidgetSetToTooltip(tooltip, widgetSetID)
@@ -11,9 +14,11 @@ if not(C_UIWidgetManager and Enum.UIWidgetVisualizationType) then
 	end
 end
 
+
 local VisualInfoGetter = {};
 do
 	local tbl = {
+		--IconAndText = C_UIWidgetManager.GetIconAndTextWidgetVisualizationInfo,
 		StatusBar = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo,
 		TextWithState = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo,
 		HorizontalCurrencies = C_UIWidgetManager.GetHorizontalCurrenciesWidgetVisualizationInfo,
@@ -23,7 +28,6 @@ do
 
 	for key, func in pairs(tbl) do
 		local widgetType = Enum.UIWidgetVisualizationType[key];
-
 		if widgetType then
 			VisualInfoGetter[widgetType] = func;
 		end
@@ -32,8 +36,8 @@ do
 	tbl = nil;
 end
 
-local function JoinText(delimiter, leftText, rightText)
 
+local function JoinText(delimiter, leftText, rightText)
 	if leftText then
 		if rightText then
 			return leftText..delimiter..rightText
@@ -46,17 +50,16 @@ local function JoinText(delimiter, leftText, rightText)
 end
 
 local function SortFunc_OrderIndex(a, b)
-
 	if a.orderIndex and b.orderIndex and a.orderIndex ~= b.orderIndex then
 		return a.orderIndex < b.orderIndex
 	end
-
 	return false
 end
 
-local Enum_State = Enum.WidgetEnabledState;
 
+local Enum_State = Enum.WidgetEnabledState;
 local function GetTextColorForEnabledState(enabledState)
+	--See Blizzard_UIWidgets/Mainline/Blizzard_UIWidgetTemplateBase.lua?L117
 
 	if not enabledState then
 		return NORMAL_FONT_COLOR
@@ -82,13 +85,12 @@ local function GetTextColorForEnabledState(enabledState)
 end
 
 local function GetWidgetText(widgetType, widgetID, includeHidden)
-
 	if VisualInfoGetter[widgetType] then
 		local loaded = true;
 		local info = VisualInfoGetter[widgetType](widgetID);
-
 		if info and (info.shownState == 1 or includeHidden) then
 			if widgetType == 22 then
+				--Spacer Type
 				return " ", HIGHLIGHT_FONT_COLOR, info.orderIndex
 			end
 
@@ -107,7 +109,6 @@ local function GetWidgetText(widgetType, widgetID, includeHidden)
 			if info.itemInfo and info.itemInfo.itemID then
 				local itemName, _, quality, _, _, _, _, _, _, itemTexture = C_Item.GetItemInfo(info.itemInfo.itemID);
 				itemName = info.itemInfo.overrideItemName or itemName;
-
 				if itemName then
 					text = JoinText(" ", text, string.format("|T%s:0:0|t %s", itemTexture, API.ColorizeTextByQuality(itemName, quality)));
 				else
@@ -122,14 +123,14 @@ local function GetWidgetText(widgetType, widgetID, includeHidden)
 			return text, GetTextColorForEnabledState(info.enabledState), info.orderIndex, loaded
 		end
 	else
+		--print("Unsupported Widget: ", widgetType, widgetID);
 	end
 end
-
 API.GetWidgetText = GetWidgetText;
+
 
 local function AddWidgetSetToTooltip(tooltip, widgetSetID)
 	local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
-
 	if widgets then
 		local text, color, orderIndex, loaded;
 		local isRetrievingData = false;
@@ -138,7 +139,6 @@ local function AddWidgetSetToTooltip(tooltip, widgetSetID)
 
 		for _, widget in ipairs(widgets) do
 			text, color, orderIndex, loaded = GetWidgetText(widget.widgetType, widget.widgetID);
-
 			if text then
 				n = n + 1;
 				tbl[n] = {
@@ -156,14 +156,12 @@ local function AddWidgetSetToTooltip(tooltip, widgetSetID)
 		if n > 0 then
 			table.sort(tbl, SortFunc_OrderIndex);
 			local r, g, b;
-
 			for _, v in ipairs(tbl) do
 				if v.color then
 					r, g, b = v.color:GetRGB();
 				else
 					r, g, b = 1, 1, 1;
 				end
-
 				tooltip:AddLine(v.text, r, g, b, true);
 			end
 		end
@@ -171,5 +169,4 @@ local function AddWidgetSetToTooltip(tooltip, widgetSetID)
 		return n > 0, isRetrievingData
 	end
 end
-
 API.AddWidgetSetToTooltip = AddWidgetSetToTooltip;

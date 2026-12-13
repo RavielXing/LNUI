@@ -7,7 +7,7 @@ U1RegisterAddon("MeetingStoneFoehn", {
     weakConflicts = { "GroupFinder", "LycheeGroup", "MeetingStone", "MeetingStoneEX" },
     icon = [[Interface\AddOns\MeetingStoneFoehn\Media\Logo.tga]],
     minimap = "LibDBIcon10_MeetingStone",
-    nopic = 1,
+    pics = 1,
     defaultEnable = 1,
     load = "NORMAL",
 });

@@ -1,17 +1,19 @@
 local _, addon = ...
+
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
+
 local CATEGORY_PANEL_WIDTH = CONSTS.HIERARCHY_PANEL_WIDTH
 local HIERARCHY_PADDING = CONSTS.HIERARCHY_PADDING
 local ROW_HEIGHT = CONSTS.HIERARCHY_ROW_HEIGHT
 local WISHLIST_STAR_SIZE = CONSTS.WISHLIST_STAR_SIZE_HIERARCHY
 local CATEGORY_BUTTON_HEIGHT = CONSTS.HIERARCHY_HEADER_HEIGHT
+
 local AchievementCategoryOnClick, AchievementCategoryOnEnter, AchievementCategoryOnLeave
 local AchievementRowOnMouseDown, AchievementRowOnEnter, AchievementRowOnLeave
 
 local function ApplyAchievementRowState(frame, isSelected)
     addon:ResetBackgroundTexture(frame.bg)
-
     if isSelected then
         frame.bg:SetColorTexture(unpack(COLORS.ROW_SELECTED))
         frame.selectionBorder:Show()
@@ -26,10 +28,12 @@ end
 
 local function InitializeAchievementRowFrame(frame)
     if frame.bg then return end
+
     local bg = frame:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetTexture("Interface\\Buttons\\WHITE8x8")
     frame.bg = bg
+
     local border = frame:CreateTexture(nil, "ARTWORK")
     border:SetWidth(CONSTS.SELECTION_BORDER_WIDTH)
     border:SetPoint("TOPLEFT", 0, 0)
@@ -37,6 +41,7 @@ local function InitializeAchievementRowFrame(frame)
     border:SetColorTexture(unpack(COLORS.GOLD))
     border:Hide()
     frame.selectionBorder = border
+
     local checkIcon = frame:CreateTexture(nil, "OVERLAY")
     checkIcon:SetSize(14, 14)
     checkIcon:SetPoint("LEFT", 8, 0)
@@ -44,6 +49,7 @@ local function InitializeAchievementRowFrame(frame)
     checkIcon:SetVertexColor(0.4, 0.9, 0.4, 1)
     checkIcon:Hide()
     frame.checkIcon = checkIcon
+
     local incompleteIcon = frame:CreateTexture(nil, "OVERLAY")
     incompleteIcon:SetSize(8, 8)
     incompleteIcon:SetPoint("LEFT", 11, 0)
@@ -51,16 +57,19 @@ local function InitializeAchievementRowFrame(frame)
     incompleteIcon:SetVertexColor(0.7, 0.5, 0.2, 0.8)
     incompleteIcon:Hide()
     frame.incompleteIcon = incompleteIcon
+
     local label = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", 28, 0)
     label:SetPoint("RIGHT", -80, 0)
     label:SetJustifyH("LEFT")
     label:SetWordWrap(false)
     frame.label = label
+
     local progress = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
     progress:SetPoint("RIGHT", -8, 0)
     progress:SetJustifyH("RIGHT")
     frame.progress = progress
+
     local wishlistStar = frame:CreateTexture(nil, "OVERLAY")
     wishlistStar:SetSize(WISHLIST_STAR_SIZE, WISHLIST_STAR_SIZE)
     wishlistStar:SetPoint("LEFT", 40, 0)
@@ -68,6 +77,7 @@ local function InitializeAchievementRowFrame(frame)
     wishlistStar:SetVertexColor(unpack(COLORS.GOLD))
     wishlistStar:Hide()
     frame.wishlistStar = wishlistStar
+
     frame:EnableMouse(true)
 end
 
@@ -84,8 +94,10 @@ end
 local function SetupAchievementRow(self, frame, elementData)
     frame.achievementID = elementData.achievementID
     frame.recordID = elementData.recordID
+
     local isComplete = addon:IsAchievementCompleted(elementData.achievementID)
     frame.isComplete = isComplete
+
     local isSelected = self.selectedAchievementID == elementData.achievementID and
         (not elementData.recordID or self.selectedRecordID == elementData.recordID)
     ApplyAchievementRowState(frame, isSelected)
@@ -97,11 +109,9 @@ local function SetupAchievementRow(self, frame, elementData)
     end
 
     local achievementName = addon:GetAchievementName(elementData.achievementID)
-
     if elementData.totalRewards and elementData.totalRewards > 1 then
         achievementName = achievementName .. " (" .. elementData.rewardIndex .. ")"
     end
-
     frame.label:SetText(achievementName)
     addon:SetFontSize(frame.label, 14, "")
 
@@ -114,23 +124,24 @@ local function SetupAchievementRow(self, frame, elementData)
     frame.progress:SetText(string.format("%d/%d", owned, total))
     local progressComplete = owned == total and total > 0
     frame.progress:SetTextColor(unpack(progressComplete and COLORS.PROGRESS_COMPLETE or COLORS.TEXT_TERTIARY))
+
     frame.elementData = elementData
     frame:SetScript("OnMouseDown", AchievementRowOnMouseDown)
     frame:SetScript("OnEnter", AchievementRowOnEnter)
     frame:SetScript("OnLeave", AchievementRowOnLeave)
 end
-
 addon.AchievementsTab = {}
 local AchievementsTab = addon.AchievementsTab
 local VALID_FILTERS = { all = true, incomplete = true, complete = true }
+
 Mixin(AchievementsTab, addon.TabBaseMixin)
 AchievementsTab.tabName = "AchievementsTab"
+
 AchievementCategoryOnClick = function(frame)
     AchievementsTab:SelectCategory(frame.categoryId)
 end
 
 AchievementCategoryOnEnter = function(frame)
-
     if AchievementsTab.selectedCategory ~= frame.categoryId then
         frame.bg:SetColorTexture(unpack(COLORS.PANEL_HOVER))
     end
@@ -142,7 +153,6 @@ end
 
 local function PreviewAchievement(recordID, achievementID)
     recordID = recordID or (addon:GetRecordsForAchievement(achievementID) or {})[1]
-
     if recordID then
         addon:FireEvent("RECORD_SELECTED", recordID)
     end
@@ -150,10 +160,8 @@ end
 
 AchievementRowOnMouseDown = function(frame, button)
     local elementData = frame.elementData
-
     if button == "RightButton" then
         addon.ContextMenu:ShowForAchievement(frame, elementData.achievementID, elementData.recordID)
-
         return
     end
 
@@ -168,15 +176,17 @@ end
 
 AchievementRowOnEnter = function(frame)
     if not frame.achievementID then return end
-
     if AchievementsTab.selectedAchievementID ~= frame.achievementID or AchievementsTab.selectedRecordID ~= frame.recordID then
         frame.bg:SetColorTexture(unpack(COLORS.ROW_BG_SOLID))
     end
 
     PreviewAchievement(frame.recordID, frame.achievementID)
+
     addon:AnchorTooltipToCursor(frame)
+
     local _, name, _, completed, month, day, year, description = GetAchievementInfo(frame.achievementID)
     local achievementName = name or addon:GetAchievementName(frame.achievementID)
+
     local r, g, b = 1, 1, 1
     if completed then r, g, b = 1, 0.82, 0 end
     GameTooltip:AddLine(achievementName, r, g, b)
@@ -186,24 +196,19 @@ AchievementRowOnEnter = function(frame)
     end
 
     local numCriteria = GetAchievementNumCriteria(frame.achievementID)
-
     if numCriteria and numCriteria > 0 then
         GameTooltip:AddLine(" ")
-
         for i = 1, numCriteria do
             local criteriaString, _, criteriaCompleted, quantity, reqQuantity, _, _, _, quantityString
                 = GetAchievementCriteriaInfo(frame.achievementID, i)
-
             if criteriaString then
                 if criteriaCompleted then
                     GameTooltip:AddLine("  |cff00ff00" .. criteriaString .. "|r")
                 elseif reqQuantity and reqQuantity > 1 then
                     local progressText = quantityString
-
                     if not progressText and quantity then
                         progressText = quantity .. "/" .. reqQuantity
                     end
-
                     if progressText then
                         GameTooltip:AddLine("  |cff808080- " .. criteriaString .. " (" .. progressText .. ")|r")
                     else
@@ -227,8 +232,10 @@ end
 
 AchievementRowOnLeave = function(frame)
     GameTooltip:Hide()
+
     ApplyAchievementRowState(frame, AchievementsTab.selectedAchievementID == frame.achievementID and
         (not frame.recordID or AchievementsTab.selectedRecordID == frame.recordID))
+
     PreviewAchievement(AchievementsTab.selectedRecordID, AchievementsTab.selectedAchievementID)
 end
 
@@ -248,6 +255,7 @@ AchievementsTab.filterButtons = {}
 AchievementsTab.emptyState = nil
 AchievementsTab.noCategoryState = nil
 AchievementsTab.noResultsState = nil
+
 AchievementsTab.selectedCategory = nil
 AchievementsTab.selectedAchievementID = nil
 AchievementsTab.selectedRecordID = nil
@@ -256,19 +264,26 @@ AchievementsTab.filterContainer = nil
 
 function AchievementsTab:Create(parent)
     if self.frame then return end
+
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetAllPoints()
     frame:Hide()
     self.frame = frame
+
     self:CreateToolbar(frame)
+
     self:CreateCategoryPanel(frame)
+
     self:CreateAchievementPanel(frame)
+
     self:CreateEmptyStates()
+
     addon:Debug("AchievementsTab created")
 end
 
 function AchievementsTab:Show()
     if not self.frame then return end
+
     local skipRefresh = self.ownershipRefreshedThisShow
     self.ownershipRefreshedThisShow = nil
 
@@ -281,12 +296,10 @@ function AchievementsTab:Show()
 
     if self.pendingNavigation then
         self.pendingNavigation = nil
-
         return
     end
 
     local saved = GetAchievementsDB()
-
     if saved then
         self.selectedCategory = saved.selectedCategory
         self.selectedAchievementID = saved.selectedAchievementID
@@ -297,7 +310,6 @@ function AchievementsTab:Show()
 end
 
 function AchievementsTab:Hide()
-
     if self.frame then
         self.frame:Hide()
     end
@@ -316,6 +328,7 @@ end
 
 function AchievementsTab:RefreshDisplay()
     addon:CountDebug("rebuild", "AchievementsTab")
+
     local filter = self:GetCompletionFilter()
     local searchText = self:GetActiveSearchText()
     local visCache = self:BuildAchievementVisibilityCache(filter, searchText)
@@ -327,31 +340,24 @@ end
 
 function AchievementsTab:SetCompletionFilter(filterKey, skipRefresh)
     if not VALID_FILTERS[filterKey] then filterKey = "all" end
-
     for key, btn in pairs(self.filterButtons) do
         btn:SetActive(key == filterKey)
     end
-
     local db = GetAchievementsDB()
     if db then db.completionFilter = filterKey end
-
     if not skipRefresh then
         self:RefreshDisplay()
     end
 end
 
 function AchievementsTab:NavigateFromProgress(categoryId, filter)
-
     if self.searchBox then
         self.searchBox:SetText("")
     end
-
     self:SetCompletionFilter(filter or "all", true)
-
     if not self:BuildCategoryDisplay() then
         self:BuildAchievementDisplay()
     end
-
     if categoryId then
         self:SelectCategory(categoryId)
     end
@@ -359,7 +365,6 @@ end
 
 function AchievementsTab:GetCompletionFilter()
     local db = GetAchievementsDB()
-
     return db and db.completionFilter or "all"
 end
 
@@ -380,11 +385,11 @@ function AchievementsTab:CreateCategoryPanel(parent)
 end
 
 function AchievementsTab:SetupCategoryButton(frame, elementData)
-
     if not frame.bg then
         local bg = frame:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         frame.bg = bg
+
         local border = frame:CreateTexture(nil, "ARTWORK")
         border:SetWidth(CONSTS.SELECTION_BORDER_WIDTH)
         border:SetPoint("TOPLEFT", 0, 0)
@@ -392,16 +397,19 @@ function AchievementsTab:SetupCategoryButton(frame, elementData)
         border:SetColorTexture(unpack(COLORS.GOLD))
         border:Hide()
         frame.selectionBorder = border
+
         local pct = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
         pct:SetPoint("RIGHT", -8, 0)
         pct:SetJustifyH("RIGHT")
         frame.percentLabel = pct
+
         local label = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
         label:SetPoint("LEFT", 10, 0)
         label:SetPoint("RIGHT", pct, "LEFT", -4, 0)
         label:SetJustifyH("LEFT")
         label:SetWordWrap(false)
         frame.label = label
+
         frame:EnableMouse(true)
         frame:SetScript("OnClick", AchievementCategoryOnClick)
         frame:SetScript("OnEnter", AchievementCategoryOnEnter)
@@ -409,35 +417,39 @@ function AchievementsTab:SetupCategoryButton(frame, elementData)
     end
 
     frame.categoryId = elementData.categoryId
+
     local isSelected = self.selectedCategory == elementData.categoryId
     self:ApplySelectionButtonState(frame, isSelected)
+
     local categoryName = addon:GetCategoryName(elementData.categoryId) or tostring(elementData.categoryId)
     frame.label:SetText(categoryName)
     addon:SetFontSize(frame.label, 13, "")
+
     local owned, total = addon:GetCategoryCollectionProgress(elementData.categoryId)
     local pctValue = total > 0 and (owned / total * 100) or 0
     frame.percentLabel:SetText(string.format("%.0f%%", pctValue))
     frame.percentLabel:SetTextColor(addon:GetCompletionProgressColor(pctValue))
     addon:SetFontSize(frame.percentLabel, 11, "")
+
 end
 
 function AchievementsTab:SelectCategory(categoryId)
     local prevSelected = self.selectedCategory
     self.selectedCategory = categoryId
+
     local db = GetAchievementsDB()
     if db then db.selectedCategory = categoryId end
+
     self:UpdateHierarchySelection(self.categoryScrollBox, "categoryId", prevSelected, categoryId,
         function() return self.selectedCategory end)
 
     if prevSelected ~= categoryId then
         self.selectedAchievementID = nil
         self.selectedRecordID = nil
-
         if db then
             db.selectedAchievementID = nil
             db.selectedRecordID = nil
         end
-
         addon:FireEvent("RECORD_SELECTED", nil)
     end
 
@@ -449,19 +461,24 @@ function AchievementsTab:CreateAchievementPanel(parent)
     panel:SetPoint("TOPLEFT", self.categoryPanel, "TOPRIGHT", 0, 0)
     panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
     self.achievementPanel = panel
+
     local bg = panel:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.04, 0.04, 0.06, 0.98)
+
     local scrollContainer = CreateFrame("Frame", nil, panel)
     scrollContainer:SetPoint("TOPLEFT", HIERARCHY_PADDING, -HIERARCHY_PADDING)
     scrollContainer:SetPoint("BOTTOMRIGHT", -HIERARCHY_PADDING - 16, HIERARCHY_PADDING)
+
     local scrollBox = CreateFrame("Frame", nil, scrollContainer, "WowScrollBoxList")
     scrollBox:SetAllPoints()
     self.achievementScrollBox = scrollBox
+
     local scrollBar = CreateFrame("EventFrame", nil, panel, "MinimalScrollBar")
     scrollBar:SetPoint("TOPLEFT", scrollContainer, "TOPRIGHT", 4, 0)
     scrollBar:SetPoint("BOTTOMLEFT", scrollContainer, "BOTTOMRIGHT", 4, 0)
     self.achievementScrollBar = scrollBar
+
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(ROW_HEIGHT)
     view:SetElementInitializer("Button", function(frame, elementData)
@@ -469,6 +486,7 @@ function AchievementsTab:CreateAchievementPanel(parent)
     end)
 
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
+
     self.achievementDataProvider = CreateDataProvider()
     scrollBox:SetDataProvider(self.achievementDataProvider)
 end
@@ -481,12 +499,14 @@ end
 
 local function AchievementMatchesSearch(achievementID, searchText, categoryId)
     if searchText == "" then return true end
+
     local name = addon:GetAchievementName(achievementID) or ""
     if addon:NormalizeSearchText(name):find(searchText, 1, true) then return true end
+
     local categoryName = addon:GetCategoryName(categoryId) or ""
     if addon:NormalizeSearchText(categoryName):find(searchText, 1, true) then return true end
-    local records = addon:GetRecordsForAchievement(achievementID)
 
+    local records = addon:GetRecordsForAchievement(achievementID)
     for _, recordID in ipairs(records or {}) do
         local record = addon:GetRecord(recordID)
         if addon:ShouldDisplayDecor(recordID, record)
@@ -500,6 +520,7 @@ end
 
 local function AchievementPassesCompletionFilter(achievementID, filter)
     local isComplete = addon:IsAchievementCompleted(achievementID)
+
     if isComplete == nil then return false end
     if filter == "all" then return true end
     if filter == "complete" then return isComplete end
@@ -518,32 +539,26 @@ local function ComputeVisibleRecords(achievementID, filter, searchText, category
         and AchievementMatchesSearch(achievementID, searchText, categoryId) then
         return visibleRecords
     end
-
     return nil
 end
 
 function AchievementsTab:BuildAchievementVisibilityCache(filter, searchText)
     local cache = {}
-
     for _, categoryId in ipairs(addon:GetSortedAchievementCategories()) do
         for _, achievementID in ipairs(addon:GetAchievementsForCategory(categoryId)) do
             local visibleRecords = ComputeVisibleRecords(achievementID, filter, searchText, categoryId)
-
             if visibleRecords then
                 cache[achievementID] = visibleRecords
             end
         end
     end
-
     return cache
 end
 
 function AchievementsTab:GetVisibleAchievementRecordIDs(achievementID, filter, searchText, categoryId, visCache)
-
     if visCache then
         return visCache[achievementID]
     end
-
     return ComputeVisibleRecords(achievementID, filter, searchText, categoryId)
 end
 
@@ -553,58 +568,52 @@ end
 
 function AchievementsTab:BuildCategoryDisplay(visCache, filter, searchText)
     if not self.categoryScrollBox or not self.categoryDataProvider then return false end
+
     local elements = {}
     filter = filter or self:GetCompletionFilter()
     searchText = searchText or self:GetActiveSearchText()
 
     for _, categoryId in ipairs(addon:GetSortedAchievementCategories()) do
         local hasVisibleContent = false
-
         for _, achievementID in ipairs(addon:GetAchievementsForCategory(categoryId)) do
             if self:IsAchievementVisible(achievementID, filter, searchText, categoryId, visCache) then
                 hasVisibleContent = true
                 break
             end
         end
-
         if hasVisibleContent then
             table.insert(elements, { categoryId = categoryId })
         end
     end
 
     self.categoryDataProvider:Flush()
-
     if #elements > 0 then
         self.categoryDataProvider:InsertTable(elements)
     end
 
     local visibleCategories = {}
-
     for _, elem in ipairs(elements) do
         visibleCategories[elem.categoryId] = true
     end
 
     if not self.selectedCategory and #elements > 0 then
         self:SelectCategory(elements[1].categoryId)
-
         return true
     elseif self.selectedCategory and not visibleCategories[self.selectedCategory] then
         if #elements > 0 then
             self:SelectCategory(elements[1].categoryId)
-
             return true
         else
             self:BuildAchievementDisplay(visCache, filter, searchText)
-
             return true
         end
     end
-
     return false
 end
 
 function AchievementsTab:BuildAchievementDisplay(visCache, filter, searchText)
     if not self.achievementScrollBox or not self.achievementDataProvider then return end
+
     local elements = {}
     local categoryId = self.selectedCategory
 
@@ -614,10 +623,8 @@ function AchievementsTab:BuildAchievementDisplay(visCache, filter, searchText)
 
         for _, achievementID in ipairs(addon:GetAchievementsForCategory(categoryId)) do
             local recordIDs = self:GetVisibleAchievementRecordIDs(achievementID, filter, searchText, categoryId, visCache)
-
             if recordIDs then
                 local numRewards = #recordIDs
-
                 if numRewards > 1 then
                     for i, recordID in ipairs(recordIDs) do
                         table.insert(elements, {
@@ -638,24 +645,25 @@ function AchievementsTab:BuildAchievementDisplay(visCache, filter, searchText)
     end
 
     self.achievementDataProvider:Flush()
-
     if #elements > 0 then
         self.achievementDataProvider:InsertTable(elements)
     end
 
     self:RestoreSuppressedPreview(#elements > 0, self.selectedRecordID)
+
     self:UpdateEmptyStates()
 end
 
 function AchievementsTab:SelectAchievement(elementData)
     local achievementID = elementData.achievementID
     local recordID = elementData.recordID
+
     local prevSelectedAchievement = self.selectedAchievementID
     local prevSelectedRecord = self.selectedRecordID
     self.selectedAchievementID = achievementID
     self.selectedRecordID = recordID
-    local db = GetAchievementsDB()
 
+    local db = GetAchievementsDB()
     if db then
         db.selectedAchievementID = achievementID
         db.selectedRecordID = recordID
@@ -663,13 +671,11 @@ function AchievementsTab:SelectAchievement(elementData)
 
     if self.achievementScrollBox then
         self.achievementScrollBox:ForEachFrame(function(frame)
-
             if frame.achievementID then
                 local wasSelected = frame.achievementID == prevSelectedAchievement and
                     (not prevSelectedRecord or frame.recordID == prevSelectedRecord)
                 local isSelected = frame.achievementID == achievementID and
                     (not recordID or frame.recordID == recordID)
-
                 if wasSelected or isSelected then
                     ApplyAchievementRowState(frame, isSelected)
                 end
@@ -678,6 +684,7 @@ function AchievementsTab:SelectAchievement(elementData)
     end
 
     PreviewAchievement(recordID, achievementID)
+
     addon:Debug("Selected achievement: " .. tostring(achievementID) .. (recordID and (" recordID: " .. recordID) or ""))
 end
 
@@ -690,6 +697,7 @@ function AchievementsTab:CreateEmptyStates()
     )
 
     self.noCategoryState = addon:CreateEmptyStateFrame(self.achievementPanel, "ACHIEVEMENTS_SELECT_CATEGORY")
+
     self.noResultsState = addon:CreateEmptyStateFrame(self.achievementPanel, "ACHIEVEMENTS_EMPTY_NO_RESULTS")
 end
 
@@ -703,6 +711,7 @@ function AchievementsTab:UpdateEmptyStates()
     local showAchievementList = hasAchievements and hasVisibleCategories and hasCategory and achievementResults > 0
     local showNoResults = hasAchievements and ((not hasVisibleCategories) or (hasCategory and achievementResults == 0))
     local showNoCategory = hasAchievements and hasVisibleCategories and not hasCategory and not showNoResults
+
     if self.emptyState then self.emptyState:SetShown(not hasAchievements) end
     if self.noCategoryState then self.noCategoryState:SetShown(showNoCategory) end
     if self.noResultsState then self.noResultsState:SetShown(showNoResults) end
@@ -716,9 +725,9 @@ function AchievementsTab:UpdateEmptyStates()
 end
 
 AchievementsTab:RegisterTabVisibility("ACHIEVEMENTS")
+
 addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:BuildAchievementIndex()
-
     if AchievementsTab:IsShown() then
         addon:BuildAchievementHierarchy()
         AchievementsTab:RefreshDisplay()
@@ -726,7 +735,6 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
 end)
 
 local function RefreshAchievementDisplays()
-
     if AchievementsTab:IsShown() then
         AchievementsTab:RefreshDisplay()
     end
@@ -734,15 +742,14 @@ end
 
 addon:RegisterInternalEvent("ACHIEVEMENT_COMPLETION_CHANGED", RefreshAchievementDisplays)
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, RefreshAchievementDisplays)
-AchievementsTab:RegisterOwnershipRefresh(function() AchievementsTab:RefreshDisplay() end)
-addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
 
+AchievementsTab:RegisterOwnershipRefresh(function() AchievementsTab:RefreshDisplay() end)
+
+addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
     if AchievementsTab:IsShown() and AchievementsTab.achievementScrollBox then
         AchievementsTab.achievementScrollBox:ForEachFrame(function(frame)
-
             if frame.recordID == recordID and frame.wishlistStar then
                 addon.TabBaseMixin:UpdateWishlistStar(frame, isWishlisted)
-
                 if isWishlisted then
                     addon:PlayStarTwinkle(frame.wishlistStar, frame)
                 end

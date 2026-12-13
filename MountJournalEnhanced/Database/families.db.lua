@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 ADDON.DB.Family = {
 ["Amphibian"] = {
 ["Crawgs"] = {
@@ -105,6 +106,14 @@ ADDON.DB.Family = {
 [2076] = true,
 [2077] = true,
 [2636] = true,
+[2952] = true,
+[2953] = true,
+[2954] = true,
+[2955] = true,
+[2957] = true,
+[2958] = true,
+[2997] = true,
+[2998] = true,
 },
 ["Crows"] = {
 [634] = true,
@@ -188,6 +197,7 @@ ADDON.DB.Family = {
 [3108] = true,
 [3109] = true,
 [3110] = true,
+[3111] = true,
 },
 ["Pandaren Phoenixes"] = {
 [503] = true,
@@ -206,6 +216,7 @@ ADDON.DB.Family = {
 [2090] = true,
 [2147] = true,
 [2324] = true,
+[3175] = true,
 },
 ["Peafowl"] = {
 [2035] = true,
@@ -410,7 +421,9 @@ ADDON.DB.Family = {
 [2779] = true,
 [2781] = true,
 [2972] = true,
+[3085] = true,
 [3125] = true,
+[3130] = true,
 },
 ["Foxes"] = {
 [656] = true,
@@ -595,6 +608,11 @@ ADDON.DB.Family = {
 [2199] = true,
 [2200] = true,
 [2586] = true,
+[2864] = true,
+[3115] = true,
+[3116] = true,
+[3117] = true,
+[3118] = true,
 },
 ["Stone Cats"] = {
 [421] = true,
@@ -624,6 +642,7 @@ ADDON.DB.Family = {
 [2477] = true,
 [2638] = true,
 [2725] = true,
+[2995] = true,
 },
 },
 ["Crabs"] = {
@@ -1340,6 +1359,13 @@ ADDON.DB.Family = {
 [2681] = true,
 [2682] = true,
 [2683] = true,
+[2918] = true,
+[2919] = true,
+[2920] = true,
+[2923] = true,
+[2996] = true,
+[3001] = true,
+[3038] = true,
 },
 },
 ["Humanoids"] = {
@@ -1661,6 +1687,10 @@ ADDON.DB.Family = {
 [823] = true,
 [1201] = true,
 [1583] = true,
+[3037] = true,
+[3067] = true,
+[3089] = true,
+[3090] = true,
 },
 ["Mana Wyrm"] = {
 [1581] = true,
@@ -1924,6 +1954,10 @@ ADDON.DB.Family = {
 [2650] = true,
 [2651] = true,
 [2665] = true,
+[3126] = true,
+[3127] = true,
+[3128] = true,
+[3129] = true,
 },
 ["Ox"] = {
 [1291] = true,

@@ -1,11 +1,16 @@
+-- User Settings
 local CLOSE_AFTER_CLICK = true;
-local GRID_LAYOUT = true;
+local GRID_LAYOUT = true;           --Multi-row, not single row
 local MAX_BUTTON_PER_ROW = 4;
+------------------
+
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local CooldownUtil = addon.CooldownUtil;
+local MacroModifier = addon.MacroModifier; ---@type PlumberMacroModifier
+
 local tinsert = table.insert;
 local InCombatLockdown = InCombatLockdown;
 local CreateFrame = CreateFrame;
@@ -13,17 +18,22 @@ local GetCVarBool = C_CVar.GetCVarBool;
 local GetItemCount = C_Item.GetItemCount;
 local PlayerHasToy = PlayerHasToy or API.Nop;
 local C_PetJournal = C_PetJournal;
+local GetSpellCastCount = C_Spell.GetSpellCastCount;
 local GetSpellTexture = C_Spell.GetSpellTexture;
+local IsConsumableSpell = C_Spell.IsConsumableSpell;
 local IsSpellDataCached = C_Spell.IsSpellDataCached;
 local GetItemCraftingQuality = API.GetItemCraftingQuality;
 local CanPlayerPerformAction = API.CanPlayerPerformAction;
 local find = string.find;
 local gsub = string.gsub;
 local UIParent = UIParent;
+
 local ActionButtonPool = {};
 local VisualButtonMixin = {};
+
 local SpellFlyout = CreateFrame("Frame", nil, UIParent);
 addon.SecureSpellFlyout = SpellFlyout;
+
 
 local function SetupClampedFrame(frame)
 	local offset = 8;
@@ -32,18 +42,28 @@ local function SetupClampedFrame(frame)
 end
 
 local UseSpellID = {
-	[440977]  = true,
+	-- /cast only supports spell name, it breaks if the player knows two spells of the same name
+	-- We use SetAttribute("type", "spell") for these cases, the tradeoff is the flyout can no longer close after click during combat
+
+	[440977]  = true, -- Sharpen Your Knife
 	[1223388] = true,
 };
+
+
 local IS_CLASSIC = addon.IS_CLASSIC;
+local CHECK_SPELL_REAGENT = not (addon.IS_RETAIL or addon.IS_MISTS);
 local ACTION_BUTTON_SIZE = 45;
 local NUMBER_FONT_OFFSET = 5;
-
 if IS_CLASSIC then
 	ACTION_BUTTON_SIZE = 36;
 	NUMBER_FONT_OFFSET= 3;
 end
-do
+
+--Flyout Cursor OffsetX = 24.0
+--Flyout Cursor OffsetY = 26.0
+
+
+do --SpellFlyout Main
 	SpellFlyout:Hide();
 	SpellFlyout:SetFrameStrata("FULLSCREEN_DIALOG");
 
@@ -63,7 +83,6 @@ do
 
 	function SpellFlyout:SetArrowDirection(direction)
 		self.FlyoutArrow:ClearAllPoints();
-
 		if direction == "down" then
 			self.FlyoutArrow:SetPoint("CENTER", self, "BOTTOMLEFT", 2 + 45/2, -1);
 			self.FlyoutArrow:SetTexCoord(48/512, 96/512, 0, 48/512);
@@ -80,27 +99,26 @@ do
 	end
 
 	function SpellFlyout:IsFocused()
-
 		if self:IsVisible() then
 			if self:IsMouseOver() or (self.owner and self.owner:IsMouseMotionFocus()) then
 				return true
 			end
 		end
-
 		return false
 	end
 
 	function SpellFlyout:OnEvent(event, ...)
-
 		if event == "SPELL_UPDATE_COOLDOWN" then
 			self:UpdateSpellCooldowns();
 		elseif event == "BAG_UPDATE_COOLDOWN" then
 			self:UpdateItemCooldowns();
 		elseif event == "BAG_UPDATE_DELAYED" then
 			self:UpdateItemCount();
+			if CHECK_SPELL_REAGENT then
+				self:UpdateSpellCastCount();
+			end
 		end
 	end
-
 	SpellFlyout:SetScript("OnEvent", SpellFlyout.OnEvent);
 
 	function SpellFlyout:OnShow()
@@ -117,10 +135,13 @@ do
 	end
 
 	function SpellFlyout:OnMouseDown(button)
+
 	end
 
 	function SpellFlyout:Init()
 		self.Init = nil;
+
+		--Create Background. TO-DO convert into a template?
 		local layoutName = addon.IS_FOREVER and "Forever_NineSlice_GenericBox_Black_Shadowed" or "NineSlice_GenericBox_Black_Shadowed";
 		local bg = addon.CreateNineSliceFrame(self, layoutName);
 		local buttonScale = ACTION_BUTTON_SIZE / 45;
@@ -135,7 +156,6 @@ do
 		bg.pieces[7]:SetTexCoord(0/128, 48/128, 80/128, 128/128);
 		bg.pieces[8]:SetTexCoord(48/128, 80/128, 80/128, 128/128);
 		bg.pieces[9]:SetTexCoord(80/128, 128/128, 80/128, 128/128);
-
 		if IS_CLASSIC then
 			bg:SetCornerSize(48 * buttonScale);
 		else
@@ -144,21 +164,25 @@ do
 
 		self:EnableMouse(true);
 		self:EnableMouseMotion(true);
+
 		local file = "Interface/AddOns/Plumber/Art/Frame/SpellFlyout";
 		self.FlyoutArrow = self:CreateTexture(nil, "OVERLAY");
 		self.FlyoutArrow:SetTexture(file)
 		self.FlyoutArrow:SetTexCoord(0, 48/512, 0, 48/512);
 		self.FlyoutArrow:SetSize(24, 24);
 		self.FlyoutArrow:Hide();
+
 		self.Note = self:CreateFontString(nil, "OVERLAY", "GameFontRed");
 		self.Note:SetPoint("CENTER", self, "CENTER", 0, 0);
 		self.Note:SetJustifyH("CENTER");
 		self.Note:SetJustifyH("CENTER");
 		self.Note:Hide();
+
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 		self:SetScript("OnEvent", self.OnEvent);
 		self:SetScript("OnMouseDown", self.OnMouseDown);
+
 		SetupClampedFrame(self);
 	end
 
@@ -185,7 +209,6 @@ do
 			for index, button in ipairs(ActionButtonPool.visualButtons) do
 				button:ClearAction();
 				action = actions[index];
-
 				if action then
 					n = n + 1;
 					h = h + 1;
@@ -218,8 +241,8 @@ do
 
 			if anySpell then
 				self:UpdateSpellCooldowns();
+				self:UpdateSpellCastCount();
 			end
-
 			if anyItem then
 				self:UpdateItemCooldowns();
 				self:UpdateItemCount();
@@ -231,10 +254,12 @@ do
 			self.Note:Show();
 			h = 4;
 			v = 0;
+
 			self.Note:SetWidth(3 * (buttonSize + gap) - gap);
 			local textWidth = API.Round(self.Note:GetWrappedWidth());
 			local textHeight = API.Round(self.Note:GetHeight());
 			self:SetSize(textWidth + 32, textHeight + 24);
+			--self:SetSize(h * (buttonSize + gap) + gap, (v + 1) * (buttonSize + gap) + gap);
 		end
 
 		local x, y = API.GetScaledCursorPositionForFrame(self);
@@ -247,21 +272,32 @@ do
 	end
 
 	function SpellFlyout:SetOwner(owner)
+		--owner is ActionBarButton
 		self.owner = owner;
 	end
 
 	function SpellFlyout:UpdateItemCount()
-
 		if self.ItemButtons then
 			for i, button in ipairs(self.ItemButtons) do
 				button:UpdateCount();
 			end
 		end
 	end
+
+	function SpellFlyout:UpdateSpellCastCount()
+		if self.SpellButtons then
+			for i, button in ipairs(self.SpellButtons) do
+				button:UpdateCount();
+			end
+		end
+	end
 end
-do
+
+
+do  --VisualButtonMixin
 	function VisualButtonMixin:OnLoad()
 		local file = "Interface/AddOns/Plumber/Art/Frame/SpellFlyout";
+
 		self.NormalTexture:SetTexture(file);
 		self.PushedTexture:SetTexture(file);
 		self.PushedTexture:SetTexCoord(96/512, 192/512, 48/512, 144/512);
@@ -269,6 +305,7 @@ do
 		self.HighlightTexture:SetTexCoord(192/512, 288/512, 48/512, 144/512);
 		self.IconOverlay:SetTexture(file);
 		self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
+
 		self.NormalTexture:SetDrawLayer("OVERLAY");
 		self.PushedTexture:SetDrawLayer("OVERLAY");
 
@@ -304,14 +341,11 @@ do
 
 		if self.actionType == "spell" then
 			self.tooltipMethod = "SetSpellByID";
-
 			if not CanPlayerPerformAction("spell", self.id) then
 				self:SetUsableVisual(false);
 			end
-
 			if self.Subtext and action.tooltipRightText then
 				local rank = string.match(action.tooltipRightText, "%d+");
-
 				if rank then
 					self.Subtext:SetText(rank);
 				end
@@ -323,12 +357,13 @@ do
 			else
 				self.tooltipMethod = "SetItemByID";
 			end
-
 			local craftingQuality = GetItemCraftingQuality(self.id);
-			self:SetCraftingQuality(craftingQuality);
+			self:SetCraftingQuality(craftingQuality, self.id);
 		elseif self.actionType == "profession" then
 			self:SetPrimaryProfession(action.id);
 		elseif self.actionType == "mount" then
+			--Only RandomFavoriteMount use this method
+			--Regular mounts have been converted to spells
 			self:SetMount(self.id);
 		elseif self.actionType == "teleportHome" then
 			self:SetTeleportHome(self.id);
@@ -340,26 +375,48 @@ do
 	end
 
 	function VisualButtonMixin:UpdateCount()
-
 		if self.actionType == "item" then
 			local count = GetItemCount(self.id);
-
 			if self.isToy then
 				count = PlayerHasToy(self.id) and 1 or 0;
 			end
-
 			if count > 1 then
 				self.Count:SetText(count);
 			else
 				self.Count:SetText(nil);
 			end
-
+			self.Count:SetTextColor(1, 1, 1);
 			self:SetUsableVisual(count > 0);
+		elseif CHECK_SPELL_REAGENT and self.actionType == "spell" then
+			self:UpdateSpellCastCount();
+		end
+	end
+
+	function VisualButtonMixin:UpdateSpellCastCount()
+		local count = self.id and IsConsumableSpell(self.id) and GetSpellCastCount(self.id);
+		--print(C_Spell.GetSpellName(self.id), count);
+		if count then
+			self.Count:SetText(count);
+			local isUsable = C_Spell.IsSpellUsable(self.id);
+			self:SetUsableVisual(count > 0 or isUsable);
+			if count > 0 then
+				self.Count:SetTextColor(1, 1, 1);
+			else
+				if isUsable then
+					-- No sure how the Reagent Economy legacy talent in Forever affects this API.
+					-- So we hide the Count if player doesn't have the reagent but spell is usable.
+					self.Count:SetText(nil);
+				else
+					self.Count:SetTextColor(0.5, 0.5, 0.5);
+				end
+			end
+		else
+			self.Count:SetText(nil);
+			self:SetUsableVisual(true);
 		end
 	end
 
 	function VisualButtonMixin:SetUsableVisual(state)
-
 		if state then
 			self.Icon:SetVertexColor(1, 1, 1);
 			self.Icon:SetDesaturated(false);
@@ -371,25 +428,29 @@ do
 		end
 	end
 
-	function VisualButtonMixin:SetCraftingQuality(quality)
-
+	function VisualButtonMixin:SetCraftingQuality(quality, itemID)
 		if quality then
 			self.IconOverlay:Show();
-
-			if quality == 1 then
-				self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
-			elseif quality == 2 then
-				self.IconOverlay:SetTexCoord(48/512, 96/512, 144/512, 192/512);
-			elseif quality == 3 then
-				self.IconOverlay:SetTexCoord(96/512, 144/512, 144/512, 192/512);
-			elseif quality == 4 then
-				self.IconOverlay:SetTexCoord(144/512, 192/512, 144/512, 192/512);
-			elseif quality == 5 then
-				self.IconOverlay:SetTexCoord(192/512, 240/512, 144/512, 192/512);
+			if (quality == 1 or quality == 2) and API.DoesCraftingQualityHaveTwoTiers(itemID) then
+				if quality == 1 then
+					self.IconOverlay:SetTexCoord(240/512, 288/512, 144/512, 192/512);
+				elseif quality == 2 then
+					self.IconOverlay:SetTexCoord(288/512, 336/512, 144/512, 192/512);
+				end
 			else
-				self.IconOverlay:Hide();
-
-				return
+				if quality == 1 then
+					self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
+				elseif quality == 2 then
+					self.IconOverlay:SetTexCoord(48/512, 96/512, 144/512, 192/512);
+				elseif quality == 3 then
+					self.IconOverlay:SetTexCoord(96/512, 144/512, 144/512, 192/512);
+				elseif quality == 4 then
+					self.IconOverlay:SetTexCoord(144/512, 192/512, 144/512, 192/512);
+				elseif quality == 5 then
+					self.IconOverlay:SetTexCoord(192/512, 240/512, 144/512, 192/512);
+				else
+					self.IconOverlay:Hide();
+				end
 			end
 		else
 			self.IconOverlay:Hide();
@@ -406,11 +467,9 @@ do
 	end
 
 	function VisualButtonMixin:ShowTooltip()
-
 		if self.tooltipMethod then
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
-
 			if self.actionType == "spell" then
 				local isPet = nil;
 				local showSubtext = true;
@@ -418,10 +477,9 @@ do
 			else
 				tooltip[self.tooltipMethod](tooltip, self.id);
 			end
-
 			tooltip:Show();
+			MacroModifier:SetSpecialItemTooltip(tooltip, self.id);
 			self.UpdateTooltip = self.ShowTooltip;
-
 			return true
 		elseif self.tooltipText then
 			local tooltip = GameTooltip;
@@ -429,7 +487,6 @@ do
 			tooltip:SetText(self.tooltipText, 1, 1, 1, 1, true);
 			tooltip:Show();
 			self.UpdateTooltip = nil;
-
 			return true
 		elseif self.tooltipFunc then
 			local tooltip = GameTooltip;
@@ -437,7 +494,6 @@ do
 			self.tooltipFunc(tooltip, self.id);
 			tooltip:Show();
 			self.UpdateTooltip = self.ShowTooltip;
-
 			return true
 		else
 			self.UpdateTooltip = nil;
@@ -445,7 +501,6 @@ do
 	end
 
 	function VisualButtonMixin:ClearAction()
-
 		if self.actionType then
 			self.Icon:SetTexture(nil);
 			self.id = nil;
@@ -457,20 +512,16 @@ do
 			self.tooltipLineText = nil;
 			self.tooltipText = nil;
 			self.isToy = nil;
-
 			if self.Cooldown then
 				self.Cooldown:Clear();
 				self.Cooldown:Hide();
 			end
-
 			if self.Count then
 				self.Count:SetText(nil);
 			end
-
 			if self.Subtext then
 				self.Subtext:SetText(nil);
 			end
-
 			self:SetUsableVisual(true);
 			self:SetCraftingQuality(nil);
 		end
@@ -487,16 +538,15 @@ do
 	end
 
 	function VisualButtonMixin:IsDataCached()
-
 		if self.actionType == "spell" then
 			return IsSpellDataCached(self.id);
 		elseif self.actionType == "item" then
 			return C_Item.IsItemDataCachedByID(self.id);
 		end
-
 		return true
 	end
 
+	--Default Actions
 	function VisualButtonMixin:SetRandomFavoritePet()
 		self.tooltipMethod = "SetSpellByID";
 		self.id = 243819;
@@ -515,27 +565,22 @@ do
 
 	function VisualButtonMixin:SetSummonPet(petNameOrGUID)
 		local speciesID, petGUID = C_PetJournal.FindPetIDByName(petNameOrGUID);
-
 		if petGUID then
 			self.tooltipMethod = "SetCompanionPet";
 			self.id = petGUID;
 			local icon = select(9, C_PetJournal.GetPetInfoByPetID(petGUID));
 			self.Icon:SetTexture(icon);
-
 			return
-		elseif speciesID then
+		elseif speciesID then   --Summoning not owned pet causes errors
 			local speciesName, icon = C_PetJournal.GetPetInfoBySpeciesID(speciesID);
-
 			if type(speciesName) == "string" then
 				self.tooltipText = speciesName;
 				self.Icon:SetTexture(icon);
 				self:SetUsableVisual(false);
 				self.macroText = nil;
-
 				return
 			end
 		end
-
 		self.tooltipText = L["Unknown Pet"];
 		self.Icon:SetTexture(134400);
 		self:SetUsableVisual(false);
@@ -547,7 +592,6 @@ do
 	end
 
 	function VisualButtonMixin:SetPrimaryProfession(spellID)
-
 		if spellID and spellID > 0 then
 			self.tooltipMethod = "SetSpellByID";
 		else
@@ -565,7 +609,6 @@ do
 		self.tooltipText = nil;
 		self.id = id;
 		local h = addon.Housing;
-
 		if h then
 			self.tooltipFunc = h.SetupTeleportTooltip;
 			h.SetupActionButtonCooldown(self, self.id);
@@ -576,7 +619,6 @@ do
 
 	function VisualButtonMixin:SetRunMacroByName(macroName)
 		local name, icon = GetMacroInfo(macroName);
-
 		if name then
 			self.tooltipText = (MACRO or "Macro")..": "..macroName;
 			self.Icon:SetTexture(icon);
@@ -587,50 +629,63 @@ do
 	end
 
 	function SpellFlyout:PopulateButtonMixin(externalMixin)
-
 		for k, v in pairs(VisualButtonMixin) do
 			if not externalMixin[k] then
 				externalMixin[k] = v;
 			end
 		end
-
 		return externalMixin
 	end
 end
 
-local SecureRootContainer = CreateFrame("Frame", "PlumberSecureFlyoutContainer", UIParent, "SecureHandlerMouseUpDownTemplate, SecureHandlerShowHideTemplate", "SecureHandlerClickTemplate", "PlumberPropagateMouseTemplate");
+
+
+---- Secure Objects ----
+local SecureRootContainer = CreateFrame("Frame", "PlumberSecureFlyoutContainer", UIParent, "SecureHandlerMouseUpDownTemplate, SecureHandlerShowHideTemplate", "SecureHandlerClickTemplate", "PlumberPropagateMouseTemplate");    --Name is need for OverrideBindingClick
 SecureRootContainer:Hide();
 SecureRootContainer:SetAllPoints(true);
 SecureRootContainer:SetFrameStrata("BACKGROUND");
+--SecureRootContainer:SetPropagateMouseMotion(true);
+--SecureRootContainer:SetPropagateMouseClicks(true);
+
 SecureRootContainer:SetAttribute("_onmousedown", [=[
 	self:Hide();
 ]=]);
+
 SecureRootContainer:SetAttribute("_onmouseup", [=[
 
 ]=]);
+
 SecureRootContainer:SetAttribute("_onclick", [=[
 	self:Hide();
 ]=]);
+
 SecureRootContainer:SetAttribute("_onshow", [=[
 	self:SetBindingClick(true, "ESCAPE", self)
 ]=]);
+
 SecureRootContainer:SetAttribute("_onhide", [=[
 	self:ClearBindings();
 ]=]);
+
 SpellFlyout:SetParent(SecureRootContainer);
+
+
 local ActionButtonContainer = CreateFrame("Frame", nil, SecureRootContainer, "SecureHandlerStateTemplate");
 ActionButtonContainer:SetFrameStrata("FULLSCREEN_DIALOG");
 ActionButtonContainer:SetFixedFrameStrata(true);
 SetupClampedFrame(ActionButtonContainer);
+
+
 local SecureControllerPool = {};
-do
+do  --SecureControllerPool
 	local VIRTUAL_BUTTON_NAME = "PLMR";
+
 	SecureControllerPool.clickHandlers = {};
 	SecureControllerPool.numHandlers = 0;
 	SecureControllerPool.usedHandlers = 0;
 
 	function SecureControllerPool:ReleaseClickHandlers()
-
 		if InCombatLockdown() then
 			return
 		end
@@ -651,14 +706,12 @@ do
 		handler:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0);
 		self:SetupHandler(handler);
 		handler:SetID(id);
-
 		return handler
 	end
 
 	function SecureControllerPool:AcquireClickHandler()
 		local handler;
 		self.usedHandlers = self.usedHandlers + 1;
-
 		if self.usedHandlers > self.numHandlers then
 			self.numHandlers = self.numHandlers + 1;
 			local id = self.numHandlers;
@@ -667,7 +720,6 @@ do
 		else
 			handler = self.clickHandlers[self.usedHandlers];
 		end
-
 		return handler
 	end
 
@@ -676,7 +728,7 @@ do
 		handler:SetFrameRef("MainFrame", SecureRootContainer);
 		handler:SetFrameRef("UIParent", UIParent);
 		handler:SetFrameRef("ActionButtonContainer", ActionButtonContainer);
-		ActionButtonPool:AddFrameRef(handler);
+		ActionButtonPool:AddFrameRef(handler);  --SetFrameRef("SecureButton")
 	end
 
 	local HANDLER_ONCLICK_FORMAT = [=[
@@ -740,6 +792,8 @@ do
 							button:SetAttribute("macrotext", macroText);
 						end
 
+						button:SetAttribute("keepFlyoutOpen", self:GetAttribute("keepFlyoutOpen"..i));
+
 						button:SetFrameLevel(10);
 						button:ClearAllPoints();
 						h = h + 1;
@@ -776,12 +830,12 @@ do
 			frame:Hide();
 		end
 	]=];
+
 	local HANDLER_ONCLICK;
 
 	function SecureControllerPool:UpdateLayout()
 		HANDLER_ONCLICK = HANDLER_ONCLICK_FORMAT:format(ACTION_BUTTON_SIZE, tostring(GRID_LAYOUT), MAX_BUTTON_PER_ROW);
 	end
-
 	SecureControllerPool:UpdateLayout()
 
 	function SecureControllerPool:AddActions(actions, handler, noActionText)
@@ -802,7 +856,6 @@ do
 
 		if numActions > 0 then
 			local appendedMacro;
-
 			if CLOSE_AFTER_CLICK then
 				local closeFlyoutMacro = self:GetCloseFlyoutMacro();
 				appendedMacro = "\n"..closeFlyoutMacro;
@@ -815,7 +868,10 @@ do
 					handler:SetAttribute("runMacroByName"..i, nil);
 				end
 
-				if appendedMacro then
+				local keepFlyoutOpen = action.actionType == "item" and MacroModifier:ShouldKeepFlyoutOpenAfterClicks(action.id);
+				handler:SetAttribute("keepFlyoutOpen"..i, keepFlyoutOpen);
+
+				if appendedMacro and not keepFlyoutOpen then
 					handler:SetAttribute("customMacroText"..i, (action.macroText or "")..appendedMacro);
 				else
 					handler:SetAttribute("customMacroText"..i, action.macroText);
@@ -832,14 +888,13 @@ do
 		end
 
 		handler:SetScript("PreClick", function()
-
 			if not(SpellFlyout:IsShown() and SpellFlyout.actions == actions) then
 				SpellFlyout:ShowActions(actions, noActionText);
 			end
-
 			if not InCombatLockdown() then
 				ActionButtonPool:UpdateClicks();
 			end
+			--Also triggered when clicking the handler to close the menu
 		end);
 
 		handler:SetAttribute("_onclick", HANDLER_ONCLICK);
@@ -848,7 +903,8 @@ do
 	end
 
 	function SecureControllerPool:GetCloseFlyoutMacro()
-
+		--We create a ClickHandler that closes the SecureRootContainer
+		--This handler will not be reused/released by other drawer macro
 		if not self.CloseFrameClickHandler then
 			local id = 0;
 			local handler = self:CreateClickHandler(id);
@@ -859,20 +915,7 @@ do
 			]==]);
 			self.clickToCloseMacro = "/click "..handler:GetName();
 		end
-
 		return self.clickToCloseMacro
-	end
-
-	function SecureControllerPool:CreateClickHandler(id)
-		local name = VIRTUAL_BUTTON_NAME..id;
-		local handler = CreateFrame("Button", name, UIParent, "SecureHandlerClickTemplate");
-		handler:Hide();
-		handler:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0);
-		handler:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0);
-		self:SetupHandler(handler);
-		handler:SetID(id);
-
-		return handler
 	end
 
 	function SpellFlyout:ReleaseClickHandlers()
@@ -886,27 +929,23 @@ do
 	function SpellFlyout:RemoveClickHandlerFromMacro(body)
 		local pattern = "/click%s+"..VIRTUAL_BUTTON_NAME.."%d+";
 		local anyChange;
-
 		if find(body, pattern) then
 			body = gsub(body, pattern, "");
-
 			while find(body, "\n\n") do
 				body = gsub(body, "\n\n", "\n");
 			end
-
 			body = gsub(body, "%s+$", "");
 			anyChange = true;
 		else
 			anyChange = false;
 		end
-
 		return body, anyChange
 	end
 
-	function SpellFlyout:Close()
-
+	function SpellFlyout:TryClose()
 		if not InCombatLockdown() then
-			if SecureRootContainer:IsShown() then
+			-- Don't close the flyout if hovered by cursor
+			if SecureRootContainer:IsShown() and not SpellFlyout:IsMouseOver() then
 				SecureRootContainer:Hide();
 			end
 		end
@@ -917,7 +956,6 @@ do
 	CustomHandlers.fromID = 1000;
 
 	function SpellFlyout:CreateCustomActionHandler(handlerName, actions, noActionText)
-
 		if not CustomHandlers[handlerName] then
 			if InCombatLockdown() then return; end
 			local actualName = string.format("PlumberSecure%sHandler", handlerName);
@@ -928,36 +966,35 @@ do
 			CustomHandlers.total = CustomHandlers.total + 1;
 			handler:SetID(CustomHandlers.total + CustomHandlers.fromID);
 		end
-
 		SecureControllerPool:AddActions(actions, CustomHandlers[handlerName], noActionText);
-
 		return CustomHandlers[handlerName];
 	end
 end
-do
+
+do  --SecureHandler
 	ActionButtonPool.actionButtons = {};
 	ActionButtonPool.visualButtons = {};
 
-	local function ActionButton_PostClick()
-
+	local function ActionButton_PostClick(self)
 		if CLOSE_AFTER_CLICK and not InCombatLockdown() then
-			SecureRootContainer:Hide();
+			if self:GetAttribute("keepFlyoutOpen") ~= true then
+				SecureRootContainer:Hide();
+			end
 		end
 	end
 
 	function ActionButtonPool:InitButtons(numButtons)
 		local n = #self.actionButtons;
-
 		if numButtons > n then
 			local diff = numButtons - n;
 			local index, button;
-
 			for i = 1, diff do
 				index = n + i;
 				button = CreateFrame("Button", nil, ActionButtonContainer, "PlumberSecureActionBarButtonTemplate");
 				self.actionButtons[index] = button;
 				button:SetSize(ACTION_BUTTON_SIZE, ACTION_BUTTON_SIZE);
 				button:SetScript("PostClick", ActionButton_PostClick);
+
 				local vb = CreateFrame("Button", nil, UIParent, "PlumberActionBarButtonTemplate");
 				vb:Hide();
 				self.visualButtons[index] = vb;
@@ -967,22 +1004,18 @@ do
 				vb:OnLoad();
 			end
 		end
-
 		self:UpdateClicks();
 	end
 
 	function ActionButtonPool:UpdateClicks()
 		local useKeyDown = GetCVarBool("ActionButtonUseKeyDown");
-
 		if useKeyDown ~= self.useKeyDown then
 			local btn1, btn2;
-
 			if useKeyDown then
 				btn1, btn2 = "LeftButtonDown", "RightButtonDown";
 			else
 				btn1, btn2 = "LeftButtonUp", "RightButtonUp";
 			end
-
 			for _, button in ipairs(self.actionButtons) do
 				button:RegisterForClicks(btn1, btn2);
 			end
@@ -990,18 +1023,17 @@ do
 	end
 
 	function ActionButtonPool:AddFrameRef(handler)
-
 		for index, button in ipairs(self.actionButtons) do
 			handler:SetFrameRef("SecureButton"..index, button);
 		end
 	end
 
-	ActionButtonPool:InitButtons(16);
+	ActionButtonPool:InitButtons(16);   --255/16
 end
-do
+
+do  --Settings Registry
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_CloseAfterClick", function(state, userInput)
 		CLOSE_AFTER_CLICK = state;
-
 		if userInput and not InCombatLockdown() then
 			SecureRootContainer:Hide();
 		end
@@ -1010,14 +1042,12 @@ do
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_SingleRow", function(state, userInput)
 		GRID_LAYOUT = not state;
 		SecureControllerPool:UpdateLayout();
-
 		if userInput and not InCombatLockdown() then
 			SecureRootContainer:Hide();
 		end
 	end);
 
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_HideUnusable", function(state, userInput)
-
 		if userInput and not InCombatLockdown() then
 			SecureRootContainer:Hide();
 		end

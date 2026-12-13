@@ -2,15 +2,21 @@ local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil;
+local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
 local ActivityUtil = addon.ActivityUtil;
 local TooltipUpdator = LandingPageUtil.TooltipUpdator;
+
+
 local ipairs = ipairs;
 local ReadyForTurnIn = API.IsQuestReadyForTurnIn;
+
+
 local ActivityTab;
 local SortedActivityData;
+
+
 local CreateChecklistButton;
-do
+do  --Checklist Button
 	local ChecklistButtonMixin = {};
 
 	function ChecklistButtonMixin:OnEnter()
@@ -25,10 +31,8 @@ do
 	end
 
 	function ChecklistButtonMixin:OnClick()
-
 		if self.isHeader then
 			local isCollapsed = self:ToggleCollapsed();
-
 			if isCollapsed then
 				LandingPageUtil.PlayUISound("CheckboxOff");
 			else
@@ -36,8 +40,16 @@ do
 			end
 		else
 			local data = self:GetData();
-
 			if data then
+				--[[    --Disabled because the API cause errors
+				if data.openMap then
+					local questID = data.questID or (self.type == "Quest" and self.id);
+					local mapID = questID and GetQuestUiMapID(questID);
+					if mapID and not InCombatLockdown() then
+						C_Map.OpenWorldMap(mapID);
+					end
+				end
+				--]]
 			end
 		end
 	end
@@ -47,7 +59,6 @@ do
 	end
 
 	function ChecklistButtonMixin:SetActivity(dataIndex, data)
-
 		if not data then
 			data = ActivityUtil.GetActivityData(dataIndex);
 		end
@@ -66,13 +77,12 @@ do
 				else
 					self.Icon:SetTexCoord(0, 1, 0, 1);
 				end
-
 				self.Icon:SetTexture(data.icon);
 			elseif data.atlas then
 				self.Icon:SetAtlas(data.atlas);
 			else
 				if not self.isHeader then
-					self.Icon:SetAtlas("questlog-questtypeicon-quest");
+					self.Icon:SetAtlas("questlog-questtypeicon-quest"); --debug
 				end
 			end
 
@@ -85,7 +95,6 @@ do
 			else
 				self.type = nil;
 				self.id = nil;
-
 				if data.setupFunc then
 					data.setupFunc(self);
 				else
@@ -94,30 +103,27 @@ do
 			end
 
 			self:UpdateProgress();
+
 			self.Glow:SetShown(data.showGlow);
+
 			self:Layout();
 		end
 	end
 
 	function ChecklistButtonMixin:UpdateProgress(updateCompletion)
-
 		if self.isInManageMode then
 			self:UpdateVisual();
-
 			return;
 		end
 
 		self.readyForTurnIn = nil;
-
 		if self.flagQuest then
 			self.readyForTurnIn = ReadyForTurnIn(self.flagQuest);
-
 			if self.readyForTurnIn then
 				self.Icon:SetAtlas("QuestTurnin");
 			else
 				if updateCompletion then
 					local completed = ActivityUtil.UpdateAndGetProgress(self.dataIndex);
-
 					if completed ~= self.completed then
 						self.completed = true;
 						self.Icon:SetAtlas("checkmark-minimal-disabled");
@@ -141,8 +147,8 @@ do
 			end
 		elseif self.type == "Currency" then
 			local earned, max = API.GetCurrencyEarnedAndCap(self.id);
-
 			if earned and max and earned < max then
+				--self.Text1:SetText(string.format("%s/%s", earned, max));
 				self.Text1:SetText(math.floor(100 * earned / max).."%");
 				self.completed = false;
 			else
@@ -161,23 +167,23 @@ do
 	end
 
 	if addon.IS_MISTS then
+		--Classic
 		local DailyUtil = addon.DailyUtil;
 
 		function ChecklistButtonMixin:SetQuest(questID)
 			self.type = "Quest";
 			self.id = questID;
+
 			self.Text1:SetText(nil);
+
 			local name = DailyUtil.GetQuestTitle(questID) or ActivityUtil.GetActivityName(self.dataIndex, questID);
 			self.Name:SetText(name);
-
 			if not name then
 				CallbackRegistry:LoadQuest(questID, function(_questID)
-
 					if questID == self.id then
 						local _name = DailyUtil.GetQuestTitle(_questID);
 						self.Name:SetText(_name);
 						self:UpdateProgress();
-
 						if self:IsMouseMotionFocus() then
 							self:OnEnter();
 						end
@@ -186,22 +192,22 @@ do
 			end
 		end
 	else
+		--Retail
 		function ChecklistButtonMixin:SetQuest(questID)
 			self.type = "Quest";
 			self.id = questID;
+
 			self.Text1:SetText(nil);
+
 			local name, isLocalized = ActivityUtil.GetActivityName(self.dataIndex, questID);
 			self.Name:SetText(name);
-
 			if not isLocalized then
 				CallbackRegistry:LoadQuest(questID, function(_questID)
-
 					if questID == self.id then
 						local _name = API.GetQuestName(_questID);
 						ActivityUtil.StoreQuestActivityName(_questID, _name);
 						self.Name:SetText(_name);
 						self:UpdateProgress();
-
 						if self:IsMouseMotionFocus() then
 							self:OnEnter();
 						end
@@ -212,15 +218,12 @@ do
 	end
 
 	local function PrependItemCount(itemID, itemName)
-
 		if itemName then
 			local count = C_Item.GetItemCount(itemID);
-
 			if count then
 				return count.." "..itemName;
 			end
 		end
-
 		return itemName
 	end
 
@@ -228,7 +231,9 @@ do
 		self.type = "Item";
 		self.id = itemID;
 		self.showItemCount = showItemCount;
+
 		self.Text1:SetText(nil);
+
 		local name, isLocalized = ActivityUtil.GetActivityName(self.dataIndex);
 
 		if name and showItemCount then
@@ -236,18 +241,14 @@ do
 		end
 
 		self.Name:SetText(name);
-
 		if not isLocalized then
 			CallbackRegistry:LoadItem(itemID, function(_itemID)
-
 				if _itemID == self.itemID then
 					local _name = C_Item.GetItemNameByID(_itemID);
 					ActivityUtil.StoreItemActivityName(_itemID, _name);
-
 					if showItemCount then
 						_name = PrependItemCount(itemID, _name);
 					end
-
 					self.Name:SetText(_name);
 					self:UpdateProgress();
 				end
@@ -264,11 +265,9 @@ do
 
 	function ChecklistButtonMixin:ToggleCollapsed()
 		local v = self.dataIndex;
-
 		if v then
 			local isCollapsed = ActivityUtil.ToggleCollapsed(v);
 			ActivityTab:FullUpdate();
-
 			return isCollapsed
 		end
 	end
@@ -280,20 +279,16 @@ do
 			shouldShowTooltip = true;
 			TooltipUpdator:SetFocusedObject(self);
 			local data = self:GetData();
-
 			if data and data.useActiveQuestTitle then
 				TooltipUpdator:SetHeaderText(API.GetQuestName(self.id));
 			else
 				TooltipUpdator:SetHeaderText(self.Name:GetText());
 			end
-
 			TooltipUpdator:SetQuestID(self.id);
 			TooltipUpdator:RequestQuestProgress();
-
 			if not self.completed then
 				TooltipUpdator:RequestQuestReward();
 			end
-
 			if data then
 				TooltipUpdator:RequestTooltipSetter(data.tooltipSetter);
 			end
@@ -303,13 +298,11 @@ do
 			TooltipUpdator:SetHeaderText(API.GetCurrencyName(self.id));
 			TooltipUpdator:SetCurrencyID(self.id);
 			local data = self:GetData();
-
 			if data then
 				TooltipUpdator:RequestTooltipSetter(data.tooltipSetter);
 			end
 		else
 			local data = self:GetData();
-
 			if data then
 				if data.tooltip or data.children or data.tooltipSetter or data.tooltipItem then
 					shouldShowTooltip = true;
@@ -354,25 +347,21 @@ do
 
 	function ChecklistButtonMixin:UpdateIgnoredState()
 		local data = self:GetData();
-
 		if ActivityUtil.IsEntryIgnored(data) then
 			if self.EyeButton then
 				self.EyeButton:CloseEye();
 			end
-
 			self:SetAlpha(0.5);
 		else
 			if self.EyeButton then
 				self.EyeButton:OpenEye();
 			end
-
 			self:SetAlpha(1);
 		end
 	end
 
 	function ChecklistButtonMixin:ToggleEntryIgnored()
 		local data = self:GetData();
-
 		if data then
 			ActivityUtil.ToggleEntryIgnored(data);
 			self:UpdateIgnoredState();
@@ -381,6 +370,7 @@ do
 
 	function CreateChecklistButton(parent)
 		local f = LandingPageUtil.CreateSharedListButton(parent);
+
 		API.Mixin(f, ChecklistButtonMixin);
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
@@ -390,6 +380,7 @@ do
 	end
 end
 
+
 local ActivityTabMixin = {};
 do
 	local DynamicEvents = {
@@ -397,10 +388,13 @@ do
 		"QUEST_REMOVED",
 		"QUEST_ACCEPTED",
 		"QUEST_TURNED_IN",
+		--"LOOT_CLOSED",       --Looting some items triggers hidden quest flag, but the quest events don't fire
 		"ZONE_CHANGED_NEW_AREA",
 		"BAG_UPDATE_DELAYED",
 	};
+
 	local OptionalEvents = {
+		--For Classic
 		"QUESTLINE_UPDATE",
 	};
 
@@ -412,19 +406,24 @@ do
 
 	function ActivityTabMixin:FullUpdate(resetScrollOffset)
 		self.fullUpdate = nil;
+
 		local uiMapID = API.GetPlayerMap();
 		self.uiMapID = uiMapID;
+
 		local content = {};
 		local n = 0;
 		local buttonHeight = 24;
 		local gap = 4;
 		local offsetY = 2;
+
 		local entryWidth = 544;
 		local headerWidth = entryWidth + 62;
+
 		local top, bottom;
 		local showActivity, showGroup;
 		local numCompleted, numIgnored;
 		local inManageMode = ActivityUtil.IsInManageMode();
+
 		SortedActivityData, numCompleted, numIgnored = ActivityUtil.GetSortedActivity();
 
 		for k, v in ipairs(SortedActivityData) do
@@ -453,7 +452,6 @@ do
 						obj.dataIndex = v.dataIndex;
 						obj.isOdd = isOdd;
 						obj.isInManageMode = inManageMode or nil;
-
 						if v.isHeader then
 							obj:SetWidth(headerWidth);
 							obj.isCollapsed = v.isCollapsed;
@@ -464,14 +462,11 @@ do
 							obj:SetEntry();
 							obj:ShowEyeButton(inManageMode);
 						end
-
 						obj:SetActivity(v.dataIndex, v);
-
 						if inManageMode then
 							obj:UpdateIgnoredState();
 						end
 					end,
-
 					top = top,
 					bottom = bottom,
 				};
@@ -481,6 +476,7 @@ do
 
 		local retainPosition = not resetScrollOffset;
 		self.ScrollView:SetContent(content, retainPosition);
+
 		self.Checkbox_HideCompleted:SetFormattedText(numCompleted);
 
 		if self.ManageSwitch then
@@ -503,7 +499,6 @@ do
 	end
 
 	function ActivityTabMixin:OnEvent(event, ...)
-
 		if event == "QUEST_LOG_UPDATE" then
 			self:RequestUpdate();
 		elseif event == "QUEST_REMOVED" or event == "QUEST_ACCEPTED" or event == "QUEST_TURNED_IN" or event == "QUESTLINE_UPDATE" or event == "UPDATE_FACTION" or event == "BAG_UPDATE_DELAYED" then
@@ -515,6 +510,8 @@ do
 
 	function ActivityTabMixin:InitChecklist()
 		local headerWidgetOffsetY = -10;
+
+
 		local Checkbox_HideCompleted = LandingPageUtil.CreateCheckboxButton(self);
 		self.Checkbox_HideCompleted = Checkbox_HideCompleted;
 		Checkbox_HideCompleted:SetPoint("TOPRIGHT", self, "TOPRIGHT", -52, headerWidgetOffsetY);
@@ -524,7 +521,9 @@ do
 		Checkbox_HideCompleted:SetUseDarkYellowLabel(true);
 		Checkbox_HideCompleted:UpdateChecked();
 		addon.CallbackRegistry:RegisterSettingCallback("LandingPage_Activity_HideCompleted", self.SetHideCompleted, self);
-		local ManageSwitch;
+
+
+		local ManageSwitch; -- ManageButton
 
 		if ActivityUtil.IsManageModeSupported() then
 			ManageSwitch = LandingPageUtil.CreateBasicIconTextButton(self);
@@ -535,17 +534,15 @@ do
 			ManageSwitch:EnableColorizeIcon(false);
 			ManageSwitch:SetUseDarkYellowLabel(true);
 			ManageSwitch:UpdateVisual();
-			ManageSwitch:SetOnEnterFunc(function(widget)
 
+			ManageSwitch:SetOnEnterFunc(function(widget)
 				if not ActivityUtil.IsInManageMode() then
 					GameTooltip:SetOwner(widget, "ANCHOR_RIGHT");
 					LandingPageUtil.SetTooltip(L["Manage Activities"], L["Manage Activities Tooltip"]);
-
 					if ManageSwitch.numIgnored and ManageSwitch.numIgnored > 0 then
 						GameTooltip:AddLine(" ");
 						GameTooltip:AddLine(string.format(L["Total Ignored Tooltip Format"], ManageSwitch.numIgnored), 0.5, 0.5, 0.5, true);
 					end
-
 					GameTooltip:Show();
 				end
 			end);
@@ -553,22 +550,20 @@ do
 			ManageSwitch:SetOnClickFunc(function(widget, button)
 				GameTooltip:Hide();
 				self:ToggleManageMode();
-
 				if widget:IsMouseMotionFocus() then
 					widget:OnEnter();
 				end
 			end);
 		end
 
+
 		local WeeklyResetTimer = LandingPageUtil.CreateTimerFrame(self);
 		self.WeeklyResetTimer = WeeklyResetTimer;
-
 		if ManageSwitch then
 			WeeklyResetTimer:SetPoint("LEFT", ManageSwitch, "RIGHT", 24, 0);
 		else
 			WeeklyResetTimer:SetPoint("TOPLEFT", self, "TOPLEFT", 58, headerWidgetOffsetY);
 		end
-
 		if addon.IS_MOP then
 			WeeklyResetTimer:SetTimeGetter(C_DateAndTime.GetSecondsUntilDailyReset);
 			WeeklyResetTimer:SetTimeTextFormat(L["Daily Reset Format"]);
@@ -578,11 +573,12 @@ do
 			WeeklyResetTimer:SetTimeTextFormat(L["Weekly Reset Format"]);
 			WeeklyResetTimer:SetLowThresholdAndColor(6*3600, "ffe24c45");
 		end
-
 		WeeklyResetTimer:SetDisplayStyle("FormattedText");
 		WeeklyResetTimer:SetAutoStart(true);
 		WeeklyResetTimer:SetShownThreshold(86400);
 		WeeklyResetTimer:OnShow();
+
+
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(self, -32);
 		ScrollView:SetScrollBarOffsetY(-4);
 
@@ -591,6 +587,7 @@ do
 		end
 
 		local function ChecklistButton_OnAcquired(button)
+
 		end
 
 		local function ChecklistButton_OnRemoved(button)
@@ -599,11 +596,14 @@ do
 		end
 
 		ScrollView:AddTemplate("ChecklistButton", ChecklistButton_Create, ChecklistButton_OnAcquired, ChecklistButton_OnRemoved);
+
+
 		CallbackRegistry:Register("Classic.QuestLogged", self.RequestFullUpdateIfShown, self);
 		CallbackRegistry:Register("activeAugustCelestial", self.RequestFullUpdateIfShown, self);
+
+
 		CallbackRegistry:Register("LandingPage.ActivityManageMode", function(inManageMode)
 			if not ManageSwitch then return; end
-
 			if inManageMode then
 				ManageSwitch:SetText(L["Save And Exit"], true);
 				ManageSwitch:SetDefaultColor(0.098, 1.000, 0.098);
@@ -613,14 +613,12 @@ do
 				ManageSwitch:ClearDefaultColor();
 				ManageSwitch:SetTexture(nil, 518/1024, 582/1024, 176/1024, 240/1024);
 			end
-
 			WeeklyResetTimer:SetShown(not inManageMode);
 			Checkbox_HideCompleted:SetShown(not inManageMode);
 		end);
 	end
 
 	function ActivityTabMixin:UpdateScrollViewContent()
-
 		if self.ScrollView then
 			self.ScrollView:CallObjectMethod("ChecklistButton", "UpdateProgress", true);
 		end
@@ -629,14 +627,12 @@ do
 	function ActivityTabMixin:RequestUpdate(fullUpdate)
 		self.t = 0;
 		self:SetScript("OnUpdate", self.OnUpdate);
-
 		if fullUpdate then
 			self.fullUpdate = true;
 		end
 	end
 
 	function ActivityTabMixin:RequestFullUpdateIfShown()
-
 		if self:IsVisible() then
 			self:RequestUpdate(true);
 		end
@@ -644,10 +640,8 @@ do
 
 	function ActivityTabMixin:UpdateMap(updateScrollView)
 		local uiMapID = API.GetPlayerMap();
-
 		if uiMapID ~= self.uiMapID then
 			self.uiMapID = uiMapID;
-
 			if SortedActivityData then
 				for k, v in ipairs(SortedActivityData) do
 					if v.uiMapID and v.uiMapID == uiMapID and (not v.isHeader) then
@@ -656,7 +650,6 @@ do
 						v.showGlow = nil;
 					end
 				end
-
 				if updateScrollView then
 					self.ScrollView:CallObjectMethod("ChecklistButton", "UpdateLocationHighlight");
 				end
@@ -666,11 +659,9 @@ do
 
 	function ActivityTabMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t >= 0.5 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
-
 			if self.fullUpdate then
 				self:FullUpdate();
 			else
@@ -688,17 +679,18 @@ do
 		local inManageMode = not ActivityUtil.IsInManageMode();
 		ActivityUtil.SetManageMode(inManageMode);
 		CallbackRegistry:Trigger("LandingPage.ActivityManageMode", inManageMode);
-
 		if self:IsVisible() then
 			self:FullUpdate(true);
 		end
 	end
 end
 
+
 local function CreateActivityTab(f)
 	ActivityTab = f;
 	API.Mixin(f, ActivityTabMixin);
 	f:InitChecklist();
+
 	f:SetScript("OnShow", f.OnShow);
 	f:SetScript("OnHide", f.OnHide);
 	f:SetScript("OnEvent", f.OnEvent);
@@ -715,24 +707,21 @@ LandingPageUtil.AddTab(
 );
 
 CallbackRegistry:Register("LandingPage.ExpansionChanged", function(expansionID)
-
 	if ActivityTab and ActivityTab:IsVisible() then
 		ActivityTab:FullUpdate();
 	end
 end);
-do
-	local function Plumber_PrintWorldQuestsForMap(uiMapID)
 
+
+do  --Debug
+	local function Plumber_PrintWorldQuestsForMap(uiMapID)
 		if not uiMapID and WorldMapFrame:IsShown() then
 			uiMapID = WorldMapFrame:GetMapID();
 		end
-
 		if not uiMapID then
 			uiMapID = C_Map.GetBestMapForUnit("player");
 		end
-
 		local quests = C_TaskQuest.GetQuestsOnMap(uiMapID);
-
 		for _, v in ipairs(quests) do
 			local name = C_TaskQuest.GetQuestInfoByQuestID(v.questID);
 			print(v.questID, name);

@@ -1,9 +1,10 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 addonTable.Display.FocusHighlightMixin = {}
 
 function addonTable.Display.FocusHighlightMixin:SetUnit(unit)
   self.unit = unit
-
   if unit then
     self:ApplyFocus()
     addonTable.Cache:RegisterCallback(unit, "focus", function()

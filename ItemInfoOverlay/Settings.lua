@@ -1,10 +1,14 @@
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local Module = ItemInfoOverlay:NewModule("settings")
 local L = ItemInfoOverlay.Locale
+
 local LibSharedMedia = LibStub("LibSharedMedia-3.0")
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
+
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
 local SETTING_TYPE = LibBlzSettings.SETTING_TYPE
+
 local POINTS = {
     "TOPLEFT",
     "TOP",
@@ -16,9 +20,11 @@ local POINTS = {
     "BOTTOM",
     "BOTTOMRIGHT"
 }
+
 local category, layout
 local characterFrameSelector
 local ItemInfoOverlaySelector
+
 local settings = {
     name = L["addon.name"],
     database = "ItemInfoOverlayDB",
@@ -75,7 +81,6 @@ local settings = {
             isModifiable = function ()
                 return not SanluliUtils
             end,
-
             subSettings = {
                 {
                     -- 显示图标
@@ -172,11 +177,9 @@ local settings = {
                     getValue = function ()
                         return ItemInfoOverlaySelector or "itemLevel"
                     end,
-
                     setValue = function (value)
                         ItemInfoOverlaySelector = value
                     end,
-
                     canSearch = false,
                 },
                 {
@@ -190,7 +193,6 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                     end,
-
                     dropdown = {
                         -- 物品等级锚点
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -204,7 +206,6 @@ local settings = {
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             controlType = CONTROL_TYPE.SLIDER,
@@ -218,7 +219,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -235,7 +235,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -251,7 +250,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -269,7 +267,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -287,7 +284,6 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                     end,
-
                     dropdown = {
                         -- 物品分类锚点
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -301,7 +297,6 @@ local settings = {
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             controlType = CONTROL_TYPE.SLIDER,
@@ -315,7 +310,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -332,7 +326,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -348,7 +341,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -366,7 +358,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "type" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -384,11 +375,9 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                     end,
-
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             -- 显示绑定类型
@@ -401,7 +390,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -416,7 +404,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -431,11 +418,9 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end,
-
                             dropdown = {
                                 -- 绑定类型锚点
                                 settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -459,7 +444,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -476,7 +460,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -492,7 +475,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -510,7 +492,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.itemInfoOverlay.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -541,11 +522,9 @@ local settings = {
                     getValue = function ()
                         return characterFrameSelector or "itemLevel"
                     end,
-
                     setValue = function (value)
                         characterFrameSelector = value
                     end,
-
                     canSearch = false
                 },
                 {
@@ -559,11 +538,9 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             -- 物品等级锚点至物品图标
@@ -575,7 +552,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             dropdown = {
                                 -- 物品等级锚点
                                 settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -602,7 +578,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -619,7 +594,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -635,7 +609,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -653,7 +626,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -671,11 +643,9 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             -- PvP物品等级锚点至物品图标
@@ -687,7 +657,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             dropdown = {
                                 -- PvP物品等级锚点
                                 settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -714,7 +683,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -731,7 +699,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -747,7 +714,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -765,7 +731,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "itemLevel" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -783,11 +748,9 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             -- 显示缺少的附魔
@@ -799,7 +762,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -816,7 +778,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -832,7 +793,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -850,7 +810,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -868,11 +827,9 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     subSettings = {
                         {
                             -- 显示可打孔
@@ -884,7 +841,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -901,7 +857,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -919,7 +874,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "enchantAndSockets" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -937,11 +891,9 @@ local settings = {
                     onValueChanged = function(value)
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     isVisible = function ()
                         return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                     end,
-
                     dropdown = {
                         -- 耐久度锚点
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -965,7 +917,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -982,7 +933,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -998,7 +948,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -1016,7 +965,6 @@ local settings = {
                             onValueChanged = function(value)
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             isVisible = function ()
                                 return Settings.GetSetting("ItemInfoOverlay.characterFrame.selector"):GetValue() == "other" or SettingsPanel.SearchBox:GetText() ~= ""
                             end
@@ -1177,7 +1125,6 @@ local settings = {
                         IIOEquipmentSummaryPlayerFrame:UpdateAppearance()
                         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
                     end,
-
                     dropdown = {
                         -- 属性图标风格
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
@@ -1238,7 +1185,6 @@ local settings = {
                                 IIOEquipmentSummaryPlayerFrame:UpdateAppearance()
                                 IIOEquipmentSummaryInspectFrame:UpdateAppearance()
                             end,
-
                             isVisible = function ()
                                 return (Settings.GetSetting("ItemInfoOverlay.equipmentSummary.statIcon.enable"):GetValue()
                                 and (Settings.GetSetting("ItemInfoOverlay.equipmentSummary.statIcon.style"):GetValue() == "GearStatSummary"
@@ -1261,7 +1207,6 @@ local settings = {
                                 IIOEquipmentSummaryPlayerFrame:UpdateAppearance()
                                 IIOEquipmentSummaryInspectFrame:UpdateAppearance()
                             end,
-
                             isVisible = function ()
                                 return (Settings.GetSetting("ItemInfoOverlay.equipmentSummary.statIcon.enable"):GetValue()
                                 and (Settings.GetSetting("ItemInfoOverlay.equipmentSummary.statIcon.style"):GetValue() == "GearStatSummary"
@@ -1283,7 +1228,6 @@ local settings = {
                         IIOEquipmentSummaryPlayerFrame:Refresh()
                         IIOEquipmentSummaryInspectFrame:Refresh()
                     end,
-
                     options = {
                         { L["equipmentSummary.itemLevel.style.dynamic"], L["equipmentSummary.itemLevel.style.dynamic.tooltip"] },
                         { L["equipmentSummary.itemLevel.style.pvp"], L["equipmentSummary.itemLevel.style.pvp.tooltip"] },
@@ -1320,7 +1264,6 @@ local settings = {
                         IIOEquipmentSummaryPlayerFrame:UpdateAppearance()
                         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
                     end,
-
                     dropdown = {
                         settingType = SETTING_TYPE.ADDON_VARIABLE,
                         key = "equipmentSummary.itemUpgradeTrack.style",
@@ -1374,7 +1317,6 @@ local settings = {
                     onValueChanged = function(value)
                         IIOEquipmentSummaryPlayerFrame:Refresh()
                     end,
-
                     subSettings = {
                         {
                             controlType = CONTROL_TYPE.CHECKBOX,
@@ -1422,7 +1364,6 @@ local settings = {
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     subSettings = {
                         {
                             -- 自定义颜色
@@ -1435,7 +1376,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         }
                     }
@@ -1452,7 +1392,6 @@ local settings = {
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     subSettings = {
                         {
                             -- 忽略过时的物品
@@ -1479,7 +1418,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
@@ -1494,7 +1432,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
@@ -1509,7 +1446,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
@@ -1523,7 +1459,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         },
                         {
@@ -1537,7 +1472,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         }
                     }
@@ -1554,7 +1488,6 @@ local settings = {
                         ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                         ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                     end,
-
                     subSettings = {
                         {
                             -- 低等级物品阈值
@@ -1583,7 +1516,6 @@ local settings = {
                                 ItemInfoOverlay.Modules.itemInfoOverlay:UpdateAllAppearance()
                                 ItemInfoOverlay.Modules.characterFrame:UpdateAllAppearance()
                             end,
-
                             template = "IIOSettingsColorControlTemplate"
                         }
                     }
@@ -1607,7 +1539,6 @@ local settings = {
                     default = true,
                     onValueChanged = function(value)
                         local module = ItemInfoOverlay:GetModule("itemInfoOverlay")
-
                         if value then
                             module:RefreshContainerOverlays()
                         else
@@ -1624,7 +1555,6 @@ local settings = {
                     key = "itemInfoOverlay.frames.blizzard.bank",
                     default = true,
                     onValueChanged = function(value)
-
                         if not value then
                             ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("Bank")
                         end
@@ -1639,7 +1569,6 @@ local settings = {
                     key = "itemInfoOverlay.frames.blizzard.equipmentFlyout",
                     default = true,
                     onValueChanged = function(value)
-
                         if not value then
                             ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("EquipmentFlyout")
                         end
@@ -1654,7 +1583,6 @@ local settings = {
                     key = "itemInfoOverlay.frames.blizzard.merchant",
                     default = true,
                     onValueChanged = function(value)
-
                         if not value then
                             ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("Merchant")
                         end
@@ -1674,12 +1602,10 @@ local settings = {
                     key = "itemInfoOverlay.frames.addons.ndui",
                     default = true,
                     onValueChanged = function(value)
-
                         if not value then
                             ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("NDui")
                         end
                     end,
-
                     require = function()
                         return NDui or NDui_Bags
                     end
@@ -1691,14 +1617,12 @@ local settings = {
                     key = "itemInfoOverlay.frames.addons.baganator",
                     default = true,
                     onValueChanged = function(value)
-
                         if value then
                             ItemInfoOverlay:Print(L["itemInfoOverlay.frames.addons.baganator.message"])
                         else
                             ItemInfoOverlay:GetModule("itemInfoOverlay"):DisableItemInfoOverlayByType("Baganator")
                         end
                     end,
-
                     require = function()
                         return Baganator
                     end
@@ -1716,7 +1640,6 @@ local settings = {
                     key = "itemInfoOverlay.frames.other",
                     default = true,
                     onValueChanged = function(value)
-
                         if not value then
                             ItemInfoOverlay:GetModule("itemInfoOverlay"):ReleaseOtherOverlays()
                         end

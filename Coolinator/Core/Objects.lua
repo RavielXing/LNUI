@@ -15,6 +15,7 @@ addonTable.Skins = {}
 addonTable.Data = {
   Spells = {}
 }
+
 Coolinator = {
   API = {}
 }

@@ -1,10 +1,14 @@
 BuildEnv(...)
+
 SettingPanel = Addon:NewModule(CreateFrame('Frame', nil, MainPanel), 'SettingPanel', 'AceEvent-3.0')
+
 local BINDING_KEY = 'MEETINGSTONE_TOGGLE'
 local UIScaleTimer = nil
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
+
 -- 改了要重载的项，名字后面挂这个橙色星号，页底有一行说明。
 local RELOAD_MARK = ' |cffff8000*|r'
+
 -- col1：窗口在哪、怎么打开
 local function BuildUiColumn(order)
     return {
@@ -26,10 +30,8 @@ local function BuildUiColumn(order)
                         get = function()
                             return not Profile:GetMinimapDB().hide
                         end,
-
                         set = function(_, value)
                             Profile:GetMinimapDB().hide = not value
-
                             if value then
                                 LibStub('LibDBIcon-1.0'):Show('MeetingStone')
                             else
@@ -63,7 +65,6 @@ local function BuildUiColumn(order)
                         disabled = function()
                             return not Profile:GetSetting('panel')
                         end,
-
                         get = function() return Profile:GetExtra('BROKER_APPLICANT_SUMMARY') end,
                         set = function(_, v) Profile:SetExtra('BROKER_APPLICANT_SUMMARY', v and true or false) end,
                     },
@@ -89,10 +90,53 @@ local function BuildUiColumn(order)
                             PartyKeystone:OnOptionChanged()
                         end,
                     },
+                    -- 存档根上的键（SMOOTH_ANIMATIONS，账号级）。改了当场生效：直接告诉FoehnUI，关掉时正在跑的过渡落到终点。
+                    smoothAnimations = {
+                        type = 'toggle',
+                        name = L['平滑动画效果'],
+                        desc = L['悬浮窗申请摘要、右侧过滤面板、下拉菜单展开和收起时带过渡；关掉就直接出现和消失。'],
+                        width = 'full',
+                        order = order(),
+                        get = function() return Profile:GetExtra('SMOOTH_ANIMATIONS') end,
+                        set = function(_, v)
+                            v = v and true or false
+                            Profile:SetExtra('SMOOTH_ANIMATIONS', v)
+                            UI:SetAnimationsEnabled(v)
+                        end,
+                    },
+                    -- 存档根上的两个键（CUSTOM_FONT_ENABLED、CUSTOM_FONT_PATH，账号级），改了当场换（Module/Fonts.lua收MEETINGSTONE_EXTRA_CHANGED）。
+                    -- 关着时下拉灰掉、选的字体留着。下拉点开才扫字体（onMenuOpening），之前只有跟随游戏、存着的那个、自定义字体…。
+                    customFont = {
+                        type = 'toggle',
+                        name = L['使用其他字体'],
+                        desc = L['集合石自己的界面换成右边选的字体，改了马上生效。列表里没有的字体，选“自定义字体…”填路径。'],
+                        width = 'full',
+                        order = order(),
+                        get = function() return Profile:GetExtra('CUSTOM_FONT_ENABLED') end,
+                        set = function(_, v) Profile:SetExtra('CUSTOM_FONT_ENABLED', v and true or false) end,
+                    },
+                    customFontPath = {
+                        type = 'select',
+                        name = '',
+                        -- 跟开关同一行时不显示，只给搜索用：搜“字体”时下拉跟开关一起出来。
+                        desc = L['选择字体'],
+                        inline = true,
+                        dropdownWidth = 200,
+                        maxItems = 30,
+                        order = order(),
+                        values = function() return (Fonts:MenuValues()) end,
+                        sorting = function() return select(2, Fonts:MenuValues()) end,
+                        onMenuOpening = function() return Fonts:LoadList() end,
+                        disabled = function() return not Profile:GetExtra('CUSTOM_FONT_ENABLED') end,
+                        get = function() return Fonts:SelectedValue() end,
+                        set = function(_, v) Fonts:Choose(v) end,
+                    },
+                    -- boxed：整行（标题、滑条、两端刻度、下面的输入框）围一圈细边框，排在“界面”最前面当总设置看。
                     uiScale = {
                         type = 'range',
                         name = L['界面缩放比例'],
                         width = 'full',
+                        boxed = true,
                         order = order(),
                         min = 0.5,
                         max = 2.0,
@@ -101,14 +145,11 @@ local function BuildUiColumn(order)
                             -- 没设过就按1.0显示，跟MainPanel一致，不然滑条没有位置。
                             return Profile:GetSetting('uiscale') or DEFAULT_CONFIG.fallback.uiscale
                         end,
-
                         set = function(info, key)
                             Profile:SetSetting('uiscale', key)
-
                             if (UIScaleTimer ~= nil) then
                                 UIScaleTimer:Cancel()
                             end
-
                             UIScaleTimer = C_Timer.NewTimer(0.5, function() MainPanel:SetUIScale(key) end)
                         end
                     },
@@ -120,46 +161,35 @@ local function BuildUiColumn(order)
                         get = function()
                             return GetBindingKey(BINDING_KEY)
                         end,
-
                         -- 这里只管第一个键（框里显示的那个），玩家在暴雪按键设置里配的第二个键留着，跟暴雪那边两格各管各的一样。
                         -- 新键等于原来的第二个键：就只剩这一个键（第二个升成第一个，不再重复绑）。
                         -- 清空（按Esc，key是空串）：只解第一个键，第二个键还在、框里接着显示它，要清再清一次。
                         -- 第二个键先解再绑，是为了让它排在新键后面，GetBindingKey取第一个时拿到的是新键。
                         -- 战斗中不改：改按键在战斗锁定里不保证生效，提示一句，框按get读回原来的键。
                         set = function(info, key)
-
                             if InCombatLockdown() then
                                 System:Log(ERR_NOT_IN_COMBAT)
-
                                 return
                             end
-
                             local first, second = GetBindingKey(BINDING_KEY)
-
                             if key ~= '' then
                                 -- 客户端不收的键（SetBinding返回false）：原来的键都不动，聊天框说一句。
                                 if SetBinding(key, BINDING_KEY) == false then
                                     System:Log(L['按键绑定失败：%s']:format(key))
-
                                     return
                                 end
                             end
-
                             if first and first ~= key then
                                 SetBinding(first, nil)
                             end
-
                             if second and second ~= key then
                                 SetBinding(second, nil)
                                 SetBinding(second, BINDING_KEY)
                             end
-
                             SaveBindings(GetCurrentBindingSet())
                         end,
-
                         confirm = function(info, key)
                             local action = GetBindingAction(key)
-
                             if action ~= '' and action ~= BINDING_KEY then
                                 return L['按键已绑定到|cffffd100%s|r，你确定要覆盖吗？']:format(_G
                                     ['BINDING_NAME_' .. action] or action)
@@ -197,7 +227,6 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not Profile:GetShowClassIco()
                         end,
-
                         width = 'full',
                         order = order(),
                     },
@@ -207,7 +236,6 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not Profile:GetShowClassIco()
                         end,
-
                         width = 'full',
                         order = order(),
                     },
@@ -217,7 +245,6 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not Profile:GetShowClassIco()
                         end,
-
                         width = 'full',
                         order = order(),
                     },
@@ -251,7 +278,6 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not IsAddOnLoaded("ElvUI_WindTools")
                         end,
-
                         disabled = function()
                             return not IsAddOnLoaded("ElvUI_WindTools")
                         end
@@ -293,10 +319,8 @@ local function BuildListColumn(order)
                         order = order(),
                         hidden = function()
                             local FanList = Addon.FanList
-
                             return not (FanList and FanList.Enabled())
                         end,
-
                         get = function() return Profile:GetExtra('LAONONG_MARQUEE') end,
                         set = function(_, v)
                             Profile:SetExtra('LAONONG_MARQUEE', v and true or false)
@@ -338,6 +362,24 @@ local function BuildFilterColumn(order)
                         get = function() return Profile:GetExtra('MODIFIER_BLOCK') end,
                         set = function(_, v) Profile:SetExtra('MODIFIER_BLOCK', v) end,
                     },
+                    -- 这是国服正式服名单；非国服/非正式服客户端连设置项带按钮都不显示，也不参与过滤。
+                    ngaMarked = GetCurrentRegionName() == 'CN' and WOW_PROJECT_ID == 1 and {
+                        type = 'toggle',
+                        name = L['启用NGA封神榜屏蔽名单'],
+                        width = 'full',
+                        order = order(),
+                        get = function() return Profile:GetExtra('NGA_MARKED_PLAYERS') ~= false end,
+                        set = function(_, v)
+                            Profile:SetExtra('NGA_MARKED_PLAYERS', v and true or false)
+                            if v and MarkedPlayers then
+                                MarkedPlayers:Refresh()
+                            end
+                        end,
+                        button = {
+                            text = L['查看名单'],
+                            func = function() ShowMarkedPlayers() end,
+                        },
+                    } or nil,
                 },
             },
             notice = {
@@ -382,15 +424,24 @@ local function BuildFilterColumn(order)
                 inline = true,
                 order = order(),
                 args = {
-                    -- 名字里的\n是手动的：中文在FontString里不一定按字断行，靠自动换行会被整行截掉。
+                    -- 一句话中间嵌秒数框：“☐ 自动拒绝进入游戏后 [10] 秒内所有非集合石邀请”，name是框前那半句、suffix是框后那半句。
+                    -- 秒数账号级（AUTO_DECLINE_LOGIN_WINDOW），开关没勾时框灰掉、值留着；范围和默认归LoginInviteGuard管。
+                    -- 秒数改了下次登录或换角色才按新值（LoginInviteGuard开窗时读一次）。
                     autoDeclineLoginInvite = {
                         type = 'toggle',
-                        name = L['自动拒绝进入游戏10秒内的所有\n非集合石组队邀请（防广告脚本）'],
-                        desc = L['登录或换角色进入游戏后的10秒内生效，/reload和普通换地图不算。好友、公会的邀请也会拒掉。只拒普通组队邀请，集合石的申请和邀请不受影响。'],
+                        name = L['自动拒绝进入游戏后'],
+                        suffix = L['秒内所有非集合石邀请'],
+                        desc = L['用于防广告邀请脚本，登录或换角色进入游戏后生效；/reload和换地图不算。好友、公会的邀请也会拒掉。只拒普通组队邀请，集合石所属邀请不受影响。'],
                         width = 'full',
                         order = order(),
                         get = function() return LoginInviteGuard.IsEnabled() end,
                         set = function(_, v) Profile:SetExtra('AUTO_DECLINE_LOGIN_INVITE', v and true or false) end,
+                        number = {
+                            min = 1,
+                            max = 120,
+                            get = function() return LoginInviteGuard.GetWindow() end,
+                            set = function(v) Profile:SetExtra('AUTO_DECLINE_LOGIN_WINDOW', v) end,
+                        },
                     },
                 },
             },
@@ -422,7 +473,6 @@ local function BuildFilterColumn(order)
                         confirm = function()
                             return L['你确定要清理最近创建及搜索列表吗？']
                         end,
-
                         func = function()
                             Profile:ClearHistory()
                         end
@@ -437,7 +487,6 @@ local function BuildFilterColumn(order)
                         confirm = function()
                             return L['你确定要取消所有的队伍申请吗？']
                         end,
-
                         func = function()
                             BrowsePanel:CancelAllApplications()
                         end
@@ -451,13 +500,13 @@ end
 function SettingPanel:OnInitialize()
     UI:Embed(self, 'Owner')
     MainPanel:RegisterPanel(L['设置'], self, 3)
+
+
     local order
     do
         local index = 0
-
         function order()
             index = index + 1
-
             return index
         end
     end
@@ -474,6 +523,7 @@ function SettingPanel:OnInitialize()
         ['enableArmoryLink']  = true,
         ['globalPanelPos']    = true,
     }
+
     -- 分col1/col2/col3三个子组，每组再按用途分块（inline组，块名就是标题），设置页左边的分类就是这些块；
     -- 路径名OptionPanelNative.lua里写死了几处（排最前、固定底栏），改名要一起改。
     -- 叶子收到的items[#items]还是叶子自己的键，顶层的get/set照旧按键分流。
@@ -489,7 +539,6 @@ function SettingPanel:OnInitialize()
                 return Profile:GetSetting(item)
             end
         end,
-
         set = function(items, value)
             local item = items[#items]
 
@@ -501,16 +550,13 @@ function SettingPanel:OnInitialize()
                 Profile:SetSetting(item, value)
             end
         end,
-
         args = {
             col1 = BuildUiColumn(order),
             col2 = BuildListColumn(order),
             col3 = BuildFilterColumn(order),
         }
     }
+
     -- 渲染在OptionPanelNative.lua；页底的重载说明用同一个星号，传过去，不在那边再定义一份。
     self:BuildNativeOptions(options, RELOAD_MARK)
-end
-
-function SettingPanel:OnEnable()
 end

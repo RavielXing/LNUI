@@ -7,7 +7,7 @@
 ## Category: 界面增强
 ## Category-zhCN: 界面增强
 ## Category-zhTW: 介面增強
-## Version: 26.11.11
+## Version: 26.12.12
 ## Author: Frozn45, Aezay (Earthen Ring EU), M.O.S.S
 ## Notes: Highly Customizable Tooltip Enhancement Addon
 ## Notes-zhCN: 一款高度自定义的鼠标提示信息增强插件
@@ -29,5 +29,6 @@ ttCore.lua
 modules\ttAuras.lua
 modules\ttBars.lua
 modules\ttIcons.lua
+modules\ttFactionIcon.lua
 modules\ttHyperlink.lua
 modules\ttStyle.lua

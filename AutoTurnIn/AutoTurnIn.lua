@@ -116,6 +116,25 @@ local options = {
 			get = function(_) return db.debug end,
 			set = function(_, v) db.debug = v end,
 		},
+		ignored_npcs = {
+			type = "group",
+			name = "已忽略的 NPC",
+			desc = "在 NPC 界面勾过“忽略这个 NPC”的对象都会记在这里，可以逐条移除或一次清空；标着“内置”的是插件自带的默认忽略项，不能移除。",
+			order = 90,
+			args = {
+				clearall = {
+					type = "execute",
+					name = "清空全部自定义忽略",
+					desc = "只清除自己在 NPC 界面里勾选的记录，内置默认项保留。",
+					order = 1,
+					width = "double",
+					confirm = true,
+					func = function()
+						AutoTurnIn:ClearIgnoredNPCs()
+					end,
+				},
+			},
+		},
 		overall_settings = {
 			type = "group",
 			name = L["global settings"],
@@ -427,6 +446,142 @@ local options = {
 	},
 }
 
+-- 已忽略 NPC 名单：自定义的在前面（可移除），内置的排后面（只读展示）
+local function GetIgnoredNPCEntries()
+	local list, seen = {}, {}
+
+	if db and db.IGNORED_NPC then
+		for guid, name in pairs(db.IGNORED_NPC) do
+			seen[guid] = true
+			list[#list + 1] = {guid = guid, name = tostring(name or guid), builtin = false}
+		end
+	end
+
+	for guid, name in pairs(ptable.defaults.profile.IGNORED_NPC) do
+		if not seen[guid] then
+			list[#list + 1] = {guid = guid, name = tostring(name), builtin = true}
+		end
+	end
+
+	table.sort(list, function(a, b)
+		if a.builtin ~= b.builtin then
+			return b.builtin
+		end
+
+		return a.name < b.name
+	end)
+
+	return list
+end
+
+function AutoTurnIn:RebuildIgnoreList()
+	local group = options.args and options.args.ignored_npcs
+
+	if not group or not group.args then
+		return
+	end
+
+	local args = group.args
+
+	for key in pairs(args) do
+		if key ~= "clearall" then
+			args[key] = nil
+		end
+	end
+
+	local entries = GetIgnoredNPCEntries()
+	local custom, builtin = 0, 0
+
+	for _, entry in ipairs(entries) do
+		if entry.builtin then
+			builtin = builtin + 1
+		else
+			custom = custom + 1
+		end
+	end
+
+	args.count = {
+		type = "description",
+		name = ("|cffffffff自定义忽略：%d 个|r    |cff808080内置默认：%d 个|r"):format(custom, builtin),
+		order = 2,
+		width = "full",
+	}
+
+	for index, entry in ipairs(entries) do
+		if entry.builtin then
+			args["npc" .. index] = {
+				type = "description",
+				name = ("|cff808080%s  (%s，内置)|r"):format(entry.name, entry.guid),
+				order = 100 + index,
+				width = "full",
+			}
+		else
+			args["npc" .. index] = {
+				type = "execute",
+				name = ("移除  |cffffffff%s|r  |cff808080(%s)|r"):format(entry.name, entry.guid),
+				order = 100 + index,
+				width = "full",
+				func = function()
+					AutoTurnIn:SetNPCIgnored(entry.guid, false)
+				end,
+			}
+		end
+	end
+
+	if custom == 0 then
+		args.empty = {
+			type = "description",
+			name = "当前没有自定义忽略的 NPC。",
+			order = 3,
+			width = "full",
+		}
+	end
+
+	local registry = LibStub("AceConfigRegistry-3.0", true)
+
+	if registry then
+		-- 延后一帧刷新：点“移除”时按钮本身正在回调里，立刻重绘会把控件删掉
+		C_Timer.After(0, function()
+			registry:NotifyChange("AutoTurnIn")
+		end)
+	end
+end
+
+-- 忽略名单的唯一写入口：勾选框、/au ignore、列表页移除都走这里，保证列表页同步
+function AutoTurnIn:SetNPCIgnored(guid, ignored, npcName)
+	if not guid then
+		return false
+	end
+
+	if not db.IGNORED_NPC then
+		db.IGNORED_NPC = {}
+	end
+
+	if ignored then
+		db.IGNORED_NPC[guid] = npcName or db.IGNORED_NPC[guid] or guid
+	else
+		db.IGNORED_NPC[guid] = nil
+	end
+
+	self:RebuildIgnoreList()
+
+	return true
+end
+
+function AutoTurnIn:ClearIgnoredNPCs()
+	local removed = 0
+
+	if db and db.IGNORED_NPC then
+		for guid in pairs(db.IGNORED_NPC) do
+			db.IGNORED_NPC[guid] = nil
+			removed = removed + 1
+		end
+	end
+
+	self:RebuildIgnoreList()
+	self:Print(("已清空 %d 条自定义忽略记录（内置默认项保留）"):format(removed))
+end
+
 function AutoTurnIn:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("AutoTurnInDB", defaults)
 	self.db.RegisterCallback(self, "OnProfileChanged", "OnProfileChanged")
@@ -436,6 +591,7 @@ function AutoTurnIn:OnInitialize()
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("AutoTurnIn", options)
 	_, self.optionCategory =  LibStub("AceConfigDialog-3.0"):AddToBlizOptions("AutoTurnIn", "AutoTurnIn")
 	options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
+	self:RebuildIgnoreList()
 	self:RegisterChatCommand("au", "ShowOptions")
 	self:LibDataStructure()
 	self:CinematickHooks()
@@ -444,6 +600,7 @@ end
 
 function AutoTurnIn:OnProfileChanged(event, database, newProfileKey)
 	db = database.profile
+	self:RebuildIgnoreList()
 end
 
 function AutoTurnIn:SetEnabled(enabled)
@@ -1356,15 +1513,58 @@ function AutoTurnIn:HideHintTooltip()
 	end
 end
 
-function AutoTurnIn:ShowIgnoreButton(frame)
-	local npcName = UnitName("target")
+-- 忽略NPC复选框：显示/隐藏改由任务事件驱动，轮询只做兜底，避免框体显隐读成 secret 时复选框永远不出现
+local IGNORE_BUTTON_STRATA = "DIALOG"
+local IGNORE_BUTTON_LEVEL = 500
 
-	if npcName and issecretvalue and issecretvalue(npcName) then
-		npcName = nil
+local function CreateIgnoreButton(frame)
+	local name = "NPCIgnoreButton" .. frame
+	local button = CreateFrame("CheckButton", name, UIParent,
+							  ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
+	local text = _G[name .. "Text"]
+
+	if not text then
+		-- 模板自带的文字子框一旦改名或不存在，就自己建一个，避免标签整块丢失
+		text = button:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+		text:SetPoint("LEFT", button, "RIGHT", 2, 0)
+		text:SetJustifyH("LEFT")
 	end
 
-	questNPCName = npcName--lnui
-	local GlobalFrame = nil
+	text:SetText(((GetLocale() == "zhCN" and "自动交接: ") or "自動交接: ") .. L["ignorenpc"])
+
+	-- 父框体是 UIParent，层序不能再跟着 QuestFrame/GossipFrame 算：直接压到 DIALOG 最上层，
+	-- 否则新版任务框体的底图和子框体层级更高，复选框会被埋在里面看不见
+	button:SetFrameStrata(IGNORE_BUTTON_STRATA)
+	button:SetFrameLevel(IGNORE_BUTTON_LEVEL)
+	button:SetClampedToScreen(true)
+	button:Hide()
+
+	button:SetScript("OnHide", function()
+		AutoTurnIn:HideHintTooltip()
+	end)
+
+	button:SetScript("OnClick", function(self)
+		local guid = AutoTurnIn:GetNPCGUID()
+
+		if not guid then
+			AutoTurnIn:Print("|cffff4040AutoTurnIn|r 读不到当前 NPC 的 ID，本次忽略未生效")
+			self:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
+
+			return
+		end
+
+		if self:GetChecked() then
+			AutoTurnIn:SetNPCIgnored(guid, true, questNPCName)
+		else
+			AutoTurnIn:SetNPCIgnored(guid, false)
+		end
+	end)
+
+	return button
+end
+
+function AutoTurnIn:ShowIgnoreButton(frame)
+	local GlobalFrame
 
 	if (frame == "quest") then
 		GlobalFrame = QuestFrame
@@ -1376,43 +1576,31 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 		return
 	end
 
-	if (not self.IgnoreButton[frame]) then
-		-- 不再挂到 QuestFrame/GossipFrame 下面：从插件上下文给这两个受保护框体建子框，会连它们一起标成
-		-- AutoTurnIn，之后任务详情/任务奖励那套 UIWidget 容器在脏执行里创建、进了全局池，地图任务
-		-- 提示复用同一个容器时就在 Blizzard_UIWidgetTemplateTextWithState/ItemDisplay 里对 secret
-		-- 数值做算术炸掉（"execution tainted by 'AutoTurnIn'"）。改成挂 UIParent，只用锚点贴住框体，
-		-- 显隐交给下面的 frameWatcher 轮询同步。
-		self.IgnoreButton[frame] = CreateFrame("CheckButton", "NPCIgnoreButton" .. frame,
-												UIParent,
-												ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
-		_G["NPCIgnoreButton" .. frame.."Text"]:SetText((GetLocale()=="zhCN" and "自动交接: " or "自動交接: ") .. L["ignorenpc"])--lnui
-		self.IgnoreButton[frame]:SetFrameStrata("DIALOG")
-		self.IgnoreButton[frame]:SetScript("OnHide", function()
-			AutoTurnIn:HideHintTooltip()
-		end)
+	local npcName = UnitName("npc")
+
+	if not npcName or (issecretvalue and issecretvalue(npcName)) then
+		npcName = UnitName("target")
 	end
+
+	if npcName and issecretvalue and issecretvalue(npcName) then
+		npcName = nil
+	end
+
+	questNPCName = npcName
 
 	local IgnoreButton = self.IgnoreButton[frame]
+
+	if (not IgnoreButton) then
+		IgnoreButton = CreateIgnoreButton(frame)
+		self.IgnoreButton[frame] = IgnoreButton
+	end
+
+	IgnoreButton:ClearAllPoints()
 	IgnoreButton:SetPoint("TOPLEFT", GlobalFrame, "TOPLEFT", 55, -18)
-	-- 父框体已经不是 QuestFrame 了，层序要按 QUEST 框体自己的层级算，否则会被框体贴图压住
-	local frameStrata = GlobalFrame:GetFrameStrata()
-
-	if type(frameStrata) == "string" and not (issecretvalue and issecretvalue(frameStrata)) then
-		IgnoreButton:SetFrameStrata(frameStrata)
-	end
-
-	local frameLevel = GlobalFrame:GetFrameLevel()
-
-	if type(frameLevel) == "number" and not (issecretvalue and issecretvalue(frameLevel)) then
-		IgnoreButton:SetFrameLevel(frameLevel + 20)
-	end
-
+	IgnoreButton:SetFrameStrata(IGNORE_BUTTON_STRATA)
+	IgnoreButton:SetFrameLevel(IGNORE_BUTTON_LEVEL)
 	IgnoreButton:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
 	IgnoreButton:Show()
-	IgnoreButton:SetScript("OnClick", function(self)
-		local guid = AutoTurnIn:GetNPCGUID()
-		db.IGNORED_NPC[guid] = self:GetChecked() and questNPCName or nil
-	end)
 
 	if (AutoTurnIn:IsDefaultIgnoredNPC()) then
 		IgnoreButton:Disable()
@@ -1434,6 +1622,14 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 	end
 end
 
+function AutoTurnIn:HideIgnoreButton(frame)
+	local button = self.IgnoreButton[frame]
+
+	if button then
+		button:Hide()
+	end
+end
+
 function AutoTurnIn:IsWantedQuest(questId)
        return not not ptable.defaults.profile.WANTED_QUESTS[questId]
 end
@@ -1442,54 +1638,12 @@ local function IsSecretValue(value)
 	return issecretvalue and issecretvalue(value)
 end
 
-local function RefreshQuestFrameState()
-	local shown = QuestFrame:IsShown()
-
-	if IsSecretValue(shown) then
-		return
-	end
-
-	if shown then
-		AutoTurnIn:ShowIgnoreButton("quest")
-	else
-		AutoTurnIn.allowed = nil
-		AutoTurnIn:HideHintTooltip()
-		local button = AutoTurnIn.IgnoreButton["quest"]
-
-		if button then
-			button:Hide()
-		end
-	end
-end
-
-local function RefreshGossipFrameState()
-	local shown = GossipFrame:IsShown()
-
-	if IsSecretValue(shown) then
-		return
-	end
-
-	if shown then
-		AutoTurnIn:ShowIgnoreButton("gossip")
-	else
-		AutoTurnIn.allowed = nil
-		AutoTurnIn:HideHintTooltip()
-		local button = AutoTurnIn.IgnoreButton["gossip"]
-
-		if button then
-			button:Hide()
-		end
-	end
-end
-
--- 不再 hook QuestFrame/GossipFrame 的 Show/Hide：hooksecurefunc 会把插件代码插进
--- 暴雪执行流，框体显隐之后常紧跟 UIParent_ManageFramePositions 一类会驱动追踪器
--- MarkDirty 的调用，被插脏后下一帧排版在 ShouldShowMawBuffs() 里读 secret 光环报错
--- （WoWUIBugs #882）。这里改成只读轮询，不往暴雪执行流里插任何代码。
-local frameWatcher = CreateFrame("Frame")
-local questFrameShown, gossipFrameShown
-
 local function IsFrameShown(frame)
+
+	if not frame then
+		return nil
+	end
+
 	local shown = frame:IsShown()
 
 	if IsSecretValue(shown) then
@@ -1499,25 +1653,68 @@ local function IsFrameShown(frame)
 	return shown
 end
 
-local function WatchFrames()
-	local shown = IsFrameShown(QuestFrame)
+-- 事件驱动：任务详情/对话界面一打开就把复选框贴上去，显隐读成 secret 时也能正常出现
+local ignoreEventWatcher = CreateFrame("Frame")
+ignoreEventWatcher:RegisterEvent("QUEST_GREETING")
+ignoreEventWatcher:RegisterEvent("QUEST_DETAIL")
+ignoreEventWatcher:RegisterEvent("QUEST_PROGRESS")
+ignoreEventWatcher:RegisterEvent("QUEST_COMPLETE")
+ignoreEventWatcher:RegisterEvent("GOSSIP_SHOW")
+ignoreEventWatcher:RegisterEvent("GOSSIP_CLOSED")
+ignoreEventWatcher:RegisterEvent("QUEST_FINISHED")
 
-	if shown ~= nil and shown ~= questFrameShown then
-		questFrameShown = shown
-		RefreshQuestFrameState()
+ignoreEventWatcher:SetScript("OnEvent", function(_, event)
+
+	if event == "GOSSIP_CLOSED" or event == "QUEST_FINISHED" then
+		AutoTurnIn.allowed = nil
+		AutoTurnIn:HideIgnoreButton("quest")
+		AutoTurnIn:HideIgnoreButton("gossip")
+		AutoTurnIn:HideHintTooltip()
+
+		return
 	end
 
-	shown = IsFrameShown(GossipFrame)
+	if event == "GOSSIP_SHOW" then
+		AutoTurnIn:ShowIgnoreButton("gossip")
 
-	if shown ~= nil and shown ~= gossipFrameShown then
-		gossipFrameShown = shown
-		RefreshGossipFrameState()
+		return
 	end
+
+	AutoTurnIn:ShowIgnoreButton("quest")
+end)
+
+-- 轮询只做兜底同步（补漏关框体事件），读不出显隐就跳过，不影响事件那条路径
+local frameWatcher = CreateFrame("Frame")
+local questFrameShown, gossipFrameShown
+local watchElapsed = 0
+
+local function SyncFrameState(frame, frameKey, lastShown)
+	local shown = IsFrameShown(frame)
+
+	if shown == nil or shown == lastShown then
+		return lastShown
+	end
+
+	if shown then
+		AutoTurnIn:ShowIgnoreButton(frameKey)
+	else
+		AutoTurnIn.allowed = nil
+		AutoTurnIn:HideIgnoreButton(frameKey)
+	end
+
+	return shown
 end
 
--- 每帧只读看一眼显隐，不再做 0.2 秒节流：打开时勾选框和框体同一帧出现，关闭靠父框体连带隐藏
-frameWatcher:SetScript("OnUpdate", function()
-	WatchFrames()
+frameWatcher:SetScript("OnUpdate", function(_, elapsed)
+	watchElapsed = watchElapsed + elapsed
+
+	if watchElapsed < 0.2 then
+		return
+	end
+
+	watchElapsed = 0
+	questFrameShown = SyncFrameState(QuestFrame, "quest", questFrameShown)
+	gossipFrameShown = SyncFrameState(GossipFrame, "gossip", gossipFrameShown)
 end)
 
 function AutoTurnIn:dump(o)
@@ -1604,6 +1801,31 @@ function AutoTurnIn:ShowOptions(args)
 	if arg1 == "off" and db.enabled then
 		AutoTurnIn:SetEnabled(false)
 		self:Print(arg1)
+	end
+
+	if arg1 == "ignore" then
+		-- 备用入口：复选框画不出来时，/au ignore 也能忽略当前对话的 NPC，再输一次取消
+		local guid = AutoTurnIn:GetNPCGUID()
+
+		if not guid then
+			self:Print("读不到当前 NPC 的 ID，请先和目标对话再执行")
+
+			return
+		end
+
+		if db.IGNORED_NPC[guid] then
+			AutoTurnIn:SetNPCIgnored(guid, false)
+			self:Print("已取消忽略该 NPC")
+		else
+			local npcName = UnitName("npc")
+
+			if npcName and issecretvalue and issecretvalue(npcName) then
+				npcName = nil
+			end
+
+			AutoTurnIn:SetNPCIgnored(guid, true, npcName)
+			self:Print("已忽略该 NPC：" .. tostring(db.IGNORED_NPC[guid]))
+		end
 	end
 
 	if arg1 == "replay" then

@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 ADDON.DB.Restrictions = {
 [17] = { ["class"]={"WARLOCK",}, },
 [41] = { ["class"]={"PALADIN",}, },
@@ -108,4 +109,6 @@ ADDON.DB.Restrictions = {
 [2729] = { ["class"]={"SHAMAN",}, },
 [2730] = { ["class"]={"WARLOCK",}, },
 [2731] = { ["class"]={"WARRIOR",}, },
+[2923] = { ["class"]={"PALADIN",}, ["race"]={"Undead",}, ["quest"]={94971,}, },
+[3001] = { ["class"]={"PALADIN",}, ["race"]={"Undead",}, ["quest"]={97185,}, },
 }

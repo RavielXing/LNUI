@@ -5,7 +5,6 @@ local function SetupText(fontString, details)
   local text = fontString:GetText()
   fontString:SetText("")
   fontString:SetFontObject(addonTable.CurrentNumberFont)
-
   if font.flags.slug then
     fontString:SetScale(font.size * details.scale)
     fontString:SetTextScale(1)
@@ -19,18 +18,17 @@ local function SetupText(fontString, details)
     fontString:SetWidth(addonTable.Constants.nativeSize * details.widthLimit)
     fontString:SetSmoothScaling(false)
   end
-
   fontString:SetTextColor(details.color.r, details.color.g, details.color.b)
   local alignment = details.anchor[1] == nil and "CENTER" or details.anchor[1]:match("RIGHT") or details.anchor[1]:match("LEFT") or "CENTER"
   fontString:SetJustifyH(alignment)
   fontString:SetText(text)
+
   fontString:SetShown(details.visible)
 end
 
 local masqueGroup
 addonTable.Utilities.OnAddonLoaded("Masque", function()
   local Masque, _MSQ_Version = LibStub("Masque", true)
-
   if Masque then
     masqueGroup = Masque:Group("Coolinator", "Icons")
   end
@@ -54,15 +52,12 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
     showSwipe = details.showSwipe,
     reverse = details.reverse,
   }
-
   if parent.styleSet and tCompare(styleID, parent.styleSet, 5) and icon == parent.Icon then
     return
   end
-
   if icon ~= parent.Icon then
     parent.Icon = icon
   end
-
   if not parent.border then
     parent.borderWrapper = CreateFrame("Frame", nil, parent)
     parent.borderWrapper:SetAllPoints(parent)
@@ -78,17 +73,16 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
       SetupText(text, details.texts.cooldown)
       c.widget:SetHideCountdownNumbers(c.textWidget or not c.text or not details.texts.cooldown.visible)
     end
-
     if count then
       SetupText(count, details.texts.count)
     end
-
     if keybinding then
       SetupText(keybinding, details.texts.keybinding)
     end
   end
 
   parent.Mask:SetAllPoints(icon)
+
   parent.Icon = icon
 
   for _, t in ipairs(maskedTextures) do
@@ -108,7 +102,6 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
     parent.GetSize = function()
       return addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4
     end
-
     masqueGroup:AddButton(icon:GetParent(), {
       Icon = icon,
       Normal = parent.border,
@@ -117,7 +110,6 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
       Count = count,
       HotKey = keybinding,
     }, #cooldowns == 2 and "Action" or "Aura")
-
     return
   end
 
@@ -133,34 +125,28 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
     parent.border:SetVertexColor(0, 0, 0)
     parent.border:SetTexelSnappingBias(0)
     parent.border:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
-
     for _, c in ipairs(cooldowns) do
       if c.swipe then
         local color = details.swipeColor
         c.widget:SetSwipeColor(color.r, color.g, color.b, color.a)
         c.widget:SetSwipeTexture(asset.mask)
       end
-
       c.widget:SetReverse(details.reverse)
     end
-
     icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
     icon:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
   elseif styleSettings.id == "actionBarBlizzard" then
     mask:SetTexture("Interface/AddOns/Coolinator/Assets/IconBorders/blizzard-actionbar-mask.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetTexelSnappingBias(0)
     parent.border:Hide()
-
     for _, c in ipairs(cooldowns) do
       if c.swipe then
         local color = details.swipeColor
         c.widget:SetSwipeColor(color.r, color.g, color.b, color.a)
         c.widget:SetSwipeTexture("Interface/AddOns/Coolinator/Assets/IconBorders/blizzard-actionbar-mask.png")
       end
-
       c.widget:SetReverse(details.reverse)
     end
-
     icon:SetTexCoord(0, 1, 0, 1)
     icon:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
   elseif styleSettings.id == "actionBarSquare" then
@@ -168,17 +154,14 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
     mask:SetTexture(asset.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetTexelSnappingBias(0)
     parent.border:Hide()
-
     for _, c in ipairs(cooldowns) do
       if c.swipe then
         local color = details.swipeColor
         c.widget:SetSwipeColor(color.r, color.g, color.b, color.a)
         c.widget:SetSwipeTexture(asset.mask)
       end
-
       c.widget:SetReverse(details.reverse)
     end
-
     icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
     icon:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
   else
@@ -189,17 +172,14 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
     parent.border:SetVertexColor(0, 0, 0)
     parent.border:SetTexelSnappingBias(0)
     parent.border:SetSize(50+5, 50+5)
-
     for _, c in ipairs(cooldowns) do
       if c.swipe then
         local color = details.swipeColor
         c.widget:SetSwipeColor(color.r, color.g, color.b, color.a)
         c.widget:SetSwipeTexture("Interface/AddOns/Coolinator/Assets/IconBorders/blizzard-mask.png")
       end
-
       c.widget:SetReverse(details.reverse)
     end
-
     icon:SetTexCoord(0, 1, 0, 1)
     icon:SetSize(addonTable.Constants.nativeSize, addonTable.Constants.nativeSize)
   end

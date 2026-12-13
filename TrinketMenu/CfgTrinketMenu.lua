@@ -3,6 +3,7 @@ U1RegisterAddon("TrinketMenu", {
     defaultEnable = 0,
     load = "LOGIN",
     secure = 1,
+    pics = 1,
     minimap = "TrinketMenu_IconFrame",
     tags = { TAG_ITEM },
     icon = [[Interface\Icons\INV_Jewelry_Talisman_13]],

@@ -1,38 +1,52 @@
 local ADDON_NAME, addon = ...
+
 local CONTENT_TRACKING_TYPE = Enum and Enum.ContentTrackingType
 local CONTENT_TRACKING_ERROR = Enum and Enum.ContentTrackingError
 local CONTENT_TRACKING_STOP_TYPE = Enum and Enum.ContentTrackingStopType
+
 HousingCodex = addon
+
 addon.version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "unknown"
+
 addon.L = {}
+
 addon.dataLoaded = false
 addon.dataLoadFailed = false
 addon.decorRecords = {}
+
 addon.CONSTANTS = {
     GRID_OUTER_PAD = 6,
     GRID_CELL_GAP = 4,
     DEFAULT_TILE_SIZE = 168,
     MIN_TILE_SIZE = 64,
     MAX_TILE_SIZE = 350,
+
     DEFAULT_FRAME_WIDTH = 912,
     DEFAULT_FRAME_HEIGHT = 800,
     MIN_FRAME_WIDTH = 400,
     MIN_FRAME_HEIGHT = 400,
     PREVIEW_DEFAULT_WIDTH = 500,
+
     SIDEBAR_WIDTH = 167,
     HEADER_HEIGHT = 32,
+
     HTAB_ICON_SIZE = 18,
     HTAB_HEIGHT = 26,
     HTAB_GAP = 4,
     HTAB_PADDING_X = 10,
+
     CATEGORY_BUTTON_HEIGHT = 32,
     CATEGORY_ICON_SIZE = 20,
     CATEGORY_PADDING = 8,
+
     ICON_CROP_COORDS = { 0.08, 0.92, 0.08, 0.92 },
+
     WISHLIST_STAR_SIZE_GRID = 20,
     WISHLIST_STAR_SIZE_PREVIEW = 24,
     WISHLIST_STAR_SIZE_HIERARCHY = 14,
+
     TILE_ICON_INSETS = { LEFT = 6, TOP = 6, RIGHT = 6, BOTTOM = 20 },
+
     HIERARCHY_PADDING = 8,
     HIERARCHY_ROW_HEIGHT = 26,
     HIERARCHY_HEADER_HEIGHT = 32,
@@ -46,6 +60,7 @@ addon.CONSTANTS = {
         GUTTER = 24,
         COLOR = { 64 / 255, 1, 64 / 255, 1 },
     },
+
     COLORS = {
         GOLD = { 1, 0.82, 0, 1 },
         GOLD_DIM = { 0.8, 0.66, 0, 1 },
@@ -64,19 +79,25 @@ addon.CONSTANTS = {
         TEXT_DISABLED = { 0.5, 0.5, 0.5, 1 },
         WARNING_ORANGE = { 0.8, 0.4, 0.19, 1 },
         BORDER = { 0.3, 0.3, 0.3, 1 },
+
         PROGRESS_COMPLETE = { 0.2, 1, 0.2, 1 },
         PROGRESS_NEAR_COMPLETE = { 0.6, 0.9, 0.1, 1 },
         PROGRESS_MID = { 0.75, 0.65, 0.35, 1 },
         PROGRESS_LOW_DIM = { 0.6, 0.6, 0.6, 1 },
+
         PANEL_NORMAL = { 0.14, 0.14, 0.16, 0.9 },
         PANEL_HOVER = { 0.19, 0.19, 0.21, 1 },
         PANEL_NORMAL_ALT = { 0.12, 0.12, 0.14, 0.95 },
         PANEL_HOVER_ALT = { 0.16, 0.16, 0.18, 1 },
+
         ROW_BG = { 0.08, 0.08, 0.10, 0.9 },
         ROW_BG_SOLID = { 0.08, 0.08, 0.10, 1 },
+
         SOURCE_NAME_GOLD = { 0.92, 0.76, 0, 1 },
+
         ROW_SELECTED = { 0.20, 0.20, 0.22, 1 },
     },
+
     TRACKING_TYPE_DECOR = CONTENT_TRACKING_TYPE and CONTENT_TRACKING_TYPE.Decor,
     TRACKING_TYPE_ACHIEVEMENT = CONTENT_TRACKING_TYPE and CONTENT_TRACKING_TYPE.Achievement,
     TRACKING_ERROR_MAX = CONTENT_TRACKING_ERROR and CONTENT_TRACKING_ERROR.MaxTracked,
@@ -89,23 +110,28 @@ addon.CONSTANTS = {
     WAYPOINT_OWNER_VENDOR_TRACKING = "vendor-tracking",
     VENDOR_CURRENCY_GOLD_KEY = "__gold",
     PVP_ACHIEVEMENT_CATEGORY_ID = 95,
+
     HOUSING_SIZE_KEYS = {
         [0] = nil,
-        [65] = "SIZE_TINY",    
-        [66] = "SIZE_SMALL",   
-        [67] = "SIZE_MEDIUM",  
-        [68] = "SIZE_LARGE",   
-        [69] = "SIZE_HUGE",    
+        [65] = "SIZE_TINY",
+        [66] = "SIZE_SMALL",
+        [67] = "SIZE_MEDIUM",
+        [68] = "SIZE_LARGE",
+        [69] = "SIZE_HUGE",
     },
+
     CUSTOM_SORT_THRESHOLD = 100,
     SORT_NATIVE_NEWEST = 0,
     SORT_NATIVE_ALPHA = 1,
     SORT_CLIENT_SIZE = 100,
     SORT_CLIENT_QUANTITY = 101,
     SORT_CLIENT_PLACED = 102,
+
     DECOR_ENTRY_TYPE = Enum.HousingCatalogEntryType and Enum.HousingCatalogEntryType.Decor or 1,
     ROOM_ENTRY_TYPE = Enum.HousingCatalogEntryType and Enum.HousingCatalogEntryType.Room or 2,
+
     BUILTIN_ALL_CATEGORY_ID = Constants.HousingCatalogConsts.HOUSING_CATALOG_ALL_CATEGORY_ID,
+
     CAMERA = {
         TRANSITION_IMMEDIATE = CAMERA_TRANSITION_TYPE_IMMEDIATE or 1,
         MODIFICATION_DISCARD = CAMERA_MODIFICATION_TYPE_DISCARD or 1,
@@ -119,6 +145,7 @@ addon.CONSTANTS = {
         ROTATION_SPEED = 0.5,
         ZOOM_STEP = 0.02,
     },
+
     SCENE_PRESETS = {
         [0]  = Enum.HousingCatalogEntryModelScenePresets.DecorDefault,
         [65] = Enum.HousingCatalogEntryModelScenePresets.DecorTiny,
@@ -129,20 +156,24 @@ addon.CONSTANTS = {
     },
     DEFAULT_SCENE_ID = Enum.HousingCatalogEntryModelScenePresets.DecorDefault,
     MODEL_SCENE_ID = 1317,
+
     TOGGLE_BUTTON_BACKDROP = {
         bgFile = "Interface\\Buttons\\WHITE8x8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 10,
         insets = { left = 2, right = 2, top = 2, bottom = 2 }
     },
+
     POPUP_BACKDROP = {
         bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
         edgeSize = 16,
         insets = { left = 4, right = 4, top = 4, bottom = 4 }
     },
+
     SOURCE_PREFIX_COLOR = "|cffeac100",
     COLOR_RESET = "|r",
+
     ACTION_BUTTON = {
         MIN_WIDTH = 50,
         PADDING_H = 12,
@@ -156,6 +187,7 @@ addon.CONSTANTS = {
         COLOR_BORDER_NORMAL = { 0.3, 0.3, 0.3, 1 },
         COLOR_BORDER_ACTIVE = { 0.6, 0.5, 0.1, 1 },
     },
+
     EXPANSION_ORDER = {
         ["EXPANSION_CLASSIC"] = 1,
         ["EXPANSION_TBC"] = 2,
@@ -170,6 +202,7 @@ addon.CONSTANTS = {
         ["EXPANSION_TWW"] = 11,
         ["EXPANSION_MIDNIGHT"] = 12,
     },
+
     TIMER = {
         INPUT_DEBOUNCE = 0.15,
         SEARCH_DEBOUNCE = 0.2,
@@ -187,6 +220,7 @@ addon.CONSTANTS = {
         ITEM_LINK_LOAD_TIMEOUT = 2.0,
         ITEM_COST_NAME_REFRESH_DEBOUNCE = 0.1,
     },
+
     PLACEMENT_BUDGET_WARN_THRESHOLD = 0.8,
     PLACEMENT_BUDGET_WARN_COLOR = { 1.0, 0.55, 0.1, 1 },
     COLLECTION_HISTORY_BAR_MAX_H = 24,
@@ -194,6 +228,7 @@ addon.CONSTANTS = {
     COLLECTION_HISTORY_DISPLAY_DAYS = 15,
     COLLECTION_HISTORY_RETENTION_DAYS = 30,
     WISHLIST_GROUP_HEADER_H = 24,
+
     WHATSNEW = {
         WIDTH = 680,
         HEIGHT = 460,
@@ -210,6 +245,7 @@ addon.CONSTANTS = {
         ANIM_FADE_OUT = 0.2,
         MAX_DISMISS_COUNT = 2,
     },
+
     ENDEAVORS = {
         PANEL_WIDTH = 100,
         PANEL_WIDTH_EXPANDED = 210,
@@ -233,9 +269,11 @@ addon.CONSTANTS = {
         TYPEWRITER_CHAR_DELAY = 0.03,
         COMMUNITY_COUPON_CURRENCY_ID = 3363,
     },
+
     NPC_CRAFTING_SOURCES = {
         ["Junkyard Tinkering"] = true,
     },
+
     VENDOR_PIN = {
         SIZE = 22,
         SCALE_FACTOR = 1,
@@ -245,6 +283,7 @@ addon.CONSTANTS = {
         REFRESH_DEBOUNCE = 0.1,
     },
 }
+
 addon.CONSTANTS.PANEL_BACKDROP = addon.CONSTANTS.TOGGLE_BUTTON_BACKDROP
 
 function addon.IsRoomRecord(record)
@@ -252,6 +291,7 @@ function addon.IsRoomRecord(record)
 end
 
 addon.internalEvents = {}
+
 addon.Events = {
     DATA_LOADED                     = "DATA_LOADED",
     DATA_LOAD_STARTED               = "DATA_LOAD_STARTED",
@@ -279,7 +319,7 @@ addon.Events = {
     ENDEAVORS_HOUSE_LEVEL_UPDATED   = "ENDEAVORS_HOUSE_LEVEL_UPDATED",
     ENDEAVORS_INITIATIVE_UPDATED    = "ENDEAVORS_INITIATIVE_UPDATED",
     ENDEAVORS_TASK_COMPLETED        = "ENDEAVORS_TASK_COMPLETED",
-    ITEM_COST_NAME_LOADED           = "ITEM_COST_NAME_LOADED",  
+    ITEM_COST_NAME_LOADED           = "ITEM_COST_NAME_LOADED",
 }
 
 function addon:RegisterInternalEvent(event, callback)
@@ -294,7 +334,6 @@ function addon:UnregisterInternalEvent(event, callback)
     for i, cb in ipairs(callbacks) do
         if cb == callback then
             table.remove(callbacks, i)
-
             return
         end
     end
@@ -310,37 +349,32 @@ local function FormatDiagnosticValue(value)
 
     if type(issecretvalue) == "function" then
         local ok, isSecret = pcall(issecretvalue, value)
-
         if not ok or isSecret then
             return "<redacted>"
         end
     end
 
     local valueType = type(value)
-
     if valueType == "string" or valueType == "number" or valueType == "boolean" then
         return tostring(value)
     end
-
     return "<" .. valueType .. ">"
 end
 
 function addon:Trace(event, ...)
     if not (self.db and self.db.settings and self.db.settings.debugMode) then return end
-    local parts = { FormatDiagnosticValue(event) }
 
+    local parts = { FormatDiagnosticValue(event) }
     for i = 1, select("#", ...) do
         parts[#parts + 1] = FormatDiagnosticValue(select(i, ...))
     end
 
     local elapsed = type(GetTime) == "function" and GetTime() or 0
     local elapsedIsSecret = false
-
     if type(issecretvalue) == "function" then
         local ok, isSecret = pcall(issecretvalue, elapsed)
         elapsedIsSecret = not ok or isSecret
     end
-
     if type(elapsed) ~= "number" or elapsedIsSecret then
         elapsed = 0
     end
@@ -351,7 +385,6 @@ function addon:Trace(event, ...)
         e = table.concat(parts, " "),
     }
     self.traceLogCursor = cursor
-
     if self.traceLogCount < TRACE_MAX then
         self.traceLogCount = self.traceLogCount + 1
     end
@@ -365,19 +398,14 @@ function addon:ClearTraceLog()
 end
 
 local function DispatchCallbacks(callbacks, ...)
-
     if #callbacks == 1 then
         xpcall(callbacks[1], CallErrorHandler, ...)
-
         return
     end
-
     local snapshot = {}
-
     for i, cb in ipairs(callbacks) do
         snapshot[i] = cb
     end
-
     for _, cb in ipairs(snapshot) do
         xpcall(cb, CallErrorHandler, ...)
     end
@@ -428,11 +456,9 @@ end
 
 function addon:FormatLargeNumber(value)
     local number = math.floor(tonumber(value) or 0)
-
     if BreakUpLargeNumbers then
         return BreakUpLargeNumbers(number)
     end
-
     return tostring(number)
 end
 
@@ -442,60 +468,52 @@ end
 
 local function GetVendorDecorCostSource(vendorData, decorId)
     if not vendorData then return nil end
-    local costSource = vendorData.decorCostSources and vendorData.decorCostSources[decorId]
 
+    local costSource = vendorData.decorCostSources and vendorData.decorCostSources[decorId]
     if costSource then
         vendorData = costSource
     end
-
     return vendorData
 end
 
 function addon:GetVendorDecorCostMetadata(vendorData, decorId)
     vendorData = GetVendorDecorCostSource(vendorData, decorId)
     if not vendorData then return nil, nil, false, 0 end
+
     local detail = vendorData.itemCostDetails and vendorData.itemCostDetails[decorId]
     local components = detail and detail.components
-
     if components and components[1] then
         local primary = components[1]
-
         return primary.amount, primary.currencyName, true, #components
     end
 
     local itemCosts = vendorData.itemCosts
-
     if itemCosts then
         local amount = itemCosts[decorId]
-
         if amount ~= nil then
             return amount, vendorData.currencyName, true, 1
         end
-
         return nil, nil, false, 0
     end
 
     if vendorData.cost ~= nil then
         return vendorData.cost, vendorData.currencyName, false, 1
     end
-
     return nil, vendorData.currencyName, false, 0
 end
 
 function addon:GetVendorDecorCostDetails(vendorData, decorId)
     vendorData = GetVendorDecorCostSource(vendorData, decorId)
     if not vendorData then return nil, nil, false, nil end
+
     local detail = vendorData.itemCostDetails and vendorData.itemCostDetails[decorId]
     local components = detail and detail.components
-
     if components and components[1] then
         local primary = components[1]
-
         return primary.amount, primary.currencyName, true, components
     end
 
     local itemCosts = vendorData.itemCosts
-
     if itemCosts and itemCosts[decorId] ~= nil then
         local amount = itemCosts[decorId]
         local fallbackComponents = amount and {
@@ -505,10 +523,8 @@ function addon:GetVendorDecorCostDetails(vendorData, decorId)
                 currencyName = vendorData.currencyName,
             },
         } or nil
-
         return amount, vendorData.currencyName, true, fallbackComponents
     end
-
     if itemCosts then
         return nil, nil, false, nil
     end
@@ -521,20 +537,18 @@ function addon:GetVendorDecorCostDetails(vendorData, decorId)
             currencyName = vendorData.currencyName,
         },
     } or nil
-
     return amount, vendorData.currencyName, false, fallbackComponents
 end
 
 local function ForEachVendorDecorCurrencyKey(owner, vendorData, decorId, callback, context)
     vendorData = GetVendorDecorCostSource(vendorData, decorId)
     if not vendorData then return false end
+
     local detail = vendorData.itemCostDetails and vendorData.itemCostDetails[decorId]
     local components = detail and detail.components
-
     if components then
         for _, component in ipairs(components) do
             local key = component.currencyName
-
             if not key or key == "" then
                 if component.kind == "gold" then
                     key = owner.CONSTANTS.VENDOR_CURRENCY_GOLD_KEY
@@ -542,7 +556,6 @@ local function ForEachVendorDecorCurrencyKey(owner, vendorData, decorId, callbac
                     key = owner:GetItemCostCurrencyKey(component.itemID)
                 end
             end
-
             if key and key ~= "" and callback(key, context) then
                 return true
             end
@@ -552,24 +565,19 @@ local function ForEachVendorDecorCurrencyKey(owner, vendorData, decorId, callbac
         local amount = itemCosts and itemCosts[decorId]
         if itemCosts and amount == nil then return false end
         if not itemCosts then amount = vendorData.cost end
-
         if amount ~= nil then
             local currencyName = vendorData.currencyName
-
             if currencyName and currencyName ~= "" then
                 return callback(currencyName, context) and true or false
             end
-
             return callback(owner.CONSTANTS.VENDOR_CURRENCY_GOLD_KEY, context) and true or false
         end
     end
-
     return false
 end
 
 local function AddVendorCurrencyKey(key, target)
     target[key] = true
-
     return false
 end
 
@@ -596,12 +604,10 @@ function addon:GetDecorLink(recordID, callback)
 
     if type(itemID) ~= "number" or itemID == 0 or not C_Item.DoesItemExistByID(itemID) then
         callback(fallback)
-
         return
     end
 
     local done = false
-
     local function Finish(link)
         if done then return end
         done = true
@@ -612,7 +618,6 @@ function addon:GetDecorLink(recordID, callback)
     item:ContinueOnItemLoad(function()
         Finish(item:GetItemLink())
     end)
-
     if not done then
         C_Timer.After(self.CONSTANTS.TIMER.ITEM_LINK_LOAD_TIMEOUT, function()
             Finish(nil)
@@ -621,14 +626,11 @@ function addon:GetDecorLink(recordID, callback)
 end
 
 function addon:Debug(...)
-
     if self.db and self.db.settings and self.db.settings.debugMode then
         local parts = {}
-
         for i = 1, select("#", ...) do
             parts[i] = FormatDiagnosticValue(select(i, ...))
         end
-
         print("|cFF888888[HC Debug]|r " .. table.concat(parts, " "))
     end
 end
@@ -638,41 +640,30 @@ addon.debugCounters = {}
 function addon:CountDebug(category, key)
     if not (self.db and self.db.settings and self.db.settings.debugMode) then return end
     local cat = self.debugCounters[category]
-
     if not cat then
         cat = {}
         self.debugCounters[category] = cat
     end
-
     cat[key] = (cat[key] or 0) + 1
 end
 
 function addon:PrintDebugCounters()
-
     if not next(self.debugCounters) then
         self:Print("No debug counters recorded (enable debug mode first)")
-
         return
     end
-
     self:Print("|cFFFFD100Debug Counters:|r")
     local categories = {}
-
     for cat in pairs(self.debugCounters) do
         categories[#categories + 1] = cat
     end
-
     table.sort(categories)
-
     for _, cat in ipairs(categories) do
         local keys = {}
-
         for key in pairs(self.debugCounters[cat]) do
             keys[#keys + 1] = key
         end
-
         table.sort(keys)
-
         for _, key in ipairs(keys) do
             self:Print(string.format("  %s.%s = %d", cat, key, self.debugCounters[cat][key]))
         end
@@ -686,16 +677,13 @@ end
 
 function addon:PrintTraceLog()
     local count = self.traceLogCount or 0
-
     if count == 0 then
         self:Print("No trace entries (enable debug mode to record)")
-
         return
     end
-
     self:Print(string.format("|cFFFFD100Event Trace (%d entries):|r", count))
-    local startIndex = 1
 
+    local startIndex = 1
     if count == TRACE_MAX then
         startIndex = (self.traceLogCursor % TRACE_MAX) + 1
     end
@@ -718,9 +706,11 @@ function addon:CreateEmptyStateFrame(parent, messageKey, descKey, descWidth)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetAllPoints()
     frame:Hide()
+
     local bg = frame:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.04, 0.04, 0.06, 0.95)
+
     local hasDesc = descKey ~= nil
     local msg = self:CreateFontString(frame, "OVERLAY", hasDesc and "GameFontNormal" or "GameFontNormalLarge")
     msg:SetPoint("CENTER", 0, hasDesc and 10 or 0)
@@ -740,7 +730,6 @@ end
 
 function addon:PrintTrackingResult(errorCode, startedKey, failedKey, maxKey, alreadyKey)
     local L = self.L
-
     if errorCode == nil then
         self:Print(L[startedKey])
     elseif self.CONSTANTS.TRACKING_ERROR_MAX and errorCode == self.CONSTANTS.TRACKING_ERROR_MAX then
@@ -767,13 +756,10 @@ local SEARCH_PUNCTUATION_REPLACEMENTS = {
 
 function addon:NormalizeSearchText(text)
     local normalized = tostring(text or "")
-
     for source, replacement in pairs(SEARCH_PUNCTUATION_REPLACEMENTS) do
         normalized = normalized:gsub(source, replacement)
     end
-
     normalized = normalized:gsub('"', "")
-
     return strlower(strtrim(normalized))
 end
 
@@ -786,13 +772,11 @@ function addon.HasValidCoordinates(data)
 end
 
 function addon.IsFrameShown(targetFrame)
-
     if not targetFrame or type(targetFrame.IsShown) ~= "function" then
         return false
     end
 
     local shown = targetFrame:IsShown()
-
     if type(issecretvalue) == "function" and issecretvalue(shown) then
         return false
     end
@@ -804,20 +788,23 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
     local AB = self.CONSTANTS.ACTION_BUTTON
     local BACKDROP = self.CONSTANTS.TOGGLE_BUTTON_BACKDROP
     local COLORS = self.CONSTANTS.COLORS
+
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     btn:SetBackdrop(BACKDROP)
     btn.isActive = false
     btn.isEnabled = true
+
     local text = self:CreateFontString(btn, "OVERLAY", "GameFontNormal")
     text:SetText(label)
+
     local textWidth = text:GetStringWidth()
     local btnWidth = math.max(AB.MIN_WIDTH, textWidth + AB.PADDING_H)
     btn:SetSize(btnWidth, AB.HEIGHT)
+
     text:SetPoint("CENTER")
     btn.text = text
 
     local function UpdateVisuals()
-
         if not btn.isEnabled then
             btn:SetBackdropColor(0.1, 0.1, 0.1, 0.6)
             btn:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.6)
@@ -850,18 +837,15 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
     end
 
     btn:SetScript("OnClick", function(_, mouseButton)
-
         if btn.isEnabled and onClick then
             onClick(btn, mouseButton)
         end
     end)
 
     btn:SetScript("OnEnter", function(b)
-
         if b.isEnabled and not b.isActive then
             b:SetBackdropColor(unpack(AB.COLOR_HOVER))
         end
-
         if onTooltip then
             onTooltip(b)
         end
@@ -873,7 +857,6 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
     end)
 
     UpdateVisuals()
-
     return btn
 end
 
@@ -884,8 +867,10 @@ function addon:CreateWishlistStarButton(parent, owner)
     local STAR_SIZE = self.CONSTANTS.WISHLIST_STAR_SIZE_PREVIEW
     local GOLD = self.CONSTANTS.COLORS.GOLD
     local L = self.L
+
     local btn = CreateFrame("Button", nil, parent)
     btn:SetSize(STAR_SIZE, STAR_SIZE)
+
     local star = btn:CreateTexture(nil, "ARTWORK")
     star:SetAllPoints()
     star:SetAtlas("PetJournal-FavoritesIcon")
@@ -902,14 +887,13 @@ function addon:CreateWishlistStarButton(parent, owner)
     btn:SetScript("OnClick", function()
         local recordID = owner.currentRecordID
         if not recordID then return end
+
         local isNowWishlisted = addon:ToggleWishlist(recordID)
         local key = isNowWishlisted and L["WISHLIST_ADDED"] or L["WISHLIST_REMOVED"]
         addon:GetDecorLink(recordID, function(link)
             addon:Print(string.format(key, link))
         end)
-
         btn:UpdateState(recordID)
-
         if isNowWishlisted then
             addon:PlayStarTwinkle(star, btn)
         end
@@ -918,8 +902,8 @@ function addon:CreateWishlistStarButton(parent, owner)
     btn:SetScript("OnEnter", function(b)
         local recordID = owner.currentRecordID
         if not recordID then return end
-        local isWishlisted = addon:IsWishlisted(recordID)
 
+        local isWishlisted = addon:IsWishlisted(recordID)
         if not isWishlisted then
             b.star:SetVertexColor(unpack(STAR_COLOR_HOVER))
         end
@@ -957,38 +941,38 @@ end
 function addon:CreateActionsRow(owner, parent, anchorElement, gap, rightPad)
     local AB = self.CONSTANTS.ACTION_BUTTON
     local L = self.L
+
     local actionsRow = CreateFrame("Frame", nil, parent)
     actionsRow:SetHeight(AB.HEIGHT + 4)
     actionsRow:SetPoint("TOPLEFT", anchorElement, "BOTTOMLEFT", 0, -(gap or 8))
     actionsRow:SetPoint("RIGHT", parent, "RIGHT", -(rightPad or 8), 0)
     owner.actionsRow = actionsRow
+
     local wishlistBtn = self:CreateWishlistStarButton(actionsRow, owner)
     wishlistBtn:SetPoint("LEFT", actionsRow, "LEFT", 0, 0)
     owner.wishlistButton = wishlistBtn
+
     local trackBtn = self:CreateActionButton(
         actionsRow,
         L["ACTION_TRACK"],
         function() owner:OnTrackButtonClick() end,
         function(btn) owner:ShowTrackButtonTooltip(btn) end
     )
-
     trackBtn:SetPoint("LEFT", wishlistBtn, "RIGHT", AB.SPACING + 4, 0)
     owner.trackButton = trackBtn
+
     local linkBtn = self:CreateActionButton(
         actionsRow,
         L["ACTION_LINK"],
         function(btn, mouseButton)
-
             if mouseButton == "RightButton" then
                 owner:OnLinkButtonRightClick()
             else
                 owner:OnLinkButtonClick()
             end
         end,
-
         function(btn) owner:ShowLinkButtonTooltip(btn) end
     )
-
     linkBtn:SetPoint("LEFT", trackBtn, "RIGHT", AB.SPACING, 0)
     linkBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     owner.linkButton = linkBtn
@@ -998,11 +982,9 @@ function addon:AttachTileSizeSlider(slider, valueText, owner)
     slider:SetScript("OnValueChanged", function(sliderFrame, value)
         value = math.floor(value)
         valueText:SetText(tostring(value))
-
         if sliderFrame.debounceTimer then
             sliderFrame.debounceTimer:Cancel()
         end
-
         sliderFrame.debounceTimer = C_Timer.NewTimer(self.CONSTANTS.TIMER.INPUT_DEBOUNCE, function()
             sliderFrame.debounceTimer = nil
             owner:SetTileSize(value)
@@ -1015,7 +997,6 @@ function addon:AttachGridResizeHandler(container, owner)
         if owner.resizeTimer then owner.resizeTimer:Cancel() end
         owner.resizeTimer = C_Timer.NewTimer(self.CONSTANTS.TIMER.INPUT_DEBOUNCE, function()
             owner.resizeTimer = nil
-
             if owner.scrollBox and owner.view then
                 if owner.BuildWishlistElements and owner.RefreshData then
                     owner:RefreshData()
@@ -1037,17 +1018,16 @@ function addon:ApplyTileSizeToView(owner)
 
     owner.view:SetElementSize(owner.tileSize, owner.tileSize)
     owner.view:SetStrideExtent(owner.tileSize)
+
     owner.scrollBox:Rebuild(ScrollBoxConstants.RetainScrollPosition)
 end
 
 function addon:MergeDefaults(target, defaults)
-
     for key, value in pairs(defaults) do
         if type(value) == "table" then
             if type(target[key]) ~= "table" then
                 target[key] = {}
             end
-
             self:MergeDefaults(target[key], value)
         elseif target[key] == nil then
             target[key] = value
@@ -1065,27 +1045,32 @@ addon.TILE_BACKDROP = {
 function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     local COLORS = self.CONSTANTS.COLORS
     local WISHLIST_STAR_SIZE = self.CONSTANTS.WISHLIST_STAR_SIZE_GRID
+
     tile:SetSize(tileSize, tileSize)
     tile:EnableMouse(true)
     tile:SetBackdrop(self.TILE_BACKDROP)
     tile:SetBackdropColor(0.06, 0.06, 0.08, 1)
     tile:SetBackdropBorderColor(unpack(COLORS.BORDER))
+
     local insets = self.CONSTANTS.TILE_ICON_INSETS
     local icon = tile:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", insets.LEFT, -insets.TOP)
     icon:SetPoint("BOTTOMRIGHT", -insets.RIGHT, insets.BOTTOM)
     tile.icon = icon
+
     local placed = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     placed:SetPoint("BOTTOMRIGHT", -4, 3)
     placed:SetTextColor(0.4, 0.8, 0.4, 1)
     self:SetFontSize(placed, 13, "OUTLINE")
     placed:Hide()
     tile.placed = placed
+
     local qty = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     qty:SetPoint("BOTTOMRIGHT", -4, 3)
     qty:SetTextColor(unpack(COLORS.TEXT_DISABLED))
     self:SetFontSize(qty, 13, "OUTLINE")
     tile.quantity = qty
+
     local wishlistStar = tile:CreateTexture(nil, "OVERLAY")
     wishlistStar:SetSize(WISHLIST_STAR_SIZE, WISHLIST_STAR_SIZE)
     wishlistStar:SetPoint("TOPRIGHT", -2, -2)
@@ -1093,6 +1078,7 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     wishlistStar:SetVertexColor(unpack(COLORS.GOLD))
     wishlistStar:Hide()
     tile.wishlistStar = wishlistStar
+
     local promoBadge = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     promoBadge:SetPoint("BOTTOMLEFT", 4, 3)
     promoBadge:SetTextColor(1.0, 0.6, 0.2, 1.0)
@@ -1100,9 +1086,9 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     promoBadge:SetText(addon.L["TILE_BADGE_PROMO"])
     promoBadge:Hide()
     tile.promoBadge = promoBadge
+
     tile:SetScript("OnLeave", function(t)
         addon:StopTileIconZoom(t)
-
         if onLeaveCallback then
             onLeaveCallback(t)
         end
@@ -1129,10 +1115,8 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
         tile.icon:Hide()
         local modelScene = tile.modelScene
         local actor = modelScene:GetActorByTag(TILE_MODEL_ACTOR_TAG)
-
         if not actor then
             actor = modelScene:AcquireActor()
-
             if actor then
                 modelScene.tagToActor = modelScene.tagToActor or {}
                 modelScene.tagToActor[TILE_MODEL_ACTOR_TAG] = actor
@@ -1141,10 +1125,8 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
 
         if actor then
             local success = actor:SetModelByFileID(record.modelAsset)
-
             if success then
                 modelScene:Show()
-
                 return true
             end
         end
@@ -1152,7 +1134,6 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
         if tile.modelScene then tile.modelScene:Hide() end
         tile.icon:SetTexture(record.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         tile.icon:Show()
-
         return false
     end
 
@@ -1165,13 +1146,12 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
     else
         tile.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     end
-
     tile.icon:Show()
-
     return true
 end
 
 addon.BINDING_ACTION = "HOUSINGCODEX_TOGGLE"
+
 addon.MODIFIER_KEYS = {
     LSHIFT = true, RSHIFT = true,
     LCTRL = true, RCTRL = true,
@@ -1182,11 +1162,9 @@ function addon.GetKeybindDisplayText()
     local key1, key2 = GetBindingKey(addon.BINDING_ACTION)
     if not key1 then return nil end
     local text = GetBindingText(key1)
-
     if key2 then
         text = text .. " / " .. GetBindingText(key2)
     end
-
     return text
 end
 
@@ -1196,6 +1174,7 @@ SLASH_HOUSINGCODEX3 = "/housingcodex"
 
 function addon:PrintSlashCommandHelp()
     local L = self.L
+
     self:Print("|cFFFFD100" .. L["HELP_TITLE"] .. "|r")
     self:Print("  " .. L["HELP_ALIASES"])
     self:Print("  " .. L["HELP_TOGGLE"])
@@ -1214,7 +1193,6 @@ local function ParseDevDecorAuditIDs(cmd)
 
     for token in string.gmatch(args, "%d+") do
         local decorId = tonumber(token)
-
         if decorId and not seen[decorId] then
             ids[#ids + 1] = decorId
             seen[decorId] = true
@@ -1226,6 +1204,7 @@ end
 
 local function GetRecordLocation(decorId)
     if addon.decorRecords and addon.decorRecords[decorId] then return "native" end
+
     local fallback = addon.fallbackRecords and addon.fallbackRecords[decorId]
     if fallback and fallback ~= false then return "fallback" end
     if fallback == false then return "miss" end
@@ -1249,21 +1228,19 @@ local function FindAchievementSourcesForDecor(decorId)
     end
 
     table.sort(sources)
-
     return table.concat(sources, ",")
 end
 
 local function SearchResultsContain(recordIDs, decorId)
-
     for _, recordID in ipairs(recordIDs or {}) do
         if recordID == decorId then return true end
     end
-
     return false
 end
 
 function addon:CreateDevReportPopup()
     if self.devReportPopup then return self.devReportPopup end
+
     local popup = CreateFrame("Frame", "HousingCodexDevReportPopup", UIParent, "BackdropTemplate")
     popup:SetSize(760, 520)
     popup:SetPoint("CENTER")
@@ -1279,17 +1256,21 @@ function addon:CreateDevReportPopup()
     popup:SetBackdropBorderColor(0.6, 0.6, 0.6)
     popup:Hide()
     tinsert(UISpecialFrames, "HousingCodexDevReportPopup")
+
     local title = self:CreateFontString(popup, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText("Housing Codex Dev Decor Audit")
     title:SetTextColor(unpack(self.CONSTANTS.COLORS.GOLD))
+
     local closeBtn = CreateFrame("Button", nil, popup, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -2, -2)
     closeBtn:SetSize(24, 24)
     closeBtn:SetScript("OnClick", function() popup:Hide() end)
+
     local scrollFrame = CreateFrame("ScrollFrame", nil, popup, "UIPanelScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 12, -36)
     scrollFrame:SetPoint("BOTTOMRIGHT", -30, 12)
+
     local editBox = CreateFrame("EditBox", nil, scrollFrame)
     editBox:SetMultiLine(true)
     editBox:SetAutoFocus(false)
@@ -1300,31 +1281,27 @@ function addon:CreateDevReportPopup()
     editBox:SetScript("OnEscapePressed", function() popup:Hide() end)
     scrollFrame:SetScrollChild(editBox)
     popup.editBox = editBox
+
     popup:SetScript("OnShow", function()
         editBox:SetFocus()
         editBox:HighlightText()
     end)
 
     self.devReportPopup = popup
-
     return popup
 end
 
 function addon:ShowDevReportPopup(text)
-
     if InCombatLockdown() then
         self:Print(self.L["COMBAT_LOCKDOWN_MESSAGE"])
-
         return
     end
 
     local popup = self:CreateDevReportPopup()
     local lineCount = 1
-
     for _ in string.gmatch(text or "", "\n") do
         lineCount = lineCount + 1
     end
-
     popup.editBox:SetHeight(math.max(460, lineCount * 16))
     popup.editBox:SetText(text or "")
     popup.editBox:HighlightText()
@@ -1332,24 +1309,19 @@ function addon:ShowDevReportPopup(text)
 end
 
 function addon:RunDevDecorAudit(cmd)
-
     if not self.dataLoaded then
         self:Print(self.L["DATA_NOT_LOADED"])
-
         return
     end
 
     local ids = ParseDevDecorAuditIDs(cmd)
-
     if #ids == 0 then
         self:Print("Usage: /hc devdecorcheck <decorId> [decorId ...]")
-
         return
     end
 
     local rows = {}
     local resolvedCount = 0
-
     for _, decorId in ipairs(ids) do
         local beforeLocation = GetRecordLocation(decorId)
         local beforeRecord = self:GetRecord(decorId)
@@ -1362,7 +1334,9 @@ function addon:RunDevDecorAudit(cmd)
         local vendorFallback = self.VendorItemFallback and self.VendorItemFallback[decorId]
         local vendorSource = self.GetVendorSourceText and self:GetVendorSourceText(decorId) or nil
         local achievementSources = FindAchievementSourcesForDecor(decorId)
+
         if resolvedRecord then resolvedCount = resolvedCount + 1 end
+
         rows[#rows + 1] = {
             decorId = decorId,
             beforeLocation = beforeLocation,
@@ -1382,7 +1356,6 @@ function addon:RunDevDecorAudit(cmd)
         if not self.byWordIndexBuilt then
             self:BuildWordIndex()
         end
-
         for _, row in ipairs(rows) do
             if row.name ~= "" then
                 row.searchHit = SearchResultsContain(self:SearchByText(row.name), row.decorId)
@@ -1419,20 +1392,18 @@ function addon:RunDevDecorAudit(cmd)
 end
 
 function addon:RunDevPatchMissingReport()
-
     if not self.dataLoaded then
         self:Print(self.L["DATA_NOT_LOADED"])
-
         return
     end
 
     local seen = {}
     local rows = {}
-
     local function AddRecord(recordID, record, location)
         if seen[recordID] or not record or record == false then return end
         seen[recordID] = true
         if record.addedPatch and record.addedPatch ~= "" then return end
+
         rows[#rows + 1] = {
             recordID = recordID,
             itemID = record.itemID,
@@ -1445,12 +1416,12 @@ function addon:RunDevPatchMissingReport()
     for recordID, record in pairs(self.decorRecords or {}) do
         AddRecord(recordID, record, "native")
     end
-
     for recordID, record in pairs(self.fallbackRecords or {}) do
         AddRecord(recordID, record, "fallback")
     end
 
     table.sort(rows, function(a, b) return a.recordID < b.recordID end)
+
     local lines = {}
     lines[#lines + 1] = "Housing Codex missing patch data report"
     lines[#lines + 1] = "Version: " .. tostring(self.version)
@@ -1474,13 +1445,10 @@ end
 
 function addon:RunDevInspect(searchName)
     local L = self.L
-
     if not self.dataLoaded then
         self:Print(L["DATA_NOT_LOADED"])
-
         return
     end
-
     for recordID, record in pairs(self.decorRecords) do
         if record.name:lower():find(searchName) then
             self:Print(string.format(L["INSPECT_FOUND"], record.name, recordID))
@@ -1492,7 +1460,6 @@ function addon:RunDevInspect(searchName)
             local entryType = record.entryType
             local rawRecordID = record.recordID
             local info = self.GetCatalogEntryInfoByRecordID(entryType, rawRecordID)
-
             if info then
                 self:Print("  RAW iconTexture: " .. tostring(info.iconTexture) .. " (type: " .. type(info.iconTexture) .. ")")
                 self:Print("  RAW iconAtlas: " .. tostring(info.iconAtlas) .. " (type: " .. type(info.iconAtlas) .. ")")
@@ -1500,11 +1467,9 @@ function addon:RunDevInspect(searchName)
                 local decorIcon = C_HousingDecor and C_HousingDecor.GetDecorIcon and C_HousingDecor.GetDecorIcon(recordID)
                 self:Print("  GetDecorIcon: " .. tostring(decorIcon) .. " (type: " .. type(decorIcon) .. ")")
             end
-
             return
         end
     end
-
     self:Print(string.format(L["INSPECT_NOT_FOUND"], searchName))
 end
 
@@ -1517,10 +1482,8 @@ SlashCmdList["HOUSINGCODEX"] = function(msg)
     elseif cmd == "settings" or cmd == "options" then
         if InCombatLockdown() then
             addon:Print(L["COMBAT_LOCKDOWN_MESSAGE"])
-
             return
         end
-
         if addon.Settings then
             addon.Settings:Open()
         else
@@ -1556,7 +1519,6 @@ SlashCmdList["HOUSINGCODEX"] = function(msg)
         end
     elseif cmd == "version" or cmd == "ver" then
         addon:Print(string.format(L["VERSION_FORMAT"], addon.version))
-
         if addon:HasCatalogLookupErrors() then
             addon:Print(string.format(L["LOAD_DIAGNOSTICS"], addon:GetLoadDiagnosticsText()))
         elseif addon:HasCatalogBuildSkips() then
@@ -1588,7 +1550,6 @@ function addon:GetCompletionProgressColor(percent)
     local r = 0.8 - (0.4 * t)
     local g = 0.5 + (0.25 * t)
     local b = 0.2 + (0.15 * t)
-
     return r, g, b, 1
 end
 
@@ -1598,9 +1559,11 @@ local FILTER_WIDTH_ESTIMATE = 180
 
 function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox, filterContainer)
     local paddingAndOffset = 60
+
     local newLayout
     local searchWidth = SEARCH_MAX_WIDTH
     local showFilter = true
+
     local availableWithFilter = toolbarWidth - paddingAndOffset - FILTER_WIDTH_ESTIMATE
 
     if availableWithFilter >= SEARCH_MAX_WIDTH then
@@ -1634,17 +1597,16 @@ function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox,
     end
 
     if filterContainer then filterContainer:SetShown(showFilter) end
-    if currentLayout == newLayout then return nil end
 
+    if currentLayout == newLayout then return nil end
     return newLayout
 end
 
 function addon:CreateWowheadURL(record)
     local slug = record.name:lower()
-    slug = slug:gsub("%s+", "-")        
-    slug = slug:gsub("[^%w%-]", "")     
-    slug = slug:gsub("%-+", "-")        
-
+    slug = slug:gsub("%s+", "-")
+    slug = slug:gsub("[^%w%-]", "")
+    slug = slug:gsub("%-+", "-")
     return string.format("https://www.wowhead.com/decor/%s-%d", slug, record.recordID)
 end
 
@@ -1652,6 +1614,7 @@ addon.urlPopup = nil
 
 function addon:CreateURLPopup()
     if self.urlPopup then return self.urlPopup end
+
     local popup = CreateFrame("Frame", "HousingCodexURLPopup", UIParent, "BackdropTemplate")
     popup:SetSize(480, 40)
     popup:SetFrameStrata("DIALOG")
@@ -1662,10 +1625,12 @@ function addon:CreateURLPopup()
     popup:SetClampedToScreen(true)
     popup:EnableMouse(true)
     tinsert(UISpecialFrames, "HousingCodexURLPopup")
+
     local closeBtn = CreateFrame("Button", nil, popup, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", popup, "TOPRIGHT", 2, 2)
     closeBtn:SetSize(20, 20)
     closeBtn:SetScript("OnClick", function() popup:Hide() end)
+
     local editBox = CreateFrame("EditBox", nil, popup)
     editBox:SetPoint("TOPLEFT", 10, -10)
     editBox:SetPoint("RIGHT", closeBtn, "LEFT", -4, 0)
@@ -1676,21 +1641,19 @@ function addon:CreateURLPopup()
     editBox:EnableMouse(true)
     editBox:SetScript("OnEscapePressed", function() popup:Hide() end)
     popup.editBox = editBox
+
     popup:SetScript("OnShow", function()
         editBox:SetFocus()
         editBox:HighlightText()
     end)
 
     self.urlPopup = popup
-
     return popup
 end
 
 function addon:ShowURLPopup(url, anchorButton)
-
     if InCombatLockdown() then
         self:Print(self.L["COMBAT_LOCKDOWN_MESSAGE"])
-
         return
     end
 
@@ -1707,7 +1670,6 @@ function addon:InsertItemChatLink(recordID)
     self:GetDecorLink(recordID, function(link)
         ChatFrameUtil.OpenChat("")
         C_Timer.After(0, function()
-
             if ChatFrameUtil.InsertLink(link) then
                 addon:Print(addon.L["LINK_INSERTED"])
             else
@@ -1739,14 +1701,12 @@ function addon.CreateItemButtonOverlayFrame(templateName)
     local frame = CreateFrame("Frame", nil, UIParent, templateName)
     frame:SetFrameLevel(1000)
     frame:Hide()
-
     return frame
 end
 
 function addon.SetupIconWithShadow(icon, shadow)
     shadow:SetVertexColor(unpack(addon.SHADOW_COLOR))
     icon:SetVertexColor(1, 1, 1, 1)
-
     return icon, shadow
 end
 
@@ -1755,7 +1715,6 @@ function addon.SetupOwnedCheckmark(icon, shadow)
     shadow:SetPoint("CENTER", icon, "CENTER", 1, -1)
     shadow:SetVertexColor(unpack(addon.CHECKMARK_SHADOW_COLOR))
     icon:SetVertexColor(unpack(addon.OWNED_CHECKMARK_COLOR))
-
     return icon, shadow
 end
 
@@ -1763,19 +1722,16 @@ function addon.IsDecorOwned(catalogInfo)
     if type(catalogInfo) ~= "table" then return false end
     if addon.IsInfoCollected and addon.IsInfoCollected(catalogInfo) then return true end
     local recordID = catalogInfo.recordID
-
     if recordID then
         if addon.indexes and addon.indexes.collected and addon.indexes.collected[recordID] then return true end
         local fallback = addon.fallbackRecords and addon.fallbackRecords[recordID]
         if fallback and fallback.isCollected then return true end
     end
-
     return false
 end
 
 function addon:SetIcon(texture, icon, iconType)
     if not icon then return end
-
     if iconType == "atlas" then
         texture:SetAtlas(icon)
     else
@@ -1795,14 +1751,14 @@ local function OnAddonLoaded(loadedAddon)
 
     if addon.LDB then addon.LDB:Initialize() end
     if addon.Settings then addon.Settings:Initialize() end
+
     addon:Debug("Addon loaded")
     addon:UnregisterWoWEvent("ADDON_LOADED", OnAddonLoaded)
 end
-
 addon:RegisterWoWEvent("ADDON_LOADED", OnAddonLoaded)
+
 addon:RegisterWoWEvent("PLAYER_ENTERING_WORLD", function()
     C_Timer.After(0.5, function()
-
         if addon.LoadData then
             addon:LoadData()
         end

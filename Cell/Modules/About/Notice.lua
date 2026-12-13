@@ -1,8 +1,40 @@
 local _, Cell = ...
+
+-- ============================================================
+-- MAINTAINER NOTICES  (MiliUI)
+--
+-- Announcements shown in Cell's About > Changelogs window, which now shows nothing else.
+-- Every translation of every notice lives
+-- here, in one fork-owned file, and NOT in Locales/*.lua. Three reasons:
+--
+--   * Locales/*.lua is a translation TABLE -- durable UI strings referenced by key.
+--     A release announcement is content with a lifespan, not a UI string.
+--   * Those eleven files are upstream's. Injecting fork content into all of them
+--     maximises the merge conflict surface for every future upstream pull, for text
+--     upstream will never have.
+--   * Adding a notice means editing one file instead of eleven, and the eleven
+--     translations of the same paragraph sit next to each other where they can
+--     actually be compared.
+--
+-- TO ADD A NOTICE: insert a new entry at the TOP of Cell.notices. The list is ordered
+-- newest first and `id` is what gets remembered as "seen" -- any string works as long
+-- as it changes, so a date is the obvious choice. Nothing else needs touching; the
+-- window pops once for the new id and the previous notices stay readable via the
+-- "past notices" link.
+--
+-- ⚠ The popup is keyed to the notice id, NOT to Cell.version. That version number is
+-- bumped for every Revise migration gate, and throwing this window at players over a
+-- data migration they cannot see is exactly why the automatic changelog popup was
+-- turned off in this fork to begin with.
+-- ============================================================
+
+-- SimpleHTML understands <h1>/<h2>/<p>/<br/>/<a href="..."> only, and source line
+-- breaks are NOT preserved -- every paragraph needs its own <p>.
 Cell.notices = {
 {
     id = "2026-08-12",
     text = {
+
 ["enUS"] = [[
         <h1>A note from the maintainer</h1>
         <p>Since 12.0 there have been a great many API changes, especially around health bars and auras. enderneko, Cell's original author, could no longer keep pace with them alongside a demanding job, and for a while we lost Cell.</p>
@@ -14,6 +46,7 @@ Cell.notices = {
         <p>To all World of Warcraft players,</p>
         <p>Mili</p>
 ]],
+
 ["zhTW"] = [[
         <h1>維護者的話</h1>
         <p>12.0 之後有許多 API 變動，尤其是血條與光環。Cell 的原作者 enderneko 因為工作繁忙無法持續更新，我們一度失去了 Cell。</p>
@@ -25,6 +58,7 @@ Cell.notices = {
         <p>敬所有魔獸世界玩家</p>
         <p>Mili</p>
 ]],
+
 ["zhCN"] = [[
         <h1>维护者的话</h1>
         <p>12.0 之后有许多 API 变动，尤其是血条与光环。Cell 的原作者 enderneko 因为工作繁忙无法持续更新，我们一度失去了 Cell。</p>
@@ -36,6 +70,7 @@ Cell.notices = {
         <p>敬所有魔兽世界玩家</p>
         <p>Mili</p>
 ]],
+
 ["deDE"] = [[
         <h1>Ein Wort vom Betreuer</h1>
         <p>Seit 12.0 gab es sehr viele API-Änderungen, besonders bei Lebensbalken und Auren. enderneko, der ursprüngliche Autor von Cell, konnte neben einem fordernden Beruf nicht mehr Schritt halten, und eine Zeit lang hatten wir Cell verloren.</p>
@@ -47,6 +82,7 @@ Cell.notices = {
         <p>An alle World-of-Warcraft-Spieler,</p>
         <p>Mili</p>
 ]],
+
 ["frFR"] = [[
         <h1>Un mot du mainteneur</h1>
         <p>Depuis la 12.0, les changements d'API ont été nombreux, en particulier pour les barres de vie et les auras. enderneko, l'auteur original de Cell, n'a plus pu suivre le rythme en parallèle d'un travail exigeant, et nous avons un temps perdu Cell.</p>
@@ -58,6 +94,7 @@ Cell.notices = {
         <p>À tous les joueurs de World of Warcraft,</p>
         <p>Mili</p>
 ]],
+
 ["esES"] = [[
         <h1>Unas palabras del mantenedor</h1>
         <p>Desde la 12.0 ha habido muchísimos cambios de API, sobre todo en las barras de vida y en las auras. enderneko, el autor original de Cell, no pudo seguir el ritmo junto a un trabajo exigente, y durante un tiempo perdimos Cell.</p>
@@ -69,6 +106,7 @@ Cell.notices = {
         <p>A todos los jugadores de World of Warcraft,</p>
         <p>Mili</p>
 ]],
+
 ["itIT"] = [[
         <h1>Due parole dal manutentore</h1>
         <p>Dalla 12.0 ci sono stati moltissimi cambiamenti alle API, soprattutto per le barre della salute e per le aure. enderneko, l'autore originale di Cell, non è più riuscito a starci dietro accanto a un lavoro impegnativo, e per un periodo abbiamo perso Cell.</p>
@@ -80,6 +118,7 @@ Cell.notices = {
         <p>A tutti i giocatori di World of Warcraft,</p>
         <p>Mili</p>
 ]],
+
 ["koKR"] = [[
         <h1>관리자의 말</h1>
         <p>12.0 이후 API가 아주 많이 바뀌었습니다. 특히 생명력 바와 오라가 그렇습니다. Cell의 원작자 enderneko는 바쁜 본업과 병행하며 그 속도를 따라갈 수 없었고, 우리는 한동안 Cell을 잃었습니다.</p>
@@ -91,6 +130,7 @@ Cell.notices = {
         <p>모든 월드 오브 워크래프트 플레이어에게,</p>
         <p>Mili</p>
 ]],
+
 ["ptBR"] = [[
         <h1>Uma palavra do mantenedor</h1>
         <p>Desde a 12.0 houve muitas mudanças de API, especialmente nas barras de vida e nas auras. enderneko, o autor original do Cell, não conseguiu acompanhar esse ritmo junto a um trabalho exigente, e por um tempo perdemos o Cell.</p>
@@ -102,6 +142,7 @@ Cell.notices = {
         <p>A todos os jogadores de World of Warcraft,</p>
         <p>Mili</p>
 ]],
+
 ["ruRU"] = [[
         <h1>Слово от сопровождающего</h1>
         <p>После 12.0 в API произошло очень много изменений, особенно в полосах здоровья и аурах. enderneko, оригинальный автор Cell, не смог за ними успевать вместе с основной работой, и на какое-то время мы потеряли Cell.</p>
@@ -113,14 +154,18 @@ Cell.notices = {
         <p>Всем игрокам World of Warcraft,</p>
         <p>Mili</p>
 ]],
+
     },
 },
 }
 
+-- esMX shares the Spanish text of every notice.
 for _, notice in ipairs(Cell.notices) do
     notice.text["esMX"] = notice.text["esMX"] or notice.text["esES"]
 end
 
+-- The two navigation links, here rather than in Locales/*.lua so that everything a notice
+-- needs lives in one file.
 local LINKS = {
     ["enUS"] = { past = "Click to view past notices",     notice = "Back to the latest notice" },
     ["zhTW"] = { past = "點此查看過去的公告",             notice = "回到最新公告" },
@@ -137,7 +182,6 @@ local LINKS = {
 
 local function Localized(notice)
     local t = notice.text
-
     return t[GetLocale()] or t["enUS"] or ""
 end
 
@@ -145,27 +189,25 @@ local function Links()
     return LINKS[GetLocale()] or LINKS["enUS"]
 end
 
+-- Empty string, never nil: callers concatenate these straight into the HTML body.
 function Cell.GetLatestNotice()
     local newest = Cell.notices[1]
     if not newest then return "" end
-    local html = Localized(newest) .. "<br/>"
 
+    local html = Localized(newest) .. "<br/>"
     if #Cell.notices > 1 then
         html = html .. '<p><a href="notices">' .. Links().past .. "</a></p><br/>"
     end
-
     return html
 end
 
+-- Every notice, newest first, each datelined by its id.
 function Cell.GetAllNotices()
     local parts = {}
-
     for _, notice in ipairs(Cell.notices) do
         parts[#parts + 1] = "<p>" .. notice.id .. "</p>" .. Localized(notice) .. "<br/>"
     end
-
     parts[#parts + 1] = '<p><a href="notice">' .. Links().notice .. "</a></p><br/>"
-
     return table.concat(parts)
 end
 
@@ -173,9 +215,10 @@ function Cell.HasNotice()
     return Cell.notices[1] ~= nil
 end
 
+-- ⚠ Compares ids, so a CellDB carrying the old numeric revision simply fails to match
+-- and the newest notice shows once more before being replaced by its id. No migration.
 function Cell.HasUnreadNotice()
     local newest = Cell.notices[1]
-
     return newest ~= nil and CellDB["noticeViewed"] ~= newest.id
 end
 

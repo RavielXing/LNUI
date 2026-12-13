@@ -1,9 +1,10 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 addonTable.Display.CastTargetTextMixin = {}
 
 function addonTable.Display.CastTargetTextMixin:SetUnit(unit)
   self.unit = unit
-
   if self.unit then
     addonTable.Cache:RegisterCallback(self.unit, "cast", function(state)
       self:UpdateTarget(state)
@@ -45,10 +46,8 @@ else
 end
 
 function addonTable.Display.CastTargetTextMixin:UpdateText()
-
   if self.target ~= nil then
     self.text:SetText(self.target)
-
     if self.targetClass ~= nil and self.details.applyClassColors then
       if C_ClassColor then
         self.text:SetTextColor(C_ClassColor.GetClassColor(self.targetClass):GetRGB())

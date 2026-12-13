@@ -1,33 +1,28 @@
 local _, ADDON = ...
-ADDON:RegisterBehaviourSetting('summonPreviousPetAgain', true, ADDON.L.SETTING_SUMMONPREVIOUSPET)
-local toolbarButton, updateToolbarButton, triggerUpdateDataProvider
 
+ADDON:RegisterBehaviourSetting('summonPreviousPetAgain', true, ADDON.L.SETTING_SUMMONPREVIOUSPET)
+
+local toolbarButton, updateToolbarButton, triggerUpdateDataProvider
 local function assignPet(petId)
     local mountId = ADDON.Api:GetSelected()
-
     if petId or ADDON.settings.pets.assignments[mountId] then
         ADDON.settings.pets.assignments[mountId] = petId
         updateToolbarButton()
         triggerUpdateDataProvider()
     end
 end
-
 local function getAssignedPet()
     local mountId = ADDON.Api:GetSelected()
-
     return mountId and ADDON.settings.pets.assignments[mountId] or nil
 end
 
 local previousPet
 ADDON.Events:RegisterCallback("CastMount", function(_, mountId)
     previousPet = nil
-
     if not InCombatLockdown() and not IsInInstance() then
         local toSummonPet = ADDON.settings.pets.assignments[mountId]
-
         if toSummonPet then
             previousPet = C_PetJournal.GetSummonedPetGUID()
-
             if previousPet ~= toSummonPet and C_PetJournal.PetIsSummonable(toSummonPet) then
                 C_PetJournal.SummonPetByGUID(toSummonPet)
             end
@@ -35,21 +30,19 @@ ADDON.Events:RegisterCallback("CastMount", function(_, mountId)
     end
 end, "pet-assignment")
 ADDON.Events:RegisterCallback("OnMountDown", function(_, mountId)
-
     if not InCombatLockdown() and ADDON.settings.summonPreviousPetAgain and ADDON.settings.pets.assignments[mountId] then
         local assignedPet = ADDON.settings.pets.assignments[mountId]
         local toSummonPet = previousPet or assignedPet
-
         if previousPet ~= assignedPet and toSummonPet and C_PetJournal.GetSummonedPetGUID() == assignedPet and C_PetJournal.PetIsSummonable(toSummonPet) then
             C_PetJournal.SummonPetByGUID(toSummonPet)
             previousPet = nil
         end
     end
 end, "pet-assignment")
+
 local sidePanel
 local savedPetApiFilters = {}
 local scrollToSelection = false
-
 local function saveAndResetPetApiFilters()
     savedPetApiFilters = {
         search = PetJournal.searchBox:GetText(),
@@ -57,52 +50,41 @@ local function saveAndResetPetApiFilters()
         source = {},
         collected = true,
     }
-
     if C_PetJournal.IsUsingDefaultFilters and  not C_PetJournal.IsUsingDefaultFilters() then
         savedPetApiFilters.collected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
-
         for i = 1, C_PetJournal.GetNumPetSources(), 1 do
             savedPetApiFilters.type[i] = C_PetJournal.IsPetSourceChecked(i)
         end
-
         for i = 1, C_PetJournal.GetNumPetTypes(), 1 do
             savedPetApiFilters.type[i] = C_PetJournal.IsPetTypeChecked(i)
         end
-
         C_PetJournal.SetDefaultFilters()
     elseif not C_PetJournal.IsUsingDefaultFilters then
         savedPetApiFilters.collected = C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
         C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, true)
     end
 end
-
 local function restorePetApiFilters()
-
     if false == savedPetApiFilters.collected then
         C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, false)
     end
-
     for i, v in pairs(savedPetApiFilters.source) do
         C_PetJournal.SetPetSourceChecked(i, v)
     end
-
     for i, v in pairs(savedPetApiFilters.type) do
         C_PetJournal.SetPetTypeFilter(i, v)
     end
-
     if savedPetApiFilters.search then
         C_PetJournal.SetSearchFilter(savedPetApiFilters.search)
     end
 end
 
 triggerUpdateDataProvider = function ()
-
     if not sidePanel or not sidePanel:IsShown() then
         return
     end
 
     local searchText = sidePanel.SearchBox:GetText()
-
     if searchText then
         C_PetJournal.SetSearchFilter(searchText)
         C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, true)
@@ -114,14 +96,12 @@ end
 local function stringContains(searchString, name)
     name = name:lower()
     local pos = strfind(name, searchString, 1, true)
-
     return pos ~= nil
 end
 
 local function updateDataProvider()
     local assignedPet = getAssignedPet()
     local searchText = sidePanel.SearchBox:GetText()
-
     if searchText then
         searchText = searchText:lower()
     end
@@ -136,10 +116,8 @@ local function updateDataProvider()
     }
     local _, numOwned = C_PetJournal.GetNumPets()
     local lastPet
-
     for index = 1, numOwned, 1 do
         local petID, speciesId, owned, customName, _, _, isRevoked, speciesName  = C_PetJournal.GetPetInfoByIndex(index)
-
         if not owned then
             break
         end
@@ -151,7 +129,6 @@ local function updateDataProvider()
                     selected = (assignedPet == petID),
                 }
                 lastPet = speciesId
-
                 if assignedPet == petID then
                     selectedIndex = #payload
                 end
@@ -163,7 +140,6 @@ local function updateDataProvider()
     end
 
     sidePanel.ScrollBox:SetDataProvider(CreateDataProvider(payload), ScrollBoxConstants.RetainScrollPosition)
-
     if scrollToSelection then
         sidePanel.ScrollBox:ScrollToElementDataIndex(selectedIndex)
         scrollToSelection = false
@@ -174,20 +150,22 @@ local function buildSidePanel()
     local L = ADDON.L
     local AceGUI = LibStub("AceGUI-3.0")
     local window = AceGUI:Create("Window")
+
     window:SetTitle(L.PET_ASSIGNMENT_TITLE)
     window:SetHeight(606)
     window:SetWidth(270)
     window:ClearAllPoints()
-    window:SetPoint("TOPLEFT", MountJournal, "TOPRIGHT", 0, 0)
+    window:SetPoint("TOPLEFT", MountJournal, "TOPRIGHT", ADDON.isForever and 64 or 0, 0)
     window:SetLayout("List")
     window:EnableResize(false)
     window.title:EnableMouse(false)
     window.frame:SetMovable(false)
     window.frame:SetFrameStrata(MountJournal:GetFrameStrata())
+
     local helpTooltip
     local toggleInfoDescription = function(self)
-
         if not HelpTip.IsShowingAny then
+
             if not helpTooltip then
                 helpTooltip = CreateFrame("GameTooltip", "MJEPetAssignmentHelpToolTip", window.InfoButton, "GameTooltipTemplate")
                 helpTooltip:Hide()
@@ -195,7 +173,6 @@ local function buildSidePanel()
                     ADDON.settings.pets.seenInfo = true
                 end)
             end
-
             if helpTooltip:IsShown() then
                 helpTooltip:Hide()
             else
@@ -225,13 +202,16 @@ local function buildSidePanel()
     window.InfoButton:SetPoint("TOPLEFT", -6, 19)
     window.InfoButton:SetScript("OnEnter",function() end)
     window.InfoButton:HookScript("OnClick", toggleInfoDescription)
+
     local scrollFiller = AceGUI:Create("SimpleGroup")
     scrollFiller.frame:SetFrameStrata(MountJournal:GetFrameStrata())
     scrollFiller:SetFullWidth(true)
     scrollFiller:SetHeight(540)
     scrollFiller:SetAutoAdjustHeight(false)
     window:AddChild(scrollFiller)
+
     local frame = window.frame
+
     frame.SearchBox = CreateFrame("EditBox", nil, scrollFiller.content, "SearchBoxTemplate")
     frame.SearchBox:SetHeight(18)
     frame.SearchBox:SetPoint("TOP", 0, -5)
@@ -246,11 +226,13 @@ local function buildSidePanel()
     frame.ScrollBox:SetPoint("RIGHT", -20, 0)
     frame.ScrollBox:SetPoint("TOP", frame.SearchBox, "BOTTOM", 0, -5)
     frame.ScrollBox:SetPoint("BOTTOM", 0, 5)
+
     frame.ScrollBar = CreateFrame("EventFrame", nil, scrollFiller.content, "MinimalScrollBar")
     frame.ScrollBar:ClearAllPoints()
     frame.ScrollBar:SetPoint("TOP", frame.ScrollBox, "TOP", 0, 0)
     frame.ScrollBar:SetPoint("RIGHT", -5, 0)
     frame.ScrollBar:SetPoint("BOTTOM", frame.ScrollBox, "BOTTOM", 0, 0)
+
     local view = CreateScrollBoxListLinearView();
 	view:SetElementInitializer("CompanionListButtonTemplate", function(button, elementData)
 	    button:SetHeight(29)
@@ -265,16 +247,15 @@ local function buildSidePanel()
         button.name:ClearAllPoints()
         button.name:SetPoint("LEFT", button.icon, "RIGHT", 10, button.subName:IsShown() and 5 or 0)
         button.subName:SetPoint("TOPLEFT", button.name, "BOTTOMLEFT", 0, -1)
+
         button.selected = elementData.selected
         button.selectedTexture:SetShown(elementData.selected)
-
         if elementData.name then
             button.name:SetText(elementData.name)
             button.name:SetFontObject("GameFontNormal")
         end
 
         button:SetScript("OnClick", function (self, mouseButton)
-
             if mouseButton == "RightButton" then
                 if C_PetJournal.PetIsSummonable(self.petID) then
                     C_PetJournal.SummonPetByGUID(self.petID)
@@ -283,11 +264,12 @@ local function buildSidePanel()
                 assignPet(self.petID)
             end
         end)
-	end);
 
+	end);
     view:SetPadding(0,0,29,0,0)
     view:SetElementExtent(29)
     ScrollUtil.InitScrollBoxListWithScrollBar(frame.ScrollBox, frame.ScrollBar, view)
+
     local summonAgain = AceGUI:Create("CheckBox")
     summonAgain:SetLabel(ADDON.L.SETTING_SUMMONPREVIOUSPET)
     summonAgain:SetFullWidth(true)
@@ -295,43 +277,36 @@ local function buildSidePanel()
     summonAgain:SetCallback("OnValueChanged", function(_, _, value)
         ADDON:ApplySetting('summonPreviousPetAgain', value)
     end)
-
     summonAgain:SetHeight(28)
     summonAgain.text:SetHeight(28)
     summonAgain.text:SetTextHeight(11)
     summonAgain.text:SetJustifyV("BOTTOM")
     window:AddChild(summonAgain)
+
     frame:Hide()
     frame:HookScript("OnShow", function ()
         scrollToSelection = true
         saveAndResetPetApiFilters()
-
         if not ADDON.settings.pets.seenInfo then
             toggleInfoDescription(window.InfoButton)
         end
-
         toolbarButton:SetChecked(true)
     end)
-
     frame:HookScript("OnHide", function ()
         restorePetApiFilters()
         toolbarButton:SetChecked(false)
     end)
-
     frame:RegisterEvent("PET_JOURNAL_LIST_UPDATE")
     frame:HookScript("OnEvent", function(_, event)
-
         if event == "PET_JOURNAL_LIST_UPDATE" and frame:IsShown() then
             updateDataProvider()
         end
     end)
-
     MountJournal:HookScript("OnHide", function ()
         frame:Hide()
     end)
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')
-
     if ElvSkin then
         ElvSkin:HandleEditBox(frame.SearchBox)
         ElvSkin:HandleTrimScrollBar(frame.ScrollBar)
@@ -342,9 +317,7 @@ local function buildSidePanel()
 
     return frame
 end
-
 local function toggleSidePanel()
-
     if not sidePanel then
         sidePanel = buildSidePanel()
         sidePanel:Show()
@@ -355,9 +328,9 @@ end
 
 local function DisplayTooltip(self)
     local L = ADDON.L
+
     local petGUID = getAssignedPet()
     local petName = L.PET_ASSIGNMENT_NONE
-
     if petGUID then
         local _, customName, _, _, _, _, _, name = C_PetJournal.GetPetInfoByPetID(petGUID)
         petName = customName or name
@@ -377,7 +350,6 @@ updateToolbarButton = function()
     local icon = petGUID and select(9, C_PetJournal.GetPetInfoByPetID(petGUID))
     toolbarButton.Icon:SetTexture(icon or 132599)
 end
-
 local function buildToolbarButton()
     local button = CreateFrame("CheckButton", nil, MountJournal)
     button:SetSize(30, 30)
@@ -398,31 +370,31 @@ local function buildToolbarButton()
     button.CheckedTexture:SetAtlas("UI-HUD-ActionBar-IconFrame-Down")
     button.CheckedTexture:SetSize(31, 31)
     button:SetCheckedTexture(button.CheckedTexture)
+
     button.Icon = button:CreateTexture(nil, "ARTWORK")
     button.Icon:SetAllPoints()
+
     button:RegisterForClicks("AnyUp")
     button:HookScript("OnCLick", function (_, mouseButton)
-
         if mouseButton == "LeftButton" then
             toggleSidePanel()
         elseif mouseButton == "RightButton" then
             assignPet(C_PetJournal.GetSummonedPetGUID())
         end
     end)
-
     button:HookScript("OnEnter", DisplayTooltip)
     button:HookScript("OnLeave", function()
         GameTooltip:Hide()
     end)
 
     local ElvSkin = ADDON.UI:GetElvUI('Skins')
-
     if ElvSkin then
         button:SetPushedTexture(0)
         button:GetHighlightTexture():SetColorTexture(1, 1, 1, .25)
         button:SetNormalTexture(0)
         button:SetCheckedTexture(ADDON.UI:GetElvUI().media.normTex)
         button:GetCheckedTexture():SetColorTexture(1, 1, 1, .25)
+
         ElvSkin:HandleIcon(button.Icon)
     end
 
@@ -434,19 +406,16 @@ local function buildToolbarButton()
 end
 
 ADDON.Events:RegisterCallback("loadUI", function()
-
     if not toolbarButton then
         toolbarButton = buildToolbarButton()
     end
-
     ADDON.UI:RegisterToolbarGroup("01-petslot", toolbarButton)
 end, "pet-assignment")
-ADDON.Events:RegisterCallback("OnUpdateMountDisplay", function()
 
+ADDON.Events:RegisterCallback("OnUpdateMountDisplay", function()
     if not toolbarButton then
         toolbarButton = buildToolbarButton()
     end
-
     updateToolbarButton()
     scrollToSelection = true
     triggerUpdateDataProvider()

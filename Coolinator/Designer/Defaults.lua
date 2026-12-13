@@ -2,7 +2,6 @@ local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
   local color = CreateColorFromRGBHexString(rgb)
-
   return {r = color.r, g = color.g, b = color.b, a = a}
 end
 
@@ -70,7 +69,6 @@ local function GetPrimaryClassResource(resource, fgColor, bgColor, t1, t2, t3)
     texts = valueBarTexts,
   }
 end
-
 local iconTexts = {
   keybinding = {
     anchor = {"TOPRIGHT", 18, 18},
@@ -127,12 +125,14 @@ local castBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"elapsed", "total"}, 
+    display = {"elapsed", "total"},
   }
 }
+
 local actionBarTexts = CopyTable(iconTexts)
 actionBarTexts.cooldown.visible = false
 actionBarTexts.keybinding.visible = false
+
 local spellBarTexts = {
   name = {
     anchor = {"LEFT", 8, 0},
@@ -148,11 +148,13 @@ local spellBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, 
+    display = {"remaining"},
   }
 }
+
 local spellBarTextsFractions = CopyTable(spellBarTexts)
 spellBarTextsFractions.duration.showFractions = true
+
 local auraStacksTexts = {
   applications = {
     anchor = {"CENTER", 0, 0},
@@ -161,9 +163,10 @@ local auraStacksTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, 
+    display = {"remaining"},
   }
 }
+
 local Group = {
   kind = "group",
   layout = "horizontal",
@@ -200,14 +203,11 @@ local function GetClassPipGroup(resource, limit, ready, fill, empty)
     },
   }
   local group = CopyTable(Group)
-
   if limit > 9 then
     pip.width = 0.19
     group.padding = 0
   end
-
   group.locked = true
-
   for i = 1, limit do
     table.insert(group.entries, CopyTable(pip))
     group.entries[#group.entries].index = #group.entries
@@ -219,7 +219,6 @@ end
 
 local function GetRunePipGroup(resource, limit, ready, fill, readyFill, empty)
   local group = GetClassPipGroup(resource, limit, ready, fill, empty)
-
   for _, entry in ipairs(group.entries) do
     entry.foreground.readyColor = readyFill
   end
@@ -229,7 +228,6 @@ end
 
 local function GetComboPipGroup(resource, limit, ready, fill, chargedFill, chargedBorder, empty)
   local group = GetClassPipGroup(resource, limit, ready, fill, empty)
-
   for _, entry in ipairs(group.entries) do
     entry.foreground.chargedColor = chargedFill
     entry.border.chargedColor = chargedBorder
@@ -263,7 +261,6 @@ local function GetChargeGroup(fill, empty)
   }
   local group = CopyTable(Group)
   group.locked = true
-
   for i = 1, 6 do
     table.insert(group.entries, CopyTable(pip))
     group.entries[#group.entries].index = #group.entries
@@ -298,7 +295,6 @@ local function GetAuraStackGroup(fill, empty)
   }
   local group = CopyTable(Group)
   group.locked = true
-
   for i = 1, 6 do
     table.insert(group.entries, CopyTable(pip))
     group.entries[#group.entries].index = #group.entries
@@ -468,6 +464,7 @@ addonTable.Designer.Defaults = {
     foreground = {
       asset = "MM: Fade Bottom",
       color = {r = 0, g = 1, b = 0},
+      readyColor = GetColor("00e5e5"),
     },
     background = {
       asset = "MM: Solid White",
@@ -609,6 +606,7 @@ addonTable.Designer.Defaults = {
       delayed = GetColor("a80f12"),
       uninterruptable = GetColor("83C0C3"),
       complete = GetColor("a3ff7b"),
+
       empoweredStage1 = GetColor("313131"),
       empoweredStage2 = GetColor("9a3536"),
       empoweredStage3 = GetColor("9a5628"),

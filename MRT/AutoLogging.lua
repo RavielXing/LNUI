@@ -1,9 +1,13 @@
 local GlobalAddonName, ExRT = ...
+
 local VMRT = nil
+
 local module = ExRT:New("AutoLogging",ExRT.L.Logging)
 local ELib,L = ExRT.lib,ExRT.L
+
 module.db.minRaidMapID = 2657
 module.db.minPartyMapID = 959
+
 module.db.mapsToLog = {}
 module.db.mapsToLog_5ppl = {
 	[1594] = true,
@@ -18,14 +22,15 @@ module.db.mapsToLog_5ppl = {
 module.db.mapsToLog_raid = {
 	[1592] = true,
 }
+
 module.db.mapsSoD = {
 	[48] = true,
 }
 
 function module.options:Load()
 	self:CreateTilte()
-	self.enableChk = ELib:Check(self,L.LoggingEnable,VMRT.Logging.enabled):Point(15,-30):AddColorState():OnClick(function(self)
 
+	self.enableChk = ELib:Check(self,L.LoggingEnable,VMRT.Logging.enabled):Point(15,-30):AddColorState():OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.enabled = true
 			module:Enable()
@@ -34,11 +39,12 @@ function module.options:Load()
 			module:Disable()
 		end
 	end)
-
+		
 	self.shtml1 = ELib:Text(self," -"..L.S_ZoneT36VA.."\n -"..L.S_ZoneT36RG.."\n -"..L.S_ZoneT35S.."\n -"..L.S_ZoneT35KD.."\n -"..L.S_ZoneT35D.."\n -"..L.S_ZoneT35A,12):Size(620,0):Point("TOP",0,-65):Top()
-	self.shtml2 = ELib:Text(self,L.LoggingHelp1,12):Size(650,0):Point("TOP",self.shtml1,"BOTTOM",0,-15):Top()
-	self.enable3ppScenario = ELib:Check(self,SCENARIOS,VMRT.Logging.enable3ppBFA):Point("TOP",self.shtml2,"BOTTOM",0,-15):Point("LEFT",self,15,0):OnClick(function(self)
 
+	self.shtml2 = ELib:Text(self,L.LoggingHelp1,12):Size(650,0):Point("TOP",self.shtml1,"BOTTOM",0,-15):Top()
+	
+	self.enable3ppScenario = ELib:Check(self,SCENARIOS,VMRT.Logging.enable3ppBFA):Point("TOP",self.shtml2,"BOTTOM",0,-15):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.enable3ppBFA = true
 		else
@@ -46,44 +52,39 @@ function module.options:Load()
 		end
 	end)
 
-	self.enable5ppLegion = ELib:Check(self,DUNGEONS.." ("..PLAYER_DIFFICULTY6..", "..PLAYER_DIFFICULTY6.."+)",VMRT.Logging.enable5ppLegion):Point("TOP",self.enable3ppScenario,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
+	self.enable5ppLegion = ELib:Check(self,DUNGEONS.." ("..PLAYER_DIFFICULTY6..", "..PLAYER_DIFFICULTY6.."+)",VMRT.Logging.enable5ppLegion):Point("TOP",self.enable3ppScenario,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.enable5ppLegion = true
 		else
 			VMRT.Logging.enable5ppLegion = nil
 		end
 	end)
-
-	self.raidMythic = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY6,not VMRT.Logging.disableMythic):Point("TOP",self.enable5ppLegion,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
+	
+	self.raidMythic = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY6,not VMRT.Logging.disableMythic):Point("TOP",self.enable5ppLegion,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.disableMythic = nil
 		else
 			VMRT.Logging.disableMythic = true
 		end
 	end)
-
-	self.raidHeroic = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY2,not VMRT.Logging.disableHeroic):Point("TOP",self.raidMythic,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
+	
+	self.raidHeroic = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY2,not VMRT.Logging.disableHeroic):Point("TOP",self.raidMythic,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.disableHeroic = nil
 		else
 			VMRT.Logging.disableHeroic = true
 		end
 	end)
-
-	self.raidNormal = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY1,not VMRT.Logging.disableNormal):Point("TOP",self.raidHeroic,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
+	
+	self.raidNormal = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY1,not VMRT.Logging.disableNormal):Point("TOP",self.raidHeroic,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.disableNormal = nil
 		else
 			VMRT.Logging.disableNormal = true
 		end
 	end)
-
-	self.raidLFR = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY3,VMRT.Logging.enableLFR):Point("TOP",self.raidNormal,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
+	
+	self.raidLFR = ELib:Check(self,RAID..": "..PLAYER_DIFFICULTY3,VMRT.Logging.enableLFR):Point("TOP",self.raidNormal,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.enableLFR = true
 		else
@@ -91,8 +92,7 @@ function module.options:Load()
 		end
 	end)
 
-	self.torghast = ELib:Check(self,GetDifficultyInfo and GetDifficultyInfo(167) or "Torghast",VMRT.Logging.enableTorghast):Point("TOP",self.raidLFR,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
+	self.torghast = ELib:Check(self,GetDifficultyInfo and GetDifficultyInfo(167) or "Torghast",VMRT.Logging.enableTorghast):Point("TOP",self.raidLFR,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.Logging.enableTorghast = true
 		else
@@ -101,7 +101,6 @@ function module.options:Load()
 	end)
 
 	self.arena = ELib:Check(self,ARENA or "Arena",VMRT.Logging.enableArena):Point("TOP", ExRT.isClassic and self.shtml2 or self.torghast,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
 		if self:GetChecked() then
 			VMRT.Logging.enableArena = true
 		else
@@ -110,7 +109,6 @@ function module.options:Load()
 	end)
 
 	self.classic5pplHC = ELib:Check(self,"5 ppl Dungeon Heroic",VMRT.Logging.classic5pplHC):Point("TOP", self.arena,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
 		if self:GetChecked() then
 			VMRT.Logging.enableclassic5pplHC = true
 		else
@@ -119,7 +117,6 @@ function module.options:Load()
 	end):Shown(ExRT.isBC)
 
 	self.classic5pplNormal = ELib:Check(self,"5 ppl Dungeon Normal",VMRT.Logging.enableclassic5pplNormal):Point("TOP", self.classic5pplHC,"BOTTOM",0,-5):Point("LEFT",self,15,0):OnClick(function(self)
-
 		if self:GetChecked() then
 			VMRT.Logging.enableclassic5pplNormal = true
 		else
@@ -136,26 +133,24 @@ function module.options:Load()
 		self.raidNormal:Hide()
 		self.raidLFR:Hide()
 		self.torghast:Hide()
+		if not ExRT.isBC then
+			self.arena:Hide()
+		end
 	end
 end
 
 function module:Enable()
 	module:RegisterEvents('ZONE_CHANGED_NEW_AREA','CHALLENGE_MODE_START')
-
 	if ExRT.isClassic then
 		module:RegisterEvents('LOADING_SCREEN_DISABLED')
 	end
-
 	module.main:ZONE_CHANGED_NEW_AREA()
 end
-
 function module:Disable()
 	module:UnregisterEvents('ZONE_CHANGED_NEW_AREA','CHALLENGE_MODE_START')
-
 	if ExRT.isClassic then
 		module:UnregisterEvents('LOADING_SCREEN_DISABLED')
 	end
-
 	module.main:ZONE_CHANGED_NEW_AREA()
 end
 
@@ -169,10 +164,8 @@ function module.main:ADDON_LOADED()
 end
 
 local function GetCurrentMapForLogging()
-
 	if VMRT.Logging.enabled then
 		local _, zoneType, difficulty, _, maxPlayers, _, _, mapID = GetInstanceInfo()
-
 		if difficulty == 7 or difficulty == 17 then
 			if VMRT.Logging.enableLFR then
 				return true
@@ -180,9 +173,9 @@ local function GetCurrentMapForLogging()
 				return false
 			end
 		elseif mapID and module.db.mapsToLog[mapID] then
-			return true
+			return true 
 		elseif (ExRT.isClassic or ExRT.isFE) and (zoneType == 'raid' or (C_Engraving and C_Engraving.IsEngravingEnabled() and module.db.mapsSoD[mapID]) or difficulty == 198) then
-			return true
+			return true 
 		elseif zoneType == 'raid' and (tonumber(mapID) and (mapID >= module.db.minRaidMapID or module.db.mapsToLog_raid[mapID])) and (((difficulty == 16 or difficulty == 233) and not VMRT.Logging.disableMythic) or (difficulty == 15 and not VMRT.Logging.disableHeroic) or (difficulty == 14 and not VMRT.Logging.disableNormal) or (difficulty ~= 14 and difficulty ~= 15 and difficulty ~= 16 and difficulty ~= 233)) then
 			return true
 		elseif VMRT.Logging.enable5ppLegion and (difficulty == 8 or difficulty == 23) and (tonumber(mapID) and (mapID >= module.db.minPartyMapID or module.db.mapsToLog_5ppl[mapID])) then
@@ -199,16 +192,13 @@ local function GetCurrentMapForLogging()
 			return true
 		end
 	end
-
 	return false
 end
-
 module.GetCurrentMapForLogging = GetCurrentMapForLogging
-local prevZone = false
 
+local prevZone = false
 local function ZoneNewFunction()
 	local zoneForLogging = GetCurrentMapForLogging()
-
 	if zoneForLogging then
 		LoggingCombat(true)
 		print('==================')
@@ -220,14 +210,12 @@ local function ZoneNewFunction()
 		print(L.LoggingEnd)
 		print('==================')
 	end
-
 	prevZone = zoneForLogging
 end
 
 function module.main:ZONE_CHANGED_NEW_AREA()
 	ExRT.F.ScheduleTimer(ZoneNewFunction, 2)
 end
-
 module.main.LOADING_SCREEN_DISABLED = module.main.ZONE_CHANGED_NEW_AREA
 
 function module.main:CHALLENGE_MODE_START()

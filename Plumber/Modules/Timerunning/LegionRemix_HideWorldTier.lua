@@ -1,10 +1,12 @@
 local _, addon = ...
+
 local FRAME_NAME = "UIWidgetBelowMinimapContainerFrame";
+
+
 local EL = CreateFrame("Frame");
 
 function EL:HideContainer()
 	local f = _G[FRAME_NAME];
-
 	if f then
 		f:Hide();
 		f:UnregisterEvent("UPDATE_ALL_UI_WIDGETS");
@@ -14,7 +16,6 @@ end
 
 function EL:ShowContainer()
 	local f = _G[FRAME_NAME];
-
 	if f then
 		f:Show();
 		f:RegisterEvent("UPDATE_ALL_UI_WIDGETS");
@@ -23,10 +24,8 @@ function EL:ShowContainer()
 end
 
 function EL:OnEvent(event, ...)
-
 	if event == "PLAYER_REGEN_ENABLED" then
 		self:UnregisterEvent(event);
-
 		if self.isEnabled then
 			self:HideContainer();
 		else
@@ -36,7 +35,6 @@ function EL:OnEvent(event, ...)
 end
 
 function EL:EnableModule(state)
-
 	if addon.API.GetTimerunningSeason() ~= 2 then
 		return
 	end
@@ -44,7 +42,6 @@ function EL:EnableModule(state)
 	if state and not self.isEnabled then
 		self.isEnabled = true;
 		self:SetScript("OnEvent", self.OnEvent);
-
 		if InCombatLockdown() then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
 		else
@@ -53,7 +50,6 @@ function EL:EnableModule(state)
 		end
 	elseif (not state) and self.isEnabled then
 		self.isEnabled = nil;
-
 		if InCombatLockdown() then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
 		else
@@ -62,6 +58,8 @@ function EL:EnableModule(state)
 		end
 	end
 end
+
+
 do
 	local EnableModule = function(state)
 		EL:EnableModule(state)
@@ -83,5 +81,6 @@ do
 			"LegionRemix",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

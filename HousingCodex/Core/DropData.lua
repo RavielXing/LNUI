@@ -1,4 +1,5 @@
 local ADDON_NAME, addon = ...
+
 addon.DropSourceData = {
     ["drop"] = {
         { sourceName = "Arcanostorage Sphere", decorIds = {1154, 1730, 2587, 5796, 9290, 10368} },
@@ -27,7 +28,7 @@ addon.DropSourceData = {
         { sourceName = "Sszorak (The Venomous Abyss)", decorIds = {1426} },
         { sourceName = "Strange Recycling Requisition (Mechagon)", decorIds = {11814} },
         { sourceName = "The Coiled Altar (The Venomous Abyss)", decorIds = {21956, 25812} },
-        { sourceName = "The Labyrinth of Kindo'jan", decorIds = {1433, 8992, 15161, 15491, 15748, 25129} },
+        { sourceName = "The Labyrinth of Kindo'jan", decorIds = {1432, 1433, 8992, 15161, 15491, 15748, 15750, 25129, 27458} },
         { sourceName = "The Lost Explorers (The Venomous Abyss)", decorIds = {26374} },
         { sourceName = "The Twin Fangs (The Venomous Abyss)", decorIds = {25813} },
         { sourceName = "Theater Troupe event chest (Isle of Dorn)", decorIds = {764} },
@@ -126,6 +127,7 @@ addon.DropSourceData = {
         { sourceName = "Venomjade Necklace (The Coiled Isle)", decorIds = {21615} },
     },
 }
+
 addon.DropDecorNames = {
     [673] = "Moon-Blessed Storage Crate",
     [674] = "Ancient Elven Highback Chair",
@@ -143,6 +145,7 @@ addon.DropDecorNames = {
     [1426] = "Vessel of the Howling Ossuary",
     [1427] = "Griftah's Mystical Polter-Urn",
     [1428] = "Forgotten Amani Urn",
+    [1432] = "Ruined Amani Ritual Urn",
     [1433] = "Shattered Amani Ritual Urn",
     [1445] = "Gilnean Circular Rug",
     [1730] = "Elegant Enchanted Vanity",
@@ -277,6 +280,7 @@ addon.DropDecorNames = {
     [15746] = "Void Elf Torch",
     [15747] = "Cosmic Void Campfire",
     [15748] = "Blue Amani Tapestry",
+    [15750] = "Brown Amani Tapestry",
     [15755] = "Voidbound Holding Cell",
     [15756] = "Chaotic Void Maw",
     [15758] = "Banded Domanaar Storage Crate",
@@ -406,6 +410,7 @@ addon.DropDecorNames = {
     [27043] = "\"Rage of the Shackled\" Mural",
     [27076] = "Boardcraft Forsaken Figurine",
     [27077] = "Boardcraft Human Figurine",
+    [27458] = "Ancient Amani Mural",
     [27913] = "Grimtide Coffee Table",
     [27914] = "Grimtide Dining Chair",
     [27915] = "Grimtide Floor Hatch",
@@ -431,8 +436,10 @@ addon.DropDecorNames = {
     [30834] = "Nighttime Grimtide Window",
     [30835] = "Daytime Grimtide Window",
 }
+
 addon.DropDecorItemIDs = {
     [1428] = 244345,
+    [1432] = 244349,
     [1433] = 244350,
     [4157] = 248101,
     [5131] = 248963,
@@ -444,6 +451,7 @@ addon.DropDecorItemIDs = {
     [15284] = 263874,
     [15491] = 264256,
     [15748] = 264484,
+    [15750] = 264486,
     [18615] = 267080,
     [19688] = 268337,
     [19689] = 268338,
@@ -491,6 +499,7 @@ addon.DropDecorItemIDs = {
     [26890] = 281372,
     [27076] = 280554,
     [27077] = 280556,
+    [27458] = 284357,
     [27913] = 285120,
     [27914] = 285109,
     [27915] = 285138,

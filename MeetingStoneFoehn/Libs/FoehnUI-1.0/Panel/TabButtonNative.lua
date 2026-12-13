@@ -1,7 +1,9 @@
 -- 主窗底下的页签：直接继承暴雪的PanelTabButtonTemplate（金属页签），
 -- 只换外观；点击、选中、闪烁、宽度还是主窗这一套。
 local UI = LibStub('FoehnUI-1.0')
+
 local TabButtonNative = UI:NewClass('TabButtonNative', 'Button.FoehnUITabButtonNativeTemplate')
+
 local TEXT_PADDING = 30
 local FLASH_DURATION = 0.8
 local BUTTON_HEIGHT = 32
@@ -10,6 +12,7 @@ local MASK_TEXTURE = [[Interface\Buttons\WHITE8X8]]
 local IDLE_KEYS = { 'Left', 'Middle', 'Right' }
 local ACTIVE_KEYS = { 'LeftActive', 'MiddleActive', 'RightActive' }
 local HIGHLIGHT_KEYS = { 'LeftHighlight', 'MiddleHighlight', 'RightHighlight' }
+
 -- 模板或它的图集缺了（Art.lua里兜底为tabNative的那些）时换的纯色：没选中的跟主窗纯色标题条一个色，
 -- 选中的跟主窗纯色底一个色、往上多顶3像素连进窗口；悬停提一点亮。
 local SOLID_IDLE = { 0.09, 0.085, 0.075, 1 }
@@ -19,7 +22,6 @@ local SOLID_ACTIVE_RISE = 3
 
 local function OnClick(self, mouseButton)
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-
     if mouseButton == 'LeftButton' and not IsModifierKeyDown() and self.onPick then
         self.onPick(self.index)
     end
@@ -27,16 +29,13 @@ end
 
 local function Collect(self, keys)
     local look = {}
-
     for i = 1, #keys do
         look[i] = self[keys[i]]
     end
-
     return look
 end
 
 local function ShowLook(look, shown)
-
     for i = 1, #look do
         look[i]:SetShown(shown)
     end
@@ -56,7 +55,6 @@ local function UseTemplateLook(self)
     for _, keys in ipairs({ IDLE_KEYS, ACTIVE_KEYS, HIGHLIGHT_KEYS }) do
         for _, key in ipairs(keys) do
             local texture = self[key]
-
             if texture then
                 texture:AddMaskTexture(mask)
             end
@@ -66,7 +64,6 @@ local function UseTemplateLook(self)
     if self.Text then
         self:SetFontString(self.Text)
     end
-
     self.idleLook = Collect(self, IDLE_KEYS)
     self.activeLook = Collect(self, ACTIVE_KEYS)
 end
@@ -81,17 +78,14 @@ end
 local function SolidTexture(self, layer, color)
     local texture = self:CreateTexture(nil, layer)
     texture:SetColorTexture(color[1], color[2], color[3], color[4])
-
     return texture
 end
 
 -- 换纯色：模板的件（在的话）全藏，铺两块色当未选中、选中底；模板整个缺了时字也自己建。
 local function UseSolidLook(self)
-
     for _, keys in ipairs({ IDLE_KEYS, ACTIVE_KEYS, HIGHLIGHT_KEYS }) do
         for _, key in ipairs(keys) do
             local texture = self[key]
-
             if texture then
                 texture:Hide()
             end
@@ -104,13 +98,12 @@ local function UseSolidLook(self)
     active:SetPoint('TOPLEFT', 0, SOLID_ACTIVE_RISE)
     active:SetPoint('BOTTOMRIGHT')
     SolidTexture(self, 'HIGHLIGHT', SOLID_HIGHLIGHT):SetAllPoints()
-    local text = self.Text
 
+    local text = self.Text
     if not text then
         text = self:CreateFontString(nil, 'OVERLAY')
         self.Text = text
     end
-
     self:SetFontString(text)
     UI:SetButtonFonts(self, 'GameFontNormalSmall', 'GameFontHighlightSmall', 'GameFontHighlightSmall')
     self.idleLook = { idle }
@@ -119,20 +112,18 @@ end
 
 function TabButtonNative:Constructor()
     self:SetSize(10, BUTTON_HEIGHT)
-    local solid = UI:IsArtMissing('tabNative')
 
+    local solid = UI:IsArtMissing('tabNative')
     if solid then
         UseSolidLook(self)
     else
         UseTemplateLook(self)
     end
-
     self:SetMotionScriptsWhileDisabled(true)
     self:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
     self:SetScript('OnClick', OnClick)
     self.minWidth = solid and 0 or TemplateMinWidth(self)
     local parent = self:GetParent()
-
     if parent then
         parent.tabPadding = 10
         -- 模板OnShow/DISPLAY_SIZE_CHANGED会调PanelTemplates_TabResize读这个，两边按同一下限算宽。
@@ -155,12 +146,10 @@ end
 
 function TabButtonNative:SetFlashing(flashing)
     local flash = self.Flash
-
     if not flash then
         if not flashing then
             return
         end
-
         flash = UI:GetClass('AlphaFlash'):New(self)
         flash:Hide()
         flash:SetPoint('TOPLEFT', 2, 4)
@@ -170,6 +159,5 @@ function TabButtonNative:SetFlashing(flashing)
         flash:SetDuration(FLASH_DURATION)
         self.Flash = flash
     end
-
     flash:SetShown(flashing)
 end

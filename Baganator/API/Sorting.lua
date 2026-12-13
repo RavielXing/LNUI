@@ -1,9 +1,8 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
-
 if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
   Baganator.API.RegisterContainerSort(addonTable.Locales.BLIZZARD, "blizzard", function(isReverse, containerType)
     C_Container.SetSortBagsRightToLeft(not isReverse)
-
     if containerType == Baganator.API.Constants.ContainerType.Backpack then
       C_Container.SortBags()
     elseif containerType == Baganator.API.Constants.ContainerType.CharacterBank then
@@ -17,7 +16,6 @@ end
 addonTable.Utilities.OnAddonLoaded("SortBags", function()
   Baganator.API.RegisterContainerSort(addonTable.Locales.SORTBAGS, "SortBags", function(isReverse, containerType)
     SetSortBagsRightToLeft(not isReverse)
-
     if containerType == Baganator.API.Constants.ContainerType.Backpack then
       SortBags()
     elseif containerType == Baganator.API.Constants.ContainerType.CharacterBank then
@@ -30,11 +28,12 @@ addonTable.Utilities.OnAddonLoaded("tdPack2", function()
   local addon = LibStub('AceAddon-3.0'):GetAddon("tdPack2")
   local bagButton = CreateFrame("Button", nil, UIParent)
   local bankButton = CreateFrame("Button", nil, UIParent)
+  ---@diagnostic disable-next-line: undefined-field
   addon:SetupButton(bagButton, false)
+  ---@diagnostic disable-next-line: undefined-field
   addon:SetupButton(bankButton, true)
   Baganator.API.RegisterContainerSort("tdPack2", "tdpack2", function(isReverse, containerType)
     local button = isReverse and "RightButton" or "LeftButton"
-
     if containerType == Baganator.API.Constants.ContainerType.Backpack then
       bagButton:Click(button)
     elseif containerType == Baganator.API.Constants.ContainerType.CharacterBank then
@@ -45,7 +44,6 @@ end)
 
 addonTable.Utilities.OnAddonLoaded("BankStack", function()
   local sortBank, sortBags
-
   if BankStack.CommandDecorator then
     sortBank = BankStack.CommandDecorator(BankStack.SortBags, "bank")
     sortBags = BankStack.CommandDecorator(BankStack.SortBags, "bags")
@@ -55,7 +53,6 @@ addonTable.Utilities.OnAddonLoaded("BankStack", function()
   end
 
   Baganator.API.RegisterContainerSort("BankStack", "bankstack", function(isReverse, containerType, tabIndex)
-
     if isReverse then
       return
     end

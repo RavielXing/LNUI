@@ -19,6 +19,24 @@ local function load(cfg, v, loading, no_reload, plugin, text)
 end
 
 local skipTalkingHeadConfirm = LOCALE_zhCN and "启用后将自动关闭“双击空格关闭台词窗口”功能。\n是否继续?" or "啟用後將自動關閉「雙擊空格關閉臺詞窗口」功能。\n是否繼續?"
+
+-- 台词窗口两个选项互相联动时，用它避免重复提示，lnui
+local talkingHeadSyncing
+
+-- 写存档 + 执行回调 + 同步勾选框状态，lnui
+local function SaveTalkingHeadCfg(cfg, value, loading)
+    if not cfg then return end
+
+    U1SaveDBValue(cfg, value)
+    U1CfgCallBack(cfg, value, loading)
+
+    local ctl = cfg._ctl
+
+    if ctl and ctl.CtlLoadValue then
+        ctl:CtlLoadValue(value)
+    end
+end
+
 U1_NEW_ICON = U1_NEW_ICON or '|TInterface\\OptionsFrame\\UI-OptionsFrame-NewFeatureIcon:0:0:0:-1|t'
 U1RegisterAddon("LNui", {
     title = LOCALE_zhCN and "老农工具箱" or "老农工具箱",
@@ -223,32 +241,71 @@ U1RegisterAddon("LNui", {
         default = false,
         text = LOCALE_zhCN and "完全屏蔽剧情台词窗口" or "完全屏蔽剧情台词窗口",
         confirm = skipTalkingHeadConfirm,
-        tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。",
+        tip = LOCALE_zhCN and "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。`子选项为另一种处理方式：保留窗口，用双击空格键关闭。" or "说明`7.0新增的窗口，如果启用此选项，则完全屏蔽，毫无痕迹。`子选项為另一種處理方式：保留窗口，用雙擊空格鍵關閉。",
         callback = function(cfg, v, loading)
             cfg.confirm = v and nil or skipTalkingHeadConfirm
             U1Toggle_SkipTalkingHead(v, loading)
+            local child = U1CfgFindChild(cfg, "shuangjikongge")
+
+            if not child then return end
+
+            if loading then
+                -- 父选项关闭时框架不会加载子选项，这里手动补上，保证双击空格独立生效，lnui
+                U1CfgCallBack(child, v and false or nil, true)
+
+                return
+            end
+
+            SaveTalkingHeadCfg(child, not v, false)
+
+            if not talkingHeadSyncing then
+                if v then
+                    U1Message(LOCALE_zhCN and "已同时关闭“双击空格关闭台词窗口”功能。" or "已同時關閉「雙擊空格關閉臺詞窗口」功能。", 0.2, 1.0, 0.2)
+                else
+                    U1Message(LOCALE_zhCN and "已同时开启“双击空格关闭台词窗口”功能。" or "已同時開啟「雙擊空格關閉臺詞窗口」功能。", 0.2, 1.0, 0.2)
+                end
+            end
+
+            -- 点父项后框架会把子项置灰，子项要随时可点，这里放开，lnui
+            if child._ctl then
+                C_Timer.After(0, function() child._ctl:CtlEnable() end)
+            end
         end,
+        {
+            var = "shuangjikongge",
+            default = true,
+            alwaysEnable = true,
+            text = LOCALE_zhCN and "双击空格关闭台词窗口" or "雙擊空格關閉臺詞窗口",
+            tip = LOCALE_zhCN and "说明`你可以通过双击空格键，来关闭剧情台词窗口。`默认开启；与上方完全屏蔽互斥：开启任一项会自动关闭另一项。" or "説明`你可以通過雙擊空格鍵，來關閉劇情臺詞窗口。`默認開啟；與上方完全屏蔽互斥：開啟任一項會自動關閉另一項。",
+            callback = function(cfg, v, loading)
+                local parentCfg = U1CfgFindChild("LNui", "skipTalkingHead")
+
+                -- 开启双击空格，就自动关掉完全屏蔽，lnui
+                if v and parentCfg and U1LoadDBValue(parentCfg) then
+                    if loading then
+                        v = false
+                    else
+                        talkingHeadSyncing = true
+                        SaveTalkingHeadCfg(parentCfg, false, false)
+                        talkingHeadSyncing = nil
+                        U1Message(LOCALE_zhCN and "已同时关闭“完全屏蔽剧情台词窗口”功能。" or "已同時關閉「完全屏蔽劇情臺詞窗口」功能。", 0.2, 1.0, 0.2)
+                    end
+                end
+
+                if U1Toggle_ShuangJiKongGe then U1Toggle_ShuangJiKongGe(v) end
+                load(cfg, v, loading, true, nil, cfg.text)
+            end,
+        },
     },
     {
         var = "88Movie",
         text = LOCALE_zhCN and "跳过所有过场动画" or "跳過所有過場動畫",
-        default = false,
+        default = true,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
 
         tip = LOCALE_zhCN and "说明`跳过所有过场动画。" or "說明`跳過所有過場動畫。",
-    },
-    {
-        var = "shuangjikongge",
-        text = LOCALE_zhCN and "双击空格关闭台词窗口" or "雙擊空格關閉臺詞窗口",
-        default = true,
-        callback = function(cfg, v, loading)
-            if U1Toggle_ShuangJiKongGe then U1Toggle_ShuangJiKongGe(v) end
-            load(cfg, v, loading, true, nil, cfg.text)
-        end,
-
-        tip = LOCALE_zhCN and "说明`你可以通过双击空格键，来关闭剧情台词窗口。" or "説明`你可以通過雙擊空格鍵，來關閉劇情臺詞窗口。",
     },
     {
         var = "HideQuickJoin",

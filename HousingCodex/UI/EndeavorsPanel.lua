@@ -1,10 +1,13 @@
 local _, addon = ...
+
 local EP = {}
 addon.EndeavorsPanel = EP
+
 local CONST = addon.CONSTANTS.ENDEAVORS
 local COLORS = addon.CONSTANTS.COLORS
 local L = addon.L
 local COLOR_COMPLETION_COUNT = CreateColor(0.55, 0.82, 1, 1)
+
 local SCALE_FACTORS = { small = 1.0, normal = 1.25, big = 1.5 }
 local TITLE_SCALE_FACTORS = { small = 1.0, normal = 1.25, big = 1.25 }
 local scaleFactor = 1.0
@@ -13,11 +16,9 @@ local titleScaleFactor = 1.0
 local function S(value)
     return math.floor(value * scaleFactor + 0.5)
 end
-
 local function ST(value)
     return math.floor(value * titleScaleFactor + 0.5)
 end
-
 local function UpdateScaleFactors()
     local key = (addon.db and addon.db.endeavors and addon.db.endeavors.scale) or "small"
     scaleFactor = SCALE_FACTORS[key] or 1.0
@@ -32,23 +33,32 @@ local taskRows = {}
 local cogwheelBtn
 local configFrame = nil
 local contentBackdrop = nil
+
 local titleHideTimer = nil
 local titleBarVisible = true
 local isFirstShow = true
+
 local pruneTicker = nil
+
 local isTaskExpanded = false
 local frameBackdropAlpha = 1
+
 local widthAnimTarget = nil
+
 local barLayoutFactor = 0
 local barLayoutTarget = 0
 local barLayoutDriver = nil
 local taskGoneTimer = nil
 local tasksCollapsed = false
 local widthAnimDriver = nil
+
 local cachedActiveTasks = nil
+
 local typewriterAnimatedTasks = {}
+
 local contentBackdropDriver = nil
 local contentBackdropTopOffset = 0
+
 local combatDeferFrame = CreateFrame("Frame")
 local pendingCombatShow = false
 local pendingConfigShow = false
@@ -61,11 +71,9 @@ combatDeferFrame:SetScript("OnEvent", function(self)
     pendingCombatShow = false
     pendingConfigShow = false
     pendingConfigAnchor = nil
-
     if shouldShowPanel then
         EP:TryShow()
     end
-
     if shouldShowConfig then
         EP:ToggleConfig(configAnchor)
     end
@@ -73,16 +81,15 @@ end)
 
 local function SetBarProgress(barFill, barBg, progress, max)
     if not barFill or not barBg then return end
-
     if not max or max <= 0 then
         barFill:SetWidth(0.001)
-
         return
     end
 
     local pct = math.min(progress / max, 1)
     local bgWidth = barBg:GetWidth()
     if bgWidth <= 0 then bgWidth = S(CONST.PANEL_WIDTH) - S(20) end
+
     local fillWidth = math.max(pct * bgWidth, 0.001)
     barFill:SetWidth(fillWidth)
 end
@@ -90,11 +97,11 @@ end
 local function ApplyScale()
     if not frame then return end
     UpdateScaleFactors()
+
     local targetW = (isTaskExpanded or barLayoutTarget == 1)
         and S(CONST.PANEL_WIDTH_EXPANDED) or S(CONST.PANEL_WIDTH)
     frame:SetWidth(targetW)
     widthAnimTarget = targetW
-
     if widthAnimDriver then
         widthAnimDriver:SetScript("OnUpdate", nil)
     end
@@ -130,6 +137,7 @@ local function ApplyScale()
     addon:SetFontSize(xpLevelText, S(11))
     addon:SetFontSize(xpValueText, S(10))
     addon:SetFontSize(xpPctText, S(9.5))
+
     endeavorContainer:SetHeight(S(CONST.ENDEAVOR_BAR_HEIGHT) + S(4))
     endeavorBarBg:SetHeight(S(CONST.ENDEAVOR_BAR_HEIGHT))
     endeavorBarFill:SetHeight(S(CONST.ENDEAVOR_BAR_HEIGHT))
@@ -144,7 +152,6 @@ local function ApplyScale()
 
     for i = 1, CONST.MAX_VISIBLE_TASKS do
         local row = taskRows[i]
-
         if row then
             row:SetHeight(S(CONST.TASK_ROW_HEIGHT))
             addon:SetFontSize(row.nameText, S(10))
@@ -162,6 +169,7 @@ end
 local function AnimateWidth(targetWidth)
     if not frame then return end
     if widthAnimTarget == targetWidth then return end
+
     widthAnimTarget = targetWidth
     local widthAnimStart = frame:GetWidth()
     local widthAnimElapsed = 0
@@ -176,7 +184,6 @@ local function AnimateWidth(targetWidth)
         local eased = 1 - (1 - t) * (1 - t)
         local w = widthAnimStart + (widthAnimTarget - widthAnimStart) * eased
         frame:SetWidth(w)
-
         if t >= 1 then
             self:SetScript("OnUpdate", nil)
             EP:UpdateXPBar()
@@ -188,6 +195,7 @@ end
 local function AnimateBarLayout(targetFactor)
     if barLayoutTarget == targetFactor then return end
     barLayoutTarget = targetFactor
+
     local startFactor = barLayoutFactor
     local elapsed = 0
 
@@ -200,6 +208,7 @@ local function AnimateBarLayout(targetFactor)
         local t = math.min(elapsed / CONST.BAR_LAYOUT_DURATION, 1)
         local eased = 1 - (1 - t) * (1 - t)
         barLayoutFactor = startFactor + (targetFactor - startFactor) * eased
+
         EP:UpdateLayout()
 
         if t >= 1 then
@@ -230,13 +239,10 @@ end
 local function FadeFrameBackdrop(targetAlpha, duration)
     if not frame then return end
     local startAlpha = frameBackdropAlpha
-
     if math.abs(startAlpha - targetAlpha) < 0.01 then
         SetFrameBackdropAlpha(targetAlpha)
-
         return
     end
-
     local elapsed = 0
 
     if not backdropFadeDriver then
@@ -248,7 +254,6 @@ local function FadeFrameBackdrop(targetAlpha, duration)
         local t = math.min(elapsed / duration, 1)
         local a = startAlpha + (targetAlpha - startAlpha) * t
         SetFrameBackdropAlpha(a)
-
         if t >= 1 then
             self:SetScript("OnUpdate", nil)
         end
@@ -266,13 +271,10 @@ end
 local function SlideContentBackdrop(targetY, duration)
     if not contentBackdrop then return end
     local startY = contentBackdropTopOffset
-
     if math.abs(startY - targetY) < 0.5 then
         SetContentBackdropTop(targetY)
-
         return
     end
-
     local elapsed = 0
 
     if not contentBackdropDriver then
@@ -285,7 +287,6 @@ local function SlideContentBackdrop(targetY, duration)
         t = 1 - (1 - t) * (1 - t)
         local y = startY + (targetY - startY) * t
         SetContentBackdropTop(y)
-
         if t >= 1 then
             self:SetScript("OnUpdate", nil)
         end
@@ -314,7 +315,6 @@ local function FadeTitleBar(alpha, duration)
         local t = math.min(elapsed / duration, 1)
         local a = startAlpha + (alpha - startAlpha) * t
         SetTitleBarAlpha(a)
-
         if t >= 1 then
             self:SetScript("OnUpdate", nil)
         end
@@ -324,14 +324,11 @@ end
 local function ShowTitleBar()
     if titleBarVisible then return end
     titleBarVisible = true
-
     if titleHideTimer then
         titleHideTimer:Cancel()
         titleHideTimer = nil
     end
-
     FadeTitleBar(1, CONST.TITLE_FADE_IN)
-
     if isTaskExpanded and contentBackdrop and contentBackdrop:IsShown() then
         SlideContentBackdrop(0, CONST.TITLE_FADE_IN)
         FadeFrameBackdrop(0, 0)
@@ -346,11 +343,9 @@ local function ScheduleHideTitleBar(forceDelay)
     titleHideTimer = C_Timer.NewTimer(delay, function()
         titleHideTimer = nil
         isFirstShow = false
-
         if frame and frame:IsShown() and not frame:IsMouseOver() then
             titleBarVisible = false
             FadeTitleBar(0, CONST.TITLE_FADE_OUT)
-
             if isTaskExpanded and contentBackdrop and contentBackdrop:IsShown() then
                 local slideY = -(ST(CONST.TITLE_BAR_HEIGHT) - 2)
                 SlideContentBackdrop(slideY, CONST.TITLE_FADE_OUT)
@@ -373,37 +368,32 @@ end
 local function OnTaskProgressActivity()
     if not frame or not frame:IsShown() then return end
     if not isTaskExpanded then return end
+
     ScheduleTaskCollapse()
 end
 
 local function IsRepeatableTask(taskType)
     local taskTypes = Enum and Enum.NeighborhoodInitiativeTaskType
-
     return taskTypes and (taskType == taskTypes.RepeatableFinite or taskType == taskTypes.RepeatableInfinite)
 end
 
 local function GetLatestTaskInfo(taskData)
     local taskID = taskData and taskData.taskID
-
     if not (taskID and C_NeighborhoodInitiative and C_NeighborhoodInitiative.GetInitiativeTaskInfo) then
         return nil
     end
 
     local ok, info = pcall(C_NeighborhoodInitiative.GetInitiativeTaskInfo, taskID)
-
     if ok and type(info) == "table" then
         return info
     end
-
     return nil
 end
 
 local function GetTaskField(taskInfo, taskData, key)
-
     if taskInfo and taskInfo[key] ~= nil then
         return taskInfo[key]
     end
-
     return taskData and taskData[key]
 end
 
@@ -415,15 +405,12 @@ local function GetCompletionCount(taskInfo, taskData)
     local count = tonumber(GetTaskField(taskInfo, taskData, "timesCompleted")) or 0
     local taskID = GetTaskID(taskInfo, taskData)
     local taskName = GetTaskField(taskInfo, taskData, "taskName")
-
     if addon.EndeavorsData and addon.EndeavorsData.GetTaskCompletionCount then
         local resolvedCount, found = addon.EndeavorsData:GetTaskCompletionCount(taskID, taskName)
-
         if found then
             return resolvedCount
         end
     end
-
     return count
 end
 
@@ -439,6 +426,7 @@ local function AddTaskTooltipLines(taskData)
     local completed = GetTaskField(taskInfo, taskData, "completed")
     local tracked = GetTaskField(taskInfo, taskData, "tracked")
     local isRepeatable = IsRepeatableTask(taskType)
+
     GameTooltip_SetTitle(GameTooltip, taskName, NORMAL_FONT_COLOR)
 
     if isRepeatable and HOUSING_ENDEAVOR_REPEATABLE_TASK then
@@ -459,7 +447,6 @@ local function AddTaskTooltipLines(taskData)
     if requirementsList and #requirementsList > 0 then
         for _, requirement in ipairs(requirementsList) do
             local tooltipLine = requirement.requirementText
-
             if tooltipLine then
                 tooltipLine = string.gsub(tooltipLine, " / ", "/")
                 local color = not requirement.completed and WHITE_FONT_COLOR or DISABLED_FONT_COLOR
@@ -477,7 +464,6 @@ local function AddTaskTooltipLines(taskData)
 
     if taskID and not completed then
         local instruction = tracked and MONTHLY_ACTIVITIES_UNTRACK or MONTHLY_ACTIVITIES_TRACK
-
         if instruction then
             GameTooltip_AddBlankLineToTooltip(GameTooltip)
             GameTooltip_AddInstructionLine(GameTooltip, instruction)
@@ -488,6 +474,7 @@ end
 local function ShowTaskTooltip(row)
     local data = row.taskData
     if not data then return end
+
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     AddTaskTooltipLines(data)
     GameTooltip:Show()
@@ -498,11 +485,11 @@ local function ToggleTaskTracking(taskData)
     local taskID = GetTaskID(taskInfo, taskData)
     if not taskID or GetTaskField(taskInfo, taskData, "completed") then return end
     if not (C_NeighborhoodInitiative and C_NeighborhoodInitiative.AddTrackedInitiativeTask and C_NeighborhoodInitiative.RemoveTrackedInitiativeTask) then return end
+
     local fn = GetTaskField(taskInfo, taskData, "tracked")
         and C_NeighborhoodInitiative.RemoveTrackedInitiativeTask
         or C_NeighborhoodInitiative.AddTrackedInitiativeTask
     local ok = pcall(fn, taskID)
-
     if ok then
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     end
@@ -513,26 +500,28 @@ local function CreateTaskRow(parent)
     row:SetHeight(S(CONST.TASK_ROW_HEIGHT))
     row:SetPoint("LEFT", S(12), 0)
     row:SetPoint("RIGHT", -S(12), 0)
+
     local nameText = addon:CreateFontString(row, "OVERLAY", "GameFontNormalSmall")
     nameText:SetPoint("LEFT", 0, 0)
     nameText:SetJustifyH("LEFT")
     nameText:SetWordWrap(false)
     addon:SetFontSize(nameText, S(10))
     row.nameText = nameText
+
     local progressText = addon:CreateFontString(row, "OVERLAY", "GameFontNormalSmall")
     progressText:SetPoint("RIGHT", 0, 0)
     progressText:SetJustifyH("RIGHT")
     addon:SetFontSize(progressText, S(10))
     row.progressText = progressText
+
     nameText:SetPoint("RIGHT", progressText, "LEFT", -S(4), 0)
+
     row:EnableMouse(true)
     row:SetScript("OnEnter", ShowTaskTooltip)
     row:SetScript("OnLeave", function()
         GameTooltip:Hide()
     end)
-
     row:SetScript("OnMouseUp", function(self, button)
-
         if button == "LeftButton" and IsModifiedClick("QUESTWATCHTOGGLE") then
             ToggleTaskTracking(self.taskData)
             ShowTaskTooltip(self)
@@ -540,25 +529,20 @@ local function CreateTaskRow(parent)
     end)
 
     row:Hide()
-
     return row
 end
 
 local function StopTypewriterAnimation(row)
-
     if row.typewriterDriver then
         row.typewriterDriver:SetScript("OnUpdate", nil)
     end
-
     row.typewriterActiveTaskID = nil
 end
 
 local function StartTypewriterAnimation(row, taskID, fullText, r, g, b, alpha)
     local totalChars = strlenutf8(fullText)
-
     if totalChars == 0 then
         row.nameText:SetText(fullText)
-
         return
     end
 
@@ -576,20 +560,16 @@ local function StartTypewriterAnimation(row, taskID, fullText, r, g, b, alpha)
     row.typewriterDriver:SetScript("OnUpdate", function(self, dt)
         elapsed = elapsed + dt
         local charsToShow = math.floor(elapsed / CONST.TYPEWRITER_CHAR_DELAY)
-
         if charsToShow >= totalChars then
             row.nameText:SetText(fullText)
             self:SetScript("OnUpdate", nil)
             row.typewriterActiveTaskID = nil
-
             return
         end
-
         if charsToShow == lastCharsShown then return end
         lastCharsShown = charsToShow
         local count = 0
         local i = 1
-
         while i <= byteLen and count < charsToShow do
             local byte = fullText:byte(i)
             if byte >= 0xF0 then i = i + 4
@@ -597,10 +577,8 @@ local function StartTypewriterAnimation(row, taskID, fullText, r, g, b, alpha)
             elseif byte >= 0xC0 then i = i + 2
             else i = i + 1
             end
-
             count = count + 1
         end
-
         row.nameText:SetText(fullText:sub(1, i - 1))
     end)
 end
@@ -614,14 +592,13 @@ local function UpdateTaskRow(row, taskData)
 
     row.taskData = taskData
     row.progressText:SetText(taskData.current .. "/" .. taskData.max)
+
     local alpha = 1.0
     local fadeStart = CONST.TASK_FADE_TIMEOUT * 0.8
-
     if taskData.age > fadeStart then
         local fadePct = (taskData.age - fadeStart) / (CONST.TASK_FADE_TIMEOUT - fadeStart)
         alpha = 1.0 - (fadePct * 0.5)
     end
-
     row.progressText:SetTextColor(0.65, 0.65, 0.65, alpha)
 
     if row.typewriterActiveTaskID == taskData.taskID then
@@ -639,10 +616,8 @@ end
 local function ShowEndeavorTooltip(self)
     local data = addon.EndeavorsData
     local info = data:GetInitiativeInfo()
-
     if not info then
         GameTooltip:Hide()
-
         return
     end
 
@@ -655,7 +630,6 @@ local function ShowEndeavorTooltip(self)
 
     if info.duration and info.duration > 0 then
         local timeStr
-
         if info.duration >= 86400 then
             local days = math.floor(info.duration / 86400)
             timeStr = string.format(L["ENDEAVORS_TIME_DAYS_LEFT"], days)
@@ -663,7 +637,6 @@ local function ShowEndeavorTooltip(self)
             local hours = math.max(1, math.floor(info.duration / 3600))
             timeStr = string.format(L["ENDEAVORS_TIME_HOURS_LEFT"], hours)
         end
-
         GameTooltip:AddLine(timeStr, 0.7, 0.7, 0.7)
     end
 
@@ -677,11 +650,9 @@ local function ShowEndeavorTooltip(self)
     end
 
     local ok, currInfo = pcall(C_CurrencyInfo.GetCurrencyInfo, CONST.COMMUNITY_COUPON_CURRENCY_ID)
-
     if ok and currInfo then
         local earned = currInfo.useTotalEarnedForMaxQty and currInfo.totalEarned or currInfo.quantity
         local cap = currInfo.maxQuantity
-
         if cap and cap > 0 then
             GameTooltip:AddLine(string.format(L["ENDEAVORS_COUPONS_EARNED"], currInfo.name, earned, cap), 0.7, 0.7, 0.7)
         end
@@ -691,12 +662,10 @@ local function ShowEndeavorTooltip(self)
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(L["ENDEAVORS_MILESTONES"], 1, 0.82, 0)
         local currentProgress = info.currentProgress or 0
-
         for _, milestone in ipairs(info.milestones) do
             local isReached = currentProgress >= milestone.requiredContributionAmount
             local rewardTitle = milestone.rewards and milestone.rewards[1] and milestone.rewards[1].title
             local label = (rewardTitle and rewardTitle ~= "") and rewardTitle or tostring(milestone.requiredContributionAmount)
-
             if isReached then
                 GameTooltip:AddLine(label .. " |cFF22BB22" .. L["ENDEAVORS_MILESTONE_COMPLETED"] .. "|r", 0.7, 0.7, 0.7)
             else
@@ -707,6 +676,7 @@ local function ShowEndeavorTooltip(self)
 
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L["ENDEAVORS_TOOLTIP_CLICK"], 0.5, 0.8, 1)
+
     GameTooltip:Show()
 end
 
@@ -715,6 +685,7 @@ local function CreateSectionHeader(parent, labelKey, yOffset)
     header:SetPoint("TOPLEFT", 12, yOffset)
     header:SetText(L[labelKey])
     header:SetTextColor(1, 0.82, 0)
+
     local divider = parent:CreateTexture(nil, "ARTWORK")
     divider:SetHeight(1)
     divider:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, yOffset - 14)
@@ -738,6 +709,7 @@ local function CreateConfigCheckbox(parent, labelKey, tooltipKey, dbKey, yOffset
     check.Text:SetTextColor(0.9, 0.9, 0.9)
     check.Text:SetText(L[labelKey])
     check:SetChecked(db[dbKey])
+
     check:SetScript("OnClick", function(self)
         db[dbKey] = self:GetChecked()
         EP:Refresh()
@@ -761,17 +733,18 @@ local function CreateScaleButton(parent, label, scaleKey, x, yOffset, allButtons
     local btn = CreateFrame("Button", nil, parent)
     btn:SetSize(66, 22)
     btn:SetPoint("TOPLEFT", x, yOffset)
+
     local bg = btn:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.15, 0.15, 0.18, 0.8)
     btn.bg = bg
+
     local text = addon:CreateFontString(btn, "OVERLAY", "GameFontNormalSmall")
     text:SetPoint("CENTER")
     text:SetText(label)
     btn.label = text
 
     local function UpdateVisual(selected)
-
         if selected then
             bg:SetColorTexture(0.25, 0.22, 0.1, 0.9)
             text:SetTextColor(1, 0.82, 0)
@@ -780,26 +753,24 @@ local function CreateScaleButton(parent, label, scaleKey, x, yOffset, allButtons
             text:SetTextColor(0.7, 0.7, 0.7)
         end
     end
-
     btn.UpdateVisual = UpdateVisual
     btn.scaleKey = scaleKey
+
     UpdateVisual(db.scale == scaleKey)
+
     btn:SetScript("OnClick", function()
         db.scale = scaleKey
         ApplyScale()
         EP:Refresh()
-
         for _, b in ipairs(allButtons) do
             b.UpdateVisual(b == btn)
         end
     end)
 
     btn:SetScript("OnEnter", function(self)
-
         if db.scale ~= scaleKey then
             bg:SetColorTexture(0.2, 0.2, 0.24, 1)
         end
-
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["ENDEAVORS_OPT_SCALE_TIP"])
         GameTooltip:Show()
@@ -818,7 +789,6 @@ local function WireParentCheckbox(parent, children)
     parent:SetScript("OnClick", function(self)
         if origOnClick then origOnClick(self) end
         local on = self:GetChecked()
-
         for _, child in ipairs(children) do
             SetCheckboxEnabled(child, on)
         end
@@ -827,6 +797,7 @@ end
 
 local function CreateConfigFrame()
     if configFrame then return configFrame end
+
     local cf = CreateFrame("Frame", "HousingCodexEndeavorsConfig", UIParent, "BackdropTemplate")
     cf:SetWidth(240)
     cf:SetFrameStrata("DIALOG")
@@ -835,17 +806,22 @@ local function CreateConfigFrame()
     cf:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
     cf:Hide()
     cf:EnableMouse(true)
+
     local title = addon:CreateFontString(cf, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", 10, -8)
     title:SetText(L["ENDEAVORS_OPTIONS"])
     title:SetTextColor(1, 0.82, 0)
+
     local closeBtn = CreateFrame("Button", nil, cf, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", 2, 2)
     closeBtn:SetSize(20, 20)
     closeBtn:SetScript("OnClick", function() cf:Hide() end)
+
     local db = addon.db.endeavors
     local yOfs = -38
+
     yOfs = CreateSectionHeader(cf, "ENDEAVORS_OPT_SECTION_GENERAL", yOfs)
+
     local enableCheck = CreateFrame("CheckButton", nil, cf, "UICheckButtonTemplate")
     enableCheck:SetPoint("TOPLEFT", 10, yOfs)
     enableCheck.Text:SetFontObject(addon:GetFontObject("GameFontNormal"))
@@ -855,7 +831,6 @@ local function CreateConfigFrame()
     enableCheck:SetChecked(db.enabled)
     enableCheck:SetScript("OnClick", function(self)
         db.enabled = self:GetChecked()
-
         if db.enabled then
             addon.EndeavorsData:RecheckNeighborhoodZone()
             EP:TryShow()
@@ -863,39 +838,43 @@ local function CreateConfigFrame()
             EP:TryHide()
         end
     end)
-
     enableCheck:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["ENDEAVORS_OPT_ENABLED_TIP"])
         GameTooltip:Show()
     end)
-
     enableCheck:SetScript("OnLeave", function() GameTooltip:Hide() end)
     cf.enableCheck = enableCheck
+
     yOfs = yOfs - 38
     yOfs = CreateSectionHeader(cf, "ENDEAVORS_OPT_SECTION_HOUSE_XP", yOfs)
+
     local xpParent = CreateConfigCheckbox(cf, "ENDEAVORS_OPT_SHOW_HOUSE_XP", "ENDEAVORS_OPT_SHOW_HOUSE_XP_TIP", "showHouseXP", yOfs, 10)
     yOfs = yOfs - 22
     local xpText = CreateConfigCheckbox(cf, "ENDEAVORS_OPT_SHOW_XP_TEXT", "ENDEAVORS_OPT_SHOW_XP_TEXT_TIP", "showXPText", yOfs, 30)
     yOfs = yOfs - 22
     local xpPct = CreateConfigCheckbox(cf, "ENDEAVORS_OPT_SHOW_XP_PCT", "ENDEAVORS_OPT_SHOW_XP_PCT_TIP", "showXPPct", yOfs, 30)
+
     SetCheckboxEnabled(xpText, db.showHouseXP)
     SetCheckboxEnabled(xpPct, db.showHouseXP)
     WireParentCheckbox(xpParent, { xpText, xpPct })
+
     yOfs = yOfs - 38
     yOfs = CreateSectionHeader(cf, "ENDEAVORS_OPT_SECTION_ENDEAVOR", yOfs)
+
     local endParent = CreateConfigCheckbox(cf, "ENDEAVORS_OPT_SHOW_ENDEAVOR", "ENDEAVORS_OPT_SHOW_ENDEAVOR_TIP", "showEndeavorProgress", yOfs, 10)
     yOfs = yOfs - 22
     local endText = CreateConfigCheckbox(cf, "ENDEAVORS_OPT_SHOW_ENDEAVOR_TEXT", "ENDEAVORS_OPT_SHOW_ENDEAVOR_TEXT_TIP", "showEndeavorText", yOfs, 30)
     yOfs = yOfs - 22
     local endPct = CreateConfigCheckbox(cf, "ENDEAVORS_OPT_SHOW_ENDEAVOR_PCT", "ENDEAVORS_OPT_SHOW_ENDEAVOR_PCT_TIP", "showEndeavorPct", yOfs, 30)
+
     SetCheckboxEnabled(endText, db.showEndeavorProgress)
     SetCheckboxEnabled(endPct, db.showEndeavorProgress)
     WireParentCheckbox(endParent, { endText, endPct })
+
     local prevEndOnClick = endParent:GetScript("OnClick")
     endParent:SetScript("OnClick", function(self)
         if prevEndOnClick then prevEndOnClick(self) end
-
         if db.showEndeavorProgress then
             if addon.EndeavorsData:IsInNeighborhood() and frame and frame:IsShown() then
                 C_NeighborhoodInitiative.RequestNeighborhoodInitiativeInfo()
@@ -908,6 +887,7 @@ local function CreateConfigFrame()
 
     yOfs = yOfs - 38
     yOfs = CreateSectionHeader(cf, "ENDEAVORS_OPT_SECTION_SIZE", yOfs)
+
     local scaleBtns = {}
     local scaleOptions = {
         { "small",  L["ENDEAVORS_OPT_SCALE_SMALL"]  },
@@ -919,9 +899,10 @@ local function CreateConfigFrame()
         local x = 12 + (idx - 1) * 70
         scaleBtns[idx] = CreateScaleButton(cf, opt[2], opt[1], x, yOfs, scaleBtns)
     end
-
     yOfs = yOfs - 22
+
     cf:SetHeight(math.abs(yOfs) + 14)
+
     cf:SetScript("OnShow", function()
         local curDB = addon.db.endeavors
         enableCheck:SetChecked(curDB.enabled)
@@ -935,23 +916,20 @@ local function CreateConfigFrame()
         endPct:SetChecked(curDB.showEndeavorPct)
         SetCheckboxEnabled(endText, curDB.showEndeavorProgress)
         SetCheckboxEnabled(endPct, curDB.showEndeavorProgress)
-
         for _, btn in ipairs(scaleBtns) do
             btn.UpdateVisual(curDB.scale == btn.scaleKey)
         end
     end)
 
     tinsert(UISpecialFrames, "HousingCodexEndeavorsConfig")
-    configFrame = cf
 
+    configFrame = cf
     return cf
 end
 
 function EP:ToggleConfig(anchorFrame)
-
     if configFrame and configFrame:IsShown() then
         configFrame:Hide()
-
         return
     end
 
@@ -962,26 +940,25 @@ function EP:ToggleConfig(anchorFrame)
             combatDeferFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
             addon:Print(L["COMBAT_LOCKDOWN_MESSAGE"])
         end
-
         return
     end
 
     local cf = CreateConfigFrame()
     cf:ClearAllPoints()
-
     if anchorFrame and anchorFrame:IsShown() then
         cf:SetPoint("TOPLEFT", anchorFrame, "BOTTOMRIGHT", 20, 0)
     else
         cf:SetPoint("CENTER")
     end
-
     cf:Show()
 end
 
 local function CreateEndeavorsFrame()
     if frame then return frame end
     UpdateScaleFactors()
+
     local db = addon.db.endeavors
+
     frame = CreateFrame("Frame", "HousingCodexEndeavorsFrame", UIParent, "BackdropTemplate")
     frame:SetSize(S(CONST.PANEL_WIDTH), 100)
     frame:SetFrameStrata("MEDIUM")
@@ -990,11 +967,11 @@ local function CreateEndeavorsFrame()
     frame:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.40)
     frame:SetClampedToScreen(true)
     frame:Hide()
+
     frame:EnableMouse(true)
     frame:SetScript("OnEnter", function()
         ShowTitleBar()
     end)
-
     frame:SetScript("OnLeave", ScheduleHideTitleBar)
 
     if not addon:RestoreFramePosition(frame, "endeavors") then
@@ -1005,30 +982,32 @@ local function CreateEndeavorsFrame()
     titleBar:SetHeight(ST(CONST.TITLE_BAR_HEIGHT))
     titleBar:SetPoint("TOPLEFT", ST(4), -ST(4))
     titleBar:SetPoint("TOPRIGHT", -ST(4), -ST(4))
+
     local titleBarBg = titleBar:CreateTexture(nil, "BACKGROUND")
     titleBarBg:SetAllPoints()
     titleBarBg:SetColorTexture(0.06, 0.06, 0.08, 0.64)
+
     titleBar:EnableMouse(true)
     titleBar:RegisterForDrag("LeftButton")
     titleBar:SetScript("OnDragStart", function()
         frame:StartMoving()
     end)
-
     titleBar:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
         addon:SaveFramePosition(frame, "endeavors")
     end)
-
     frame:SetMovable(true)
+
     titleBar:SetScript("OnEnter", function()
         ShowTitleBar()
     end)
-
     titleBar:SetScript("OnLeave", ScheduleHideTitleBar)
+
     local iconFrame = CreateFrame("Frame", nil, frame)
     iconFrame:SetFrameLevel(titleBar:GetFrameLevel() + 1)
     iconFrame:SetSize(S(18), S(18))
     iconFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", S(6), -(ST(CONST.TITLE_BAR_HEIGHT) + S(6)))
+
     local iconBg = iconFrame:CreateTexture(nil, "BACKGROUND")
     iconBg:SetPoint("CENTER")
     iconBg:SetSize(S(22), S(22))
@@ -1037,16 +1016,19 @@ local function CreateEndeavorsFrame()
     iconMask:SetAllPoints(iconBg)
     iconMask:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     iconBg:AddMaskTexture(iconMask)
+
     local hcIcon = iconFrame:CreateTexture(nil, "OVERLAY")
     hcIcon:SetAllPoints()
     hcIcon:SetTexture("Interface\\AddOns\\HousingCodex\\HC64")
     frame.iconFrame = iconFrame
     frame.iconBg = iconBg
+
     titleText = addon:CreateFontString(titleBar, "OVERLAY", "GameFontNormalSmall")
     titleText:SetPoint("LEFT", titleBar, "LEFT", ST(2), 0)
     titleText:SetText(L["ENDEAVORS_TITLE"])
     titleText:SetTextColor(unpack(COLORS.GOLD))
     addon:SetFontSize(titleText, ST(11))
+
     cogwheelBtn = CreateFrame("Button", nil, titleBar)
     cogwheelBtn:SetSize(ST(16), ST(16))
     cogwheelBtn:SetPoint("RIGHT", -ST(2), 0)
@@ -1059,14 +1041,12 @@ local function CreateEndeavorsFrame()
     cogwheelBtn:SetScript("OnClick", function(self)
         EP:ToggleConfig(self)
     end)
-
     cogwheelBtn:SetScript("OnEnter", function(self)
         ShowTitleBar()
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["ENDEAVORS_OPTIONS_TOOLTIP"])
         GameTooltip:Show()
     end)
-
     cogwheelBtn:SetScript("OnLeave", function()
         GameTooltip:Hide()
         ScheduleHideTitleBar()
@@ -1078,6 +1058,7 @@ local function CreateEndeavorsFrame()
     titleDivider:SetPoint("TOPRIGHT", titleBar, "BOTTOMRIGHT", 0, -1)
     titleDivider:SetColorTexture(0.3, 0.3, 0.35, 0.4)
     titleBar.divider = titleDivider
+
     contentBackdrop = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     contentBackdrop:SetFrameLevel(frame:GetFrameLevel())
     contentBackdrop:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
@@ -1086,49 +1067,53 @@ local function CreateEndeavorsFrame()
     contentBackdrop:SetBackdropColor(0.02, 0.02, 0.03, 0.75)
     contentBackdrop:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.40)
     contentBackdrop:Hide()
+
     xpContainer = CreateFrame("Frame", nil, frame)
     xpContainer:SetHeight(S(CONST.XP_BAR_HEIGHT) + S(4))
     xpContainer:SetPoint("TOPLEFT", titleBar, "BOTTOMLEFT", 0, -S(4))
     xpContainer:SetPoint("RIGHT", frame, "RIGHT", -S(4), 0)
+
     xpLevelText = addon:CreateFontString(xpContainer, "OVERLAY", "GameFontNormalSmall")
     xpLevelText:SetPoint("LEFT", S(3), 0)
     xpLevelText:SetTextColor(0.9, 0.9, 0.9, 1)
     addon:SetFontSize(xpLevelText, S(11))
+
     xpBarBg = xpContainer:CreateTexture(nil, "BACKGROUND")
     xpBarBg:SetHeight(S(CONST.XP_BAR_HEIGHT))
     xpBarBg:SetPoint("LEFT", xpLevelText, "RIGHT", S(4), 0)
     xpBarBg:SetPoint("RIGHT", xpContainer, "RIGHT", -S(6), 0)
     xpBarBg:SetColorTexture(0.15, 0.15, 0.18, 1)
+
     xpBarFill = xpContainer:CreateTexture(nil, "ARTWORK")
     xpBarFill:SetHeight(S(CONST.XP_BAR_HEIGHT))
     xpBarFill:SetPoint("TOPLEFT", xpBarBg, "TOPLEFT")
     xpBarFill:SetColorTexture(0.25, 0.5, 0.75, 1)
     xpBarFill:SetWidth(0.001)
+
     xpValueText = addon:CreateFontString(xpContainer, "OVERLAY", "GameFontNormalSmall")
     xpValueText:SetPoint("CENTER", xpBarBg, "CENTER", 0, 0)
     xpValueText:SetTextColor(0.9, 0.9, 0.9, 1)
     addon:SetFontSize(xpValueText, S(10))
+
     xpPctText = addon:CreateFontString(xpContainer, "OVERLAY", "GameFontNormalSmall")
     xpPctText:SetPoint("CENTER", xpBarBg, "CENTER", 0, 0)
     xpPctText:SetTextColor(1, 1, 1, 0.70)
     xpPctText:SetShadowOffset(1, -1)
     addon:SetFontSize(xpPctText, S(9.5))
+
     xpContainer:EnableMouse(true)
     xpContainer:SetScript("OnEnter", function(self)
         ShowTitleBar()
-
         if not db.showXPText and xpValueText.storedText then
             xpValueText:SetText(xpValueText.storedText)
             xpValueText:Show()
             if db.showXPPct then xpPctText:Hide() end
         end
-
         local data = addon.EndeavorsData
         local level = data:GetHouseLevel()
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local xpIcon = CreateAtlasMarkup("housing-dashboard-icon-xp", 16, 16)
         GameTooltip:AddLine(xpIcon .. " " .. L["ENDEAVORS_XP_TOOLTIP_TITLE"], 1, 0.82, 0)
-
         if data:IsMaxLevel() then
             GameTooltip:AddLine(string.format(L["ENDEAVORS_XP_TOOLTIP_LEVEL_MAX"], level), 1, 1, 1)
         else
@@ -1136,40 +1121,32 @@ local function CreateEndeavorsFrame()
             local totalFavor, totalFavorNeeded = data:GetHouseXPTotal()
             totalFavor = math.floor(totalFavor)
             totalFavorNeeded = math.floor(totalFavorNeeded)
-
             if totalFavorNeeded > 0 then
                 local pct = math.floor(totalFavor / totalFavorNeeded * 100)
                 GameTooltip:AddLine(string.format(L["ENDEAVORS_XP_TOOLTIP_PROGRESS"],
                     addon:FormatLargeNumber(totalFavor), addon:FormatLargeNumber(totalFavorNeeded), pct), 0.7, 0.7, 0.7)
             end
         end
-
         local availableXP = math.floor(data:GetAvailableHouseXP())
-
         if availableXP > 0 then
             GameTooltip:AddLine(string.format(L["ENDEAVORS_XP_TOOLTIP_AVAILABLE"],
                 addon:FormatLargeNumber(availableXP)), 0.5, 1, 0.5)
         end
-
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(L["ENDEAVORS_XP_TOOLTIP_CLICK"], 0.5, 0.8, 1)
         GameTooltip:Show()
     end)
-
     xpContainer:SetScript("OnLeave", function()
         GameTooltip:Hide()
         ScheduleHideTitleBar()
-
         if not db.showXPText then
             xpValueText:Hide()
-
             if db.showXPPct and xpPctText.storedPct then
                 xpPctText:SetText(xpPctText.storedPct)
                 xpPctText:Show()
             end
         end
     end)
-
     xpContainer:SetScript("OnMouseUp", function(_, button)
         if button ~= "LeftButton" then return end
         addon:OpenHousingDashboard("houseUpgradeTabID")
@@ -1177,56 +1154,57 @@ local function CreateEndeavorsFrame()
 
     endeavorContainer = CreateFrame("Frame", nil, frame)
     endeavorContainer:SetHeight(S(CONST.ENDEAVOR_BAR_HEIGHT) + S(4))
+
     endeavorLabel = addon:CreateFontString(endeavorContainer, "OVERLAY", "GameFontNormalSmall")
     endeavorLabel:SetPoint("LEFT", S(3), 0)
     endeavorLabel:SetText(L["ENDEAVORS_BAR_ABBREV"])
     endeavorLabel:SetTextColor(0.9, 0.9, 0.9, 1)
     addon:SetFontSize(endeavorLabel, S(11))
+
     endeavorBarBg = endeavorContainer:CreateTexture(nil, "BACKGROUND")
     endeavorBarBg:SetHeight(S(CONST.ENDEAVOR_BAR_HEIGHT))
     endeavorBarBg:SetPoint("LEFT", endeavorLabel, "RIGHT", S(4), 0)
     endeavorBarBg:SetPoint("RIGHT", endeavorContainer, "RIGHT", -S(6), 0)
     endeavorBarBg:SetColorTexture(0.15, 0.15, 0.18, 1)
+
     endeavorBarFill = endeavorContainer:CreateTexture(nil, "ARTWORK")
     endeavorBarFill:SetHeight(S(CONST.ENDEAVOR_BAR_HEIGHT))
     endeavorBarFill:SetPoint("TOPLEFT", endeavorBarBg, "TOPLEFT")
     endeavorBarFill:SetColorTexture(0.15, 0.55, 0.3, 1)
     endeavorBarFill:SetWidth(0.001)
+
     endeavorValueText = addon:CreateFontString(endeavorContainer, "OVERLAY", "GameFontNormalSmall")
     endeavorValueText:SetPoint("CENTER", endeavorBarBg, "CENTER", 0, 0)
     endeavorValueText:SetTextColor(0.9, 0.9, 0.9, 1)
     addon:SetFontSize(endeavorValueText, S(10))
+
     endeavorPctText = addon:CreateFontString(endeavorContainer, "OVERLAY", "GameFontNormalSmall")
     endeavorPctText:SetPoint("CENTER", endeavorBarBg, "CENTER", 0, 0)
     endeavorPctText:SetTextColor(1, 1, 1, 0.70)
     endeavorPctText:SetShadowOffset(1, -1)
     addon:SetFontSize(endeavorPctText, S(9.5))
+
     endeavorContainer:EnableMouse(true)
     endeavorContainer:SetScript("OnEnter", function(self)
         ShowTitleBar()
         ShowEndeavorTooltip(self)
-
         if not db.showEndeavorText and endeavorValueText.storedText then
             endeavorValueText:SetText(endeavorValueText.storedText)
             endeavorValueText:Show()
             if db.showEndeavorPct then endeavorPctText:Hide() end
         end
     end)
-
     endeavorContainer:SetScript("OnLeave", function()
         GameTooltip:Hide()
         ScheduleHideTitleBar()
-
         if not db.showEndeavorText then
             endeavorValueText:Hide()
-
             if db.showEndeavorPct and endeavorPctText.storedPct then
                 endeavorPctText:SetText(endeavorPctText.storedPct)
                 endeavorPctText:Show()
             end
         end
     end)
-
     endeavorContainer:SetScript("OnMouseUp", function(_, button)
         if button ~= "LeftButton" then return end
         addon:OpenHousingDashboard("endeavorTabID")
@@ -1235,6 +1213,7 @@ local function CreateEndeavorsFrame()
     taskContainer = CreateFrame("Frame", nil, frame)
     taskContainer:SetPoint("LEFT", 0, 0)
     taskContainer:SetPoint("RIGHT", 0, 0)
+
     local taskDivider = taskContainer:CreateTexture(nil, "ARTWORK")
     taskDivider:SetHeight(1)
     taskDivider:SetPoint("TOPLEFT", S(6), 0)
@@ -1253,11 +1232,15 @@ end
 function EP:UpdateLayout()
     if not frame then return end
     UpdateScaleFactors()
+
     local db = addon.db.endeavors
+
     if not cachedActiveTasks then cachedActiveTasks = addon.EndeavorsData:GetActiveTasks() end
+
     local yOffset = -(ST(CONST.TITLE_BAR_HEIGHT) + S(4))
     local showXP = db.showHouseXP and addon.EndeavorsData:HasHouse()
     local showEndeavor = db.showEndeavorProgress and addon.EndeavorsData:IsInitiativeEnabled()
+
     local barLeftInset = S(28)
     local barsTop = yOffset
     local factor = barLayoutFactor
@@ -1278,7 +1261,6 @@ function EP:UpdateLayout()
 
     if showEndeavor then
         local endW, endX, endY
-
         if showXP then
             endW = availW - factor * (availW - halfW)
             endX = barLeftInset + factor * (halfW + gap)
@@ -1289,7 +1271,6 @@ function EP:UpdateLayout()
             endX = barLeftInset
             endY = yOffset
         end
-
         endeavorContainer:ClearAllPoints()
         endeavorContainer:SetPoint("TOPLEFT", frame, "TOPLEFT", endX, endY)
         endeavorContainer:SetWidth(endW)
@@ -1310,10 +1291,8 @@ function EP:UpdateLayout()
     end
 
     local iconFrame = frame.iconFrame
-
     if iconFrame then
         local hasBars = showXP or showEndeavor
-
         if hasBars then
             local barsBottom = yOffset + 2
             local barsMidY = (barsTop + barsBottom) / 2
@@ -1322,7 +1301,6 @@ function EP:UpdateLayout()
             iconFrame:ClearAllPoints()
             iconFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", S(6), barsMidY + iconHalfH + iconNudge)
             iconFrame:Show()
-
             if frame.iconBg then
                 if factor > 0.5 then
                     frame.iconBg:Hide()
@@ -1343,6 +1321,7 @@ function EP:UpdateLayout()
         taskContainer:ClearAllPoints()
         taskContainer:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, yOffset - S(2))
         taskContainer:SetPoint("RIGHT", frame, "RIGHT", 0, 0)
+
         local taskYOffset = -S(4)
 
         for i = 1, CONST.MAX_VISIBLE_TASKS do
@@ -1363,7 +1342,6 @@ function EP:UpdateLayout()
         yOffset = yOffset - taskHeight - S(2)
     else
         taskContainer:Hide()
-
         for i = 1, CONST.MAX_VISIBLE_TASKS do
             taskRows[i]:Hide()
         end
@@ -1377,7 +1355,6 @@ function EP:UpdateLayout()
         local titleOnlyHeight = ST(CONST.TITLE_BAR_HEIGHT) + S(12)
         frame:SetHeight(titleOnlyHeight)
         AnimateWidth(S(CONST.PANEL_WIDTH))
-
         return
     end
 
@@ -1390,43 +1367,37 @@ function EP:UpdateLayout()
         if showXP and showEndeavor then
             AnimateBarLayout(1)
         end
-
         if contentBackdrop then
             SetContentBackdropTop(0)
             contentBackdrop:SetAlpha(1)
             contentBackdrop:Show()
         end
-
         FadeFrameBackdrop(0, 0)
         ShowTitleBar()
         ScheduleHideTitleBar()
         ScheduleTaskCollapse()
     elseif not isTaskExpanded and wasTaskExpanded then
         if taskGoneTimer then taskGoneTimer:Cancel(); taskGoneTimer = nil end
-        AnimateBarLayout(0)
 
+        AnimateBarLayout(0)
         if contentBackdrop and contentBackdrop:IsShown() then
             local startAlpha = contentBackdrop:GetAlpha()
             local elapsed = 0
             local driver = contentBackdrop.fadeDriver
-
             if not driver then
                 driver = CreateFrame("Frame", nil, frame)
                 contentBackdrop.fadeDriver = driver
             end
-
             driver:SetScript("OnUpdate", function(self, dt)
                 elapsed = elapsed + dt
                 local t = math.min(elapsed / CONST.TITLE_FADE_OUT, 1)
                 contentBackdrop:SetAlpha(startAlpha * (1 - t))
-
                 if t >= 1 then
                     self:SetScript("OnUpdate", nil)
                     contentBackdrop:Hide()
                 end
             end)
         end
-
         ScheduleHideTitleBar()
     end
 
@@ -1444,7 +1415,6 @@ end
 local function UpdateBarTexts(valueFS, pctFS, showText, showPct, text, pctStr)
     valueFS.storedText = text
     local valueShown = false
-
     if showText and text and text ~= "" then
         valueFS:SetText(text)
         valueFS:Show()
@@ -1454,7 +1424,6 @@ local function UpdateBarTexts(valueFS, pctFS, showText, showPct, text, pctStr)
     end
 
     pctFS.storedPct = pctStr
-
     if showPct and not valueShown and pctStr then
         pctFS:SetText(pctStr)
         pctFS:Show()
@@ -1465,12 +1434,13 @@ end
 
 function EP:UpdateXPBar()
     if not frame or not xpContainer:IsShown() then return end
+
     local data = addon.EndeavorsData
     local db = addon.db.endeavors
     local level = data:GetHouseLevel()
     local isMax = data:IsMaxLevel()
-    xpLevelText:SetText(tostring(level))
 
+    xpLevelText:SetText(tostring(level))
     if isMax then
         UpdateBarTexts(xpValueText, xpPctText, db.showXPText, db.showXPPct,
             L["ENDEAVORS_MAX_LEVEL"], L["ENDEAVORS_PCT_DONE"])
@@ -1482,19 +1452,19 @@ function EP:UpdateXPBar()
         totalFavorNeeded = math.floor(totalFavorNeeded)
         local text = (totalFavorNeeded > 0) and (totalFavor .. "/" .. totalFavorNeeded) or ""
         local pctStr = nil
-
         if favorNeeded and favorNeeded > 0 then
             local pct = math.floor(favor / favorNeeded * 100)
             pctStr = (pct >= 100) and L["ENDEAVORS_PCT_DONE"] or (pct .. "%")
         end
-
         UpdateBarTexts(xpValueText, xpPctText, db.showXPText, db.showXPPct, text, pctStr)
+
         SetBarProgress(xpBarFill, xpBarBg, favor, favorNeeded)
     end
 end
 
 function EP:UpdateEndeavorBar()
     if not frame or not endeavorContainer:IsShown() then return end
+
     local data = addon.EndeavorsData
     local db = addon.db.endeavors
     local info = data:GetInitiativeInfo()
@@ -1504,7 +1474,6 @@ function EP:UpdateEndeavorBar()
         endeavorValueText:Hide()
         endeavorPctText:Hide()
         SetBarProgress(endeavorBarFill, endeavorBarBg, 0, 1)
-
         return
     end
 
@@ -1512,20 +1481,21 @@ function EP:UpdateEndeavorBar()
     local max = math.floor(info.progressRequired or 1)
     local text = (max > 0) and (current .. "/" .. max) or ""
     endeavorValueText.storedText = text
-    local pctStr = nil
 
+    local pctStr = nil
     if max > 0 then
         local pct = math.floor(current / max * 100)
         pctStr = (pct >= 100) and L["ENDEAVORS_PCT_DONE"] or (pct .. "%")
     end
-
     UpdateBarTexts(endeavorValueText, endeavorPctText, db.showEndeavorText, db.showEndeavorPct, text, pctStr)
+
     SetBarProgress(endeavorBarFill, endeavorBarBg, current, max)
 end
 
 function EP:Refresh()
     if not frame or not frame:IsShown() then return end
     UpdateScaleFactors()
+
     cachedActiveTasks = nil
     self:UpdateLayout()
     self:UpdateXPBar()
@@ -1538,19 +1508,16 @@ function EP:ShouldShow()
     if not db.enabled then return false end
     if not addon.EndeavorsData:IsInNeighborhood() then return false end
     if not (addon.EndeavorsData:HasHouse() or addon.EndeavorsData:IsInitiativeEnabled()) then return false end
-
     return true
 end
 
 function EP:TryShow()
     if not self:ShouldShow() then return end
-
     if InCombatLockdown() then
         if not pendingCombatShow then
             pendingCombatShow = true
             combatDeferFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         end
-
         return
     end
 
@@ -1562,6 +1529,7 @@ function EP:TryShow()
     frame:Show()
     SetFrameBackdropAlpha(1)
     self:Refresh()
+
     local delay = isFirstShow and CONST.TITLE_HIDE_DELAY_LOGIN or nil
     ScheduleHideTitleBar(delay)
 
@@ -1573,7 +1541,6 @@ function EP:TryShow()
         pruneTicker = C_Timer.NewTicker(CONST.FADE_CHECK_INTERVAL, function()
             if not frame or not frame:IsShown() then return end
             local pruned = addon.EndeavorsData:PruneExpiredTasks()
-
             if pruned then
                 EP:Refresh()
             end
@@ -1583,7 +1550,6 @@ end
 
 function EP:TryHide()
     local db = addon.db and addon.db.endeavors
-
     if db and db.enabled then
         if addon.EndeavorsData:IsInNeighborhood() then return end
         if C_Housing.IsOnNeighborhoodMap() or C_Housing.IsInsideHouseOrPlot() then return end
@@ -1608,7 +1574,9 @@ function EP:TryHide()
     isTaskExpanded = false
     tasksCollapsed = false
     ResetBarLayout()
+
     wipe(typewriterAnimatedTasks)
+
     addon.EndeavorsData:StopInitiativePoll()
 
     if pruneTicker then
@@ -1622,10 +1590,8 @@ function EP:TryHide()
 end
 
 addon:RegisterInternalEvent("ENDEAVORS_ZONE_CHANGED", function(isInNeighborhood)
-
     if isInNeighborhood then
         C_Timer.After(0.5, function()
-
             if EP:ShouldShow() and (not frame or not frame:IsShown()) then
                 EP:TryShow()
             end
@@ -1633,7 +1599,6 @@ addon:RegisterInternalEvent("ENDEAVORS_ZONE_CHANGED", function(isInNeighborhood)
     else
         C_Timer.After(2.0, function()
             addon.EndeavorsData:RecheckNeighborhoodZone()
-
             if not addon.EndeavorsData:IsInNeighborhood() then
                 EP:TryHide()
             end
@@ -1642,7 +1607,6 @@ addon:RegisterInternalEvent("ENDEAVORS_ZONE_CHANGED", function(isInNeighborhood)
 end)
 
 addon:RegisterInternalEvent("ENDEAVORS_HOUSE_LEVEL_UPDATED", function()
-
     if EP:ShouldShow() then
         EP:TryShow()
     elseif frame and frame:IsShown() then
@@ -1657,7 +1621,6 @@ addon:RegisterInternalEvent("ENDEAVORS_INITIATIVE_UPDATED", function(hasChanges)
         EP:TryShow()
     elseif frame and frame:IsShown() then
         EP:Refresh()
-
         if hasChanges then
             OnTaskProgressActivity()
         end
@@ -1666,7 +1629,6 @@ end)
 
 addon:RegisterInternalEvent("ENDEAVORS_TASK_COMPLETED", function()
     tasksCollapsed = false
-
     if EP:ShouldShow() and (not frame or not frame:IsShown()) then
         EP:TryShow()
     elseif frame and frame:IsShown() then

@@ -1,4 +1,5 @@
 local _, addon = ...
+
 addon.ZONE_TO_EXPANSION = {
     ["Blackrock Depths"] = "EXPANSION_CLASSIC",
     ["Azshara"] = "EXPANSION_CLASSIC",
@@ -39,23 +40,27 @@ addon.ZONE_TO_EXPANSION = {
     ["Westfall"] = "EXPANSION_CLASSIC",
     ["Wetlands"] = "EXPANSION_CLASSIC",
     ["Winterspring"] = "EXPANSION_CLASSIC",
+
     ["Azuremyst Isle"] = "EXPANSION_TBC",
     ["Exile's Reach"] = "EXPANSION_TBC",
     ["Ghostlands"] = "EXPANSION_TBC",
     ["Isle of Quel'Danas"] = "EXPANSION_TBC",
     ["Shattrath City"] = "EXPANSION_TBC",
     ["The Exodar"] = "EXPANSION_TBC",
+
     ["Borean Tundra"] = "EXPANSION_WRATH",
     ["Dalaran"] = "EXPANSION_WRATH",
     ["Grizzly Hills"] = "EXPANSION_WRATH",
     ["Sholazar Basin"] = "EXPANSION_WRATH",
     ["Storm Peaks"] = "EXPANSION_WRATH",
+
     ["Gilneas"] = "EXPANSION_CATA",
     ["Mount Hyjal"] = "EXPANSION_CATA",
     ["Ruins of Gilneas"] = "EXPANSION_CATA",
     ["Stormglen Village, Gilneas"] = "EXPANSION_CATA",
     ["The Maelstrom"] = "EXPANSION_CATA",
     ["Twilight Highlands"] = "EXPANSION_CATA",
+
     ["Bizmo's Brawlpub"] = "EXPANSION_MOP",
     ["Brawl'gar Arena"] = "EXPANSION_MOP",
     ["Either Shrine in Vale of Eternal Blossoms"] = "EXPANSION_MOP",
@@ -68,6 +73,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Timeless Isle"] = "EXPANSION_MOP",
     ["Vale of Eternal Blossoms"] = "EXPANSION_MOP",
     ["Valley of the Four Winds"] = "EXPANSION_MOP",
+
     ["Ashran"] = "EXPANSION_WOD",
     ["Frostfire Ridge"] = "EXPANSION_WOD",
     ["Frostwall"] = "EXPANSION_WOD",
@@ -81,6 +87,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Talador"] = "EXPANSION_WOD",
     ["Tanaan Jungle"] = "EXPANSION_WOD",
     ["Warspear"] = "EXPANSION_WOD",
+
     ["Acherus: The Ebon Hold"] = "EXPANSION_LEGION",
     ["Acherus: Ebon Hold"] = "EXPANSION_LEGION",
     ["Azsuna"] = "EXPANSION_LEGION",
@@ -109,6 +116,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Thunder Totem"] = "EXPANSION_LEGION",
     ["Trueshot Lodge"] = "EXPANSION_LEGION",
     ["Val'sharah"] = "EXPANSION_LEGION",
+
     ["Boralus"] = "EXPANSION_BFA",
     ["Boralus Harbor"] = "EXPANSION_BFA",
     ["Chamber of Heart"] = "EXPANSION_BFA",
@@ -124,6 +132,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Vol'dun"] = "EXPANSION_BFA",
     ["Zuldazar"] = "EXPANSION_BFA",
     ["Zuldazar, Dazar'alor"] = "EXPANSION_BFA",
+
     ["Ardenweald"] = "EXPANSION_SL",
     ["Bastion"] = "EXPANSION_SL",
     ["Maldraxxus"] = "EXPANSION_SL",
@@ -134,6 +143,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Tazavesh, the Veiled Market"] = "EXPANSION_SL",
     ["The Maw"] = "EXPANSION_SL",
     ["Zereth Mortis"] = "EXPANSION_SL",
+
     ["All Dragonflight Zones, moves with the Dreamsurge Event"] = "EXPANSION_DF",
     ["Amirdrassil"] = "EXPANSION_DF",
     ["Dragonscale Basecamp"] = "EXPANSION_DF",
@@ -147,6 +157,7 @@ addon.ZONE_TO_EXPANSION = {
     ["The Waking Shores"] = "EXPANSION_DF",
     ["Valdrakken"] = "EXPANSION_DF",
     ["Zaralek Cavern"] = "EXPANSION_DF",
+
     ["Azj-Kahet"] = "EXPANSION_TWW",
     ["City of Threads"] = "EXPANSION_TWW",
     ["Dornogal"] = "EXPANSION_TWW",
@@ -160,6 +171,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Tazavesh, the Veiled Market, K'aresh"] = "EXPANSION_TWW",
     ["The Ringing Deeps"] = "EXPANSION_TWW",
     ["Undermine"] = "EXPANSION_TWW",
+
     ["Arcantina"] = "EXPANSION_MIDNIGHT",
     ["Atal'Aman"] = "EXPANSION_MIDNIGHT",
     ["Eversong Woods"] = "EXPANSION_MIDNIGHT",
@@ -178,11 +190,13 @@ addon.ZONE_TO_EXPANSION = {
     ["Voidstorm"] = "EXPANSION_MIDNIGHT",
     ["Zul'Aman"] = "EXPANSION_MIDNIGHT",
 }
+
 local ZONE_NAME_ALIASES = {
     ["Boralus"] = "Boralus Harbor",
     ["Mechagon Island"] = "Mechagon",
     ["Gilneas City"] = "Gilneas",
 }
+
 local questsByZoneName = {}
 local questsByMapID = {}
 local localizedQuestZoneNames = {}
@@ -210,27 +224,23 @@ end
 
 local function EvictOldestZoneDecorCacheEntry()
     local oldestMapID, oldestAccess
-
     for cachedMapID, access in pairs(zoneDecorCacheRecency) do
         if not oldestAccess or access < oldestAccess then
             oldestMapID = cachedMapID
             oldestAccess = access
         end
     end
-
     if not oldestMapID then return end
+
     RemoveZoneDecorCacheEntry(oldestMapID)
 end
 
 local function CacheZoneDecorResult(mapID, result)
-
     if not zoneDecorCache[mapID] then
         zoneDecorCacheSize = zoneDecorCacheSize + 1
     end
-
     zoneDecorCache[mapID] = result
     TouchZoneDecorCache(mapID)
-
     while zoneDecorCacheSize > MAX_ZONE_DECOR_CACHE_ENTRIES do
         EvictOldestZoneDecorCacheEntry()
     end
@@ -244,17 +254,15 @@ local mapNameCache = {}
 
 local function GetScraperZoneName(mapID)
     if not mapID then return nil end
-    local cached = mapNameCache[mapID]
 
+    local cached = mapNameCache[mapID]
     if cached ~= nil then
         return cached or nil
     end
 
     local mapInfo = C_Map.GetMapInfo(mapID)
-
     if not mapInfo or not mapInfo.name then
         mapNameCache[mapID] = false
-
         return nil
     end
 
@@ -262,28 +270,22 @@ local function GetScraperZoneName(mapID)
 
     if questsByZoneName[mapName] then
         mapNameCache[mapID] = mapName
-
         return mapName
     end
 
     local aliased = ZONE_NAME_ALIASES[mapName]
-
     if aliased and questsByZoneName[aliased] then
         mapNameCache[mapID] = aliased
-
         return aliased
     end
 
     local localized = localizedQuestZoneNames[mapName]
-
     if localized and questsByZoneName[localized] then
         mapNameCache[mapID] = localized
-
         return localized
     end
 
     mapNameCache[mapID] = false
-
     return nil
 end
 
@@ -295,8 +297,8 @@ local function BuildIndex()
     end
 
     local startTime = debugprofilestop()
-    wipe(treasureHuntQuestSet)
 
+    wipe(treasureHuntQuestSet)
     if addon.TreasureHuntLocations then
         for questID in pairs(addon.TreasureHuntLocations) do
             treasureHuntQuestSet[questID] = true
@@ -306,17 +308,14 @@ local function BuildIndex()
     wipe(questsByZoneName)
     wipe(questsByMapID)
     wipe(localizedQuestZoneNames)
-
     if addon.questAllZones then
         for questKey, zones in pairs(addon.questAllZones) do
             for _, zoneEntry in ipairs(zones) do
                 local zoneName = zoneEntry.zoneName
-
                 if zoneName then
                     if not questsByZoneName[zoneName] then
                         questsByZoneName[zoneName] = {}
                     end
-
                     table.insert(questsByZoneName[zoneName], questKey)
                 end
             end
@@ -325,17 +324,14 @@ local function BuildIndex()
 
     for zoneName, questKeys in pairs(questsByZoneName) do
         local mapID = addon:GetMapIdForZone(zoneName)
-
         if mapID then
             questsByMapID[mapID] = questsByMapID[mapID] or {}
-
             for _, questKey in ipairs(questKeys) do
                 table.insert(questsByMapID[mapID], questKey)
             end
         end
 
         local localizedName = addon:GetLocalizedZoneName(zoneName)
-
         if localizedName then
             local existing = localizedQuestZoneNames[localizedName]
             localizedQuestZoneNames[localizedName] = existing and existing ~= zoneName and false or zoneName
@@ -343,30 +339,31 @@ local function BuildIndex()
     end
 
     indexBuilt = true
+
     addon:Debug(string.format("Built zone decor index in %d ms", math.floor(debugprofilestop() - startTime)))
 end
 
 function addon:GetZoneDecorItems(mapID)
     if not mapID or not self.dataLoaded then return nil end
+
     local zoneMapID = self:GetZoneRootMapID(mapID)
     if not zoneMapID then return nil end
+
     local mapInfo = C_Map.GetMapInfo(zoneMapID)
     if not mapInfo then return nil end
     local mt = mapInfo.mapType
-
     if not mt or mt == Enum.UIMapType.Cosmic or mt == Enum.UIMapType.World or mt == Enum.UIMapType.Continent then
         return nil
     end
 
     local cached = zoneDecorCache[zoneMapID]
-
     if cached then
         TouchZoneDecorCache(zoneMapID)
-
         return cached
     end
 
     BuildIndex()
+
     local result = { vendors = {}, quests = {}, treasures = {} }
     local seenRecords = {}
 
@@ -390,10 +387,8 @@ function addon:GetZoneDecorItems(mapID)
     local function CollectVendors(targetMapID, cityName)
         local mapVendors = vendorsByMapID and vendorsByMapID[targetMapID]
         if not mapVendors then return end
-
         for _, vendorPin in ipairs(mapVendors) do
             local vendor = self.vendorIndex and self.vendorIndex[vendorPin.npcId]
-
             if vendor and vendor.decorIds and not self:IsOtherFactionVendor(vendorPin.faction) then
                 for _, decorId in ipairs(vendor.decorIds) do
                     AddItem(result.vendors, decorId, vendorPin.npcName, vendorPin.npcId, cityName)
@@ -404,16 +399,13 @@ function addon:GetZoneDecorItems(mapID)
 
     local function CollectQuestsAndTreasures(targetMapID)
         local zoneQuests = questsByMapID[targetMapID]
-
         if not zoneQuests then
             local zoneName = GetScraperZoneName(targetMapID)
             zoneQuests = zoneName and questsByZoneName[zoneName]
         end
-
         if zoneQuests then
             for _, questKey in ipairs(zoneQuests) do
                 local questRecords = self.questIndex and self.questIndex[questKey]
-
                 if questRecords then
                     local isTreasureHunt = type(questKey) == "number" and treasureHuntQuestSet[questKey]
                     local targetList = isTreasureHunt and result.treasures or result.quests
@@ -430,10 +422,8 @@ function addon:GetZoneDecorItems(mapID)
             for questID, locData in pairs(addon.TreasureHuntLocations) do
                 if locData.mapID == targetMapID then
                     local questRecords = self.questIndex and self.questIndex[questID]
-
                     if questRecords then
                         local questTitle = self:GetQuestTitle(questID)
-
                         for recordID in pairs(questRecords) do
                             AddItem(result.treasures, recordID, questTitle, questID)
                         end
@@ -444,7 +434,6 @@ function addon:GetZoneDecorItems(mapID)
     end
 
     local cityChildren = addon:GetCityChildMapIDs(zoneMapID)
-
     if cityChildren then
         for _, cityMapID in ipairs(cityChildren) do
             local cityInfo = C_Map.GetMapInfo(cityMapID)
@@ -456,48 +445,47 @@ function addon:GetZoneDecorItems(mapID)
 
     CollectVendors(zoneMapID)
     CollectQuestsAndTreasures(zoneMapID)
+
     table.sort(result.vendors, SortByName)
     table.sort(result.quests, SortByName)
     table.sort(result.treasures, SortByName)
-    CacheZoneDecorResult(zoneMapID, result)
 
+    CacheZoneDecorResult(zoneMapID, result)
     return result
 end
 
 function addon:GetZoneDecorProgress(mapID)
     if not mapID then return 0, 0 end
+
     local zoneMapID = self:GetZoneRootMapID(mapID)
     if not zoneMapID then return 0, 0 end
+
     local cached = zoneProgressCache[zoneMapID]
     if cached then return cached.uncollected, cached.total end
+
     local items = self:GetZoneDecorItems(zoneMapID)
     if not items then return 0, 0 end
+
     local total = #items.vendors + #items.quests + #items.treasures
     local uncollected = 0
-
     for _, item in ipairs(items.vendors) do
         if not item.isCollected then uncollected = uncollected + 1 end
     end
-
     for _, item in ipairs(items.quests) do
         if not item.isCollected then uncollected = uncollected + 1 end
     end
-
     for _, item in ipairs(items.treasures) do
         if not item.isCollected then uncollected = uncollected + 1 end
     end
 
     zoneProgressCache[zoneMapID] = { uncollected = uncollected, total = total }
-
     return uncollected, total
 end
 
 function addon:InvalidateZoneDecorCache(recordID)
-
     if recordID then
         for mapID, result in pairs(zoneDecorCache) do
             local found = false
-
             for _, sourceKey in ipairs(ZONE_RESULT_SOURCE_KEYS) do
                 for _, item in ipairs(result[sourceKey] or {}) do
                     if item.recordID == recordID then
@@ -505,15 +493,12 @@ function addon:InvalidateZoneDecorCache(recordID)
                         break
                     end
                 end
-
                 if found then break end
             end
-
             if found then
                 RemoveZoneDecorCacheEntry(mapID)
             end
         end
-
         return
     end
 

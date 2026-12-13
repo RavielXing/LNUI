@@ -3,7 +3,9 @@ if not(GetLocale() == "zhTW") then
 end
 
 local ADDON_NAME, CooldownDone = ...
+
 local L = CooldownDone.Locale
+
 L["addonName"] = "CD 就緒"
 L["UnknownSpell"] = "未知法術"
 L["UnknownItem"] = "未知物品"

@@ -1,7 +1,9 @@
 local addonName, addon = ...
 local addonPath = "Interface\\AddOns\\" .. addonName
+
 addon.Constants = addon.Constants or {}
 local C = addon.Constants
+
 C.Addon = {
     Name = addonName,
     AceName = "MinimalistCooldownEdge",
@@ -26,10 +28,12 @@ C.Addon = {
     VersionFallback = "Dev",
     SlashCommands = { "mce", "minice", "minimalistcooldownedge" },
 }
+
 C.Assets = {
     Root = addonPath,
     Icon = addonPath .. "\\Assets\\Textures\\MinimalistCooldownEdge",
 }
+
 C.Categories = {
     Actionbar = "actionbar",
     Nameplate = "nameplate",
@@ -45,19 +49,29 @@ C.Categories = {
     Shackled = "shackled",
     PartyRaidRetired = "partyRaidRetired",
 }
+
+C.UnitFrameBuffPlacement = {
+    Blizzard = "blizzard",
+    Above = "above",
+    BelowDebuffs = "belowDebuffs",
+}
+
 C.CooldownManagerViewers = {
     Essential = "essential",
     Utility = "utility",
     BuffIcon = "bufficon",
 }
+
 C.ActionBarFrameTypes = {
     StanceButton = "stancebutton",
 }
+
 C.PlayerAuraTypes = {
     Buff = "buff",
     Debuff = "debuff",
     ExternalDefensiveBuffs = "externalDefensiveBuffs",
 }
+
 C.MiniAurasFrameTypes = {
     CC = "cc",
     RaidFrameAura = "raidframeaura",
@@ -66,15 +80,18 @@ C.MiniAurasFrameTypes = {
     LegacyEnemyCD = "enemycd",
     LegacyFriendlyCD = "friendlycd",
 }
+
 C.SArenaFrameTypes = {
     ClassIcon = "classicon",
     DR = "dr",
     Trinket = "trinket",
     Racial = "racial",
 }
+
 C.Chat = {
     Prefix = "|cff00ccffMiniCE|r",
 }
+
 C.Options = {
     SliderDebounceDelay = 0.15,
     FrameWidth = 900,
@@ -83,6 +100,7 @@ C.Options = {
     DefaultAbbrevThreshold = 90,
     DefaultMillisecondsThreshold = 0,
 }
+
 C.Style = {
     Fonts = {
         GameDefault = "GAMEDEFAULT",
@@ -116,6 +134,7 @@ C.Style = {
         Overlay = "OVERLAY",
     },
 }
+
 C.FontOptionsBase = {
     [C.Style.Fonts.GameDefault] = "Game Default",
     [C.Style.Fonts.FrizQuadrata] = "Friz Quadrata",
@@ -127,12 +146,14 @@ C.FontOptionsBase = {
     [C.Style.Fonts.Expressway] = "Expressway",
     [C.Style.Fonts.Bazooka] = "Bazooka",
 }
+
 C.Colors = {
     Highlight = { r = 1, g = 0.8, b = 0, a = 1 },
     White = { r = 1, g = 1, b = 1, a = 1 },
     Gray = { r = 0.67, g = 0.67, b = 0.67, a = 1 },
     Danger = { r = 1, g = 0, b = 0, a = 1 },
 }
+
 C.Defaults = {
     AllowThresholdColorsByCategory = {
         [C.Categories.Actionbar] = true,
@@ -171,7 +192,7 @@ C.Defaults = {
     },
     Actionbar = {
         StanceButtonEnabled = true,
-        HideChargeTimers = false,
+        HideChargeTimers = false,--lnui
         ReverseSwipe = false,
         SwipeAlpha = 80,
     },
@@ -190,6 +211,8 @@ C.Defaults = {
         StackOffsetY = 0,
         OnlyMineDebuffs = true,
         OnlyMineBuffs = false,
+        DebuffsBelowFrame = false,
+        BuffPlacement = C.UnitFrameBuffPlacement.Blizzard,
         CastBarReposition = true,
     },
     PlayerAura = {
@@ -252,6 +275,7 @@ C.Defaults = {
         DefaultColor = C.Colors.Gray,
     },
 }
+
 C.Urls = {
     CurseForge = "https://www.curseforge.com/wow/addons/minice-cooldown-styler",
     Developer = "https://www.curseforge.com/members/anahkas/projects",
@@ -261,6 +285,7 @@ C.Urls = {
     TellMeWhen = "https://www.curseforge.com/wow/addons/tellmewhen",
     SmartPvPTabTargeting = "https://www.curseforge.com/wow/addons/pvp-tab-targeting",
 }
+
 C.ImportExport = {
     Prefix = "MCE1",
     ImportPattern = "^(%w+):([CN]):(.+)$",
@@ -269,6 +294,7 @@ C.ImportExport = {
         None = "N",
     },
 }
+
 C.Classifier = {
     ScanDepth = 10,
     NameplateObjectType = "NamePlate",
@@ -281,6 +307,7 @@ C.Classifier = {
         "Gw2_","GW2", "Gw2", "GW2_", "Gw_", "GW_",
         "ArenaDrNP_",
         "FloatingChatFrame", "ChatFrame",
+
         "SpellFlyoutButton",
         "ContainerFrame",
         "MailItem",
@@ -293,8 +320,11 @@ C.Classifier = {
         "ReagentBank",
         "CompactPartyFrame",
         "CompactRaidFrame",
+
         "Dominos",
+
         "BT4", "Bartender4",
+
         "Platynator",
         "Masque", "Masque_Caith",
         "ShadowUF", "ShadowedUF", "SUF",
@@ -306,10 +336,12 @@ C.Classifier = {
         "RaidFrameAuras",
         "RFA_",
         "TrGCD", "trgcd",
+
         "Ellesmere",
         "EUI_",
         "ERB_",
         "EABR_",
+
         "NGCDT",
     },
     BlacklistParentNames = {
@@ -321,6 +353,7 @@ C.Classifier = {
         "ContainerFrameCombinedBagsCooldown",
         "HousingDashboardFrame", "TotemFrame",
         "PlayerFrameBottomManagedFramesContainer",
+
         "ContainerFrame1",
         "ContainerFrame2",
         "ContainerFrame3",
@@ -334,6 +367,7 @@ C.Classifier = {
         "GuildBankFrame",
         "VoidStorageFrame",
         "MailFrame",
+
         "InspectPaperDollFrame",
         "InspectBackSlot",
         "InspectChestSlot",
@@ -353,6 +387,7 @@ C.Classifier = {
         "InspectTrinket1Slot",
         "InspectWaistSlot",
         "InspectWristSlot",
+
         "LibDBIcon10_Masque",
         "SUFWrapperFrame",
         "CellParent",
@@ -374,6 +409,7 @@ C.Classifier = {
         "TrGCDItemBLScroll",
         "TrGCDActiveProfileSelect",
         "TrGCDframeConfirmDelete",
+
         "EllesmereUIFrame",
         "EllesmereUnlockMode",
         "EllesmereUIPartyModeFrame",
@@ -402,6 +438,7 @@ C.Classifier = {
         "EllesmereUIUnitFrames_Boss6",
         "EllesmereUIUnitFrames_Boss7",
         "EllesmereUIUnitFrames_Boss8",
+
         "CharacterBackSlot",
         "CharacterShirtSlot",
         "CharacterMainHandSlot",
@@ -435,6 +472,7 @@ C.Classifier = {
         BuffIcon = "BuffIconCooldownViewer",
     },
 }
+
 C.Adapter = {
     ActionBars = {
         BlizzardFamilies = {
@@ -524,6 +562,7 @@ C.Adapter = {
         MaxScanDepth = 4,
     },
 }
+
 C.Styler = {
     CooldownMemberKeys = { "cooldown", "Cooldown", "chargeCooldown", "ChargeCooldown" },
     MaxCooldownOwnerScanDepth = 10,

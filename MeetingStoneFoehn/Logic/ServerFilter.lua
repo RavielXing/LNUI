@@ -1,10 +1,13 @@
 BuildEnv(...)
+
 -- 浏览页搜索时让服务端先筛掉的那几项。只放判定跟客户端过滤（BrowseFilter.lua）完全一样的：服务端早一步砍掉的，
 -- 本来就会被客户端藏掉，只是不再占服务端单次返回的名额。客户端那道过滤一项不少照旧判。
 -- 这里只拼参数、比宽窄，不碰界面、存档和暴雪接口；输入由浏览页现读了传进来。
 ServerFilter = {}
+
 local DUNGEON_CATEGORY = 2
 local RAID_CATEGORY = 3
+
 -- 底栏坦克、治疗、输出三个开关。暴雪的needs*按五人本的线判：坦克0个、治疗0个、输出不到3个
 -- （LFGList.lua的EntryStillSatisfiesFilters），跟这三个开关在大秘境里的线（BrowseFilter.lua的CheckJobsFilter(data, 1, 1, 3)）一样，
 -- 几项之间也都是“且”，所以只在地下城下推。团本的线是2/6/22，对不上，不推。
@@ -13,26 +16,22 @@ local ROLE_SWITCHES = {
     { db = 'FILTER_HEALTH', role = 'HEALER', field = 'needsHealer' },
     { db = 'FILTER_DAMAGE', role = 'DAMAGER', field = 'needsDamage' },
 }
+
 -- 集合（键→true/false）里值为真的键，排好序。一个都没有给nil：空表传给服务端等于不筛。
 local function CheckedKeys(set)
-
     if not set then
         return nil
     end
-
     local list
-
     for key, checked in pairs(set) do
         if checked then
             list = list or {}
             list[#list + 1] = key
         end
     end
-
     if list then
         table.sort(list)
     end
-
     return list
 end
 
@@ -57,7 +56,6 @@ function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, se
     elseif categoryId == RAID_CATEGORY then
         push.activityIDs = CheckedKeys(raidFilter)
     end
-
     -- 大秘境副本勾选按活动组挡，暴雪advancedFilter.activities收的也是活动组ID，跟上面的活动ID别混。
     -- 全勾也传：客户端挡的是“不在勾选里的组”，全勾时非本赛季的副本照样被挡，传上去正好一致。
     -- 反向推不了组：activities只收“要哪些组”。拿赛季名单减掉勾上的倒是能凑出来，但那份名单可能是手写兜底
@@ -71,34 +69,28 @@ function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, se
         if type(score) == 'number' and score > 0 then
             push.minimumRating = score
         end
-
         -- 被面板人数区间接管的职责客户端不按开关判，也就不推。“多选-或”开着时几项之间是“或”，
         -- 服务端只会“且”，只剩一项时两者一样才推。
         local used = 0
-
         for _, sw in ipairs(ROLE_SWITCHES) do
             if roleFilters[sw.db] and not takeover[sw.role] then
                 used = used + 1
             end
         end
-
         if not roleFilters.FILTER_MULTY or used == 1 then
             for _, sw in ipairs(ROLE_SWITCHES) do
                 push[sw.field] = (roleFilters[sw.db] and not takeover[sw.role]) and true or false
             end
         end
     end
-
     return push
 end
 
 local function CopyList(list)
     local copy = {}
-
     for i = 1, #list do
         copy[i] = list[i]
     end
-
     return copy
 end
 
@@ -119,7 +111,6 @@ function ServerFilter.Args(push)
             generalPlaystyle1 = true, generalPlaystyle2 = true, generalPlaystyle3 = true, generalPlaystyle4 = true,
         }
     end
-
     return advancedFilter, push.activityIDs and CopyList(push.activityIDs)
 end
 
@@ -138,44 +129,36 @@ function ServerFilter.Key(push)
 end
 
 local function Contains(list, value)
-
     for i = 1, #list do
         if list[i] == value then
             return true
         end
     end
-
     return false
 end
 
 -- 列表里有没有不在旧列表里的项。旧的是nil（不筛）时什么都不算多。
 local function HasExtra(old, new)
-
     if not old then
         return false
     end
-
     if not new then
         return true
     end
-
     for i = 1, #new do
         if not Contains(old, new[i]) then
             return true
         end
     end
-
     return false
 end
 
 -- 新条件放不放进了旧条件砍掉的队伍（放宽）。两个参数倒过来就是问收窄：浏览页两头都比（BrowsePanel的PushChanged）。
 -- 换了分类不算：换分类的地方自己会搜。
 function ServerFilter.IsWider(old, new)
-
     if not old or old.categoryId ~= new.categoryId then
         return false
     end
-
     return HasExtra(old.activityIDs, new.activityIDs)
         or HasExtra(old.groups, new.groups)
         or new.minimumRating < old.minimumRating

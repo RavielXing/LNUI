@@ -1,15 +1,26 @@
 local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
+
+-------------------------------------------------
+-- click-castings
+-------------------------------------------------
 local defaultSpells = {
     ["DEATHKNIGHT"] = {
         ["common"] = {
             61999, -- Raise Ally - 复活盟友
             47541, -- Death Coil - 凋零缠绕
         },
+        -- 250 - Blood
+        -- 251 - Frost
+        -- 252 - Unholy
     },
+
     ["DEMONHUNTER"] = {
+        -- 577 - Havoc
+        -- 581 - Vengeance
     },
+
     ["DRUID"] = {
         ["common"] = {
             1126, -- Mark of the Wild - 野性印记
@@ -22,18 +33,22 @@ local defaultSpells = {
             "48438C", -- Wild Growth - 野性成长
             "474750C", -- Symbiotic Relationship - 共生关系
         },
+        -- 102 - Balance
         [102] = {
             "2782C", -- Remove Corruption - 清除腐蚀
             "305497P", -- pvp - Thorns - 荆棘术
         },
+        -- 103 - Feral
         [103] = {
             "2782C", -- Remove Corruption - 清除腐蚀
             "391888S", -- Adaptive Swarm - 激变蜂群
             "305497P", -- pvp - Thorns - 荆棘术
         },
+        -- 104 - Guardian
         [104] = {
             "2782C", -- Remove Corruption - 清除腐蚀
         },
+        -- Restoration
         [105] = {
             212040, -- Revitalize - 新生
             88423, -- Nature's Cure - 自然之愈
@@ -46,6 +61,7 @@ local defaultSpells = {
             "473919P", -- pvp - Blossom Burst - 绽放迸发
         },
     },
+
     ["EVOKER"] = {
         ["common"] = {
             364342, -- Blessing of the Bronze - 青铜龙的祝福
@@ -61,9 +77,11 @@ local defaultSpells = {
             -- "374348C", -- Renewing Blaze - 新生光焰
             -- "443328H", -- Engulf -- 焚身 (removed in 12.0)
         },
+        -- 1467 - Devastation
         [1467] = {
             "365585C", -- Expunge - 净除
         },
+        -- 1468	- Preservation
         [1468] = {
             361178, -- Mass Return - 群体生还
             360823, -- Naturalize - 自然平衡
@@ -71,6 +89,7 @@ local defaultSpells = {
             "366155S", -- Reversion - 逆转
             "357170S", -- Time Dilation - 时间膨胀
         },
+        -- 1473 - Augmentation
         [1473] = {
             -- "395152S", -- Ebon Might - 黑檀之力
             "365585C", -- Expunge - 净除
@@ -80,6 +99,7 @@ local defaultSpells = {
             "412710S", -- Timelessness - 超脱时间
         }
     },
+
     ["HUNTER"] = {
         ["common"] = {
             "34477C", -- Misdirection - 误导
@@ -87,20 +107,28 @@ local defaultSpells = {
             "248518P", -- pvp - Interlope - 干涉
             "53480P", -- pvp - Roar of Sacrifice - 牺牲咆哮
         },
+        -- 253 - Beast Mastery
         [253] = {
             90361, -- Spirit Mend - 灵魂治愈
         },
+        -- 254 - Marksmanship
+        -- 255 - Survival
         [255] = {
             "212640P", -- pvp - Mending Bandage - 治疗绷带
         },
     },
+
     ["MAGE"] = {
         ["common"] = {
             1459, -- Arcane Intellect - 奥术智慧
             130, -- Slow Fall - 缓落术
             "475C", -- Remove Curse - 解除诅咒
         },
+        -- 62 - Arcane
+        -- 63 - Fire
+        -- 64 - Frost
     },
+
     ["MONK"] = {
         ["common"] = {
             115178, -- Resuscitate - 轮回转世
@@ -109,12 +137,15 @@ local defaultSpells = {
             "115098C", -- Chi Wave - 真气波
             "116841C", -- Tiger's Lust - 迅如猛虎
         },
+        -- 268 - Brewmaster
         [268] = {
             "218164C", -- Detox - 清创生血
         },
+        -- 269 - Windwalker
         [269] = {
             "218164C", -- Detox - 清创生血
         },
+        -- 270 - Mistweaver
         [270] = {
             212051, -- Reawaken - 死而复生
             115450, -- Detox - 清创生血
@@ -125,6 +156,7 @@ local defaultSpells = {
             "399491S" -- Sheilun's Gift - 神龙之赐
         },
     },
+
     ["PALADIN"] = {
         ["common"] = {
             7328, -- Redemption - 救赎
@@ -137,6 +169,7 @@ local defaultSpells = {
             "6940C", -- Blessing of Sacrifice - 牺牲祝福
             "1022C", -- Blessing of Protection - 保护祝福
         },
+        -- 65 - Holy
         [65] = {
             212056, -- Absolution - 宽恕
             4987, -- Cleanse - 清洁术
@@ -152,18 +185,21 @@ local defaultSpells = {
             "156322H", -- Eternal Flame - 永恒之火
             "148039P", -- pvp - Barrier of Faith - 信仰屏障
         },
+        -- 66 - Protection
         [66] = {
             "213644C", -- Cleanse Toxins - 清毒术
             "204018S", -- Blessing of Spellwarding - 破咒祝福
             "228049P", -- pvp - Guardian of the Forgotten Queen - 被遗忘的女王护卫
             "432459H", -- Holy Bulwark - 神圣壁垒
         },
+        -- 70 - Retribution
         [70] = {
             "213644C", -- Cleanse Toxins - 清毒术
             "210256P", -- pvp - Blessing of Sanctuary - 庇护祝福
             "156322H", -- Eternal Flame - 永恒之火
         },
     },
+
     ["PRIEST"] = {
         ["common"] = {
             21562, -- Power Word: Fortitude - 真言术：韧
@@ -178,6 +214,7 @@ local defaultSpells = {
             -- "373481C", -- Power Word: Life - 真言术：命 (removed in 12.0)
             -- "108968C", -- Void Shift - 虚空转移 (removed in 12.0)
         },
+        -- 256 - Discipline
         [256] = {
             212036, -- Mass Resurrection - 群体复活
             527, -- Purify - 纯净术
@@ -190,6 +227,7 @@ local defaultSpells = {
             -- "314867S", -- Shadow Covenant - 暗影盟约 (removed in 12.0)
             -- "421453S", -- Ultimate Penitence - 终极苦修
         },
+        -- 257 - Holy
         [257] = {
             212036, -- Mass Resurrection - 群体复活
             527, -- Purify - 纯净术
@@ -206,16 +244,22 @@ local defaultSpells = {
             "213610P", -- pvp - Holy Ward - 神圣守卫
             "197268P", -- pvp - Ray of Hope - 希望之光
         },
+        -- 258 - Shadow
         [258] = {
-            "213634C", 
+            "213634C", -- Purify Disease
         },
     },
+
     ["ROGUE"] = {
         ["common"] = {
             "57934C", -- Tricks of the Trade - 嫁祸诀窍
             "36554C", -- Shadowstep - 暗影步
         },
+        -- 259 - Assassination
+        -- 260 - Outlaw
+        -- 261 - Subtlety
     },
+
     ["SHAMAN"] = {
         ["common"] = {
             462854, -- Skyfury - 天怒
@@ -225,12 +269,15 @@ local defaultSpells = {
             "974C", -- Earth Shield - 大地之盾
             "51490C", -- Thunderstorm - 雷霆风暴
         },
+        -- 262 - Elemental
         [262] = {
             "51886C", -- Cleanse Spirit - 净化灵魂
         },
+        -- 263 - Enhancement
         [263] = {
             "51886C", -- Cleanse Spirit - 净化灵魂
         },
+        -- 264 - Restoration
         [264] = {
             212048, -- Ancestral Vision - 先祖视界
             77130, -- Purify Spirit - 净化灵魂
@@ -239,22 +286,31 @@ local defaultSpells = {
             "73685S", -- Unleash Life - 生命释放
         },
     },
+
     ["WARLOCK"] = {
         ["common"] = {
             20707, -- Soulstone - 灵魂石
             89808, -- Singe Magic - 烧灼驱魔
             5697, -- Unending Breath - 无尽呼吸
         },
+        -- 265 - Affliction
+        -- 266 - Demonology
+        -- 267 - Destruction
     },
+
     ["WARRIOR"] = {
         ["common"] = {
             "3411C", -- Intervene - 援护
         },
+        -- 71 - Arms
+        -- 72 - Fury
+        -- 73 - Protection
         [73] = {
             "213871P", -- pvp - Bodyguard - 护卫
         },
     },
 }
+
 -- fix from MiliUI: 永恆（WoW Forever）的 1.x 點擊施法法術清單，接在上面那份正式服清單後面（永恆沒有專精，
 -- 全部算 common）。只列會對友方施放的；客戶端認不得、或法術書裡還沒有的，組清單時會被濾掉。
 -- 資料取自 NeeRgY/Cell r277.9.9 的永恆版。字尾字母同上（C＝冷卻、T＝天賦、P＝PvP 天賦）。
@@ -343,6 +399,7 @@ local foreverSpells = {
 function F.GetClickCastingSpellList(class, spec)
     local spells = defaultSpells[class]["common"] and F.Copy(defaultSpells[class]["common"]) or {}
 
+    -- check spec
     if spec and defaultSpells[class][spec] then
         for _, v in pairs(defaultSpells[class][spec]) do
             tinsert(spells, v)
@@ -353,10 +410,8 @@ function F.GetClickCastingSpellList(class, spec)
     -- 治療術、恢復、各種祝福…），把 1.x 清單接在後面；同名的只留第一個（同一支法術正式服／1.x 各一個 ID
     -- 的情況）、法術書裡沒有的（還沒學）不列。正式服 seenNames 是 nil，下面那段不會跑。
     local seenNames
-
     if Cell.isForever then
         seenNames = {}
-
         if foreverSpells[class] then
             for _, v in ipairs(foreverSpells[class]) do
                 tinsert(spells, v)
@@ -366,12 +421,13 @@ function F.GetClickCastingSpellList(class, spec)
 
     local invalid
 
+    -- fill data
     for i, v in pairs(spells) do
         local spellId, spellType
 
         if type(v) == "number" then
             spellId = v
-        else
+        else -- string
             spellId, spellType = strmatch(v, "(%d+)(%a)")
             spellId = tonumber(spellId)
             spellType = L[spellType]
@@ -379,11 +435,9 @@ function F.GetClickCastingSpellList(class, spec)
 
         local name, icon = F.GetSpellInfo(spellId)
         local maxRank
-
         if name and seenNames then
             -- 永恆：濾掉同名重複與沒學的；有兩階以上的帶最高階數給等級子選單（第 5 格，見 ClickCastings.lua）
             maxRank = F.GetMaxSpellRank(spellId)
-
             if seenNames[name] or maxRank == nil then
                 name = nil
             else
@@ -391,7 +445,6 @@ function F.GetClickCastingSpellList(class, spec)
                 if maxRank < 2 then maxRank = nil end
             end
         end
-
         if name then
             spells[i] = {icon, name, spellType, spellId, maxRank}
         else
@@ -401,50 +454,67 @@ function F.GetClickCastingSpellList(class, spec)
         end
     end
 
+    -- check invalid ids
     if invalid then
         for i = #invalid, 1, -1 do
             tremove(spells, invalid[i])
         end
     end
 
+    -- texplore(spells)
     return spells
 end
 
+-------------------------------------------------
+-- resurrections
+-------------------------------------------------
 local resurrections_for_dead = {
+    -- DEATHKNIGHT
     61999, -- 复活盟友
+
+    -- DRUID
     20484, -- 复生
     50769, -- 起死回生
     212040, -- 新生
+
+    -- EVOKER
     361227, -- 生还
     361178, -- 群体生还
+
+    -- MONK
     115178, -- 轮回转世
     212051, -- 死而复生
+
+    -- PALADIN
     391054, -- 代祷
     7328, -- 救赎
     212056, -- 宽恕
+
+    -- PRIEST
     2006, -- 复活术
     212036, -- 群体复活
+
+    -- SHAMAN
     2008, -- 先祖之魂
     212048, -- 先祖视界
+
+    -- WARLOCK
     20707, -- 灵魂石
 }
+
 do
     local temp = {}
-
     for _, id in pairs(resurrections_for_dead) do
         -- fix from MiliUI: 永恆（WoW Forever）認不得正式服的 spellID，名字會是 nil（nil 不能當 key）
         local name = F.GetSpellInfo(id)
-
         if name then
             temp[name] = true
         end
     end
-
     resurrections_for_dead = temp
 end
 
 local spell_soulstone = F.GetSpellInfo(20707)
-
 function F.IsSoulstone(spell)
     return spell == spell_soulstone
 end
@@ -481,6 +551,15 @@ local resurrection_click_castings = {
         {"type-altR", "spell", 20707},
     },
 }
+
+-- do
+--     for class, t in pairs(resurrection_click_castings) do
+--         for _, clickCasting in pairs(t) do
+--             clickCasting[3] = F.GetSpellInfo(clickCasting[3])
+--         end
+--     end
+-- end
+
 -- fix from MiliUI: 永恆（WoW Forever）只留客戶端認得的復活術（聖騎士的代禱、德魯伊的起死回生這類
 -- 正式服法術會變成空綁定）
 if Cell.isForever then
@@ -497,6 +576,9 @@ function F.GetResurrectionClickCastings(class)
     return resurrection_click_castings[class] or {}
 end
 
+-------------------------------------------------
+-- smart resurrection
+-------------------------------------------------
 local normalResurrection = {
     ["DRUID"] = {
         ["nospec:4"] = 50769, -- Revive - 起死回生
@@ -523,6 +605,7 @@ local normalResurrection = {
         ["spec:3"] = 212048, -- Ancestral Vision - 先祖视界
     },
 }
+
 do
     for class, t in pairs(normalResurrection) do
         for condition, spell in pairs(t) do
@@ -541,6 +624,7 @@ local combatResurrection = {
     ["PALADIN"] = 391054,
     ["WARLOCK"] = 20707,
 }
+
 do
     for class, spell in pairs(combatResurrection) do
         combatResurrection[class] = F.GetSpellInfo(spell)

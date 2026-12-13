@@ -1,4 +1,5 @@
 local _, addon = ...
+
 addon.craftingIndex = {}
 addon.craftingHierarchy = {}
 addon.craftingProgressCache = {}
@@ -6,32 +7,29 @@ addon.craftingIndexBuilt = false
 addon.craftingTotalCount = 0
 
 local function BuildSortName(record, professionName, decorId)
-
     if record and record.name and record.name ~= "" then
         return strlower(record.name)
     end
-
     if professionName and professionName ~= "" then
         return strlower(professionName)
     end
-
     return tostring(decorId)
 end
 
 function addon:BuildCraftingIndex()
     if self.craftingIndexBuilt then return end
-
     if not self.CraftingSourceData then
         self:Debug("Cannot build crafting index: CraftingSourceData not loaded")
-
         return
     end
 
     local startTime = debugprofilestop()
+
     wipe(self.craftingIndex)
     wipe(self.craftingHierarchy)
     wipe(self.craftingProgressCache)
     self.craftingTotalCount = 0
+
     local professionCount = 0
     local skippedMissingRecord = 0
 
@@ -40,10 +38,8 @@ function addon:BuildCraftingIndex()
 
         for _, craft in ipairs(crafts or {}) do
             local decorId = craft.decorId
-
             if decorId then
                 local record = self:ResolveRecord(decorId)
-
                 if record then
                     table.insert(entries, {
                         decorId = decorId,
@@ -62,11 +58,9 @@ function addon:BuildCraftingIndex()
 
         if #entries > 0 then
             table.sort(entries, function(a, b)
-
                 if a.sortName == b.sortName then
                     return a.decorId < b.decorId
                 end
-
                 return a.sortName < b.sortName
             end)
 
@@ -82,8 +76,10 @@ function addon:BuildCraftingIndex()
 
     self.craftingIndexBuilt = true
     self:InvalidateProgressCache()
+
     self.byWordIndexBuilt = false
     self.cachedAllRecordIDs = nil
+
     self:Debug(string.format(
         "Built crafting index: %d professions, %d crafts, %d skipped in %d ms",
         professionCount,
@@ -95,7 +91,6 @@ end
 
 function addon:GetSortedProfessions()
     local professions = {}
-
     for _, professionName in ipairs(self.craftingHierarchy) do
         local owned, total = self:GetCraftingProgress(professionName)
         table.insert(professions, {
@@ -104,7 +99,6 @@ function addon:GetSortedProfessions()
             total = total,
         })
     end
-
     return professions
 end
 
@@ -118,18 +112,15 @@ end
 
 function addon:GetCraftingProgress(professionName)
     local cached = self.craftingProgressCache[professionName]
-
     if cached then
         return cached.owned, cached.total
     end
 
     local owned, total = 0, 0
-
     for _, craft in ipairs(self:GetCraftsForProfession(professionName)) do
         if self:ShouldDisplayDecor(craft.decorId) then
             total = total + 1
             local record = self:ResolveRecord(craft.decorId)
-
             if record and record.isCollected then
                 owned = owned + 1
             end
@@ -140,7 +131,6 @@ function addon:GetCraftingProgress(professionName)
         owned = owned,
         total = total,
     }
-
     return owned, total
 end
 

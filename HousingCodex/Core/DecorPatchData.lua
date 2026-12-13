@@ -1,4 +1,5 @@
 local ADDON_NAME, addon = ...
+
 addon.DecorAddedPatchByRecordID = {
     [1] = "11.2.7",
     [2] = "11.2.7",
@@ -1797,6 +1798,7 @@ addon.DecorAddedPatchByRecordID = {
     [16315] = "12.0.0",
     [16316] = "12.1.0",
     [16691] = "12.0.1",
+    [16754] = "12.1.5",
     [16808] = "12.1.0",
     [16811] = "12.0.0",
     [16812] = "12.0.0",
@@ -2552,6 +2554,7 @@ addon.DecorAddedPatchByRecordID = {
     [31719] = "12.1.7",
     [31720] = "12.1.7",
 }
+
 addon.DecorAddedPatchVersions = {
     "12.1.7",
     "12.1.5",

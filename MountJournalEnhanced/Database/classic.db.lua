@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 ADDON.DB.Source.Profession[44151] = true;
 ADDON.DB.Source.Profession[44153] = true;
 ADDON.DB.Source.Profession[55531] = true;
@@ -11,13 +12,13 @@ ADDON.DB.Source.Profession[84751] = true;
 ADDON.DB.Source.Profession[92155] = true;
 ADDON.DB.Source.Profession[93326] = true;
 ADDON.DB.Source.Profession[120043] = true;
-ADDON.DB.Source.Profession[121820] = true;
 ADDON.DB.Source.Profession[121836] = true;
 ADDON.DB.Source.Profession[121837] = true;
 ADDON.DB.Source.Profession[121839] = true;
 ADDON.DB.Source.Profession[126507] = true;
 ADDON.DB.Source.Profession[126508] = true;
 ADDON.DB.Source.Profession[134359] = true;
+
 ADDON.DB.Source.Promotion[42776] = true;
 ADDON.DB.Source.Promotion[42777] = true;
 ADDON.DB.Source.Promotion[46197] = true;
@@ -94,24 +95,40 @@ ADDON.DB.Source.Shop[1283471] = true;
 ADDON.DB.Source.Shop[1291315] = true;
 ADDON.DB.Source.Shop[1301737] = true;
 ADDON.DB.Source.Shop[1318279] = true;
+
 ADDON.DB.Source.Achievement[1247591] = 60901;
 ADDON.DB.Source.Achievement[1298510] = 62059;
+ADDON.DB.Source.Drop[123182] = true;
+ADDON.DB.Source.Drop[127209] = true;
+ADDON.DB.Source.Drop[127213] = true;
+ADDON.DB.Source.Drop[127271] = true;
 ADDON.DB.Source.Drop[1247596] = true;
 ADDON.DB.Source.Drop[1247597] = true;
 ADDON.DB.Source.Drop[1247598] = true;
 ADDON.DB.Source.Reputation[127272] = true;
 ADDON.DB.Source.Reputation[127274] = true;
 ADDON.DB.Source.Reputation[127278] = true;
+ADDON.DB.Source.Reputation[127165] = true;
 ADDON.DB.Source.Vendor[1298512] = true;
 ADDON.DB.Source.Vendor[1298515] = true;
 ADDON.DB.Source.Vendor[1298516] = true;
 ADDON.DB.Source.Vendor[1302506] = true;
+
+ADDON.DB.Source["World Event"].Timewalking = nil
+ADDON.DB.Source["Garrison"] = nil
+ADDON.DB.Source["Trading Post"] = nil
+ADDON.DB.Source["Unavailable"][123182] = nil
+ADDON.DB.Source["Unavailable"][127209] = nil
+ADDON.DB.Source["Unavailable"][127213] = nil
+
 ADDON.DB.Expansion[1][1761] = true;
+
 ADDON.DB.Expansion[2][1762] = true;
 ADDON.DB.Expansion[2][1769] = true;
 ADDON.DB.Expansion[2][1770] = true;
 ADDON.DB.Expansion[2][1806] = true;
 ADDON.DB.Expansion[2][1832] = true;
+
 ADDON.DB.Expansion[3][1807] = true;
 ADDON.DB.Expansion[3][2147] = true;
 ADDON.DB.Expansion[3][2260] = true;
@@ -119,6 +136,7 @@ ADDON.DB.Expansion[3][2309] = true;
 ADDON.DB.Expansion[3][2310] = true;
 ADDON.DB.Expansion[3][2311] = true;
 ADDON.DB.Expansion[3][2312] = true;
+
 ADDON.DB.Expansion[4][2340] = true;
 ADDON.DB.Expansion[4][2341] = true;
 ADDON.DB.Expansion[4][2342] = true;
@@ -131,11 +149,17 @@ ADDON.DB.Expansion[4][2515] = true;
 ADDON.DB.Expansion[4][2516] = true;
 ADDON.DB.Expansion[4][2517] = true;
 ADDON.DB.Expansion[4][2594] = true;
+
 ADDON.DB.Expansion[GetClientDisplayExpansionLevel()].maxID = 999999999
+
 ADDON.DB.Ignored[1763] = true;
 ADDON.DB.Ignored[1764] = true;
 ADDON.DB.Ignored[1765] = true;
 ADDON.DB.Ignored[1766] = true;
 ADDON.DB.Ignored[1767] = true;
 ADDON.DB.Ignored[1768] = true;
+
 ADDON.DB.Ignored[1843] = true;
+
+ADDON.DB.Ignored[293] = true;
+ADDON.DB.Ignored[552] = true;

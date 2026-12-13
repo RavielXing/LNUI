@@ -9,7 +9,7 @@
 ## Category-zhTW: 介面增強
 ## Notes: Extends popup menus.
 ## Notes-zhCN: 右键菜单增强
-## Version: 2.2
+## Version: 20261212
 ## Author: fyhcslb, KeiraMetz
 
 Libs\LoadLibs.xml

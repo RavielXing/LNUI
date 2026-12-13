@@ -2,12 +2,15 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("DominosAdapter", "AceEvent-3.0")
+
 local ipairs = ipairs
 local strfind = string.find
+
 local CATEGORY = C.Categories
 local AB = C.Adapter.ActionBars
 local DOM = C.Adapter.Dominos
 local frameState = addon.frameState
+
 local Registry
 local providerAvailable = false
 
@@ -21,18 +24,15 @@ end
 
 local function IsDominosNamedFrame(frame)
     local name = GetFrameName(frame)
-
     return type(name) == "string" and strfind(name, C.Addon.DominosName, 1, true) == 1
 end
 
 local function IsDominosButton(button)
-
     if not button or MCE:IsForbidden(button) then
         return false
     end
 
     local current = button
-
     for _ = 1, DOM.MaxAncestorDepth + 1 do
         if not current or MCE:IsForbidden(current) then
             break
@@ -50,7 +50,6 @@ end
 
 local function MarkSupportedCooldown(cooldown)
     local state = frameState[cooldown]
-
     if not state then
         state = {}
         frameState[cooldown] = state
@@ -61,7 +60,6 @@ local function MarkSupportedCooldown(cooldown)
 end
 
 local function RegisterCooldown(cooldown)
-
     if not cooldown or MCE:IsForbidden(cooldown) then
         return
     end
@@ -71,7 +69,6 @@ local function RegisterCooldown(cooldown)
 end
 
 local function RegisterButton(button)
-
     if not IsDominosButton(button) then
         return
     end
@@ -86,14 +83,12 @@ local function RegisterButton(button)
 end
 
 local function ScanPrefix(prefix, maxCount)
-
     if not _G[prefix .. "1"] then
         return
     end
 
     for i = 1, maxCount do
         local button = _G[prefix .. i]
-
         if button then
             RegisterButton(button)
         elseif i > 12 then
@@ -104,7 +99,6 @@ end
 
 function Adapter:InitializeDominos()
     providerAvailable = MCE:IsDominosAvailable()
-
     return providerAvailable
 end
 
@@ -134,7 +128,6 @@ function Adapter:ADDON_LOADED(_, addonName)
 end
 
 function Adapter:Rebuild()
-
     if not IsEnabled() or not self:InitializeDominos() then
         return
     end
@@ -149,13 +142,11 @@ function Adapter:Rebuild()
 end
 
 function Adapter:TryClaim(cooldown)
-
     if not IsEnabled() or not providerAvailable or not cooldown or MCE:IsForbidden(cooldown) then
         return nil
     end
 
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
-
     if not parent or not IsDominosButton(parent) then
         return nil
     end
@@ -169,7 +160,6 @@ function Adapter:TryClaim(cooldown)
        or parent.chargeCooldown == cooldown
        or parent.ChargeCooldown == cooldown then
         RegisterButton(parent)
-
         return CATEGORY.Actionbar
     end
 

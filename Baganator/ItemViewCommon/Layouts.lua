@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function GetNameFromLink(itemLink)
@@ -6,21 +7,18 @@ end
 
 local function RegisterHighlightSimilarItems(self)
   addonTable.CallbackRegistry:RegisterCallback("HighlightSimilarItems", function(_, itemLink)
-
     if not addonTable.Config.Get(addonTable.Config.Options.ICON_FLASH_SIMILAR_ALT) or itemLink == "" then
       return
     end
-
     local itemName = GetNameFromLink(itemLink)
-
     for _, button in ipairs(self.buttons) do
       if button.BGR.itemLink and GetNameFromLink(button.BGR.itemLink) == itemName then
         button:BGRStartFlashing()
       end
     end
   end, self)
-  addonTable.CallbackRegistry:RegisterCallback("HighlightIdenticalItems", function(_, itemLink)
 
+  addonTable.CallbackRegistry:RegisterCallback("HighlightIdenticalItems", function(_, itemLink)
     for _, button in ipairs(self.buttons) do
       if button.BGR and button.BGR.itemLink == itemLink then
         button:BGRStartFlashing()
@@ -29,10 +27,10 @@ local function RegisterHighlightSimilarItems(self)
   end, self)
 end
 
+-- Supplied by Syndicator
 local LibBattlePetTooltipLine = LibStub("LibBattlePetTooltipLine-1-0", true)
-
+-- Used to ease adding to battle pet tooltip which doesn't have AddDoubleLine
 local function AddDoubleLine(tooltip, left, right, ...)
-
   if tooltip.AddDoubleLine then
     tooltip:AddDoubleLine(left, right, ...)
   elseif tooltip.PetType then
@@ -41,7 +39,6 @@ local function AddDoubleLine(tooltip, left, right, ...)
 end
 
 local function AddKeywords(self)
-
   if not addonTable.Config.Get(addonTable.Config.Options.DEBUG_KEYWORDS) then
     return
   end
@@ -51,32 +48,30 @@ local function AddKeywords(self)
   end
 
   local tooltip = self.BGR.itemLink:match("battlepet:") and BattlePetTooltip or GameTooltip
+
   tooltip:AddLine(" ")
   tooltip:AddLine(addonTable.Locales.HELP_SEARCH_KEYWORDS)
+
   local groups = addonTable.Help.GetKeywordGroups()
 
   for _, key in ipairs(addonTable.Constants.KeywordGroupOrder) do
     if groups[key] then
       table.sort(groups[key])
       local matching = {}
-
       for _, keyword in ipairs(groups[key]) do
         if Syndicator.Search.CheckItem(self.BGR, "#" .. keyword) then
           table.insert(matching, keyword)
         end
       end
-
       if #matching > 0 then
         AddDoubleLine(tooltip, BLUE_FONT_COLOR:WrapTextInColorCode(key), WHITE_FONT_COLOR:WrapTextInColorCode(table.concat(matching, ", ")))
       end
     end
   end
-
   tooltip:Show()
 end
 
 local function AddCategories(self)
-
   if not addonTable.Config.Get(addonTable.Config.Options.DEBUG_CATEGORIES) then
     return
   end
@@ -86,28 +81,26 @@ local function AddCategories(self)
   end
 
   local tooltip = self.BGR.itemLink:match("battlepet:") and BattlePetTooltip or GameTooltip
+
   tooltip:AddLine(" ")
   tooltip:AddLine(addonTable.Locales.CATEGORIES)
+
   local data = CopyTable(self.BGR, 1)
   local itemKey = addonTable.CategoryViews.Utilities.GetAddedItemData(self.BGR.itemID, self.BGR.itemLink)
-
   if not data.key then
     data.key = itemKey
   end
-
   local composed = addonTable.CategoryViews.ComposeCategories({data})
-  local searchToLabel = {}
 
+  local searchToLabel = {}
   for _, details in ipairs(composed.details) do
     if details.attachedItems and details.attachedItems[itemKey] then
       tooltip:AddLine(WHITE_FONT_COLOR:WrapTextInColorCode(
         addonTable.Locales.ATTACHED_DIRECTLY_TO_X:format(GREEN_FONT_COLOR:WrapTextInColorCode("**" .. details.label .. "**"))
       ))
       tooltip:Show()
-
       return
     end
-
     if details.search then
       searchToLabel[details.search] = details.label
     end
@@ -115,13 +108,10 @@ local function AddCategories(self)
 
   local firstMatch = true
   local entries = {}
-
   for index, search in ipairs(composed.prioritisedSearches) do
     local result = Syndicator.Search.CheckItem(self.BGR, search)
-
     if result ~= nil then
       local text = searchToLabel[search]
-
       if firstMatch then
         if result then
           text = GREEN_FONT_COLOR:WrapTextInColorCode("**" .. text .. "**")
@@ -134,11 +124,9 @@ local function AddCategories(self)
       else
         text = GRAY_FONT_COLOR:WrapTextInColorCode(text)
       end
-
       table.insert(entries, text)
     end
   end
-
   tooltip:AddLine(table.concat(entries, ", "), nil, nil, nil, true)
   tooltip:Show()
 end
@@ -166,27 +154,26 @@ end
 
 local function FlowButtonsRows(self, rowWidth)
   local iconPadding, iconSize = addonTable.ItemButtonUtil.GetPaddingAndSize()
-  local rows, cols = 0, 0
 
+  local rows, cols = 0, 0
   if addonTable.Config.Get(addonTable.Config.Options.BAG_EMPTY_SPACE_AT_TOP) then
     cols = rowWidth - #self.buttons%rowWidth
-
     if cols == rowWidth then
       cols = 0
     end
   end
-
   local iconPaddingScaled = iconPadding * 37 / iconSize
   local buttonsByRow = {}
-
   for _, button in ipairs(self.buttons) do
     buttonsByRow[rows] = buttonsByRow[rows] or {}
     buttonsByRow[rows][cols] = button
     button:SetPoint("TOPLEFT", self, cols * (37 + iconPaddingScaled), - rows * (37 + iconPaddingScaled))
-    button:SetScale(iconSize / 37)
-    button.position = {x = cols + 1, y = rows + 1}
-    cols = cols + 1
 
+    button:SetScale(iconSize / 37)
+
+    button.position = {x = cols + 1, y = rows + 1}
+
+    cols = cols + 1
     if cols >= rowWidth then
       cols = 0
       rows = rows + 1
@@ -199,19 +186,23 @@ end
 
 local function FlowButtonsColumns(self, rowWidth)
   local iconPadding, iconSize = addonTable.ItemButtonUtil.GetPaddingAndSize()
+
   local columnHeight = math.ceil(#self.buttons / rowWidth)
+
   local rows, cols = 0, 0
+
   local iconPaddingScaled = iconPadding * 37 / iconSize
   local buttonsByRow = {}
-
   for _, button in ipairs(self.buttons) do
     buttonsByRow[rows] = buttonsByRow[rows] or {}
     buttonsByRow[rows][cols] = button
     button:SetPoint("TOPLEFT", self, cols * (37 + iconPaddingScaled), - rows * (37 + iconPaddingScaled))
-    button:SetScale(iconSize / 37)
-    button.position = {x = cols + 1, y = rows + 1}
-    rows = rows + 1
 
+    button:SetScale(iconSize / 37)
+
+    button.position = {x = cols + 1, y = rows + 1}
+
+    rows = rows + 1
     if rows >= columnHeight then
       rows = 0
       cols = cols + 1
@@ -223,7 +214,6 @@ local function FlowButtonsColumns(self, rowWidth)
 end
 
 local function UpdateTextures(self)
-
   for _, button in ipairs(self.buttons) do
     button:UpdateTextures()
   end
@@ -242,7 +232,6 @@ function addonTable.ItemViewCommon.Utilities.GetCategoryDataKeyNoCount(data)
 end
 
 local function UpdateQuests(self)
-
   for _, button in ipairs(self.buttons) do
     if button.BGR and button.BGR.isQuestItem then
       if not C_Item.IsItemDataCachedByID(button.BGR.itemID) then
@@ -257,7 +246,6 @@ local function UpdateQuests(self)
 end
 
 local function LiveBagOnEvent(self, eventName, ...)
-
   if eventName == "ITEM_LOCK_CHANGED" then
     local bagID, slotID = ...
     self:UpdateLockForItem(bagID, slotID)
@@ -265,7 +253,6 @@ local function LiveBagOnEvent(self, eventName, ...)
     self:UpdateCooldowns()
   elseif eventName == "UNIT_QUEST_LOG_CHANGED" then
     local unit = ...
-
     if unit == "player" then
       self:UpdateQuests()
     end
@@ -287,10 +274,8 @@ function BaganatorCachedBagLayoutMixin:OnLoad()
 end
 
 function BaganatorCachedBagLayoutMixin:CompareButtonIndexes(indexes, indexesToUse, newBags)
-
   for index in pairs(indexesToUse) do
     local bagID = indexes[index]
-
     if not self.buttonsByBag[bagID] or not newBags[index] or #self.buttonsByBag[bagID] ~= #newBags[index] then
       return true
     end
@@ -300,7 +285,6 @@ function BaganatorCachedBagLayoutMixin:CompareButtonIndexes(indexes, indexesToUs
 end
 
 function BaganatorCachedBagLayoutMixin:MarkBagsPending(section, updatedWaiting)
-
   for bag in pairs(updatedWaiting[section]) do
     self.waitingUpdate[bag] = true
   end
@@ -317,21 +301,18 @@ function BaganatorCachedBagLayoutMixin:RebuildLayout(newBags, indexes, indexesTo
 
   for bagIndex = 1, #newBags do
     local bagButtons = {}
-
     if indexesToUse[bagIndex] and indexes[bagIndex] then
       self.buttonsByBag[indexes[bagIndex]] = bagButtons
-
       for slotIndex = 1, #newBags[bagIndex] do
         local button = self.buttonPool:Acquire()
         addonTable.Skins.AddFrame("ItemButton", button)
-
         if not button.setup then
           button.setup = true
           button:UpdateTextures()
           hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
         end
-
         button:Show()
+
         table.insert(self.buttons, button)
         bagButtons[slotIndex] = button
       end
@@ -342,10 +323,8 @@ function BaganatorCachedBagLayoutMixin:RebuildLayout(newBags, indexes, indexesTo
 end
 
 function BaganatorCachedBagLayoutMixin:ShowBags(bagData, source, indexes, indexesToUse, rowWidth)
-
   if indexesToUse == nil then
     indexesToUse = {}
-
     for index in ipairs(indexes) do
       indexesToUse[index] = true
     end
@@ -358,11 +337,11 @@ function BaganatorCachedBagLayoutMixin:ShowBags(bagData, source, indexes, indexe
   end
 
   local iconSize = addonTable.Config.Get(addonTable.Config.Options.BAG_ICON_SIZE)
+
   if self.prevState.source ~= source or
       self:CompareButtonIndexes(indexes, indexesToUse, bagData) then
     self:RebuildLayout(bagData, indexes, indexesToUse, rowWidth)
     self.waitingUpdate = {}
-
     for _, bagID in ipairs(indexes) do
       self.waitingUpdate[bagID] = true
     end
@@ -377,7 +356,6 @@ function BaganatorCachedBagLayoutMixin:ShowBags(bagData, source, indexes, indexe
 
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] then
     self.waitingUpdate = {}
-
     for index in pairs(indexesToUse) do
       self.waitingUpdate[indexes[index]] = true
     end
@@ -385,10 +363,9 @@ function BaganatorCachedBagLayoutMixin:ShowBags(bagData, source, indexes, indexe
 
   for bagID in pairs(self.waitingUpdate) do
     local bagIndex = tIndexOf(indexes, bagID)
-
     if bagIndex ~= nil and bagData[bagIndex] and indexesToUse[bagIndex] then
       local bag = self.buttonsByBag[bagID]
-
+      -- bag may be nil due to past caching error (now fixed)
       if bag ~= nil then
         for index, slotInfo in ipairs(bagData[bagIndex]) do
           local button = bag[index]
@@ -415,19 +392,19 @@ end
 
 function BaganatorCachedBagLayoutMixin:OnShow()
   addonTable.CallbackRegistry:RegisterCallback("HighlightBagItems", function(_, highlightBagIDs)
-
     for bagID, bag in pairs(self.buttonsByBag) do
       for slotID, button in ipairs(bag) do
         button:BGRSetHighlight(highlightBagIDs[bagID])
       end
     end
   end, self)
-  addonTable.CallbackRegistry:RegisterCallback("ClearHighlightBag", function(_, itemName)
 
+  addonTable.CallbackRegistry:RegisterCallback("ClearHighlightBag", function(_, itemName)
     for _, button in ipairs(self.buttons) do
       button:BGRSetHighlight(false)
     end
   end, self)
+
   RegisterHighlightSimilarItems(self)
 end
 
@@ -437,6 +414,7 @@ function BaganatorCachedBagLayoutMixin:OnHide()
 end
 
 BaganatorLiveBagLayoutMixin = {}
+
 local LIVE_LAYOUT_EVENTS = {
   "BAG_UPDATE_COOLDOWN",
   "UNIT_QUEST_LOG_CHANGED",
@@ -453,6 +431,7 @@ function BaganatorLiveBagLayoutMixin:OnLoad()
   self.prevState = {}
   self.refreshState = {}
   self.SearchMonitor = CreateFrame("Frame", nil, self, "BaganatorBagSearchLayoutMonitorTemplate")
+
   self:RegisterEvent("ITEM_LOCK_CHANGED")
 end
 
@@ -465,7 +444,6 @@ function BaganatorLiveBagLayoutMixin:SetPool(buttonPool)
 end
 
 function BaganatorLiveBagLayoutMixin:UpdateCooldowns()
-
   for _, button in ipairs(self.buttons) do
     if button.BGR ~= nil then
       button:BGRUpdateCooldown()
@@ -474,35 +452,36 @@ function BaganatorLiveBagLayoutMixin:UpdateCooldowns()
 end
 
 BaganatorLiveBagLayoutMixin.UpdateQuests = UpdateQuests
+
 BaganatorLiveBagLayoutMixin.OnEvent = LiveBagOnEvent
 
 function BaganatorLiveBagLayoutMixin:OnShow()
   FrameUtil.RegisterFrameForEvents(self, LIVE_LAYOUT_EVENTS)
   local start = debugprofilestop()
   self:UpdateCooldowns()
-
   if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
     addonTable.Utilities.DebugOutput("update cooldowns show", debugprofilestop() - start)
   end
-
   self:UpdateQuests()
-  addonTable.CallbackRegistry:RegisterCallback("HighlightBagItems", function(_, bagIDs)
 
+  addonTable.CallbackRegistry:RegisterCallback("HighlightBagItems", function(_, bagIDs)
     for _, button in ipairs(self.buttons) do
       button:BGRSetHighlight(bagIDs[button:GetParent():GetID()])
     end
   end, self)
-  addonTable.CallbackRegistry:RegisterCallback("ClearHighlightBag", function(_, itemName)
 
+  addonTable.CallbackRegistry:RegisterCallback("ClearHighlightBag", function(_, itemName)
     for _, button in ipairs(self.buttons) do
       button:BGRSetHighlight(false)
     end
   end, self)
+
   RegisterHighlightSimilarItems(self)
 end
 
 function BaganatorLiveBagLayoutMixin:OnHide()
   FrameUtil.UnregisterFrameForEvents(self, LIVE_LAYOUT_EVENTS)
+
   addonTable.CallbackRegistry:UnregisterCallback("HighlightSimilarItems", self)
   addonTable.CallbackRegistry:UnregisterCallback("HighlightIdenticalItems", self)
   addonTable.CallbackRegistry:UnregisterCallback("HighlightBagItems", self)
@@ -514,13 +493,11 @@ function BaganatorLiveBagLayoutMixin:OnHide()
 end
 
 function BaganatorLiveBagLayoutMixin:UpdateLockForItem(bagID, slotID)
-
   if not self.buttonsByBag[bagID] then
     return
   end
 
   local itemButton = self.buttonsByBag[bagID][slotID]
-
   if itemButton then
     local info = C_Container.GetContainerItemInfo(bagID, slotID);
     local locked = info and info.isLocked;
@@ -530,11 +507,9 @@ end
 
 function BaganatorLiveBagLayoutMixin:Deallocate()
   self.indexFramesPool:ReleaseAll()
-
   for _, button in ipairs(self.buttons) do
     self.buttonPool:Release(button)
   end
-
   self.buttons = {}
   self.bagSizesUsed = {}
   self.buttonsByBag = {}
@@ -549,29 +524,26 @@ function BaganatorLiveBagLayoutMixin:RebuildLayout(indexes, indexesToUse, rowWid
       local indexFrame = self.indexFramesPool:Acquire()
       indexFrame:SetID(indexes[index])
       indexFrame:Show()
-      local size = Syndicator.API.GetContainerNumSlots(bagID)
 
+      local size = Syndicator.API.GetContainerNumSlots(bagID)
       for slotIndex = 1, size do
         local button = self.buttonPool:Acquire()
         addonTable.Skins.AddFrame("ItemButton", button)
-
         if not button.setup then
           button.setup = true
           button:UpdateTextures()
           hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
-
           if button.OnUpdate then
             hooksecurefunc(button, "OnUpdate", TooltipAdditions)
           end
         end
-
         button:SetID(slotIndex)
         button:SetParent(indexFrame)
         button:Show()
         table.insert(self.buttons, button)
+
         self.buttonsByBag[bagID][slotIndex] = button
       end
-
       self.bagSizesUsed[index] = size
     end
   end
@@ -580,7 +552,6 @@ function BaganatorLiveBagLayoutMixin:RebuildLayout(indexes, indexesToUse, rowWid
 end
 
 function BaganatorLiveBagLayoutMixin:CompareButtonIndexes(indexes, indexesToUse)
-
   for index, bagID in ipairs(indexes) do
     if indexesToUse[index] and self.bagSizesUsed[index] ~= Syndicator.API.GetContainerNumSlots(bagID) or (self.buttonsByBag[bagID] and not indexesToUse[index]) then
       return true
@@ -591,33 +562,29 @@ function BaganatorLiveBagLayoutMixin:CompareButtonIndexes(indexes, indexesToUse)
 end
 
 function BaganatorLiveBagLayoutMixin:MarkBagsPending(section, updatedWaiting)
-
   for bag in pairs(updatedWaiting[section]) do
     self.waitingUpdate[bag] = true
   end
 end
 
 function BaganatorLiveBagLayoutMixin:ShowBags(bagData, source, indexes, indexesToUse, rowWidth)
-
   if indexesToUse == nil then
     indexesToUse = {}
-
     for index in ipairs(indexes) do
       indexesToUse[index] = true
     end
   end
 
   local start = debugprofilestop()
+
   local iconSize = addonTable.Config.Get(addonTable.Config.Options.BAG_ICON_SIZE)
 
   if self:CompareButtonIndexes(indexes, indexesToUse) or self.prevState.source ~= source then
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       addonTable.Utilities.DebugOutput("rebuild")
     end
-
     self:RebuildLayout(indexes, indexesToUse, rowWidth)
     self.waitingUpdate = {}
-
     for _, bagID in ipairs(indexes) do
       self.waitingUpdate[bagID] = true
     end
@@ -631,7 +598,6 @@ function BaganatorLiveBagLayoutMixin:ShowBags(bagData, source, indexes, indexesT
   end
 
   local refreshWidgets = self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets]
-
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] then
     for _, bagID in ipairs(indexes) do
       self.waitingUpdate[bagID] = true
@@ -640,14 +606,11 @@ function BaganatorLiveBagLayoutMixin:ShowBags(bagData, source, indexes, indexesT
 
   for bagID in pairs(self.waitingUpdate) do
     local bagIndex = tIndexOf(indexes, bagID)
-
     if bagIndex ~= nil and bagData[bagIndex] and indexesToUse[bagIndex] then
       local bag = self.buttonsByBag[bagID]
-
       if #bag == #bagData[bagIndex] then
         for index, cacheData in ipairs(bagData[bagIndex]) do
           local button = bag[index]
-
           if IsDifferentCachedData(button.BGR, cacheData) then
             button:SetItemDetails(cacheData)
           elseif refreshWidgets then
@@ -676,23 +639,19 @@ end
 local function InitializeCategoryEmptySlot(button, details)
   local count, bagType = details.itemCount, details.bagType
   SetItemButtonCount(button, bagType ~= "keyring" and count or 1)
-
   if not button.bagTypeIcon then
     button.bagTypeIcon = button:CreateTexture(nil, "OVERLAY")
     button.bagTypeIcon:SetSize(20, 20)
     button.bagTypeIcon:SetPoint("CENTER")
     button.bagTypeIcon:SetDesaturated(true)
     button:HookScript("OnEnter", function()
-
       if button.tooltipHeader then
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
         GameTooltip:SetText(button.tooltipHeader)
         GameTooltip:Show()
       end
     end)
-
     hooksecurefunc(button, "UpdateTooltip", function()
-
       if button.tooltipHeader then
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
         GameTooltip:SetText(button.tooltipHeader)
@@ -700,16 +659,13 @@ local function InitializeCategoryEmptySlot(button, details)
       end
     end)
   end
-
   local details = addonTable.Constants.ContainerKeyToInfo[bagType]
-
   if details then
     if details.type == "atlas" then
       button.bagTypeIcon:SetAtlas(details.value)
     else
       button.bagTypeIcon:SetTexture(details.value)
     end
-
     button.tooltipHeader = details.tooltipHeader
   else
     button.bagTypeIcon:SetTexture(nil)
@@ -734,6 +690,7 @@ function BaganatorLiveCategoryLayoutMixin:OnLoad()
   self.prevState = {}
   self.SearchMonitor = CreateFrame("Frame", nil, self, "BaganatorBagSearchLayoutMonitorTemplate")
   self.refreshState = {}
+
   self:RegisterEvent("ITEM_LOCK_CHANGED")
 end
 
@@ -750,7 +707,6 @@ function BaganatorLiveCategoryLayoutMixin:ApplySearch(text)
 end
 
 function BaganatorLiveCategoryLayoutMixin:UpdateCooldowns()
-
   for _, button in ipairs(self.buttons) do
     if button.BGR ~= nil and button.BGRUpdateCooldown then
       button:BGRUpdateCooldown()
@@ -759,10 +715,10 @@ function BaganatorLiveCategoryLayoutMixin:UpdateCooldowns()
 end
 
 BaganatorLiveCategoryLayoutMixin.UpdateQuests = UpdateQuests
+
 BaganatorLiveCategoryLayoutMixin.OnEvent = LiveBagOnEvent
 
 function BaganatorLiveCategoryLayoutMixin:UpdateLockForItem(bagID, slotID)
-
   if not self.buttons then
     return
   end
@@ -780,6 +736,7 @@ function BaganatorLiveCategoryLayoutMixin:OnShow()
   FrameUtil.RegisterFrameForEvents(self, LIVE_LAYOUT_EVENTS)
   self:UpdateCooldowns()
   self:UpdateQuests()
+
   RegisterHighlightSimilarItems(self)
 end
 
@@ -796,14 +753,12 @@ function BaganatorLiveCategoryLayoutMixin:OnHide()
 end
 
 function BaganatorLiveCategoryLayoutMixin:SetupButton(button)
-
   if button.setup then
     return
   end
 
   button.setup = true
   button:HookScript("OnClick", function(_, mouseButton)
-
     if not button.BGR.itemLink then
       return
     end
@@ -812,15 +767,11 @@ function BaganatorLiveCategoryLayoutMixin:SetupButton(button)
       addonTable.CallbackRegistry:TriggerEvent("CategoryAddItemStart", button.BGR.category, button.BGR.itemID, button.BGR.itemLink, button.addedDirectly)
     end
   end)
-
   hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
-
   if button.OnUpdate then
     hooksecurefunc(button, "OnUpdate", TooltipAdditions)
   end
-
   button:HookScript("OnDragStart", function(_)
-
     if C_Cursor.GetCursorItem() ~= nil then
       addonTable.CallbackRegistry:TriggerEvent("CategoryAddItemStart", button.BGR.category, button.BGR.itemID, button.BGR.itemLink, button.addedDirectly)
     end
@@ -828,26 +779,23 @@ function BaganatorLiveCategoryLayoutMixin:SetupButton(button)
 end
 
 function BaganatorLiveCategoryLayoutMixin:SetupDummyButton(button)
-
   if button.setup then
     return
   end
-
   button.setup = true
   button.isDummy = true
 
   local function ProcessCursor()
-
     if C_Cursor.GetCursorItem() ~= nil and button.dummyType ~= "empty" then
       addonTable.CallbackRegistry:TriggerEvent("CategoryAddItemEnd", button.dummyType == "add" and button.BGR.category or nil)
       ClearCursor()
     end
   end
-
   button:SetScript("OnClick", ProcessCursor)
-  button:SetScript("OnReceiveDrag", ProcessCursor)
-  button:SetScript("OnEnter", function()
 
+  button:SetScript("OnReceiveDrag", ProcessCursor)
+
+  button:SetScript("OnEnter", function()
     if button.label then
       GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
       GameTooltip:SetText(button.label)
@@ -863,14 +811,12 @@ function BaganatorLiveCategoryLayoutMixin:SetupDummyButton(button)
 end
 
 function BaganatorLiveCategoryLayoutMixin:ApplyDummyButtonSettings(button, cacheData)
-
   if button.dummyType == cacheData.dummyType then
     return
   end
 
   button.dummyType = cacheData.dummyType
   button.ModifiedIcon:SetDesaturated(false)
-
   if cacheData.dummyType == "remove" then
     button.ModifiedIcon:SetAtlas("transmog-icon-remove")
     button.ModifiedIcon:SetSize(25, 25)
@@ -887,41 +833,35 @@ end
 function BaganatorLiveCategoryLayoutMixin:DeallocateUnusedButtons(cacheList)
   local used = {}
   local matchingSlots = {}
-
   for _, cacheData in ipairs(cacheList) do
     local key = addonTable.ItemViewCommon.Utilities.GetCategoryDataKey(cacheData)
     used[key] = (used[key] or 0) + 1
     matchingSlots[key] = matchingSlots[key] or {}
-
     if cacheData.slotID then
       matchingSlots[key][cacheData.bagID .. "_" .. cacheData.slotID] = cacheData.itemCount
     end
   end
-
   for key, list in pairs(self.buttonsByKey) do
     if not used[key] or used[key] < #list then
       for index = #list, 1, -1 do
         local button = list[index]
-
+        -- We match by bag and slot to avoid redrawing (and breaking clicks) on
+        -- existing items
         if matchingSlots[key] == nil or button.BGR.itemCount ~= matchingSlots[key][button:GetParent():GetID() .. "_" .. button:GetID()] then
           if not button.isDummy then
             self.buttonPool:Release(button)
           else
             self.dummyButtonPool:Release(button)
           end
-
           table.remove(list, index)
         end
       end
-
       if #list == 0 then
         self.buttonsByKey[key] = nil
       end
-
       self.anyRemoved = true
     end
   end
-
   self.buttons = {}
 end
 
@@ -930,29 +870,23 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
   local toResetCache = {}
   self.buttons = {}
   local itemWidgetsRefresh = self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets]
-
   for index, cacheData in ipairs(cacheList) do
     local key = addonTable.ItemViewCommon.Utilities.GetCategoryDataKey(cacheData)
     local newButton
-
     if self.buttonsByKey[key] then
       newButton = self.buttonsByKey[key][1]
       table.remove(self.buttonsByKey[key], 1)
-
       if #self.buttonsByKey[key] == 0 then
         self.buttonsByKey[key] = nil
       end
-
       if itemWidgetsRefresh then
         table.insert(toResetCache, {newButton, cacheData})
       elseif newButton.BGR and not newButton.isDummy then
         newButton.BGR.itemLocation = {bagID = cacheData.bagID, slotIndex = cacheData.slotID}
-
         if C_Item.DoesItemExist(newButton.BGR.itemLocation) then
           newButton.BGR.guid = C_Item.GetItemGUID(newButton.BGR.itemLocation)
         end
       end
-
       if newButton.index ~= index then
         self.reflowRequired = true
       end
@@ -960,30 +894,24 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
       if cacheData.isDummy then
         newButton = self.dummyButtonPool:Acquire()
         addonTable.Skins.AddFrame("ItemButton", newButton)
-
         if not newButton.texturesSetup then
           newButton.texturesSetup = true
           newButton:UpdateTextures()
         end
-
         newButton.label = cacheData.label
         self:SetupDummyButton(newButton)
       else
         newButton = self.buttonPool:Acquire()
         addonTable.Skins.AddFrame("ItemButton", newButton)
-
         if not newButton.texturesSetup then
           newButton.texturesSetup = true
           newButton:UpdateTextures()
         end
-
         self:SetupButton(newButton)
       end
-
       newButton:Show()
       table.insert(toSet, {newButton, cacheData})
     end
-
     if cacheData.isDummy  then
       self:ApplyDummyButtonSettings(newButton, cacheData)
     elseif not self.indexFrames[cacheData.bagID] then
@@ -992,24 +920,19 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
       indexFrame:SetID(cacheData.bagID)
       self.indexFrames[cacheData.bagID] = indexFrame
     end
-
     newButton:SetParent(self.indexFrames[cacheData.bagID] or self)
     newButton:SetID(cacheData.slotID or 0)
-
     if not cacheData.isDummy then
       local itemLocation = {bagID = cacheData.bagID, slotIndex = cacheData.slotID}
       SetItemButtonDesaturated(newButton, (C_Item.DoesItemExist(itemLocation) and C_Item.IsLocked(itemLocation)) or (newButton.BGR and newButton.BGR.persistIconGrey))
     end
-
     table.insert(self.buttons, newButton)
-
     if #self.buttons > 1 then
       addonTable.Gamepad.LinkButtons(self.buttons[#self.buttons - 1], "Right", newButton)
     end
   end
 
   self.buttonsByKey = {}
-
   for index, button in ipairs(self.buttons) do
     button.index = index
     local cacheData = cacheList[index]
@@ -1020,11 +943,9 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
 
   if #toSet > 0 then
     self.toSet = true
-
     for _, details in ipairs(toSet) do
       details[1]:SetItemDetails(details[2])
       details[1].addedDirectly = details[2].addedDirectly
-
       if details[2].itemLink == nil then
         InitializeCategoryEmptySlot(details[1], details[2])
       elseif details[1].bagTypeIcon then
@@ -1045,7 +966,6 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
     if details[1].BGR then
       addonTable.ItemButtonUtil.ResetCache(details[1], details[2])
     end
-
     if details[2].itemLink == nil then
       InitializeCategoryEmptySlot(details[1], details[2])
     end
@@ -1059,7 +979,6 @@ function BaganatorLiveCategoryLayoutMixin:ShowGroup(cacheList, rowWidth, categor
 end
 
 function BaganatorLiveCategoryLayoutMixin:Flow(rowWidth)
-
   if self.reflowRequired or self.toSet or self.anyRemoved or rowWidth ~= self.prevRowWidth then
     self.toSet = false
     self.reflowRequired = false
@@ -1106,10 +1025,8 @@ end
 function BaganatorCachedCategoryLayoutMixin:ShowGroup(cacheList, rowWidth)
   self.buttonPool:ReleaseAll()
   self.buttons = {}
-
   for _, cacheData in ipairs(cacheList) do
     local button = self.buttonPool:Acquire()
-
     if not button.setup then
       button.setup = true
       addonTable.Skins.AddFrame("ItemButton", button)
@@ -1118,7 +1035,6 @@ function BaganatorCachedCategoryLayoutMixin:ShowGroup(cacheList, rowWidth)
     elseif self.updateTextures then
       button:UpdateTextures()
     end
-
     table.insert(self.buttons, button)
   end
 
@@ -1127,7 +1043,6 @@ function BaganatorCachedCategoryLayoutMixin:ShowGroup(cacheList, rowWidth)
   for index, button in ipairs(self.buttons) do
     button:Show()
     button:SetItemDetails(cacheList[index])
-
     if cacheList[index].itemLink == nil then
       InitializeCategoryEmptySlot(button, cacheList[index])
     elseif button.bagTypeIcon then
@@ -1173,13 +1088,11 @@ function BaganatorGeneralGuildLayoutMixin:RebuildLayout(rowWidth)
   for index = 1, Syndicator.Constants.MaxGuildBankTabItemSlots do
     local button = self.buttonPool:Acquire()
     addonTable.Skins.AddFrame("ItemButton", button)
-
     if not button.setup then
       button.setup = true
       button:UpdateTextures()
       hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
     end
-
     button:Show()
     button:SetID(index)
     table.insert(self.buttons, button)
@@ -1190,6 +1103,7 @@ end
 
 function BaganatorGeneralGuildLayoutMixin:ShowGuild(guild, tabIndex, rowWidth)
   local start = debugprofilestop()
+
   local guildData = Syndicator.API.GetGuild(guild)
 
   if #self.buttons ~= Syndicator.Constants.MaxGuildBankTabItemSlots then
@@ -1213,12 +1127,10 @@ function BaganatorGeneralGuildLayoutMixin:ShowGuild(guild, tabIndex, rowWidth)
 
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] then
     local tab = guildData.bank[tabIndex] and guildData.bank[tabIndex].slots or {}
-
     for index, cacheData in ipairs(tab) do
       local button = self.buttons[index]
       button:SetItemDetails(cacheData, tabIndex)
     end
-
     if #tab == 0 then
       for _, button in ipairs(self.buttons) do
         button:SetItemDetails({}, tabIndex)
@@ -1246,11 +1158,11 @@ function BaganatorLiveGuildLayoutMixin:OnLoad()
   self.refreshState = {}
   self.layoutType = "live"
   self.SearchMonitor = CreateFrame("Frame", nil, self, "BaganatorGuildSearchLayoutMonitorTemplate")
+
   self:RegisterEvent("GUILDBANK_ITEM_LOCK_CHANGED")
 end
 
 function BaganatorLiveGuildLayoutMixin:OnEvent(eventName, ...)
-
   if eventName == "GUILDBANK_ITEM_LOCK_CHANGED" and self.prevState and self.prevState.guild ~= nil and self.prevState.guild ~= "" then
     self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     self:ShowGuild(self.prevState.guild, self.prevState.tabIndex, self.oldRowWidth)
@@ -1279,14 +1191,14 @@ end
 
 function BaganatorUnifiedGuildLayoutMixin:OnShow()
   RegisterHighlightSimilarItems(self)
-  addonTable.CallbackRegistry:RegisterCallback("HighlightGuildTabItems", function(_, highlightGuildTabIDs)
 
+  addonTable.CallbackRegistry:RegisterCallback("HighlightGuildTabItems", function(_, highlightGuildTabIDs)
     for _, button in ipairs(self.buttons) do
       button:BGRSetHighlight(highlightGuildTabIDs[button.tabIndex])
     end
   end, self)
-  addonTable.CallbackRegistry:RegisterCallback("ClearHighlightGuildTab", function(_, itemName)
 
+  addonTable.CallbackRegistry:RegisterCallback("ClearHighlightGuildTab", function(_, itemName)
     for _, button in ipairs(self.buttons) do
       button:BGRSetHighlight(false)
     end
@@ -1296,6 +1208,7 @@ end
 function BaganatorUnifiedGuildLayoutMixin:OnHide()
   addonTable.CallbackRegistry:UnregisterCallback("HighlightSimilarItems", self)
   addonTable.CallbackRegistry:UnregisterCallback("HighlightIdenticalItems", self)
+
   addonTable.CallbackRegistry:UnregisterCallback("HighlightGuildTabItems", self)
   addonTable.CallbackRegistry:UnregisterCallback("ClearHighlightGuildTab", self)
 end
@@ -1308,13 +1221,11 @@ function BaganatorUnifiedGuildLayoutMixin:RebuildLayout(tabCount, rowWidth)
     for index = 1, Syndicator.Constants.MaxGuildBankTabItemSlots  do
       local button = self.buttonPool:Acquire()
       addonTable.Skins.AddFrame("ItemButton", button)
-
       if not button.setup then
         button.setup = true
         button:UpdateTextures()
         hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
       end
-
       button.tabIndex = tabIndex
       button:Show()
       button:SetID(index)
@@ -1327,10 +1238,11 @@ end
 
 function BaganatorUnifiedGuildLayoutMixin:ShowGuild(guild, rowWidth)
   local start = debugprofilestop()
+
   local guildData = Syndicator.API.GetGuild(guild)
+
   local availableTabs = 0
   local wantedButtonCount = 0
-
   for _, tabData in ipairs(guildData.bank) do
     if tabData.isViewable then
       wantedButtonCount = wantedButtonCount + #tabData.slots
@@ -1359,7 +1271,6 @@ function BaganatorUnifiedGuildLayoutMixin:ShowGuild(guild, rowWidth)
 
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] then
     local index = 1
-
     for tabIndex, tabData in ipairs(guildData.bank) do
       if tabData.isViewable then
         for _, cacheData in ipairs(tabData.slots) do
@@ -1390,11 +1301,11 @@ function BaganatorLiveUnifiedGuildLayoutMixin:OnLoad()
   self.refreshState = {}
   self.layoutType = "live"
   self.SearchMonitor = CreateFrame("Frame", nil, self, "BaganatorGuildSearchLayoutMonitorTemplate")
+
   self:RegisterEvent("GUILDBANK_ITEM_LOCK_CHANGED")
 end
 
 function BaganatorLiveUnifiedGuildLayoutMixin:OnEvent(eventName, ...)
-
   if eventName == "GUILDBANK_ITEM_LOCK_CHANGED" and self.prevState and self.prevState.guild ~= nil and self.prevState.guild ~= "" then
     self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     self:ShowGuild(self.prevState.guild, self.oldRowWidth)
@@ -1411,6 +1322,7 @@ function BaganatorLiveWarbandLayoutMixin:OnLoad()
   self.prevState = {}
   self.refreshState = {}
   self.SearchMonitor = CreateFrame("Frame", nil, self, "BaganatorBagSearchLayoutMonitorTemplate")
+
   self:RegisterEvent("ITEM_LOCK_CHANGED")
 end
 
@@ -1431,10 +1343,8 @@ end
 
 function BaganatorLiveWarbandLayoutMixin:UpdateLockForItem(bagID, slotID)
   local myBagID = self.indexFrame:GetID()
-
   if self.buttons[1] and bagID == myBagID then
     local itemButton = self.buttons[slotID]
-
     if itemButton then
       local info = C_Container.GetContainerItemInfo(bagID, slotID);
       local locked = info and info.isLocked;
@@ -1444,7 +1354,6 @@ function BaganatorLiveWarbandLayoutMixin:UpdateLockForItem(bagID, slotID)
 end
 
 function BaganatorLiveWarbandLayoutMixin:RebuildLayout(tabSize, rowWidth)
-
   if tabSize == 0 then
     return
   end
@@ -1452,14 +1361,12 @@ function BaganatorLiveWarbandLayoutMixin:RebuildLayout(tabSize, rowWidth)
   for slotIndex = 1, tabSize do
     local button = self.buttonPool:Acquire()
     addonTable.Skins.AddFrame("ItemButton", button)
-
     if not button.setup then
       button.setup = true
       button:UpdateTextures()
       hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
       hooksecurefunc(button, "OnUpdate", TooltipAdditions)
     end
-
     button:SetID(slotIndex)
     button:SetParent(self.indexFrame)
     button:Show()
@@ -1467,6 +1374,7 @@ function BaganatorLiveWarbandLayoutMixin:RebuildLayout(tabSize, rowWidth)
   end
 
   FlowButtonsColumns(self, rowWidth)
+
   self.initialized = true
 end
 
@@ -1487,7 +1395,6 @@ function BaganatorLiveWarbandLayoutMixin:ShowTab(bankData, tabIndex, indexes, ro
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       addonTable.Utilities.DebugOutput("rebuild")
     end
-
     self:RebuildLayout(#bankData[tabIndex].slots, rowWidth)
     self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
   elseif self.refreshState[addonTable.Constants.RefreshReason.Flow] or rowWidth ~= self.oldRowWidth then
@@ -1501,10 +1408,8 @@ function BaganatorLiveWarbandLayoutMixin:ShowTab(bankData, tabIndex, indexes, ro
   if self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] or self.prevState.tabIndex ~= tabIndex then
     local bagID = indexes[tabIndex]
     self.indexFrame:SetID(bagID)
-
     for index, cacheData in ipairs(bankData[tabIndex].slots) do
       local button = self.buttons[index]
-
       if IsDifferentCachedData(button.BGR, cacheData) then
         button:SetItemDetails(cacheData)
       elseif self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] then
@@ -1551,7 +1456,6 @@ function BaganatorCachedWarbandLayoutMixin:OnHide()
 end
 
 function BaganatorCachedWarbandLayoutMixin:RebuildLayout(tabSize, rowWidth)
-
   if tabSize == 0 then
     return
   end
@@ -1559,18 +1463,17 @@ function BaganatorCachedWarbandLayoutMixin:RebuildLayout(tabSize, rowWidth)
   for slotIndex = 1, tabSize do
     local button = self.buttonPool:Acquire()
     addonTable.Skins.AddFrame("ItemButton", button)
-
     if not button.setup then
       button.setup = true
       button:UpdateTextures()
       hooksecurefunc(button, "UpdateTooltip", TooltipAdditions)
     end
-
     button:Show()
     table.insert(self.buttons, button)
   end
 
   FlowButtonsColumns(self, rowWidth)
+
   self.initialized = true
 end
 
@@ -1587,7 +1490,6 @@ function BaganatorCachedWarbandLayoutMixin:ShowTab(bankData, tabIndex, indexes, 
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       addonTable.Utilities.DebugOutput("rebuild")
     end
-
     self:RebuildLayout(#bankData[tabIndex].slots, rowWidth)
   elseif self.refreshState[addonTable.Constants.RefreshReason.Flow] or rowWidth ~= self.oldRowWidth then
     FlowButtonsColumns(self, rowWidth)
@@ -1621,13 +1523,11 @@ function BaganatorSearchLayoutMonitorMixin:OnLoad()
 end
 
 function BaganatorSearchLayoutMonitorMixin:OnUpdate()
-
   for itemButton in pairs(self.pendingItems)do
     if not itemButton:SetItemFiltered(self.text) then
       self.pendingItems[itemButton] = nil
     end
   end
-
   if next(self.pendingItems) == nil then
     self:SetScript("OnUpdate", nil)
     addonTable.ItemViewCommon.NotifySearchMonitorComplete(self.text)
@@ -1637,13 +1537,11 @@ end
 function BaganatorSearchLayoutMonitorMixin:StartSearch(text)
   self.text = text
   self.pendingItems = {}
-
   for _, itemButton in ipairs(self:GetParent().buttons) do
     if itemButton:SetItemFiltered(text) then
       self.pendingItems[itemButton] = true
     end
   end
-
   if next(self.pendingItems) then
     self:SetScript("OnUpdate", self.OnUpdate)
   else
@@ -1655,7 +1553,6 @@ BaganatorBagSearchLayoutMonitorMixin = CreateFromMixins(BaganatorSearchLayoutMon
 
 function BaganatorBagSearchLayoutMonitorMixin:GetMatches()
   local matches = {}
-
   for _, itemButton in ipairs(self:GetParent().buttons) do
     if itemButton.BGR and itemButton.BGR.itemID and itemButton.BGR.matchesSearch and itemButton.BGR.contextMatch ~= false then
       table.insert(matches, {
@@ -1669,7 +1566,6 @@ function BaganatorBagSearchLayoutMonitorMixin:GetMatches()
       })
     end
   end
-
   return matches
 end
 
@@ -1677,7 +1573,6 @@ BaganatorGuildSearchLayoutMonitorMixin = CreateFromMixins(BaganatorSearchLayoutM
 
 function BaganatorGuildSearchLayoutMonitorMixin:GetMatches()
   local matches = {}
-
   for _, itemButton in ipairs(self:GetParent().buttons) do
     if itemButton.BGR and itemButton.BGR.itemID and itemButton.BGR.matchesSearch and itemButton.BGR.contextMatch ~= false then
       table.insert(matches, {
@@ -1689,14 +1584,11 @@ function BaganatorGuildSearchLayoutMonitorMixin:GetMatches()
       })
     end
   end
-
   return matches
 end
 
 BaganatorBagDividerMixin = {}
-
 function BaganatorBagDividerMixin:OnLoad()
-
   if addonTable.Constants.IsRetail then
     self.Divider:SetAtlas("activities-divider", true)
   else
@@ -1706,7 +1598,6 @@ function BaganatorBagDividerMixin:OnLoad()
     self.Divider:SetPoint("TOPLEFT", 0, 6)
     self.Divider:SetPoint("TOPRIGHT", 0, 6)
   end
-
   addonTable.Skins.AddFrame("Divider", self.Divider)
 end
 

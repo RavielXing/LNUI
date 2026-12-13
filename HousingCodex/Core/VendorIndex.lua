@@ -1,9 +1,12 @@
 local _, addon = ...
 local L = addon.L
+
 local ZONE_TO_EXPANSION = addon.ZONE_TO_EXPANSION
+
 local EXPANSION_ORDER = addon.CONSTANTS.EXPANSION_ORDER
 local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
+
 local CLASS_HALL_ZONES = {
     ["Acherus: The Ebon Hold"] = "Death Knight",
     ["Acherus: Ebon Hold"] = "Death Knight",
@@ -23,6 +26,7 @@ local CLASS_HALL_ZONES = {
     ["Niskara"] = "Warlock",
     ["Skyhold"] = "Warrior",
 }
+
 local CLASS_FILE_TOKENS = {
     ["Death Knight"] = "DEATHKNIGHT",
     ["Demon Hunter"] = "DEMONHUNTER",
@@ -37,11 +41,14 @@ local CLASS_FILE_TOKENS = {
     ["Warlock"] = "WARLOCK",
     ["Warrior"] = "WARRIOR",
 }
+
 local HOUSING_ZONES = {
     ["Founder's Point"] = "Alliance",
     ["Razorwind Shores"] = "Horde",
 }
+
 local PROFESSION_ENUM = Enum and Enum.Profession or {}
+
 local SILVERMOON_PROFESSION_VENDOR_ENUMS = {
     [243359] = PROFESSION_ENUM.Alchemy,
     [241451] = PROFESSION_ENUM.Blacksmithing,
@@ -53,6 +60,7 @@ local SILVERMOON_PROFESSION_VENDOR_ENUMS = {
     [243555] = PROFESSION_ENUM.Inscription,
     [243353] = PROFESSION_ENUM.Tailoring,
 }
+
 local silvermoonProfessionVendorSkillLines = {}
 local silvermoonProfessionRequirementsReady = false
 local learnedProfessionSkillLines = nil
@@ -70,39 +78,32 @@ local function SetsEqual(a, b)
     for key, value in pairs(a) do
         if b[key] ~= value then return false end
     end
-
     for key, value in pairs(b) do
         if a[key] ~= value then return false end
     end
-
     return true
 end
 
 local function ResolveProfessionSkillLine(profession)
     if profession == nil then return nil end
     if not (C_TradeSkillUI and C_TradeSkillUI.GetProfessionSkillLineID) then return nil end
-    local ok, skillLineID = pcall(C_TradeSkillUI.GetProfessionSkillLineID, profession)
 
+    local ok, skillLineID = pcall(C_TradeSkillUI.GetProfessionSkillLineID, profession)
     if ok and IsUsableNumber(skillLineID) then
         return skillLineID
     end
-
     return nil
 end
 
 local function BuildSilvermoonProfessionVendorSkillLines()
     local result = {}
-
     for npcId, profession in pairs(SILVERMOON_PROFESSION_VENDOR_ENUMS) do
         local skillLineID = ResolveProfessionSkillLine(profession)
-
         if not skillLineID then
             return nil
         end
-
         result[npcId] = skillLineID
     end
-
     return result
 end
 
@@ -111,32 +112,30 @@ local function AddProfessionSkillLine(skillLines, professionIndex)
     if type(issecretvalue) == "function" and issecretvalue(professionIndex) then return false end
     if type(professionIndex) ~= "number" then return false end
     if type(GetProfessionInfo) ~= "function" then return false end
-    local ok, _, _, _, _, _, _, skillLine = pcall(GetProfessionInfo, professionIndex)
 
+    local ok, _, _, _, _, _, _, skillLine = pcall(GetProfessionInfo, professionIndex)
     if not ok or not IsUsableNumber(skillLine) then
         return false
     end
 
     skillLines[skillLine] = true
-
     return true
 end
 
 local function BuildPlayerProfessionSkillLines()
-
     if type(GetProfessions) ~= "function" or type(GetProfessionInfo) ~= "function" then
         return nil
     end
 
     local ok, prof1, prof2, arch, fish, cook = pcall(GetProfessions)
     if not ok then return nil end
+
     local skillLines = {}
     if not AddProfessionSkillLine(skillLines, prof1) then return nil end
     if not AddProfessionSkillLine(skillLines, prof2) then return nil end
     if not AddProfessionSkillLine(skillLines, arch) then return nil end
     if not AddProfessionSkillLine(skillLines, fish) then return nil end
     if not AddProfessionSkillLine(skillLines, cook) then return nil end
-
     return skillLines
 end
 
@@ -151,8 +150,8 @@ addon.vendorZoneToMapId = {}
 
 local function FormatVendorSourceText(vendorName)
     if not vendorName or vendorName == "" then return nil end
-    local label = L["PROGRESS_SOURCE_VENDORS"]
 
+    local label = L["PROGRESS_SOURCE_VENDORS"]
     if label and label ~= "" then
         return SOURCE_PREFIX_COLOR .. label .. ": " .. COLOR_RESET .. vendorName
     end
@@ -162,7 +161,6 @@ end
 
 local function GetVendorPromoSet(vendorData)
     if not vendorData or not vendorData.npcId then return nil end
-
     return addon.VendorPromotionalDecorIds and addon.VendorPromotionalDecorIds[vendorData.npcId]
 end
 
@@ -174,7 +172,6 @@ local function IsVendorFriendlyToBothFactions(npcId)
         for _, location in ipairs(locationData) do
             if not location.faction then return true end
         end
-
         return false
     end
 
@@ -212,7 +209,6 @@ local function IsBetterVendorDecorDetails(candidate, current)
 
     local candidateHasCost = candidate.cost ~= nil
     local currentHasCost = current.cost ~= nil
-
     if candidateHasCost ~= currentHasCost then
         return candidateHasCost
     end
@@ -226,9 +222,9 @@ end
 
 local function IsBetterVendorSource(candidateVendor, currentVendor, decorId)
     if not currentVendor then return true end
+
     local candidateFriendly = IsVendorFriendlyToBothFactions(candidateVendor.npcId)
     local currentFriendly = IsVendorFriendlyToBothFactions(currentVendor.npcId)
-
     if candidateFriendly ~= currentFriendly then
         return candidateFriendly
     end
@@ -237,18 +233,15 @@ local function IsBetterVendorSource(candidateVendor, currentVendor, decorId)
     local currentSet = GetVendorPromoSet(currentVendor)
     local candidatePromo = candidateSet and candidateSet[decorId] == true
     local currentPromo = currentSet and currentSet[decorId] == true
-
     if candidatePromo ~= currentPromo then
         return not candidatePromo
     end
 
     local candidateCost, _, candidateHasItemCost = addon:GetVendorDecorCostMetadata(candidateVendor, decorId)
     local currentCost, _, currentHasItemCost = addon:GetVendorDecorCostMetadata(currentVendor, decorId)
-
     if (candidateCost ~= nil) ~= (currentCost ~= nil) then
         return candidateCost ~= nil
     end
-
     if candidateHasItemCost ~= currentHasItemCost then
         return candidateHasItemCost
     end
@@ -268,11 +261,9 @@ function addon:BuildVendorSourceLookup()
         for zoneName, vendors in pairs(expansionData.zones or {}) do
             for _, vendorData in ipairs(vendors) do
                 local vendorName = vendorData.npcName
-
                 if vendorData.npcId and vendorName and vendorData.decorIds then
                     for _, decorId in ipairs(vendorData.decorIds) do
                         local currentVendor = self.decorPrimaryVendorSource[decorId]
-
                         if IsBetterVendorSource(vendorData, currentVendor, decorId) then
                             self.decorPrimaryVendorSource[decorId] = vendorData
                             self.decorPrimaryVendorZone[decorId] = zoneName
@@ -308,7 +299,6 @@ end
 
 function addon:GetDefaultVendorDecorDetails(decorId)
     if not decorId then return nil end
-
     if not self.vendorIndexBuilt then
         self:BuildVendorIndex()
     end
@@ -322,13 +312,11 @@ end
 
 function addon:GetAllVendorDecorDetails(decorId)
     if not decorId then return {} end
-
     if not self.vendorIndexBuilt then
         self:BuildVendorIndex()
     end
 
     local detailByNPC = {}
-
     for _, expansionData in pairs(self.vendorHierarchy) do
         for zoneName, vendors in pairs(expansionData.zones or {}) do
             for _, vendorData in ipairs(vendors) do
@@ -336,11 +324,9 @@ function addon:GetAllVendorDecorDetails(decorId)
                     if candidateDecorId == decorId then
                         local details = BuildVendorDecorDetails(vendorData, zoneName, decorId)
                         local current = detailByNPC[vendorData.npcId]
-
                         if IsBetterVendorDecorDetails(details, current) then
                             detailByNPC[vendorData.npcId] = details
                         end
-
                         break
                     end
                 end
@@ -349,14 +335,12 @@ function addon:GetAllVendorDecorDetails(decorId)
     end
 
     local details = {}
-
     for _, vendorDetails in pairs(detailByNPC) do
         details[#details + 1] = vendorDetails
     end
-
     table.sort(details, IsBetterVendorDecorDetails)
-    local localizedDetails = {}
 
+    local localizedDetails = {}
     for _, vendorDetails in ipairs(details) do
         localizedDetails[#localizedDetails + 1] = LocalizeVendorDecorDetails(vendorDetails)
     end
@@ -366,11 +350,9 @@ end
 
 function addon:HasVendorSource(decorId)
     if not decorId then return false end
-
     if not self.vendorIndexBuilt then
         self:BuildVendorIndex()
     end
-
     return self.decorPrimaryVendorSource and self.decorPrimaryVendorSource[decorId] ~= nil
 end
 
@@ -388,55 +370,45 @@ end
 
 local function ResolveClassColor(className)
     local token = className and CLASS_FILE_TOKENS[className]
-
     return token and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token]
 end
 
 function addon:GetClassColorCode(className)
     local color = ResolveClassColor(className)
-
     if color then
         return string.format("|cff%02x%02x%02x", math.floor(color.r * 255), math.floor(color.g * 255), math.floor(color.b * 255))
     end
-
     return "|cff888888"
 end
 
 function addon:GetClassColorRGB(className)
     local color = ResolveClassColor(className)
-
     if color then
         return color.r, color.g, color.b
     end
-
     return 0.6, 0.6, 0.6
 end
 
 function addon:GetLocalizedClassName(englishClassName)
     local token = englishClassName and CLASS_FILE_TOKENS[englishClassName]
     if not token then return englishClassName end
-
     return LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[token] or englishClassName
 end
 
 function addon:GetLocalizedFactionName(englishFaction)
-
     if englishFaction == "Alliance" then
         return FACTION_ALLIANCE or englishFaction
     elseif englishFaction == "Horde" then
         return FACTION_HORDE or englishFaction
     end
-
     return englishFaction
 end
 
 function addon:InvalidateVendorVisibilityCaches()
     self.vendorMapVendorsByMapID = nil
-
     if self.InvalidateVendorPinCache then
         self:InvalidateVendorPinCache()
     end
-
     if self.InvalidateZoneDecorCache then
         self:InvalidateZoneDecorCache()
         self:FireEvent(self.Events.ZONE_DECOR_CACHE_INVALIDATED)
@@ -445,69 +417,58 @@ end
 
 function addon:RefreshSilvermoonProfessionVendorRequirements()
     local skillLines = BuildSilvermoonProfessionVendorSkillLines()
-
     if not skillLines then
         local changed = silvermoonProfessionRequirementsReady
         wipe(silvermoonProfessionVendorSkillLines)
         silvermoonProfessionRequirementsReady = false
-
         return changed
     end
 
     local changed = not silvermoonProfessionRequirementsReady
         or not SetsEqual(silvermoonProfessionVendorSkillLines, skillLines)
-    wipe(silvermoonProfessionVendorSkillLines)
 
+    wipe(silvermoonProfessionVendorSkillLines)
     for npcId, skillLineID in pairs(skillLines) do
         silvermoonProfessionVendorSkillLines[npcId] = skillLineID
     end
-
     silvermoonProfessionRequirementsReady = true
-
     return changed
 end
 
 function addon:RefreshPlayerProfessionSkillLines()
     local skillLines = BuildPlayerProfessionSkillLines()
-
     if not skillLines then
         local changed = learnedProfessionSkillLinesReady
         learnedProfessionSkillLines = nil
         learnedProfessionSkillLinesReady = false
-
         return changed
     end
 
     local changed = not learnedProfessionSkillLinesReady
         or not SetsEqual(learnedProfessionSkillLines, skillLines)
+
     learnedProfessionSkillLines = skillLines
     learnedProfessionSkillLinesReady = true
-
     return changed
 end
 
 function addon:EnsurePlayerProfessionSkillLines()
-
     if learnedProfessionSkillLinesReady then
         return false
     end
 
     local changed = self:RefreshPlayerProfessionSkillLines()
-
     if changed then
         self:InvalidateVendorVisibilityCaches()
     end
-
     return changed
 end
 
 function addon:RefreshVendorProfessionVisibilityState(notify)
     local requirementsChanged = self:RefreshSilvermoonProfessionVendorRequirements()
     local professionsChanged = self:RefreshPlayerProfessionSkillLines()
-
     if requirementsChanged or professionsChanged then
         self:InvalidateVendorVisibilityCaches()
-
         if notify then
             self:FireEvent(self.Events.PLAYER_PROFESSIONS_CHANGED)
         end
@@ -516,8 +477,8 @@ end
 
 function addon:ShouldShowVendorForPlayerProfessionFilter(npcId)
     if not npcId then return true end
-    local settings = self.db and self.db.settings
 
+    local settings = self.db and self.db.settings
     if settings and settings.onlyShowLearnedSilvermoonProfessionVendors == false then
         return true
     end
@@ -531,7 +492,6 @@ function addon:ShouldShowVendorForPlayerProfessionFilter(npcId)
     end
 
     local requiredSkillLine = silvermoonProfessionVendorSkillLines[npcId]
-
     if not requiredSkillLine then
         return true
     end
@@ -540,14 +500,13 @@ function addon:ShouldShowVendorForPlayerProfessionFilter(npcId)
 end
 
 function addon:BuildVendorIndex()
-
     if not self.VendorSourceData then
         self:Debug("Cannot build vendor index: VendorSourceData not loaded")
-
         return
     end
 
     local startTime = debugprofilestop()
+
     wipe(self.vendorIndex)
     wipe(self.vendorHierarchy)
     wipe(self.vendorZoneCache)
@@ -557,7 +516,6 @@ function addon:BuildVendorIndex()
     wipe(self.vendorZoneToMapId)
     self.vendorMapVendorsByMapID = nil
     self:InvalidateVendorPinCache()
-
     if self.Filters then
         self.Filters.currencyLookupBuilt = false
         self.Filters.decorCurrencyKeys = nil
@@ -567,6 +525,7 @@ function addon:BuildVendorIndex()
 
     self.PromotionalDecorIds = self.PromotionalDecorIds or {}
     wipe(self.PromotionalDecorIds)
+
     local vendorCount, decorCount = 0, 0
     local knownCostCount, costComponentCount = 0, 0
 
@@ -589,10 +548,8 @@ function addon:BuildVendorIndex()
 
             for _, vendorData in ipairs(vendors) do
                 local npcId = vendorData.npcId
-
                 if npcId then
                     local vendorEntry = self.vendorIndex[npcId]
-
                     if not vendorEntry then
                         local promoSet = GetVendorPromoSet(vendorData)
                         vendorEntry = {
@@ -611,14 +568,12 @@ function addon:BuildVendorIndex()
                         for _, decorId in ipairs(vendorData.decorIds) do
                             if not vendorEntry.decorCostSources[decorId] then
                                 local _, _, _, componentCount = self:GetVendorDecorCostMetadata(vendorData, decorId)
-
                                 if componentCount > 0 then
                                     vendorEntry.decorCostSources[decorId] = vendorData
                                     knownCostCount = knownCostCount + 1
                                     costComponentCount = costComponentCount + componentCount
                                 end
                             end
-
                             if not vendorEntry.decorIdSet[decorId] then
                                 vendorEntry.decorIdSet[decorId] = true
                                 table.insert(vendorEntry.decorIds, decorId)
@@ -659,13 +614,10 @@ function addon:BuildVendorIndex()
             for npcId, zoneInfo in pairs(self.vendorZoneCache) do
                 if zoneInfo.zoneName and not self.vendorZoneToMapId[zoneInfo.zoneName] then
                     local locData = self.NPCLocationData[npcId]
-
                     if locData then
                         local isMultiLoc = type(locData[1]) == "table"
-
                         if isMultiLoc == allowMultiLoc and not (isMultiLoc and #locData > 2) then
                             local entry = isMultiLoc and locData[1] or locData
-
                             if entry.uiMapId then
                                 self.vendorZoneToMapId[zoneInfo.zoneName] = entry.uiMapId
                             end
@@ -685,11 +637,12 @@ function addon:BuildVendorIndex()
     for decorId in pairs(self.PromotionalDecorIds) do
         self:ResolveRecord(decorId)
     end
-
     local enriched = self:EnrichVendorSourceText()
     self.byWordIndexBuilt = false
+
     self.vendorIndexBuilt = true
     self:InvalidateProgressCache()
+
     self:Debug(string.format(
         "Built vendor index: %d vendors, %d decor items, %d known costs/%d components (%d sourceText enriched) in %d ms",
         vendorCount, decorCount, knownCostCount, costComponentCount, enriched,
@@ -704,37 +657,31 @@ end
 
 function addon:GetSortedVendorExpansions()
     local expansions = {}
-
     for expansionKey in pairs(self.vendorHierarchy) do
         table.insert(expansions, expansionKey)
     end
-
     table.sort(expansions, function(a, b)
         return (EXPANSION_ORDER[a] or 0) > (EXPANSION_ORDER[b] or 0)
     end)
-
     return expansions
 end
 
 function addon:GetSortedVendorZones(expansionKey)
     local expData = self.vendorHierarchy[expansionKey]
     if not expData then return {} end
-    local zones = {}
 
+    local zones = {}
     for zoneName in pairs(expData.zones) do
         table.insert(zones, zoneName)
     end
-
     table.sort(zones, function(a, b)
         return self:GetLocalizedZoneName(a) < self:GetLocalizedZoneName(b)
     end)
-
     return zones
 end
 
 function addon:GetVendorsForZone(expansionKey, zoneName)
     local expData = self.vendorHierarchy[expansionKey]
-
     return expData and expData.zones[zoneName] or {}
 end
 
@@ -742,36 +689,37 @@ function addon:GetVendorZoneCollectionProgress(expansionKey, zoneName)
     local cacheKey = expansionKey .. ":" .. zoneName
     local cached = self.vendorZoneProgressCache[cacheKey]
     if cached then return cached.owned, cached.total end
-    local owned, total = self:GetVendorScopeCollectionProgress(self:GetVendorsForZone(expansionKey, zoneName), true)
-    self.vendorZoneProgressCache[cacheKey] = { owned = owned, total = total }
 
+    local owned, total = self:GetVendorScopeCollectionProgress(self:GetVendorsForZone(expansionKey, zoneName), true)
+
+    self.vendorZoneProgressCache[cacheKey] = { owned = owned, total = total }
     return owned, total
 end
 
 function addon:GetVendorExpansionCollectionProgress(expansionKey)
     local cached = self.vendorExpansionProgressCache[expansionKey]
     if cached then return cached.owned, cached.total end
+
     local expData = self.vendorHierarchy[expansionKey]
     if not expData then return 0, 0 end
-    local vendors = {}
 
+    local vendors = {}
     for zoneName in pairs(expData.zones) do
         for _, vendor in ipairs(self:GetVendorsForZone(expansionKey, zoneName)) do
             vendors[#vendors + 1] = vendor
         end
     end
-
     local owned, total = self:GetVendorScopeCollectionProgress(vendors, true)
-    self.vendorExpansionProgressCache[expansionKey] = { owned = owned, total = total }
 
+    self.vendorExpansionProgressCache[expansionKey] = { owned = owned, total = total }
     return owned, total
 end
 
 function addon:GetVendorUniqueCollectionProgress()
     local cached = self.vendorUniqueProgressCache
     if cached then return cached.owned, cached.total end
-    local vendors = {}
 
+    local vendors = {}
     for expansionKey, expData in pairs(self.vendorHierarchy) do
         for zoneName in pairs(expData.zones) do
             for _, vendor in ipairs(self:GetVendorsForZone(expansionKey, zoneName)) do
@@ -782,23 +730,19 @@ function addon:GetVendorUniqueCollectionProgress()
 
     local owned, total = self:GetVendorScopeCollectionProgress(vendors, true)
     self.vendorUniqueProgressCache = { owned = owned, total = total }
-
     return owned, total
 end
 
 function addon:GetVendorCount()
     local count = 0
-
     for _ in pairs(self.vendorIndex) do
         count = count + 1
     end
-
     return count
 end
 
 function addon:IsDecorCollected(decorId)
     local record = self:ResolveRecord(decorId)
-
     return record and record.isCollected or false
 end
 
@@ -806,19 +750,15 @@ function addon:IsVendorDecorResolvable(decorId, requireRecord)
     if self:ResolveRecord(decorId) then return true end
     if requireRecord then return false end
     local isSecret = type(issecretvalue) == "function" and issecretvalue(decorId)
-
     if C_HousingDecor and C_HousingDecor.GetDecorIcon and decorId and not isSecret then
         local icon = C_HousingDecor.GetDecorIcon(decorId)
         if type(icon) == "number" and icon > 0 then return true end
     end
-
     local fallback = self.VendorItemFallback and self.VendorItemFallback[decorId]
-
     return fallback and fallback.name ~= nil
 end
 
 local function AddDecorToProgressSet(progressSet, decorId)
-
     if decorId and addon:ShouldDisplayDecor(decorId) then
         progressSet[decorId] = true
     end
@@ -826,14 +766,12 @@ end
 
 local function CountDecorSet(progressSet, requireRecord)
     local owned, total = 0, 0
-
     for decorId in pairs(progressSet) do
         if addon:IsVendorDecorResolvable(decorId, requireRecord) then
             total = total + 1
             if addon:IsDecorCollected(decorId) then owned = owned + 1 end
         end
     end
-
     return owned, total
 end
 
@@ -845,7 +783,6 @@ local function CountVendorDecorIds(vendorData, requireRecord, decorIds)
     for _, decorId in ipairs(decorIds or (vendorData and vendorData.decorIds) or {}) do
         if addon:ShouldDisplayDecor(decorId) and addon:IsVendorDecorResolvable(decorId, requireRecord) then
             local isOwned = addon:IsDecorCollected(decorId)
-
             if sourcePromoSet and sourcePromoSet[decorId] then
                 promoTotal = promoTotal + 1
                 if isOwned then promoOwned = promoOwned + 1 end
@@ -865,13 +802,11 @@ end
 
 function addon:GetVendorCatalogCollectionProgress(vendorData)
     local owned, total, promoOwned, promoTotal = self:GetVendorCollectionProgress(vendorData)
-
     return owned + promoOwned, total + promoTotal
 end
 
 function addon:GetVendorCatalogCollectionProgressForDecorIds(vendorData, decorIds)
     local owned, total, promoOwned, promoTotal = CountVendorDecorIds(vendorData, nil, decorIds)
-
     return owned + promoOwned, total + promoTotal
 end
 
@@ -880,7 +815,6 @@ function addon:GetVendorScopeCollectionProgress(vendors, requireRecord)
 
     for _, vendorData in ipairs(vendors or {}) do
         local promoSet = GetVendorPromoSet(vendorData)
-
         for _, decorId in ipairs(vendorData and vendorData.decorIds or {}) do
             if not (promoSet and promoSet[decorId]) then
                 AddDecorToProgressSet(regularSet, decorId)
@@ -894,8 +828,7 @@ end
 function addon:GetNPCLocations(npcId)
     local locData = self.NPCLocationData and self.NPCLocationData[npcId]
     if not locData then return nil end
-    if type(locData[1]) == "table" then return locData end  
-
+    if type(locData[1]) == "table" then return locData end
     return { locData }
 end
 
@@ -905,12 +838,10 @@ function addon:GetNPCLocation(npcId)
     if #locations == 1 then return locations[1] end
     local playerFaction = UnitFactionGroup("player") or ""
     local bothFactions = nil
-
     for _, loc in ipairs(locations) do
         if loc.faction == playerFaction then return loc end
         if not loc.faction then bothFactions = bothFactions or loc end
     end
-
     return bothFactions or locations[1]
 end
 
@@ -918,7 +849,6 @@ function addon:GetNPCLocationForZone(npcId, zoneName)
     local locations = zoneName and self:GetNPCLocations(npcId)
     local zoneMapId = locations and #locations > 1 and self.vendorZoneToMapId[zoneName]
     local zoneRootId = zoneMapId and self:GetZoneRootMapID(zoneMapId)
-
     if zoneRootId then
         for _, loc in ipairs(locations) do
             if loc.uiMapId and self:GetZoneRootMapID(loc.uiMapId) == zoneRootId then
@@ -926,13 +856,11 @@ function addon:GetNPCLocationForZone(npcId, zoneName)
             end
         end
     end
-
     return self:GetNPCLocation(npcId)
 end
 
 function addon:GetVendorFaction(npcId, zoneName)
     local locData = self:GetNPCLocationForZone(npcId, zoneName)
-
     return locData and locData.faction
 end
 
@@ -943,13 +871,11 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
 end)
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
-
     if not addon.vendorIndexBuilt then
         addon:BuildVendorIndex()
     else
         addon:EnrichVendorSourceText()
     end
-
     addon:RefreshVendorProfessionVisibilityState(false)
 end)
 

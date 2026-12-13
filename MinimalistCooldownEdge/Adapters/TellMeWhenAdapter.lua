@@ -2,13 +2,16 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("TellMeWhenAdapter")
+
 local pairs, pcall, type = pairs, pcall, type
 local strfind, strmatch = string.find, string.match
 local CreateFrame = CreateFrame
 local hooksecurefunc = hooksecurefunc
+
 local CATEGORY = C.Categories
 local CLASSIFIER_CONSTANTS = C.Classifier
 local TMW = C.Adapter.TellMeWhen
+
 local Registry
 local frameState = addon.frameState
 local timerOptions = setmetatable({}, addon.weakMeta)
@@ -20,17 +23,14 @@ local customAuraButtonAPI
 local InstallNativeAuraButtonHook
 
 local function EnsureRegistry()
-
     if not Registry then
         Registry = MCE:GetModule("TargetRegistry", true)
     end
-
     return Registry
 end
 
 local function IsTellMeWhenIconFrame(frame)
     local name = MCE:GetFrameName(frame)
-
     return type(name) == "string"
         and (strmatch(name, "^TellMeWhen_Group%d+_Icon%d+$") ~= nil
             or strmatch(name, "^TellMeWhen_GlobalGroup%d+_Icon%d+$") ~= nil)
@@ -38,7 +38,6 @@ end
 
 local function IsTellMeWhenCooldownName(name)
     name = MCE:GetNonSecretString(name)
-
     return name ~= nil
         and strfind(name, CLASSIFIER_CONSTANTS.TellMeWhenNamePrefix, 1, true) == 1
         and strfind(name, TMW.CooldownNameFragment, 1, true) ~= nil
@@ -47,6 +46,7 @@ end
 local function GetParentSafe(frame)
     local getParent = MCE:SafeTableGet(frame, "GetParent")
     if type(getParent) ~= "function" then return nil end
+
     local ok, parent = pcall(getParent, frame)
     if not ok or not MCE:CanUseFrameAsTableKey(parent) then return nil end
 
@@ -55,6 +55,7 @@ end
 
 local function GetTellMeWhenAuraButton(cooldown)
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end
+
     local owner = GetParentSafe(cooldown)
     if not owner then return nil end
 
@@ -62,7 +63,6 @@ local function GetTellMeWhenAuraButton(cooldown)
 end
 
 local function IsTellMeWhenCooldown(cooldown)
-
     if not MCE:IsTellMeWhenAvailable() or not cooldown or MCE:IsForbidden(cooldown) then
         return false
     end
@@ -85,6 +85,7 @@ end
 local function ReadAccessibleBoolean(object, methodName)
     local method = object and MCE:SafeTableGet(object, methodName) or nil
     if type(method) ~= "function" then return nil end
+
     local ok, value = pcall(method, object)
     if not ok
        or type(value) ~= "boolean"
@@ -92,59 +93,51 @@ local function ReadAccessibleBoolean(object, methodName)
        or not addon.CanAccessAllValues(value) then
         return nil
     end
-
     return value
 end
 
 local function GetOrCreateTimerOptions(cooldown)
     local options = timerOptions[cooldown]
-
     if not options then
         options = {}
         timerOptions[cooldown] = options
     end
-
     return options
 end
 
 local function CaptureCurrentTimerOptions(cooldown)
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end
+
     local options = GetOrCreateTimerOptions(cooldown)
     local drawSwipe = ReadAccessibleBoolean(cooldown, "GetDrawSwipe")
     local hideNumbers = ReadAccessibleBoolean(cooldown, "GetHideCountdownNumbers")
+
     if drawSwipe ~= nil then options.drawSwipe = drawSwipe end
     if hideNumbers ~= nil then options.hideCountdownNumbers = hideNumbers end
-
     return options
 end
 
 local function RegisterCooldown(cooldown)
-
     if IsTellMeWhenCooldown(cooldown) then
         local auraButton = GetTellMeWhenAuraButton(cooldown)
-
         if auraButton then
             InstallNativeAuraButtonHook(auraButton)
         end
-
         CaptureCurrentTimerOptions(cooldown)
         local registry = EnsureRegistry()
-
         if registry then
             registry:Register(cooldown, CATEGORY.TellMeWhen)
-
             return true
         end
     end
-
     return false
 end
 
 local function RegisterIconCooldowns(icon)
     if not icon or MCE:IsForbidden(icon) then return end
+
     local modules = icon.Modules
     local cooldownModule = modules and modules.IconModule_CooldownSweep or nil
-
     if cooldownModule then
         RegisterCooldown(cooldownModule.cooldown)
         RegisterCooldown(cooldownModule.cooldown2)
@@ -155,7 +148,6 @@ local function RegisterIconCooldowns(icon)
 
     local auraContainerModule = modules and modules.IconModule_AuraContainer or nil
     local auraButtons = auraContainerModule and auraContainerModule.buttons or nil
-
     if type(auraButtons) == "table" then
         for button in pairs(auraButtons) do
             if MCE:CanUseFrameAsTableKey(button) then
@@ -169,6 +161,7 @@ local function ApplyStyleImmediately(cooldown)
     if initializationStyling[cooldown] then return end
     local styleEngine = MCE:GetModule("StyleEngine", true)
     if not (styleEngine and styleEngine:IsEnabled()) then return end
+
     initializationStyling[cooldown] = true
     pcall(styleEngine.ApplyStyle, styleEngine, cooldown, CATEGORY.TellMeWhen)
     initializationStyling[cooldown] = nil
@@ -185,19 +178,17 @@ local function StyleNativeAuraCooldown(cooldown)
 end
 
 local function GetCooldownAPI()
-
     if cooldownProbe then
         local meta = getmetatable(cooldownProbe)
-
         return meta and meta.__index or nil
     end
-
     if type(CreateFrame) ~= "function" then return nil end
+
     local createOk, probe = pcall(CreateFrame, "Cooldown")
     if not createOk or not probe then return nil end
+
     cooldownProbe = probe
     local meta = getmetatable(probe)
-
     return meta and meta.__index or nil
 end
 
@@ -223,6 +214,7 @@ end
 local function InstallTimerOptionHooks()
     local api = GetCooldownAPI()
     if type(api) ~= "table" then return end
+
     local hooks = {
         SetDrawSwipe = { option = "drawSwipe", suppress = "suppressSwipeDraw" },
         SetHideCountdownNumbers = {
@@ -239,7 +231,6 @@ local function InstallTimerOptionHooks()
             local hookOk = pcall(hooksecurefunc, api, methodName, function(cooldown, value)
                 CaptureTimerOption(cooldown, optionKey, value, suppressStateKey)
             end)
-
             cooldownOptionHooksInstalled[methodName] = hookOk
         end
     end
@@ -248,6 +239,7 @@ end
 local function GetCustomAuraButtonAPI(button)
     if customAuraButtonAPI then return customAuraButtonAPI end
     if not MCE:CanUseFrameAsTableKey(button) then return nil end
+
     local metaOk, meta = pcall(getmetatable, button)
     if not metaOk or type(meta) ~= "table" then return nil end
     local api = MCE:SafeTableGet(meta, "__index")
@@ -257,22 +249,21 @@ local function GetCustomAuraButtonAPI(button)
     end
 
     customAuraButtonAPI = api
-
     return customAuraButtonAPI
 end
 
 InstallNativeAuraButtonHook = function(button)
     if durationCooldownHookInstalled then return end
+
     local api = GetCustomAuraButtonAPI(button)
     local setDurationCooldown = api and MCE:SafeTableGet(api, "SetDurationCooldown") or nil
     if type(setDurationCooldown) ~= "function" then return end
-    local hookOk = pcall(hooksecurefunc, api, "SetDurationCooldown", function(button, cooldown)
 
+    local hookOk = pcall(hooksecurefunc, api, "SetDurationCooldown", function(button, cooldown)
         if MCE:SafeTableGet(button, "tmwCooldown") == cooldown then
             StyleNativeAuraCooldown(cooldown)
         end
     end)
-
     durationCooldownHookInstalled = hookOk
 end
 
@@ -282,7 +273,6 @@ local function ScanDomainGroups(groups)
     for _, group in pairs(groups) do
         if group and not MCE:IsForbidden(group) then
             local numIcons = group.numIcons or #group
-
             for iconIndex = 1, numIcons do
                 RegisterIconCooldowns(group[iconIndex])
             end
@@ -298,6 +288,7 @@ end
 
 function Adapter:Rebuild()
     if not MCE:IsTellMeWhenAvailable() then return end
+
     local tellMeWhen = _G.TMW or _G.TellMeWhen
     if type(tellMeWhen) ~= "table" then return end
 
@@ -307,28 +298,22 @@ function Adapter:Rebuild()
 end
 
 function Adapter:TryClaim(cooldown)
-
     if IsTellMeWhenCooldown(cooldown) then
         CaptureCurrentTimerOptions(cooldown)
-
         return CATEGORY.TellMeWhen
     end
-
     return nil
 end
 
 function Adapter:GetTimerOption(cooldown, optionKey)
     local options = MCE:SafeTableGet(timerOptions, cooldown)
     local value
-
     if type(options) == "table" then
         value = options[optionKey]
     end
-
     if type(value) == "boolean" then
         return value
     end
-
     return nil
 end
 

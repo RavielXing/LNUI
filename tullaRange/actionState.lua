@@ -1,15 +1,20 @@
+--------------------------------------------------------------------------------
+-- Action Buttion state queries
+--------------------------------------------------------------------------------
+
 local _, Addon = ...
 
 function Addon.GetActionState(slot)
     local actionType, id = GetActionInfo(slot)
     local isUsable, notEnoughMana
 
+    -- for macros with names that start with a #, we prioritize the OOM
+    -- check using a spell cost strategy over other ones to better
+    -- clarify if the macro is actually usable or not
     if actionType == "macro" then
         local name = GetMacroInfo(id)
-
         if name and name:sub(1, 1) == "#" then
             local spellID = GetMacroSpell(id)
-
             if spellID then
                 isUsable, notEnoughMana = C_Spell.IsSpellUsable(spellID)
             end
@@ -21,7 +26,6 @@ function Addon.GetActionState(slot)
     end
 
     local outOfRange = IsActionInRange(slot) == false
-
     if isUsable then
         return outOfRange and 'oor' or 'normal', outOfRange
     end

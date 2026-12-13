@@ -1,6 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <!-- 顺序有讲究：Core先建库和类表；两个混入（Model、Engine）要在Grid拼类之前登记；滚动条类、格子类Grid里用 -->
     <Script file="Core.lua" />
+    <!-- 短过渡（悬浮窗摘要、右侧面板、菜单的展开收起）：只用Core；菜单、面板运行时才调 -->
+    <Script file="Tween.lua" />
     <!-- 外观资源清单和登录时的缺件检查：主窗、候选框建出来时要问它 -->
     <Script file="Art.lua" />
     <Script file="List\ScrollBar.lua" />

@@ -1,5 +1,5 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
-
 if not Syndicator then
   return
 end
@@ -10,8 +10,10 @@ local CONTAINER_TYPE_TO_MESSAGE = {
   mail = addonTable.Locales.THAT_ITEM_IS_IN_A_MAILBOX,
   void = addonTable.Locales.THAT_ITEM_IS_IN_VOID_STORAGE,
 }
+
 Syndicator.API.RegisterShowItemLocation(function(mode, entity, container, itemLink, searchText)
   local self = {}
+
   addonTable.CallbackRegistry:RegisterCallback("ViewComplete", function()
     addonTable.CallbackRegistry:UnregisterCallback("ViewComplete", self)
     addonTable.CallbackRegistry:TriggerEvent("HighlightIdenticalItems", itemLink)
@@ -31,7 +33,6 @@ Syndicator.API.RegisterShowItemLocation(function(mode, entity, container, itemLi
     else
       addonTable.Dialogs.ShowAcknowledge(CONTAINER_TYPE_TO_MESSAGE[container])
       addonTable.CallbackRegistry:UnregisterCallback("ViewComplete", self)
-
       return
     end
   elseif mode == "guild" then
@@ -43,17 +44,14 @@ Syndicator.API.RegisterShowItemLocation(function(mode, entity, container, itemLi
   elseif mode == "warband" then
     addonTable.CallbackRegistry:TriggerEvent("GuildHide")
     addonTable.CallbackRegistry:TriggerEvent("BagHide")
-
     if addonTable.Config.Get(addonTable.Config.Options.WARBAND_CURRENT_TAB) == 0 then
       addonTable.CallbackRegistry:TriggerEvent("BankShow", tonumber(entity), 0)
     else
       addonTable.CallbackRegistry:TriggerEvent("BankShow", tonumber(entity), tonumber(container))
     end
-
     addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", searchText)
   else
     addonTable.CallbackRegistry:UnregisterCallback("ViewComplete", self)
-
     return
   end
 end)
@@ -61,13 +59,11 @@ end)
 local function SaveSearch(label, search)
   local list = addonTable.Config.Get(addonTable.Config.Options.SAVED_SEARCHES)
   local oldIndex = FindInTableIf(list, function(a) return a.label == label end)
-
   if oldIndex then
     list[oldIndex].search = search
   else
     table.insert(list, {label = label, search = search})
     table.sort(list, function(a, b)
-
       if a.label == b.label then
         return a.search < b.search
       else
@@ -82,7 +78,6 @@ BaganatorSearchWidgetMixin = {}
 function BaganatorSearchWidgetMixin:OnLoad()
   self:SetShown(addonTable.Config.Get(addonTable.Config.Options.SHOW_SEARCH_BOX))
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged",  function(_, settingName)
-
     if settingName == addonTable.Config.Options.SHOW_SEARCH_BOX then
       self:SetShown(addonTable.Config.Get(addonTable.Config.Options.SHOW_SEARCH_BOX))
     end
@@ -90,38 +85,33 @@ function BaganatorSearchWidgetMixin:OnLoad()
 
   self.SearchBox.Instructions:SetWordWrap(false)
   self.SearchBox:HookScript("OnTextChanged", function(_, isUserInput)
-
     if isUserInput and not self.SearchBox:IsInIMECompositionMode() then
       local text = self.SearchBox:GetText()
       addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", text:lower())
     end
-
     if self.SearchBox:GetText() == "" then
       self.SearchBox.Instructions:SetText(addonTable.Utilities.GetRandomSearchesText())
     end
   end)
-
   self.SearchBox:HookScript("OnKeyDown", function(_, key)
-
     if key == "LALT" or key == "RALT" or key == "ALT" then
       addonTable.CallbackRegistry:TriggerEvent("PropagateAlt")
     end
   end)
-
   self.SearchBox:HookScript("OnKeyUp", function(_, key)
-
     if key == "LALT" or key == "RALT" or key == "ALT" then
       addonTable.CallbackRegistry:TriggerEvent("PropagateAlt")
     end
   end)
-
   self.SearchBox.clearButton:SetScript("OnClick", function()
     addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", "")
   end)
 
   addonTable.Gamepad.LinkButtons(self.SearchBox, "Right", self.SavedSearchesButton)
+
   self.GlobalSearchButton:Disable()
   self.GlobalSearchButton.Icon:SetDesaturated(true)
+
   addonTable.CallbackRegistry:RegisterCallback("SearchTextChanged",  function(_, text)
     self.SearchBox:SetText(text)
     self.GlobalSearchButton:SetEnabled(text ~= "")
@@ -134,12 +124,10 @@ function BaganatorSearchWidgetMixin:OnLoad()
 
   self.SavedSearchesButton:SetupMenu(function(menu, rootDescription)
     local list = addonTable.Config.Get(addonTable.Config.Options.SAVED_SEARCHES)
-
     for _, details in ipairs(list) do
       local button = rootDescription:CreateButton(details.label, function()
         addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", details.search)
       end)
-
       if not InCombatLockdown() then
         button:AddInitializer(function(button, description, menu)
           local delete = MenuTemplates.AttachAutoHideButton(button, "transmog-icon-remove")
@@ -149,25 +137,20 @@ function BaganatorSearchWidgetMixin:OnLoad()
           delete:SetScript("OnClick", function()
             local list = addonTable.Config.Get(addonTable.Config.Options.SAVED_SEARCHES)
             local oldIndex = FindInTableIf(list, function(a) return a.label == details.label end)
-
             if oldIndex then
               table.remove(list, oldIndex)
             end
-
             menu:Close()
           end)
-
           MenuUtil.HookTooltipScripts(delete, function(tooltip)
             GameTooltip_SetTitle(tooltip, DELETE);
           end);
         end)
       end
     end
-
     if #list > 0 then
       rootDescription:CreateDivider()
     end
-
     if self.SearchBox:GetText() == "" then
       local text = rootDescription:CreateTitle(GRAY_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.SAVE_SEARCH))
       text:SetTooltip(function(tooltip)
@@ -186,9 +169,9 @@ function BaganatorSearchWidgetMixin:OnLoad()
   end)
 
   addonTable.Skins.AddFrame("SearchBox", self.SearchBox)
+
   addonTable.CallbackRegistry:RegisterCallback("SetButtonsShown", function(_, shown)
     self.showButtons = shown
-
     if self:IsVisible() and self.sideSpacing then
       self:SetSpacing(self.sideSpacing)
     end
@@ -201,11 +184,9 @@ function BaganatorSearchWidgetMixin:OnShow()
 end
 
 function BaganatorSearchWidgetMixin:OnHide()
-
   if self.SearchBox:GetText() ~= "" then
     addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", "")
   end
-
   Syndicator.Search.ClearCache()
 end
 
@@ -222,6 +203,7 @@ function BaganatorSearchWidgetMixin:SetSpacing(sideSpacing)
     self.GlobalSearchButton:SetPoint("LEFT", self.SavedSearchesButton, "RIGHT", 3, 0)
     self.HelpButton:ClearAllPoints()
     self.HelpButton:SetPoint("LEFT", self.GlobalSearchButton, "RIGHT", 3, 0)
+
     self.SavedSearchesButton:Show()
     self.GlobalSearchButton:Show()
     self.HelpButton:Show()
@@ -229,6 +211,7 @@ function BaganatorSearchWidgetMixin:SetSpacing(sideSpacing)
     self.SearchBox:ClearAllPoints()
     self.SearchBox:SetPoint("RIGHT", self:GetParent(), -sideSpacing, 0)
     self.SearchBox:SetPoint("TOPLEFT", self:GetParent(), "TOPLEFT", sideSpacing + addonTable.Constants.ButtonFrameOffset + 5, - 28)
+
     self.SavedSearchesButton:Hide()
     self.GlobalSearchButton:Hide()
     self.HelpButton:Hide()

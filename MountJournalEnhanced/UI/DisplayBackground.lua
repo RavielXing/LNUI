@@ -1,10 +1,10 @@
 local _, ADDON = ...
-local doStrip = false
-ADDON:RegisterUISetting('displayBackground', "original", ADDON.L.SETTING_DISPLAY_BACKGROUND, function(value)
 
+local doStrip = false
+
+ADDON:RegisterUISetting('displayBackground', "original", ADDON.L.SETTING_DISPLAY_BACKGROUND, function(value)
     if ADDON.initialized then
         MountJournal.MountDisplay.YesMountsTex:Show()
-
         if "original" == value and doStrip and MountJournal.MountDisplay.StripTextures then
             MountJournal.MountDisplay:StripTextures()
         elseif "original" == value then
@@ -23,15 +23,16 @@ end, {
     ["blue"] = ICON_TAG_RAID_TARGET_SQUARE3:gsub("^%l", string.upper),
     ["hidden"] = HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_HIDDEN,
 })
+
 ADDON.Events:RegisterCallback("loadUI", function()
     ADDON:ApplySetting('displayBackground', ADDON.settings.ui.displayBackground)
+
     hooksecurefunc("MountJournal_UpdateMountDisplay", function()
         ADDON:ApplySetting('displayBackground', ADDON.settings.ui.displayBackground)
     end)
 end)
 
 ADDON.UI:RegisterUIOverhaulCallback(function(frame)
-
     if frame == MountJournal.MountDisplay then
         doStrip = true
     end

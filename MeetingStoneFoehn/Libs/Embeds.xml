@@ -23,6 +23,8 @@
 
     <!-- 自有界面库：主窗、列表、控件、弹窗、菜单都在这里 -->
     <Include file="FoehnUI-1.0\FoehnUI-1.0.xml" />
+    <!-- 字体库：不依赖别的库，也不被界面库引用（界面库只留了交出新建控件的口子），放哪都行；跟别的插件共用一份时谁先加载谁建实例 -->
+    <Script file="FoehnFont-1.0\FoehnFont-1.0.lua" />
 
     <!--
     <Script file="LibDataBroker-1.1\LibDataBroker-1.1.lua" />

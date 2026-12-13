@@ -1,4 +1,5 @@
 local _, addon = ...
+
 local COLORS = addon.CONSTANTS.COLORS
 
 local function EaseOutQuad(t)
@@ -7,7 +8,6 @@ end
 
 local function EaseOutCubic(t)
     local u = 1 - t
-
     return 1 - u * u * u
 end
 
@@ -28,12 +28,15 @@ local ZOOM_OUT_DURATION = 0.15
 local function ApplyTileIconZoom(tile, progress)
     local icon = tile.icon
     if not icon then return end
+
     local insets = addon.CONSTANTS.TILE_ICON_INSETS
     local w, h = tile:GetWidth(), tile:GetHeight()
     if not IsUsableNumber(w) or not IsUsableNumber(h) or w <= 0 or h <= 0 then return end
+
     local eased = EaseOutCubic(progress)
     local gx = math.min((w - insets.LEFT - insets.RIGHT) * ZOOM_HALF_GROW, ZOOM_MAX_GROW_PX) * eased
     local gy = math.min((h - insets.TOP - insets.BOTTOM) * ZOOM_HALF_GROW, ZOOM_MAX_GROW_PX) * eased
+
     icon:SetPoint("TOPLEFT", insets.LEFT - gx, -(insets.TOP - gy))
     icon:SetPoint("BOTTOMRIGHT", -(insets.RIGHT - gx), insets.BOTTOM - gy)
 end
@@ -48,8 +51,8 @@ local function TileZoomOnUpdate(tile, dt)
     else
         progress = math.max(0, progress - dt / duration)
     end
-
     tile.zoomProgress = progress
+
     ApplyTileIconZoom(tile, progress)
 
     if progress == target then
@@ -60,18 +63,16 @@ end
 function addon:StartTileIconZoom(tile)
     if not tile.icon then return end
     if tile.modelScene and tile.modelScene:IsShown() then return end
+
     tile.zoomTarget = 1
     tile:SetScript("OnUpdate", TileZoomOnUpdate)
 end
 
 function addon:StopTileIconZoom(tile)
-
     if not tile.zoomProgress or tile.zoomProgress == 0 then
         tile.zoomTarget = nil
-
         return
     end
-
     tile.zoomTarget = 0
     tile:SetScript("OnUpdate", TileZoomOnUpdate)
 end
@@ -79,7 +80,6 @@ end
 function addon:ResetTileIconZoom(tile)
     tile:SetScript("OnUpdate", nil)
     tile.zoomTarget = nil
-
     if tile.zoomProgress and tile.zoomProgress > 0 then
         tile.zoomProgress = 0
         ApplyTileIconZoom(tile, 0)
@@ -100,7 +100,6 @@ local function GetStarSize(star)
     local width, height = star:GetSize()
     width = IsUsableNumber(width) and width > 0 and width or 20
     height = IsUsableNumber(height) and height > 0 and height or width
-
     return width, height
 end
 
@@ -112,7 +111,6 @@ local function CreateSpark(host, starSize, dx, dy)
     tex:SetSize(starSize * 0.55, starSize * 0.55)
     tex:SetAlpha(0)
     tex:Hide()
-
     return { tex = tex, dx = dx, dy = dy }
 end
 
@@ -125,11 +123,9 @@ local function ResetStarTwinkleState(twinkle)
 
     for _, spark in ipairs(twinkle.sparks or {}) do
         spark.tex:ClearAllPoints()
-
         if twinkle.star then
             spark.tex:SetPoint("CENTER", twinkle.star, "CENTER", 0, 0)
         end
-
         spark.tex:SetAlpha(0)
         spark.tex:Hide()
     end
@@ -137,10 +133,8 @@ end
 
 local function StarTwinkleOnUpdate(driver, dt)
     local twinkle = driver.twinkle
-
     if not twinkle or not twinkle.star then
         driver:SetScript("OnUpdate", nil)
-
         return
     end
 
@@ -149,8 +143,8 @@ local function StarTwinkleOnUpdate(driver, dt)
     local popProgress = progress < 0.35 and progress / 0.35 or 1 - ((progress - 0.35) / 0.65)
     popProgress = math.max(0, math.min(popProgress, 1))
     twinkle.star:SetAlpha(0.85 + 0.15 * EaseOutQuad(popProgress))
-    local eased = EaseOutCubic(progress)
 
+    local eased = EaseOutCubic(progress)
     for _, spark in ipairs(twinkle.sparks) do
         spark.tex:ClearAllPoints()
         spark.tex:SetPoint("CENTER", twinkle.star, "CENTER", spark.dx * twinkle.starSize * eased, spark.dy * twinkle.starSize * eased)
@@ -166,8 +160,8 @@ end
 
 function addon:PlayStarTwinkle(star, host)
     if not star or not host then return end
-    local twinkle = host.hcStarTwinkle
 
+    local twinkle = host.hcStarTwinkle
     if not twinkle or twinkle.star ~= star then
         self:StopStarTwinkle(host)
         local baseWidth, baseHeight = GetStarSize(star)
@@ -179,11 +173,9 @@ function addon:PlayStarTwinkle(star, host)
             driver = CreateFrame("Frame", nil, host),
         }
         twinkle.driver.twinkle = twinkle
-
         for i, offset in ipairs(SPARK_OFFSETS) do
             twinkle.sparks[i] = CreateSpark(host, twinkle.starSize, offset[1], offset[2])
         end
-
         host.hcStarTwinkle = twinkle
     else
         local baseWidth, baseHeight = GetStarSize(star)
@@ -202,7 +194,6 @@ function addon:StopStarTwinkle(host)
     if twinkle.driver then
         twinkle.driver:SetScript("OnUpdate", nil)
     end
-
     ResetStarTwinkleState(twinkle)
 end
 
@@ -213,16 +204,18 @@ local SELBAR_SETTLE_DURATION = 0.16
 local function GetSelectionBar(anchorParent)
     local bar = anchorParent.hcSelectionBar
     if bar then return bar end
+
     local overlay = CreateFrame("Frame", nil, anchorParent)
     overlay:SetAllPoints()
     overlay:SetFrameLevel(anchorParent:GetFrameLevel() + 10)
+
     local tex = overlay:CreateTexture(nil, "ARTWORK")
     tex:SetWidth(SELBAR_WIDTH)
     tex:SetColorTexture(unpack(COLORS.GOLD))
     tex:Hide()
+
     bar = { overlay = overlay, tex = tex }
     anchorParent.hcSelectionBar = bar
-
     return bar
 end
 
@@ -242,10 +235,12 @@ function addon:PlaySelectionBarStretch(anchorParent, xOffset, fromTop, fromHeigh
 
     local spanTop = math.min(fromTop, toTop)
     local spanHeight = math.max(fromTop + fromHeight, toTop + toHeight) - spanTop
+
     bar.onFinish = onFinish
     bar.animating = true
     ApplySelectionBarRect(bar, xOffset, fromTop, fromHeight)
     bar.tex:Show()
+
     local elapsed = 0
     bar.overlay:SetScript("OnUpdate", function(overlay, dt)
         elapsed = elapsed + dt
@@ -277,6 +272,7 @@ end
 function addon:CancelSelectionBarStretch(anchorParent)
     local bar = anchorParent and anchorParent.hcSelectionBar
     if not bar or not bar.animating then return end
+
     bar.overlay:SetScript("OnUpdate", nil)
     bar.animating = false
     bar.tex:Hide()
@@ -295,37 +291,34 @@ local function SplitIntoChars(text)
     local chars = {}
     local i = 1
     local len = #text
-
     while i <= len do
         local b = text:byte(i)
         local size = (b >= 240 and 4) or (b >= 224 and 3) or (b >= 192 and 2) or 1
         chars[#chars + 1] = text:sub(i, i + size - 1)
         i = i + size
     end
-
     return chars
 end
-
 addon.SplitUTF8Chars = SplitIntoChars
 
 local function BuildShimmerText(state, sweepProgress)
     local base = state.baseColor
     local n = #state.chars
     local center = -SHIMMER_BAND_WIDTH + sweepProgress * (1 + 2 * SHIMMER_BAND_WIDTH)
-    local parts = state.parts
 
+    local parts = state.parts
     for i = 1, n do
         local pos = (i - 0.5) / n
         local intensity = 1 - math.abs(pos - center) / SHIMMER_BAND_WIDTH
         if intensity < 0 then intensity = 0 end
         intensity = intensity ^ 1.5
+
         local r = base[1] + (SHIMMER_HIGHLIGHT[1] - base[1]) * intensity
         local g = base[2] + (SHIMMER_HIGHLIGHT[2] - base[2]) * intensity
         local b = base[3] + (SHIMMER_HIGHLIGHT[3] - base[3]) * intensity
         parts[i] = string.format("|cFF%02x%02x%02x%s",
             math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5), state.chars[i])
     end
-
     parts[n + 1] = "|r"
 
     return table.concat(parts, "", 1, n + 1)
@@ -333,6 +326,7 @@ end
 
 function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
     if fontString.hcShimmer then return end
+
     local state = {
         text = fontString:GetText() or "",
         baseColor = baseColor,
@@ -340,7 +334,9 @@ function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
     }
     state.chars = SplitIntoChars(state.text)
     fontString.hcShimmer = state
+
     if #state.chars == 0 then return end
+
     local driver = CreateFrame("Frame", nil, visibilityFrame)
     local sweepElapsed, tickAccum = 0, 0
 
@@ -351,22 +347,17 @@ function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
 
     local function SweepOnUpdate(_, dt)
         sweepElapsed = sweepElapsed + dt
-
         if sweepElapsed >= SHIMMER_DURATION then
             StopSweep()
-
             return
         end
-
         tickAccum = tickAccum + dt
         if tickAccum < SHIMMER_TICK then return end
         tickAccum = 0
         local progress = sweepElapsed / SHIMMER_DURATION
-
         if state.reverse then
             progress = 1 - progress
         end
-
         fontString:SetText(BuildShimmerText(state, progress))
     end
 
@@ -383,12 +374,10 @@ function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
     end)
 
     visibilityFrame:HookScript("OnHide", function()
-
         if state.ticker then
             state.ticker:Cancel()
             state.ticker = nil
         end
-
         StopSweep()
     end)
 end

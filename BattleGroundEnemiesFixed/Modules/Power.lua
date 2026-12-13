@@ -11,6 +11,7 @@ local UsesClassicArenaUnits = isMopClassic or Data.IsBurningCrusade
 local SupportsArena = Data.SupportsArena
 local ArenaUnitExists = SupportsArena and ArenaUtil.UnitExists
 local After = C_Timer.After
+
 local PowerBarColor = PowerBarColor
 local GetBoundArenaOpponent = BattleGroundEnemies.GetBoundArenaOpponent
 local GetCanonicalUnitName = BattleGroundEnemies.GetCanonicalUnitName
@@ -20,6 +21,7 @@ local issecretvalue = issecretvalue
 local math_random = math.random
 local HunterPowerToken = Data.Classes.HUNTER.Ressource
 local HunterPowerType = HunterPowerToken == "FOCUS" and Enum.PowerType.Focus or Enum.PowerType.Mana
+
 local fullByDefault = {
   MANA = true,
   ENERGY = true,
@@ -28,20 +30,17 @@ local fullByDefault = {
 
 local function isPowerUnit(playerButton, unitID)
   local arenaButton = GetBoundArenaOpponent(BattleGroundEnemies, unitID)
-
   if arenaButton then
     return arenaButton == playerButton
   end
 
   local details = playerButton.PlayerDetails
   local name = details and GetCanonicalUnitName(BattleGroundEnemies, unitID)
-
   return name and name == details.PlayerName
 end
 
 local function setPowerColor(bar, color)
   local r, g, b = color.r, color.g, color.b
-
   if r ~= bar.colorR or g ~= bar.colorG or b ~= bar.colorB then
     bar:SetStatusBarColor(r, g, b)
     bar.colorR, bar.colorG, bar.colorB = r, g, b
@@ -50,70 +49,56 @@ end
 
 local function getPresetPowerToken(class, specData)
   local classData = Data.Classes[class]
-
   if not classData or class == "DRUID" then
     return
   end
-
   if class == "HUNTER" then
     return HunterPowerToken
   end
-
   if specData and specData.Ressource then
     return specData.Ressource
   end
 
   local classPower = classData.Ressource
-
   for _, spec in pairs(classData) do
     if type(spec) == "table" and spec.Ressource ~= classPower then
       return
     end
   end
-
   return classPower
 end
 
 local function applyPresetPower(bar)
   local powerToken = bar.presetPowerToken
   local color = PowerBarColor[powerToken]
-
   if color then
     setPowerColor(bar, color)
   end
-
   bar:SetValue(color and fullByDefault[powerToken] and 1 or 0)
 end
 
 local function updateLivePower(bar, playerButton, unitID, fillOnly)
-
   if not unitID or not isPowerUnit(playerButton, unitID) then
     return
   end
 
   local powerType, powerToken = UnitPowerType(unitID)
-
   if not powerType then
     return
   end
-
   if bar.isHunter then
     powerType, powerToken = HunterPowerType, HunterPowerToken
   end
-
   if not fillOnly or powerType ~= bar.livePowerType or powerToken ~= bar.livePowerToken then
     local color = PowerBarColor[powerToken] or PowerBarColor[powerType]
-
     if not color then
       return
     end
-
     setPowerColor(bar, color)
     bar.livePowerType, bar.livePowerToken = powerType, powerToken
   end
 
   local powerPercent = UnitPowerPercent(unitID, powerType)
-
   if type(powerPercent) ~= "nil" then
     bar:SetValue(powerPercent)
   end
@@ -124,6 +109,7 @@ local generalDefaults = {
   Background = { 0, 0, 0, 0.66 },
   OnlyShowForHealers = false,
 }
+
 local defaultSettings = {
   Enabled = true,
   Parent = "Button",
@@ -138,6 +124,7 @@ local defaultSettings = {
   },
   UseButtonWidthAsWidth = true,
 }
+
 local options = function(location)
   return {}
 end
@@ -174,6 +161,7 @@ end
 local flags = {
   SetZeroHeightWhenDisabled = true,
 }
+
 local power = BattleGroundEnemies:NewButtonModule({
   moduleName = "Power",
   localizedModuleName = L.PowerBar,
@@ -188,10 +176,8 @@ local power = BattleGroundEnemies:NewButtonModule({
 })
 
 local function refreshArenaPowerVisibility(unitID)
-
   for _, playerButton in ipairs(BattleGroundEnemies.Enemies.PlayerList) do
     local arenaIndex = GetArenaOpponentIndex(playerButton)
-
     if arenaIndex and unitID == "arena" .. arenaIndex and playerButton.Power.Enabled then
       playerButton.Power:UpdateArenaVisibility()
       playerButton.Power:UnitIdUpdate(playerButton.unitID)
@@ -211,22 +197,20 @@ end
 function power:AttachToPlayerButton(playerButton)
   playerButton.Power = CreateFrame("StatusBar", nil, playerButton)
   playerButton.Power:SetMinMaxValues(0, 1)
+
   playerButton.Power.Background = playerButton.Power:CreateTexture(nil, "BACKGROUND", nil, 2)
   playerButton.Power.Background:SetAllPoints()
   playerButton.Power.Background:SetTexture("Interface/Buttons/WHITE8X8")
 
   function playerButton.Power:UpdatePower(unitID, fillOnly)
-
     if BattleGroundEnemies.states.testmodeActive then
       self:SetValue(PowerBarColor[self.presetPowerToken] and math_random(0, 100) / 100 or 0)
-
       return
     end
 
     if not self:IsShown() then
       return
     end
-
     if unitID then
       updateLivePower(self, playerButton, unitID, fillOnly)
     else
@@ -236,7 +220,6 @@ function power:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.Power:UnitIdUpdate(unitID)
-
     if unitID then
       self:UpdatePower(unitID)
     end
@@ -244,18 +227,15 @@ function power:AttachToPlayerButton(playerButton)
 
   function playerButton.Power:ShouldShowInArena()
     local arenaIndex = GetArenaOpponentIndex(playerButton)
-
     if UsesClassicArenaUnits and arenaIndex then
       return ArenaUnitExists("arena" .. arenaIndex)
     end
-
     return not arenaIndex or (GetActiveMatchState() == PvPMatchState.Engaged
       and (not IsRetail or ArenaUnitExists("arena" .. arenaIndex)))
   end
 
   function playerButton.Power:UpdateArenaVisibility()
     local shown = not not self:ShouldShowInArena()
-
     if self:IsShown() ~= shown then
       self:SetShown(shown)
       playerButton:UpdateHealthBarLayout()
@@ -263,31 +243,26 @@ function power:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.Power:ApplyRoleHeight(roleID)
-
     if roleID == "HEALER" or not self.config.OnlyShowForHealers then
       self:SetHeight(self.config.Height or 0.01)
     else
       self:SetHeight(0.01)
     end
-
     playerButton:UpdateHealthBarLayout()
   end
 
   function playerButton.Power:SetPowerPreset(specData)
     local details = playerButton.PlayerDetails
     local class = details and details.PlayerClass
-
     if issecretvalue and issecretvalue(class) then
       class = nil
     end
-
     self.isHunter = class == "HUNTER"
     self.presetPowerToken = getPresetPowerToken(class, specData)
   end
 
   function playerButton.Power:RefreshSpecPower(specData)
     self:SetPowerPreset(specData)
-
     if not self.livePowerType then
       applyPresetPower(self)
     end
@@ -300,14 +275,13 @@ function power:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.Power:ApplyAllSettings()
-
     if not self.config then
       return
     end
-
     self:SetHeight(self.config.Height or 0.01)
     self:SetStatusBarTexture(LSM:Fetch("statusbar", self.config.Texture))
     self.Background:SetVertexColor(unpack(self.config.Background))
+
     local preview = BattleGroundEnemies.states.testmodeActive
     local details = playerButton.PlayerDetails
     local specData = details and playerButton:GetSpecData()
@@ -316,13 +290,11 @@ function power:AttachToPlayerButton(playerButton)
     self:SetPowerPreset(currentPreset)
     self:UpdateArenaVisibility()
     applyPresetPower(self)
-
     if not preview then
       self:UnitIdUpdate(playerButton.unitID)
     end
 
     local roleID = (specData and specData.roleID) or (details and details.PlayerRole)
-
     if not (issecretvalue and issecretvalue(roleID)) and roleID then
       self:ApplyRoleHeight(roleID)
     else

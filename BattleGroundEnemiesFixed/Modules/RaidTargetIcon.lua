@@ -1,9 +1,11 @@
 local BattleGroundEnemies = BattleGroundEnemies
 local Data = select(2, ...)
+
 local BackdropTemplateMixin = BackdropTemplateMixin
 local CreateFrame = CreateFrame
 local SetRaidTargetIconTexture = SetRaidTargetIconTexture
 local L = Data.L
+
 local defaultSettings = {
   Enabled = true,
   Parent = "healthBar",
@@ -18,6 +20,7 @@ local defaultSettings = {
   UseButtonHeightAsHeight = true,
   UseButtonHeightAsWidth = true,
 }
+
 local raidTargetIcon = BattleGroundEnemies:NewButtonModule({
   moduleName = "RaidTargetIcon",
   localizedModuleName = L.RaidTargetIcon,
@@ -35,7 +38,6 @@ function raidTargetIcon:AttachToPlayerButton(playerButton)
   playerButton.RaidTargetIcon.Icon:SetAllPoints()
 
   function playerButton.RaidTargetIcon:UpdateRaidTargetIcon(raidTargetIconIndex)
-
     if raidTargetIconIndex then
       SetRaidTargetIconTexture(self.Icon, raidTargetIconIndex)
       self.Icon:Show()
@@ -53,15 +55,12 @@ function raidTargetIcon:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.RaidTargetIcon:ApplyAllSettings()
-
     if not self.config then
       return
     end
-
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
-
     self:UpdateRaidTargetIcon()
   end
 

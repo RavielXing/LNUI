@@ -2,11 +2,12 @@ local _, ADDON = ...
 
 local function CreateContextMenu(_, rootDescription, mountId)
     rootDescription:SetTag("MENU_MOUNT_COLLECTION_MOUNT");
+
     local _, spellId, _, active, isUsable, _, _, _, _, _, isCollected, menuMountID = ADDON.Api:GetMountInfoByID(mountId)
+
     local text;
     local checkEnabled = false;
     local needsFanfare = C_MountJournal.NeedsFanfare(menuMountID);
-
     if needsFanfare then
         text = UNWRAP;
     elseif active then
@@ -17,11 +18,9 @@ local function CreateContextMenu(_, rootDescription, mountId)
     end
 
     local mountButton = rootDescription:CreateButton(text, function()
-
         if needsFanfare then
             ADDON.Api:SetSelected(menuMountID)
         end
-
         MountJournalMountButton_UseMount(menuMountID);
     end);
 
@@ -34,7 +33,6 @@ local function CreateContextMenu(_, rootDescription, mountId)
         local button = rootDescription:CreateButton(isFavorite and BATTLE_PET_UNFAVORITE or BATTLE_PET_FAVORITE, function()
             ADDON.Api:SetIsFavoriteByID(menuMountID, not isFavorite)
         end);
-
         button:SetEnabled(isCollected and canFavorite)
     end
 

@@ -1,10 +1,3 @@
--- Overlay for loot frame.
-
-----------------------------
--- UpdateIcon functions   --
-----------------------------
-
-
 function LootFrame_CIMIUpdateIcon(self)
     if not self then return end
     if not CIMI_CheckOverlayIconEnabled() then
@@ -19,12 +12,6 @@ function LootFrame_CIMIUpdateIcon(self)
     end
 end
 
-
-------------------------
--- Function hooks     --
-------------------------
-
-
 function UpdateLootButtons()
     for _, frame in next, LootFrame.ScrollBox.view.frames do
         if frame.Item then
@@ -38,22 +25,13 @@ function UpdateLootButtons()
 end
 CanIMogIt.eventFrame:AddSmartEvent(UpdateLootButtons, {"LOOT_OPENED"})
 
-
-------------------------
--- Event functions    --
-------------------------
-
-
--- From ls: Toasts
 local LOOT_ITEM_PATTERN = LOOT_ITEM_SELF:gsub("%%s", "(.+)")
 local LOOT_ITEM_PUSHED_PATTERN = LOOT_ITEM_PUSHED_SELF:gsub("%%s", "(.+)")
 local LOOT_ITEM_MULTIPLE_PATTERN = LOOT_ITEM_SELF_MULTIPLE:gsub("%%s", "(.+)")
 local LOOT_ITEM_PUSHED_MULTIPLE_PATTERN = LOOT_ITEM_PUSHED_SELF_MULTIPLE:gsub("%%s", "(.+)")
 local PLAYER_NAME = UnitName("player")
 
-
 local function ChatMessageLootEvent(event, message, _, _, _, target)
-    -- Get the item link from the CHAT_MSG_LOOT event.
     if event ~= "CHAT_MSG_LOOT" then return end
     if not target then return end
     local player_name = strsplit("-", target)
@@ -79,10 +57,7 @@ local function ChatMessageLootEvent(event, message, _, _, _, target)
         end
     end
 
-    -- Remove the cache for this item
     CanIMogIt.cache:RemoveItem(link)
 end
 
--- FIXME
--- CanIMogIt.eventFrame:AddOverlayEventFunction(ChatMessageLootEvent)
 CanIMogIt:RegisterMessage("OptionUpdate", ChatMessageLootEvent)

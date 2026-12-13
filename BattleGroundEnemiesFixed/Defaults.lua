@@ -1,8 +1,10 @@
 local Data = select(2, ...)
+
 local allieDefaults15man = {
   Enabled = true,
   minPlayerCount = 6,
   maxPlayerCount = 15,
+
   Position_X = 181.70324040547709,
   Position_Y = 622.80451511953288,
   BarWidth = 185,
@@ -12,9 +14,11 @@ local allieDefaults15man = {
   BarColumns = 1,
   BarHorizontalGrowdirection = "rightwards",
   BarHorizontalSpacing = 2,
+
   PlayerCount = {
     Enabled = true,
   },
+
   ButtonModules = {
     CastBar = {
       Enabled = false,
@@ -214,12 +218,16 @@ local allieDefaults15man = {
       },
     },
   },
+
   Framescale = 1,
+
 }
+
 local enemyDefault15man = {
   Enabled = true,
   minPlayerCount = 6,
   maxPlayerCount = 15,
+
   Position_X = 789.95626985270064,
   Position_Y = 629.56068247425719,
   BarWidth = 185,
@@ -229,9 +237,11 @@ local enemyDefault15man = {
   BarColumns = 1,
   BarHorizontalGrowdirection = "rightwards",
   BarHorizontalSpacing = 2,
+
   PlayerCount = {
     Enabled = true,
   },
+
   ButtonModules = {
     CastBar = {
       Enabled = false,
@@ -431,8 +441,10 @@ local enemyDefault15man = {
       },
     },
   },
+
   Framescale = 1,
 }
+
 Data.defaultSettings = {
   profile = {
     Locked = false,
@@ -442,16 +454,20 @@ Data.defaultSettings = {
     DebugToSV_ResetOnPlayerLogin = false,
     DebugToChat = false,
     DebugToChat_AddTimestamp = false,
+
     DisableArenaFramesInArena = true,
     DisableArenaFramesInBattleground = true,
+
     DisableRaidFramesInArena = true,
     DisableRaidFramesInBattleground = true,
+
     MyTarget_Color = { 1, 1, 1, 1 },
     MyTarget_BorderSize = 2,
     MyFocus_Color = { 0, 0.988235294117647, 0.729411764705882, 1 },
     MyFocus_BorderSize = 2,
     EnableMouseWheelPlayerTargeting = false,
     ConvertCyrillic = true,
+
     PlayerCount = {
       Text = {
         FontSize = 14,
@@ -459,13 +475,16 @@ Data.defaultSettings = {
         JustifyH = "LEFT",
       },
     },
+
     RoleSortingOrder = "HEALER_TANK_DAMAGER",
     AllySorting = "ROLE",
     EnemySorting = "CLASS",
+
     Cooldown = {
       ShowNumber = true,
       DrawSwipe = true,
     },
+
     Text = {
       Font = "Friz Quadrata TT",
       FontColor = { 241 / 255, 241 / 255, 241 / 255, 1 },
@@ -475,6 +494,7 @@ Data.defaultSettings = {
       ShadowOffsetX = 1,
       ShadowOffsetY = -1,
     },
+
     RBG = {
       TargetCalling_SetMark = false,
       TargetCalling_NotificationEnable = false,
@@ -483,9 +503,12 @@ Data.defaultSettings = {
       EnemiesTargetingAllies_Enabled = false,
       EnemiesTargetingAllies_Amount = 5,
     },
+
     Enemies = {
       Enabled = true,
+
       CustomPlayerCountConfigsEnabled = false,
+
       RangeIndicator_Enabled = true,
       RangeIndicator_Range = 40,
       RangeIndicator_Range_InCombat = 30,
@@ -493,19 +516,23 @@ Data.defaultSettings = {
       RangeIndicator_Alpha = 0.35,
       RangeIndicator_Everything = true,
       RangeIndicator_Frames = {},
+
       ActionButtonUseKeyDown = false,
       UseClique = false,
+
       LeftButtonType = "Target",
       LeftButtonValue = "",
       RightButtonType = "Focus",
       RightButtonValue = "",
       MiddleButtonType = "Custom",
       MiddleButtonValue = "",
+
       playerCountConfigs = {
         {
           Enabled = true,
           minPlayerCount = 1,
           maxPlayerCount = 5,
+
           Position_X = 773.07134615562973,
           Position_Y = 607.63179228739318,
           BarWidth = 185,
@@ -515,9 +542,11 @@ Data.defaultSettings = {
           BarColumns = 1,
           BarHorizontalGrowdirection = "rightwards",
           BarHorizontalSpacing = 5,
+
           PlayerCount = {
             Enabled = true,
           },
+
           ButtonModules = {
             CastBar = {
               Enabled = true,
@@ -721,13 +750,16 @@ Data.defaultSettings = {
               },
             },
           },
+
           Framescale = 1,
+
         },
         enemyDefault15man,
         {
           Enabled = true,
           minPlayerCount = 16,
           maxPlayerCount = 40,
+
           Position_X = 686.13305588747608,
           Position_Y = 591.39314725314034,
           BarWidth = 160,
@@ -737,9 +769,11 @@ Data.defaultSettings = {
           BarColumns = 3,
           BarHorizontalGrowdirection = "rightwards",
           BarHorizontalSpacing = 2,
+
           PlayerCount = {
             Enabled = true,
           },
+
           ButtonModules = {
             CastBar = {
               Enabled = false,
@@ -943,16 +977,21 @@ Data.defaultSettings = {
               },
             },
           },
+
           Framescale = 0.8,
         },
       },
+
       customPlayerCountConfigs = {
         ["**"] = enemyDefault15man,
       },
     },
+
     Allies = {
       Enabled = true,
+
       CustomPlayerCountConfigsEnabled = false,
+
       RangeIndicator_Enabled = true,
       RangeIndicator_Range = 40,
       RangeIndicator_Range_InCombat = 40,
@@ -960,19 +999,23 @@ Data.defaultSettings = {
       RangeIndicator_Alpha = 0.55,
       RangeIndicator_Everything = true,
       RangeIndicator_Frames = {},
+
       ActionButtonUseKeyDown = false,
       UseClique = false,
+
       LeftButtonType = "Target",
       LeftButtonValue = "",
       RightButtonType = "Focus",
       RightButtonValue = "",
       MiddleButtonType = "Custom",
       MiddleButtonValue = "",
+
       playerCountConfigs = {
         {
           Enabled = true,
           minPlayerCount = 1,
           maxPlayerCount = 5,
+
           Position_X = 200,
           Position_Y = 600,
           BarWidth = 185,
@@ -982,9 +1025,11 @@ Data.defaultSettings = {
           BarColumns = 1,
           BarHorizontalGrowdirection = "rightwards",
           BarHorizontalSpacing = 5,
+
           PlayerCount = {
             Enabled = true,
           },
+
           ButtonModules = {
             CastBar = {
               Enabled = true,
@@ -1186,13 +1231,16 @@ Data.defaultSettings = {
               },
             },
           },
+
           Framescale = 1,
+
         },
         allieDefaults15man,
         {
           Enabled = true,
           minPlayerCount = 16,
           maxPlayerCount = 40,
+
           Position_X = 36.854835989481217,
           Position_Y = 583.5409698067815,
           BarWidth = 160,
@@ -1202,9 +1250,11 @@ Data.defaultSettings = {
           BarColumns = 3,
           BarHorizontalGrowdirection = "rightwards",
           BarHorizontalSpacing = 2,
+
           PlayerCount = {
             Enabled = true,
           },
+
           ButtonModules = {
             CastBar = {
               Enabled = false,
@@ -1406,19 +1456,22 @@ Data.defaultSettings = {
               },
             },
           },
+
           Framescale = 0.8,
         },
       },
       customPlayerCountConfigs = {
-        ["**"] = allieDefaults15man, 
+        ["**"] = allieDefaults15man,
       },
     },
+
     ButtonModules = {},
   },
   global = {
     PlayerHistory = {},
   },
 }
+
 Data.legacyProfileDefaults = {
   DisableArenaFramesInArena = false,
   DisableArenaFramesInBattleground = false,
@@ -1457,6 +1510,7 @@ Data.legacyProfileDefaults = {
     },
   },
 }
+
 Data.newInstallProfileDefaults = {
   DisableArenaFramesInArena = false,
   DisableArenaFramesInBattleground = false,

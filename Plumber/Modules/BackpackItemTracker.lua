@@ -3,56 +3,74 @@ local API = addon.API;
 local L = addon.L;
 local TooltipFrame = addon.SharedTooltip;
 local UpgradeCurrencies = addon.ItemUpgradeConstant.Crests;
-local ENABLE_THIS_MODULE = false;
-local HIDE_ZERO_COUNT_ITEM = true;
-local USE_CONSISE_TOOLTIP = true;
-local TRACK_UPGRADE_CURRENCY = true;
-local TRACK_HOLIDAY_ITEM = true;
+
+local ENABLE_THIS_MODULE = false;        --DB.BackpackItemTracker
+local HIDE_ZERO_COUNT_ITEM = true;      --DB.HideZeroCountItem      Dock items inside a flyout menu
+local USE_CONSISE_TOOLTIP = true;       --DB.ConciseTokenTooltip
+local TRACK_UPGRADE_CURRENCY = true;    --DB.TrackItemUpgradeCurrency
+local TRACK_HOLIDAY_ITEM = true;        --DB.TrackHolidayItem
 local INSIDE_SEPARATE_BAG = false;
+
 local BAG_FUNC_HOOKED = false;
+
 local FORMAT_ITEM_UNIQUE_MULTIPLE = ITEM_UNIQUE_MULTIPLE or "Unique (%d)";
 local PATTERN_UNIQUE_COUNT = string.gsub(FORMAT_ITEM_UNIQUE_MULTIPLE, "[()]", "%%%1");
 PATTERN_UNIQUE_COUNT = string.gsub(PATTERN_UNIQUE_COUNT, "%%d", "(%%d+)");
+
 local GetColorizedItemName = API.GetColorizedItemName;
+
 local CursorHasItem = CursorHasItem;
 local ClearCursor = ClearCursor;
 local GetCursorInfo = GetCursorInfo;
 local GetItemCount = C_Item.GetItemCount;
+--local GetItemUniquenessByID = C_Item.GetItemUniquenessByID;     --Only returns True for equipment, not items with Unique (10)
 local GetItemIconByID = C_Item.GetItemIconByID;
 local GetItemMaxStackSizeByID = C_Item.GetItemMaxStackSizeByID;
 local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 local GetItemTooltipInfo = C_TooltipInfo.GetItemByID;
 local type = type;
 local tonumber = tonumber;
+
 local ExcludeFromSave = {};
 local CurrentPinnedItems = {};
 local HolidayItems = {
-	lunarfestival = 21100,
-	loveintheair = 49927,
-	noblegarden = 44791,
-	midsummer = 23247,
-	brewfest = 37829,
-	hallowsendend = 33226,
+	--Holidays:
+	lunarfestival = 21100,      --Coin of Ancestry
+	loveintheair = 49927,       --Love Token
+	noblegarden = 44791,        --Noblegarden Chocolate
+	--childrensweek
+	midsummer = 23247,          --Burning Blossom
+	brewfest = 37829,           --Brewfest Prize Token
+	hallowsendend = 33226,      --Tricky Treat
+	--winterveil
 };
+
 local Def = {
 	MaxCustomItems = 6,
+
 	TrayButtonIconSize = 12,
 	TrayButtonGap = 8,
 	TrayButtonHeight = 20,
 	TrayButtonIconTextGap = 2,
 	TrayButtonIconPosition = "RIGHT",
-	TrayFrameHeightBase = 16,
+
+	TrayFrameHeightBase = 16, --Single Row
 	TrayFrameMinWidth = 32,
 	TrayFrameMaxWidth = 384,
 	TrayFrameSidePadding = 8,
 	TrayFrameWidthThreshold = 240,
+
 	BorderShrink = 2,
 	RecpetorMinWidth = 128,
 };
+
+
 local EL = CreateFrame("Frame");
 EL:RegisterEvent("PLAYER_ENTERING_WORLD");
-local UseSpecialTooltip = {};
-local InitializeModule;
+
+local UseSpecialTooltip = {};   --item/currency that use a custom tooltip
+local InitializeModule;         --will be defined later
+
 local CrestUtil = {};
 CrestUtil.watchedCurrrencies = {};
 
@@ -64,32 +82,26 @@ function CrestUtil:GetBestCrestName(colorized)
 	for tier = 1, numTiers do
 		currencyID = UpgradeCurrencies[tier];
 		info = GetCurrencyInfo(currencyID);
-
 		if info and info.discovered then
 			name = info.name;
-
 			if colorized then
 				name = API.ColorizeTextByQuality(name, info.quality);
 			end
-
 			return name
 		end
 	end
 
 	name = NONE or "None";
-
 	if colorized then
 		name = "|cffffffff"..name.."|r"
 	end
-
 	return name
 end
 
 function CrestUtil:GetBestCrestForPlayer()
-
+	--return the highest tier
 	if not TRACK_UPGRADE_CURRENCY then
 		EL:UnregisterEvent("CURRENCY_DISPLAY_UPDATE");
-
 		return
 	end
 
@@ -100,7 +112,6 @@ function CrestUtil:GetBestCrestForPlayer()
 	for tier = 1, numTiers do
 		currencyID = UpgradeCurrencies[tier];
 		info = GetCurrencyInfo(currencyID);
-
 		if info and info.discovered then
 			bestTier = numTiers - tier + 1;
 			bestCurrencyID = currencyID;
@@ -109,16 +120,14 @@ function CrestUtil:GetBestCrestForPlayer()
 	end
 
 	self.watchedCurrrencies = {};
-
 	if bestTier < numTiers then
+		--if there is an undiscovered tier above the player's best tier, listen to Events for update
 		local temp = "";
-
 		for tier = bestTier + 1, numTiers do
 			currencyID = UpgradeCurrencies[tier];
 			temp = temp .. " "..currencyID;
 			self.watchedCurrrencies[currencyID] = true;
 		end
-
 		EL:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
 	else
 		EL:UnregisterEvent("CURRENCY_DISPLAY_UPDATE");
@@ -126,6 +135,8 @@ function CrestUtil:GetBestCrestForPlayer()
 
 	return bestCurrencyID
 end
+
+
 do
 	for _, id in pairs(HolidayItems) do
 		ExcludeFromSave[id] = true;
@@ -137,6 +148,7 @@ do
 	end
 end
 
+
 local TrackerFrame = CreateFrame("Frame", nil, UIParent);
 TrackerFrame.list = {};
 TrackerFrame.numCustomItems = 0;
@@ -145,7 +157,9 @@ TrackerFrame:EnableMouse(true);
 TrackerFrame:SetFrameStrata("HIGH");
 TrackerFrame:SetFixedFrameStrata(true);
 TrackerFrame:Hide();
-local SettingsFrame = {};
+
+local SettingsFrame = {};    --frame created on-use
+
 local ItemDataProvider = {};
 ItemDataProvider.counts = {};
 ItemDataProvider.maxQuantities = {};
@@ -153,9 +167,8 @@ ItemDataProvider.bondingTexts = {};
 ItemDataProvider.expirationTexts = {};
 
 function ItemDataProvider:GetItemCount(itemID, overwrite)
-
 	if (not self.counts[itemID]) or overwrite then
-		self.counts[itemID] = GetItemCount(itemID, true, false, true, true);
+		self.counts[itemID] = GetItemCount(itemID, true, false, true, true);   --includeBank/ReagentBank/WarBank
 	end
 
 	return self.counts[itemID]
@@ -177,12 +190,12 @@ function ItemDataProvider:UpdateItemCount()
 	local count;
 	self.zeroCountItems = {};
 	self.ownedItems = {};
+
 	local totalZero = 0;
 	local totalOwned = 0;
 
 	for _, itemID in ipairs(TrackerFrame.list) do
 		count = self:GetItemCount(itemID, true);
-
 		if count == 0 and not ExcludeFromSave[itemID] then
 			totalZero = totalZero + 1;
 			self.zeroCountItems[totalZero] = itemID;
@@ -201,22 +214,20 @@ function ItemDataProvider:CacheItemInfo(id)
 	if type(id) == "number" then
 		local data = GetItemTooltipInfo(id);
 		local maxQuantity;
-
 		if data and data.lines then
 			for i, line in ipairs(data.lines) do
-				if line.bonding then
+				if line.bonding then   --Bonding: 5(BLZ), 6(on-pick-up)
 					if line.bonding == 6 then
 						self.bondingTexts[id] = ITEM_SOULBOUND or "Soulbound";
 					else
 						if line.bonding == 5 then
-							self.bondingTexts[id] = "|cff82c5ff".. (ITEM_BNETACCOUNTBOUND or "Blizzard Account Bound") .."|r";
+							self.bondingTexts[id] = "|cff82c5ff".. (ITEM_BNETACCOUNTBOUND or "Blizzard Account Bound") .."|r";  --BATTLENET_FONT_COLOR
 						else
 							self.bondingTexts[id] = line.leftText;
 						end
 					end
 				elseif not maxQuantity then
 					maxQuantity = string.match(line.leftText, PATTERN_UNIQUE_COUNT);
-
 					if maxQuantity then
 						self.maxQuantities[id] = tonumber(maxQuantity);
 					end
@@ -243,7 +254,6 @@ function ItemDataProvider:RequestAllItemData()
 end
 
 function ItemDataProvider:CacheAllItems()
-
 	for i, id in ipairs(TrackerFrame.list) do
 		self:CacheItemInfo(id);
 	end
@@ -251,21 +261,17 @@ end
 
 function ItemDataProvider:GetMaxQuantity(itemID)
 	self:CacheItemInfo(itemID);
-
 	return self.maxQuantities[itemID] or 0
 end
 
 function ItemDataProvider:GetBondingText(itemID)
 	self:CacheItemInfo(itemID);
-
 	return self.bondingTexts[itemID]
 end
 
 function ItemDataProvider:GetExpirationText(itemID)
-
 	if self.expirationTexts[itemID] then
 		local info = self.expirationTexts[itemID];
-
 		if type(info == "function") then
 			return info(info)
 		else
@@ -283,7 +289,6 @@ local function ShowButtonTooltip(owner, itemID, currencyID)
 
 	if currencyID then
 		local tooltip = TooltipFrame;
-
 		if UseSpecialTooltip[currencyID] then
 			tooltip:SetOwner(owner, "ANCHOR_RIGHT");
 			TooltipFrame:DisplayUpgradeCurrencies();
@@ -292,43 +297,39 @@ local function ShowButtonTooltip(owner, itemID, currencyID)
 			tooltip:SetCurrencyByID(currencyID);
 			tooltip:Show();
 		end
-
 		return
 	end
+
 
 	if USE_CONSISE_TOOLTIP then
 		local tooltip = TooltipFrame;
 		tooltip:SetOwner(owner, "ANCHOR_RIGHT");
-		local itemName = GetColorizedItemName(itemID);
 
+		local itemName = GetColorizedItemName(itemID);
 		if itemName then
 			tooltip:AddLeftLine(itemName, 1, 1, 1, true, nil, 1);
 			local bonding = ItemDataProvider:GetBondingText(itemID);
-
 			if bonding then
 				tooltip:AddLeftLine(bonding, 1, 1, 1, true);
 			end
 
 			local maxQuantity = ItemDataProvider:GetMaxQuantity(itemID);
-
 			if maxQuantity > 0 then
 				tooltip:AddLeftLine(string.format(FORMAT_ITEM_UNIQUE_MULTIPLE, maxQuantity), 1, 1, 1, true);
 			end
 
 			local expirationText = ItemDataProvider:GetExpirationText(itemID);
-
 			if expirationText then
 				tooltip:AddLeftLine(expirationText, 1, 0.5, 0.25, true);
 			end
 
 			local numInBags = GetItemCount(itemID);
 			local numTotal = GetItemCount(itemID, true, false, true, true);
-
 			if numInBags ~= numTotal then
 				local _total, delta;
+
 				_total = GetItemCount(itemID, true, false, false, false);
 				delta = _total - numInBags;
-
 				if delta > 0 then
 					tooltip:AddLeftLine(BANK, 1, 0.82, 0);
 					tooltip:AddRightLine(delta, 1, 1, 1);
@@ -336,7 +337,6 @@ local function ShowButtonTooltip(owner, itemID, currencyID)
 
 				_total = GetItemCount(itemID, false, false, true, false);
 				delta = _total - numInBags;
-
 				if delta > 0 then
 					tooltip:AddLeftLine(REAGENT_BANK, 1, 0.82, 0);
 					tooltip:AddRightLine(delta, 1, 1, 1);
@@ -344,7 +344,6 @@ local function ShowButtonTooltip(owner, itemID, currencyID)
 
 				_total = GetItemCount(itemID, false, false, false, true);
 				delta = _total - numInBags;
-
 				if delta > 0 then
 					tooltip:AddLeftLine(ACCOUNT_BANK_PANEL_TITLE, 1, 0.82, 0);
 					tooltip:AddRightLine(delta, 1, 1, 1);
@@ -355,29 +354,43 @@ local function ShowButtonTooltip(owner, itemID, currencyID)
 		else
 			tooltip:Hide();
 		end
-
 		return
 	else
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(owner, "ANCHOR_RIGHT");
 		tooltip:SetItemByID(itemID);
 		tooltip:Show();
-
 		return
 	end
 end
 
+
 local DragUtil = CreateFrame("Frame");
 DragUtil.GetCursorPositon = GetCursorPosition;
 
+--[[
 function DragUtil.OnUpdate_WatchDragging(self, elapsed)
+	--Watch X Offset
 	self.t = self.t + elapsed;
+	if self.t > 0.016 then
+		self.t = 0;
+		self.x, self.y = self.GetCursorPositon();
+		self.deltaX = self.x - self.fromX;
+		if self.deltaX > 4 or self.deltaX < -4 then
+			self:SetScript("OnUpdate", nil);
+			self:StartDragging();
+		end
+	end
+end
+--]]
 
+function DragUtil.OnUpdate_WatchDragging(self, elapsed)
+	--Watch Y Offset
+	self.t = self.t + elapsed;
 	if self.t > 0.016 then
 		self.t = 0;
 		self.x, self.y = self.GetCursorPositon();
 		self.deltaY = self.y - self.fromY;
-
 		if self.deltaY > 4 or self.deltaY < -4 then
 			self:SetScript("OnUpdate", nil);
 			self:StartDragging();
@@ -394,13 +407,13 @@ end
 
 function DragUtil.OnUpdate_OnDragging(self, elapsed)
 	self.t = self.t + elapsed;
-
 	if self.t > 0.1 then
 		self.t = 0;
 		self.x, self.y = self.GetCursorPositon();
 		self.x = self.x * self.scaleReciprocal;
 		self.y = self.y * self.scaleReciprocal;
-		local newIndex;
+
+		local newIndex;  --move to the left of button #index
 
 		for i = 1, self.numPos do
 			if self.y > self.positions[i] then
@@ -410,21 +423,52 @@ function DragUtil.OnUpdate_OnDragging(self, elapsed)
 		end
 
 		if not newIndex then
-			newIndex = self.numPos + 1;
+			newIndex = self.numPos + 1; --to the bottom
 		end
 
 		SettingsFrame:SetButtonNewPosition(newIndex);
 	end
 end
 
+--[[
 function DragUtil:StartDragging()
-	SettingsFrame:StartArranging(self.object);
+	--Horizontal
+	TrackerFrame:StartArranging(self.object);
+
+	--Get position table
 	self.positions = {};
-	self.numPos = #SettingsFrame.customList;
+	self.numPos = #TrackerFrame.list;
 	self.scaleReciprocal = 1 / UIParent:GetEffectiveScale();
+
 	self.fromX, self.fromY = self.GetCursorPositon();
 	self.fromX = self.fromX*self.scaleReciprocal;
 	self.fromY = self.fromY*self.scaleReciprocal;
+
+	local bagScale = TrackerFrame:GetEffectiveScale();
+	local x;
+
+	for i = 1, self.numPos do
+		x = TrackerFrame.TrayButtons[i]:GetCenter();
+		self.positions[i] = x * self.scaleReciprocal * bagScale;    --When UI Scale is too large, the game may reduce the ContainerFrame's scale, so we need to compensate that
+	end
+
+	self.t = 0;
+	self:SetScript("OnUpdate", self.OnUpdate_OnDragging);
+end
+--]]
+
+function DragUtil:StartDragging()
+	SettingsFrame:StartArranging(self.object);
+
+	--Get position table
+	self.positions = {};
+	self.numPos = #SettingsFrame.customList;
+	self.scaleReciprocal = 1 / UIParent:GetEffectiveScale();
+
+	self.fromX, self.fromY = self.GetCursorPositon();
+	self.fromX = self.fromX*self.scaleReciprocal;
+	self.fromY = self.fromY*self.scaleReciprocal;
+
 	local bagScale = TrackerFrame:GetEffectiveScale();
 	local x, y;
 
@@ -443,8 +487,10 @@ end
 
 function DragUtil:StopArranging()
 	self:SetScript("OnUpdate", nil);
+	--TrackerFrame:StopArranging();
 	SettingsFrame:StopArranging();
 end
+
 
 local function UpdateFrameSize_Modified(self, extraHeight)
 	local height = self:CalculateHeight();
@@ -452,11 +498,9 @@ local function UpdateFrameSize_Modified(self, extraHeight)
 end
 
 local function UpdateFrameSize_Callback(self)
-
 	if not TrackerFrame:IsPlacedInsideBag() then
 		return
 	end
-
 	local extraHeight = TrackerFrame:CalculateHeight();
 	UpdateFrameSize_Modified(self, extraHeight);
 end
@@ -476,11 +520,9 @@ local function UpdateCurrencyFrames_Modified(self, extraHeight)
 end
 
 local function UpdateCurrencyFrames_Callback(self)
-
 	if not TrackerFrame:IsPlacedInsideBag() then
 		return
 	end
-
 	local extraHeight = TrackerFrame:CalculateHeight();
 	UpdateCurrencyFrames_Modified(self, extraHeight);
 end
@@ -494,10 +536,12 @@ end
 function SettingsFrame.OnChanged(manual)
 	local db = PlumberDB;
 	if not db then return end;
+
 	HIDE_ZERO_COUNT_ITEM = db.HideZeroCountItem;
 	USE_CONSISE_TOOLTIP = db.ConciseTokenTooltip;
 	TRACK_UPGRADE_CURRENCY = db.TrackItemUpgradeCurrency;
 	TRACK_HOLIDAY_ITEM = db.TrackHolidayItem;
+
 	local insideSeparateBag = db.TrackerBarInsideSeparateBag;
 
 	if insideSeparateBag then
@@ -519,12 +563,14 @@ function SettingsFrame.OnChanged(manual)
 	end
 
 	INSIDE_SEPARATE_BAG = insideSeparateBag;
+
 	TrackerFrame:RequestUpdate(manual);
 end
 
 local function OptionButton_TrackItemUpgradeCurrency_OnClick()
 	local db = PlumberDB;
 	if not db then return end;
+
 	TRACK_UPGRADE_CURRENCY = db.TrackItemUpgradeCurrency;
 	InitializeModule();
 end
@@ -535,6 +581,7 @@ local function OptionButton_TrackItemUpgradeCurrency_OnEnter(self)
 	tooltip:SetOwner(self, "ANCHOR_RIGHT");
 	tooltip:SetText(L["Track Upgrade Currency"], 1, 1, 1, 1, true);
 	tooltip:AddLine(L["Track Upgrade Currency Tooltip"], 1, 0.82, 0, true);
+
 	local currencyName = CrestUtil:GetBestCrestName(true);
 	tooltip:AddLine(" ");
 	tooltip:AddLine(L["Currently Pinned Colon"].."\n"..currencyName, 1, 0.82, 0, true);
@@ -544,22 +591,27 @@ end
 local function OptionButton_TrackHolidayItem_OnClick()
 	local db = PlumberDB;
 	if not db then return end;
+
 	TRACK_HOLIDAY_ITEM = db.TrackHolidayItem;
 	InitializeModule();
 end
 
 local function OptionButton_InsideBag_OnClick()
+
 end
 
 function SettingsFrame:Init()
 	if self.frame then return end;
+
 	local showCloseButton = true;
 	local f = addon.CreateHeaderFrame(UIParent, showCloseButton);
 	self.frame = f;
+
 	f:SetPoint("CENTER", UIParent, "CENTER", 0, 0);
 	f:SetSize(225, 300);
 	f:SetTitle(L["ModuleName BackpackItemTracker"]);
 	f:Hide();
+
 	f:SetScript("OnHide", function()
 		f:Hide();
 		DragUtil:Stop();
@@ -568,15 +620,12 @@ function SettingsFrame:Init()
 	end);
 
 	function SettingsFrame:CloseUI()
-
 		if f:IsShown() then
 			f:Hide();
 			PlaySound(SOUNDKIT.IG_MAINMENU_QUIT);
-
 			return true
 		end
 	end
-
 	f.CloseUI = SettingsFrame.CloseUI;
 	addon.AddModuleOptionExitMethod(SettingsFrame, SettingsFrame.CloseUI);
 
@@ -584,10 +633,14 @@ function SettingsFrame:Init()
 		return f:IsShown()
 	end
 
+
 	local PADDING = 12;
 	local HEADER_HEIGHT = 18;
 	local FRAME_MIN_WIDTH = 208;
+
 	local baseFrameLevel = f:GetFrameLevel();
+
+	--Checkboxs
 	local options = {
 		{dbKey = "HideZeroCountItem", label = L["Hide Not Owned Items"], tooltip = L["Hide Not Owned Items Tooltip"], onClickFunc = SettingsFrame.OnChanged},
 		{dbKey = "ConciseTokenTooltip", label = L["Concise Tooltip"], tooltip = L["Concise Tooltip Tooltip"], onClickFunc = SettingsFrame.OnChanged},
@@ -612,7 +665,6 @@ function SettingsFrame:Init()
 		checkbox:SetPoint("TOPLEFT", f, "TOPLEFT", PADDING, -fullHeight);
 		fullHeight = fullHeight + OPTION_GAP_Y + BUTTON_HEIGHT;
 		checkboxWidth = checkbox:SetData(data);
-
 		if checkboxWidth > maxButtonWidth then
 			maxButtonWidth = checkboxWidth;
 		end
@@ -624,10 +676,15 @@ function SettingsFrame:Init()
 
 	local contentSpan = math.floor( math.max(maxButtonWidth, FRAME_MIN_WIDTH - 2*PADDING) + 0.5);
 	local frameWidth = contentSpan + 2*PADDING;
+
+	--List of tracked items
 	local ICON_SIZE = 12;
 	local LIST_BUTTON_HEIGHT = 20;
+
 	local listHeight = LIST_BUTTON_HEIGHT * Def.MaxCustomItems;
+
 	self.ListButtons = {};
+
 	local AlertText = f:CreateFontString(nil, "OVERLAY", "GameTooltipTextSmall");
 	self.AlertText = AlertText;
 	AlertText:Hide();
@@ -638,18 +695,18 @@ function SettingsFrame:Init()
 	AlertText:SetShadowOffset(1, -1);
 	AlertText:SetJustifyH("CENTER");
 	AlertText:SetJustifyV("MIDDLE");
+
 	local SelectionTexture = f:CreateTexture(nil, "OVERLAY");
 	SelectionTexture:SetSize(frameWidth - 4, LIST_BUTTON_HEIGHT);
 	SelectionTexture:SetColorTexture(0.16, 0.16, 0.16);
 	SelectionTexture:Hide();
 
 	local function SelectionTexture_SetColorMode(mode)
-
-		if mode == 1 then
+		if mode == 1 then   --Normal Highlight
 			SelectionTexture:SetColorTexture(0.16, 0.16, 0.16);
-		elseif mode == 2 then
+		elseif mode == 2 then   --OnDrag Highlight
 			SelectionTexture:SetColorTexture(0.25, 0.25, 0.25);
-		elseif mode == 3 then
+		elseif mode == 3 then   --To-be-Deleted
 			SelectionTexture:SetColorTexture(0.27, 0.1, 0.1);
 		end
 	end
@@ -685,7 +742,6 @@ function SettingsFrame:Init()
 	end
 
 	function SettingsFrame:HighlightListButton(b)
-
 		if b then
 			SelectionTexture:ClearAllPoints();
 			SelectionTexture:SetPoint("CENTER", b, "CENTER", 0, 0);
@@ -704,7 +760,6 @@ function SettingsFrame:Init()
 	end
 
 	local function TokenListButton_OnEnter(b)
-
 		if not self.isArranging then
 			SelectionTexture_SetColorMode(1);
 			self:HighlightListButton(b);
@@ -713,10 +768,8 @@ function SettingsFrame:Init()
 	end
 
 	local function TokenListButton_OnLeave(b)
-
 		if not self.isArranging then
 			self:HighlightListButton();
-
 			if not b:IsMouseOver() then
 				DeleteButton:Hide();
 			end
@@ -724,14 +777,12 @@ function SettingsFrame:Init()
 	end
 
 	local function TokenListButton_OnMouseDown(b, button)
-
 		if button == "LeftButton" then
 			DragUtil:StartMouseDown(b);
 		end
 	end
 
 	local function TokenListButton_OnMouseUp(b, button)
-
 		if button == "LeftButton" then
 			DragUtil:StopArranging();
 		end
@@ -739,7 +790,6 @@ function SettingsFrame:Init()
 
 	local function DeleteButton_OnEnter(b)
 		DeleteButton.RedCross:SetVertexColor(1, 1, 1);
-
 		if b.owner then
 			TokenListButton_OnEnter(b.owner);
 			SelectionTexture_SetColorMode(3);
@@ -748,14 +798,12 @@ function SettingsFrame:Init()
 
 	local function DeleteButton_OnLeave(b)
 		DeleteButton.RedCross:SetVertexColor(0.5, 0.5, 0.5);
-
 		if b.owner then
 			TokenListButton_OnLeave(b.owner);
 		end
 	end
 
 	local function DeleteButton_OnClick(b)
-
 		if b.owner then
 			self:DeleteItemByIndex(b.owner.index);
 			b:Hide();
@@ -772,16 +820,19 @@ function SettingsFrame:Init()
 	local function CreateTokenListButton()
 		local b = CreateFrame("Frame", nil, f);
 		b:SetSize(contentSpan, LIST_BUTTON_HEIGHT);
+
 		b.Icon = b:CreateTexture(nil, "ARTWORK");
 		b.Icon:SetSize(ICON_SIZE, ICON_SIZE);
 		b.Icon:SetPoint("LEFT", b, "LEFT", 0, 0);
 		b.Icon:SetTexCoord(0.0625, 0.9375, 0.0625, 0.9375);
+
 		b.Name = b:CreateFontString(nil, "ARTWORK", "GameTooltipTextSmall");
 		b.Name:SetJustifyH("LEFT");
 		b.Name:SetSize(128, 12);
 		b.Name:SetPoint("LEFT", b, "LEFT", ICON_SIZE + 4, 0);
 		b.Name:SetMaxLines(1);
 		b.Name:SetShadowOffset(1, -1);
+
 		b:SetScript("OnEnter", TokenListButton_OnEnter);
 		b:SetScript("OnLeave", TokenListButton_OnLeave);
 		b:SetScript("OnMouseDown", TokenListButton_OnMouseDown);
@@ -795,6 +846,7 @@ function SettingsFrame:Init()
 		self.ListButtons[i] = CreateTokenListButton();
 		self.ListButtons[i]:SetPoint("TOPLEFT", f, "TOPLEFT", PADDING, -fullHeight);
 		self.ListButtons[i].index = i;
+
 		fullHeight = fullHeight + LIST_BUTTON_HEIGHT;
 	end
 
@@ -802,11 +854,13 @@ function SettingsFrame:Init()
 	f:ClearAllPoints();
 	f:SetParent(TrackerFrame);
 	f:SetPoint("BOTTOMLEFT", TrackerFrame, "TOPLEFT", 0, 4);
+
 	f:SetClampedToScreen(true);
 	local d = 2;
 	f:SetClampRectInsets(-d, d, d, -d);
 	f:SetFrameStrata("DIALOG");
 	f:SetFixedFrameStrata(true);
+
 
 	function SettingsFrame:StartArranging(listButton)
 		self.isArranging = true;
@@ -819,7 +873,6 @@ function SettingsFrame:Init()
 	end
 
 	function SettingsFrame:ShowDragLine(state, button, alignToBottom)
-
 		if state then
 			if not self.DragLine then
 				self.DragLine = addon.CreateThreeSliceFrame(f);
@@ -829,7 +882,6 @@ function SettingsFrame:Init()
 				self.DragLine:SetSize(contentSpan + 8, 8);
 				self.DragLine:Hide();
 			end
-
 			self.DragLine:ClearAllPoints();
 
 			if alignToBottom then
@@ -855,7 +907,6 @@ function SettingsFrame:Init()
 
 		if f:IsShown() then
 			self:ConfirmNewArrangement();
-
 			for _, b in pairs(self.ListButtons) do
 				if b:IsMouseOver() and b:IsShown() then
 					TokenListButton_OnEnter(b);
@@ -868,10 +919,8 @@ function SettingsFrame:Init()
 	end
 
 	function SettingsFrame:SetButtonNewPosition(buttonIndex)
-
 		if buttonIndex ~= self.newPositionIndex then
 			self.newPositionIndex = buttonIndex;
-
 			if self.ListButtons[buttonIndex] then
 				self:ShowDragLine(true, self.ListButtons[buttonIndex]);
 			else
@@ -883,7 +932,6 @@ function SettingsFrame:Init()
 	function SettingsFrame:ConfirmNewArrangement()
 		local targetIndex = self.newPositionIndex;
 		local fromIndex = self.movedButtonIndex;
-
 		if (targetIndex and fromIndex) and (targetIndex ~= fromIndex) and (targetIndex ~= fromIndex + 1) then
 			local list = self.customList;
 			local itemID = table.remove(list, fromIndex);
@@ -915,16 +963,16 @@ end
 
 function SettingsFrame:UpdateListFrame()
 	if not self.ListButtons then return end;
+
+	--Doesn't include items tracked by default
 	self.customList = TrackerFrame:CopyUserTrackList();
 	local itemID;
 	local numActiveButton = 0;
 
 	for i = 1, Def.MaxCustomItems do
 		itemID = self.customList[i];
-
 		if itemID then
 			numActiveButton = numActiveButton + 1;
-
 			if itemID ~= self.ListButtons[i].itemID then
 				self.ListButtons[i].Icon:SetTexture(GetItemIconByID(itemID));
 				self.ListButtons[i].Name:SetText(GetColorizedItemName(itemID));
@@ -933,7 +981,6 @@ function SettingsFrame:UpdateListFrame()
 		else
 			self.ListButtons[i]:Hide();
 		end
-
 		self.ListButtons[i].itemID = itemID;
 	end
 
@@ -943,7 +990,6 @@ end
 
 function SettingsFrame:ShowUI(atCursorPosition)
 	self:Init();
-
 	if not self.frame:IsShown() then
 		self.frame:Show();
 		self:UpdateListFrame();
@@ -954,7 +1000,6 @@ function SettingsFrame:ShowUI(atCursorPosition)
 end
 
 function SettingsFrame:ToggleUI()
-
 	if (not self.frame) or (not self.frame:IsShown()) then
 		self:ShowUI();
 	else
@@ -964,8 +1009,8 @@ end
 
 function SettingsFrame:AnchorToTrackerFrame(state)
 	local f = self.frame;
-	f:ClearAllPoints();
 
+	f:ClearAllPoints();
 	if state then
 		f:SetParent(TrackerFrame);
 		f:SetPoint("BOTTOMLEFT", TrackerFrame, "TOPLEFT", 0, 4);
@@ -985,21 +1030,28 @@ local function SettingsFrame_ToggleUIAtCursorPosition()
 		SettingsFrame:CloseUI();
 	end
 end
-do
+
+do  --Tray Button: [itemCount][itemIcon]
 	TrackerFrame.TrayButtons = {};
+
 	local FONT_OBJECT = "GameFontHighlightSmall";
+
 	local TrayButtonMixin = {};
 
 	function TrayButtonMixin:OnLoad()
 		self.Icon = self:CreateTexture(nil, "ARTWORK");
 		self.Icon:SetTexCoord(0.0625, 0.9375, 0.0625, 0.9375);
+
 		self.Count = self:CreateFontString(nil, "ARTWORK", FONT_OBJECT);
+
 		self:SetIconSize(Def.TrayButtonIconSize);
 		self:SetIconPosition(Def.TrayButtonIconPosition);
+
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnClick", self.OnClick);
 		self:SetScript("OnDragStart", self.OnDragStart);
+
 		self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 		self:RegisterForDrag("LeftButton");
 		self:SetSize(Def.TrayButtonHeight, Def.TrayButtonHeight);
@@ -1008,20 +1060,22 @@ do
 	function TrayButtonMixin:OnEnter()
 		if TrackerFrame.isArranging then return end;
 		ShowButtonTooltip(self, self.itemID, self.currencyID);
+		--TrackerFrame:HighlightTrayButton(self);
 	end
 
 	function TrayButtonMixin:OnLeave()
 		GameTooltip:Hide();
 		TooltipFrame:Hide();
 		if TrackerFrame.isArranging then return end;
+		--TrackerFrame:HighlightTrayButton();
 	end
 
 	function TrayButtonMixin:OnClick(button)
-
 		if button == "LeftButton" then
 			if IsShiftKeyDown() then
 				TrackerFrame:SearchItemByID(self.itemID);
 			else
+
 			end
 		elseif button == "RightButton" then
 			SettingsFrame:ToggleUI();
@@ -1041,7 +1095,6 @@ do
 	function TrayButtonMixin:SetIconPosition(position)
 		self.Icon:ClearAllPoints();
 		self.Count:ClearAllPoints();
-
 		if position == "LEFT" then
 			self.Icon:SetPoint("LEFT", self, "LEFT", 0, 0);
 			self.Count:SetJustifyH("LEFT");
@@ -1057,7 +1110,6 @@ do
 		local width = math.floor(self.Count:GetWrappedWidth() + Def.TrayButtonIconTextGap + self.iconSize + 0.5);
 		self:SetWidth(width);
 		self.width = width;
-
 		return width
 	end
 
@@ -1069,10 +1121,9 @@ do
 			self.itemID = itemID;
 			self.Icon:SetTexture( GetItemIconByID(itemID) );
 		end
-
 		self.currencyID = nil;
-		local count = ItemDataProvider:GetItemCount(itemID);
 
+		local count = ItemDataProvider:GetItemCount(itemID);
 		if count ~= self.lastCount then
 			self.lastCount = count;
 			anyChange = true;
@@ -1080,15 +1131,15 @@ do
 
 			if count > 0 then
 				local maxQuantity = ItemDataProvider:GetMaxQuantity(itemID);
-
 				if maxQuantity > 0 and count >= maxQuantity then
-					self.Count:SetTextColor(1.000, 0.282, 0.000);
+					self.Count:SetTextColor(1.000, 0.282, 0.000);   --WARNING_FONT_COLOR
 				else
 					self.Count:SetTextColor(1, 1, 1);
 				end
 			else
 				self.Count:SetTextColor(0.5, 0.5, 0.5);
 			end
+
 		end
 
 		return self:UpdateAndReturnWidth();
@@ -1101,20 +1152,19 @@ do
 			anyChange = true;
 			self.currencyID = currencyID;
 		end
-
 		self.itemID = nil;
+
 		local info = currencyID and GetCurrencyInfo(currencyID);
 
 		if not info then
 			self.Count:SetText("??");
 			self.Icon:SetTexture(134400);
-
 			return self:UpdateAndReturnWidth();
 		end
 
 		local count = info.quantity or 0;
-		self.Icon:SetTexture(info.iconFileID);
 
+		self.Icon:SetTexture(info.iconFileID);
 		if count ~= self.lastCount then
 			self.lastCount = count;
 			anyChange = true;
@@ -1122,9 +1172,8 @@ do
 
 			if count > 0 then
 				local maxQuantity = info.maxQuantity;
-
 				if maxQuantity > 0 and count >= maxQuantity then
-					self.Count:SetTextColor(0.251, 0.753, 0.251);
+					self.Count:SetTextColor(0.251, 0.753, 0.251);   --DIM_GREEN_FONT_COLOR
 				else
 					self.Count:SetTextColor(1, 1, 1);
 				end
@@ -1137,7 +1186,6 @@ do
 	end
 
 	function TrayButtonMixin:SetToken(id)
-
 		if type(id) == "number" then
 			return self:SetItem(id);
 		else
@@ -1146,7 +1194,6 @@ do
 	end
 
 	function TrackerFrame:AcquireTrayButton(i)
-
 		if not self.TrayButtons[i] then
 			local b = CreateFrame("Button", nil, self);
 			b.index = i;
@@ -1155,38 +1202,33 @@ do
 			b:Hide();
 			b:OnLoad();
 			b:ClearAllPoints();
-
 			if i == 1 then
 				b:SetPoint("LEFT", self, "LEFT", Def.TrayFrameSidePadding, 0);
 			else
 				b:SetPoint("LEFT", self.TrayButtons[i - 1], "RIGHT", Def.TrayButtonGap, 0);
 			end
-
 			self.TrayButtons[i] = b;
 		end
-
 		return self.TrayButtons[i];
 	end
 
 	function TrackerFrame:HighlightTrayButton(button)
-
 		if button then
 			if not self.ButtonHighlight then
 				self.ButtonHighlight = self:CreateTexture(nil, "OVERLAY", nil, -1);
 				self.ButtonHighlight:SetColorTexture(0.35, 0.35, 0.35);
 			end
-
 			self.ButtonHighlight:ClearAllPoints();
 			self.ButtonHighlight:SetPoint("TOPLEFT", button, "TOPLEFT", -4, -3);
 			self.ButtonHighlight:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 4, 3);
 			self.ButtonHighlight:Show();
+
 		elseif self.ButtonHighlight then
 			self.ButtonHighlight:Hide();
 		end
 	end
 
 	function TrackerFrame:ShowDragLine(state, button, alignToRight)
-
 		if state then
 			if not self.DragLine then
 				self.DragLine = self:CreateTexture(nil, "OVERLAY", nil, 5);
@@ -1194,7 +1236,6 @@ do
 				self.DragLine:SetTexture("Interface/AddOns/Plumber/Art/BackpackItemTracker/DragLine_Vertical");
 				API.DisableSharpening(self.DragLine);
 			end
-
 			self.DragLine:ClearAllPoints();
 
 			if alignToRight then
@@ -1220,7 +1261,6 @@ do
 	function TrackerFrame:StopArranging()
 		self.isArranging = nil;
 		self:HighlightTrayButton();
-
 		if self.DragLine then
 			self.DragLine:Hide();
 		end
@@ -1239,10 +1279,8 @@ do
 	end
 
 	function TrackerFrame:SetButtonNewPosition(buttonIndex)
-
 		if buttonIndex ~= self.newPositionIndex then
 			self.newPositionIndex = buttonIndex;
-
 			if buttonIndex == -1 then
 				self.DragLine:Hide();
 			else
@@ -1258,11 +1296,11 @@ do
 	function TrackerFrame:ConfirmNewArrangement()
 		local targetIndex = self.newPositionIndex;
 		local fromIndex = self.movedButtonIndex;
-
 		if (targetIndex and fromIndex) and (targetIndex ~= fromIndex) and (targetIndex ~= fromIndex + 1) then
 			local itemID = table.remove(self.list, fromIndex);
 
 			if targetIndex == -1 then
+				--remove item
 			else
 				if self.list[targetIndex] then
 					table.insert(self.list, targetIndex, itemID);
@@ -1279,7 +1317,6 @@ do
 
 	function TrackerFrame:SetTrayButtonFontObject(fontObject)
 		FONT_OBJECT = fontObject;
-
 		for _, button in pairs(self.TrayButtons) do
 			button.itemID = nil;
 			button.currencyID = nil;
@@ -1287,20 +1324,29 @@ do
 		end
 	end
 end
+
 do
+	--Create main UI objects
+
+	--local parent = ContainerFrameCombinedBags.MoneyFrame; --ContainerFrameCombinedBags.MoneyFrame;
 	local parent = UIParent;
+
 	local f = TrackerFrame;
 	f:SetParent(parent);
+
 	f:Hide();
 	f:SetSize(Def.TrayFrameMinWidth, Def.TrayFrameHeightBase);
-	f:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 0, -64);
-	local bg = addon.CreateNineSliceFrame(f, "NineSlice_GenericBox");
+	--f:SetPoint("LEFT", parent, "LEFT", 0, 0);
+	f:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 0, -64);    --child of UIParent
+
+	local bg = addon.CreateNineSliceFrame(f, "NineSlice_GenericBox"); --addon.CreateThreeSliceFrame(f, "GenericBox");
 	bg:SetCornerSize(8);
 	f.Background = bg;
 	bg:SetFrameLevel(f:GetFrameLevel() - 1);
 	bg:SetPoint("TOPLEFT", f, "TOPLEFT", Def.BorderShrink, -Def.BorderShrink);
 	bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -Def.BorderShrink, Def.BorderShrink);
-	local border = addon.CreateNineSliceFrame(f, "NineSlice_GenericBox_Border");
+
+	local border = addon.CreateNineSliceFrame(f, "NineSlice_GenericBox_Border"); --addon.CreateThreeSliceFrame(f, "WhiteBorderBlackBackdrop");
 	border:SetCornerSize(8);
 	f.Border = border;
 	local r, g, b = API.GetColorByName("SmoothGreen");
@@ -1309,15 +1355,18 @@ do
 	border:Hide();
 	border:SetSize(16, 16);
 	border:SetPoint("CENTER", f, "CENTER", 0, 0);
+
 	border.Instruction = border:CreateFontString(nil, "OVERLAY", "GameTooltipTextSmall");
 	border.Instruction:SetJustifyH("CENTER");
 	border.Instruction:SetPoint("CENTER", border, "CENTER", 0, 0);
 	border.Instruction:SetTextColor(1, 1, 1);
+
 	border.PlusSign = border:CreateTexture(nil, "OVERLAY");
 	border.PlusSign:SetSize(16, 16);
 	border.PlusSign:SetPoint("CENTER", border, "CENTER", 0, 0);
 	border.PlusSign:Hide();
 	border.PlusSign:SetTexture("Interface/AddOns/Plumber/Art/BackpackItemTracker/PlusSign");
+
 	local glow = f:CreateTexture(nil, "BORDER", nil, -1);
 	border.Glow = glow;
 	glow:Hide();
@@ -1327,6 +1376,9 @@ do
 	glow:SetVertexColor(9/255, 89/255, 57/255);
 	glow:SetBlendMode("ADD");
 	glow:SetAlpha(0);
+
+
+	--ThreeDotButton (items with 0 count dock here)
 	local tdb = CreateFrame("Frame", nil, f);
 	tdb:Hide();
 	f.ThreeDotButton = tdb;
@@ -1338,14 +1390,17 @@ do
 	tdb.Icon:SetTexture("Interface/AddOns/Plumber/Art/BackpackItemTracker/ThreeDot");
 	API.DisableSharpening(tdb.Icon);
 
+	--show a list of zero item on drop-up menu
 	local function ThreeDotButton_OnEnter(self)
 		GameTooltip:Hide();
 		TooltipFrame:Hide();
+
 		tdb.Icon:SetVertexColor(0.8, 0.8, 0.8);
+
 		TooltipFrame:SetOwner(tdb, "ANCHOR_RIGHT");
 		TooltipFrame:AddCenterLine(L["Not Found"], 1, 0.82, 0);
-		local text, icon;
 
+		local text, icon;
 		for i, itemID in ipairs(ItemDataProvider:GetZeroCountItem()) do
 			text = GetColorizedItemName(itemID);
 
@@ -1379,9 +1434,12 @@ do
 	tdb:SetScript("OnMouseUp", ThreeDotButton_OnMouseUp);
 end
 
+
 function TrackerFrame:UpdateAnchor(forceUpdate)
+	--When using CombinedBags, default to MoneyFrame, until it becomes to wide and we will put it under the ContainerUI
 	local useCombinedBags = C_CVar.GetCVarBool("combinedBags");
 	local anchorMode;
+
 	local parent;
 
 	if useCombinedBags then
@@ -1396,10 +1454,12 @@ function TrackerFrame:UpdateAnchor(forceUpdate)
 
 	if (anchorMode == self.anchorMode) and (not forceUpdate) then return end;
 	self.anchorMode = anchorMode;
+
 	self:ClearAllPoints();
 	self.Border:ClearAllPoints();
 
 	if anchorMode == 3 then
+		--Anchor to Backpack
 		self:SetShowBackground(true);
 		parent = ContainerFrame1;
 		self:SetParent(parent);
@@ -1417,11 +1477,12 @@ function TrackerFrame:UpdateAnchor(forceUpdate)
 		parent = ContainerFrameCombinedBags;
 		self:SetParent(parent)
 		self.Border:SetPoint("LEFT", self, "LEFT", Def.BorderShrink, 0);
-
 		if anchorMode == 1 then
+			--Anchor to MonenyFrame
 			self:SetShowBackground(false);
 			self:SetPoint("LEFT", parent.MoneyFrame, "LEFT", 0, 0);
 		elseif anchorMode == 2 then
+			--Anchor to CombinedBag BottomLeft
 			self:SetShowBackground(true);
 			self:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 8, -4);
 		end
@@ -1462,7 +1523,6 @@ end
 function TrackerFrame:SaveUserTrackList()
 	local tbl = {};
 	local n = 0;
-
 	for i, id in ipairs(self.list) do
 		if not ExcludeFromSave[id] then
 			n = n + 1;
@@ -1481,14 +1541,13 @@ end
 
 function TrackerFrame:UpdateState()
 	self.anyTracking = #self.list > 0;
-	local n = 0;
 
+	local n = 0;
 	for i, id in ipairs(self.list) do
 		if not ExcludeFromSave[id] then
 			n = n + 1;
 		end
 	end
-
 	self.numCustomItems = n;
 end
 
@@ -1497,7 +1556,6 @@ function TrackerFrame:CanTrackMoreItems()
 end
 
 function TrackerFrame:IsTrackedItem(itemID)
-
 	for _, id in ipairs(self.list) do
 		if itemID == id then
 			return true
@@ -1508,17 +1566,16 @@ function TrackerFrame:IsTrackedItem(itemID)
 end
 
 function TrackerFrame:AddTrackItem(itemID, toTop)
-
 	if (not self:IsTrackedItem(itemID)) and self:CanTrackMoreItems() then
 		if toTop then
 			table.insert(self.list, 1, itemID);
 		else
 			table.insert(self.list, itemID);
 		end
-
 		return true
 	end
 end
+
 
 function TrackerFrame:IsReceptorFocused()
 	return self.Receptor:IsMouseOver()
@@ -1538,24 +1595,20 @@ end
 
 local function Glow_Show_OnUpdate(self, elapsed)
 	self.alpha = self.alpha + 2*elapsed;
-
 	if self.alpha > 1 then
 		self.alpha = 1;
 		self:SetScript("OnUpdate", nil);
 	end
-
 	self.Glow:SetAlpha(self.alpha);
 end
 
 local function Glow_Hide_OnUpdate(self, elapsed)
 	self.alpha = self.alpha - 5*elapsed;
-
 	if self.alpha < 0 then
 		self.alpha = 0;
 		self:SetScript("OnUpdate", nil);
 		self.Glow:Hide();
 	end
-
 	self.Glow:SetAlpha(self.alpha);
 end
 
@@ -1566,7 +1619,6 @@ function TrackerFrame:ShowGlow()
 end
 
 function TrackerFrame:HideGlow()
-
 	if self.Border.Glow:IsShown() then
 		self.Border.alpha = self.Border.Glow:GetAlpha();
 		self.Border:SetScript("OnUpdate", Glow_Hide_OnUpdate);
@@ -1589,7 +1641,6 @@ end
 
 local function GetCursorItemID()
 	local infoType, id = GetCursorInfo();
-
 	if infoType == "item" then
 		return id
 	end
@@ -1597,37 +1648,35 @@ end
 
 local function CanItemBeTracked(itemID)
 	local stackSize = itemID and GetItemMaxStackSizeByID(itemID)
-
 	return stackSize and stackSize > 1
 end
+
 do
+	-- Receptor process the cursor item
 	local f = CreateFrame("Frame", nil, TrackerFrame);
 	f:Hide();
 	TrackerFrame.Receptor = f;
-	f:SetPoint("TOPLEFT", TrackerFrame.Border, "TOPLEFT", 0, 4);
+	f:SetPoint("TOPLEFT", TrackerFrame.Border, "TOPLEFT", 0, 4);      --Slightly increase its hitrect so users don't drop the item into the gap between BagUI and or frame and show Destroy Item dialogue
 	f:SetPoint("BOTTOMRIGHT", TrackerFrame.Border, "BOTTOMRIGHT", 0, -4);
 
 	local function TokenTray_Receptor_OnEnter(self)
-
 		if CursorHasItem() then
 			TrackerFrame:ShowGreenLight();
 		end
 	end
 
 	local function TokenTray_Receptor_OnLeave(self)
-
 		if CursorHasItem() then
 			TrackerFrame:HighlightSelection();
 		end
 	end
 
 	local function TokenTray_Receptor_ReceiveCursorItem(self)
-
 		if CursorHasItem() then
 			local itemID = GetCursorItemID();
 			ClearCursor();
-			local success = TrackerFrame:AddTrackItem(itemID);
 
+			local success = TrackerFrame:AddTrackItem(itemID);
 			if success then
 				TrackerFrame:UpdateState();
 				TrackerFrame:UpdateTray();
@@ -1676,7 +1725,6 @@ end
 
 local function TrackerFrame_OnUpdate_Request(self, elapsed)
 	self.delay = self.delay + elapsed;
-
 	if self.delay > 0 then
 		self:SetScript("OnUpdate", nil);
 		TrackerFrame:UpdateTray(self.manualRequset);
@@ -1702,12 +1750,10 @@ local function TokenTray_OnHide(self)
 end
 
 local function TokenTray_OnEvent(self, event, ...)
-
 	if event == "CURSOR_CHANGED" then
 		if CursorHasItem() and CanItemBeTracked( GetCursorItemID() ) then
 			if TrackerFrame:CanTrackMoreItems() then
 				TrackerFrame:SetToReceptorMode();
-
 				if TrackerFrame:IsReceptorFocused() then
 					TrackerFrame:ShowGreenLight();
 				else
@@ -1725,7 +1771,6 @@ local function TokenTray_OnEvent(self, event, ...)
 end
 
 local function TrackerFrame_OnMouseUp(self, button)
-
 	if button == "RightButton" and self:IsVisible() and self:IsMouseOver() then
 		SettingsFrame:ToggleUI();
 	end
@@ -1736,8 +1781,8 @@ TrackerFrame:SetScript("OnHide", TokenTray_OnHide);
 TrackerFrame:SetScript("OnEvent", TokenTray_OnEvent);
 TrackerFrame:SetScript("OnMouseUp", TrackerFrame_OnMouseUp);
 
-function TrackerFrame:GetTrackList()
 
+function TrackerFrame:GetTrackList()
 	if HIDE_ZERO_COUNT_ITEM then
 		return ItemDataProvider:GetOwnedItem();
 	else
@@ -1747,22 +1792,22 @@ end
 
 function TrackerFrame:IsPlacedInsideBag()
 	local f = ContainerFrame1;
-
 	return f and f:IsShown() and INSIDE_SEPARATE_BAG and self.isBlizzardBag == true
 end
 
 function TrackerFrame:UpdateTray(manual)
 	ItemDataProvider:UpdateItemCount();
+
 	local list = self:GetTrackList();
 	local numItems = #list;
+
 	local itemID, wasTracked;
 
 	if manual then
+		--Fade in new items
 		wasTracked = {};
-
 		for k, button in ipairs(self.TrayButtons) do
 			itemID = button.itemID or button.currencyID;
-
 			if itemID then
 				wasTracked[itemID] = true;
 			end
@@ -1772,11 +1817,13 @@ function TrackerFrame:UpdateTray(manual)
 	local fullWidth = 0;
 	local button, width;
 
+	--Layout
 	if self:IsPlacedInsideBag() then
 		self.placedInsideBag = true;
 		local paddingX = 6;
 		local paddingY = 2;
 		local buttonHeight = 16;
+
 		local maxRowWidth = ContainerFrame1:GetWidth() - 2*8 - 1*paddingX;
 		local rowWidth = 0;
 		local numRows = 1;
@@ -1791,16 +1838,13 @@ function TrackerFrame:UpdateTray(manual)
 			itemID = list[i];
 			width = button:SetToken(itemID);
 			rowWidth = rowWidth + width + Def.TrayButtonGap;
-
 			if rowWidth > maxRowWidth then
 				numRows = numRows + 1;
 				offsetX = paddingX;
 				offsetY = offsetY + buttonGapY + buttonHeight;
 				rowWidth = offsetX + width + Def.TrayButtonGap;
 			end
-
 			itemID = tonumber(itemID);
-
 			if manual and not wasTracked[itemID] then
 				API.UIFrameFadeIn(button, 0.5);
 			end
@@ -1809,6 +1853,8 @@ function TrackerFrame:UpdateTray(manual)
 			button:SetPoint("TOPLEFT", self, "TOPLEFT", offsetX, -offsetY);
 			offsetX = offsetX + width + Def.TrayButtonGap;
 		end
+
+		--UpdateHeight
 
 		if HIDE_ZERO_COUNT_ITEM and ItemDataProvider:HasZeroCountItem() then
 			self.ThreeDotButton:Show();
@@ -1827,25 +1873,23 @@ function TrackerFrame:UpdateTray(manual)
 		end
 
 		local height;
-
 		if numRows == 1 then
 			height = Def.TrayFrameHeightBase;
 		else
 			height = numRows * (buttonGapY + buttonHeight) - buttonGapY + 2*paddingY;
 		end
-
 		self:SetHeight(height);
 
 		if height ~= self.effectiveHeight then
 			self.effectiveHeight = height;
 			C_Timer.After(0.0, function()
-				UpdateContainerLayout();
+				UpdateContainerLayout();    --Safe?
 				self:UpdateAnchor(true);
 			end);
 		end
+
 	else
 		local resetPoint = false;
-
 		if self.placedInsideBag then
 			self.placedInsideBag = nil;
 			self.effectiveHeight = 0;
@@ -1859,7 +1903,6 @@ function TrackerFrame:UpdateTray(manual)
 			width = button:SetToken(itemID);
 			fullWidth = fullWidth + width;
 			itemID = tonumber(itemID);
-
 			if manual and not wasTracked[itemID] then
 				API.UIFrameFadeIn(button, 0.5);
 			end
@@ -1867,7 +1910,6 @@ function TrackerFrame:UpdateTray(manual)
 			if resetPoint then
 				button:SetHeight(Def.TrayButtonHeight);
 				button:ClearAllPoints();
-
 				if i == 1 then
 					button:SetPoint("LEFT", self, "LEFT", Def.TrayFrameSidePadding, 0);
 				else
@@ -1881,11 +1923,13 @@ function TrackerFrame:UpdateTray(manual)
 			self.ThreeDotButton:SetPoint("RIGHT", self, "RIGHT", 0, 0);
 			self.ThreeDotButton:SetHeight(Def.TrayButtonHeight);
 			self:SetHeight(Def.TrayFrameHeightBase);
+
 			C_Timer.After(0.01, function()
 				self:UpdateAnchor(true);
 			end);
 		end
 
+		--UpdateWidth
 		fullWidth = fullWidth + 2 * Def.TrayFrameSidePadding + (numItems - 1) * Def.TrayButtonGap;
 
 		if HIDE_ZERO_COUNT_ITEM and ItemDataProvider:HasZeroCountItem() then
@@ -1921,7 +1965,6 @@ function TrackerFrame:SetFrameWidth(width)
 end
 
 function TrackerFrame:CalculateHeight()
-
 	if self.effectiveHeight then
 		return self.effectiveHeight + 3;
 	else
@@ -1934,14 +1977,11 @@ local function GetSearchBox()
 end
 
 function TrackerFrame:SearchItemByID(itemID)
-
 	if itemID then
 		local box = GetSearchBox();
-
 		if box and box:IsVisible() then
 			local currentText = box:GetText();
 			local itemName = C_Item.GetItemNameByID(itemID) or "";
-
 			if currentText ~= "" and string.find(string.lower(itemName), string.lower(currentText)) then
 				box:SetText("");
 			else
@@ -1961,7 +2001,6 @@ function TrackerFrame:OnBagOpen()
 end
 
 function TrackerFrame:OnBagClose()
-
 	if self.isOpen then
 		self.isOpen = false;
 	else
@@ -1970,8 +2009,8 @@ function TrackerFrame:OnBagClose()
 end
 
 function TrackerFrame:BuildTrackList()
+	--Pin top the top: Holiday Token
 	self.list = TrackerFrame:CopyUserTrackList();
-
 	for _, itemID in ipairs(CurrentPinnedItems) do
 		table.insert(self.list, 1, itemID);
 	end
@@ -1980,18 +2019,19 @@ function TrackerFrame:BuildTrackList()
 end
 
 local function TrackerFrame_Update_OnShow(self)
+	--for bag addons that don't trigger EventRegistry, the TrackerFrame with be parented to the bag addon itself and update OnShow
 	TokenTray_OnShow(self);
-
 	if self:IsTrackingAnyItems() then
 		self:UpdateTray();
 	end
 end
 
+
 local RepositionUtil = {};
+
 RepositionUtil.minYSize = Def.TrayFrameHeightBase + 4;
 
 function RepositionUtil:Start()
-
 	if not self.f then
 		self.f = CreateFrame("Frame", nil, TrackerFrame);
 		self.f:Hide();
@@ -2001,7 +2041,6 @@ function RepositionUtil:Start()
 
 		local function OnUpdate(f, elapsed)
 			f.t = f.t + elapsed;
-
 			if f.t > 0.1 then
 				f.t = 0;
 				self:UpdateAnchor();
@@ -2029,14 +2068,12 @@ function RepositionUtil:UpdateAnchor()
 			anchorMode = 3;
 		end
 	end
-
 	if anchorMode ~= self.anchorMode then
 		self:SetAnchorMode(anchorMode);
 	end
 end
 
 function RepositionUtil:Stop()
-
 	if self.f then
 		self.f:Hide();
 	end
@@ -2044,23 +2081,29 @@ end
 
 function RepositionUtil:SetAnchorMode(id)
 	self.anchorMode = id;
+
 	local f = TrackerFrame;
 	f:ClearAllPoints();
 	f.Border:ClearAllPoints();
 
 	if id == 1 then
+		--Bellow bag, align to Left
 		f:SetPoint("TOPLEFT", self.parent, "BOTTOMLEFT", 1, -2);
 		f.Border:SetPoint("LEFT", f, "LEFT", Def.BorderShrink, 0);
 	elseif id == 2 then
+		--Left of bottom-left, align to Right
 		f:SetPoint("BOTTOMRIGHT", self.parent, "BOTTOMLEFT", -2, 2);
 		f.Border:SetPoint("RIGHT", f, "RIGHT", -Def.BorderShrink, 0);
 	elseif id == 3 then
+		--Right of bottom-right, align to Left
 		f:SetPoint("BOTTOMLEFT", self.parent, "BOTTOMRIGHT", 2, 2);
 		f.Border:SetPoint("LEFT", f, "LEFT", Def.BorderShrink, 0);
 	end
 end
 
 function TrackerFrame:SetShowBackground(showBackground)
+	--Show Background Texture if our Frame is placed outside bag window
+	--Hide background if nothing is being tracked
 	self.showBackground = showBackground;
 	self:UpdateBackgroundVisibility();
 end
@@ -2082,25 +2125,28 @@ function TrackerFrame:UpdateBackgroundVisibility()
 end
 
 function TrackerFrame:ParentTo_Bagnon()
-	local parent = BagnonInventory1;
+	--Changes to Bagnon 10.2.15: Frame Struture Changed, Bottom Left of the Bag becomes DataBroker
 
+	local parent = BagnonInventory1;
 	if not parent then
 		local frameInQuestion = BagnonContainerItem1 and BagnonContainerItem1:GetParent() and BagnonContainerItem1:GetParent():GetParent() and BagnonContainerItem1:GetParent():GetParent():GetParent();
-
 		if frameInQuestion and frameInQuestion.Title then
 			parent = frameInQuestion;
 		end
 	end
 
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(true);
+
 	RepositionUtil.parent = parent;
 	RepositionUtil:UpdateAnchor();
+
 	local header = parent.Title;
 
 	if header then
@@ -2120,16 +2166,21 @@ end
 
 function TrackerFrame:ParentTo_AdiBags()
 	local parent = AdiBagsContainer1;
+
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(true);
+
 	RepositionUtil.parent = parent;
 	C_Timer.After(0.5, function()
+		--anchor not available on-created
 		RepositionUtil:UpdateAnchor();
+
 		local header = AdiBagsBagAnchor1;
 
 		if header then
@@ -2150,13 +2201,16 @@ end
 
 function TrackerFrame:ParentTo_ArkInventory()
 	local parent = ARKINV_Frame1;
+
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(true);
+
 	RepositionUtil.parent = parent;
 	RepositionUtil:UpdateAnchor();
 
@@ -2175,13 +2229,16 @@ end
 
 function TrackerFrame:ParentTo_ElvUI()
 	local parent = ElvUI_ContainerFrame;
+
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(true);
+
 	RepositionUtil.parent = parent;
 	RepositionUtil:UpdateAnchor();
 
@@ -2200,13 +2257,16 @@ end
 
 function TrackerFrame:ParentTo_NDui()
 	local parent = NDui_BackpackBag;
+
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(true);
+
 	RepositionUtil.parent = parent;
 	RepositionUtil:UpdateAnchor();
 
@@ -2225,13 +2285,16 @@ end
 
 function TrackerFrame:ParentTo_LiteBag()
 	local parent = LiteBagBackpack;
+
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(true);
+
 	RepositionUtil.parent = parent;
 	RepositionUtil:UpdateAnchor();
 
@@ -2250,9 +2313,12 @@ end
 
 function TrackerFrame:ParentTo_Baganator()
 	if not (Baganator and Baganator.API) then return end;
+
 	local RegisterRegion = Baganator.API.RegisterRegion;
 	local RequestLayoutUpdate = Baganator.API.RequestLayoutUpdate;
+
 	if not RegisterRegion then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(false);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
@@ -2261,11 +2327,14 @@ function TrackerFrame:ParentTo_Baganator()
 	self:ClearAllPoints();
 	self.Border:ClearAllPoints();
 	self.Border:SetPoint("LEFT", self, "LEFT", Def.BorderShrink, 0);
+
 	local RegionDummy = CreateFrame("Frame");
 	RegionDummy:SetSize(16, 12);
 	self:SetParent(RegionDummy);
 	self:SetPoint("LEFT", RegionDummy, "LEFT", 0, -1);
+
 	self:SetTrayButtonFontObject("GameFontHighlight");
+
 	local label = "Plumber";
 	local id = "plumber";
 	local viewType = "backpack";
@@ -2274,6 +2343,7 @@ function TrackerFrame:ParentTo_Baganator()
 	RegisterRegion(label, id, viewType, position, region);
 
 	if RequestLayoutUpdate then
+		--Our frame can still overlap with money frame if the user tracks a lot of stuff
 		function TrackerFrame:SetFrameWidth(width)
 			TrackerFrame:SetWidth(width);
 			RegionDummy:SetWidth(width);
@@ -2285,10 +2355,8 @@ function TrackerFrame:ParentTo_Baganator()
 		local currentText;
 
 		function TrackerFrame:SearchItemByID(itemID)
-
 			if itemID then
 				local itemName = C_Item.GetItemNameByID(itemID);
-
 				if currentText and currentText ~= "" and string.find(string.lower(itemName), string.lower(currentText)) then
 					Baganator.CallbackRegistry:TriggerEvent("SearchTextChanged", "");
 				else
@@ -2306,18 +2374,24 @@ function TrackerFrame:ParentTo_Baganator()
 end
 
 function TrackerFrame:ParentTo_EnhanceQoL()
+	---- by R41Z0R ----
 	local api = EnhanceQoL.Bags.API;
 	if not api.RegisterFooterRegion then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(false);
 	self:SetClampedToScreen(false);
 	self:ClearAllPoints();
 	self.Border:ClearAllPoints();
 	self.Border:SetPoint("LEFT", self, "LEFT", Def.BorderShrink, 0);
+
 	local RegionDummy = CreateFrame("Frame");
 	RegionDummy:SetSize(16, 18);
 	self:SetParent(RegionDummy);
 	self:SetPoint("LEFT", RegionDummy, "LEFT", 0, -2);
+
+
+
 	api.RegisterFooterRegion("plumber", RegionDummy, {
 		side = "left",
 		priority = 50,
@@ -2330,16 +2404,21 @@ function TrackerFrame:ParentTo_EnhanceQoL()
 			api.RequestLayoutRefresh();
 		end
 	end
+	---- END ----
 
+
+	-- Style Matching
 	Def.TrayButtonIconSize = 16;
 	Def.TrayFrameHeightBase = 18;
 	Def.TrayFrameSidePadding = 0;
 	Def.TrayButtonIconPosition = "LEFT";
 	self.Border:SetHeight(18);
+
 	local fontName = "PlumberBackpackItemTrackerFont";
 	local fontObject = CreateFont(fontName);
 	fontObject:CopyFontObject("GameFontHighlight");
 	self:SetTrayButtonFontObject(fontName);
+
 	local ValidFontFlags = {
 		MONOCHROME = true,
 		OUTLINE = true,
@@ -2347,24 +2426,20 @@ function TrackerFrame:ParentTo_EnhanceQoL()
 	};
 
 	local function TrackerFrame_OnShow(f)
-
 		if EnhanceQoL.GetResolvedTextAppearance then
 			local tbl = EnhanceQoL.GetResolvedTextAppearance("stackCount");
-
 			if tbl and tbl.appearance and tbl.appearance.size and tbl.font then
 				local flag;
-
 				if tbl.outlineFlags and ValidFontFlags[tbl.outlineFlags] then
 					flag = tbl.outlineFlags;
 				else
 					flag = "";
 				end
 
-				local fontHeight = math.max(8, tbl.appearance.size - 2);
+				local fontHeight = math.max(8, tbl.appearance.size - 2); -- See applyConfiguredFrameFonts in BagsCore.lua
 				fontObject:SetFont(tbl.font, fontHeight, flag);
 			end
 		end
-
 		TrackerFrame_Update_OnShow(f);
 	end
 
@@ -2374,19 +2449,22 @@ end
 
 function TrackerFrame:ParentTo_BetterBags()
 	local parent = BetterBagsBagBackpack;
+
 	if not parent then return end;
+
 	self.isBlizzardBag = false;
 	self:SetShowBackground(true);
 	self:SetParent(parent);
 	self:SetScript("OnShow", TrackerFrame_Update_OnShow);
 	self:Show();
 	self:SetClampedToScreen(false);
+
 	RepositionUtil.parent = parent;
 	self:ClearAllPoints();
 	self.Border:ClearAllPoints();
 	self.Border:SetPoint("LEFT", self, "LEFT", Def.BorderShrink, 0);
-	local anchorOutside = true;
 
+	local anchorOutside = true;
 	if anchorOutside then
 		self:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 5, -2);
 	else
@@ -2398,24 +2476,23 @@ local GetAddOnSearchBox = {
 	Bagnon = function()
 		if not (BagnonInventory1 and BagnonInventory1.SearchFrame and BagnonInventory1.searchToggle) then return end;
 		local toggle = BagnonInventory1.searchToggle;
-
 		if not toggle:GetChecked() then
 			toggle:Click();
 		end
-
 		return BagnonInventory1.SearchFrame
 	end,
 
 	AdiBags = function() return _G["AdiBagsContainer1SearchBox"] end,
+
 	ArkInventory = function() return _G["ARKINV_Frame1SearchFilter"] end,
+
 	ElvUI = function() return _G["ElvUI_ContainerFrameEditBox"] end,
+
 	NDui = function()
 		local box = NDui_BackpackBag.Search;
-
 		if box then
 			box:Show();
 		end
-
 		return box
 	end,
 
@@ -2423,17 +2500,16 @@ local GetAddOnSearchBox = {
 	end
 };
 
+
 local function DoesNothing()
 end
 
 local function AnchorToCompatibleAddOn()
 	local IsAddOnLoaded = C_AddOns.IsAddOnLoaded;
-
 	if IsAddOnLoaded("Bagnon") then
 		if Bagnon and Bagnon.Frames and Bagnon.Frames.Toggle then
 			local bagHook = false;
 			hooksecurefunc(Bagnon.Frames, "Toggle", function(_, label)
-
 				if label == "inventory" then
 					if not bagHook then
 						bagHook = true;
@@ -2446,11 +2522,9 @@ local function AnchorToCompatibleAddOn()
 		end
 	elseif IsAddOnLoaded("AdiBags") then
 		local AdiBags = LibStub('AceAddon-3.0'):GetAddon("AdiBags");
-
 		if AdiBags and AdiBags.CreateContainerFrame then
 			local bagHook = false;
 			hooksecurefunc(AdiBags, "CreateContainerFrame", function(_, bagName, isBank)
-
 				if not bagHook then
 					if bagName == "Backpack" then
 						bagHook = true;
@@ -2463,7 +2537,6 @@ local function AnchorToCompatibleAddOn()
 		end
 	elseif IsAddOnLoaded("ArkInventory") then
 		local bagFrame = ARKINV_Frame1;
-
 		if bagFrame then
 			TrackerFrame.UpdateAnchor = DoesNothing;
 			TrackerFrame:ParentTo_ArkInventory();
@@ -2472,21 +2545,21 @@ local function AnchorToCompatibleAddOn()
 		end
 	elseif IsAddOnLoaded("LiteBag") then
 		local bagFrame = LiteBagBackpack;
-
 		if bagFrame then
 			TrackerFrame.UpdateAnchor = DoesNothing;
 			TrackerFrame:ParentTo_LiteBag();
+			--This addon is using stock searchbox
 		end
 	elseif IsAddOnLoaded("Baganator") then
 		TrackerFrame.UpdateAnchor = DoesNothing;
 		TrackerFrame:ParentTo_Baganator();
 		GetSearchBox = GetAddOnSearchBox.Nop;
-	elseif IsAddOnLoaded("BetterBags") then
-		local bagFrame = BetterBagsBagBackpack;
-
+	elseif IsAddOnLoaded("BetterBags") then --New Adibags(Still WIP)
+		local bagFrame = BetterBagsBagBackpack;     --WTF is this name
 		if bagFrame then
 			TrackerFrame.UpdateAnchor = DoesNothing;
 			TrackerFrame:ParentTo_BetterBags();
+			--GetSearchBox = GetAddOnSearchBox.BetterBags;  --No Search Bar yet
 		end
 	elseif IsAddOnLoaded("EnhanceQoL") and (EnhanceQoL and EnhanceQoL.Bags and EnhanceQoL.Bags.API and EnhanceQoL.Bags.API.IsAvailable and EnhanceQoL.Bags.API.IsAvailable()) then
 		TrackerFrame.UpdateAnchor = DoesNothing;
@@ -2494,7 +2567,6 @@ local function AnchorToCompatibleAddOn()
 		GetSearchBox = GetAddOnSearchBox.Nop;
 	elseif IsAddOnLoaded("ElvUI") then
 		local bagFrame = ElvUI_ContainerFrame;
-
 		if bagFrame then
 			TrackerFrame.UpdateAnchor = DoesNothing;
 			TrackerFrame:ParentTo_ElvUI();
@@ -2502,7 +2574,6 @@ local function AnchorToCompatibleAddOn()
 		end
 	elseif IsAddOnLoaded("NDui") then
 		local bagFrame = NDui_BackpackBag;
-
 		if bagFrame then
 			TrackerFrame.UpdateAnchor = DoesNothing;
 			TrackerFrame:ParentTo_NDui();
@@ -2519,16 +2590,19 @@ local function RegisterBag()
 	RegisterBag = nil;
 end
 
+
+
+
 local function OnModuleEnabled()
 	ENABLE_THIS_MODULE = true;
+
 	TrackerFrame:BuildTrackList();
 	TrackerFrame:Show();
-
 	if RegisterBag then
 		RegisterBag();
 	end
-
 	SettingsFrame.OnChanged();
+
 	EL:RegisterEvent("USE_COMBINED_BAGS_CHANGED");
 	EL:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
 
@@ -2540,35 +2614,37 @@ end
 local function OnModuleDisabled()
 	ENABLE_THIS_MODULE = false;
 	TrackerFrame:Hide();
+
 	EL:UnregisterEvent("USE_COMBINED_BAGS_CHANGED");
 	EL:UnregisterEvent("CURRENCY_DISPLAY_UPDATE");
 end
 
 function InitializeModule()
 	CurrentPinnedItems = {};
-	local bestCurrencyID = CrestUtil:GetBestCrestForPlayer();
 
+	local bestCurrencyID = CrestUtil:GetBestCrestForPlayer();   --Returns nil if player opts out
 	if bestCurrencyID then
 		table.insert(CurrentPinnedItems, 1, tostring(bestCurrencyID));
 	end
 
 	local HolidayInfo = TRACK_HOLIDAY_ITEM and API.GetActiveMajorHolidayInfo();
-
 	if HolidayInfo then
 		for _, info in ipairs(HolidayInfo) do
 			local key = info:GetKey();
 			local itemID = HolidayItems[key];
-
 			if itemID then
 				table.insert(CurrentPinnedItems, 1, itemID);
-
+				--[[
+				local expirationText = info:GetEndTimeString();
+				if expirationText then
+					expirationText = string.format(L["Holiday Ends Format"], expirationText);
+				end
+				--]]
 				local function GetExpirationTextFunc()
 					local expirationText = info:GetRemainingTimeString();
 					local ENDS_IN_FORMAT = BRAWL_TOOLTIP_ENDS or "Ends in %s";
-
 					return string.format(ENDS_IN_FORMAT, expirationText);
 				end
-
 				ItemDataProvider:SetExpirationText(itemID, GetExpirationTextFunc);
 			end
 		end
@@ -2581,7 +2657,6 @@ function InitializeModule()
 end
 
 function CrestUtil:ProcessCurrencyUpdate(currencyID)
-
 	if currencyID and self.watchedCurrrencies[currencyID] then
 		InitializeModule();
 	end
@@ -2589,10 +2664,8 @@ end
 
 local function EL_OnUpdate_OneShot(self, elapsed)
 	self.t = self.t + elapsed;
-
 	if self.t > 0 then
 		self:SetScript("OnUpdate", nil);
-
 		if self.callback then
 			self.callback(self);
 		end
@@ -2600,12 +2673,13 @@ local function EL_OnUpdate_OneShot(self, elapsed)
 end
 
 EL:SetScript("OnEvent", function(self, event, ...)
-
 	if event == "PLAYER_ENTERING_WORLD" then
 		self:UnregisterEvent(event);
+
 		local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime();
 		C_Calendar.SetAbsMonth(currentCalendarTime.month, currentCalendarTime.year);
 		C_Calendar.OpenCalendar();
+
 		ItemDataProvider:RequestAllItemData();
 		self.t = -2;
 		self.callback = InitializeModule;
@@ -2619,14 +2693,16 @@ EL:SetScript("OnEvent", function(self, event, ...)
 	end
 end);
 
-local function EnableModule(state)
 
+local function EnableModule(state)
 	if state then
 		OnModuleEnabled();
 	else
 		OnModuleDisabled();
 	end
 end
+
+
 do
 	local moduleData = {
 		name = L["ModuleName BackpackItemTracker"],
@@ -2640,5 +2716,6 @@ do
 			"Inventory",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

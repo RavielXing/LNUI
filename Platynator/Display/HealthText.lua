@@ -1,10 +1,13 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 local curve = addonTable.Display.Utilities.Get01HiddenCurve()
+
 addonTable.Display.HealthTextMixin = {}
+
 local significantFiguresCaches = {}
 
 function addonTable.Display.HealthTextMixin:PostInit()
-
   if self.details.significantFigures > 0 then
     if not significantFiguresCaches[self.details.significantFigures] then
       local breakpoints = {
@@ -14,25 +17,21 @@ function addonTable.Display.HealthTextMixin:PostInit()
       }
       significantFiguresCaches[self.details.significantFigures] = {config = CreateAbbreviateConfig(breakpoints)}
     end
-
     self.abbreviateData = significantFiguresCaches[self.details.significantFigures]
   end
 
   self.abbreviateAbsolute = self.details.abbreviate and AbbreviateNumbers or BreakUpLargeNumbers
-
   if self.details.showPercentSymbol then
     self.percentTail = "%"
   else
     self.percentTail = ""
   end
-
   self.formatMultiple = self.details.formatMultiple
   self.hideAuto = self.details.hideWhen01
 end
 
 function addonTable.Display.HealthTextMixin:SetUnit(unit)
   self.unit = unit
-
   if self.unit then
     self:UpdateText(addonTable.Cache:Get(self.unit, "health"))
     addonTable.Cache:RegisterCallback(self.unit, "health", function(state)
@@ -61,13 +60,11 @@ function addonTable.Display.HealthTextMixin:UpdateText(state)
   }
   local types = self.details.displayTypes
   local value = state.percent
-
   if self.abbreviateData then
     values.percentage = AbbreviateNumbers(value, self.abbreviateData) .. self.percentTail
   else
     values.percentage = C_StringUtil.RoundToNearestString(value) .. self.percentTail
   end
-
   if #types == 2 then
     self.text:SetFormattedText(self.formatMultiple, values[types[1]], values[types[2]])
   elseif #types == 1 then

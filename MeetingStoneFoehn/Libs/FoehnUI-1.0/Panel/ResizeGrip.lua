@@ -3,7 +3,9 @@
 -- 尺寸存在调用方给的表里（跟窗口位置同一张表），等于默认值的那一维不存，所以没拖过的存档里什么都不多。
 -- 默认尺寸记在窗口的defaultWidth/defaultHeight上，表格列表按它算列宽放大了多少（Grid.lua）。
 local UI = LibStub('FoehnUI-1.0')
+
 local floor, max, tonumber = math.floor, math.max, tonumber
+
 local GRIP_SIZE = 14              -- 命中区边长，钉在窗口右下角
 local TRIANGLE_SIZE = 11          -- 三角形两条直角边
 local TRIANGLE_INSET = 3          -- 直角离窗口右下角往里挪多少，别压在外框边上
@@ -13,6 +15,7 @@ local ALPHA_HOVER = 0.9
 local FADE_SECONDS = 0.25
 local LEVEL_GAP = 500             -- 压在外框和各页内容上面
 local CURSOR = 'UI_RESIZE_CURSOR'
+
 local Grip = UI:NewClass('PanelResizeGrip', 'Button')
 
 local function Round(v)
@@ -20,15 +23,12 @@ local function Round(v)
 end
 
 local function Clamp(v, low, high)
-
     if v > high then
         v = high
     end
-
     if v < low then
         v = low
     end
-
     return v
 end
 
@@ -36,7 +36,6 @@ end
 local function ScreenSize(panel)
     local parent = panel:GetParent()
     local scale = panel:GetScale()
-
     return parent:GetWidth() / scale, parent:GetHeight() / scale
 end
 
@@ -46,7 +45,6 @@ local function ShowHover(self)
 end
 
 local function FadeOut(self)
-
     if self:GetAlpha() > ALPHA_IDLE then
         self.fade:Play()
     end
@@ -59,7 +57,6 @@ end
 local function OnEnter(self)
     SetCursor(CURSOR)
     ShowHover(self)
-
     if not self.sizing then
         GameTooltip:SetOwner(self, 'ANCHOR_TOPLEFT')
         GameTooltip:SetText(self.tooltip, 1, 1, 1)
@@ -68,11 +65,9 @@ local function OnEnter(self)
 end
 
 local function OnLeave(self)
-
     if GameTooltip:IsOwned(self) then
         GameTooltip:Hide()
     end
-
     -- 拖的时候鼠标会滑出把手（顶到最小、最大尺寸时），光标和亮度等松手再收。
     if not self.sizing then
         SetCursor(nil)
@@ -81,14 +76,12 @@ local function OnLeave(self)
 end
 
 local function OnMouseDown(self, button)
-
     if button == 'LeftButton' then
         self:BeginDrag()
     end
 end
 
 local function OnMouseUp(self, button)
-
     if button == 'LeftButton' then
         self:EndDrag()
     elseif button == 'RightButton' then
@@ -102,6 +95,7 @@ function Grip:Constructor(panel)
     self:SetPoint('BOTTOMRIGHT', panel, 'BOTTOMRIGHT', 0, 0)
     self:SetFrameLevel(panel:GetFrameLevel() + LEVEL_GAP)
     self:EnableMouse(true)
+
     -- 直角三角形：一块纯色方块，把左上角那个顶点挪到右上角，剩下右上、右下、左下三个点。不用贴图，也就没有缺图。
     local triangle = self:CreateTexture(nil, 'OVERLAY')
     triangle:SetColorTexture(TRIANGLE_R, TRIANGLE_G, TRIANGLE_B, 1)
@@ -109,6 +103,7 @@ function Grip:Constructor(panel)
     triangle:SetPoint('BOTTOMRIGHT', -TRIANGLE_INSET, TRIANGLE_INSET)
     triangle:SetVertexOffset(UPPER_LEFT_VERTEX, TRIANGLE_SIZE, 0)
     self.Triangle = triangle
+
     local fade = self:CreateAnimationGroup()
     local alpha = fade:CreateAnimation('Alpha')
     alpha:SetFromAlpha(ALPHA_HOVER)
@@ -117,6 +112,7 @@ function Grip:Constructor(panel)
     fade:SetScript('OnFinished', FadeFinished)
     self.fade = fade
     self:SetAlpha(ALPHA_IDLE)
+
     self:SetScript('OnEnter', OnEnter)
     self:SetScript('OnLeave', OnLeave)
     self:SetScript('OnMouseDown', OnMouseDown)
@@ -146,7 +142,6 @@ function Grip:RestoreSize()
     local height = Clamp(tonumber(store[self.heightKey]) or defaultHeight, defaultHeight,
         max(defaultHeight, screenHeight))
     width, height = Round(width), Round(height)
-
     if width ~= Round(panel:GetWidth()) or height ~= Round(panel:GetHeight()) then
         panel:SetSize(width, height)
     end
@@ -160,42 +155,35 @@ function Grip:SaveSize(width, height)
 end
 
 function Grip:BeginDrag()
-
     if self.sizing or InCombatLockdown() then
         return
     end
-
     local panel = self.panel
     local defaultWidth, defaultHeight = panel.defaultWidth, panel.defaultHeight
     -- 上边、左边不动，右边最多到屏幕右边，下边最多到屏幕底减掉页签那截。窗口现在已经比这大（刚换过分辨率）就按现在的算，免得一按就缩。
     local screenWidth, screenHeight = ScreenSize(panel)
     local maxWidth, maxHeight = screenWidth, screenHeight
     local left, top = panel:GetLeft(), panel:GetTop()
-
     if left and top then
         maxWidth, maxHeight = screenWidth - left, top - self.bottomReserve
     end
-
     maxWidth = max(maxWidth, panel:GetWidth(), defaultWidth)
     maxHeight = max(maxHeight, panel:GetHeight(), defaultHeight)
     panel:SetResizeBounds(defaultWidth, defaultHeight, maxWidth, maxHeight)
-    self.sizing = true
 
+    self.sizing = true
     if GameTooltip:IsOwned(self) then
         GameTooltip:Hide()
     end
-
     UI:BeginSizing()
     panel:StartSizing('BOTTOMRIGHT', true)
 end
 
 -- 松手：尺寸取整（拖出来的带小数，列宽和行会落在半像素上），存档，再让等着的列表、设置页重排一次。
 function Grip:EndDrag()
-
     if not self.sizing then
         return
     end
-
     self.sizing = nil
     local panel = self.panel
     panel:StopMovingOrSizing()
@@ -203,7 +191,6 @@ function Grip:EndDrag()
     panel:SetSize(width, height)
     self:SaveSize(width, height)
     UI:EndSizing()
-
     if not self:IsMouseOver() then
         SetCursor(nil)
         FadeOut(self)
@@ -212,20 +199,16 @@ end
 
 -- 右键：回默认尺寸，左上角不动（窗口按中心锚着的话，直接改尺寸会四边一起缩，看着像窗口跳了）。
 function Grip:ResetSize()
-
     if self.sizing or InCombatLockdown() then
         return
     end
-
     local panel = self.panel
     local left, top = panel:GetLeft(), panel:GetTop()
     panel:SetSize(panel.defaultWidth, panel.defaultHeight)
-
     if left and top then
         panel:ClearAllPoints()
         panel:SetPoint('TOPLEFT', panel:GetParent(), 'BOTTOMLEFT', left, top)
     end
-
     self:SaveSize(panel.defaultWidth, panel.defaultHeight)
 end
 
@@ -233,6 +216,5 @@ end
 function UI:EnablePanelResize(panel, opts)
     local grip = Grip:New(panel)
     grip:Setup(opts)
-
     return grip
 end

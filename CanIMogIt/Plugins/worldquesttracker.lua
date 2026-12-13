@@ -1,5 +1,3 @@
--- Adds tooltip support for World Quest Tracker https://www.curseforge.com/wow/addons/world-quest-tracker
-
 local addon = "WorldQuestTracker"
 
 local function AddWorldQuestTrackerHook()

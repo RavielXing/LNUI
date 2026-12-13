@@ -1,13 +1,12 @@
 local ADDON_NAME, ADDON = ...
+
 local doStrip = false
 
 local function count()
     local mountIDs = C_MountJournal.GetMountIDs()
     local total, owned, personal, personalTotal = 0, 0, 0, 0
-
     for _, mountID in ipairs(mountIDs) do
         local _, _, _, _, isUsable, _, _, _, faction, hideOnChar, isCollected = C_MountJournal.GetMountInfoByID(mountID)
-
         if hideOnChar == false or (ADDON.settings.filter.hiddenIngame and not ADDON.DB.Ignored[mountID]) then
             total = total + 1
 
@@ -21,7 +20,6 @@ local function count()
 
             if isCollected then
                 owned = owned + 1
-
                 if isUsable then
                     personal = personal + 1
                 end
@@ -33,7 +31,6 @@ local function count()
 end
 
 local function generateText(num, total)
-
     if num < total then
         return num .. '/' .. total
     end
@@ -43,10 +40,10 @@ end
 
 local function CreateCharacterMountCount()
     local frame = CreateFrame("frame", nil, MountJournal, "InsetFrameTemplate3")
+
     frame:ClearAllPoints()
     frame:SetPoint("BOTTOMLEFT", MountJournal.MountCount, "TOPLEFT", 0, 0)
     frame:SetSize(140, 19)
-
     if doStrip then
         frame:StripTextures()
     end
@@ -55,9 +52,11 @@ local function CreateCharacterMountCount()
     frame.staticText:ClearAllPoints()
     frame.staticText:SetPoint("LEFT", frame, 5, 0)
     frame.staticText:SetText(CHARACTER)
+
     frame.uniqueCount = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     frame.uniqueCount:ClearAllPoints()
     frame.uniqueCount:SetPoint("RIGHT", frame, -5, 0)
+
     local updateTexts = function(_, _, _, _, _, isRecursiveCall)
 
         if true == isRecursiveCall then
@@ -67,6 +66,7 @@ local function CreateCharacterMountCount()
         if ADDON.settings.ui.showPersonalCount then
             local dataProvider = ADDON.Api:GetDataProvider()
             local displayCount = dataProvider:GetSize()
+
             local personal, personalTotal, owned, totalCount = count()
             frame.uniqueCount:SetText(generateText(personal, personalTotal))
 
@@ -76,18 +76,15 @@ local function CreateCharacterMountCount()
             else
                 local collectedFilter = 0
                 dataProvider:ForEach(function(data)
-
                     if select(11, C_MountJournal.GetMountInfoByID(data.mountID)) then
                         collectedFilter = collectedFilter + 1
                     end
                 end)
-
                 MountJournal.MountCount.Label:SetText(FILTER)
                 MountJournal.MountCount.Count.SetText(MountJournal.MountCount.Count, generateText(collectedFilter, displayCount), nil, nil, nil, true)
             end
         end
     end
-
     hooksecurefunc(MountJournal.MountCount.Count, "SetText", updateTexts)
     ADDON.Api:GetDataProvider():RegisterCallback("OnSizeChanged", function()
         updateTexts()
@@ -98,11 +95,12 @@ local function CreateCharacterMountCount()
 end
 
 local frame
-ADDON:RegisterUISetting('showPersonalCount', true, ADDON.L.SETTING_MOUNT_COUNT, function(flag)
 
+ADDON:RegisterUISetting('showPersonalCount', true, ADDON.L.SETTING_MOUNT_COUNT, function(flag)
     if ADDON.initialized then
         if not frame and flag then
             frame = CreateCharacterMountCount()
+
             ADDON.UI:SaveSize(MountJournal.MountCount)
             ADDON.UI:SavePoint(MountJournal.MountCount)
             ADDON.UI:SavePoint(MountJournal.MountCount.Label)
@@ -133,8 +131,11 @@ end)
 ADDON.Events:RegisterCallback("loadUI", function()
     ADDON:ApplySetting('showPersonalCount', ADDON.settings.ui.showPersonalCount)
 end, "mount count")
-ADDON.UI:RegisterUIOverhaulCallback(function(self)
+EventRegistry:RegisterCallback("MountJournal.OnShow", function()
+    ADDON:ApplySetting('showPersonalCount', ADDON.settings.ui.showPersonalCount)
+end, ADDON_NAME .. '_MountCount')
 
+ADDON.UI:RegisterUIOverhaulCallback(function(self)
     if self == MountJournal.MountCount then
         doStrip = true
     end

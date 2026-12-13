@@ -8,7 +8,7 @@
 ## Category: 界面增强
 ## Category-zhCN: 界面增强
 ## Category-zhTW: 介面增強
-## Version: 26.11.11
+## Version: 26.12.12
 ## Author: Frozn45, Aezay (Earthen Ring EU), M.O.S.S
 ## Notes: Improved ItemRefTooltip
 ## Notes-zhCN: 增强物品相关提示信息

@@ -3,7 +3,9 @@ if not(GetLocale() == "zhTW") then
 end
 
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local L = ItemInfoOverlay.Locale
+
 L["addon.name"] = ADDON_NAME
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000此功能來自「SanluliUtils」，若你已載入該插件，此功能不會生效|r"
 L["characterFrame.durability.title"] = "顯示耐久度"

@@ -71,7 +71,7 @@
 				<SwipeTexture file="Interface\PVPFrame\pvpqueue-sidebar-honorbar-fill"/>
 				<EdgeTexture file="Interface\AddOns\Plumber\Art\ExpansionLandingPage\ExpansionLandingPage-ProgressBarEdge"/>
 				<KeyValues>
-					<KeyValue key="noCooldownCount" value="true" type="boolean"/> 
+					<KeyValue key="noCooldownCount" value="true" type="boolean"/> <!--OmniCC-->
 				</KeyValues>
 			</Cooldown>
 		</Frames>

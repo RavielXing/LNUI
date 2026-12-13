@@ -1,12 +1,17 @@
 local _, addon = ...
+
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
+
 local SOURCE_ROW_BASE_HEIGHT = CONSTS.SOURCE_ROW_BASE_HEIGHT
 local DECOR_ROW_HEIGHT = CONSTS.DECOR_ROW_HEIGHT
+
 addon.PvPTab = {}
 local PvPTab = addon.PvPTab
+
 Mixin(PvPTab, addon.TabBaseMixin)
 PvPTab.tabName = "PvPTab"
+
 PvPTab.cfg = {
     dbKey                 = "pvp",
     indexBuiltFlag        = "pvpIndexBuilt",
@@ -15,16 +20,19 @@ PvPTab.cfg = {
     tabDebugLabel         = "PvPTab created",
     searchPlaceholderKey  = "PVP_SEARCH_PLACEHOLDER",
     filterPrefix          = "PVP",
+
     getSortedCategories   = function() return addon:GetSortedPvPCategories() end,
     getSourcesForCategory = function(cat) return addon:GetPvPSourcesForCategory(cat) end,
     getCategoryInfo       = function(cat) return addon:GetPvPSourceCategoryInfo(cat) end,
     getCategoryProgress   = function(cat) return addon:GetPvPCategoryCollectionProgress(cat) end,
     getSourceCount        = function() return addon:GetPvPSourceCount() end,
+
     emptyNoSourcesKey     = "PVP_EMPTY_NO_SOURCES",
     emptyNoSourcesDescKey = "PVP_EMPTY_NO_SOURCES_DESC",
     emptySelectCategoryKey= "PVP_SELECT_CATEGORY",
     emptyNoResultsKey     = "PVP_EMPTY_NO_RESULTS",
 }
+
 PvPTab.frame = nil
 PvPTab.toolbar = nil
 PvPTab.categoryPanel = nil
@@ -37,6 +45,7 @@ PvPTab.filterButtons = {}
 PvPTab.emptyState = nil
 PvPTab.noCategoryState = nil
 PvPTab.noResultsState = nil
+
 PvPTab.selectedCategory = nil
 PvPTab.selectedSourceName = nil
 PvPTab.selectedDecorId = nil
@@ -51,24 +60,24 @@ function PvPTab:SetupSourceRow(frame, elementData)
     frame.sourceNameKey = elementData.sourceName
     frame.sourceCategoryKey = elementData.sourceCategory
     frame.decorIds = decorIds
+
     addon:ResetBackgroundTexture(frame.bg)
     frame.bg:SetColorTexture(unpack(COLORS.ROW_BG))
+
     frame.sourceContainer:Show()
     frame.decorContainer:Show()
     frame.decorContainer:SetHeight(decorCount * DECOR_ROW_HEIGHT)
-    local displayName
 
+    local displayName
     if elementData.sourceCategory == "vendors" and elementData.npcId then
         displayName = addon:GetLocalizedNPCName(elementData.npcId, elementData.sourceName) or L["UNKNOWN"]
     else
         displayName = addon:GetLocalizedSourceName(elementData.sourceName) or L["UNKNOWN"]
     end
-
     local tooltipHint = displayName
 
     if elementData.sourceCategory == "achievements" and elementData.achievementID then
         local isCompleted = addon:IsAchievementCompleted(elementData.achievementID)
-
         if isCompleted then
             displayName = displayName .. "  |cFF66EE66[X]|r"
         end
@@ -82,12 +91,15 @@ function PvPTab:SetupSourceRow(frame, elementData)
     frame.sourceName:SetText(displayName)
     frame.sourceName:SetTextColor(unpack(COLORS.SOURCE_NAME_GOLD))
     addon:SetFontSize(frame.sourceName, 14, "")
+
     local owned = self:GetVisibleSourceCollectionProgress(elementData)
     frame.sourceProgress:SetText(string.format("%d/%d", owned, decorCount))
     local progressComplete = owned == decorCount and decorCount > 0
     frame.sourceProgress:SetTextColor(unpack(progressComplete and COLORS.PROGRESS_COMPLETE or COLORS.TEXT_TERTIARY))
     addon:SetFontSize(frame.sourceProgress, 11, "")
+
     self:SetupDecorRows(frame, decorIds)
+
     local isSourceSelected = self.selectedCategory == elementData.sourceCategory
         and self.selectedSourceName == elementData.sourceName
     self:UpdateSourceSelectionVisual(frame, isSourceSelected)
@@ -101,13 +113,11 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
     end
 
     local localizedName
-
     if sourceData.sourceCategory == "vendors" and sourceData.npcId then
         localizedName = addon:GetLocalizedNPCName(sourceData.npcId, sourceData.sourceName)
     else
         localizedName = addon:GetLocalizedSourceName(sourceData.sourceName)
     end
-
     if localizedName and localizedName ~= sourceData.sourceName and addon:NormalizeSearchText(localizedName):find(searchText, 1, true) then
         return true
     end
@@ -116,16 +126,13 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
         if addon:NormalizeSearchText(sourceData.zoneName):find(searchText, 1, true) then
             return true
         end
-
         local localizedZone = addon:GetLocalizedZoneName(sourceData.zoneName)
-
         if localizedZone ~= sourceData.zoneName and addon:NormalizeSearchText(localizedZone):find(searchText, 1, true) then
             return true
         end
     end
 
     local catInfo = self.cfg.getCategoryInfo(category)
-
     if catInfo then
         local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
         if catLabel:find(searchText, 1, true) then return true end
@@ -133,7 +140,6 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
 
     for _, decorId in ipairs(sourceData.decorIds or {}) do
         local name = addon:ResolveDecorName(decorId, addon:GetRecord(decorId))
-
         if name and addon:NormalizeSearchText(name):find(searchText, 1, true) then
             return true
         end
@@ -143,8 +149,8 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
 end
 
 PvPTab:RegisterTabVisibility("PVP")
-addon:RegisterInternalEvent("DATA_LOADED", function()
 
+addon:RegisterInternalEvent("DATA_LOADED", function()
     if PvPTab:IsShown() and not addon.pvpIndexBuilt then
         addon:BuildPvPIndex()
         PvPTab:RefreshDisplay()
@@ -152,8 +158,8 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
 end)
 
 PvPTab:RegisterOwnershipRefresh(function() PvPTab:RefreshDisplay() end)
-addon:RegisterInternalEvent("ACHIEVEMENT_COMPLETION_CHANGED", function()
 
+addon:RegisterInternalEvent("ACHIEVEMENT_COMPLETION_CHANGED", function()
     if PvPTab:IsShown() then
         PvPTab:RefreshDisplay()
     end

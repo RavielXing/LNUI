@@ -1,11 +1,13 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
+
 local Refresh = addonTable.Constants.RefreshReason
+
 local linkMap = {}
 local stackable = {}
 
 local function CheckStackable(allBags, callback)
   local waiting, loopComplete = 0, false
-
   for _, bag in ipairs(allBags) do
     for _, slot in ipairs(bag) do
       if slot.itemID ~= nil and stackable[slot.itemID] == nil then
@@ -19,7 +21,6 @@ local function CheckStackable(allBags, callback)
             local stackSize = C_Item.GetItemMaxStackSizeByID(slot.itemID) or 1
             stackable[slot.itemID] = stackSize > 1
             waiting = waiting - 1
-
             if waiting == 0 and loopComplete then
               callback()
             end
@@ -28,9 +29,7 @@ local function CheckStackable(allBags, callback)
       end
     end
   end
-
   loopComplete = true
-
   if waiting == 0 then
     callback()
   end
@@ -39,24 +38,20 @@ end
 local function Prearrange(isLive, bagID, bag, bagType, isGrouping)
   local junkPluginID = addonTable.Config.Get("junk_plugin")
   local junkPlugin = addonTable.API.JunkPlugins[junkPluginID] and addonTable.API.JunkPlugins[junkPluginID].callback
-
   if junkPluginID == "poor_quality" then
     junkPlugin = nil
   end
-
   local upgradePluginID = addonTable.Config.Get("upgrade_plugin")
   local upgradePlugin = addonTable.API.UpgradePlugins[upgradePluginID] and addonTable.API.UpgradePlugins[upgradePluginID].callback
+
   local emptySlots = {}
   local everything = {}
-
-  if not bagID then
+  if not bagID then -- Avoid errors from bags removed from the possible indexes
     return {emptySlots = emptySlots, everything = {}, bagType = bagType}
   end
-
   for slotIndex, slot in ipairs(bag) do
     local info = Syndicator.Search.GetBaseInfo(slot)
     info.bagType = bagType
-
     if isLive then
       if addonTable.Constants.IsClassic then
         if bagID == Syndicator.Constants.AllBankIndexes[1] then
@@ -68,48 +63,38 @@ local function Prearrange(isLive, bagID, bag, bagType, isGrouping)
       else
         info.tooltipGetter = function() return C_TooltipInfo.GetBagItem(bagID, slotIndex) end
       end
-
       info.isJunkGetter = junkPlugin and function() local _, result = pcall(junkPlugin, bagID, slotIndex, info.itemID, info.itemLink); return result == true end
       local location = {bagID = bagID, slotIndex = slotIndex}
-
       if info.itemID ~= nil and C_Item.DoesItemExist(location) then
         info.guid = C_Item.GetItemGUID(location)
         info.setInfo = addonTable.ItemViewCommon.GetEquipmentSetInfo(location, info.guid, info.itemLink)
         info.itemLocation = location
-
         if info.setInfo then
           info.useGUID = true
         end
       end
-
       info.bagID = bagID
       info.slotID = slotIndex
     end
-
     if info.itemID then
       info.isUpgradeGetter = upgradePlugin and function() local _, result = pcall(upgradePlugin, info.itemLink); return result == true end
       info.iconTexture = slot.iconTexture
       info.keyLink = linkMap[info.itemLink]
-
       if not info.keyLink then
         if stackable[info.itemID] then
           info.keyLink = "item:" .. info.itemID
         else
           info.keyLink = info.itemLink:gsub("(item:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:)%d+:", "%1:")
         end
-
         linkMap[info.itemLink] = info.keyLink
       end
-
       info.keyNoGUID = addonTable.ItemViewCommon.Utilities.GetCategoryDataKeyNoCount(info)
       info.keyGUID = info.keyNoGUID .. ((not isGrouping or info.useGUID) and info.guid or "")
-
       if info.useGUID then
         info.key = info.keyGUID
       else
         info.key = info.keyNoGUID
       end
-
       table.insert(everything, info)
     else
       table.insert(emptySlots, {bagID = bagID, itemCount = 1, slotID = slotIndex, key = bagType, bagType = bagType, keyLink = bagType})
@@ -125,37 +110,41 @@ function addonTable.CategoryViews.BagLayoutMixin:OnLoad()
   self.labelsPool = CreateFramePool("Button", self:GetParent().Container, "BaganatorCategoryViewsCategoryButtonTemplate")
   self.sectionButtonPool = addonTable.CategoryViews.GetSectionButtonPool(self:GetParent().Container)
   self.dividerPool = CreateFramePool("Frame", self:GetParent().Container, "BaganatorBagDividerTemplate")
+
   self.notShown = {}
+
   self:SetScript("OnHide", self.OnHide)
+
   self.SpecialisedSplitting = CreateFrame("Frame", nil, self)
   Mixin(self.SpecialisedSplitting, BaganatorCategoryViewsSpecialisedSplittingMixin)
   self.SpecialisedSplitting:OnLoad()
   self.SpecialisedSplitting:SetScript("OnHide", self.SpecialisedSplitting.OnHide)
+
   self.ItemsPreparation = CreateFrame("Frame", nil, self)
   Mixin(self.ItemsPreparation, BaganatorCategoryViewsItemsPreparationMixin)
   self.ItemsPreparation:OnLoad()
+
   self.CategoryFilter = CreateFrame("Frame", nil, self)
   Mixin(self.CategoryFilter, BaganatorCategoryViewsCategoryFilterMixin)
   self.CategoryFilter:OnLoad()
   self.CategoryFilter:SetScript("OnHide", self.CategoryFilter.OnHide)
+
   self.CategorySort = CreateFrame("Frame", nil, self)
   Mixin(self.CategorySort, BaganatorCategoryViewsCategorySortMixin)
   self.CategorySort:SetScript("OnHide", self.CategorySort.OnHide)
+
   self.CategoryGrouping = CreateFrame("Frame", nil, self)
   Mixin(self.CategoryGrouping, BaganatorCategoryViewsCategoryGroupingMixin)
   self.CategoryGrouping:SetScript("OnHide", self.CategoryGrouping.OnHide)
 end
 
 function addonTable.CategoryViews.BagLayoutMixin:OnHide()
-
   for _, item in ipairs(self.notShown) do
     if item.bagID ~= nil then
       addonTable.NewItems:ClearNewItem(item.bagID, item.slotID)
     end
   end
-
   self.emptySlotsComposed = nil
-
   if self.dummyAdded then
     self:GetParent().refreshState[addonTable.Constants.RefreshReason.Layout] = true
   end
@@ -173,27 +162,24 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
 
   local function AllocateLayout()
     table.insert(container.LiveLayouts, CreateFrame("Frame", nil, container.Container, "BaganatorLiveCategoryLayoutTemplate"))
-
     if container.liveItemButtonPool then
       container.LiveLayouts[#container.LiveLayouts]:SetPool(container.liveItemButtonPool)
     end
-
     table.insert(container.CachedLayouts, CreateFrame("Frame", nil, container.Container, "BaganatorCachedCategoryLayoutTemplate"))
   end
 
   local start2 = debugprofilestop()
+
   self.labelsPool:ReleaseAll()
   self.dividerPool:ReleaseAll()
   self.sectionButtonPool:ReleaseAll()
+
   local emptyDetails = FindValueInTableIf(composed.details, function(a) return a.emptySlots end)
   local splitEmpty = nil
-
   if emptyDetails then
     local slots = {}
-
     if not addonTable.Config.Get(addonTable.Config.Options.CATEGORY_GROUP_EMPTY_SLOTS) then
       splitEmpty = slots
-
       for _, bagType in ipairs(emptySlotsOrder) do
         if bagType ~= "keyring" then
           tAppendAll(slots, emptySlotsByType[bagType])
@@ -208,33 +194,29 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         table.insert(slots, entry)
       end
     end
-
     emptyDetails.results = slots
   end
 
   local hidden = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_HIDDEN)
   local sectionToggled = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTION_TOGGLED)
   self.showAddButtons = container.addToCategoryMode and addonTable.CategoryViews.Utilities.GetAddButtonsState()
-  self.notShown = {}
 
+  self.notShown = {}
   for _, details in pairs(composed.details) do
     if details.results then
       local entries = {}
-
       if not details.emptySlots and container.isGrouping then
         local entriesByKey = {}
-
         for _, item in ipairs(details.results) do
           local groupingKey = item.key
           local existingItem = entriesByKey[groupingKey]
-
           if existingItem then
             existingItem.itemCount = existingItem.itemCount + item.itemCount
-
             if existingItem.bagType ~= item.bagType then
               existingItem.bagType = "?"
             end
 
+            -- Used to clear new item status on items that are hidden in a stack
             table.insert(self.notShown, {bagID = item.bagID, slotID = item.slotID})
           else
             entriesByKey[groupingKey] = item
@@ -244,7 +226,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
       else
         entries = details.results
       end
-
       if container.isLive and self.showAddButtons and not details.auto then
         if container.addToCategoryMode ~= details.source then
           table.insert(entries, {isDummy = true, label = addonTable.Locales.ADD_TO_CATEGORY, dummyType = "add"})
@@ -256,9 +237,7 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
           end
         end
       end
-
       details.results = entries
-
       if hidden[details.source] then
         for _, entry in ipairs(details.results) do
           table.insert(self.notShown, entry)
@@ -269,19 +248,18 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
 
   local oldComposed = self.emptySlotsComposed
   self.emptySlotsComposed = composed
-
   if oldComposed and self.wasGrouping == container.isGrouping then
     local anyNew = #composed.details ~= #oldComposed.details
-
     for index, old in ipairs(oldComposed.details) do
       local current = composed.details[index]
-
       if not current or current.source ~= old.source then
         anyNew = true
         break
       elseif current.results and (current.source and (current.source ~= addonTable.CategoryViews.Constants.RecentItemsCategory)
           and not old.emptySlots and (old.oldLength or #old.results) < #current.results) then
-        for _, item in ipairs(current.results) do
+        for _, item in ipairs(current.results) do -- Put returning items back where they were before
+          -- Check if the exact item existed before, or at least a similar one
+          -- (for warband transfers)
           if not old.keysGUID or (not old.keysGUID[item.keyGUID] and (not old.keysNoGUID[item.keyNoGUID] or old.keysNoGUID[item.keyNoGUID] <= 0)) then
             anyNew = true
             break
@@ -289,35 +267,34 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
             old.keysNoGUID[item.keyNoGUID] = old.keysNoGUID[item.keyNoGUID] - 1
           end
         end
-
         if anyNew then
           break
         end
       end
     end
-
     if not anyNew and not container.addToCategoryMode then
       local typeMap = {}
-
       for index, old in ipairs(oldComposed.details) do
         if old.results then
           local current = composed.details[index]
           current.oldLength = #current.results
-
           if #old.results > #current.results and not old.emptySlots and (#current.results > 0 or current.source ~= addonTable.CategoryViews.Constants.RecentItemsCategory) then
             for index2, info in ipairs(old.results) do
               if #current.results >= #old.results then
                 break
               end
-
               local currentInfo = current.results[index2]
+              -- Check for missing items, and persist slot location/holes in the list
               if info.bagID and info.slotID and (
                   not currentInfo or
                   (
+                  -- Admittedly if the keyNoGUID is the only thing that matches
+                  -- (warband bank) the position may not be exact, but it'll be
+                  -- close enough
                     (currentInfo.keyGUID ~= info.keyGUID and currentInfo.keyGUID ~= info.oldKeyGUID and
                       (
-                        (currentInfo.keyNoGUID ~= info.keyNoGUID and currentInfo.keyNoGUID ~= info.oldKeyNoGUID) or
-                        (old.keysGUID and old.keysGUID[currentInfo.keyGUID])
+                        (currentInfo.keyNoGUID ~= info.keyNoGUID and currentInfo.keyNoGUID ~= info.oldKeyNoGUID) or -- not the same item/binding
+                        (old.keysGUID and old.keysGUID[currentInfo.keyGUID]) -- doesn't appear later
                       )
                     )
                   )
@@ -332,13 +309,13 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
       end
     end
   end
-
   if container.splitStacksDueToTransfer then
     for _, current in ipairs(composed.details) do
       if current.results then
         current.keysGUID = {}
+        -- We use keyNoGUID as a backup because the guid shifts when moving items
+        -- in-and-out of the warband bank
         current.keysNoGUID = {}
-
         for _, item in ipairs(current.results) do
           if item.bagID and item.slotID and (item.keyGUID or item.oldKeyGUID) and (item.keyNoGUID or item.oldKeyNoGUID) then
             current.keysGUID[item.keyGUID or item.oldKeyGUID] = true
@@ -354,7 +331,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
   for _, details in ipairs(composed.details) do
     if details.results then
       details.sourceKey = details.source .. "_" .. details.label .. "_" .. (details.groupLabel or "") .. "_" .. (details.autoIndex or "")
-
       if #details.results > 0 then
         sourceKeysInUse[details.sourceKey] = details
       end
@@ -364,13 +340,11 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
   local activeLayouts
 
   local function IsSectionToggled(section)
-
     for i = 1, #section do
       if sectionToggled[section[i]] then
         return true
       end
     end
-
     return false
   end
 
@@ -380,12 +354,13 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
   if container.isLive then
     for _, layout in ipairs(container.LiveLayouts) do
       local existing = sourceKeysInUse[layout.sourceKey]
-
       if existing and not hidden[existing.source] then
         layoutsBySource[layout.sourceKey] = layout
         layout:DeallocateUnusedButtons(existing.results)
       else
         table.insert(unusedLayouts, layout)
+        -- Ensure we don't overflow the preallocated buttons by returning all
+        -- buttons no longer needed by a particular group
         layout:DeallocateUnusedButtons({})
         layout:Hide()
       end
@@ -394,7 +369,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
     for _, layout in ipairs(container.CachedLayouts) do
       layout:Hide()
     end
-
     activeLayouts = container.LiveLayouts
   else
     for _, layout in ipairs(container.CachedLayouts) do
@@ -405,16 +379,16 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         layout:Hide()
       end
     end
-
     for _, layout in ipairs(container.LiveLayouts) do
       layout:Hide()
     end
-
     activeLayouts = container.CachedLayouts
   end
 
   container.layoutsBySourceKey = {}
+
   local layoutsShown, activeLabels = {}, {}
+
   local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
   local sections = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTIONS)
 
@@ -425,32 +399,28 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
       divider.type = details.type
       divider.section = details.section
     elseif details.type == "section" then
+      -- Check whether the section has any non-empty items in it
       local itemCount = 0
       local any = false
       local level = #details.section + 1
-
       if index < #composed.details then
         for i = index + 1, #composed.details do
           local d = composed.details[i]
-
           if d.section[level] ~= details.source then
             break
           elseif d.type == "category" and #d.results > 0 and not hidden[d.source] then
             itemCount = itemCount + (d.oldLength or #d.results)
-            any = true
+            any = true -- keep section active if blank slots in it
           end
         end
       end
-
       if itemCount > 0 or any then
         local button = self.sectionButtonPool:Acquire()
         local label = details.label
         local mods = categoryMods[details.color] or sections[details.source]
-
         if mods and mods.color then
           label = "|cff" .. mods.color .. label .. "|r"
         end
-
         if sectionToggled[details.source] then
           button:SetText(label .. " " .. LIGHTGRAY_FONT_COLOR:WrapTextInColorCode("(" .. itemCount .. ")"))
           button:SetCollapsed()
@@ -458,7 +428,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
           button:SetText(label)
           button:SetExpanded()
         end
-
         button.assignedLayouts = {}
         button.source = details.source
         button.section = details.section
@@ -467,21 +436,18 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         button.type = details.type
         button.index = index .. "_" .. bagIndexes[1]
       else
-        table.insert(layoutsShown, {})
+        table.insert(layoutsShown, {}) -- {} causes the packing code to ignore this
       end
     elseif details.type == "category" then
       if #details.results > 0 and not hidden[details.source] then
         local layout = layoutsBySource[details.sourceKey]
-
         if not layout then
           layout = table.remove(unusedLayouts)
         end
-
         if not layout then
           AllocateLayout()
           layout = activeLayouts[#activeLayouts]
         end
-
         layout:ShowGroup(details.results, math.min(bagWidth, #details.results), details.source)
         layout.moveOffscreen = IsSectionToggled(details.section)
         table.insert(layoutsShown, layout)
@@ -490,13 +456,11 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         local label = self.labelsPool:Acquire()
         addonTable.Skins.AddFrame("CategoryLabel", label)
         local mods = categoryMods[details.color or details.source]
-
         if mods and mods.color then
           label:SetText("|cff" .. mods.color .. details.label .. "|r")
         else
           label:SetText(details.label)
         end
-
         label.index = index
         label.source = details.source
         label.sourceKey = details.sourceKey
@@ -515,6 +479,7 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
   end
 
   container.activeLayouts = layoutsShown
+
   self.wasGrouping = container.isGrouping
 
   if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
@@ -522,32 +487,27 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
   end
 
   local width, height = addonTable.CategoryViews.PackSimple(layoutsShown, activeLabels, 0, 0, bagWidth, addonTable.CategoryViews.Utilities.GetMinWidth(bagWidth))
-  local firstHit, lastHit, firstLabel
 
+  local firstHit, lastHit, firstLabel
   if addonTable.Constants.IsGamepadInUse then
     local index = 0
-
     for _, layout in ipairs(container.activeLayouts) do
       if layout.type == "section" and not layout.moveOffscreen then
         if not firstLabel then
           firstLabel = layout
         end
       end
-
       if layout.type == "category" and not layout.moveOffscreen then
         if not firstLabel then
           firstLabel = layout.associatedLabel
         end
-
         for _, itemButton in ipairs(layout.buttons) do
           index = index + 1
           itemButton.gamepadIndex = index
-
           if not firstHit then
             firstHit = itemButton
           end
         end
-
         lastHit = layout.buttons[#layout.buttons]
       end
     end
@@ -558,28 +518,22 @@ end
 
 function addonTable.CategoryViews.BagLayoutMixin:RestoreGamepadFocus(bagIndexes)
   local window = self:GetParent()
-
   while window and not window:IsToplevel() and window:GetParent() ~= UIParent do
     window = window:GetParent()
   end
-
   if window.showing then
     C_Timer.After(0, function()
       addonTable.Gamepad.SetTargetButton(window, self.firstHit)
     end)
-
     window.showing = false
   else
     local focus = addonTable.ItemButtonUtil.GetGamepadFocus()
-
     if focus then
       if tIndexOf(bagIndexes, focus.bag) ~= nil then
         local itemButton
-
         for _, layout in ipairs(self:GetParent().activeLayouts) do
           if layout.type == "category" then
             local found = false
-
             for _, b in ipairs(layout.buttons) do
               if b.gamepadIndex == focus.index then
                 itemButton = b
@@ -587,21 +541,17 @@ function addonTable.CategoryViews.BagLayoutMixin:RestoreGamepadFocus(bagIndexes)
                 break
               end
             end
-
             if found then
               break
             end
           end
         end
-
         if itemButton then
           addonTable.Gamepad.SetTargetButton(window, itemButton)
         end
       end
     end
-
     local sectionFocus = addonTable.CategoryViews.GetFocussedSectionIndex() or addonTable.CategoryViews.GetFocussedCategoryIndex()
-
     if sectionFocus then
       for _, layout in ipairs(self:GetParent().activeLayouts) do
         if layout.index == sectionFocus then
@@ -624,12 +574,13 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
     self.ItemsPreparation:ResetCaches()
     self.CategoryFilter:ResetCaches()
   end
-
   if refreshState[Refresh.Sorts] or refreshState[Refresh.Character] then
     self.emptySlotsComposed = nil
     self.wasGrouping = nil
   end
 
+  -- Just in case the rendering takes so long there's another bag update ready
+  -- that triggers a conflicting render.
   self.SpecialisedSplitting:Cancel()
   self.CategoryFilter:Cancel()
   self.CategoryGrouping:Cancel()
@@ -641,16 +592,15 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
 
   local iterationIndex = (self.iterationIndex or 0) + 1
   self.iterationIndex = iterationIndex
+
   local calls = {}
+
   local index = 1
-
   local function Next()
-
     if index > #calls then
       if #calls > 0 or refreshState[addonTable.Constants.RefreshReason.Cosmetic] or refreshState[addonTable.Constants.RefreshReason.ItemWidgets] or refreshState[addonTable.Constants.RefreshReason.ItemTextures] or refreshState[addonTable.Constants.RefreshReason.Layout] then
         self.state.maxWidth, self.state.maxHeight, self.firstHit, self.lastHit, self.firstLabel = self:Display(bagWidth, bagIndexes, bagTypes, CopyTable(self.state.composed), self.state.emptySlotsOrder, self.state.emptySlotsByType, bagWidth, sideSpacing, topSpacing)
       end
-
       callback(self.state.maxWidth, self.state.maxHeight, self.firstLabel, self.lastHit)
       self:RestoreGamepadFocus(bagIndexes)
     else
@@ -663,38 +613,34 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
     table.insert(calls, function()
       local s0 = debugprofilestop()
       CheckStackable(allBags, function()
-
         if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
           addonTable.Utilities.DebugOutput("stackables", debugprofilestop() - s0)
         end
-
         if iterationIndex ~= self.iterationIndex then
           return
         end
 
         local container = self:GetParent()
         local s1 = debugprofilestop()
-        local emptySlotsByType, emptySlotsOrder, everything = {}, {}, {}
 
+        local emptySlotsByType, emptySlotsOrder, everything = {}, {}, {}
         for index, bagID in ipairs(bagIndexes) do
           if allBags[index] then
             local result = Prearrange(container.isLive, bagID, allBags[index], bagTypes[index], container.isGrouping)
+            -- Optimisations
             local everythingIndex = #everything + 1
-
             for _, item in ipairs(result.everything) do
               everything[everythingIndex] = item
               everythingIndex = everythingIndex + 1
             end
-
             if #result.emptySlots > 0 then
               if not emptySlotsByType[bagTypes[index]] then
                 emptySlotsByType[bagTypes[index]] = {}
                 table.insert(emptySlotsOrder, bagTypes[index])
               end
-
+              -- Optimisations
               local emptySlotsTyped = emptySlotsByType[bagTypes[index]]
               local emptySlotIndex = #emptySlotsTyped + 1
-
               for _, item in ipairs(result.emptySlots) do
                 emptySlotsTyped[emptySlotIndex] = item
                 emptySlotIndex = emptySlotIndex + 1
@@ -710,7 +656,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
         if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
           addonTable.Utilities.DebugOutput("prearrange", debugprofilestop() - s1)
         end
-
         Next()
       end)
     end)
@@ -736,15 +681,12 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
     table.insert(calls, function()
       local s2 = debugprofilestop()
       self.ItemsPreparation:PrepareItems(self.state.everything, function()
-
         if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
           addonTable.Utilities.DebugOutput("prep", debugprofilestop() - s2)
         end
-
         if iterationIndex ~= self.iterationIndex then
           return
         end
-
         Next()
       end)
     end)
@@ -772,11 +714,9 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
     table.insert(calls, function()
       local s3 = debugprofilestop()
       self.ItemsPreparation:CleanItems(self.state.everything)
-
       if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
         addonTable.Utilities.DebugOutput("clean", debugprofilestop() - s3)
       end
-
       Next()
     end)
   end

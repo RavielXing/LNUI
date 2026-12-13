@@ -7,6 +7,7 @@ local CreateFrame = CreateFrame
 local GetTime = GetTime
 local GetItemIconByID = C_Item.GetItemIconByID
 local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
+
 local defaultSettings = {
   Enabled = true,
   Parent = "Button",
@@ -30,6 +31,7 @@ local defaultSettings = {
     ShadowColor = { 0, 0, 0, 1 },
   },
 }
+
 local options = function(location)
   return {
     CooldownTextSettings = {
@@ -40,11 +42,9 @@ local options = function(location)
       get = function(option)
         return Data.GetOption(location.Cooldown, option)
       end,
-
       set = function(option, ...)
         return Data.SetOption(location.Cooldown, option, ...)
       end,
-
       args = Data.AddCooldownSettings(location.Cooldown),
     },
   }
@@ -62,7 +62,6 @@ local trinket = BattleGroundEnemies:NewButtonModule({
 local function getArenaTrinketSource(arenaIndex)
   local arenaFrame = CompactArenaFrame
   local member = arenaFrame and arenaFrame.memberUnitFrames[arenaIndex]
-
   return member and member.CcRemoverFrame
 end
 
@@ -73,10 +72,8 @@ local function copyArenaTrinketDisplay(frame, source)
 end
 
 function trinket:RefreshArenaDisplays()
-
   for _, row in pairs(BattleGroundEnemies.ArenaIDToPlayerButton) do
     local display = row.Trinket
-
     if display and display.Enabled then
       display:SyncArenaDisplay()
     end
@@ -85,6 +82,7 @@ end
 
 function trinket:AttachToPlayerButton(playerButton)
   local frame = CreateFrame("frame", nil, playerButton)
+
   frame.Icon = frame:CreateTexture()
   frame.Icon:SetAllPoints()
   frame:SetScript("OnSizeChanged", function(self, width, height)
@@ -94,33 +92,25 @@ function trinket:AttachToPlayerButton(playerButton)
   frame.Cooldown = BattleGroundEnemies.MyCreateCooldown(frame)
 
   function frame:TrinketCheck(spellId)
-
     if not Data.TrinketData[spellId] then
       return
     end
-
     self:DisplayTrinket(spellId, Data.TrinketData[spellId].itemID)
-
     if Data.TrinketData[spellId].cd then
       local trinketCD = Data.TrinketData[spellId].cd or 0
-
       if playerButton.PlayerDetails.PlayerRoleNumber == 1 and trinketCD == 120 then
         trinketCD = 90
       end
-
       self:SetTrinketCooldown(GetTime(), trinketCD)
     end
   end
 
   function frame:SyncArenaDisplay()
     local arenaIndex = IsRetail and GetArenaOpponentIndex(playerButton)
-
     if not arenaIndex then
       return false
     end
-
     local source = getArenaTrinketSource(arenaIndex)
-
     if source then
       copyArenaTrinketDisplay(self, source)
     else
@@ -128,44 +118,36 @@ function trinket:AttachToPlayerButton(playerButton)
       self.Icon:SetAlpha(0)
       self.Cooldown:SetAlpha(0)
     end
-
     return true
   end
 
   frame.ArenaOpponentShown = frame.SyncArenaDisplay
 
   function frame:DisplayTrinket(spellId, itemID)
-
     if self:SyncArenaDisplay() then
       self.spellId = spellId
-
       return
     end
-
     self.Icon:SetAlpha(1)
     self.Cooldown:SetAlpha(1)
     local texture
     local spellIdSecret = issecretvalue and spellId and issecretvalue(spellId)
     local itemIdSecret = issecretvalue and itemID and issecretvalue(itemID)
-
     if not itemIdSecret and itemID and itemID ~= 0 then
       texture = GetItemIconByID(itemID)
     elseif spellIdSecret or spellId then
       local _, spellTextureNoOverride = GetSpellTexture(spellId)
       texture = spellTextureNoOverride
     end
-
     if not texture then
       local fallback = GetSpellTexture(208683)
       texture = fallback
     end
-
     self.spellId = spellId
     self.Icon:SetTexture(texture)
   end
 
   function frame:SetTrinketCooldown(startTime, duration)
-
     if startTime ~= 0 and duration ~= 0 then
       self.Cooldown:SetCooldown(startTime, duration)
     else
@@ -174,18 +156,14 @@ function trinket:AttachToPlayerButton(playerButton)
   end
 
   function frame:StartFakeCooldown(duration)
-
     if self._fakeCdActive then
       return
     end
-
     self._fakeCdActive = true
     self.Cooldown:SetCooldown(GetTime(), duration)
-
     if self._fakeTimer then
       self._fakeTimer:Cancel()
     end
-
     self._fakeTimer = C_Timer.NewTimer(duration, function()
       self._fakeCdActive = false
     end)
@@ -193,7 +171,6 @@ function trinket:AttachToPlayerButton(playerButton)
 
   function frame:ResetFakeCooldown()
     self._fakeCdActive = false
-
     if self._fakeTimer then
       self._fakeTimer:Cancel()
       self._fakeTimer = nil
@@ -215,13 +192,10 @@ function trinket:AttachToPlayerButton(playerButton)
 
   function frame:ApplyAllSettings()
     local _, instanceType = IsInInstance()
-
     if instanceType == "pvp" then
       self:Hide()
-
       return
     end
-
     self:Show()
     local moduleSettings = self.config
     self.Cooldown:ApplyCooldownSettings(moduleSettings.Cooldown, false, { 0, 0, 0, 0.5 })
@@ -229,6 +203,5 @@ function trinket:AttachToPlayerButton(playerButton)
   end
 
   playerButton.Trinket = frame
-
   return playerButton.Trinket
 end

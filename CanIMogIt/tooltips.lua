@@ -1,28 +1,13 @@
------------------------------
--- Adding to tooltip       --
------------------------------
-
 local function addDoubleLine(tooltip, left_text, right_text)
     tooltip:AddDoubleLine(left_text, right_text)
 end
-
 
 local function addLine(tooltip, text)
     tooltip:AddLine(text, nil, nil, nil, true)
 end
 
-
------------------------------
--- Debug functions         --
------------------------------
-
-
--- Enable this to get a very verbose debug message for every tooltip
--- change that occurs.
 local VVDebug = false
 
-
--- Safe tooltip name call to avoid potential errors (ty ATT)
 local function SafeGetName(tooltip)
     local ok, name = pcall(tooltip.GetName, tooltip)
     if ok then return name end
@@ -36,10 +21,7 @@ function VVDebugPrint(tooltip, event)
     end
 end
 
-
 local function printDebug(tooltip, itemLink, tooltipData)
-    -- Add debug statements to the tooltip, to make it easier to understand
-    -- what may be going wrong.
 
     addLine(tooltip, '--------')
 
@@ -65,7 +47,6 @@ local function printDebug(tooltip, itemLink, tooltipData)
             addLine(tooltip, '--------')
             return
         end
-        -- Keystones don't have an itemID...
         addLine(tooltip, 'No ItemID found. Is this a Keystone or Battle Pet?')
         addLine(tooltip, '--------')
         return
@@ -193,7 +174,6 @@ local function printDebug(tooltip, itemLink, tooltipData)
 
     local calculatedTooltipText, unmodified = CanIMogIt:CalculateTooltipText(itemLink, nil, nil, tooltipData)
     if calculatedTooltipText ~= nil then
-        -- Iterate over the constants in CanIMogIt and find the matching one
         for key, value in pairs(CanIMogIt) do
             if type(value) == "string" and value == unmodified then
                 addDoubleLine(tooltip, "Matching Constant:", key)
@@ -208,13 +188,6 @@ local function printDebug(tooltip, itemLink, tooltipData)
     addLine(tooltip, '--------')
 end
 
-
------------------------------
--- Tooltip hooks           --
------------------------------
-
-
--- Define table with tooltips to hook on to with CIMI
 CanIMogIt.HookableTooltips = {
     GameTooltip = 1,
     ItemRefTooltip = 1,
@@ -225,14 +198,11 @@ CanIMogIt.HookableTooltips = {
 }
 
 local function tooltipCleared(tooltip)
-    -- Clears the tooltipWritten flag once the tooltip is done rendering.
     tooltip.CIMI_tooltipWritten = false
     VVDebugPrint(tooltip, "OnTooltipCleared")
 end
 
 local function addToTooltip(tooltip, itemLink, tooltipData)
-    -- Does the calculations for determining what text to
-    -- display on the tooltip.
     if not CanIMogIt.HookableTooltips[SafeGetName(tooltip)] then return end
     if tooltip.CIMI_tooltipWritten then return end
     if not itemLink then return end
@@ -240,7 +210,6 @@ local function addToTooltip(tooltip, itemLink, tooltipData)
         return
     end
 
-    -- Add OnTooltipCleared handler for tooltip
     if not tooltip.CIMI_tooltipOnCleared then
         tooltip:HookScript("OnTooltipCleared", tooltipCleared)
         tooltip.CIMI_tooltipOnCleared = true;
@@ -281,9 +250,7 @@ local function addToTooltip(tooltip, itemLink, tooltipData)
     tooltip:Show()
 end
 
-
 local function CanIMogIt_AttachItemTooltip(tooltip, tooltipData)
-    -- Hook for normal tooltips.
     if tooltip.GetItem == nil then return end
     local link = select(2, tooltip:GetItem())
     if link then
@@ -291,6 +258,5 @@ local function CanIMogIt_AttachItemTooltip(tooltip, tooltipData)
         VVDebugPrint(tooltip, "OnTooltipSetItem")
     end
 end
-
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, CanIMogIt_AttachItemTooltip)

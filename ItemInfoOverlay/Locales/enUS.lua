@@ -1,5 +1,7 @@
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local L = ItemInfoOverlay.Locale
+
 L["addon.name"] = ADDON_NAME
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000This feature comes from \"SanluliUtils\". If you have this addon loaded, this feature will not work|r"
 L["alias.itemUpgrade"] = {

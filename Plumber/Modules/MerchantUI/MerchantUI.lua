@@ -2,18 +2,28 @@ local _, addon = ...
 local API = addon.API;
 local MerchantUIUtil = addon.MerchantUIUtil;
 local DataProvider = MerchantUIUtil.DataProvider;
+
+
 local CreateFrame = CreateFrame;
+
+
 local MainFrame = CreateFrame("Frame", nil, UIParent);
 MainFrame:Hide();
+
 local MerchantUI_Load;
+
+
 local Constants = {
 	ItemListButtonWidth = 336,
 	ItemListButtonHeight = 48,
 	ListSubheaderHeight = 24,
+
 	FrameWidth = 368,
 	HeaderHeight = 96,
 	FooterHeight = 96,
 };
+
+
 local EL = CreateFrame("Frame");
 do
 	EL.watchedInteractionType = Enum.PlayerInteractionType.Merchant;
@@ -22,17 +32,18 @@ do
 	};
 
 	function EL:EnableModule(state)
-
 		if state then
 			self:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW");
 			self:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE");
 			self:SetScript("OnEvent", self.OnEvent);
+
 			MerchantFrame:SetScale(0.001);
 			MerchantFrame:UnregisterAllEvents();
 		else
 			self:UnregisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW");
 			self:UnregisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE");
 			self:HideMerchantUI();
+
 			MerchantFrame:SetScale(1);
 			MerchantFrame:RegisterEvent("MERCHANT_UPDATE");
 			MerchantFrame:RegisterEvent("GUILDBANK_UPDATE_MONEY");
@@ -44,16 +55,13 @@ do
 	end
 
 	function EL:OnEvent(event, ...)
-
 		if event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
 			local interactionType = ...
-
 			if interactionType == self.watchedInteractionType then
 				self:ShowMerchantUI();
 			end
 		elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" then
 			local interactionType = ...
-
 			if interactionType == self.watchedInteractionType then
 				self:HideMerchantUI();
 			end
@@ -61,23 +69,21 @@ do
 	end
 
 	function EL:ShowMerchantUI()
-
 		if MerchantUI_Load then
 			MerchantUI_Load();
 			MerchantUI_Load = nil;
 		end
-
 		MainFrame:Show();
 		MainFrame:UpdateAll();
 	end
 
 	function EL:HideMerchantUI()
-
 		if MainFrame then
 			MainFrame:Hide();
 		end
 	end
 end
+
 
 local ItemListButton = {};
 do
@@ -95,29 +101,31 @@ do
 		tooltip:SetOwner(self, "ANCHOR_RIGHT", 4, 0);
 		tooltip:SetMerchantItem(self.itemIndex);
 		tooltip:Show();
-		local merchantItemInfo = DataProvider:GetItemInfo(self.itemIndex);
 
+		--Cost Info
+		local merchantItemInfo = DataProvider:GetItemInfo(self.itemIndex);
 		if merchantItemInfo.price > 0 or merchantItemInfo.hasExtendedCost then
 			local tooltipInfo = API.CreateAppendTooltipInfo();
 
 			if merchantItemInfo.price > 0 then
 				local fontHeight = 14;
+				--local lineText = C_CurrencyInfo.GetCoinTextureString(merchantItemInfo.price, fontHeight);
 				local lineText = API.GenerateCoinTextureString(merchantItemInfo.price, fontHeight);
 				tooltipInfo:AddLine(lineText, 1, 1, 1, false);
 			end
 
 			if merchantItemInfo.hasExtendedCost then
 				local costInfo = DataProvider:GetMerchantItemCost(self.itemIndex);
-
 				if costInfo then
 					local textIconFormat = "%s |T%s:14:14|t";
-
 					for i, v in ipairs(costInfo) do
+						--v (table): itemValue, itemTexture, itemLink
 						tooltipInfo:AddLine(textIconFormat:format(BreakUpLargeNumbers(v[1]), v[2]), 1, 1, 1, false);
 					end
 				end
 			end
 
+			--debug
 			local function AddLabelAndValue(label, value)
 				tooltipInfo:AddLine(string.format("%s: %s", label, tostring(value)), 1, 1, 1, false);
 			end
@@ -125,10 +133,8 @@ do
 			tooltipInfo:AddLine(" ");
 			AddLabelAndValue("Index", self.itemIndex);
 			AddLabelAndValue("ItemID", self.itemInfo.itemID);
-
 			if self.link then
 				local itemID, creationContext = C_Item.GetItemCreationContext(self.link);
-
 				if creationContext and creationContext ~= "" then
 					AddLabelAndValue("CreationContext", creationContext);
 				end
@@ -142,10 +148,19 @@ do
 				end
 
 				local transmogSetID = C_Item.GetItemLearnTransmogSet(self.link);
-
 				if transmogSetID then
 					AddLabelAndValue("TransmogSetID", transmogSetID);
 				end
+
+				--[[
+				local _, _, unitClassID = UnitClass("player");
+				local specIndex = C_SpecializationInfo.GetSpecialization() or 1;
+				local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex);
+				if C_Item.DoesItemContainSpec(self.link, unitClassID, specID) then  --useless?
+					tooltipInfo:AddLine("DoesItemContainSpec: True", 1, 1, 1, false);
+				end
+				--]]
+
 			end
 
 			API.DisplayTooltipInfoOnTooltip(tooltip, tooltipInfo);
@@ -158,6 +173,7 @@ do
 	end
 
 	function ItemListButton:OnClick(button)
+
 	end
 
 	function ItemListButton:OnLoad()
@@ -176,36 +192,33 @@ do
 
 	function ItemListButton:UpdateItemLink()
 		self.link = DataProvider:GetMerchantItemLink(self.itemIndex);
-
 		if self.link then
 			return true
 		else
 			MainFrame:RegisterForQualityUpdates();
-
 			return false
 		end
 	end
 
 	function ItemListButton:UpdateQualityColor()
 		if self.quality then return end;
+
 		local quality = self.link and select(3, C_Item_GetItemInfo(self.link)) or nil;
 		self.quality = quality;
-		local r, g, b;
 
+		local r, g, b;
 		if quality then
 			r, g, b = DataProvider:GetQualityColor(quality);
 		else
 			r, g, b = 0.5, 0.5, 0.5;
 			MainFrame:RegisterForQualityUpdates();
 		end
-
 		self.Label:SetTextColor(r, g, b);
 
 		return quality ~= nil
 	end
 
 	function ItemListButton:UpdateRetrievableData()
-
 		if not self.link then
 			self:UpdateItemLink();
 		end
@@ -218,8 +231,7 @@ do
 	function ItemListButton:UpdateTooltipInfo()
 		self.dataInstanceID = nil;
 		self.dataInstanceID, self.hasRestrictions = DataProvider:GetMerchantItemRestrictions(self.itemIndex);
-
-		if self.hasRestrictions then
+		if self.hasRestrictions then    --self.isPurchasable
 			self.RightIcon:SetTexture("Interface/AddOns/Plumber/Art/MerchantUI/RedAlert.png");
 			self.RightIcon:Show();
 		else
@@ -228,10 +240,8 @@ do
 	end
 
 	function ItemListButton:SetDimmed(isDimmed)
-
 		if isDimmed ~= self.isDimmed then
 			self.isDimmed = isDimmed;
-
 			if isDimmed then
 				self.Icon:SetAlpha(0.5);
 				self.Label:SetAlpha(0.6);
@@ -244,11 +254,11 @@ do
 
 	function ItemListButton:RefreshItem()
 		local index = self.itemIndex;
-
 		if index then
 			local info = DataProvider:GetItemInfo(index);
-
 			if info then
+				--price, stackCount, numAvailable, isPurchasable, isUsable, spellID, isQuestStartItem
+
 				if info.currencyID then
 					info.name, info.texture = API.GetCurrencyContainerInfo(info.currencyID, info.numAvailable, info.name, info.texture);
 				end
@@ -256,6 +266,7 @@ do
 				self.Label:SetText(info.name);
 				self.Icon:SetTexture(info.texture);
 				self.link = info.link;
+
 				local canAfford = DataProvider:CanAffordMerchantItem(index);
 				local isPurchasable = info.isPurchasable;
 				self.isPurchasable = isPurchasable;
@@ -271,7 +282,6 @@ do
 
 				self.itemType = self.itemInfo and self.itemInfo.itemType;
 				local collectState;
-
 				if self.itemType then
 					collectState = MerchantUIUtil.IsItemCollected(self.itemInfo.itemID, self.itemType)
 				end
@@ -285,7 +295,9 @@ do
 					self.RightIcon:SetTexture("Interface/AddOns/Plumber/Art/MerchantUI/GreenCheckmark.png");
 					self.RightIcon:Show();
 				elseif collectState == false then
+
 				else
+
 				end
 
 				self:SetDimmed(isDimmed);
@@ -301,8 +313,9 @@ do
 	end
 end
 
+
 local SubheaderFrameMixin = {};
-do
+do  --SubheaderFrameMixin
 	function SubheaderFrameMixin:OnEnter()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT", 4, 0);
@@ -317,7 +330,9 @@ do
 		GameTooltip:Hide();
 	end
 end
-do
+
+
+do  --MerchantUI
 	local MerchantUIMixin = {};
 
 	function MerchantUIMixin:UpdateAll()
@@ -330,7 +345,6 @@ do
 
 	function MerchantUIMixin:UpdateItemByDataInstanceID(dataInstanceID)
 		self.ScrollView:ProcessActiveObjects("ItemListButton", function(obj)
-
 			if obj.dataInstanceID == dataInstanceID then
 				obj:UpdateTooltipInfo();
 			end
@@ -339,8 +353,10 @@ do
 
 	function MerchantUIMixin:UpdateBuyItems()
 		self:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
+
 		local ScrollView = self.ScrollView;
 		ScrollView:ReleaseAllObjects();
+
 		local list = DataProvider:GetSortedBuyList()
 
 		if #list > 0 then
@@ -352,6 +368,7 @@ do
 			local subheaderHeight = Constants.ItemListButtonHeight;
 			local offsetX = -16;
 			local offsetY = paddingV;
+
 			local top, bottom;
 
 			for i, v in ipairs(list) do
@@ -368,7 +385,6 @@ do
 							obj.classID = v.classID;
 							obj.subClassID = v.subClassID;
 						end,
-
 						top = top,
 						bottom = bottom,
 						offsetX = offsetX,
@@ -382,7 +398,6 @@ do
 							obj.itemInfo = v;
 							obj:RefreshItem();
 						end,
-
 						top = top,
 						bottom = bottom,
 						offsetX = offsetX,
@@ -400,14 +415,12 @@ do
 	end
 
 	function MerchantUIMixin:RegisterForQualityUpdates()
-
 		if not self.qualityUpdateRegistered then
 			self:RegisterEvent("GET_ITEM_INFO_RECEIVED");
 		end
 	end
 
 	function MerchantUIMixin:UnregisterForQualityUpdates()
-
 		if self.qualityUpdateRegistered then
 			self:UnregisterEvent("GET_ITEM_INFO_RECEIVED");
 		end
@@ -427,7 +440,6 @@ do
 	end
 
 	function MerchantUIMixin:OnEvent(event, ...)
-
 		if event == "MERCHANT_UPDATE" then
 			self:UpdateAll();
 			print(event);
@@ -437,7 +449,6 @@ do
 			print(event);
 		elseif event == "TOOLTIP_DATA_UPDATE" then
 			local dataInstanceID = ...
-
 			if dataInstanceID then
 				self:UpdateItemByDataInstanceID(dataInstanceID);
 			end
@@ -448,7 +459,6 @@ do
 		local HL = self.ItemListButtonHighlight;
 		HL:Hide();
 		HL:ClearAllPoints();
-
 		if button then
 			HL:SetParent(button);
 			local offset = 4;
@@ -463,6 +473,7 @@ do
 		MainFrame = f;
 		f:Hide();
 		API.Mixin(f, MerchantUIMixin);
+		--f:SetSize(336, 444);
 		f:SetPoint("LEFT", UIParent, "LEFT", 0, 0);
 		f:SetSize(Constants.FrameWidth, UIParent:GetHeight());
 		f:SetFrameStrata("HIGH");
@@ -471,9 +482,13 @@ do
 		f:SetScript("OnEvent", f.OnEvent);
 		f:SetScript("OnShow", f.OnShow);
 		f:SetScript("OnHide", f.OnHide);
+
+
 		local Background = f:CreateTexture(nil, "BACKGROUND");
 		Background:SetAllPoints(true);
 		Background:SetColorTexture(0, 0, 0, 0.9);
+
+
 		local ScrollView = API.CreateScrollView(f);
 		f.ScrollView = ScrollView;
 		ScrollView:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -Constants.HeaderHeight);
@@ -482,6 +497,8 @@ do
 		ScrollView:SetStepSize(Constants.ItemListButtonHeight * 2);
 		ScrollView:SetBottomOvershoot(Constants.ItemListButtonHeight);
 		ScrollView:EnableMouseBlocker(true);
+
+
 		local HL = CreateFrame("Frame", nil, ScrollView);
 		f.ItemListButtonHighlight = HL;
 		HL:Hide();
@@ -492,12 +509,12 @@ do
 		HL.Background:SetBlendMode("ADD");
 		HL.Background:SetVertexColor(0.25, 0.25, 0.25);
 
+
 		local function ItemListButton_Create()
 			local obj = CreateFrame("Button", nil, ScrollView, "PlumberMerchantUIListButtonTemplate");
 			API.Mixin(obj, ItemListButton);
 			obj:SetSize(Constants.ItemListButtonWidth, Constants.ItemListButtonHeight);
 			obj:OnLoad();
-
 			return obj
 		end
 
@@ -512,9 +529,11 @@ do
 
 		ScrollView:AddTemplate("ItemListButton", ItemListButton_Create, ItemListButton_OnAcquired, ItemListButton_OnRemoved);
 
+
 		local function Subheader_Create()
 			local obj = CreateFrame("Frame", nil, ScrollView);
 			obj:SetSize(Constants.ItemListButtonWidth, Constants.ItemListButtonHeight);
+
 			local fs = obj:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 			fs:SetSpacing(2);
 			obj.Label = fs;
@@ -522,6 +541,7 @@ do
 			fs:SetTextColor(0.8, 0.8, 0.8);
 			fs:SetJustifyH("CENTER");
 			fs:SetPoint("CENTER", obj, "CENTER", 0, -4);
+
 			API.Mixin(obj, SubheaderFrameMixin);
 			obj:SetScript("OnEnter", obj.OnEnter);
 			obj:SetScript("OnLeave", obj.OnLeave);
@@ -533,4 +553,5 @@ do
 	end
 end
 
-EL:EnableModule(true);
+
+EL:EnableModule(true);  --debug

@@ -1,47 +1,46 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
-
 function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOffsetX, baseOffsetY, bagWidth, pixelMinWidth)
   local start = debugprofilestop()
-  local iconPadding, iconSize = addonTable.ItemButtonUtil.GetPaddingAndSize()
-  local headerPadding = 6
 
+  local iconPadding, iconSize = addonTable.ItemButtonUtil.GetPaddingAndSize()
+
+  local headerPadding = 6
   if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
     headerPadding = 3
   end
 
   local categorySpacing = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_HORIZONTAL_SPACING) * (iconSize + iconPadding)
+
   local targetPixelWidth = bagWidth * (iconSize + iconPadding) - iconPadding
+
   local maxWidth = 0
+
   local offsetXRoot = 0
   local offsetY = 0
   local currentRow = 1
   local lastOffsetX = 0
   local prevLayout = nil
   local endOfLineLabels = {}
+
   local categoriesInRow = {}
   local wrapIndex = 1
   local prevHeight = 0
 
   local function PredictRow(offsetX)
-
     for _, details in ipairs(categoriesInRow) do
       local targetWidth = math.min(bagWidth - details.level, math.ceil(#details.layout.buttons/math.min(details.wrapLimit, wrapIndex)))
       details.targetWidth = targetWidth
       offsetX = offsetX + targetWidth * (iconSize + iconPadding) - iconPadding
-
       if offsetX > targetPixelWidth then
         return false
       end
-
       offsetX = offsetX + categorySpacing + iconPadding
     end
-
     return true
   end
-
   local function ArrangeRow(offsetX)
     prevHeight = 0
-
     for _, details in ipairs(categoriesInRow) do
       local layout, label = details.layout, details.label
       layout:Flow(details.targetWidth)
@@ -55,7 +54,6 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
       details.offsetX = offsetX
       offsetX = offsetX + layout:GetWidth() + categorySpacing + iconPadding
     end
-
     lastOffsetX = offsetX - categorySpacing - iconPadding
   end
 
@@ -71,21 +69,19 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
   end
 
   local prevButtonsLayout = nil
-  local indentFactor = 0.2
 
+  local indentFactor = 0.2
   for index, layout in ipairs(activeLayouts) do
     if layout.moveOffscreen then
       layout:SetPoint("TOPLEFT", UIParent, "TOPRIGHT", 2000, 0)
       layout:Show()
-
       if layout.type == "category" then
-        layout:Flow(#layout.buttons)
+        layout:Flow(#layout.buttons) -- Anchor buttons in the right place
       end
     elseif layout.type == "divider" and prevLayout and prevLayout.type ~= "divider" and #prevLayout.section >= #layout.section then
       if prevLayout.type == "category" then
         NewLine()
       end
-
       offsetXRoot = #layout.section * (iconSize * indentFactor + iconPadding)
       layout:Show()
       layout:SetSize(targetPixelWidth, 1)
@@ -102,7 +98,6 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
       if prevLayout and prevLayout.type == "category" then
         NewLine()
       end
-
       offsetXRoot = #layout.section * (iconSize * indentFactor + iconPadding)
       layout:Show()
       layout:SetSize(20 + layout:GetFontString():GetUnboundedStringWidth(), 20)
@@ -116,7 +111,6 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
       offsetXRoot = math.max(#layout.section - 1, 0) * (iconSize * indentFactor + iconPadding)
       table.insert(categoriesInRow, {layout = layout, label = activeLabels[index], level = math.max(0, #layout.section - 1), rootLimit = math.ceil(math.max(math.log(#layout.buttons)/math.log(3), 1)), goldenLimit = math.max(math.floor(math.sqrt(#layout.buttons/1.618)), 1)})
       local oldWrapIndex = wrapIndex
-
         if wrapIndex > 1 then
           for _, details in ipairs(categoriesInRow) do
             details.wrapLimit = details.rootLimit
@@ -126,15 +120,12 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
             details.wrapLimit = details.goldenLimit
           end
         end
-
       while not PredictRow(offsetXRoot) do
         wrapIndex = wrapIndex + 1
         local bail = true
-
         for _, details in ipairs(categoriesInRow) do
           bail = bail and details.goldenLimit < wrapIndex
         end
-
         if wrapIndex > 1 then
           for _, details in ipairs(categoriesInRow) do
             details.wrapLimit = details.rootLimit
@@ -144,29 +135,23 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
             details.wrapLimit = details.goldenLimit
           end
         end
-
         if bail then
           wrapIndex = oldWrapIndex
           PredictRow(offsetXRoot)
           local details = table.remove(categoriesInRow)
           NewLine()
           table.insert(categoriesInRow, details)
-
           while not PredictRow(offsetXRoot) do
             wrapIndex = wrapIndex + 1
           end
-
           break
         end
       end
-
       layout.row = currentRow
       prevLayout = layout
     end
-
     layout.visible = layout.moveOffscreen ~= true
   end
-
   maxWidth = math.max(maxWidth, lastOffsetX)
 
   if #categoriesInRow > 0 then
@@ -177,7 +162,7 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
     NewLine()
   end
 
-  for _, layout in ipairs(activeLayouts) do
+  for _, layout in ipairs(activeLayouts) do -- Ensure sections don't overflow when width is reduced
     if not layout.moveOffscreen and layout.type == "section" then
       layout:SetWidth(math.min(layout:GetWidth(), math.max(pixelMinWidth, maxWidth)))
     end
@@ -197,7 +182,6 @@ function addonTable.CategoryViews.PackSimple(activeLayouts, activeLabels, baseOf
   end
 
   local bottomSpacing = 2
-
   if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
     bottomSpacing = 4
   end

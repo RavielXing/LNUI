@@ -2,18 +2,22 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("MyDRsAdapter")
+
 local type, pairs, pcall = type, pairs, pcall
 local strmatch = string.match
 local hooksecurefunc = hooksecurefunc
 local _G = _G
+
 local CATEGORY = C.Categories
 local MYDRS = C.Adapter.MyDRs
+
 local Registry
 local updateConfigHookInstalled = false
 
 local function GetParentSafe(frame)
     local getParent = MCE:SafeTableGet(frame, "GetParent")
     if type(getParent) ~= "function" then return nil end
+
     local ok, parent = pcall(getParent, frame)
     if not ok or not MCE:CanUseFrameAsTableKey(parent) then return nil end
 
@@ -22,7 +26,6 @@ end
 
 local function IsMyDRsIconButton(frame)
     local name = MCE:GetFrameName(frame)
-
     return type(name) == "string"
         and strmatch(name, MYDRS.IconButtonPattern) ~= nil
 end
@@ -31,12 +34,12 @@ local function GetMyDRsProfile()
     local myDRs = MCE:SafeTableGet(_G, "MyDRs")
     local db = myDRs and MCE:SafeTableGet(myDRs, "db") or nil
     local profile = db and MCE:SafeTableGet(db, "profile") or nil
-
     return type(profile) == "table" and profile or nil
 end
 
 local function InstallUpdateConfigHook()
     if updateConfigHookInstalled then return end
+
     local myDRs = MCE:SafeTableGet(_G, "MyDRs")
     if type(myDRs) ~= "table"
        or type(MCE:SafeTableGet(myDRs, "UpdateConfig")) ~= "function" then
@@ -50,8 +53,8 @@ end
 
 local function RegisterIconButton(button)
     if not IsMyDRsIconButton(button) then return end
-    local cooldown = MCE:SafeTableGet(button, "cooldown")
 
+    local cooldown = MCE:SafeTableGet(button, "cooldown")
     if Registry and MCE:CanUseFrameAsTableKey(cooldown) then
         Registry:Register(cooldown, CATEGORY.MyDRs)
     end
@@ -64,7 +67,9 @@ end
 
 function Adapter:Rebuild()
     if not MCE:IsMyDRsAvailable() then return end
+
     InstallUpdateConfigHook()
+
     local container = MCE:SafeTableGet(_G, MYDRS.ContainerName)
     local iconsContainer = container and MCE:SafeTableGet(container, "iconsContainer") or nil
     local framesByCategory = iconsContainer
@@ -74,7 +79,6 @@ function Adapter:Rebuild()
         for _, button in pairs(framesByCategory) do
             RegisterIconButton(button)
         end
-
         return
     end
 
@@ -84,14 +88,13 @@ function Adapter:Rebuild()
 end
 
 function Adapter:TryClaim(cooldown)
-
     if not MCE:IsMyDRsAvailable() or not MCE:CanUseFrameAsTableKey(cooldown) then
         return nil
     end
 
     if not IsMyDRsIconButton(GetParentSafe(cooldown)) then return nil end
-    InstallUpdateConfigHook()
 
+    InstallUpdateConfigHook()
     return CATEGORY.MyDRs
 end
 

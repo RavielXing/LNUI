@@ -1,7 +1,10 @@
 local _, addon = ...
+
 local ZONE_TO_EXPANSION = addon.ZONE_TO_EXPANSION
 local EMPTY = {}
+
 local EXPANSION_ORDER = addon.CONSTANTS.EXPANSION_ORDER
+
 addon.questIndex = {}
 addon.questSortedRecords = {}
 addon.questHierarchy = {}
@@ -15,10 +18,8 @@ local function ParseQuestID(sourceText)
 
     if LinkUtil and LinkUtil.ExtractLink then
         local linkType, linkOptions = LinkUtil.ExtractLink(sourceText)
-
         if linkType == "quest" and linkOptions then
             local linkID = linkOptions:match("^(%d+)")
-
             if linkID then
                 return tonumber(linkID)
             end
@@ -26,13 +27,11 @@ local function ParseQuestID(sourceText)
     end
 
     local questID = sourceText:match("|Hquest:(%d+)[:|]")
-
     if questID then
         return tonumber(questID)
     end
 
     questID = sourceText:match("Quest:%s*(%d+)")
-
     if questID then
         return tonumber(questID)
     end
@@ -47,11 +46,9 @@ local function ResolveQuestKey(entry)
 end
 
 local function RequestQuestTitle(questID)
-
     if not questID or addon.questTitleCache[questID] or addon.pendingQuestLoads[questID] then
         return
     end
-
     if C_QuestLog and C_QuestLog.RequestLoadQuestByID then
         addon.pendingQuestLoads[questID] = true
         C_QuestLog.RequestLoadQuestByID(questID)
@@ -59,21 +56,22 @@ local function RequestQuestTitle(questID)
 end
 
 function addon:BuildQuestIndex()
-
     if not self.dataLoaded then
         self:Debug("Cannot build quest index: data not loaded")
-
         return
     end
 
     self.buildingQuestIndex = true
+
     local startTime = debugprofilestop()
+
     wipe(self.questIndex)
     wipe(self.questSortedRecords)
     wipe(self.questAllZones)
     wipe(self.questTitleCache)
     self.questTitleFallback = {}
     wipe(self.pendingQuestLoads)
+
     local questCount = 0
     local scrapedCount = 0
 
@@ -81,13 +79,11 @@ function addon:BuildQuestIndex()
         for recordID, questData in pairs(self.DecorToQuestLookup) do
             if self:ResolveRecord(recordID) then
                 local questKey = ResolveQuestKey(questData)
-
                 if questKey then
                     if not self.questIndex[questKey] then
                         self.questIndex[questKey] = {}
                         questCount = questCount + 1
                     end
-
                     self.questIndex[questKey][recordID] = true
 
                     if questData.questName then
@@ -111,19 +107,16 @@ function addon:BuildQuestIndex()
     if self.QuestSourceData then
         for zoneName, quests in pairs(self.QuestSourceData) do
             local expansionKey = ZONE_TO_EXPANSION[zoneName] or "QUESTS_UNKNOWN_EXPANSION"
-
             for _, questInfo in ipairs(quests) do
                 local questKey = ResolveQuestKey(questInfo)
-
                 if questKey and self.questIndex[questKey] then
                     local zoneEntry = { zoneName = zoneName, expansionKey = expansionKey }
-                    local allZones = self.questAllZones[questKey]
 
+                    local allZones = self.questAllZones[questKey]
                     if not allZones then
                         allZones = {}
                         self.questAllZones[questKey] = allZones
                     end
-
                     table.insert(allZones, zoneEntry)
                 end
             end
@@ -131,7 +124,6 @@ function addon:BuildQuestIndex()
     end
 
     local indexedRecords = {}
-
     for _, records in pairs(self.questIndex) do
         for recordID in pairs(records) do
             indexedRecords[recordID] = true
@@ -139,11 +131,9 @@ function addon:BuildQuestIndex()
     end
 
     local parsedCount = 0
-
     for recordID, record in pairs(self.decorRecords) do
         if not indexedRecords[recordID] and record.sourceText and record.sourceText ~= "" then
             local questID = ParseQuestID(record.sourceText)
-
             if questID then
                 if not self.questIndex[questID] then
                     self.questIndex[questID] = {}
@@ -151,7 +141,6 @@ function addon:BuildQuestIndex()
                     RequestQuestTitle(questID)
                     parsedCount = parsedCount + 1
                 end
-
                 self.questIndex[questID][recordID] = true
             end
         end
@@ -159,17 +148,17 @@ function addon:BuildQuestIndex()
 
     for questKey, records in pairs(self.questIndex) do
         local sorted = {}
-
         for recordID in pairs(records) do
             sorted[#sorted + 1] = recordID
         end
-
         table.sort(sorted)
         self.questSortedRecords[questKey] = sorted
     end
 
     self.buildingQuestIndex = false
+
     self:ResetZoneIndex()
+
     local elapsedMs = math.floor(debugprofilestop() - startTime)
     self:Debug(string.format("Built quest index: %d quests (%d scraped, %d parsed) in %d ms",
         questCount, scrapedCount, parsedCount, elapsedMs))
@@ -177,27 +166,24 @@ end
 
 function addon:BuildQuestHierarchy()
     local startTime = debugprofilestop()
+
     wipe(self.questHierarchy)
 
     local function InsertIntoHierarchy(questKey, zoneName, expansionKey)
-
         if not self.questHierarchy[expansionKey] then
             self.questHierarchy[expansionKey] = {
                 order = EXPANSION_ORDER[expansionKey] or 0,
                 zones = {},
             }
         end
-
         if not self.questHierarchy[expansionKey].zones[zoneName] then
             self.questHierarchy[expansionKey].zones[zoneName] = {}
         end
-
         table.insert(self.questHierarchy[expansionKey].zones[zoneName], questKey)
     end
 
     for questKey in pairs(self.questIndex) do
         local zones = self.questAllZones[questKey]
-
         if zones then
             for _, zoneEntry in ipairs(zones) do
                 InsertIntoHierarchy(questKey, zoneEntry.zoneName, zoneEntry.expansionKey)
@@ -210,13 +196,11 @@ function addon:BuildQuestHierarchy()
     local function GetQuestLevel(questKey)
         if type(questKey) ~= "number" then return 0 end
         if not C_QuestLog or not C_QuestLog.GetQuestDifficultyLevel then return 0 end
-
         return C_QuestLog.GetQuestDifficultyLevel(questKey) or 0
     end
 
     local levelCache = {}
     local titleCache = {}
-
     for _, expData in pairs(self.questHierarchy) do
         for _, quests in pairs(expData.zones) do
             for _, questKey in ipairs(quests) do
@@ -232,9 +216,9 @@ function addon:BuildQuestHierarchy()
                 local levelA = levelCache[a] or 0
                 local levelB = levelCache[b] or 0
                 if levelA ~= levelB then return levelA < levelB end
+
                 local titleA = titleCache[a] or ""
                 local titleB = titleCache[b] or ""
-
                 return titleA < titleB
             end)
         end
@@ -242,13 +226,13 @@ function addon:BuildQuestHierarchy()
 
     self.questIndexBuilt = true
     self:InvalidateProgressCache()
+
     local elapsedMs = math.floor(debugprofilestop() - startTime)
     self:Debug(string.format("Built quest hierarchy in %d ms", elapsedMs))
 end
 
 function addon:GetSortedExpansions()
     local expansions = {}
-
     for expansionKey in pairs(self.questHierarchy) do
         table.insert(expansions, expansionKey)
     end
@@ -256,7 +240,6 @@ function addon:GetSortedExpansions()
     table.sort(expansions, function(a, b)
         local orderA = EXPANSION_ORDER[a] or 0
         local orderB = EXPANSION_ORDER[b] or 0
-
         return orderA > orderB
     end)
 
@@ -266,8 +249,8 @@ end
 function addon:GetSortedZones(expansionKey)
     local expData = self.questHierarchy[expansionKey]
     if not expData then return {} end
-    local zones = {}
 
+    local zones = {}
     for zoneName in pairs(expData.zones) do
         table.insert(zones, zoneName)
     end
@@ -275,14 +258,12 @@ function addon:GetSortedZones(expansionKey)
     table.sort(zones, function(a, b)
         return self:GetLocalizedZoneName(a) < self:GetLocalizedZoneName(b)
     end)
-
     return zones
 end
 
 function addon:GetQuestsForZone(expansionKey, zoneName)
     local expData = self.questHierarchy[expansionKey]
     if not expData or not expData.zones[zoneName] then return {} end
-
     return expData.zones[zoneName]
 end
 
@@ -293,7 +274,6 @@ end
 function addon:GetQuestCollectionProgress(questKey)
     local records = self.questIndex[questKey]
     if not records then return 0, 0 end
-
     return self:CountOwnedInRecordSet(records)
 end
 
@@ -313,9 +293,9 @@ end
 function addon:GetExpansionCollectionProgress(expansionKey)
     local expData = self.questHierarchy[expansionKey]
     if not expData then return 0, 0 end
+
     local owned, total = 0, 0
     local seenQuests = {}
-
     for zoneName in pairs(expData.zones) do
         for _, questKey in ipairs(expData.zones[zoneName]) do
             if not seenQuests[questKey] then
@@ -336,22 +316,20 @@ end
 
 function addon:GetQuestTitle(questKey)
     if not questKey then return nil end
+
     local cached = self.questTitleCache[questKey]
     if cached then return cached end
 
     if type(questKey) == "string" then
         local title = self.questTitleLocale[questKey] or questKey
         self.questTitleCache[questKey] = title
-
         return title
     end
 
     if C_QuestLog and C_QuestLog.GetTitleForQuestID then
         local title = C_QuestLog.GetTitleForQuestID(questKey)
-
         if title and title ~= "" then
             self.questTitleCache[questKey] = title
-
             return title
         end
     end
@@ -365,7 +343,6 @@ end
 function addon:GetQuestCount()
     local count = 0
     for _ in pairs(self.questIndex) do count = count + 1 end
-
     return count
 end
 
@@ -375,7 +352,6 @@ addon:RegisterWoWEvent("QUEST_DATA_LOAD_RESULT", function(questID, success)
 
     if success and C_QuestLog and C_QuestLog.GetTitleForQuestID then
         local title = C_QuestLog.GetTitleForQuestID(questID)
-
         if title and title ~= "" then
             addon.questTitleCache[questID] = title
         end

@@ -1,12 +1,16 @@
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local Utils = ItemInfoOverlay:NewModule("utils")
+
 --- 数据库
+
 -- 一些物品使用 BonusID 区分物品升级路线
 local BONUS_ID_DATABASE = {
     -- 至暗之夜第一赛季
     [13653] = { trackStringID = TRACK_STRING_ID_HERO, season = 34 },    -- 晋升虚空锻造: 英雄
     [13654] = { trackStringID = TRACK_STRING_ID_MYTH, season = 34 },    -- 晋升虚空锻造: 史诗
 }
+
 -- 双唯一物品
 -- (除了"装备唯一"外, 还有其他"装备唯一: XXX"限制的物品
 -- 由于暴雪API的限制, 此类物品在 C_Item.GetItemUniquenessByID 中无法获取第二个装备唯一条目)
@@ -15,6 +19,7 @@ local DOUBLE_UNIQUENESS_DATABASE = {
     [241140] = {2, 512},    -- 艾泽拉斯的祝福印戒
     [251513] = {2, 512},    -- 神灵崇拜者的指环
 }
+
 -- 物品附魔部位
 local EQUIP_LOC_CAN_ENCHANT = {
     INVTYPE_HEAD = {120, 999},      -- 头部 (至暗之夜 120+)
@@ -38,6 +43,7 @@ local EQUIP_LOC_CAN_ENCHANT = {
     INVTYPE_SHIELD = {0, 120},      -- 盾牌
     INVTYPE_HOLDABLE = {0, 120},    -- 副手
 }
+
 -- 添加插槽用的物品
 local SOCKET_SETTING_ITEMS = {
     [213777] = {213777, "professions"},  -- 卓越珠宝师的底座(珠宝加工)
@@ -48,6 +54,7 @@ local SOCKET_SETTING_ITEMS = {
     [263897] = {263897, "greatVault"},  -- 光耀珠宝镶嵌器(宏伟宝库)
     [257535] = {257535, "pvp"},         -- 星河珠宝师的底座(PvP)
 }
+
 -- 物品插槽最大数量
 local EQUIP_LOC_MAX_SOCKETS = {
     expansion = {   -- 资料片中添加插槽的物品
@@ -76,6 +83,7 @@ local EQUIP_LOC_MAX_SOCKETS = {
         }
     }
 }
+
 --- 计算结果缓存
 -- 装等染色文本缓存 (键为物品链接+装等; 升级/附魔/宝石都会改变链接, 天然不存在脏数据)
 local coloredItemLevelCache = {}
@@ -83,91 +91,49 @@ local itemUpgradeInfoCache = {}
 local averageItemLevelCache = nil
 local toyInfoCache = {}
 local playerToyCache = {}
--- lnui 鼠标提示数据缓存: 同一物品链接的提示数据是稳定的
--- C_TooltipInfo.* 每次调用都会把整条提示完整构造一遍, 物品栏刷新 / 悬停装备时会被高频重复调用
-local tooltipInfoCache = {}
-local tooltipInfoCacheCount = 0
-local TOOLTIP_INFO_CACHE_LIMIT = 600
-
-function Utils.GetTooltipInfo(itemLink, getter)
-
-    if not itemLink then
-        return getter and getter(itemLink)
-    end
-
-    local cached = tooltipInfoCache[itemLink]
-
-    if cached ~= nil then
-        return cached
-    end
-
-    local info = getter and getter(itemLink) or C_TooltipInfo.GetHyperlink(itemLink)
-
-    if info then
-        if tooltipInfoCacheCount >= TOOLTIP_INFO_CACHE_LIMIT then
-            wipe(tooltipInfoCache)
-            tooltipInfoCacheCount = 0
-        end
-
-        tooltipInfoCache[itemLink] = info
-        tooltipInfoCacheCount = tooltipInfoCacheCount + 1
-    end
-
-    return info
-end
 
 function Utils.InvalidateItemCaches()
     wipe(coloredItemLevelCache)
     wipe(itemUpgradeInfoCache)
-    wipe(tooltipInfoCache)
-    tooltipInfoCacheCount = 0
     averageItemLevelCache = nil
 end
 
 local function GetCachedAverageItemLevel()
-
     if not averageItemLevelCache then
         averageItemLevelCache = GetAverageItemLevel()
     end
-
     return averageItemLevelCache
 end
 
 -- 玩具箱查询缓存 (学习到新玩具时由 NEW_TOY_ADDED 事件失效)
 function Utils.GetToyInfoCached(itemID)
     local cached = toyInfoCache[itemID]
-
     if cached ~= nil then
         return cached or nil
     end
-
     local info = C_ToyBox.GetToyInfo(itemID)
     toyInfoCache[itemID] = info or false
-
     return info
 end
 
 function Utils.PlayerHasToyCached(itemID)
     local cached = playerToyCache[itemID]
-
     if cached ~= nil then
         return cached
     end
-
     local has = PlayerHasToy(itemID)
     playerToyCache[itemID] = has
-
     return has
 end
 
 --- 框体
+
 local INVAILD_OVERLAY = {
     SetItemFromLocation = function() end,
     SetItemFromLink = function() end
 }
 
 function Utils.GetItemInfoOverlay(frame, type)
-
     if type == false then
         -- 禁止显示
         if frame.ItemInfoOverlay then
@@ -175,7 +141,6 @@ function Utils.GetItemInfoOverlay(frame, type)
         end
 
         frame.ItemInfoOverlay = false
-
         return INVAILD_OVERLAY
     elseif frame.ItemInfoOverlay then
         if type and not frame.ItemInfoOverlay.type then
@@ -187,12 +152,12 @@ function Utils.GetItemInfoOverlay(frame, type)
         else
             return INVAILD_OVERLAY
         end
+
     elseif type == nil and frame.ItemInfoOverlay == false then
         return INVAILD_OVERLAY
     else
         local overlay = ItemInfoOverlay:GetModule("itemInfoOverlay"):CreateItemInfoOverlay(frame)
         overlay.type = type
-
         return overlay
     end
 end
@@ -227,22 +192,19 @@ local ITEM_LINK_FORMAT = {
 
 function Utils.GetItemLinkDataTable(link)
     local linkType, meta, id, name = Utils.GetLinkTypeAndID(link)
-
     if linkType == "item" then
         local splited = { strsplit(":", meta) }
         local table = {}
-        local i = 1
 
+        local i = 1
         for _, data in ipairs(ITEM_LINK_FORMAT) do
             if type(data) == "string" then
                 table[data] = tonumber(splited[i])
             elseif type(data) == "table" then
                 if type(data[2]) == "number" then
                     local num = tonumber(splited[i])
-
                     if num and num > 0 then
                         table[data[1]] = {}
-
                         for j = 1, num do
                             local key = (data[3] and tonumber(splited[i + 1])) or j
 
@@ -250,12 +212,10 @@ function Utils.GetItemLinkDataTable(link)
                                 table[data[1]][key] = tonumber(splited[i + 1])
                             else
                                 table[data[1]][key] = {}
-
                                 for k = 1, data[2] do
                                     table[data[1]][key][k] = tonumber(splited[i + k])
                                 end
                             end
-
                             i = i + data[2]
                         end
                     end
@@ -263,10 +223,8 @@ function Utils.GetItemLinkDataTable(link)
                     table[data[1]] = splited[i]
                 end
             end
-
             i = i + 1
         end
-
         return table
     end
 end
@@ -275,10 +233,8 @@ end
 local PVP_ITEM_LEVEL_TOOLTIP_PATTERN = PVP_ITEM_LEVEL_TOOLTIP:gsub("%%d", "(%%d+)")
 
 function Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
-
     if tooltipInfo and tooltipInfo.lines then
         local itemLevel, currentItemLevel, pvpItemLevel
-
         for _, line in ipairs(tooltipInfo.lines) do
             if line.type == Enum.TooltipDataLineType.ItemLevel then
                 itemLevel = line.actualItemLevel or line.itemLevel
@@ -307,14 +263,12 @@ local ITEM_STATS = {
 }
 
 function Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
-
     if tooltipInfo and tooltipInfo.lines then
         local primaryStat
         local stats = {}
 
         for _, line in ipairs(tooltipInfo.lines) do
             local lineText = line.leftText:gsub("[, ]", "")
-
             for i, stat in ipairs(ITEM_STATS) do
                 local value = tonumber(lineText:match("%+([0-9]+)".._G[stat]:gsub(" ", "")))
                 local color = line.leftColor:GenerateHexColorNoAlpha()
@@ -328,46 +282,19 @@ function Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
                 end
             end
         end
-
         return stats, primaryStat
     end
 end
 
 --- RGB转换
--- lnui 颜色配置缺失时 (如新装/配置未写入) 的兜底默认值, 与 Settings.lua 保持一致
-local DEFAULT_HEX_COLOR = {
-    ["color.itemLevel.custom"] = "#ffd100",
-    ["color.itemLevel.itemUpgrade.myth"] = "#ff7d00",
-    ["color.itemLevel.itemUpgrade.hero"] = "#a335ee",
-    ["color.itemLevel.itemUpgrade.champion"] = "#0070dd",
-    ["color.itemLevel.itemUpgrade.veteran"] = "#1eff00",
-    ["color.itemLevel.itemUpgrade.explorer"] = "#ffffff",
-    ["color.itemLevel.lowLevel.color"] = "#7f7f7f",
-}
-
-function Utils.GetHexColorConfig(key)
-    local value = ItemInfoOverlay:GetConfig(key)
-
-    if type(value) == "string" then
-        return value
-    end
-
-    return DEFAULT_HEX_COLOR[key] or "#ffffff"
-end
-
 function Utils.GetRGBAFromHexColor(hex)
-
-    if type(hex) ~= "string" then
-        return 1, 1, 1, 1
-    end
-
-    if strsub(hex, 1, 1) ~= "#" then
+    -- 存档里还没有这个颜色(老配置, 或用代理设置项的颜色项没写默认值)时按白色处理
+    if type(hex) ~= "string" or strsub(hex, 1, 1) ~= "#" then
         return 1, 1, 1, 1
     end
 
     local len = string.len(hex)
     local r, g, b, a = 1, 1, 1, 1
-
     if len == 7 then
         r = (tonumber(strsub(hex, 2, 3), 16) or 255) / 255
         g = (tonumber(strsub(hex, 4, 5), 16) or 255) / 255
@@ -392,7 +319,6 @@ local TRACK_STRING_ID_EXPLORER = 970
 function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     local cacheKey = itemLink.."|"..tostring(itemLevel)..(isPvP and "|P" or "")
     local cached = coloredItemLevelCache[cacheKey]
-
     if cached then
         return cached
     end
@@ -404,30 +330,26 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
 
     if ItemInfoOverlay:GetConfig("color.itemLevel") == 1 then
         -- 固定颜色
-        r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.custom"))
+        r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
     elseif ItemInfoOverlay:GetConfig("color.itemLevel") == 2 then
         -- 基于物品品质染色
         local itemQuality = C_Item.GetItemQualityByID(itemLink)
-
         if itemQuality then
             r, g, b = C_Item.GetItemQualityColor(itemQuality)
         else
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.custom"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.custom"))
         end
     end
 
     if ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade") then
         local trackStringID
-
         if C_Item.IsEquippableItem(itemLink) then
             -- 升级轨道信息按链接缓存 (该API开销较大)
             local itemUpgradeInfo = itemUpgradeInfoCache[itemLink]
-
             if itemUpgradeInfo == nil then
                 itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
                 itemUpgradeInfoCache[itemLink] = itemUpgradeInfo or false
             end
-
             if itemUpgradeInfo and itemUpgradeInfo.trackStringID then
                 if not (ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.ignoreLegacy") and itemUpgradeInfo.maxLevel == 0) then
                     trackStringID = itemUpgradeInfo.trackStringID
@@ -435,7 +357,6 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
             else
                 -- 通过bonusID判断
                 local itemLinkData = Utils.GetItemLinkDataTable(itemLink)
-
                 if itemLinkData and itemLinkData.bonusIDs then
                     for _, bonusID in pairs(itemLinkData.bonusIDs) do
                         if BONUS_ID_DATABASE[bonusID] then
@@ -450,7 +371,6 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
         elseif (classID == Enum.ItemClass.Reagent and subclassID == Enum.ItemReagentSubclass.ContextToken) or (classID == Enum.ItemClass.Miscellaneous and subclassID == Enum.ItemMiscellaneousSubclass.Junk and itemQuality >= Enum.ItemQuality.Epic) then
             -- 珍玩 / 套装兑换物
             local tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
-
             if tooltipInfo and tooltipInfo.lines and tooltipInfo.lines[2] then
                 if tooltipInfo.lines[2].leftText:find(PLAYER_DIFFICULTY6) then
                     -- 史诗难度 对应神话
@@ -470,19 +390,19 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
 
         if trackStringID == TRACK_STRING_ID_MYTH or (isPvP and trackStringID == TRACK_STRING_ID_CHAMPION) then
             -- 神话
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.itemUpgrade.myth"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.myth"))
         elseif trackStringID == TRACK_STRING_ID_HERO or (isPvP and trackStringID == TRACK_STRING_ID_VETERAN) then
             -- 英雄
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.itemUpgrade.hero"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.hero"))
         elseif trackStringID == TRACK_STRING_ID_CHAMPION or (isPvP and trackStringID == TRACK_STRING_ID_EXPLORER) then
             -- 勇士
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.itemUpgrade.champion"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.champion"))
         elseif trackStringID == TRACK_STRING_ID_VETERAN then
             -- 老兵
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.itemUpgrade.veteran"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.veteran"))
         elseif trackStringID == TRACK_STRING_ID_ADVENTURER or trackStringID == TRACK_STRING_ID_EXPLORER then
             -- 探索者 / 冒险者
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.itemUpgrade.explorer"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.itemUpgrade.explorer"))
         end
 
         if ItemInfoOverlay:GetConfig("color.itemLevel") == 1 then
@@ -497,20 +417,19 @@ function Utils.GetColoredItemLevelText(itemLevel, itemLink, isPvP)
     -- 低等级物品染色 (平均装等按换装事件缓存, 不再逐物品调用)
     if type(itemLevel) == "number" and ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel") then
         local itemQuality = C_Item.GetItemQualityByID(itemLink)
-
         if itemQuality and itemQuality < 5 and itemLevel < select(1, GetCachedAverageItemLevel()) - ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel.threshold") then
             -- 传说品质以下 / 物品等级 < 最高平均物品等级 - 设置的等级差
-            r, g, b = Utils.GetRGBAFromHexColor(Utils.GetHexColorConfig("color.itemLevel.lowLevel.color"))
+            r, g, b = Utils.GetRGBAFromHexColor(ItemInfoOverlay:GetConfig("color.itemLevel.lowLevel.color"))
         end
     end
 
     local result = format("|cff%02x%02x%02x%s|r", r * 255, g * 255, b * 255, itemLevel)
     coloredItemLevelCache[cacheKey] = result
-
     return result
 end
 
 --- 属性递减计算
+
 local COMBAT_RATING_DECREASING = {  -- 递减曲线: 爆击, 急速, 精通, 全能
     { 200, 126, 0 },
     { 80, 66, 0.5 },
@@ -519,12 +438,14 @@ local COMBAT_RATING_DECREASING = {  -- 递减曲线: 爆击, 急速, 精通, 全
     { 40, 39, 0.8 },
     { 30, 30, 0.9 },
 }
+
 local COMBAT_RATING_DECREASING2 = { -- 递减曲线: 加速, 吸血, 闪避
     {100, 49, 0},
     {20, 17, 0.4},
     {15, 14, 0.6},
     {10, 10, 0.8},
 }
+
 local COMBAT_RATINGS = {
     ITEM_MOD_CRIT_RATING_SHORT = { CR_CRIT_SPELL, COMBAT_RATING_DECREASING },
     ITEM_MOD_HASTE_RATING_SHORT = { CR_HASTE_SPELL, COMBAT_RATING_DECREASING },
@@ -553,7 +474,6 @@ end
 
 function Utils.GetCombatStatsRatings(stat, level)
     local statsRatings = ItemInfoOverlay:GetConfig("statsRatings")
-
     if not level then
         level = UnitLevel("player")
     end
@@ -565,7 +485,6 @@ end
 
 function Utils.CalculateStatsRatings(stat, statNum, level)
     local statsRatings = ItemInfoOverlay:GetConfig("statsRatings")
-
     if not level then
         level = UnitLevel("player")
     end
@@ -574,7 +493,6 @@ function Utils.CalculateStatsRatings(stat, statNum, level)
         local bonus = statNum / statsRatings[level][stat]
         -- 递减计算
         local decreasing = COMBAT_RATINGS[stat] and COMBAT_RATINGS[stat][2]
-
         if decreasing then
             for i, data in ipairs(decreasing) do
                 if bonus > data[1] then
@@ -591,11 +509,11 @@ end
 local PRELOAD_UNIQUENESS_LINKS = {
     "|cnIQ4:|Hitem:215134::::::::80:102::13:1:3524:2:40:1277:38:4:::::|h[这是个\"装备唯一: 美化\"物品]|h|r"
 }
+
 local UNIQUENESS_NAMES = {}
 
 function Utils.GetItemUniquenessByID(itemInfo)
     local id = C_Item.GetItemIDForItemInfo(itemInfo)
-
     if DOUBLE_UNIQUENESS_DATABASE[id] and UNIQUENESS_NAMES[DOUBLE_UNIQUENESS_DATABASE[id][2]] then
         return true, UNIQUENESS_NAMES[DOUBLE_UNIQUENESS_DATABASE[id][2]], DOUBLE_UNIQUENESS_DATABASE[id][1], DOUBLE_UNIQUENESS_DATABASE[id][2]
     else
@@ -604,7 +522,6 @@ function Utils.GetItemUniquenessByID(itemInfo)
 end
 
 function Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
-
     if not itemLevel then
         return false
     end
@@ -612,7 +529,6 @@ function Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
     if type(EQUIP_LOC_CAN_ENCHANT[itemEquipLoc]) == "table" then
         local minLevel = EQUIP_LOC_CAN_ENCHANT[itemEquipLoc][1]
         local maxLevel = EQUIP_LOC_CAN_ENCHANT[itemEquipLoc][2]
-
         return itemLevel >= minLevel and itemLevel <= maxLevel
     elseif type(EQUIP_LOC_CAN_ENCHANT[itemEquipLoc]) == "function" then
         return EQUIP_LOC_CAN_ENCHANT[itemEquipLoc](itemLevel)
@@ -624,13 +540,13 @@ function Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
 end
 
 local function isPvpItem(itemLink, pvpItemLevel)
-
     if not pvpItemLevel then
         -- 没有PvP物品等级
         return false
     end
 
     local itemEquipLoc, _, _, _, _, _, _, setID= select(9, C_Item.GetItemInfo(itemLink))
+
     if setID and (itemEquipLoc == "INVTYPE_HEAD"
     or itemEquipLoc == "INVTYPE_SHOULDER"
     or itemEquipLoc == "INVTYPE_CHEST" or itemEquipLoc == "INVTYPE_ROBE"
@@ -684,10 +600,10 @@ local PERFERRED_ARMOR_TYPE_BY_CLASS = {
     DEMONHUNTER = Enum.ItemArmorSubclass.Leather,
     EVOKER = Enum.ItemArmorSubclass.Mail,
 }
+
 local PERFERRED_ARMOR_TYPE = PERFERRED_ARMOR_TYPE_BY_CLASS[select(2, UnitClass("player"))]
 
 function Utils.IsPerferedArmorType(classID, subclassID, itemEquipLoc)
-
     if PERFERRED_ARMOR_TYPE then
         if classID == 4 and subclassID >= 1 and subclassID <= 4 then
             if itemEquipLoc == "INVTYPE_CLOAK" then
@@ -707,10 +623,10 @@ end
 
 function Utils:AfterLogin()
     UpdateCombatStatsRatings()
+
     -- 预载入装备唯一信息名称
     for _, link in ipairs(PRELOAD_UNIQUENESS_LINKS) do
         local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = C_Item.GetItemUniquenessByID(link)
-
         if limitCategoryID and limitCategoryName then
             UNIQUENESS_NAMES[limitCategoryID] = limitCategoryName
         end
@@ -719,12 +635,6 @@ function Utils:AfterLogin()
     -- 换装/学习玩具时使对应缓存失效
     self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
     self:RegisterEvent("NEW_TOY_ADDED")
-    -- lnui 进出副本/战场/PvP区域会改变物品显示装等, 提示数据缓存需要失效
-    self:RegisterEvent("PLAYER_ENTERING_WORLD")
-end
-
-function Utils:PLAYER_ENTERING_WORLD()
-    Utils.InvalidateItemCaches()
 end
 
 function Utils:PLAYER_EQUIPMENT_CHANGED()
@@ -740,15 +650,15 @@ end
 function Utils:PLAYER_LEVEL_CHANGED()
     UpdateCombatStatsRatings()
 end
-
 Utils:RegisterEvent("PLAYER_LEVEL_CHANGED")
+
 --- 暴雪界面兼容
+
 -- 观察面板装备栏刷新钩子
 -- 12.1.7 起 InspectPaperDollFrame_UpdateButtons 等全局函数改为 InspectPaperDollFrameMixin 的方法,
 -- XML 的 mixin 会把方法复制到框体本身, 因此优先钩住 InspectPaperDollFrame 上的同名方法
 function Utils.HookInspectPaperDollUpdate(callback)
     local inspectFrame = _G.InspectPaperDollFrame
-
     if inspectFrame and type(inspectFrame.UpdateButtons) == "function" then
         hooksecurefunc(inspectFrame, "UpdateButtons", callback)
     elseif _G.InspectPaperDollFrameMixin and type(_G.InspectPaperDollFrameMixin.UpdateButtons) == "function" then

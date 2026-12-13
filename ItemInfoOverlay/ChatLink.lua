@@ -1,43 +1,44 @@
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local Module = ItemInfoOverlay:NewModule("chatLink")
 local L = ItemInfoOverlay.Locale
+
 local CONFIG_CHAT_HYPERLINK_ENHANCE = "hyperlinkEnhance.enable"
 local CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_ICON = "hyperlinkEnhance.displayIcon"
 local CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_ITEM_LEVEL = "hyperlinkEnhance.displayItemLevel"
 local CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_ITEM_TYPE = "hyperlinkEnhance.displayItemType"
 local CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_SOCKETS = "hyperlinkEnhance.displaySockets"
 local CONFIG_CHAT_HYPERLINK_ENHANCE_APPLY_TO_GUILD_NEWS = "hyperlinkEnhance.applyToGuildNews"
+
 -- "物品等级 %d" => "物品等级 %d+", 提前算好: 既避免每条消息每个链接重复拼一遍,
 -- 也避免 gsub 的第二个返回值 (替换次数) 被当成 strfind 的 init 参数传进去
 local ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "%%d+")
+
 local TOOLTIP_CACHE_LIMIT = 300
 local tooltipCache = {}
 local tooltipCacheCount = 0
+
 -- 同一个物品链接解析出的 tooltip 数据是稳定的, 按 itemString 缓存:
 -- C_TooltipInfo.GetHyperlink 会把整个 tooltip 构造一遍, 每条聊天消息每个链接都调一次开销很大
 local function GetItemTooltipData(itemLink, metaData)
     local data = tooltipCache[metaData]
-
     if data then
         return data
     end
 
     local tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
-
     if not tooltipInfo or tooltipInfo.type ~= Enum.TooltipDataType.Item or not tooltipInfo.lines then
         -- 没拿到有效数据时不缓存, 之后还能再试
         return
     end
 
     data = { canUse = true }
-
     for _, line in ipairs(tooltipInfo.lines) do
         if line.type == Enum.TooltipDataLineType.ItemBinding then
             data.bonding = line.bonding
         elseif line.type == Enum.TooltipDataLineType.GemSocket then
             -- 插槽信息: 这里只记录图标, 显示与否交给 displaySockets 决定, 避免缓存被设置影响
             data.socketIcons = data.socketIcons or {}
-
             if line.gemIcon then
                 data.socketIcons[#data.socketIcons + 1] = line.gemIcon
             elseif line.socketType then
@@ -50,7 +51,6 @@ local function GetItemTooltipData(itemLink, metaData)
             data.canUse = false
         elseif line.leftText and strfind(line.leftText, ITEM_LEVEL_PATTERN) then
             local i, j = strfind(line.leftText, "%d+")
-
             if i then
                 data.itemLevel = tonumber(strsub(line.leftText, i, j)) or data.itemLevel
             end
@@ -62,7 +62,6 @@ local function GetItemTooltipData(itemLink, metaData)
         tooltipCache = {}
         tooltipCacheCount = 0
     end
-
     tooltipCache[metaData] = data
     tooltipCacheCount = tooltipCacheCount + 1
 
@@ -75,20 +74,20 @@ local function HandleItemLink(itemLink)
     local sourceItemNameWithoutIcon = sourceItemName:gsub("\124.*", "")
     local name, _, itemQuality, itemLevel, itemMinLevel, itemType, itemSubType, _, itemEquipLoc, itemTexture, _, classID, subclassID, bindType, expacID, setID, isCraftingReagent = C_Item.GetItemInfo(itemLink)
     local displayItemName = sourceItemNameWithoutIcon
+
     if not name then return end
+
     local bonding
     local canUse = true
     local sockets = ""
-    local tooltipData = GetItemTooltipData(itemLink, metaData)
 
+    local tooltipData = GetItemTooltipData(itemLink, metaData)
     if tooltipData then
         bonding = tooltipData.bonding
         canUse = tooltipData.canUse
-
         if tooltipData.itemLevel then
             itemLevel = tooltipData.itemLevel
         end
-
         if Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_SOCKETS) and tooltipData.socketIcons then
             for _, icon in ipairs(tooltipData.socketIcons) do
                 sockets = sockets.."|T"..icon..":12:12:0:0|t"
@@ -103,7 +102,6 @@ local function HandleItemLink(itemLink)
     -- 物品分类
     if Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_ITEM_TYPE) then
         local displayType
-
         if classID == Enum.ItemClass.Armor then
             -- 护甲
             if subclassID == Enum.ItemArmorSubclass.Generic or itemEquipLoc == "INVTYPE_CLOAK" then
@@ -159,10 +157,8 @@ local function HandleItemLink(itemLink)
     ]]
     if classID == Enum.ItemClass.Reagent and subclassID == Enum.ItemReagentSubclass.Keystone then
         local data = strsplittable(":", metaData)
-
         if tonumber(data[16]) and tonumber(data[18]) then
             local mapName = C_ChallengeMode.GetMapUIInfo(tonumber(data[16]))
-
             if mapName then
                 displayItemName = CHALLENGE_MODE_KEYSTONE_HYPERLINK:format(mapName, tonumber(data[18]))
             end
@@ -199,6 +195,7 @@ local function HandleItemLink(itemLink)
     end
 
     local newItemLink = "|c"..color.."|H".."item:"..metaData.."|h".."["..sourceItemName:gsub(sourceItemNameWithoutIcon:gsub("[%(%)%.%%%+%-%*%?%[%^%$%]]", "%%%1"), displayItemName).."]".."|h".."|r"
+
     -- 物品图标
     if Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE_DISPLAY_ICON) and itemTexture then
         newItemLink = "|T"..itemTexture..":12:12:1:0|t"..newItemLink
@@ -258,7 +255,6 @@ local function chatFilter(chatFrame, event, message, ...)
 
     return false, newMessage, ...
 end
-
 ChatFrame_AddMessageEventFilter("CHAT_MSG_SAY", chatFilter)                     -- 说
 ChatFrame_AddMessageEventFilter("CHAT_MSG_EMOTE", chatFilter)                   -- 表情
 ChatFrame_AddMessageEventFilter("CHAT_MSG_YELL", chatFilter)                    -- 大喊
@@ -278,6 +274,7 @@ ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", chatFilter)                 
 ChatFrame_AddMessageEventFilter("CHAT_MSG_LOOT", chatFilter)                    -- 物品拾取
 ChatFrame_AddMessageEventFilter("CHAT_MSG_CURRENCY", chatFilter)                -- 货币
 ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD_ITEM_LOOTED", chatFilter)       -- 公会物品拾取
+
 hooksecurefunc("GuildNewsButton_SetText", function(button, text_color, text, text1, text2, ...)
     if SanluliUtils then return end -- 如果SanluliUtils插件存在, 则不生效
     if not Module:GetConfig(CONFIG_CHAT_HYPERLINK_ENHANCE_APPLY_TO_GUILD_NEWS) then return end

@@ -1,6 +1,15 @@
+---------------------------------------------------------------------
+-- File: Cell\RaidDebuffs\RaidDebuffs_BfA.lua
+-- Author: enderneko (enderneko-dev@outlook.com)
+-- Created : 2022-08-05 16:11:24 +08:00
+-- Modified: 2025-02-24 20:30 +08:00
+---------------------------------------------------------------------
+
 local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
+
+-- taken from Grid2
 local debuffs = {
     [1028] = { -- 艾泽拉斯
         [2378] = { -- 大女皇夏柯扎拉
@@ -18,332 +27,338 @@ local debuffs = {
         [2213] = { -- 末日之嚎
         },
         [2139] = { -- 提赞
-            261605,
-            261552,
+            261605, -- Consuming Spirits
+            261552, -- Terror Wail
         },
         [2141] = { -- 基阿拉克
-            260989,
-            261509,
+            260989, -- Storm Wing
+            261509, -- Clutch
         },
         [2197] = { -- 冰雹构造体
-            274895,
-            274891,
+            274895, -- Freezing Tempest
+            274891, -- Glacial Breath
         },
         [2198] = { -- 战争使者耶纳基兹
-            274932,
-            274904,
+            274932, -- Endless Abyss
+            274904, -- Reality Tear
         },
         [2199] = { -- 蔚索斯，飞翼台风
-            274839,
+            274839, -- Azurethos' Fury
         },
         [2210] = { -- 食沙者克劳洛克
-            275175,
+            275175, -- Sonic Bellow
         },
     },
+
     [1031] = { -- 奥迪尔
         [2168] = { -- 塔罗克
-            271222,
-            270290,
-            275270,
-            275189,
-            275205,
+            271222, -- Plasma Discharge
+            270290, -- Blood Storm
+            275270, -- Fixate
+            275189, -- Hardened Arteries
+            275205, -- Enlarged Heart
         },
         [2167] = { -- 纯净圣母
-            267821,
-            267787,
-            268095,
-            268198,
-            268253,
-            268277,
+            267821, -- Defense Grid
+            267787, -- Sanitizing Strike
+            268095, -- Cleansing Purge
+            268198, -- Clinging Corruption
+            268253, -- Surgical Beam
+            268277, -- Purifying Flame
         },
         [2146] = { -- 腐臭吞噬者
-            262313,
-            262314,
-            262292,
+            262313, -- Malodorous Miasma
+            262314, -- Putrid Paroxysm
+            262292, -- Rotting Regurgitation
         },
         [2169] = { -- 泽克沃兹，恩佐斯的传令官
-            265360,
-            265662,
-            265237,
-            265264,
-            265646,
-            264210,
-            270589,
-            270620,
+            265360, -- Roiling Deceit
+            265662, -- Corruptor's Pact
+            265237, -- Shatter
+            265264, -- Void Lash
+            265646, -- Will of the Corruptor
+            264210, -- Jagged Mandible
+            270589, -- Void Wail
+            270620, -- Psionic Blast
         },
         [2166] = { -- 维克提斯
-            265129,
-            265178,
-            265212,
-            265127,
-            265206,
+            265129, -- Omega Vector
+            265178, -- Evolving Affliction
+            265212, -- Gestate
+            265127, -- Lingering Infection
+            265206, -- Immunosuppression
         },
         [2195] = { -- 重生者祖尔
-            273365,
-            274358,
-            273434,
-            274195,
-            274271,
-            272018,
-            276020,
-            276299,
+            273365, -- Dark Revelation
+            274358, -- Rupturing Blood
+            273434, -- Pit of Despair
+            274195, -- Corrupted Blood
+            274271, -- Deathwish
+            272018, -- Absorbed in Darkness
+            276020, -- Fixate
+            276299, -- Engorged Burst
         },
         [2194] = { -- 拆解者米斯拉克斯
-            272336,
-            272536,
-            274693,
-            272407,
-            272146,
-            274019,
-            274113,
-            274761,
-            279013,
+            272336, -- Annihilation
+            272536, -- Imminent Ruin
+            274693, -- Essence Shear
+            272407, -- Oblivion Sphere
+            272146, -- Annihilation
+            274019, -- Mind Flay
+            274113, -- Obliteration Beam
+            274761, -- Oblivion Veil
+            279013, -- Essence Shatter
         },
         [2147] = { -- 戈霍恩
-            263334,
-            263372,
-            263436,
-            272506,
-            267409,
-            267430,
-            263235,
-            270287,
-            263321,
-            267659,
-            267700,
-            267813,
-            269691,
-            277007,
-            279575,
+            263334, -- Putrid Blood
+            263372, -- Power Matrix
+            263436, -- Imperfect Physiology
+            272506, -- Explosive Corruption
+            267409, -- Dark Bargain
+            267430, -- Torment
+            263235, -- Blood Feast
+            270287, -- Blighted Ground
+            263321, -- Undulating Mass
+            267659, -- Unclean Contagion
+            267700, -- Gaze of G'huun
+            267813, -- Blood Host
+            269691, -- Mind Thrall
+            277007, -- Bursting Boil
+            279575, -- Choking Miasma
         },
     },
+
     [1176] = { -- 达萨罗之战
         [2333] = { -- 圣光勇士
-            283572,
-            283651,
-            283579,
+            283572, -- Sacred Blade
+            283651, -- Blinding Faith
+            283579, -- Consecration
         },
         [2325] = { -- 丛林之王格洛恩
-            285875,
-            283069,
-            286373,
-            282215,
-            282471,
-            285659,
-            286434,
-            285671,
-            282010,
+            285875, -- Rending Bite
+            283069, -- Megatomic Fire (Horde)
+            286373, -- Chill of Death (Alliance)
+            282215, -- Megatomic Seeker Missile
+            282471, -- Voodoo Blast
+            285659, -- Apetagonizer Core
+            286434, -- Necrotic Core
+            285671, -- Crushed
+            282010, -- Shattered
         },
         [2341] = { -- 玉火大师
-            286988,
-            282037,
-            288151,
-            285632,
+            286988, -- Searing Embers
+            282037, -- Rising Flames
+            288151, -- Tested
+            285632, -- Stalking
         },
         [2342] = { -- 丰灵
-            283063,
-            283507,
-            286501,
-            287072,
-            284470,
+            283063, -- Flames of Punishment
+            283507, -- Volatile Charge
+            286501, -- Creeping Blaze
+            287072, -- Liquid Gold
+            284470, -- Hex of Lethargy
         },
         [2330] = { -- 神选者教团
-            284663,
-            282135,
-            285878,
-            282592,
-            286060,
-            282444,
-            286811,
-            282209,
+            284663, -- Bwonsamdi's Wrath
+            282135, -- Crawling Hex
+            285878, -- Mind Wipe
+            282592, -- Bleeding Wounds
+            286060, -- Cry of the Fallen
+            282444, -- Lacerating Claws
+            286811, -- Akunda's Wrath
+            282209, -- Mark of Prey
         },
         [2335] = { -- 拉斯塔哈大王
-            285195,
-            285044,
-            284831,
-            284781,
-            285213,
-            288449,
-            284662,
-            285349,
+            285195, -- Deadly Withering
+            285044, -- Toad Toxin
+            284831, -- Scorching Detonation
+            284781, -- Grevious Axe
+            285213, -- Caress of Death
+            288449, -- Death's Door
+            284662, -- Seal of Purification
+            285349, -- Plague of Fire
         },
         [2334] = { -- 大工匠梅卡托克
-            287167,
-            283411,
-            286480,
-            287757,
-            282182,
-            284168,
-            284214,
-            287891,
-            289023,
+            287167, -- Discombobulation
+            283411, -- Gigavolt Blast
+            286480, -- Anti Tampering Shock
+            287757, -- Gigavolt Charge
+            282182, -- Buster Cannon
+            284168, -- Shrunk
+            284214, -- Trample
+            287891, -- Sheep Shrapnel
+            289023, -- Enormous
         },
         [2337] = { -- 风暴之墙阻击战
-            285000,
-            284405,
-            285350,
-            285075,
-            285382,
+            285000, -- Kelp Wrapping
+            284405, -- Tempting Song
+            285350, -- Storms Wail
+            285075, -- Freezing Tidepool
+            285382, -- Kelp Wrapping
         },
         [2343] = { -- 吉安娜·普罗德摩尔
-            287626,
-            287490,
-            287365,
-            285212,
-            285253,
-            287199,
-            288218,
-            289220,
-            288038,
-            287565,
+            287626, -- Grasp of Frost
+            287490, -- Frozen Solid
+            287365, -- Searing Pitch
+            285212, -- Chilling Touch
+            285253, -- Ice Shard
+            287199, -- Ring of Ice
+            288218, -- Broadside
+            289220, -- Heart of Frost
+            288038, -- Marked Target
+            287565, -- Avalanche
         },
     },
+
     [1177] = { -- 风暴熔炉
         [2328] = { -- 无眠秘党
-            282540,
-            282432,
-            282384,
-            283524,
-            282517,
-            282562,
-            282738,
-            293300,
-            293488,
+            282540, -- Agent of demise
+            282432, -- Crushing Doubt
+            282384, -- Shear Mind
+            283524, -- Aphotic Blast
+            282517, -- Terrifying Echo
+            282562, -- Promises of Power
+            282738, -- Embrace of the void
+            293300, -- Storm essence
+            293488, -- Oceanic Essence
         },
         [2332] = { -- 乌纳特，虚空先驱
-            285345,
-            285652,
-            284733,
-            285367
+            285345, -- Maddening eyes of N'zoth
+            285652, -- Insatiable torment
+            284733, -- Embrace of the void
+            285367  -- Piercing gaze
         },
     },
+
     [1179] = { -- 永恒王宫
         [2352] = { -- 深渊指挥官西瓦拉
-            300882,
-            295421,
-            295348,
-            294715,
-            294711,
-            300705,
-            300701,
-            294847,
-            300961,
-            300962,
+            300882, -- Inversion Sickness
+            295421, -- Over flowing Venom
+            295348, -- Over flowing Chill
+            294715, -- Toxic Brand
+            294711, -- Frost Mark
+            300705, -- Septic Taint
+            300701, -- Rimefrost
+            294847, -- Unstable Mixture
+            300961, -- Frozen Ground
+            300962, -- Septic Ground
         },
         [2347] = { -- 黑水巨鳗
-            292127,
-            292307,
-            292167,
-            301494,
-            298595,
-            292138,
-            292133,
+            292127, -- Darkest Depths
+            292307, -- Gaze from Below
+            292167, -- Toxic Spine
+            301494, -- Piercing Barb
+            298595, -- Glowing Stinger
+            292138, -- Radiant Biomass
+            292133, -- Bioluminescence
         },
         [2353] = { -- 艾萨拉之辉
-            296737,
-            296566,
+            296737, -- Arcane Bomb
+            296566, -- Tide Fist
         },
         [2354] = { -- 艾什凡女勋爵
-            296693,
-            297333,
-            296725,
-            296752,
+            296693, -- Waterlogged
+            297333, -- Briny Bubble
+            296725, -- Barnacle Bash
+            296752, -- Cutting Coral
         },
         [2351] = { -- 奥戈佐亚
-            298306,
-            295779,
-            298156,
+            298306, -- Incubation Fluid
+            295779, -- Aqua Lance
+            298156, -- Desensitizing Sting
         },
         [2359] = { -- 女王法庭
-            297586,
-            299914,
-            296851,
-            300545,
+            297586, -- Suffering
+            299914, -- Frenetic Charge
+            296851, -- Fanatical Verdict
+            300545, -- Mighty Rupture
         },
         [2349] = { -- 扎库尔，尼奥罗萨先驱
-            292971,
-            292963,
-            293509,
-            298192,
+            292971, -- Hysteria
+            292963, -- Dread
+            293509, -- Manifest Nightmares
+            298192, -- Dark Beyond
         },
         [2361] = { -- 艾萨拉女王
-            303825,
-            303657,
-            300492,
-            297907,
+            303825, -- Crushing Depths
+            303657, -- Arcane Burst
+            300492, -- Static Shock
+            297907, -- Cursed Heart
         },
     },
+
     [1180] = { -- 尼奥罗萨，觉醒之城
         [2368] = { -- 黑龙帝王拉希奥
-            306163,
-            314347,
-            307013,
-            313250,
+            306163, -- Incineration
+            314347, -- Noxxious Choke
+            307013, -- Burning Madness
+            313250, -- Creeping Madness (mythic)
         },
         [2365] = { -- 玛乌特
-            307806,
-            306301,
-            307399,
-            314992,
-            314337,
+            307806, -- Devour Magic
+            306301, -- Forbidden Mana
+            307399, -- Shadow Wounds
+            314992, -- Drain Essence
+            314337, -- Ancient Curse (mythic)
         },
         [2369] = { -- 先知斯基特拉
-            308059,
-            307950,
+            308059, -- Shadow Shock Applied
+            307950, -- Shred Psyche
         },
         [2377] = { -- 黑暗审判官夏奈什
-            313198,
-            312406,
+            313198, -- Void Touched
+            312406, -- Voidwoken
         },
         [2372] = { -- 主脑
-            313461,
-            313129,
-            313460,
+            313461, -- Corrosion
+            313129, -- Mindless
+            313460, -- Nullification
         },
         [2367] = { -- 无厌者夏德哈
-            307358,
-            307945,
-            306929,
-            307260,
-            312332,
-            306930,
+            307358, -- Debilitating Spit
+            307945, -- Umbral Eruption
+            306929, -- Bubbling Breath
+            307260, -- Fixate
+            312332, -- Slimy Residue
+            306930, -- Entropic Breath
         },
         [2373] = { -- 德雷阿佳丝
-            310552,
-            310358,
+            310552, -- Mind Flay
+            310358, -- Muttering Insanity
         },
         [2374] = { -- 伊格诺斯，重生之蚀
-            275269,
-            311159,
+            275269, -- Fixate
+            311159, -- Cursed Blood
         },
         [2370] = { -- 维克修娜
-            307314,
-            307359,
-            310323,
+            307314, -- Encroaching Shadows
+            307359, -- Despair
+            310323, -- Desolation
         },
         [2364] = { -- 虚无者莱登
-            306819,
-            306273,
-            306279,
-            309777,
-            313227,
-            310019,
-            313077,
-            315252,
-            316065,
+            306819, -- Nullifying Strike
+            306273, -- Unstable Vita
+            306279, -- Instability Exposure
+            309777, -- Void Defilement
+            313227, -- Decaying Wound
+            310019, -- Charged Bonds
+            313077, -- Unstable Nightmare
+            315252, -- Dread Inferno Fixate
+            316065, -- Corrupted Existence
         },
         [2366] = { -- 恩佐斯的外壳
-            307008,
-            306973,
-            306984,
-            307008,
+            307008, -- Breed Madness
+            306973, -- Madness Bomb
+            306984, -- Insanity Bomb
+            307008, -- Breed Madness
         },
         [2375] = { -- 腐蚀者恩佐斯
-            308885,
-            317112,
-            309980,
+            308885, -- Mind Flay
+            317112, -- Evoke Anguish
+            309980, -- Paranoia
         },
     },
+
     [1023] = { -- 围攻伯拉勒斯
         ["general"] = {
             272571, -- 窒息之水
@@ -380,6 +395,7 @@ local debuffs = {
             270624, -- 窒息勒压
         },
     },
+
     [1022] = { -- 地渊孢林
         ["general"] = {
             265533, -- 鲜血之喉
@@ -411,6 +427,7 @@ local debuffs = {
             269301, -- 腐败之血
         },
     },
+
     [1030] = { -- 塞塔里斯神庙
         ["general"] = {
             273563, -- 神经毒素
@@ -445,6 +462,7 @@ local debuffs = {
             268024, -- 脉冲
         },
     },
+
     [1002] = { -- 托尔达戈
         ["general"] = {
             258864, -- 火力压制
@@ -479,6 +497,7 @@ local debuffs = {
             256201, -- 爆炎弹
         },
     },
+
     [1012] = { -- 暴富矿区！！
         ["general"] = {
             280604, -- 冰镇汽水
@@ -529,6 +548,7 @@ local debuffs = {
             270277, -- 大型红色火箭
         },
     },
+
     [1021] = { -- 维克雷斯庄园
         ["general"] = {
             263905, -- 符文劈斩
@@ -577,6 +597,7 @@ local debuffs = {
             268203, -- 死亡棱镜
         },
     },
+
     [1001] = { -- 自由镇
         ["general"] = {
             257908, -- 浸油之刃
@@ -585,6 +606,7 @@ local debuffs = {
             258323, -- 感染之伤
             257739, -- 盲目怒火
             257775, -- 瘟疫步
+
         },
         [2102] = { -- 天空上尉库拉格
             278993, -- 污秽轰炸
@@ -608,6 +630,7 @@ local debuffs = {
             413131, -- 回旋锋匕
         },
     },
+
     [1041] = { -- 诸王之眠
         [2165] = { -- 黄金风蛇
             265773, -- 吐金
@@ -630,6 +653,7 @@ local debuffs = {
             268586, -- 剑刃连击
         },
     },
+
     [968] = { -- 阿塔达萨
         ["general"] = {
             253562, -- 野火
@@ -666,6 +690,7 @@ local debuffs = {
             249919, -- 刺穿
         },
     },
+
     [1036] = { -- 风暴神殿
         ["general"] = {
             268233, -- 电化震击
@@ -698,6 +723,7 @@ local debuffs = {
             267034, -- 力量的低语
         },
     },
+
     [1178] = { -- 麦卡贡行动
         ["general"] = {
             299572, -- 缩小
@@ -757,4 +783,5 @@ local debuffs = {
         },
     },
 }
+
 F.LoadBuiltInDebuffs(debuffs)

@@ -1,8 +1,9 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GlobalAddonName, ExRT = ...
+
 local GetTime, RAID_CLASS_COLORS, GetInstanceInfo, GetSpellCharges, SecondsToTime, IsInJailersTower = GetTime, RAID_CLASS_COLORS, GetInstanceInfo, ExRT.F.GetSpellCharges or GetSpellCharges, SecondsToTime, IsInJailersTower
 local string_gsub, wipe, tonumber, pairs, ipairs, string_trim, format, floor, ceil, abs, type, sort, select, Enum = string.gsub, table.wipe, tonumber, pairs, ipairs, string.trim, format, floor, ceil, abs, type, sort, select, Enum
 local UnitIsDeadOrGhost, UnitIsConnected, UnitName, UnitCreatureFamily, UnitIsDead, UnitIsGhost, UnitGUID, UnitInRange, UnitPhaseReason = UnitIsDeadOrGhost, UnitIsConnected, UnitName, UnitCreatureFamily, UnitIsDead, UnitIsGhost, UnitGUID, UnitInRange, UnitPhaseReason
+
 local RaidInCombat, ClassColorNum, GetDifficultyForCooldownReset, DelUnitNameServer, NumberInRange, FireCallback = ExRT.F.RaidInCombat, ExRT.F.classColorNum, ExRT.F.GetDifficultyForCooldownReset, ExRT.F.delUnitNameServer, ExRT.F.NumberInRange, ExRT.F.FireCallback
 local GetEncounterTime, UnitCombatlogname, GetUnitInfoByUnitFlag, ScheduleTimer, CancelTimer, GetRaidDiffMaxGroup, table_wipe2, dtime, utf8sub = ExRT.F.GetEncounterTime, ExRT.F.UnitCombatlogname, ExRT.F.GetUnitInfoByUnitFlag, ExRT.F.ScheduleTimer, ExRT.F.CancelTimer, ExRT.F.GetRaidDiffMaxGroup, ExRT.F.table_wipe, ExRT.F.dtime, ExRT.F.utf8sub
 local C_PvP_IsWarModeDesired = C_PvP.IsWarModeDesired
@@ -18,72 +19,84 @@ local UnitGroupRolesAssigned = UnitGroupRolesAssigned or ExRT.NULLfunc
 local GetSpecializationInfo = C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo or GetSpecializationInfo
 local SendChatMessage = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
 local IsEncounterInProgress = C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress or IsEncounterInProgress
-local GetSpellLevelLearned = C_Spell and C_Spell.GetSpellLevelLearned or GetSpellLevelLearned
 
+local GetSpellLevelLearned = C_Spell and C_Spell.GetSpellLevelLearned or GetSpellLevelLearned
 if ExRT.isClassic then
 	if not ExRT.isMoP then
 		GetSpellLevelLearned = function () return 1 end
 	end
-
 	IsInJailersTower = function() end
 end
 
 local VMRT = nil
+
 local module = ExRT:New("ExCD2",ExRT.L.cd2,ExRT.isMN and 2 or nil)
 local ELib,L = ExRT.lib,ExRT.L
+
 local LibDeflate = LibStub:GetLibrary("LibDeflate")
+
 module._C = {}
 module.db.spellDB = {}
+
 module.db.Cmirror = module._C
 module.db.dbCountDef = #module.db.spellDB
 module.db.findspecspells = {
 	[30451] = 62, [5143] = 62,
 	[11366] = 63, [133] = 63,
 	[30455] = 64, [44614] = 64,
+
 	[20473] = 65, [85222] = 65,
-	[31935] = 66, [204019] = 66, [53595] = 66,
+	[31935] = 66, [204019] = 66, [53595] = 66, 
 	[85256] = 70, [184575] = 70,
+
 	[12294] = 71, [7384] = 71,
 	[23881] = 72, [184367] = 72,
 	[6572] = 73, [6343] = 73,
+
 	[202770] = 102, [102560] = 102, [194223] = 102,
-	[202028] = 103, [5217] = 103,
+	[202028] = 103, [5217] = 103, 
 	[50334] = 104,
 	[145205] = 105, [157982] = 105,
-	[50842] = 250, [206930] = 250,
+
+	[50842] = 250, [206930] = 250, 
 	[49020] = 251, [49143] = 251,
 	[55090] = 252, [85948] = 252,
-	[272790] = 253, [193455] = 253,
-	[19434] = 254, [56641] = 254,
-	[186270] = 255, [259491] = 255,
+
+	[272790] = 253, [193455] = 253, 
+	[19434] = 254, [56641] = 254, 
+	[186270] = 255, [259491] = 255, 
+
 	[194509] = 256, [47540] = 256,
 	[596] = 257, [204883] = 257,
 	[335467] = 258, [34914] = 258,
-	[1329] = 259, [32645] = 259,
-	[193315] = 260, [2098] = 260,
-	[185438] = 261, [53] = 261,
-	[8042] = 262, [198067] = 262,
-	[17364] = 263, [60103] = 263,
+
+	[1329] = 259, [32645] = 259, 
+	[193315] = 260, [2098] = 260, 
+	[185438] = 261, [53] = 261, 
+
+	[8042] = 262, [198067] = 262, 
+	[17364] = 263, [60103] = 263, 
 	[61295] = 264, [73920] = 264,
-	[198590] = 265, [324536] = 265,
-	[105174] = 266, [264178] = 266,
-	[29722] = 267, [116858] = 267,
+
+	[198590] = 265, [324536] = 265, 
+	[105174] = 266, [264178] = 266, 
+	[29722] = 267, [116858] = 267, 
+
 	[121253] = 268, [124506] = 268,
-	[113656] = 269, [122470] = 269,
-	[115151] = 270, [191837] = 270,
-	[162243] = 577, [162794] = 577, [195072] = 577,
-	[209795] = 581, [228478] = 581,
+	[113656] = 269, [122470] = 269, 
+	[115151] = 270, [191837] = 270, 
+
+	[162243] = 577, [162794] = 577, [195072] = 577, 
+	[209795] = 581, [228478] = 581, 
 }
 module.db.classNames = ExRT.GDB.ClassList
-module.db.specByClass = {}
 
+module.db.specByClass = {}
 for class,classData in pairs(ExRT.GDB.ClassSpecializationList) do
 	local newData = {0}
-
 	for i=1,#classData do
 		newData[#newData + 1] = classData[i]
 	end
-
 	module.db.specByClass[class] = newData
 end
 
@@ -104,22 +117,22 @@ module.db.specInDBase = {
 	[1467] = 5,	[1468] = 6,	[1473] = 7,
 	[0] = 4,
 }
-
 if ExRT.isCata and not ExRT.isMoP then
 	module.db.specInDBase = {
-		[746] = 5,	[815] = 6,	[845] = 7,
-		[831] = 5,	[839] = 6,	[855] = 7,
-		[811] = 5,	[807] = 6,	[809] = 7,
-		[182] = 5,	[181] = 6,	[183] = 7,
-		[760] = 5,	[813] = 6,	[795] = 7,
-		[398] = 5,	[399] = 6,	[400] = 7,
-		[261] = 5,	[263] = 6,	[262] = 7,
-		[799] = 5,	[851] = 6,	[823] = 7,
-		[871] = 5,	[867] = 6,	[865] = 7,
-		[752] = 5,	[750] = 6,	[748] = 7,
+		[746] = 5,	[815] = 6,	[845] = 7,	
+		[831] = 5,	[839] = 6,	[855] = 7,	
+		[811] = 5,	[807] = 6,	[809] = 7,	
+		[182] = 5,	[181] = 6,	[183] = 7,	
+		[760] = 5,	[813] = 6,	[795] = 7,	
+		[398] = 5,	[399] = 6,	[400] = 7,	
+		[261] = 5,	[263] = 6,	[262] = 7,	
+		[799] = 5,	[851] = 6,	[823] = 7,	
+		[871] = 5,	[867] = 6,	[865] = 7,	
+		[752] = 5,	[750] = 6,	[748] = 7,	
 		[0] = 4,
 	}
 end
+
 do
 	local specList = {
 		[62] = "MAGEDPS1",
@@ -163,7 +176,6 @@ do
 		[1473] = "EVOKERDPS2",
 		[0] = "NO",
 	}
-
 	if ExRT.isCata and not ExRT.isMoP then
 		specList = {
 			[746] = "WARRIORDPS1",
@@ -199,11 +211,9 @@ do
 			[0] = "NO",
 		}
 	end
-
 	module.db.specInLocalizate = setmetatable({},{__index = function (t,k)
-
 		if tonumber(k) then
-			return specList[k]
+			return specList[k] 
 		else
 			for i,val in pairs(specList) do
 				if val == k then
@@ -215,75 +225,65 @@ do
 end
 
 module.db.historyUsage = {}
+
 module.db.testMode = false
 module.db.isEncounter = nil
+
 local cdsNav_wipe,cdsNav_set = nil
 do
 	local cdsNavData = {}
 	local nilData = {}
 	module.db.cdsNavData = cdsNavData
 	module.db.cdsNav = setmetatable({}, {
-		__index = function (t,k)
+		__index = function (t,k) 
 			return cdsNavData[k] or nilData
 		end
 	})
-
 	function cdsNav_wipe()
 		wipe(cdsNavData)
 	end
-
 	function cdsNav_set(playerName,spellID,pos)
 		local e = cdsNavData[playerName]
-
 		if not e then
 			e = {}
 			cdsNavData[playerName] = e
 		end
-
 		e[spellID] = pos
 	end
-
 	if ExRT.isClassic and not ExRT.isCata then
 		function cdsNav_set(playerName,spellID,pos)
 			local e = cdsNavData[playerName]
-
 			if not e then
 				e = {}
 				cdsNavData[playerName] = e
 			end
-
 			e[pos.spellName] = pos
 		end
 	end
 end
+
 do
 	local sessionData = {}
 	local nilData = {}
 	module.db.session_gGUIDs = setmetatable({}, {
-		__index = function (t,k)
+		__index = function (t,k) 
 			return sessionData[k] or nilData
 		end,
-
 		__newindex = function (t,k,v)
 			local e = sessionData[k]
-
 			if not e then
 				e = {}
 				sessionData[k] = e
 			end
-
 			local reason = true
-
 			if type(v) == 'table' then
 				if v[3] then
 					reason = {v[3],v[2]}
 				else
 					reason = v[2]
 				end
-
 				v = v[1]
 			end
-
 			if v > 0 then
 				e[v] = reason
 			else
@@ -295,39 +295,32 @@ do
 
 	if ExRT.isClassic and not ExRT.isCata then
 		module.db.session_gGUIDs = setmetatable({}, {
-			__index = function (t,k)
+			__index = function (t,k) 
 				return sessionData[k] or nilData
 			end,
-
 			__newindex = function (t,k,v)
 				local e = sessionData[k]
-
 				if not e then
 					local n = {}
 					e = setmetatable({},{
-						__index = function (t1,k1)
+						__index = function (t1,k1) 
 							return n[k1] or type(k1) == "number" and k1 > 0 and n[GetSpellName(k1) or ""]
 						end,
-
 						__newindex = function (t1,k1,v1)
 							n[k1] = v1
 						end
 					})
 					sessionData[k] = e
 				end
-
 				local reason = true
-
 				if type(v) == 'table' then
 					if v[3] then
 						reason = {v[3],v[2]}
 					else
 						reason = v[2]
 					end
-
 					v = v[1]
 				end
-
 				if type(v)=='string' or v > 0 then
 					e[v] = reason
 				else
@@ -339,17 +332,13 @@ do
 
 	function module:ClearSessionDataReason(name,...)
 		local e = sessionData[name]
-
 		if not e then
 			return
 		end
-
 		local reasons = {}
-
 		for i=1,select("#",...) do
 			reasons[ select(i,...) ] = true
 		end
-
 		for k,v in pairs(e) do
 			if (type(v) == "table" and reasons[ v[2] ]) or (type(v) ~= "table" and reasons[v]) then
 				e[k] = nil
@@ -359,11 +348,9 @@ do
 
 	function module:ClearFullSessionDataReason(...)
 		local reasons = {}
-
 		for i=1,select("#",...) do
 			reasons[ select(i,...) ] = true
 		end
-
 		for _,e in pairs(sessionData) do
 			for k,v in pairs(e) do
 				if (type(v) == "table" and reasons[ v[2] ]) or (type(v) ~= "table" and reasons[v]) then
@@ -375,23 +362,26 @@ do
 end
 
 module.db.playerTalentTree = {}
-
 function module:SetPlayerTalentTree(player, tree)
 	module.db.playerTalentTree[player] = tree
 end
 
 module.db.session_Pets = {}
 module.db.session_PetOwner = {}
+
 module.db.spell_isTalent = {
 	[845]=true,	[315720]=true,	[206940]=true,	[194913]=true,	[343294]=true,	[117014]=true,	[265046]=true,	[117014]=true,	[265046]=true,
 	[265046]=true,	[205022]=true,	[235870]=true,	[205030]=true,	[116847]=true,	[196725]=true,	[116847]=true,
+
 	[311203]=true,	[311302]=true,	[311303]=true,	[312725]=true,	[313921]=true,	[313922]=true,	[310592]=true,	[310601]=true,	[310602]=true,	[310690]=true,	[311194]=true,	[311195]=true,	[295046]=true,	[299984]=true,	[299988]=true,	[303823]=true,	[304088]=true,	[304121]=true,		[299376]=true,	[299378]=true,		[299372]=true,	[299374]=true,		[299273]=true,	[299275]=true,	[297375]=true,	[298309]=true,	[298312]=true,		[298628]=true,	[299334]=true,		[299336]=true,	[299338]=true,		[299958]=true,	[299959]=true,		[299943]=true,	[299944]=true,		[300009]=true,	[300010]=true,		[298080]=true,	[298081]=true,		[299932]=true,	[299933]=true,		[299882]=true,	[299883]=true,		[300002]=true,	[300003]=true,		[299345]=true,	[299347]=true,		[299355]=true,	[299358]=true,		[302982]=true,	[302983]=true,	[296036]=true,	[310425]=true,	[310442]=true,		[299875]=true,	[299876]=true,		[300015]=true,	[300016]=true,		[299349]=true,	[299353]=true,	[296325]=true,	[299368]=true,	[299370]=true,		[298273]=true,	[298277]=true,
 }
+
 module.db.spell_autoTalent = {
 	[273048]=104,
 	[88]=104,
 	[288826]=104
 }
+
 module.db.spell_talentProvideAnotherTalents = {
 	[197492] = {102793},
 	[197488] = {132469},
@@ -399,26 +389,23 @@ module.db.spell_talentProvideAnotherTalents = {
 	[197491] = {99,22842},
 	[217615] = {99,22842},
 }
+
 module.db.spell_talentsList = {}
 module.db.spell_isPvpTalent = {}
 module.db.spell_isAzeriteTalent = {}
 module.db.spell_covenant = {}
+
 do
 	local cache = {}
-
 	for k,v in pairs(module.db.spell_covenant) do
 		module.db.spell_isTalent[k] = true
 	end
-
 	function module:AddCovenant(player,covenant)
-
 		if not player or cache[player] == covenant then
 			return
 		end
-
 		cache[player] = covenant
 		module:ClearSessionDataReason(player,"covenant")
-
 		for spellID,cov in pairs(module.db.spell_covenant) do
 			if cov == covenant then
 				module.db.session_gGUIDs[player] = {spellID,"covenant"}
@@ -433,62 +420,55 @@ do
 	local soulbindData = {}
 	module.db.soulbind_rank_debug = soulbindData
 	module.db.soulbind_rank = setmetatable({}, {
-		__index = function (t,k)
+		__index = function (t,k) 
 			return soulbindData[k] or nilData
 		end
 	})
-
 	function module:SetSoulbindRank(player,spellID,rank)
-
 		if not player then
 			return
 		end
-
 		soulbindData[player] = soulbindData[player] or {}
-
 		if rank and type(rank) == 'number' and rank > 15 then
 			rank = 15
 		end
-
 		soulbindData[player][spellID] = rank
 	end
 end
+
 do
+
 	local nilData = {}
 	local talentRankData = {}
 	module.db.talent_classic_rank_debug = talentRankData
 	module.db.talent_classic_rank = setmetatable({}, {
-		__index = function (t,k)
+		__index = function (t,k) 
 			return talentRankData[k] or nilData
 		end
 	})
-
 	function module:SetTalentClassicRank(player,spellID,rank)
-
 		if not player then
 			return
 		end
-
 		talentRankData[player] = talentRankData[player] or {}
 		talentRankData[player][spellID] = rank
 	end
 end
+
 do
+
 	local nilData = {}
 	local talentEntriesData = {}
 	module.db.talent_entries_debug = talentEntriesData
 	module.db.talent_entries = setmetatable({}, {
-		__index = function (t,k)
+		__index = function (t,k) 
 			return talentEntriesData[k] or nilData
 		end
 	})
-
 	function module:SetTalentEntries(player,entries)
-
 		if not player then
 			return
 		end
-
 		talentEntriesData[player] = entries
 	end
 end
@@ -516,10 +496,13 @@ module.db.spell_charge_fix = {
 	[259489]=269737,
 	[212436]=1,
 	[19434]=1,
+
 }
+
 module.db.spell_durationByTalent_fix = {
 	[52174]={202163,3},
 }
+
 module.db.spell_cdByTalent_fix = {
 	[30449]={198100,30},
 	[77761]={288826,-60},
@@ -529,14 +512,17 @@ module.db.spell_cdByTalent_fix = {
 	[187827]={296320,"*0.80"},
 	[339]={202226,6},
 }
+
 module.db.spell_cdByTalent_scalable_data = {
 	[296320] = {
 		[1] = "*0.75",
 	},
 }
+
 module.db.spell_cdByTalent_isScalable = {
 	[296320] = true,
 }
+
 module.db.tierSetsSpells = {
 	[13112] = {1236368},
 	[3112] = {1236370},
@@ -549,10 +535,12 @@ module.db.tierSetsList = {
 	[237710] = 5112,	[237709] = 5112,	[237708] = 5112,	[237712] = 5112,	[237707] = 5112,
 	[237667] = 4112,	[237665] = 4112,	[237664] = 4112,	[237663] = 4112,	[237662] = 4112,
 }
+
 module.db.spell_talentReplaceOther = {
 	[34428]=202168,
 	[35395]=204019,
 }
+
 module.db.spell_aura_list = {
 }
 module.db.spell_speed_list = {
@@ -602,21 +590,20 @@ module.db.spell_resetOtherSpells = {
 }
 module.db.spell_sharingCD = {
 }
+
 module.db.spell_runningSameSpell = {}
+
 do
 	module.db.spell_runningSameSpell2 = {
 		{187611,187614,187615},
 		{202767,202771,202768},
 		{330325,5308},
 	}
-
 	if ExRT.isBC then
 		module.db.spell_runningSameSpell2[#module.db.spell_runningSameSpell2+1] = {2894,2062}
 	end
-
 	for i=1,#module.db.spell_runningSameSpell2 do
 		local list = module.db.spell_runningSameSpell2[i]
-
 		for j=1,#list do
 			module.db.spell_runningSameSpell[ list[j] ] = list
 		end
@@ -624,6 +611,7 @@ do
 end
 
 module.db.spell_runningSameTalent = {}
+
 module.db.spell_reduceCdCast = {
 }
 module.db.spell_increaseDurationCast = {
@@ -633,6 +621,7 @@ module.db.spell_dispellsList = {
 	[115450]=true,
 	[360823]=true,
 }
+
 module.db.spell_startCDbyAuraFade = {
 	[5215]=5215,
 }
@@ -642,6 +631,7 @@ module.db.spell_startCDbyAuraApplied = {
 }
 module.db.spell_startCDbyAuraApplied_fix = {}
 for _,spellID in pairs(module.db.spell_startCDbyAuraApplied) do module.db.spell_startCDbyAuraApplied_fix[spellID] = true end
+
 module.db.spell_reduceCdByAuraFade = {
 }
 module.db.spell_reduceCdByAuraFadeBefore = {
@@ -650,9 +640,11 @@ module.db.spell_reduceCdByAura = {
 }
 module.db.spell_ignoreUseWithAura = {
 }
+
 module.db.spell_battleRes = {
 }
 module.db.isResurectDisabled = nil
+
 module.db.spell_isRacial = {
 	[80483]="BloodElf",
 	[69179]="BloodElf",
@@ -672,11 +664,14 @@ module.db.spell_isRacial = {
 	[59547]="Draenei",
 	[69046]="Goblin",
 }
+
 module.db.aura_grant_talent = {
 	[108293] = 273048,
 }
+
 module.db.def_col = {
 }
+
 module.db.petsAbilities = {
 	[0] = 						{},
 	[L.creatureNames["Basilisk"]] = 		{1,	{159733,45},	},
@@ -740,14 +735,12 @@ module.db.petsAbilities = {
 	[L.creatureNames["Water Elemental"]] = 	{0,	{135029,20,4},	{33395,25},	},
 }
 module.db.spell_isPetAbility = {}
-
 for petName,petData in pairs(module.db.petsAbilities) do
 	for i=2,#petData do
 		if module.db.spell_isPetAbility[petData[i][1]] then
 			if type(module.db.spell_isPetAbility[petData[i][1]]) ~= "table" then
 				module.db.spell_isPetAbility[petData[i][1]] = {module.db.spell_isPetAbility[petData[i][1]]}
 			end
-
 			module.db.spell_isPetAbility[petData[i][1]][ #module.db.spell_isPetAbility[petData[i][1]] + 1 ] = petName
 		else
 			module.db.spell_isPetAbility[petData[i][1]] = petName
@@ -764,6 +757,7 @@ module.db.differentIcons = {
 	[187613]="Interface\\Icons\\inv_60legendary_ring1b",
 	[187612]="Interface\\Icons\\inv_60legendary_ring1a",
 }
+
 module.db.itemsToSpells = {
 	[113931] = 176878,
 	[113969] = 176874,
@@ -793,6 +787,7 @@ module.db.itemsToSpells = {
 	[110007] = 165532,
 	[124224] = 184270,
 	[124232] = 183929,
+
 	[137105] = 206338,
 	[137059] = 206380,
 	[137017] = 207628,
@@ -815,9 +810,11 @@ module.db.itemsToSpells = {
 	[137071] = 210867,
 	[138949] = 210970,
 	[144279] = 209354,
+
 	[64399] = 90628,
 	[64398] = 90626,
 	[63359] = 89479,
+
 	[133642] = 215956,
 	[137541] = 215648,
 	[137539] = 214962,
@@ -838,6 +835,7 @@ module.db.itemsToSpells = {
 	[139327] = 221695,
 	[139326] = 222046,
 	[139320] = 221803,
+
 	[144280] = 235556,
 	[143728] = 208091,
 	[144274] = 235273,
@@ -848,10 +846,8 @@ module.db.itemsToSpells = {
 
 for itemID,spellID in pairs(module.db.itemsToSpells) do
 	module.db.spell_isTalent[spellID] = true
-
 	if spellID > 330000 and not module.db.differentIcons[spellID] then
 		local icon = select(5,GetItemInfoInstant(itemID))
-
 		if icon ~= GetSpellTexture(spellID) then
 			module.db.differentIcons[spellID] = icon
 		end
@@ -865,6 +861,7 @@ ExRT.F.table_add2(module.db.itemsToSpells,{
 	[124637] = 187613,
 	[124638] = 187612,
 })
+
 module.db.itemsBonusToSpell = {
 	[6972] = 336470,
 	[6979] = 336133,
@@ -907,7 +904,6 @@ module.db.itemsBonusToSpell = {
 	[7573] = 354731,
 	[7708] = 356218,
 }
-
 if UnitLevel'player' > 60 then
 	for _,bonusID in pairs({6972,6979,6977,6948,6943,6941,6946,6952,6951,7051,7109,7095,7003,7006,7009,7081,7070,7054,7053,7060,7114,6989,6995,7025,7118,6955,6965,6957,6956,7061,7011,7470,7730,7474,7571,7703,7728,7701,7573,7708}) do
 		module.db.itemsBonusToSpell[bonusID] = nil
@@ -922,6 +918,7 @@ do
 end
 
 module.db.spellIgnoreAfterFirstUse = {}
+
 local CLEU = {}
 module.db.CLEU = CLEU
 
@@ -940,10 +937,10 @@ if ExRT.isClassic then
 	module.db.spell_reduceCdCast = {}
 	module.db.itemsBonusToSpell = {}
 	module.db.itemsToSpells = {}
+
 	module.db.spell_cdByTalent_fix = {}
 	module.db.spell_durationByTalent_fix = {}
 end
-
 if ExRT.isLK and not ExRT.isMoP then
 	local spellToLvl = {
 		[31884] = 70,
@@ -964,13 +961,12 @@ if ExRT.isLK and not ExRT.isMoP then
 		[55342] = 80,
 		[45438] = 30,
 	}
-	GetSpellLevelLearned = function (spell)
 
+	GetSpellLevelLearned = function (spell)
 		if spellToLvl[spell] then
 			return spellToLvl[spell]
 		end
-
-		return 1
+		return 1 
 	end
 end
 
@@ -981,7 +977,9 @@ module.db.vars = {
 	isMage = {},
 	isHunter = {}
 }
+
 module.db.plugin = {}
+
 module.db.rframes = {
 	{text = L.cd2Autoselect},
 	{name = "VuhDo", opts = {"^Vd1", "^Vd2", "^Vd3", "^Vd4", "^Vd5", "^Vd"}},
@@ -1020,12 +1018,16 @@ module.db.rframes_def = {
 	"^oUF_.-Player",
 	"^PlayerFrame",
 }
+
 module.db.notAClass = { r = 0.8, g = 0.8, b = 0.8, colorStr = "ffcccccc" }
+
 local colorSetupFrameColorsNames = {"Default","Active","Cooldown"}
 local colorSetupFrameColorsObjectsNames = {"Text","Background","TimeLine"}
 local globalGUIDs = nil
+
 module.db.maxLinesInCol = 100
 module.db.maxColumns = 10
+
 module.db.colsDefaults = {
 	iconSize = 16,
 	iconGray = true,
@@ -1047,27 +1049,37 @@ module.db.colsDefaults = {
 	methodsTimeLineAnimation = 1,
 	methodsSortingRules = 1,
 	methodsAlphaNotInRangeNum = 90,
+
 	textureBorderColorR = 0,	textureBorderColorG = 0,	textureBorderColorB = 0,	textureBorderColorA = 1,
+
 	textureColorTextDefaultR = 1,	textureColorTextDefaultG = 1,	textureColorTextDefaultB = 1,
 	textureColorTextActiveR = 1,	textureColorTextActiveG = 1,	textureColorTextActiveB = 1,
 	textureColorTextCooldownR = 1,	textureColorTextCooldownG = 1,	textureColorTextCooldownB = 1,
+
 	textureColorBackgroundDefaultR = 0,	textureColorBackgroundDefaultG = 1,	textureColorBackgroundDefaultB = 0,
 	textureColorBackgroundActiveR = 0,	textureColorBackgroundActiveG = 1,	textureColorBackgroundActiveB = 0,
 	textureColorBackgroundCooldownR = 1,	textureColorBackgroundCooldownG = 0,	textureColorBackgroundCooldownB = 0,
+
 	textureColorTimeLineDefaultR = 0,	textureColorTimeLineDefaultG = 1,	textureColorTimeLineDefaultB = 0,
 	textureColorTimeLineActiveR = 0,	textureColorTimeLineActiveG = 1,	textureColorTimeLineActiveB = 0,
 	textureColorTimeLineCooldownR = 1,	textureColorTimeLineCooldownG = 0,	textureColorTimeLineCooldownB = 0,
+
 	textureAlphaBackground = 0.3,
 	textureAlphaTimeLine = 0.8,
 	textureAlphaCooldown = 1,
+
 	textureSmoothAnimationDuration = 50,
+
 	textTemplateLeft = "%name%",
 	textTemplateRight = "%time%",
 	textTemplateCenter = "",
+
 	textIconNameChars = 50,
 	textIconCDStyle = 7,
+
 	blacklistText = "",
 	whitelistText = "",
+
 	ATFCol = 6,
 	ATFLines = 2,
 	ATFOffsetX = 0,
@@ -1075,6 +1087,7 @@ module.db.colsDefaults = {
 	ATFGrowth = 1,
 	iconGlowType = 4,
 }
+
 module.db.colsInit = {
 	iconGeneral = true,
 	textureGeneral = true,
@@ -1084,21 +1097,29 @@ module.db.colsInit = {
 	textGeneral = true,
 	blacklistGeneral = true,
 	visibilityGeneral = true,
+
 	iconGray = true,
 	textureAnimation = true,
+
 	fontOutline = true,
 	fontShadow = false,
+
 }
+
 module.db.status_UnitsToCheck = {}
 module.db.status_UnitIsDead = {}
 module.db.status_UnitIsDisconnected = {}
 module.db.status_UnitIsOutOfRange = {}
+
 local UpdateAllData = nil
 local SaveCDtoVar = nil
 local CLEUstartCD = nil
+
 local L_Offline,L_Dead = L.cd2StatusOffline, L.cd2StatusDead
 local _C, _db = module._C, module.db
+
 local status_UnitsToCheck,status_UnitIsDead,status_UnitIsDisconnected,status_UnitIsOutOfRange = module.db.status_UnitsToCheck,module.db.status_UnitIsDead,module.db.status_UnitIsDisconnected,module.db.status_UnitIsOutOfRange
+
 do
 	local key_to_table = {
 		["isTalent"]={module.db.spell_isTalent,0},
@@ -1120,6 +1141,7 @@ do
 		["isRacial"]={module.db.spell_isRacial,0},
 		["icon"]={module.db.differentIcons,0},
 		["ignoreUseWithAura"]={module.db.spell_ignoreUseWithAura,0},
+
 		["stopDurWithAuraFade"]={module.db.spell_aura_list,"S"},
 		["resetBy"]={module.db.spell_resetOtherSpells,1},
 		["startCdAfterUse"]={module.db.spell_sharingCD,"K"},
@@ -1133,85 +1155,69 @@ do
 		["item"]={module.db.itemsToSpells,"S"},
 		["changeCdWithAura"]={module.db.spell_reduceCdByAura,2},
 	}
-
 	local function cmp(a,b)
-
 		if type(a) == "table" and type(b) == "table" then
 			return ExRT.F.table_compare(a,b) == 1
 		else
 			return a == b
 		end
 	end
-
 	function module:CreateSpellData(forceAll)
 		CLEU:Reset()
 
 		for i=1,#module.db.AllSpells do
 			local spell = module.db.AllSpells[i]
 			local on = VMRT.ExCD2.CDE[ spell[1] ]
-
 			if on or forceAll then
 				for k,v in pairs(spell) do
 					local t = key_to_table[k]
-
 					if t then
 						local it = t[2]
-
 						if t[2] == 0 then
 							t[1][ spell[1] ] = v
 						elseif t[2] == "K" then
 							for i=1,#v do
 								local st = t[1][ v[i][1] ]
-
 								if not st then
 									st = {}
 									t[1][ v[i][1] ] = st
 								end
-
 								st[ spell[1] ] = v[i][2]
 							end
 						elseif t[2] == "S" then
 							for i=1,(type(v)~="table" and 1 or #v) do
 								t[1][ (type(v)~="table" and v or v[i]) ]=spell[1]
-							end
+							end							
 						else
 							for i=1,(type(v)~="table" and 1 or #v),it do
 								local sk = type(v)~="table" and v or v[i]
 								local st
 								local vAdd
-
 								if type(sk) == "table" then
 									local n = ExRT.F.table_copy2(sk)
 									st = t[1][ n[1] ]
-
 									if not st then
 										st = {}
 										t[1][ n[1] ] = st
 									end
-
 									n[1] = spell[1]
 									vAdd = n
 								else
 									st = t[1][sk]
-
 									if not st then
 										st = {}
 										t[1][sk] = st
 									end
-
 									vAdd = spell[1]
 								end
-
 								for o=1,#st,it do
 									if cmp(st[o],vAdd) then
 										vAdd = nil
 										break
 									end
 								end
-
 								if vAdd then
 									st[#st+1] = vAdd
-
 									for l=2,it do
 										st[#st+1] = v[i+l-1]
 									end
@@ -1236,58 +1242,49 @@ do
 
 		for itemID,spellID in pairs(module.db.itemsToSpells) do
 			module.db.spell_isTalent[spellID] = true
-
 			if spellID > 330000 and not module.db.differentIcons[spellID] then
 				local icon = select(5,GetItemInfoInstant(itemID))
-
 				if icon ~= GetSpellTexture(spellID) then
 					module.db.differentIcons[spellID] = icon
 				end
 			end
 		end
 
-		for k in pairs(module.db.spell_cdByTalent_isScalable) do
+		for k in pairs(module.db.spell_cdByTalent_isScalable) do 
 			if not module.db.spell_cdByTalent_scalable_data[k] then
-				module.db.spell_cdByTalent_scalable_data[k]={[1]="*0.75"}
+				module.db.spell_cdByTalent_scalable_data[k]={[1]="*0.75"} 
 			end
 		end
 
 		if ExRT.isClassic and not ExRT.isCata then
 			local n = {}
-
 			for k in pairs(module.db.spell_isTalent) do
 				if type(k) == "number" then
 					n[#n+1] = GetSpellName(k) or "spell:"..k
 				end
 			end
-
 			for _,v in pairs(n) do
 				module.db.spell_isTalent[v] = true
 			end
 		end
-
 		CLEU:Recreate()
 	end
-
 	function module:CreateSpellDB()
 		local spellDB, AllSpells = module.db.spellDB, module.db.AllSpells
 		local isTestMode = module.db.testMode
 		local spellInMainDB = {}
 		wipe(spellDB)
-
 		for i=1,#AllSpells do
 			local data = AllSpells[i]
-
 			if VMRT.ExCD2.CDE[ data[1] ] or isTestMode then
 				spellDB[#spellDB+1] = data
 				spellInMainDB[ data[1] ] = true
 			end
 		end
-
 		for i=1,#VMRT.ExCD2.userDB do
 			local data = VMRT.ExCD2.userDB[i]
 			if
-				VMRT.ExCD2.CDE[ data[1] ] and
+				VMRT.ExCD2.CDE[ data[1] ] and 
 				not spellInMainDB[ data[1] ] and
 				type(data[2]) == "string" and
 				type(data[3]) == "number" and
@@ -1300,24 +1297,20 @@ do
 			then
 				spellDB[#spellDB+1] = data
 				local icon
-
 				if data.isTalent then
 					_db.spell_isTalent[ data[1] ] = true
 				else
 					_db.spell_isTalent[ data[1] ] = nil
 				end
-
 				if data.itemID and data[2] and strsplit(",",data[2]) == "ITEMS" then
 					_db.itemsToSpells[data.itemID] = data[1]
 					icon = select(5,GetItemInfoInstant(data.itemID))
 					_db.itemsToSpells[data.itemID] = data[1]
 					_db.spell_isTalent[ data[1] ] = true
 				end
-
 				if data.icon then
 					icon = tonumber(data.icon) or data.icon
 				end
-
 				if icon then
 					module.db.differentIcons[ data[1] ] = icon
 				else
@@ -1331,14 +1324,13 @@ do
 end
 
 function module:UpdateSpellDB(fullUpdate)
-
 	if fullUpdate then
 		module:CreateSpellDB()
 		module:UpdateRoster()
 	end
-
 	UpdateAllData()
 end
+
 do
 	local frame = CreateFrame("Frame",nil,UIParent)
 	module.frame = frame
@@ -1347,23 +1339,21 @@ do
 	frame:EnableMouse(true)
 	frame:SetMovable(true)
 	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", function(self)
-
-		if self:IsMovable() then
-			self:StartMoving()
-		end
+	frame:SetScript("OnDragStart", function(self) 
+		if self:IsMovable() then 
+			self:StartMoving() 
+		end 
 	end)
-
 	frame:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
 		VMRT.ExCD2.Left = self:GetLeft()
 		VMRT.ExCD2.Top = self:GetTop()
 	end)
-
 	frame.texture = frame:CreateTexture(nil, "BACKGROUND")
 	frame.texture:SetColorTexture(0,0,0,0.3)
 	frame.texture:SetAllPoints()
 	module:RegisterHideOnPetBattle(frame)
+
 	frame.colFrame = {}
 end
 
@@ -1374,7 +1364,6 @@ end
 
 local callback_upvalue_text_names, callback_upvalue_text, callback_upvalue_status
 ExRT.F:RegisterCallback("CallbackRegistered", function(_,eventName)
-
 	if eventName == "RaidCooldowns_Bar_TextName" then
 		callback_upvalue_text_names = true
 		module:ReloadAllSplits()
@@ -1386,9 +1375,7 @@ ExRT.F:RegisterCallback("CallbackRegistered", function(_,eventName)
 		module:ReloadAllSplits()
 	end
 end)
-
 ExRT.F:RegisterCallback("CallbackUnregistered", function(_,eventName,_,callbacks)
-
 	if callbacks ~= 0 then
 		return
 	elseif eventName == "RaidCooldowns_Bar_TextName" then
@@ -1405,14 +1392,13 @@ end)
 
 local function BarUpdateText(self)
 	local barParent = self.parent
-	local barData = self.data
 
+	local barData = self.data
 	if not barData then
 		return
 	end
 
 	local time = (self.curr_end or 0) - GetTime() + 1
-
 	if barParent.methodsTextIgnoreActive then
 		time = (self.curr_end_cd or 0) - GetTime() + 1
 	end
@@ -1424,6 +1410,7 @@ local function BarUpdateText(self)
 
 	local name = barData.name
 	local spellName = barData.spellName
+
 	local longtime,shorttime = nil
 
 	if time > 3600 then
@@ -1434,7 +1421,6 @@ local function BarUpdateText(self)
 		shorttime = ""
 	else
 		longtime = format("%1.1d:%2.2d",time/60,time%60)
-
 		if time < 11 then
 			shorttime = format("%.01f",time - 1)
 		elseif time < 60 then
@@ -1446,7 +1432,6 @@ local function BarUpdateText(self)
 
 	if barParent.textShowTargetName and barData.targetName and time >= 1 then
 		local _,targetClass = UnitClass(barData.targetName)
-
 		if targetClass then
 			local classColorsTable = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
 			name = name .. " > |c"..classColorsTable[targetClass].colorStr..barData.targetName.."|r"
@@ -1454,7 +1439,6 @@ local function BarUpdateText(self)
 			name = name .. " > "..barData.targetName
 		end
 	end
-
 	if barData.specialAddText then
 		name = name .. (barData.specialAddText() or "")
 	end
@@ -1463,6 +1447,7 @@ local function BarUpdateText(self)
 	local name_stime = time >= 1 and shorttime or name
 	local offStatus = self.disStatus or ""
 	local chargesCount = self.curr_charges and "("..self.curr_charges..")" or ""
+
 	gsub_data.time = longtime
 	gsub_data.stime = shorttime
 	gsub_data.name = name
@@ -1477,7 +1462,6 @@ local function BarUpdateText(self)
 	end
 
 	local left = string_trim(barParent.textTemplateLeft:gsub("%%([^%%]+)%%",gsub_func),nil)
-
 	if self.textLeft.text ~= left then
 		self.textLeft.text = left
 		if left == "" then left = " " end
@@ -1485,7 +1469,6 @@ local function BarUpdateText(self)
 	end
 
 	local right = string_trim(barParent.textTemplateRight:gsub("%%([^%%]+)%%",gsub_func),nil)
-
 	if self.textRight.text ~= right then
 		self.textRight.text = right
 		if right == "" then right = " " end
@@ -1493,7 +1476,6 @@ local function BarUpdateText(self)
 	end
 
 	local center = string_trim(barParent.textTemplateCenter:gsub("%%([^%%]+)%%",gsub_func),nil)
-
 	if self.textCenter.text ~= center then
 		self.textCenter:SetText(center)
 		self.textCenter.text = center
@@ -1506,11 +1488,9 @@ local function BarUpdateText(self)
 	end
 
 	local cdText
-
 	if barParent.optionCooldownUseExRT then
 		local style = barParent.textIconCDStyle
 		time = time - 1
-
 		if  time <= 0 then
 			cdText = ""
 		elseif time < 60 then
@@ -1537,7 +1517,6 @@ local function BarUpdateText(self)
 			end
 		end
 	end
-
 	if self.textIconCD.text ~= cdText then
 		self.textIconCD:SetText(cdText or "")
 		self.textIconCD.text = cdText
@@ -1545,7 +1524,7 @@ local function BarUpdateText(self)
 
 	if callback_upvalue_text then
 		FireCallback(nil,"RaidCooldowns_Bar_UpdateText",self)
-	end
+	end	
 end
 
 local function BarAnimation(self)
@@ -1556,22 +1535,20 @@ local function BarAnimation(self)
 		bar:Stop()
 	else
 		local width = (t - bar.curr_start) / bar.curr_dur
-
 		if width > 1 then
 			width = 1
 		elseif width < 0 then
 			width = 0
 		end
-
 		bar.timeline:SetShown(width ~= 0)
 		bar.timeline:SetWidth(width * bar.timeline.width)
+
 		bar.spark:SetPoint("CENTER",bar.statusbar,"LEFT", (t-bar.curr_start) / bar.curr_dur * bar.timeline.width,0)
 	end
-
 	self.c = self.c + 1
-
 	if self.c > 2 then
 		self.c = 0
+
 		bar:UpdateText()
 	end
 end
@@ -1584,22 +1561,20 @@ local function BarAnimation_Reverse(self)
 		bar:Stop()
 	else
 		local width = (bar.curr_end - t) / bar.curr_dur
-
 		if width > 1 then
 			width = 1
 		elseif width < 0 then
 			width = 0
 		end
-
 		bar.timeline:SetShown(width ~= 0)
 		bar.timeline:SetWidth(width * bar.timeline.width)
+
 		bar.spark:SetPoint("CENTER",bar.statusbar,"LEFT", (bar.curr_dur - (t-bar.curr_start)) / bar.curr_dur * bar.timeline.width,0)
 	end
-
 	self.c = self.c + 1
-
 	if self.c > 2 then
 		self.c = 0
+
 		bar:UpdateText()
 	end
 end
@@ -1611,38 +1586,32 @@ local function BarAnimation_NoAnimation(self)
 	if t > bar.curr_end then
 		bar:Stop()
 	end
-
 	self.c = self.c + 1
-
 	if self.c > 2 then
 		self.c = 0
+
 		bar:UpdateText()
 	end
 end
 
 local function StopBar(self)
-
 	if self.curr_end == 0 then
 		return
 	end
   	self.anim:Stop()
   	self.spark:Hide()
  	self:UpdateStatus()
-
-	if self:IsVisible() then
+	if self:IsVisible() then 
  		UpdateAllData()
 	end
 end
 
 local function UpdateBar(self)
 	local data = self.data
-
 	if not data then
 		self:Hide()
-
 		return
 	end
-
 	if not self:IsShown() then
 		self:Show()
 	end
@@ -1653,21 +1622,17 @@ end
 
 local function BarStateAnimation(self)
 	local bar = self.bar
+
 	local progress = self:GetProgress()
 	local b = bar.curr_anim_b
-
 	if b then
 		bar.background:SetVertexColor(b.r + bar.curr_anim_b_r*progress,b.g + bar.curr_anim_b_g*progress,b.b + bar.curr_anim_b_b*progress,bar.curr_anim_b_a)
 	end
-
 	local l = bar.curr_anim_l
-
 	if l then
 		bar.timeline:SetVertexColor(l.r + bar.curr_anim_l_r*progress,l.g + bar.curr_anim_l_g*progress,l.b + bar.curr_anim_l_b*progress,bar.curr_anim_l_af+bar.curr_anim_l_a*progress)
 	end
-
 	local t = bar.curr_anim_t
-
 	if t then
 		bar.textLeft:SetTextColor(t.r + bar.curr_anim_t_r*progress,t.g + bar.curr_anim_t_g*progress,t.b + bar.curr_anim_t_b*progress)
 		bar.textRight:SetTextColor(t.r + bar.curr_anim_t_r*progress,t.g + bar.curr_anim_t_g*progress,t.b + bar.curr_anim_t_b*progress)
@@ -1676,7 +1641,6 @@ local function BarStateAnimation(self)
 		bar.textIconCD:SetTextColor(t.r + bar.curr_anim_t_r*progress,t.g + bar.curr_anim_t_g*progress,t.b + bar.curr_anim_t_b*progress)
 	end
 end
-
 local function BarStateAnimationFinished(self)
 	self.bar.afterAnimFix = true
 	self.bar:UpdateStatus()
@@ -1684,23 +1648,20 @@ end
 
 local function UpdateBarStatus(self,isTitle)
 	local data = self.data
-
 	if not data then
 		return
 	end
-
 	if self.isTitle then
 		self:UpdateStyle()
 		self.isTitle = nil
 	end
-
 	if data.specialUpdateData then
 		data.specialUpdateData(data)
 	end
-
 	local parent = self.parent
 	local currTime = GetTime()
 	local lastUse = data.lastUse
+
 	local active = lastUse + data.duration
 	local cooldown = lastUse + data.cd
 
@@ -1712,20 +1673,17 @@ local function UpdateBarStatus(self,isTitle)
 	local isCooldown = (cooldown - currTime) > 0
 	local t = (isActive and active) or (isCooldown and cooldown)
 	local tOnlyCD = (isCooldown and cooldown)
-	local isDisabled = data.disabled
 
+	local isDisabled = data.disabled
 	if isDisabled then
 		isCooldown = true
 	end
-
 	if data.specialStatus then
 		local var1,var2,var3,var4,var5 = data.specialStatus(data)
-
 		if var5 then
 			isCooldown = true
 			isDisabled = true
 		end
-
 		if var2 then
 			if var1 then
 				isCooldown = true
@@ -1734,31 +1692,33 @@ local function UpdateBarStatus(self,isTitle)
 			else
 				isCooldown = false
 				t = nil
-
 				if var4 then
 					data.charge = var2
 					data.cd = var3
 				end
 			end
 		end
-
 		data.isCharge = var4
 	end
 
 	self.curr_charges = nil
-	local isCharge = nil
 
+	local isCharge = nil
 	if data.isCharge then
 		if data.charge then
 			if data.charge <= currTime and (data.charge+data.cd) > currTime then
 				isCharge = true
+
 				isCooldown = isCooldown and false
+
 				self.curr_charges = 1
 			elseif data.charge > currTime and not isActive then
 				lastUse = data.charge - data.cd
 				t = data.charge
 				tOnlyCD = t
+
 				isCooldown = true
+
 				self.curr_charges = 0
 			end
 		else
@@ -1778,7 +1738,6 @@ local function UpdateBarStatus(self,isTitle)
 			self.timeline:SetShown(true)
 			self.timeline:SetWidth(self.timeline.width)
 		end
-
 		self.timeline.SetWidth = self.timeline.IsShown
 		self.timeline.SetShown = self.timeline.IsShown
 		self.spark:Show()
@@ -1790,8 +1749,10 @@ local function UpdateBarStatus(self,isTitle)
 		self.curr_dur = t - lastUse
 		if self.curr_dur < 1 then self.curr_dur = 1 end
 		self.curr_end_cd = tOnlyCD
+
 		self.timeline.SetWidth = self.timeline._SetWidth
 		self.timeline.SetShown = self.timeline._SetShown
+
 		self.spark:Show()
 		self.anim:Play()
 		if not self:IsVisible() then self.anim:Pause() end
@@ -1800,11 +1761,13 @@ local function UpdateBarStatus(self,isTitle)
 		self.curr_end = 1
 		self.curr_dur = 1
 		self.curr_end_cd = 1
+
 		self.timeline.SetWidth = self.timeline._SetWidth
 		self.timeline.SetShown = self.timeline._SetShown
+
 	  	self.spark:Hide()
 		if self.anim:IsPlaying() then self.anim:Stop() end
-
+	  
 	  	if isDisabled then
 	  		self.timeline:Hide()
 	  	else
@@ -1828,13 +1791,10 @@ local function UpdateBarStatus(self,isTitle)
 	end
 
 	local doStandartColors = true
-
 	if parent.optionSmoothAnimation and not self.afterAnimFix then
 		doStandartColors = false
-
 		if not parent.optionClassColorBackground then
 			local ctFrom, ctTo = nil
-
 			if isActive then
 				ctTo = parent.optionColorBackgroundActive
 			elseif isCooldown then
@@ -1861,10 +1821,8 @@ local function UpdateBarStatus(self,isTitle)
 			local colorTable = data.classColor
 			self.background:SetVertexColor(colorTable.r,colorTable.g,colorTable.b,parent.optionAlphaBackground)
 		end
-
 		if not parent.optionClassColorTimeLine then
 			local ctFrom, ctTo = nil
-
 			if isActive then
 				ctTo = parent.optionColorTimeLineActive
 			elseif isCooldown then
@@ -1886,7 +1844,6 @@ local function UpdateBarStatus(self,isTitle)
 				self.curr_anim_l_af = 0
 				self.curr_anim_l_a = parent.optionAlphaTimeLine
 			end
-
 			if not parent.optionAnimation then
 				self.curr_anim_l_af = 0
 				self.curr_anim_l_a = 0
@@ -1898,7 +1855,6 @@ local function UpdateBarStatus(self,isTitle)
 			self.curr_anim_l_b = ctTo.b - ctFrom.b
 		else
 			self.curr_anim_l = data.classColor
-
 			if self.curr_anim_state == 1 then
 				self.curr_anim_l_af = 1
 				self.curr_anim_l_a = parent.optionAlphaTimeLine - 1
@@ -1909,20 +1865,16 @@ local function UpdateBarStatus(self,isTitle)
 				self.curr_anim_l_af = 0
 				self.curr_anim_l_a = parent.optionAlphaTimeLine
 			end
-
 			if not parent.optionAnimation then
 				self.curr_anim_l_af = 0
 				self.curr_anim_l_a = 0
 			end
-
 			self.curr_anim_l_r = 0
 			self.curr_anim_l_g = 0
 			self.curr_anim_l_b = 0
 		end
-
 		if not parent.optionClassColorText then
 			local ctFrom, ctTo = nil
-
 			if isActive then
 				ctTo = parent.optionColorTextActive
 			elseif isCooldown then
@@ -1972,10 +1924,8 @@ local function UpdateBarStatus(self,isTitle)
 			doStandartColors = true
 		end
 	end
-
 	if doStandartColors then
 		local colorTable = nil
-
 		if parent.optionClassColorBackground then
 			colorTable = data.classColor
 		else
@@ -1987,7 +1937,6 @@ local function UpdateBarStatus(self,isTitle)
 				colorTable = parent.optionColorBackgroundDefault
 			end
 		end
-
 		self.background:SetVertexColor(colorTable.r,colorTable.g,colorTable.b,parent.optionAlphaBackground)
 
 		if parent.optionClassColorTimeLine then
@@ -2001,7 +1950,6 @@ local function UpdateBarStatus(self,isTitle)
 				colorTable = parent.optionColorTimeLineDefault
 			end
 		end
-
 		self.timeline:SetVertexColor(colorTable.r,colorTable.g,colorTable.b,parent.optionAlphaTimeLine)
 
 		if parent.optionClassColorText then
@@ -2015,14 +1963,12 @@ local function UpdateBarStatus(self,isTitle)
 				colorTable = parent.optionColorTextDefault
 			end
 		end
-
 		self.textLeft:SetTextColor(colorTable.r,colorTable.g,colorTable.b)
 		self.textRight:SetTextColor(colorTable.r,colorTable.g,colorTable.b)
 		self.textCenter:SetTextColor(colorTable.r,colorTable.g,colorTable.b)
 		self.textIcon:SetTextColor(colorTable.r,colorTable.g,colorTable.b)
 		self.textIconCD:SetTextColor(colorTable.r,colorTable.g,colorTable.b)
 	end
-
 	self.afterAnimFix = nil
 
 	if parent.optionGray then
@@ -2034,6 +1980,7 @@ local function UpdateBarStatus(self,isTitle)
 	end
 
 	if parent.optionCooldown then
+
 		if isActive then
 			self.cooldown:Show()
 			self.cooldown:SetReverse(true)
@@ -2050,13 +1997,11 @@ local function UpdateBarStatus(self,isTitle)
 			self.cooldown:Show()
 			self.cooldown:SetReverse(false)
 			self.cooldown:SetDrawSwipe(true)
-
 			if isDisabled then
 				self.cooldown:SetCooldown(currTime,0)
 			else
 				self.cooldown:SetCooldown(self.curr_start,self.curr_dur)
 			end
-
 			self.glowStop(self.icon)
 		else
 			self.cooldown:Hide()
@@ -2067,7 +2012,6 @@ local function UpdateBarStatus(self,isTitle)
 	end
 
 	local alpha = 1
-
 	if parent.methodsAlphaNotInRange then
 		if data.outofrange then
 			alpha = parent.methodsAlphaNotInRangeNum
@@ -2102,9 +2046,12 @@ end
 
 local function BarCreateTitle(self)
 	local parent = self.parent
+
 	local height = parent.iconSize or 24
+
 	self.statusbar:ClearAllPoints()	self.statusbar:SetHeight(height)
 	self.icon:ClearAllPoints()	self.icon:SetSize(height,height)
+
 	self.textLeft:SetText("")
 	self.textLeft.text = nil
 	self.textRight:SetText("")
@@ -2120,7 +2067,9 @@ local function BarCreateTitle(self)
 		self.statusbar:SetPoint("LEFT",self,0,0)
 		self.statusbar:SetPoint("RIGHT",self,-height,0)
 		self.icon:SetPoint("RIGHT",self,0,0)
+
 		self.textRight:SetPoint("LEFT",self,0,0)
+
 		self.textRight:SetTextColor(1,1,1)
 		self.textRight:SetText(self.data.spellName)
 	elseif parent.optionIconPosition == 1 then
@@ -2128,6 +2077,7 @@ local function BarCreateTitle(self)
 		self.statusbar:SetPoint("LEFT",self,height,0)
 		self.statusbar:SetPoint("RIGHT",self,0,0)
 		self.icon:SetPoint("LEFT",self,0,0)
+
 		self.textLeft:SetTextColor(1,1,1)
 		self.textLeft:SetText(self.data.spellName)
 	end
@@ -2135,14 +2085,20 @@ local function BarCreateTitle(self)
 	self.curr_start = 0
 	self.curr_end = 1
 	self.curr_dur = 1
+
   	self.spark:Hide()
   	self.anim:Stop()
+  
  	self.timeline:Hide()
+  
   	self.background:SetVertexColor(0,0,0,parent.optionAlphaTimeLine)
+  
   	self.iconTexture:SetTexture(self.data.icon)
   	self.cooldown:Hide()
+  
   	self:SetAlpha(1)
   	self:Show()
+  
   	self.isTitle = true
 end
 
@@ -2155,20 +2111,15 @@ local function LineIconOnHover(self)
 end
 
 local function LineClickFrameOnHover_OnUpdate(self)
-
 	if not self:IsMouseOver() then
 		self:SetScript("OnUpdate",nil)
-
 		if self.IconIsHovered then
 			GameTooltip_Hide()
 			self.IconIsHovered = nil
 		end
-
 		return
 	end
-
 	local isHover = self:GetParent().icon:IsMouseOver()
-
 	if isHover and not self.IconIsHovered then
 		LineIconOnHover(self)
 		self.IconIsHovered = true
@@ -2186,47 +2137,38 @@ end
 local function LineIconOnClick(self)
 	local parent = self:GetParent()
 	if not parent.data then	return end
-
 	if parent.data.specialClick then
 		parent.data.specialClick(parent.data)
-
 		return
 	end
-
 	if (parent:GetParent().methodsLineClickMod == "shift" and not IsShiftKeyDown()) or
 		(parent:GetParent().methodsLineClickMod == "alt" and not IsAltKeyDown()) or
 		(parent:GetParent().methodsLineClickMod == "ctrl" and not IsControlKeyDown()) then
 		return
 	end
-
 	local time = parent.data.lastUse + parent.data.cd - GetTime()
 	if time < 0 then return end
 	local text = parent.data.name.." - "..parent.data.spellName..": "..format("%1.1d:%2.2d",time/60,time%60)
 	local chat_type = ExRT.F.chatType(true)
 	SendChatMessage(text,chat_type)
 end
-
 local function LineIconOnClickWhisper(self)
 	local parent = self:GetParent()
 	local data = parent.data
 	if not data then	return end
-
 	if data.specialClick then
 		data.specialClick(data)
-
 		return
 	end
-
 	if (parent:GetParent().methodsLineClickMod == "shift" and not IsShiftKeyDown()) or
 		(parent:GetParent().methodsLineClickMod == "alt" and not IsAltKeyDown()) or
 		(parent:GetParent().methodsLineClickMod == "ctrl" and not IsControlKeyDown()) then
 		return
 	end
-
 	local currTime = GetTime()
 	local time = data.lastUse + data.cd - currTime
-	local charge
 
+	local charge
 	if data.isCharge then
 		if data.charge then
 			if data.charge <= currTime and (data.charge+data.cd) > currTime then
@@ -2241,22 +2183,18 @@ local function LineIconOnClickWhisper(self)
 
 	if time > 0 and (not charge or charge == 0) then return end
 	local spellLink = GetSpellLink(data.db[1])
-
 	if not spellLink or spellLink == "" then
 		spellLink = data.spellName
 	end
-
 	local text = "Use "..spellLink
 	local chat_type = ExRT.F.chatType(true)
 	SendChatMessage(text,"WHISPER",nil,data.fullName)
 end
-
 local function LineIconOnClickBoth(self)
 	local parent = self:GetParent()
 	if not parent.data then	return end
 	local time = parent.data.lastUse + parent.data.cd - GetTime()
-
-	if time > 0 then
+	if time > 0 then 
 		return LineIconOnClick(self)
 	else
 		return LineIconOnClickWhisper(self)
@@ -2265,9 +2203,12 @@ end
 
 local function UpdateBarStyle(self)
 	local parent = self.parent
+
 	local width = parent.barWidth or 100
 	local height = parent.iconSize or 24
+
 	self:SetSize(width,height)
+
 	self.textLeft:ClearAllPoints()	self.textLeft:SetSize(0,height)
 	self.textRight:ClearAllPoints()	self.textRight:SetSize(0,height)
 	self.textCenter:ClearAllPoints()self.textCenter:SetSize(0,height)
@@ -2276,8 +2217,8 @@ local function UpdateBarStyle(self)
 	self.statusbar:ClearAllPoints()	self.statusbar:SetHeight(height)
 					self.spark:SetSize(10,height+10)
 					self.cooldown:SetSize(height,height)
-	local iconSize = height
 
+	local iconSize = height
 	if parent.optionIconPosition == 3 or parent.optionIconTitles then
 		self.icon:Hide()
 		self.statusbar:SetPoint("LEFT",self,0,0)
@@ -2311,37 +2252,40 @@ local function UpdateBarStyle(self)
 	end
 
 	local fontOutlineFix = parent.fontOutline and 3 or 0
-
 	if parent.textTemplateLeft:find("time%%") then
 		self.textLeft:SetPoint("LEFT",self.statusbar,1,0)
 		self.textRight:SetPoint("RIGHT",self.statusbar,-1+fontOutlineFix,0)
 		self.textRight:SetPoint("LEFT",self.textLeft,"RIGHT",0,0)
+
 		self.textCenter:SetPoint("LEFT",self.textLeft,"RIGHT",0,0)
 		self.textCenter:SetPoint("RIGHT",self.statusbar,0,0)
 	elseif parent.textTemplateCenter:find("time%%") then
 		self.textLeft:SetPoint("LEFT",self.statusbar,1,0)
 		self.textRight:SetPoint("RIGHT",self.statusbar,-1+fontOutlineFix,0)
+
 		self.textCenter:SetPoint("LEFT",self.statusbar,0,0)
 		self.textCenter:SetPoint("RIGHT",self.statusbar,0,0)
 	else
 		self.textRight:SetPoint("RIGHT",self.statusbar,-1+fontOutlineFix,0)
 		self.textLeft:SetPoint("LEFT",self.statusbar,1,0)
 		self.textLeft:SetPoint("RIGHT",self.textRight,"LEFT",0,0)
+
 		self.textCenter:SetPoint("LEFT",self.statusbar,0,0)
 		self.textCenter:SetPoint("RIGHT",self.textRight,"LEFT",0,0)
 	end
 
 	self.barWidth = width
+
 	local textureFile = parent.textureFile or module.db.colsDefaults.textureFile
 	local isValidTexture = self.background:SetTexture(textureFile)
-
 	if not isValidTexture then
 		textureFile = module.db.colsDefaults.textureFile
 		self.background:SetTexture(textureFile)
 	end
-
 	self.timeline:SetTexture(textureFile)
+
 	local isValidFont = nil
+
 	local isFontValid = pcall(self.textLeft.SetFont,self.textLeft,parent.fontLeftName,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "")
 	if not isFontValid then self.textLeft:SetFont(ExRT.F.defFont,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "") end
 	local isFontValid = pcall(self.textRight.SetFont,self.textRight,parent.fontRightName,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "")
@@ -2352,16 +2296,21 @@ local function UpdateBarStyle(self)
 	if not isFontValid then self.textIcon:SetFont(ExRT.F.defFont,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "") end
 	local isFontValid = pcall(self.textIconCD.SetFont,self.textIconCD,parent.fontIconCDName,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "")
 	if not isFontValid then self.textIconCD:SetFont(ExRT.F.defFont,parent.fontLeftSize,parent.fontLeftOutline and "OUTLINE" or "") end
+
 	local fontOffset = 0
 	fontOffset = parent.fontLeftShadow and 1 or 0	self.textLeft:SetShadowOffset(1*fontOffset,-1*fontOffset)
 	fontOffset = parent.fontRightShadow and 1 or 0	self.textRight:SetShadowOffset(1*fontOffset,-1*fontOffset)
 	fontOffset = parent.fontCenterShadow and 1 or 0	self.textCenter:SetShadowOffset(1*fontOffset,-1*fontOffset)
 	fontOffset = parent.fontIconShadow and 1 or 0	self.textIcon:SetShadowOffset(1*fontOffset,-1*fontOffset)
 	fontOffset = parent.fontIconCDShadow and 1 or 0	self.textIconCD:SetShadowOffset(1*fontOffset,-1*fontOffset)
+
 	local cdFont = self.cooldown:GetRegions()
 	cdFont:SetFont(cdFont:GetFont(),parent.fontCDSize or 16,"OUTLINE")
+
 	self.iconTexture:SetDesaturated(nil)
+
 	self:SetAlpha(1)
+
 	self.cooldown:Hide()
 	self.cooldown:SetHideCountdownNumbers(parent.optionCooldownHideNumbers and true or false)
 	self.cooldown:SetDrawEdge(parent.optionCooldownShowSwipe and true or false)
@@ -2384,7 +2333,6 @@ local function UpdateBarStyle(self)
 	if parent.glowStop ~= self.glowStop then
 		self.glowStop(self.icon)
 	end
-
 	self.glowStart = parent.glowStart or ExRT.NULLfunc
 	self.glowStop = parent.glowStop or ExRT.NULLfunc
 
@@ -2416,13 +2364,11 @@ local function UpdateBarStyle(self)
 		self.clickFrame:SetScript("OnClick",nil)
 		self.clickFrame:Hide()
 	end
-
 	if parent.methodsIconTooltip then
 		if not self.clickFrame:IsShown() then
 			self.clickFrame:Show()
 			self.clickFrame:SetFrameLevel(9000)
 		end
-
 		self.clickFrame:SetScript("OnEnter",LineClickFrameOnHover)
 	else
 		self.clickFrame:SetScript("OnEnter",nil)
@@ -2430,7 +2376,6 @@ local function UpdateBarStyle(self)
 	end
 
 	local borderSize = parent.textureBorderSize
-
 	if borderSize == 0 then
 		self.border.top:Hide()
 		self.border.bottom:Hide()
@@ -2441,18 +2386,24 @@ local function UpdateBarStyle(self)
 		self.border.bottom:ClearAllPoints()
 		self.border.left:ClearAllPoints()
 		self.border.right:ClearAllPoints()
+
 		self.border.top:SetPoint("TOPLEFT",self,"TOPLEFT",-borderSize,borderSize)
 		self.border.top:SetPoint("BOTTOMRIGHT",self,"TOPRIGHT",borderSize,0)
+
 		self.border.bottom:SetPoint("BOTTOMLEFT",self,"BOTTOMLEFT",-borderSize,-borderSize)
 		self.border.bottom:SetPoint("TOPRIGHT",self,"BOTTOMRIGHT",borderSize,0)
+
 		self.border.left:SetPoint("TOPLEFT",self,"TOPLEFT",-borderSize,0)
 		self.border.left:SetPoint("BOTTOMRIGHT",self,"BOTTOMLEFT",0,0)
+
 		self.border.right:SetPoint("TOPLEFT",self,"TOPRIGHT",0,0)
 		self.border.right:SetPoint("BOTTOMRIGHT",self,"BOTTOMRIGHT",borderSize,0)
+
 		self.border.top:SetColorTexture(parent.textureBorderColorR,parent.textureBorderColorG,parent.textureBorderColorB,parent.textureBorderColorA)
 		self.border.bottom:SetColorTexture(parent.textureBorderColorR,parent.textureBorderColorG,parent.textureBorderColorB,parent.textureBorderColorA)
 		self.border.left:SetColorTexture(parent.textureBorderColorR,parent.textureBorderColorG,parent.textureBorderColorB,parent.textureBorderColorA)
 		self.border.right:SetColorTexture(parent.textureBorderColorR,parent.textureBorderColorG,parent.textureBorderColorB,parent.textureBorderColorA)
+
 		self.border.top:Show()
 		self.border.bottom:Show()
 		self.border.left:Show()
@@ -2460,8 +2411,10 @@ local function UpdateBarStyle(self)
 	end
 
 	self.anim_state.timer:SetDuration(parent.optionSmoothAnimationDuration)
+
 	self.atf = nil
 	self.atf2 = nil
+
 	self.textLeft.text = nil
 	self.textRight.text = nil
 	self.textCenter.text = nil
@@ -2477,52 +2430,48 @@ local function UpdateBarStyle(self)
 	if module.db.plugin and type(module.db.plugin.UpdateBarStyle)=="function" then
 		module.db.plugin.UpdateBarStyle(self)
 	end
-
 	FireCallback(nil,"RaidCooldowns_Bar_UpdateStyle",self)
 end
 
 local function AnimationControl_Hide(self)
-
 	if self.anim:IsPlaying() then
 		self.anim:Pause()
 	end
-
 	if self.anim_state:IsPlaying() then
 		self.anim_state:Pause()
 	end
 end
-
 local function AnimationControl_Show(self)
-
 	if self.anim:IsPaused() then
 		self.anim:Play()
 	end
-
 	if self.anim_state:IsPaused() then
 		self.anim_state:Play()
 	end
 end
-
 local function AnimationControl_Play(self)
 	self:SetScript("OnUpdate",BarStateAnimation)
 end
-
 local function AnimationControl_Pause(self)
 	self:SetScript("OnUpdate",nil)
 end
 
 local function CreateBar(parent)
 	local self = CreateFrame("Frame",nil,parent)
+
 	self.parent = parent
+
 	local statusbar = CreateFrame("StatusBar", nil, self)
 	statusbar:SetPoint("TOPRIGHT")
 	statusbar:SetPoint("BOTTOMLEFT")
 	self.statusbar = statusbar
+
 	local timeline = statusbar:CreateTexture(nil, "BACKGROUND")
 	timeline:SetPoint("LEFT")
 	timeline._SetWidth = timeline.SetWidth
 	timeline._SetShown = timeline.SetShown
 	self.timeline = timeline
+
 	local spark = statusbar:CreateTexture(nil, "BACKGROUND", nil, 3)
 	spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
 	spark:SetBlendMode("ADD")
@@ -2530,6 +2479,7 @@ local function CreateBar(parent)
 	spark:SetAlpha(0.5)
 	spark:Hide()
 	self.spark = spark
+
 	local anim = self:CreateAnimationGroup()
 	anim:SetLooping("REPEAT")
 	anim.c = 0
@@ -2539,6 +2489,7 @@ local function CreateBar(parent)
 	anim:SetScript("OnLoop",BarAnimation)
 	anim.bar = self
 	self.anim = anim
+
 	local anim_state = self:CreateAnimationGroup()
 	anim_state.timer = anim_state:CreateAnimation()
 	anim_state.timer:SetDuration(0.5)
@@ -2548,14 +2499,17 @@ local function CreateBar(parent)
 	anim_state:SetScript("OnFinished",BarStateAnimationFinished)
 	anim_state.bar = self
 	self.anim_state = anim_state
+
 	self:SetScript("OnHide",AnimationControl_Hide)
 	self:SetScript("OnShow",AnimationControl_Show)
+
 	local icon = CreateFrame("Frame",nil,self)
 	icon:SetPoint("TOPLEFT", 0, 0)
 	local iconTexture = icon:CreateTexture(nil, "BACKGROUND")
 	iconTexture:SetAllPoints()
 	self.icon = icon
 	self.iconTexture = iconTexture
+
 	local cooldown = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
 	cooldown:SetDrawEdge(false)
 	cooldown:SetPoint("CENTER")
@@ -2563,40 +2517,48 @@ local function CreateBar(parent)
 	cooldown:SetDrawEdge(false)
 	cooldown:SetDrawSwipe(true)
 	self.cooldown = cooldown
+
 	local background = self:CreateTexture(nil, "BACKGROUND", nil, -7)
 	background:SetAllPoints()
 	self.background = background
+
 	self.textLeft = ELib:Text(self.statusbar,nil,nil,"GameFontNormal"):Point(1,0):Color()
 	self.textRight = ELib:Text(self.statusbar,nil,nil,"GameFontNormal"):Size(40,0):Point("TOPRIGHT",1,0):Right():Color()
 	self.textCenter = ELib:Text(self.statusbar,nil,nil,"GameFontNormal"):Point(0,0):Center():Color()
 	self.textIcon = ELib:Text(icon,nil,nil,"GameFontNormal"):Point(0,0):Center():Bottom():Color()
 	self.textIconCD = ELib:Text(cooldown,nil,nil,"GameFontNormal"):Point("CENTER"):Center():Middle():Color()
+
 	self.textIcon:SetDrawLayer("ARTWORK",3)
 	self.textIconCD:SetDrawLayer("ARTWORK",3)
+
 	self.glowStart = ExRT.NULLfunc
 	self.glowStop = ExRT.NULLfunc
+
 	self.textLeft:SetMaxLines(1)
 	self.textRight:SetMaxLines(1)
 	self.textCenter:SetMaxLines(1)
+
 	self.border = {}
 	self.border.top = self:CreateTexture(nil, "BACKGROUND")
 	self.border.bottom = self:CreateTexture(nil, "BACKGROUND")
 	self.border.left = self:CreateTexture(nil, "BACKGROUND")
 	self.border.right = self:CreateTexture(nil, "BACKGROUND")
+
 	self.clickFrame = CreateFrame("Button",nil,self)
 	self.clickFrame:SetAllPoints()
 	self.clickFrame:Hide()
+
 	self.Stop = StopBar
 	self.Update = UpdateBar
 	self.UpdateStyle = UpdateBarStyle
 	self.UpdateText = BarUpdateText
 	self.UpdateStatus = UpdateBarStatus
 	self.CreateTitle = BarCreateTitle
+
 	FireCallback(nil,"RaidCooldowns_Bar_Created",self)
 
 	return self
 end
-
 module.db.debugBarFuncs = {
 	Stop = StopBar,
 	Update = UpdateBar,
@@ -2613,17 +2575,17 @@ module.db.debugBarFuncs = {
 
 local function FixFontsOnLoad(self)
 	local defGameFont = GameFontWhite:GetFont()
-
 	for i=1,#self.lines do
 		local bar = self.lines[i]
+
 		bar.textLeft:SetFont(defGameFont,self.fontLeftSize - 1,"")
 		bar.textRight:SetFont(defGameFont,self.fontRightSize - 1,"")
 		bar.textCenter:SetFont(defGameFont,self.fontCenterSize - 1,"")
 		bar.textIcon:SetFont(defGameFont,self.fontIconSize - 1,"")
 		bar.textIconCD:SetFont(defGameFont,self.fontIconSize - 1,"")
+
 		bar:UpdateStyle()
 	end
-
 	return true
 end
 
@@ -2631,13 +2593,17 @@ function module:CreateColumn(parent,frameName)
 	local columnFrame = CreateFrame("Frame",frameName,parent)
 	columnFrame:EnableMouse(false)
 	columnFrame:SetMovable(false)
+
 	columnFrame.texture = columnFrame:CreateTexture(nil, "BACKGROUND")
 	columnFrame.texture:SetColorTexture(0,0,0,0)
 	columnFrame.texture:SetAllPoints()
+
 	columnFrame.lockTexture = columnFrame:CreateTexture(nil, "BACKGROUND")
 	columnFrame.lockTexture:SetColorTexture(0,0,0,0)
 	columnFrame.lockTexture:SetAllPoints()
+
 	columnFrame.lines = {}
+
 	columnFrame.BlackList = {}
 
 	return columnFrame
@@ -2647,41 +2613,39 @@ for i=1,module.db.maxColumns do
 	local columnFrame = module:CreateColumn(module.frame,"MRTRaidCooldownCol"..i)
 	module.frame.colFrame[i] = columnFrame
 	columnFrame:RegisterForDrag("LeftButton")
-	columnFrame:SetScript("OnDragStart", function(self)
-
-		if self:IsMovable() then
-			self:StartMoving()
-		end
+	columnFrame:SetScript("OnDragStart", function(self) 
+		if self:IsMovable() then 
+			self:StartMoving() 
+		end 
 	end)
-
 	columnFrame:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
-
 		if self.ATFenabled then
 			return
 		end
-
 		VMRT.ExCD2.colSet[i].posX = self:GetLeft()
 		VMRT.ExCD2.colSet[i].posY = self:GetTop()
 	end)
-
 	columnFrame.colNum = i
+
 	module:RegisterHideOnPetBattle(columnFrame)
+
 	ELib:FixPreloadFont(columnFrame,FixFontsOnLoad)
 end
+
 do
 	local isInCombat = false
 	local isInEncounter = false
-
 	function module:updateCombatVisibility()
 		local _, zoneType = GetInstanceInfo()
 		local inRaid = IsInRaid()
-
 		for i=1,module.db.maxColumns do
 			local columnFrame = module.frame.colFrame[i]
+
 			local state = columnFrame.optionIsEnabled
 
 			if not columnFrame.methodsOnlyInCombat then
+
 			elseif isInCombat and columnFrame.optionIsEnabled then
 				state = state and true
 			elseif not isInCombat then
@@ -2720,7 +2684,6 @@ do
 
 			columnFrame:SetShown(state)
 		end
-
 		if not VMRT.ExCD2.SplitOpt then
 			if VMRT.ExCD2.colSet[module.db.maxColumns+1].methodsOnlyInCombat then
 				if isInCombat then
@@ -2733,10 +2696,8 @@ do
 			end
 		end
 	end
-
 	function module:toggleCombatVisibility(currState,callType)
 		local isInstance, instanceType = IsInInstance()
-
 		if instanceType == "arena" or instanceType == "pvp" then
 			currState = true
 		elseif instanceType == "raid" or instanceType == "party" then
@@ -2748,56 +2709,47 @@ do
 		elseif callType == 1 then
 			return
 		end
-
 		isInCombat = currState
 		module:updateCombatVisibility()
 	end
 end
+
 do
 	local lastSaving = GetTime() - 15
-
 	function SaveCDtoVar(overwrite)
 		local currTime = GetTime()
-
-		if ((currTime - lastSaving) < 20 and not overwrite) or module.db.testMode then
-			return
+		if ((currTime - lastSaving) < 20 and not overwrite) or module.db.testMode then 
+			return 
 		end
-
 		if not VMRT or not VMRT.ExCD2 then
 			return
 		end
-
 		local VMRT_ExCD2_Save = VMRT.ExCD2.Save
 		wipe(VMRT_ExCD2_Save)
-
 		for i=1,#_C do
 			local unitSpellData = _C[i]
-
 			if unitSpellData.lastUse + unitSpellData.cd - currTime > 0 then
 				VMRT_ExCD2_Save[ (unitSpellData.fullName or "?")..(unitSpellData.db[1] or 0) ] = {unitSpellData.lastUse,unitSpellData.cd}
 			else
 				VMRT_ExCD2_Save[ (unitSpellData.fullName or "?")..(unitSpellData.db[1] or 0) ] = nil
 			end
 		end
-
 		lastSaving = currTime
 	end
 end
 
 local function AfterCombatResetFunction(isArena)
-
 	if not ExRT.isClassic or ExRT.isLK then
 		for i=1,#_C do
 			local unitSpellData = _C[i]
 			local uSpecID = _db.specInDBase[globalGUIDs[unitSpellData.fullName] or 0]
-
 			if not unitSpellData.db[uSpecID] and unitSpellData.db[4] then
 				uSpecID = 4
 			end
 
 			if (unitSpellData.cd > 0 and (_db.spell_afterCombatReset[unitSpellData.db[1]] or (unitSpellData.db[uSpecID] and unitSpellData.db[uSpecID][2] >= (isArena and 0 or 120) or unitSpellData.cd >= (isArena and 0 or 180)))) and (not _db.spell_afterCombatNotReset[unitSpellData.db[1]] or isArena) then
-				unitSpellData.lastUse = 0
-				unitSpellData.charge = nil
+				unitSpellData.lastUse = 0 
+				unitSpellData.charge = nil 
 
 				if unitSpellData.specialAfterCombatReset then
 					unitSpellData.specialAfterCombatReset(unitSpellData)
@@ -2809,21 +2761,17 @@ local function AfterCombatResetFunction(isArena)
 			end
 		end
 	end
-
 	SaveCDtoVar(true)
 end
 
 local function TestMode(h)
-
 	if not h then
 		for i=1,#_C do
 			local data = _C[i]
 			local uSpecID = module.db.specInDBase[VMRT.ExCD2.gnGUIDs[data.fullName] or 0]
-
 			if not data.db[uSpecID] then
 				uSpecID = 4
 			end
-
 			if data.db[uSpecID] then
 				if fastrandom(0,100) < 80 then
 					data.cd = data.db[uSpecID][2]
@@ -2839,13 +2787,11 @@ local function TestMode(h)
 			data.duration = 0
 		end
 	end
-
 	UpdateAllData()
 end
 
 function module.IsPvpTalentsOn(unit)
 	local _, zoneType = GetInstanceInfo()
-
 	if zoneType == 'arena' or zoneType == 'pvp' then
 		return true
 	elseif (zoneType == "none" or not zoneType) and (C_PvP_IsWarModeDesired() and UnitPhaseReason(unit) ~= Enum.PhaseReason.WarMode) then
@@ -2854,14 +2800,15 @@ function module.IsPvpTalentsOn(unit)
 		return false
 	end
 end
-
 if ExRT.isClassic then
 	function module.IsPvpTalentsOn(unit)
 		return false
 	end
 end
+
 do
 	local inColsCount = {}
+
 	local maxColumns = _db.maxColumns
 	local maxLinesInCol = _db.maxLinesInCol
 	local specInDBase = _db.specInDBase
@@ -2876,25 +2823,26 @@ do
 	local spell_charge_fix = _db.spell_charge_fix
 	local def_col = _db.def_col
 	local columnsTable = module.frame.colFrame
+
 	local _CV = {}
 	local _CV_Len = 0
 	module.db._CV = _CV
+
 	local playerName = ExRT.SDB.charName
+
 	local IsPvpTalentsOn = module.IsPvpTalentsOn
+
 	local saveDataTimer = 0
 	local lastBattleResChargesStatus = nil
 
 	local function sort_f(a,b)
-
 		if a.sorting ~= b.sorting then
 			return (a.sorting or 0) < (b.sorting or 0)
 		else
 			return (a.sort or 0) < (b.sort or 0)
 		end
 	end
-
 	local function rsort_f(a,b)
-
 		if a.sorting ~= b.sorting then
 			return (a.sorting or 0) > (b.sorting or 0)
 		else
@@ -2905,6 +2853,7 @@ do
 	local oneSpellPerCol = {} for i=1,maxColumns do oneSpellPerCol[i]={} end
 	local prevLineForGUID,prevLineForGUID_wiped = {}
 	local reviewID = 0
+
 	local strataToStrata = {
 		["BACKGROUND"]="LOW",
 		["LOW"]="MEDIUM",
@@ -2915,29 +2864,29 @@ do
 		["FULLSCREEN_DIALOG"]="TOOLTIP",
 		["TOOLTIP"]="TOOLTIP",
 	}
+
 	local LGF = LibStub("LibGetFrame-1.0",true)
 	local LGFNullOpt = {}
+
 	local needReposAttached
+
 	local HiddenOnCD = {}
+
 	local _CV_PerCol,_CV_PerCol_Count = {},{}
 	local _CV_ATF = {}
-
-	for i=1,maxColumns do
-		_CV_PerCol[i] = {}
-		_CV_PerCol_Count[i] = 1
+	for i=1,maxColumns do 
+		_CV_PerCol[i] = {} 
+		_CV_PerCol_Count[i] = 1 
 	end
-
 	local function SortAllData()
 		local currTime = GetTime()
-
 	  	for i=1,_CV_Len do
 	  		local data = _CV[i]
 			local columnFrame = columnsTable[data.column]
-
 			if columnFrame.methodsSortByAvailability then
 				local cd = data.lastUse + data.cd - currTime
-				local charge = data.charge
 
+				local charge = data.charge
 				if data.isCharge and charge then
 					if charge <= currTime and (charge+data.cd) > currTime then
 						cd = -1
@@ -2951,21 +2900,17 @@ do
 				elseif data.disable_oncd then
 					cd = 49999
 				end
-
 				if cd > 0 then
 					cd = cd + 50000
 				end
 
 				local dur = 0
-
 				if columnFrame.methodsSortActiveToTop then
 					dur = data.lastUse + data.duration - currTime
-
 					if dur < 0 then
 						dur = 0
 					end
 				end
-
 				data.sorting = dur > 0 and dur or cd > 0 and cd or 0
 
 				if columnFrame.methodsNewSpellNewLine then
@@ -2974,35 +2919,27 @@ do
 			else
 				data.sorting = 0
 			end
-
 			data.rsort = columnFrame.methodsReverseSorting
+
 			_CV_PerCol[data.column][ _CV_PerCol_Count[data.column] ] = data
 			_CV_PerCol_Count[data.column] = _CV_PerCol_Count[data.column] + 1
 	  	end
-
 		local count = 1
-
-		for i=1,maxColumns do
+		for i=1,maxColumns do 
 			local CV_Col = _CV_PerCol[i]
-
 			for j=_CV_PerCol_Count[i],#CV_Col do
 				CV_Col[j] = nil
 			end
-
 			_CV_PerCol_Count[i] = 1
-
 			if columnsTable[i].ATFenabled then
 				local sort_func = columnsTable[i].methodsReverseSorting and rsort_f or sort_f
-
 				for k=1,#CV_Col do
 					if CV_Col[k] ~= 0 then
 						for j=2,#_CV_ATF do
 							_CV_ATF[j] = nil
 						end
-
 						local c = 1
 						_CV_ATF[1] = CV_Col[k]
-
 						for l=k+1,#CV_Col do
 							if CV_Col[l] ~= 0 and CV_Col[l].guid == CV_Col[k].guid then
 								c = c + 1
@@ -3012,7 +2949,6 @@ do
 						end
 
 						sort(_CV_ATF,sort_func)
-
 						for j=1,#_CV_ATF do
 							_CV[count] = _CV_ATF[j]
 							count = count + 1
@@ -3029,12 +2965,10 @@ do
 			end
 		end
 	end
-
 	module.SortAllData = SortAllData
 
 	local function TalentReplaceOtherCheck(spellID,name)
 		local spellData = spell_talentReplaceOther[spellID]
-
 		if type(spellData) == 'number' then
 			if not spell_isPvpTalent[spellData] or module.IsPvpTalentsOn(name) then
 				return session_gGUIDs[name][spellData]
@@ -3046,23 +2980,19 @@ do
 				end
 			end
 		end
-
 		return false
 	end
-
 	local function IsOnCD(data)
 		local currTime = GetTime()
-		local isOnCD = not data.isCharge and (data.lastUse + data.cd) > currTime
 
+		local isOnCD = not data.isCharge and (data.lastUse + data.cd) > currTime
 		if data.disable_oncd then
 			isOnCD = true
 		end
 
 		return isOnCD or (data.isCharge and data.charge and data.charge > currTime)
 	end
-
 	local function CheckAllTalents(name,list)
-
 		for i=1,#list do
 			if session_gGUIDs[name][ list[i] ] then
 				return true
@@ -3071,11 +3001,9 @@ do
 	end
 
 	function UpdateAllData()
-
 		if not module:IsEnabled() then
 			return
 		end
-
 		reviewID = reviewID + 1
 		local isTestMode = _db.testMode
 		local CDECol = VMRT.ExCD2.CDECol
@@ -3083,47 +3011,47 @@ do
 		local currTime = GetTime()
 		wipe(_CV)
 		_CV_Len = 0
-
 		for i=1,#_C do
 			local data = _C[i]
 			local db = data.db
 			local name = data.fullName
 			local spellID = db[1]
+
 			local specID = globalGUIDs[name] or 0
 			local unitSpecID = specInDBase[specID] or 4
-			if isTestMode or (VMRT_CDE[spellID] and
-			(db[unitSpecID] or (not db[unitSpecID] and db[4])) and
-			(not spell_isTalent[spellID] or session_gGUIDs[name][spellID] or (spell_runningSameTalent[spellID] and CheckAllTalents(name,spell_runningSameTalent[spellID]))) and
-			(not spell_isPvpTalent[spellID] or (session_gGUIDs[name][spellID] and IsPvpTalentsOn(name))) and
+
+			if isTestMode or (VMRT_CDE[spellID] and 
+			(db[unitSpecID] or (not db[unitSpecID] and db[4])) and 
+			(not spell_isTalent[spellID] or session_gGUIDs[name][spellID] or (spell_runningSameTalent[spellID] and CheckAllTalents(name,spell_runningSameTalent[spellID]))) and 
+			(not spell_isPvpTalent[spellID] or (session_gGUIDs[name][spellID] and IsPvpTalentsOn(name))) and 
 			(not spell_isPetAbility[spellID] or session_Pets[name] == spell_isPetAbility[spellID] or (session_Pets[name] and petsAbilities[ session_Pets[name] ] and petsAbilities[ session_Pets[name] ][1] == spell_isPetAbility[spellID]) or (type(spell_isPetAbility[spellID]) == "table" and session_Pets[name] and ExRT.F.table_find(spell_isPetAbility[spellID],session_Pets[name]))) and
 			(not spell_talentReplaceOther[spellID] or not TalentReplaceOtherCheck(spellID,name)) and
 			(not data.specialCheck or data.specialCheck(data,currTime))
-			) then
+			) then 
 				data.vis = true
+
 				local unitRole = data.checkRole and UnitGroupRolesAssigned(name)
 				local col = (data.checkRole and unitRole and CDECol[spellID..";"..unitRole]) or CDECol[spellID..";"..(unitSpecID-3)] or CDECol[spellID..";1"] or def_col[spellID..";"..(unitSpecID-3)] or def_col[spellID..";1"] or db[3] or 1
 				data.column = col
-				local forceUpdate
-				local isCharge = spell_charge_fix[ spellID ]
 
+				local forceUpdate
+
+				local isCharge = spell_charge_fix[ spellID ]
 				if isCharge and spell_isPvpTalent[isCharge] and not module.IsPvpTalentsOn(name) then
 					isCharge = false
 				end
-
 				if isCharge then
 					if session_gGUIDs[name][isCharge] then
 						if not data.isCharge then
 							forceUpdate = true
 							data.charge = data.lastUse
 						end
-
 						data.isCharge = true
 						isCharge = true
 					else
 						if data.isCharge then
 							forceUpdate = true
 						end
-
 						data.isCharge = nil
 						isCharge = nil
 					end
@@ -3133,8 +3061,8 @@ do
 				end
 
 				local columnFrame = columnsTable[col]
-				local isOnCD = not isCharge and (data.lastUse + data.cd) > currTime
 
+				local isOnCD = not isCharge and (data.lastUse + data.cd) > currTime
 				if data.disable_oncd then
 					isOnCD = true
 				end
@@ -3144,25 +3072,21 @@ do
 				if columnFrame.optionShownOnCD and not isOnCDWithCharge then
 					data.vis = nil
 				end
-
 				if columnFrame.methodsOnlyNotOnCD and isOnCDWithCharge then
 					data.vis = nil
 					HiddenOnCD[data] = true
 				end
-
 				if columnFrame.methodsHideOwnSpells and name == playerName then
 					data.vis = nil
 				end
 
 				local whiteList = columnFrame.WhiteList
-
 				if whiteList then
 					if not whiteList[data.loweredName] then
 						data.vis = nil
 					end
 				else
 					local blackList = columnFrame.BlackList
-
 					if blackList[data.loweredName] or (blackList[spellID] and blackList[spellID][data.loweredName]) then
 						data.vis = nil
 					end
@@ -3171,7 +3095,6 @@ do
 				local prevDisabledStatus = data.disabled
 				local isDead = status_UnitIsDead[ name ]
 				local isOffline = status_UnitIsDisconnected[ name ]
-
 				if (isDead or isOffline) and not columnFrame.methodsCDOnlyTime then
 					data.disabled = isOffline and 2 or 1
 				else
@@ -3179,7 +3102,6 @@ do
 				end
 
 				local prevOutOfRange = data.outofrange
-
 				if status_UnitIsOutOfRange[ name ] then
 					data.outofrange = true
 				else
@@ -3188,14 +3110,11 @@ do
 
 				if columnFrame.methodsOneSpellPerCol and data.vis then
 					local oneSpellPerColCurr = oneSpellPerCol[col][spellID]
-
 					if not oneSpellPerColCurr then
 						oneSpellPerColCurr = {}
 						oneSpellPerCol[col][spellID] = oneSpellPerColCurr
 					end
-
 					local isOnCD = isOnCD or data.disabled
-
 					if oneSpellPerColCurr[1] ~= reviewID then
 						oneSpellPerColCurr[1] = reviewID
 						oneSpellPerColCurr[2] = data
@@ -3209,7 +3128,6 @@ do
 						data.vis = nil
 					elseif oneSpellPerColCurr[3] and isOnCD then
 						local prevData = oneSpellPerColCurr[2]
-
 						if (prevData.lastUse + prevData.cd) > (data.lastUse + data.cd) then
 							prevData.vis = nil
 							oneSpellPerColCurr[1] = reviewID
@@ -3224,7 +3142,6 @@ do
 				end
 
 				local bar = data.bar
-
 				if bar and bar.data == data and (data.disabled ~= prevDisabledStatus or data.outofrange ~= prevOutOfRange or forceUpdate) then
 					data.bar:UpdateStatus()
 				end
@@ -3239,11 +3156,10 @@ do
 				data.vis = nil
 			end
 		end
-
 		SortAllData()
 	end
-
 	module.UpdateAllData = UpdateAllData
+
 	local statusTimer2 = 0
 	local timerATFRepos = 0
 	local timerATFReset = 15
@@ -3254,61 +3170,50 @@ do
 	end
 
 	local slow_rf = 0
-
 	function module:timer(elapsed)
 		local forceUpdateAllData
 
 		if not _db.isEncounter and IsEncounterInProgress() then
 			_db.isEncounter = true
 			local _,_,difficulty = GetInstanceInfo()
-
 			if difficulty == 14 or difficulty == 15 or difficulty == 16 or difficulty == 17 or difficulty == 7 then
 				_db.isResurectDisabled = true
 			end
-
 			module:toggleCombatVisibility(true,1)
 		elseif _db.isEncounter and not IsEncounterInProgress() then
 			_db.isEncounter = nil
 			_db.isResurectDisabled = nil
-
 			if GetDifficultyForCooldownReset() and not module.db.disableCDresetting then
 				AfterCombatResetFunction()
 				forceUpdateAllData = true
 			end
-
 			module:toggleCombatVisibility(false,1)
 		end
 
 		slow_rf = slow_rf - 1
-
 		if slow_rf > 0 then
 			return
 		end
-
 		slow_rf = 2
-		statusTimer2 = statusTimer2 + elapsed
 
+		statusTimer2 = statusTimer2 + elapsed
 		if statusTimer2 > 0.25 then
 			statusTimer2 = 0
-
 			for i,unit in pairs(status_UnitsToCheck) do
 				local inRange,isRange = UnitInRange(unit)
 				local outOfRange = isRange and not inRange
-
 				if status_UnitIsOutOfRange[ unit ] ~= outOfRange then
 					forceUpdateAllData = true
 					status_UnitIsOutOfRange[ unit ] = outOfRange
 				end
 
 				local isDead = UnitIsDeadOrGhost(unit)
-
 				if isDead ~= status_UnitIsDead[ unit ] then
 					forceUpdateAllData = true
 					status_UnitIsDead[ unit ] = isDead
 				end
 
 				local isOffline = not UnitIsConnected(unit)
-
 				if isOffline ~= status_UnitIsDisconnected[ unit ] then
 					forceUpdateAllData = true
 					status_UnitIsDisconnected[ unit ] = isOffline
@@ -3316,10 +3221,8 @@ do
 			end
 
 			local charges,_,started,duration = GetSpellCharges(20484)
-
 			if charges ~= lastBattleResChargesStatus then
 				local charge = nil
-
 				if charges then
 					if charges > 0 then
 						charge = started
@@ -3330,28 +3233,24 @@ do
 					duration = 0
 					charge = nil
 				end
-
 				for i=1,_CV_Len do
 					local data = _CV[i]
-
 					if module.db.spell_battleRes[ data.db[1] ] then
 						data.lastUse = started
 						data.cd = duration
 						data.charge = charge
-						local bar = data.bar
 
+						local bar = data.bar
 						if bar and bar.data == data then
 							bar:UpdateStatus()
 						end
 					end
 				end
-
 				forceUpdateAllData = true
 
 				if charges and lastBattleResChargesStatus and charges < lastBattleResChargesStatus then
 					module.db.historyUsage[#module.db.historyUsage + 1] = {time(),20484,"*",GetEncounterTime()}
 				end
-
 				lastBattleResChargesStatus = charges
 			end
 
@@ -3367,17 +3266,16 @@ do
 			UpdateAllData()
 		end
 
-		for i=1,maxColumns do
-			inColsCount[i] = 0
+		for i=1,maxColumns do 
+			inColsCount[i] = 0 
 			columnsTable[i].lastSpell = nil
 		end
-
 		for i=1,_CV_Len do
 			local data = _CV[i]
-
 			if data.vis then
 				local col = data.column
 				local numberInCol = inColsCount[col] + 1
+
 				local barParent = columnsTable[col]
 
 				if numberInCol <= barParent.optionLinesMax then
@@ -3385,10 +3283,8 @@ do
 
 					if barParent.methodsNewSpellNewLine and barParent.lastSpell ~= spellID then
 						local fix = 0
-
 						for j=numberInCol,maxLinesInCol do
 							local bar_now = barParent.lines[numberInCol + fix]
-
 							if bar_now then
 								if bar_now.IsNewLine then
 									break
@@ -3397,46 +3293,40 @@ do
 										bar_now.data = nil
 										bar_now:Update()
 									end
-
 									fix = fix + 1
 								end
 							end
 						end
-
 						numberInCol = numberInCol + fix
 					end
-
 					if barParent.optionIconTitles and barParent.lastSpell ~= spellID then
 						local bar = barParent.lines[numberInCol]
-
 						if bar and (bar.data ~= data or not bar.isTitle) then
 							bar.data = data
 							bar:CreateTitle()
 						end
-
 						numberInCol = numberInCol + 1
 					end
-
 					if barParent.methodsNewSpellNewLine and barParent.optionIconTitles and barParent.frameColumns > 1 and barParent.lastSpell == spellID then
 						local bar_now = barParent.lines[numberInCol]
-
 						if bar_now and bar_now.IsNewLine then
 							if bar_now.data then
 								bar_now.data = nil
 								bar_now:Update()
 							end
-
 							numberInCol = numberInCol + 1
 						end
 					end
 
 					barParent.lastSpell = spellID
+
 					inColsCount[col] = numberInCol
 					local bar = barParent.lines[numberInCol]
-
 					if bar and bar.data ~= data then
 						bar.data = data
+
 						data.bar = bar
+
 						bar:Update()
 						bar:UpdateStatus()
 					end
@@ -3446,18 +3336,15 @@ do
 
 		timerATFRepos = timerATFRepos + elapsed
 		local ATFProcess
-
 		if timerATFRepos > 1 or needReposAttached then
 			timerATFRepos = 0
 			needReposAttached = false
-
 			if LGF then
 				ATFProcess = true
 			end
 		end
 
 		timerATFReset = timerATFReset + elapsed
-
 		if timerATFReset > 20 then
 			timerATFReset = 0
 
@@ -3468,46 +3355,35 @@ do
 
 		for i=1,maxColumns do
 			local col = columnsTable[i]
-
 			if col.IsColumnEnabled then
 				local start = inColsCount[i]
-
 				if start > col.optionLinesMax then
 					start = col.optionLinesMax
 				end
-
 				for j=start+1,col.NumberLastLinesActive do
 					local bar = col.lines[j]
-
 					if bar and bar.data then
 						bar.data = nil
 						bar:Update()
 					end
 				end
-
 				col.NumberLastLinesActive = start
 
 				if ATFProcess and col.ATFenabled then
 					prevLineForGUID_wiped = nil
-
 					for j=1,start do
 						local bar = col.lines[j]
-
 						if bar.data then
 							local guid = bar.data.guid or "unk"
 							local optList = col.ATFFramePrior or LGFNullOpt
-
 							if not ATFFrames[optList] then
 								ATFFrames[optList] = {}
 							end
-
 							local frame = ATFFrames[optList][guid]
-
 							if not frame then
 								frame = LGF.GetFrame(guid, optList) or 0
 								ATFFrames[optList][guid] = frame
 							end
-
 							if frame ~= 0 then
 								if not prevLineForGUID_wiped then
 									prevLineForGUID_wiped = true
@@ -3515,10 +3391,8 @@ do
 								end
 
 								local prevBar = prevLineForGUID[guid]
-
 								if prevBar then
 									bar.ATFcounter = prevBar.ATFcounter + 1
-
 									if bar.ATFcounter > col.ATFMax then
 										if bar.atf ~= 0 then
 											bar:ClearAllPoints()
@@ -3532,7 +3406,6 @@ do
 											bar.atf = 1
 											bar.atf2 = prevBar.ATFPrevLine
 										end
-
 										bar.ATFPrevLine = bar
 									else
 										if bar.atf ~= 2 or bar.atf2 ~= prevBar then
@@ -3541,27 +3414,22 @@ do
 											bar.atf = 2
 											bar.atf2 = prevBar
 										end
-
 										bar.ATFPrevLine = prevBar.ATFPrevLine
 									end
 								else
 									bar.ATFcounter = 1
-
 									if bar.atf ~= 3 or bar.atf2 ~= frame then
 										bar:ClearAllPoints()
 										bar:SetPoint(col.ATFPoint1,frame,col.ATFPoint2,col.ATFOffsetX,col.ATFOffsetY)
 										bar.atf = 3
 										bar.atf2 = frame
 									end
-
 									bar.ATFPrevLine = bar
 								end
-
 								prevLineForGUID[guid] = bar
 
 								if col.autoStrata then
 									local strata = frame:GetFrameStrata()
-
 									if strata ~= col.FrameStrata then
 										col:SetFrameStrata(strataToStrata[strata] or strata)
 										col.FrameStrata = strata
@@ -3581,7 +3449,6 @@ do
 		end
 
 		saveDataTimer = saveDataTimer + elapsed
-
 		if saveDataTimer > 2 then
 			saveDataTimer = saveDataTimer % 2
 			SaveCDtoVar()
@@ -3589,46 +3456,39 @@ do
 	end
 end
 
-local function GetNumGroupMembersFix()
+local function GetNumGroupMembersFix() 
 	local n = GetNumGroupMembers() or 0
-
 	if module.db.testMode then
 		return 20
-	elseif n == 0 and VMRT.ExCD2.NoRaid then
+	elseif n == 0 and VMRT.ExCD2.NoRaid then 
 		return 1
 	else
 		return n
 	end
 end
 
-local function GetRaidRosterInfoFix(j)
+local function GetRaidRosterInfoFix(j) 
 	local name, rank, subgroup, level, class, classFileName, zone, online, isDead, role, isML = GetRaidRosterInfo(j)
-
 	if j == 1 and not name and VMRT.ExCD2.NoRaid then
 		name = UnitName("player")
 		class,classFileName = UnitClass("player")
 		local _,race = UnitRace("player")
 		level = UnitLevel("player")
 		isDead = UnitIsDeadOrGhost("player")
-
 		return name,1,classFileName,level,race,true,isDead
 	elseif not module.db.testMode then
 		local _,race = UnitRace(name or "?")
-
 		return name,subgroup,classFileName,level,race,online,isDead
 	elseif module.db.testMode then
 		if name then
 			local _,race = UnitRace(name)
-
 			return name,subgroup,classFileName,level,race,online,isDead
 		end
-
 		local i = math.random(1,11)
-		local namesList = {}
 
+		local namesList = {}
 		for unitName, specID in pairs(VMRT.ExCD2.gnGUIDs) do
 			namesList[#namesList+1] = {unitName}
-
 			for className, classSpecs in pairs(module.db.specByClass) do
 				if ExRT.F.table_find(module.db.classNames,className) then
 					for spec_i=1,#classSpecs do
@@ -3639,7 +3499,6 @@ local function GetRaidRosterInfoFix(j)
 				end
 			end
 		end
-
 		if #namesList == 0 or #namesList < 25 then
 			name = L.classLocalizate[module.db.classNames[i]]..tostring(j)
 			classFileName = module.db.classNames[i]
@@ -3655,23 +3514,18 @@ end
 
 local function RaidResurrectSpecialCheck()
 	local _,_,difficulty = GetInstanceInfo()
-
 	if difficulty == 14 or difficulty == 15 or difficulty == 16 or difficulty == 7 or difficulty == 17 or difficulty == 8 then
 		return true
 	end
 end
-
 local function RaidResurrectSpecialText()
 	local charges, maxCharges, started, duration = GetSpellCharges(20484)
-
 	if (charges or 0) > 1 then
 		return " ("..charges..")"
 	end
 end
-
 local function RaidResurrectSpecialStatus()
 	local charges, maxCharges, started, duration = GetSpellCharges(20484)
-
 	if charges then
 		if charges > 0 then
 			return false,started,duration,true
@@ -3682,14 +3536,11 @@ local function RaidResurrectSpecialStatus()
 end
 
 local function StartAfterCombat_SpecialStatus(data)
-
 	if data.disable_oncd then
 		return true,0,0,nil,true
 	end
 end
-
 local function StartAfterCombat_SpecialStart(data)
-
 	if data.disable_ticker then
 		data.disable_ticker:Cancel()
 		data.disable_ticker = nil
@@ -3699,17 +3550,14 @@ local function StartAfterCombat_SpecialStart(data)
 	if UnitAffectingCombat(data.fullName) then
 		data.disable_oncd = true
 		data.disable_ticker = C_Timer.NewTicker(1,function(self)
-
 			if not UnitAffectingCombat(data.fullName) then
 				self.count = (self.count or 0) + 1
 			end
-
 			if self.count and self.count >= 3 then
 				self:Cancel()
 				data.disable_ticker = nil
 				data.disable_oncd = nil
 				data.lastUse = GetTime()
-
 				if data.bar and data.bar.data == data then
 					data.bar:UpdateStatus()
 				end
@@ -3717,9 +3565,7 @@ local function StartAfterCombat_SpecialStart(data)
 		end)
 	end
 end
-
 local function StartAfterCombat_SpecialAfterCombatReset(data)
-
 	if data.disable_ticker then
 		data.disable_ticker:Cancel()
 		data.disable_ticker = nil
@@ -3730,141 +3576,106 @@ end
 local lineFuncs = {
 	ChangeCD = function(line,time,delayUpdate)
 		line.cd = line.cd + time
-
-		if line.cd < 0 then
-			line.cd = 0
+		if line.cd < 0 then 
+			line.cd = 0 
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	ReduceCD = function(line,time,delayUpdate)
 		line.lastUse = line.lastUse - time
-
 		if line.charge then
 			line.charge = line.charge - time
 		end
-
 		if time > 0 then
 			line.duration = line.duration + time
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	SetCD = function(line,time,delayUpdate)
 		line.cd = time
-
-		if line.cd < 0 then
-			line.cd = 0
+		if line.cd < 0 then 
+			line.cd = 0 
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	SetCDSynq = function(line,time,delayUpdate)
-
 		if time == 0 then
 			return line:ResetCD(delayUpdate)
 		end
-
 		local new = GetTime() - line.cd + time
-
 		if not line.lastUse or abs(line.lastUse - new) > 1 then
 			line.lastUse = new
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	ModCD = function(line,modVal,delayUpdate)
-
 		if type(modVal) == "number" then
 			line.cd = line.cd + modVal
 		elseif type(modVal) == "string" then
 			line.cd = line.cd * tonumber( modVal:sub(2) )
 		end
-
-		if line.cd < 0 then
-			line.cd = 0
+		if line.cd < 0 then 
+			line.cd = 0 
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	ResetCD = function(line,delayUpdate)
 		line.lastUse = 0
-
 		if line.charge then
 			line.charge = 0
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	ChangeDur = function(line,time,delayUpdate)
 		line.duration = line.duration + time
-
-		if line.duration < 0 then
-			line.duration = 0
+		if line.duration < 0 then 
+			line.duration = 0 
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
 	end,
-
 	SetDur = function(line,time,delayUpdate)
 		line.duration = time
-
-		if line.duration < 0 then
-			line.duration = 0
+		if line.duration < 0 then 
+			line.duration = 0 
 		end
-
 		if line.bar and line.bar.data == line then
 			line.bar:UpdateStatus()
 		end
-
 		if not delayUpdate then
 			UpdateAllData()
 		end
@@ -3876,64 +3687,54 @@ local function UpdateRoster()
 	wipe(status_UnitIsDead)
 	wipe(status_UnitIsDisconnected)
 	wipe(status_UnitIsOutOfRange)
+
 	wipe(_db.vars.isHunter)
 	wipe(_db.vars.isWarlock)
 	wipe(_db.vars.isRogue)
 	wipe(_db.vars.isPaladin)
 	wipe(_db.vars.isMage)
-	local n = GetNumGroupMembersFix()
 
+	local n = GetNumGroupMembersFix()
 	if n > 0 then
 		local priorCounter = 0
 		local priorNamesToNumber = {}
-
 		if not _db.testMode then
 			for j=1,n do
 				local name = GetRaidRosterInfoFix(j)
-
 				if name then
 					priorNamesToNumber[#priorNamesToNumber + 1] = name
 				end
 			end
-
 			sort(priorNamesToNumber)
 		end
 
 		local classColorsTable = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
+
 		for i=1,#_C do _C[i].sort = nil end
 		local gMax = GetRaidDiffMaxGroup()
 		local isInRaid = IsInRaid()
-
 		for j=1,n do
 			local name,subgroup,class,level,race,online,isDead = GetRaidRosterInfoFix(j)
-
 			if name and subgroup <= gMax then
 				for i,spellData in ipairs(_db.spellDB) do
 					local SpellID = spellData[1]
 					local AddThisSpell = true
-
 					if level < 60 or ExRT.isLK then
 						local spellLevel = GetSpellLevelLearned(SpellID)
-
 						if level < (spellLevel or 0) then
 							AddThisSpell = false
 						end
 					end
-
 					if _db.spell_isRacial[ SpellID ] and race ~= _db.spell_isRacial[ SpellID ] then
 						AddThisSpell = false
 					end
-
 					if not GetSpellName(SpellID) then
 						AddThisSpell = false
 					end
-
 					local spellClass,spellClass2 = strsplit(",",spellData[2])
-
 					if spellClass == "COVENANTS" then
 						spellClass = spellClass2
 					end
-
 					if not ExRT.GDB.ClassID[spellClass] and spellClass ~= "NO" then
 						spellClass = "ALL"
 					end
@@ -3941,19 +3742,25 @@ local function UpdateRoster()
 					if AddThisSpell and (spellClass == class or spellClass == "ALL") and (not spellData.specialCheck or spellData.specialCheck(SpellID,name,class,race)) then
 						if not ExRT.F.table_find(status_UnitsToCheck,name) then
 							status_UnitsToCheck[#status_UnitsToCheck + 1] = name
+
 							status_UnitIsDead[ name ] = isDead
 							status_UnitIsDisconnected[ name ] = not online
+
 							local inRange,isRange = UnitInRange(name)
 							status_UnitIsOutOfRange[ name ] = isRange and not inRange
-						end
+						end 
 
 						module:AddCLEUSpellDamage(SpellID)
+
 						local alreadyInCds = nil
 						priorCounter = priorCounter + 1
+
 						local _specID = globalGUIDs[name] or 0
 						local uSpecID = _db.specInDBase[_specID] or 4
 						local spellColumn = VMRT.ExCD2.CDECol[SpellID..";"..(uSpecID-3)] or VMRT.ExCD2.CDECol[SpellID..";1"] or _db.def_col[SpellID..";"..(uSpecID-3)] or _db.def_col[SpellID..";1"] or spellData[3] or 1
+
 						local checkRaidRole = (VMRT.ExCD2.CDECol[SpellID..";HEALER"] or VMRT.ExCD2.CDECol[SpellID..";TANK"] or VMRT.ExCD2.CDECol[SpellID..";DAMAGER"]) and true or false
+
 						local getSpellColumn = module.frame.colFrame[spellColumn]
 						local prior = nil
 
@@ -3970,11 +3777,10 @@ local function UpdateRoster()
 						elseif getSpellColumn.methodsSortingRules == 6 then
 							prior = (ExRT.F.table_find(_db.classNames,class) or 0) * 100000000000000 + (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000000000 + (ExRT.F.table_find(priorNamesToNumber,name) or 0) * 10000000000 + (SpellID or 0) * 10000 + priorCounter
 						end
-
 						local secondPrior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000 + (SpellID or 0)
+
 						local sName = format("%s%d",name or "?",SpellID or 0)
 						local lastUse,nowCd = 0,0
-
 						if VMRT.ExCD2.Save[sName] and NumberInRange(VMRT.ExCD2.Save[sName][1] + VMRT.ExCD2.Save[sName][2] - GetTime(),0,2000,false,true) then
 							lastUse,nowCd = VMRT.ExCD2.Save[sName][1],VMRT.ExCD2.Save[sName][2]
 						end
@@ -3992,28 +3798,24 @@ local function UpdateRoster()
 						for l=4,8 do
 							if spellData[l] then
 								local h = (ExRT.isClassic and not ExRT.isCata) and _db.cdsNav[name][GetSpellName(spellData[l][1])] or _db.cdsNav[name][spellData[l][1]]
-
 								if h then
 									local needUpdate
 									h.db = spellData
-
 									if lastUse ~= 0 and nowCd ~= 0 and h.lastUse == 0 and h.cd == 0 then
 										h.cd = nowCd
 										h.lastUse = lastUse
 									end
-
 									h.sort = prior
 									h.sort2 = secondPrior
 									h.spellName = spellName
-
 									if h.icon ~= spellTexture then
 										needUpdate = true
 									end
-
 									h.icon = spellTexture
 									h.column = spellColumn
 									h.guid = h.guid or UnitGUID(name)
 									h.checkRole = checkRaidRole
+
 									alreadyInCds = true
 
 									if spellClass == "WARLOCK" and h.guid then
@@ -4037,7 +3839,6 @@ local function UpdateRoster()
 
 						if not alreadyInCds then
 							local guid = UnitGUID(name)
-
 							if _db.testMode and not guid then
 								guid = name
 							end
@@ -4060,7 +3861,8 @@ local function UpdateRoster()
 								checkRole = checkRaidRole,
 							}
 							_C [#_C + 1] = new
-							if
+
+							if 
 								SpellID == 323436 or
 								SpellID == 6262
 							then
@@ -4083,9 +3885,7 @@ local function UpdateRoster()
 						end
 					end
 				end
-
 				_db.session_gGUIDs[name] = 1
-
 				if isInRaid then
 					module.main:UNIT_PET("raid"..j)
 				end
@@ -4094,15 +3894,15 @@ local function UpdateRoster()
 
 		if not ExRT.isClassic then
 			local findResSpell = ExRT.F.table_find(_db.spellDB,161642,1)
-
 			if findResSpell then
 				local spellData = _db.spellDB[findResSpell]
 				local h = _db.cdsNav["*"][spellData[4][1]]
 				local prior = 0
+
 				priorCounter = priorCounter + 1
+
 				local spellColumn = VMRT.ExCD2.CDECol["161642;1"] or _db.def_col["161642;1"] or spellData[3] or 1
 				local getSpellColumn = module.frame.colFrame[spellColumn]
-
 				if not getSpellColumn or getSpellColumn.methodsSortingRules == 1 then
 					prior = (VMRT.ExCD2.Priority[161642] or 50) * 1000000000000 + 161642 * 1000000 + priorCounter
 				elseif getSpellColumn.methodsSortingRules == 2 then
@@ -4116,7 +3916,6 @@ local function UpdateRoster()
 				elseif getSpellColumn.methodsSortingRules == 6 then
 					prior = (VMRT.ExCD2.Priority[161642] or 50) * 1000000000000 + 161642 * 10000 + priorCounter
 				end
-
 				local secondPrior = (VMRT.ExCD2.Priority[161642] or 50) * 1000000 + (161642 or 0)
 
 				if not h then
@@ -4144,19 +3943,18 @@ local function UpdateRoster()
 					h.sort2 = secondPrior
 					h.column = spellColumn
 				end
-
 				_db.session_gGUIDs["*"] = 1
 			end
 		end
 
 		cdsNav_wipe()
-		local pluginFunc = module.db.plugin and type(module.db.plugin.UpdateRoster)=="function" and module.db.plugin.UpdateRoster
-		local j = 0
 
+		local pluginFunc = module.db.plugin and type(module.db.plugin.UpdateRoster)=="function" and module.db.plugin.UpdateRoster
+
+		local j = 0
 		for i=1,#_C do
 			j = j + 1
 			local line = _C[j]
-
 			if not line then
 				break
 			elseif not line.sort then
@@ -4166,15 +3964,12 @@ local function UpdateRoster()
 				for k,v in pairs(lineFuncs) do
 					line[k] = v
 				end
-
 				cdsNav_set(line.fullName,line.db[1],line)
-
-				for l=4,8 do
+				for l=4,8 do 
 					if line.db[l] then
 						cdsNav_set(line.fullName,line.db[l][1],line)
-					end
+					end 
 				end
-
 				if pluginFunc then
 					pluginFunc(line)
 				end
@@ -4184,13 +3979,13 @@ local function UpdateRoster()
 		wipe(_C)
 		cdsNav_wipe()
 	end
-
-	if module.db.testMode then
-		TestMode()
+	if module.db.testMode then 
+		TestMode() 
 
 		for i=1,2 do
 			local offline = status_UnitsToCheck[fastrandom(1,#status_UnitsToCheck)]
 			status_UnitIsDisconnected[offline] = true
+	
 			local dead = status_UnitsToCheck[fastrandom(1,#status_UnitsToCheck)]
 			status_UnitIsDead[dead] = true
 		end
@@ -4203,38 +3998,29 @@ local function UpdateRoster()
 
 		for i=#_C,1,-1 do
 			local col = _C[i].column
-
 			if not (module.frame.colFrame[col] and module.frame.colFrame[col]:IsShown()) then
 				tremove(_C, i)
 			end
 		end
-
 		local testModeMax = MRT_CD_TESTMODENUM or 300
-
 		while #_C > testModeMax do
 			tremove(_C, math.random(1,#_C))
 		end
 	end
-
 	UpdateAllData()
 end
-
 module.UpdateRoster = UpdateRoster
+
 do
 	local function DispellSchedule(data)
-
 		if not _db.spell_dispellsFix[ data.fullName ] then
 			data:SetCD(0)
 		end
-
 		_db.spell_dispellsFix[ data.fullName ] = nil
 	end
-
 	local function IsAuraActive(unit,spellID)
-
 		for i=1,60 do
 			local auraData = C_UnitAuras_GetAuraDataByIndex(unit,i)
-
 			if not auraData then
 				return
 			elseif spellID == auraData.spellId then
@@ -4242,53 +4028,46 @@ do
 			end
 		end
 	end
-
 	function CLEUstartCD(i,targetName)
 		local currTime = GetTime()
 		local data = nil
-
 		if type(i) == "table" then
 			data = i
 		else
 			data = _C[i]
 		end
-
 		local fullName = data.fullName
-		local uSpecID = _db.specInDBase[globalGUIDs[fullName] or 0]
 
+		local uSpecID = _db.specInDBase[globalGUIDs[fullName] or 0]
 		if not data.db[uSpecID] and not data.db[4] then
 			return
 		elseif not data.db[uSpecID] then
 			uSpecID = 4
 		end
-
 		local spellID = data.db[uSpecID][1]
-
 		if _db.spell_battleRes[spellID] and _db.isResurectDisabled then
 			return
 		end
 
 		if _db.spellIgnoreAfterFirstUse[spellID] and data.lastUse then
 			local t = _db.spellIgnoreAfterFirstUse[spellID]
-
 			if currTime - data.lastUse <= t then
 				return
 			end
 		end
 
 		data.targetName = targetName
+
 		data.cd = data.db[uSpecID][2]
 		data.duration = data.db[uSpecID][3]
-		local durationTable = _db.spell_durationByTalent_fix[spellID]
 
+		local durationTable = _db.spell_durationByTalent_fix[spellID]
 		if durationTable then
 			for j=1,#durationTable,2 do
 				local talentSpellID = durationTable[j]
 				local session_gGUID = _db.session_gGUIDs[fullName][talentSpellID]
-
 				if session_gGUID and (not _db.spell_isPvpTalent[talentSpellID] or module.IsPvpTalentsOn(fullName)) then
 					local timeReduce = durationTable[j+1]
-
 					if type(timeReduce) == 'table' and ExRT.isClassic then
 						local talent_rank = _db.talent_classic_rank[fullName][talentSpellID] or #timeReduce
 						timeReduce = timeReduce[talent_rank] or timeReduce[1]
@@ -4299,9 +4078,7 @@ do
 						local soulbind_rank = _db.soulbind_rank[fullName][talentSpellID] or SOULBIND_DEF_RANK_NOW
 						timeReduce = timeReduce[soulbind_rank]
 					end
-
 					local mod = type(session_gGUID) == "table" and session_gGUID[1] or 1
-
 					if tonumber(timeReduce) then
 						data.duration = data.duration + timeReduce * mod
 					else
@@ -4311,43 +4088,32 @@ do
 				end
 			end
 		end
-
 		local cdTable = _db.spell_cdByTalent_fix[spellID]
-
 		if cdTable then
 			for j=1,#cdTable,2 do
 				local talentSpellID = cdTable[j]
 				local passSpecCheck = true
-
 				if type(talentSpellID) == "table" then
 					local specReduceCD = talentSpellID[2]
-
 					if (not specReduceCD or (specReduceCD < 0 and globalGUIDs[fullName] ~= specReduceCD or globalGUIDs[fullName] == specReduceCD)) then
 						passSpecCheck = true
 					else
 						passSpecCheck = false
 					end
-
 					local talentTreeID = talentSpellID[3]
-
 					if passSpecCheck and talentTreeID and module.db.playerTalentTree[fullName] ~= talentTreeID then
 						passSpecCheck = false
 					end
-
 					talentSpellID = talentSpellID[1]
 				end
-
 				local session_gGUID = _db.session_gGUIDs[fullName][talentSpellID]
-
 				if session_gGUID and passSpecCheck and (not _db.spell_isPvpTalent[talentSpellID] or module.IsPvpTalentsOn(fullName)) then
 					local timeReduce
-
 					if _db.spell_cdByTalent_isScalable[talentSpellID] then
 						local scale_data = _db.spell_cdByTalent_scalable_data[talentSpellID]
 						timeReduce = scale_data[fullName] or scale_data[1]
 					else
 						timeReduce = cdTable[j+1]
-
 						if type(timeReduce) == 'table' and ExRT.isClassic then
 							local talent_rank = _db.talent_classic_rank[fullName][talentSpellID] or #timeReduce
 							timeReduce = timeReduce[talent_rank] or timeReduce[1]
@@ -4355,7 +4121,6 @@ do
 							if type(timeReduce[2]) == "number" and timeReduce[2] > 1000 then
 								if IsAuraActive(fullName,timeReduce[2]) then
 									timeReduce = timeReduce[1]
-
 									if type(timeReduce[3]) == "number" then
 										if module.db.talent_entries[fullName][ timeReduce[3] ] then
 											timeReduce = timeReduce[1]
@@ -4375,9 +4140,7 @@ do
 							timeReduce = timeReduce[soulbind_rank]
 						end
 					end
-
 					local mod = type(session_gGUID) == "table" and session_gGUID[1] or 1
-
 					if tonumber(timeReduce) then
 						data.cd = data.cd + timeReduce * mod
 					else
@@ -4387,13 +4150,10 @@ do
 				end
 			end
 		end
-
 		local cdAura = _db.spell_reduceCdByAura[spellID]
-
 		if cdAura then
 			for j=1,#cdAura,2 do
 				local auraID = cdAura[j]
-
 				if type(auraID) == "table" then
 					if _db.session_gGUIDs[fullName][ auraID[2] ] and (not _db.spell_isPvpTalent[ auraID[2] ] or module.IsPvpTalentsOn(fullName)) then
 						auraID = auraID[1]
@@ -4401,10 +4161,8 @@ do
 						auraID = nil
 					end
 				end
-
 				if auraID and IsAuraActive(fullName,auraID) then
 					local timeReduce = cdAura[j+1]
-
 					if tonumber(timeReduce) then
 						data.cd = data.cd + timeReduce
 					else
@@ -4414,13 +4172,10 @@ do
 				end
 			end
 		end
-
 		local isCharge = _db.spell_charge_fix[ data.db[1] ]
-
 		if isCharge and _db.spell_isPvpTalent[isCharge] and not module.IsPvpTalentsOn(fullName) then
 			isCharge = false
 		end
-
 		if isCharge and (data.lastUse+data.cd) >= currTime then
 			data.charge = (data.charge or data.lastUse) + data.cd
 			data.lastUse = currTime
@@ -4431,19 +4186,15 @@ do
 		else
 			data.lastUse = currTime
 		end
-
 		if _db.spell_speed_list[spellID] then
 			data.duration = data.duration / (1 + (UnitSpellHaste(fullName) or 0) /100)
 		end
-
 		if _db.spell_reduceCdByHaste[spellID] then
-			data.cd = data.cd / (1 + (UnitSpellHaste(fullName) or 0) /100)
+			data.cd = data.cd / (1 + (UnitSpellHaste(fullName) or 0) /100) 
 		end
-
 		if _db.spell_dispellsList[spellID] then
 			ScheduleTimer(DispellSchedule, 0.5, data)
 		end
-
 		if data.cd > 45000 then data.cd = 45000 end
 		if data.duration > 45000 then data.duration = 45000 end
 
@@ -4456,18 +4207,19 @@ do
 		end
 
 		UpdateAllData()
+
 		_db.historyUsage[#_db.historyUsage + 1] = {time(),data.db[uSpecID][1],fullName,GetEncounterTime()}
 	end
-
 	module.CLEUstartCD = CLEUstartCD
 end
+
 do
 	local IGNORE_PROFILE_KEYS = {
 		["Profiles"] = true,
 	}
-
 	function module:SaveCurrentProfiletoDB()
 		local profileName = VMRT.ExCD2.Profiles.Now
+
 		local saveDB = {}
 		VMRT.ExCD2.Profiles.List[ profileName ] = saveDB
 
@@ -4481,42 +4233,36 @@ do
 			end
 		end
 	end
-
 	function module:SelectProfile(name)
-
 		if name == VMRT.ExCD2.Profiles.Now or not name then
 			return
 		end
-
 		if not VMRT.ExCD2.Profiles.List[name] then
 			return
 		end
-
 		module:SaveCurrentProfiletoDB()
-		local savedKeys = {}
 
+		local savedKeys = {}
 		for key in pairs(IGNORE_PROFILE_KEYS) do
 			if VMRT.ExCD2[key] then
 				savedKeys[key] = VMRT.ExCD2[key]
 			end
 		end
-
 		ExRT.F.table_rewrite(VMRT.ExCD2,VMRT.ExCD2.Profiles.List[name])
-
 		for key,val in pairs(savedKeys) do
 			VMRT.ExCD2[key] = val
 		end
 
 		VMRT.ExCD2.Profiles.Now = name
+
 		module:ReloadProfile()
+
 		VMRT.ExCD2.Profiles.List[name] = nil
 
 		return true
 	end
-
 	function module:ReloadProfile()
 		module.main:ADDON_LOADED()
-
 		if module.options.isLoaded then
 			module.options.chkLock:SetChecked(VMRT.ExCD2.lock)
 			module.options.chkEnable:SetChecked(VMRT.ExCD2.enabled)
@@ -4527,7 +4273,6 @@ do
 			module.options.categories.buttons[1]:Click()
 			module.options.optColTabs.tabs[module.db.maxColumns+3].currentName:UpdateText()
 			module.options.optColTabs.tabs[module.db.maxColumns+3]:UpdateAutoTexts()
-
 			if module.options.optColTabs.selected <= module.db.maxColumns + 1 then
 				module.options:selectColumnTab()
 			end
@@ -4562,44 +4307,48 @@ do
 end
 
 function module:Enable()
-
 	if ExRT.isMN then
 		return
 	end
-
 	VMRT.ExCD2.enabled = true
 	module.frame.IsEnabled = true
+
 	module:UpdateLockState()
-	module:SplitExCD2Window()
+	module:SplitExCD2Window() 
 	module:ReloadAllSplits()
+
 	module:RegisterTimer()
 	module:RegisterEvents('SCENARIO_UPDATE','GROUP_ROSTER_UPDATE','COMBAT_LOG_EVENT_UNFILTERED','UNIT_PET','PLAYER_LOGOUT','CHALLENGE_MODE_RESET','PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED','ENCOUNTER_START','ENCOUNTER_END','PLAYER_SPECIALIZATION_CHANGED')
+
 	module:CreateSpellDB()
+
 	module:ApplyHotfixes()
+
 	UpdateRoster()
+
 	module.main:ZONE_CHANGED_NEW_AREA()
+
 	module:RegisterAddonMessage()
 end
 
 function module:Disable()
 	VMRT.ExCD2.enabled = nil
 	module.frame.IsEnabled = false
-
-	if not VMRT.ExCD2.SplitOpt then
+	if not VMRT.ExCD2.SplitOpt then 
 		module.frame:Hide()
 	else
-		for i=1,module.db.maxColumns do
+		for i=1,module.db.maxColumns do 
 			module.frame.colFrame[i]:Hide()
-		end
+		end 
 	end
 
 	module:UnregisterTimer()
 	module:UnregisterEvents('SCENARIO_UPDATE','GROUP_ROSTER_UPDATE','COMBAT_LOG_EVENT_UNFILTERED','UNIT_PET','PLAYER_LOGOUT','CHALLENGE_MODE_RESET','PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED','ENCOUNTER_START','ENCOUNTER_END','PLAYER_SPECIALIZATION_CHANGED','ARENA_COOLDOWNS_UPDATE','UNIT_AURA')
+
 	module:UnregisterAddonMessage()
 end
 
 function module:IsEnabled()
-
 	if module.frame.IsEnabled then
 		return true
 	else
@@ -4616,7 +4365,9 @@ local NewVMRTTableData = {
 function module.main:ADDON_LOADED()
 	VMRT = _G.VMRT
 	VMRT.ExCD2 = VMRT.ExCD2 or ExRT.F.table_copy2(NewVMRTTableData)
+
 	if ExRT.isMN then return end
+
 	VMRT.ExCD2.Profiles = VMRT.ExCD2.Profiles or {}
 	VMRT.ExCD2.Profiles.List = VMRT.ExCD2.Profiles.List or {}
 	VMRT.ExCD2.Profiles.Now = VMRT.ExCD2.Profiles.Now or "default"
@@ -4630,7 +4381,6 @@ function module.main:ADDON_LOADED()
 			end
 		end
 	end
-
 	if VMRT.Addon.Version < 4240 then
 		if VMRT.ExCD2.userDB then
 			for i=#VMRT.ExCD2.userDB,1,-1 do
@@ -4641,18 +4391,15 @@ function module.main:ADDON_LOADED()
 					end
 				end
 			end
-
 			for i=1,#VMRT.ExCD2.userDB do
 				if type(VMRT.ExCD2.userDB[i][3]) ~= "number" then
 					for j=8,4,-1 do
 						VMRT.ExCD2.userDB[i][j] = VMRT.ExCD2.userDB[i][j-1]
 					end
-
 					VMRT.ExCD2.userDB[i][3] = 1
 				end
 			end
 		end
-
 		VMRT.ExCD2.default_userCD = nil
 		VMRT.ExCD2.default_userDuration = nil
 	end
@@ -4667,20 +4414,16 @@ function module.main:ADDON_LOADED()
 
 	if not VMRT.ExCD2.colSet then
 		VMRT.ExCD2.colSet = {}
-
 		for i=1,module.db.maxColumns+1 do
 			VMRT.ExCD2.colSet[i] = {}
-
 			for optName,optVal in pairs(module.db.colsInit) do
 				VMRT.ExCD2.colSet[i][optName] = optVal
 			end
-
-			if i <= 3 then
+			if i <= 3 then 
 				VMRT.ExCD2.colSet[i].enabled = true
 			end
 		end
 	end
-
 	for i=1,module.db.maxColumns+1 do
 		VMRT.ExCD2.colSet[i] = VMRT.ExCD2.colSet[i] or {}
 	end
@@ -4692,39 +4435,36 @@ function module.main:ADDON_LOADED()
 			colSet.methodsSortActiveToTop = VMRT.ExCD2.SortByAvailabilityActiveToTop
 			colSet.methodsReverseSorting = VMRT.ExCD2.ReverseSorting
 		end
-
 		VMRT.ExCD2.upd4380 = true
 	end
-
 	if not VMRT.ExCD2.upd4525 then
 		for i=1,module.db.maxColumns do
 			local colSet = VMRT.ExCD2.colSet[i]
-
 			if colSet.ATF then
 				colSet.frameStrata = nil
 			end
 		end
-
 		VMRT.ExCD2.upd4525 = true
 	end
 
 	VMRT.ExCD2.userDB = VMRT.ExCD2.userDB or {}
-	VMRT.ExCD2.Priority = VMRT.ExCD2.Priority or {}
-	VMRT.ExCD2.gnGUIDs = VMRT.ExCD2.gnGUIDs or {}
 
+	VMRT.ExCD2.Priority = VMRT.ExCD2.Priority or {}
+
+	VMRT.ExCD2.gnGUIDs = VMRT.ExCD2.gnGUIDs or {}
 	if VMRT.ExCD2.gnGUIDs and ExRT.F.table_len(VMRT.ExCD2.gnGUIDs) > 500 then
 		wipe(VMRT.ExCD2.gnGUIDs)
 	end
-
 	globalGUIDs = VMRT.ExCD2.gnGUIDs
-	VMRT.ExCD2.OptFav = VMRT.ExCD2.OptFav or {}
-	VMRT.ExCD2.Save = VMRT.ExCD2.Save or {}
-	module:RegisterEvents('ZONE_CHANGED_NEW_AREA')
 
+	VMRT.ExCD2.OptFav = VMRT.ExCD2.OptFav or {}
+
+	VMRT.ExCD2.Save = VMRT.ExCD2.Save or {}
+
+	module:RegisterEvents('ZONE_CHANGED_NEW_AREA')
 	if ExRT.isClassic then
 		module:RegisterEvents('LOADING_SCREEN_DISABLED')
 	end
-
 	if not VMRT.ExCD2.enabled or ExRT.isMN then
 		module:Disable()
 		C_Timer.After(2,module.CheckZoneProfiles)
@@ -4747,6 +4487,7 @@ end
 
 function module.main:PLAYER_ENTERING_WORLD()
 	UpdateRoster()
+
 	module:UnregisterEvents('PLAYER_ENTERING_WORLD')
 end
 
@@ -4758,19 +4499,17 @@ function module.main:SCENARIO_UPDATE()
 	AfterCombatResetFunction()
 	UpdateAllData()
 end
-
 module.main.CHALLENGE_MODE_RESET = module.main.SCENARIO_UPDATE
 
 function module.main:PLAYER_REGEN_DISABLED()
 	module:toggleCombatVisibility(true,2)
 end
-
 function module.main:PLAYER_REGEN_ENABLED()
 	module:toggleCombatVisibility(false,2)
 end
+
 do
 	local scheduledUpdateRoster = nil
-
 	local function funcScheduledUpdate()
 		scheduledUpdateRoster = nil
 		UpdateRoster()
@@ -4779,38 +4518,33 @@ do
 	end
 
 	function module.main:GROUP_ROSTER_UPDATE()
-
 		if not scheduledUpdateRoster then
 			scheduledUpdateRoster = ScheduleTimer(funcScheduledUpdate,1)
 		end
 	end
 end
+
 do
 	local scheduledUpdateRoster = nil
-
 	local function funcScheduledUpdate()
 		scheduledUpdateRoster = nil
-
 		if not module:IsEnabled() then
 			return
 		end
-
 		UpdateRoster()
 	end
 
 	local prevDiffID
-	local scheduledVisibility = nil
 
+	local scheduledVisibility = nil
 	local function funcScheduledVisibility()
 		scheduledVisibility = nil
-
 		if not module:IsEnabled() then
 			return
 		end
-
 		module:updateCombatVisibility()
-		local _,_,diff = GetInstanceInfo()
 
+		local _,_,diff = GetInstanceInfo()
 		if diff ~= prevDiffID then
 			if diff == 167 then
 				module:ClearFullSessionDataReason("torghast")
@@ -4819,7 +4553,6 @@ do
 				module:UnregisterEvents('UNIT_AURA')
 				module:ClearFullSessionDataReason("torghast")
 			end
-
 			prevDiffID = diff
 		end
 	end
@@ -4832,53 +4565,45 @@ do
 				AfterCombatResetFunction(true)
 				UpdateAllData()
 			end
-
 			if not scheduledVisibility then
 				scheduledVisibility = ScheduleTimer(funcScheduledVisibility,2)
 			end
-
 			if not scheduledUpdateRoster then
 				scheduledUpdateRoster = ScheduleTimer(funcScheduledUpdate,10)
 			end
 		end
 	end
-
 	module.main.LOADING_SCREEN_DISABLED = module.main.ZONE_CHANGED_NEW_AREA
 end
 
 function module.main:PLAYER_SPECIALIZATION_CHANGED(unit)
-
 	if unit ~= "player" or not GetSpecialization then
 		return
 	end
 
 	local spec = GetSpecialization()
-
 	if not spec then
 		return
 	end
 
 	local class = (select(2,UnitClass'player')) or ""
-	local key = "Spec" .. spec .. class
 
+	local key = "Spec" .. spec .. class
 	if VMRT.ExCD2.Profiles[key] then
 		module:SelectProfile(VMRT.ExCD2.Profiles[key])
 	end
 end
+
 do
 	local prevStart,prevDur = {},{}
 	local str
-
 	function module.main:SPELL_UPDATE_COOLDOWN()
-
 		for _,spellID in pairs(module.db.spellCDSync) do
 			local start, duration = GetSpellCooldown(spellID)
 			if issecretvalue and issecretvalue(start) then return end
-
 			if (start ~= prevStart[spellID] or duration ~= prevDur[spellID]) and (duration == 0 or duration > 2) then
 				prevStart[spellID] = start
 				prevDur[spellID] = duration
-
 				if duration > 2 then
 					str = (str or "") .. spellID .. ":" .. floor(start + duration - GetTime()) .. ";"
 				elseif duration == 0 then
@@ -4886,7 +4611,6 @@ do
 				end
 			end
 		end
-
 		if str then
 			str = str:sub(1,-2)
 			ExRT.F.SendExMsg("rcd","SQ\t"..str)
@@ -4895,14 +4619,13 @@ do
 	end
 
 	local CDList = _db.cdsNav
-
 	function module:addonMessage(sender, prefix, subPrefix, ...)
-
 		if prefix == "rcd" then
 			if subPrefix == "SQ" then
 				local str = ...
 				local senderFull = sender
 				sender = strsplit("-",sender)
+
 				local updateReq
 
 				while str do
@@ -4916,7 +4639,6 @@ do
 
 						if spellID and spellCD then
 							local line = CDList[sender][spellID]
-
 							if line then
 								line:SetCDSynq(spellCD,true)
 								updateReq = true
@@ -4935,76 +4657,58 @@ end
 
 local FD_GUIDs = {}
 local ScheduledUnitAura
-
 function module.main:UNIT_AURA(unitID)
 	local isInTorghast = IsInJailersTower()
-
 	if isInTorghast then
 		local name,realm = UnitName(unitID)
-
 		if realm then
 			name = name .. "-" .. realm
 		end
-
 		for i=1,60 do
 			local auraData = C_UnitAuras_GetAuraDataByIndex(unitID, i, "MAW")
-
 			if not auraData then
 				break
 			else
 				local count = auraData.applications
-
 				if count and count < 2 then
 					count = nil
 				end
-
 				_db.session_gGUIDs[name] = {auraData.spellId,"torghast",count}
 			end
 		end
 	end
-
 	local guid = UnitGUID(unitID)
-
 	if guid and FD_GUIDs[guid] then
 		local FD_Found
-
 		for i=1,60 do
 			local auraData = C_UnitAuras_GetAuraDataByIndex(unitID, i)
-
 			if not auraData then
 				break
 			elseif auraData.spellId == 5384 then
 				FD_Found = true
 			end
 		end
-
 		if not FD_Found then
 			local line = _db.cdsNav[UnitName(unitID)][5384]
-
 			if ExRT.isClassic and not ExRT.isCata and not line then
 				line = _db.cdsNav[UnitName(unitID)][GetSpellName(5384)]
 			end
-
 			if line then
 				CLEUstartCD(line)
 			end
 
 			FD_GUIDs[guid] = nil
-
 			if not isInTorghast then
 				local anyFound
-
 				for _ in pairs(FD_GUIDs) do
 					anyFound = true
 					break
 				end
-
 				if not anyFound then
 					if ScheduledUnitAura then
 						ScheduledUnitAura:Cancel()
 						ScheduledUnitAura = nil
 					end
-
 					module:UnregisterEvents("UNIT_AURA")
 				end
 			end
@@ -5014,20 +4718,16 @@ end
 
 function module.main:UNIT_PET(arg)
 	local name = UnitCombatlogname(arg)
-
 	if name then
 		local forceUpdateAllData = nil
 		local petNow = UnitCreatureFamily(arg.."pet")
-
 		if petNow ~= _db.session_Pets[name] then
 			_db.session_Pets[name] = UnitCreatureFamily(arg.."pet")
 			forceUpdateAllData = true
 		end
-
 		if _db.session_Pets[name] then
 			_db.session_PetOwner[UnitGUID(arg.."pet")] = name
 		end
-
 		if forceUpdateAllData then
 			UpdateAllData()
 		end
@@ -5035,14 +4735,11 @@ function module.main:UNIT_PET(arg)
 end
 
 function module.main:ENCOUNTER_START(encounterID, encounterName, difficultyID, groupSize)
-
 	if encounterID == 1866 or encounterID == 2334 then
 		module.db.disableCDresetting = true
 	end
 end
-
 function module.main:ENCOUNTER_END(encounterID, encounterName, difficultyID, groupSize, success)
-
 	if encounterID == 1866 or encounterID == 2334 then
 		module.db.disableCDresetting = nil
 	end
@@ -5085,29 +4782,23 @@ local hotfixTableNameToType = {
 function module:ApplyHotfixes()
 	local text, line = VMRT.ExCD2.Hotfixes or ""
 	line, text = strsplit("\n",text,2)
-
 	while line do
 		line = line:trim()
 		local tableName = strsplit(":",line,2)
-
 		if not tableName then
+
 		elseif hotfixTableNameToType[tableName] == 1 or tonumber(tableName) then
 			if tonumber(tableName) then line = ":"..line end
 			local _,spellID,hotfixType,newData1,newData2 = strsplit(":",line)
-
 			if newData1 then
 				spellID = tonumber(spellID)
-
 				if spellID then
 					local data
-
 					for i=1,#module.db.AllSpells do
 						data = module.db.AllSpells[i]
-
 						if data[1] == spellID then
 							if hotfixType == "dur" then
 								newData1 = tonumber(newData1)
-
 								if newData1 then
 									for j=4,8 do
 										if data[j] then
@@ -5117,7 +4808,6 @@ function module:ApplyHotfixes()
 								end
 							elseif hotfixType == "cd" then
 								newData1 = tonumber(newData1)
-
 								if newData1 then
 									for j=4,8 do
 										if data[j] then
@@ -5127,7 +4817,6 @@ function module:ApplyHotfixes()
 								end
 							elseif hotfixType == "cleu" then
 								newData1 = tonumber(newData1)
-
 								if newData1 then
 									for j=4,8 do
 										if data[j] then
@@ -5140,34 +4829,28 @@ function module:ApplyHotfixes()
 									data[hotfixType] = tonumber(newData1) or newData1
 								elseif data[hotfixType] then
 									newData1 = tonumber(newData1)
-
 									if newData1 and newData2 then
 										data[hotfixType][newData1] = tonumber(newData2) or newData2
 									end
 								end
 							end
-
 							break
 						end
 					end
 				end
-			end
+			end 
 		elseif tableName == "AllSpells2" then
 			local _,spellID,specNum,cleu,cd,dur = strsplit(":",line,4)
-
 			if dur then
 				specNum = tonumber(specNum)
 				spellID = tonumber(spellID)
 				cleu = tonumber(cleu)
 				cd = tonumber(cd)
 				dur = tonumber(dur)
-
 				if spellID and specNum and cleu and cd and dur then
 					local data
-
 					for i=1,#module.db.AllSpells do
 						data = module.db.AllSpells[i]
-
 						if data[1] == spellID then
 							data[specNum+4] = {cleu,cd,dur}
 							break
@@ -5178,7 +4861,6 @@ function module:ApplyHotfixes()
 		elseif hotfixTableNameToType[tableName] == 2 then
 			local _,key,var = strsplit(":",line)
 			key = tonumber(key or "")
-
 			if var == "true" then
 				var = true
 			elseif var == "false" then
@@ -5186,23 +4868,19 @@ function module:ApplyHotfixes()
 			else
 				var = tonumber(var or "") or var
 			end
-
 			if key and var then
 				module.db[tableName][key] = var
 			end
 		elseif hotfixTableNameToType[tableName] == 3 then
 			local _,key,var = strsplit(":",line,3)
 			key = tonumber(key or "")
-
 			if key and var then
 				local new = {}
 				local v1,v2 = strsplit(",",var,2)
-
 				while v1 do
 					if v1:find(";") then
 						local new2 = {}
 						local b1,b2 = strsplit(";",v1,2)
-
 						while b1 do
 							if b1 == "false" then b1 = false end
 							if b1 == "true" then b1 = true end
@@ -5210,59 +4888,48 @@ function module:ApplyHotfixes()
 							if not b2 then break end
 							b1,b2 = strsplit(";",b2,2)
 						end
-
 						v1 = new2
 					end
-
 					if v1 == "false" then v1 = false end
 					if v1 == "true" then v1 = true end
 					new[#new+1] = tonumber(v1) or v1
 					if not v2 then break end
 					v1,v2 = strsplit(",",v2,2)
 				end
-
 				module.db[tableName][key] = new
 			end
 		elseif hotfixTableNameToType[tableName] == 4 then
 			local _,key,var = strsplit(":",line,3)
 			key = tonumber(key or "")
-
 			if key and var then
 				local new = {}
 				local v1,v2 = strsplit(",",var,2)
-
 				while v1 do
 					local b1,b2 = strsplit(":",v1,2)
 					b1 = tonumber(b1) or b1
 					b2 = tonumber(b2) or b2
-
 					if b1 and b2 then
 						new[b1] = b2
 					end
-
 					if not v2 then break end
 					v1,v2 = strsplit(",",v2,2)
 				end
-
 				module.db[tableName][key] = new
 			end
 		end
-
 		if not text then
 			break
 		end
-
 		line, text = strsplit("\n",text,2)
 	end
 end
+
 do
 	local eventsView = {}
 
 	local function IsAuraActive(unit,spellID)
-
 		for i=1,60 do
 			local auraData = C_UnitAuras_GetAuraDataByIndex(unit,i)
-
 			if not auraData then
 				return
 			elseif spellID == auraData.spellId then
@@ -5273,7 +4940,6 @@ do
 
 	function module.main.COMBAT_LOG_EVENT_UNFILTERED(timestamp,event,...)
 		local func = eventsView[event]
-
 		if func then
 			return func(timestamp,event,...)
 		else
@@ -5286,6 +4952,7 @@ do
 		_db = _db,
 		eventsView = eventsView,
 		_C = _C,
+
 		spell_startCDbyAuraApplied_fix = _db.spell_startCDbyAuraApplied_fix,
 		spell_startCDbyAuraApplied = _db.spell_startCDbyAuraApplied,
 		spell_aura_grant_talent = _db.aura_grant_talent,
@@ -5306,11 +4973,13 @@ do
 		spell_dispellsList = _db.spell_dispellsList,
 		spell_ReincarnationFix = _db.spell_ReincarnationFix,
 		spell_ignoreUseWithAura = _db.spell_ignoreUseWithAura,
+
 		isWarlock = _db.vars.isWarlock,
 		isRogue = _db.vars.isRogue,
 		isPaladin = _db.vars.isPaladin,
 		isMage = _db.vars.isMage,
 		isHunter = _db.vars.isHunter,
+
 		session_gGUIDs = _db.session_gGUIDs,
 		session_PetOwner = _db.session_PetOwner,
 		findspecspells = _db.findspecspells,
@@ -5334,13 +5003,16 @@ do
 		pairs = pairs,
 		ipairs = ipairs,
 		strsplit = strsplit,
+
 		CLEUstartCD = CLEUstartCD,
 		UpdateAllData = UpdateAllData,
 		GetUnitInfoByUnitFlag = GetUnitInfoByUnitFlag,
 		GetTime = GetTime,
 		IsAuraActive = IsAuraActive,
 		ExRT = ExRT,
+
 		SOULBIND_DEF_RANK_NOW = SOULBIND_DEF_RANK_NOW,
+
 		avengershield_var = {},
 	}
 	CLEU.Events = {
@@ -6028,16 +5700,13 @@ do
 				eventsView[event] = nil
 			else
 				local full = db.main
-
-				for i=1,#db do
+				for i=1,#db do 
 					full = full:gsub("%$%$%$1",db[i].."$$$1")
 				end
-
 				if ExRT.isClassic and not ExRT.isCata then
 					if db.classic then
 						full = full:gsub("%$%$%$2",db.classic.."$$$2")
 					end
-
 					full = full:gsub("%$%$%$2","local spellIDClassic = spellID;spellID=spellName")
 				end
 
@@ -6045,7 +5714,6 @@ do
 				local f = assert(loadstring(full,"ExCD2:"..event))
 				setfenv(f,env)
 				eventsView[event] = f()
-
 				if db.subevents then
 					for subevent,substr in pairs(db.subevents) do
 						if type(substr) == "string" then
@@ -6061,13 +5729,10 @@ do
 				db.devstr = full
 			end
 		end
-
 		eventsView.PREP()
 		eventsView.PREP = nil
 	end
-
 	function CLEU:Reset()
-
 		for event,db in pairs(CLEU.Events) do
 			if db.main then
 				for i=1,#db do
@@ -6078,39 +5743,29 @@ do
 			end
 		end
 	end
-
 	function CLEU:Add(event,str)
-
 		if event:find("^CLEU_") then
 			event = event:gsub("^CLEU_","")
 		end
-
 		if not CLEU.Events[event] then
 			return
 		end
-
 		tinsert(CLEU.Events[event],str)
 	end
 
 	local isPaladin = _db.vars.isPaladin
-
 	function module.main:ARENA_COOLDOWNS_UPDATE(unitID)
 		local guid = UnitGUID(unitID)
 		if not guid then return end
-
 		if isPaladin[guid] then
 			local t = GetTime()
-
 			if (t - 0.5) < (env.avengershield_var[guid] or 0) then
 				local name,realm = UnitName(unitID)
-
 				if name then
 					if realm then
 						name = name .. "-" .. realm
 					end
-
 					local line = _db.cdsNav[name][31935]
-
 					if line then
 						line:ResetCD()
 					end
@@ -6121,26 +5776,23 @@ do
 
 	local SCSSpells = {}
 	local SCSBlack = {}
-
 	function module.main:UNIT_SPELLCAST_SUCCEEDED(unitID,castGUID,spellID)
-
 		if SCSSpells[spellID] then
 			if SCSBlack[castGUID] then
 				return
 			end
-
 			SCSBlack[castGUID] = true
+
 			local guid = UnitGUID(unitID)
 			local name = UnitName(unitID)
+
 			eventsView.SPELL_CAST_SUCCESS(0,"SPELL_CAST_SUCCESS",false,guid,name,0,0,"","",0,0,spellID,GetSpellName(spellID),1)
 
 			if spellID == 5384 then
 				local line = _db.cdsNav[name][5384]
-
 				if ExRT.isClassic and not ExRT.isCata and not line then
 					line = _db.cdsNav[name][GetSpellName(5384)]
 				end
-
 				if line then
 					line:SetCD(360)
 				end
@@ -6149,11 +5801,9 @@ do
 
 				if not IsInJailersTower() then
 					module:RegisterEvents('UNIT_AURA')
-
 					if ScheduledUnitAura then
 						ScheduledUnitAura:Cancel()
 					end
-
 					ScheduledUnitAura = ScheduleTimer(function()
 						ScheduledUnitAura = nil
 						module:UnregisterEvents('UNIT_AURA')
@@ -6164,18 +5814,14 @@ do
 	end
 
 	function module.main.UNIT_DIED(_,_,_,destGUID,destName,destFlags)
-
 		if destName then
 			local _,class = UnitClass(destName)
-
 			if class == "SHAMAN" then
 				_db.spell_ReincarnationFix[destName] = true
 			end
 		end
 	end
-
 	function module.main:SPELL_RESURRECT(_,_,_,destGUID,destName,destFlags)
-
 		if destName and _db.spell_ReincarnationFix[destName] then
 			_db.spell_ReincarnationFix[destName] = nil
 		end
@@ -6183,16 +5829,13 @@ do
 
 	function module.main:UNIT_FLAGS(unitID)
 		local name = UnitCombatlogname(unitID)
-
 		if _db.spell_ReincarnationFix[name] and not UnitIsDead(unitID) then
 			if not UnitIsGhost(unitID) then
 				local hp = UnitHealth(unitID) / max(UnitHealthMax(unitID),1)
-
 				if hp < 0.45 then
 					eventsView.SPELL_CAST_SUCCESS(0,"SPELL_CAST_SUCCESS",false,UnitGUID(unitID),name,0,0,"","",0,0,20608,GetSpellName(20608),1)
 				end
 			end
-
 			_db.spell_ReincarnationFix[name] = nil
 		end
 	end
@@ -6200,9 +5843,7 @@ do
 	local isACUAdded = nil
 	local isSCSAdded = nil
 	local isAnkhAdded
-
 	function module:AddCLEUSpellDamage(spellID)
-
 		if spellID == 31935 and not isACUAdded then
 			module:RegisterEvents('ARENA_COOLDOWNS_UPDATE')
 			isACUAdded = true
@@ -6222,9 +5863,10 @@ end
 
 function module.options:Load()
 	self:CreateTilte()
-	self.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-25):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-45)
-	self.chkEnable = ELib:Check(self,L.Enable,VMRT.ExCD2.enabled):Point(720,-26):Size(18,18):Tooltip("/rt cd"):AddColorState():TextButton():OnClick(function(self)
 
+	self.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-25):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-45)
+
+	self.chkEnable = ELib:Check(self,L.Enable,VMRT.ExCD2.enabled):Point(720,-26):Size(18,18):Tooltip("/rt cd"):AddColorState():TextButton():OnClick(function(self) 
 		if self:GetChecked() then
 			module:Enable()
 		else
@@ -6232,20 +5874,19 @@ function module.options:Load()
 		end
 	end)
 
-	self.chkLock = ELib:Check(self,L.cd2fix,VMRT.ExCD2.lock):Point(590,-26):Size(18,18):OnClick(function(self)
-
+	self.chkLock = ELib:Check(self,L.cd2fix,VMRT.ExCD2.lock):Point(590,-26):Size(18,18):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.ExCD2.lock = true
 		else
 			VMRT.ExCD2.lock = nil
 		end
-
 		module:UpdateLockState()
 	end)
 
 	self.tab = ELib:Tabs(self,0,L.cd2Spells,L.cd2Appearance,L.cd2History):Point(0,-45):Size(850,589):SetTo(1)
 	self.tab:SetBackdropBorderColor(0,0,0,0)
 	self.tab:SetBackdropColor(0,0,0,0)
+
 	self.CATEGORIES_DEF = {
 		"ALL",
 		"ENABLED",
@@ -6253,6 +5894,7 @@ function module.options:Load()
 	}
 	self.CATEGORIES_VIS = {
 		["ALL"] = {name = L.cd2CatAll,icon = ExRT.isClassic and 133733 or 1495827, sort = 0},
+
 		["RAID"] = {name = L.cd2CatMajor,icon = 136107, sort = 10, ignoreSubcats = true},
 		["DEFTAR"] = {name = L.cd2CatSingleTar,icon = 135928, sort = 15, ignoreSubcats = true},
 		["RES"] = {name = L.cd2CatRes,icon = 136080, sort = 20, ignoreSubcats = true},
@@ -6263,12 +5905,14 @@ function module.options:Load()
 		["HEALUTIL"] = {name = L.cd2CatHealUtil,icon = 136048, sort = 45, ignoreSubcats = true},
 		["DISPEL"] = {name = L.cd2CatDispells,icon = 135894, sort = 50, ignoreSubcats = true},
 		["TAUNT"] = {name = L.cd2CatTaunts,icon = 132270, sort = 55, ignoreSubcats = true},
+
 		["DPS"] = {name = L.cd2CatDPS,icon = 135753, sort = 60, ignoreSubcats = true},
 		["HEAL"] = {name = L.cd2CatHeal,icon = 1060983, sort = 65, ignoreSubcats = true},
 		["DEFTANK"] = {name = L.cd2CatDefTank,icon = 132361, sort = 70, ignoreSubcats = true},
 		["DEF"] = {name = L.cd2CatDef,icon = 135896, sort = 75, ignoreSubcats = true},
 		["CC"] = {name = L.cd2CatCC,icon = 136175, sort = 80, ignoreSubcats = true},
 		["MOVE"] = {name = L.cd2CatMove,icon = 574574, sort = 85, ignoreSubcats = true},
+
 		["WARRIOR"] = {name = L.classLocalizate["WARRIOR"],icon = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES", iconTcoord = CLASS_ICON_TCOORDS["WARRIOR"], sort = 101, isClassCategory = true},
 		["PALADIN"] = {name = L.classLocalizate["PALADIN"],icon = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES", iconTcoord = CLASS_ICON_TCOORDS["PALADIN"], sort = 102, isClassCategory = true},
 		["HUNTER"] = {name = L.classLocalizate["HUNTER"],icon = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES", iconTcoord = CLASS_ICON_TCOORDS["HUNTER"], sort = 103, isClassCategory = true},
@@ -6282,22 +5926,30 @@ function module.options:Load()
 		["DRUID"] = {name = L.classLocalizate["DRUID"],icon = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES", iconTcoord = CLASS_ICON_TCOORDS["DRUID"], sort = 111, isClassCategory = true},
 		["DEMONHUNTER"] = {name = L.classLocalizate["DEMONHUNTER"],icon = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES", iconTcoord = CLASS_ICON_TCOORDS["DEMONHUNTER"], sort = 112, isClassCategory = true},
 		["EVOKER"] = {name = L.classLocalizate["EVOKER"],icon = "interface/icons/classicon_evoker", sort = 113, isClassCategory = true},
+
 		["ITEMS"] = {name = L.cd2CatItems,icon = 135918, sort = 140, ignoreSubcats = true},
 		["ESSENCES"] = {name = L.cd2CatEssences,icon = 2967111, sort = 150, ignoreSubcats = true},
 		["COVENANTS"] = {name = L.cd2CatCovenants,icon = 3528296, sort = 151, ignoreSubcats = true},
 		["RACIAL"] = {name = L.cd2CatRacial,icon = 135727, sort = 160, ignoreSubcats = true},
+
 		["PET"] = {name = PET,icon = 613074, sort = 185, ignoreSubcats = true},
+
 		["PVP"] = {name = CALENDAR_TYPE_PVP,icon = 236396, sort = 190, ignoreSubcats = true},
+
 		["NO"] = {name = L.cd2CatOther,icon = 136011, sort = 195, ignoreSubcats = true, isHidden = true},
 		["OTHER"] = {name = L.cd2CatOther,icon = 136011, sort = 197, ignoreSubcats = true},
 		["USER"] = {name = L.cd2CatUser,icon = 133667, sort = 199, ignoreOwncat = true},
+
 		["ENABLED"] = {name = L.cd2CatEnabled,icon = ExRT.isClassic and 136170 or 236372, sort = 5, ignoreSubcats = true},
 		["FAV"] = {name = L.cd2Favorite,icon = "Interface\\AddOns\\"..GlobalAddonName.."\\media\\star2", iconTcoord = {0,.5,0,.5}, sort = 310, ignoreSubcats = true},
+
 	}
+
 	self.categories = ELib:ScrollFrame(self.tab.tabs[1]):Point("TOPLEFT",0,0):Size(100,589)
 	ELib:Border(self.categories,0)
 	self.categories.C:SetWidth(100)
 	self.categories.mouseWheelRange = 200
+
 	self.categories.ScrollBar:Size(8,0):Point("TOPRIGHT",0,0):Point("BOTTOMRIGHT",0,0)
 	self.categories.ScrollBar.thumb:SetHeight(100)
 	self.categories.ScrollBar.buttonUP:Hide()
@@ -6305,26 +5957,23 @@ function module.options:Load()
 	self.categories.ScrollBar.borderLeft:Hide()
 	self.categories.ScrollBar.borderRight:Hide()
 	self.categories.ScrollBar.bg:Hide()
+
 	self.categories.buttons = {}
+
 	self.categories.border_right = ELib:Texture(self.categories,.24,.25,.30,1,"BORDER"):Point("TOPLEFT",self.categories,"TOPRIGHT",0,0):Point("BOTTOMRIGHT",self.categories,"BOTTOMRIGHT",1,0)
 
 	local function CategoriesButtonOnEnter(self)
-
 		if not self.isActive then
 			self.background:Show()
 		end
 	end
-
 	local function CategoriesButtonOnLeave(self)
 		self.background:Hide()
 	end
-
 	local function CategoriesButtonOnClick(self)
-
 		for i=1,#module.options.categories.buttons do
 			module.options.categories.buttons[i].isActive = false
 		end
-
 		self.background:Hide()
 		self.isActive = true
 		module.options.categories:Update()
@@ -6332,45 +5981,38 @@ function module.options:Load()
 		module.options.list:Update()
 		module.options.list.ScrollBar.slider:SetValue(0)
 	end
-
 	local CATEGORIES_INDEX_COUNTER = 200
 
 	function self:GetAllSpells(addPvP)
 		local new = {}
-
-		for i=1,#module.db.AllSpells do
+		for i=1,#module.db.AllSpells do 
 			if addPvP then
 				new[i] = module.db.AllSpells[i]
 			else
 				local findPvP = false
-
 				for cat in string.gmatch(module.db.AllSpells[i][2], "[^,]+") do
 					if cat == "PVP" then
 						findPvP = true
 						break
 					end
 				end
-
 				if (findPvP and addPvP) or (not findPvP and not addPvP) then
 					new[#new+1] = module.db.AllSpells[i]
 				end
 			end
 		end
-
 		for i=1,#VMRT.ExCD2.userDB do
 			local line = VMRT.ExCD2.userDB[i]
-
 			if type(line[2]) == "string" and type(line[3]) == "number" then
 				new[#new+1] = line
-				local findUserCat = false
 
+				local findUserCat = false
 				for cat in string.gmatch(line[2], "[^,]+") do
 					if cat == "USER" then
 						findUserCat = true
 						break
 					end
 				end
-
 				if not findUserCat then
 					line[2] = line[2] .. ",USER"
 				end
@@ -6387,7 +6029,6 @@ function module.options:Load()
 	function self.categories:Update()
 		local cats = ExRT.F.table_copy2(module.options.CATEGORIES_DEF)
 		local AllSpells = module.options:GetAllSpells(true)
-
 		for _,data in pairs(AllSpells) do
 			for cat in string.gmatch(data[2], "[^,]+") do
 				if not ExRT.F.table_find(cats,cat) then
@@ -6395,32 +6036,28 @@ function module.options:Load()
 				end
 			end
 		end
-
 		for i=#cats,1,-1 do
 			if module.options.CATEGORIES_VIS[ cats[i] ] and module.options.CATEGORIES_VIS[ cats[i] ].isHidden then
 				tremove(cats,i)
 			end
 		end
-
 		sort(cats,SortCategoriesButtons)
-
 		for i=1,#cats do
 			local button = self.buttons[i]
-
 			if not button then
 				button = CreateFrame("Button",nil,self.C)
 				self.buttons[i] = button
-
 				if i == 1 then
 					button:SetPoint("TOP",0,0)
 				else
 					button:SetPoint("TOP",self.buttons[i-1],"BOTTOM",0,-2)
 				end
-
 				button:SetSize(88,62)
+
 				button.icon = button:CreateTexture(nil, "ARTWORK")
 				button.icon:SetPoint("TOP",0,-3)
 				button.icon:SetSize(30,30)
+
 				button.text = button:CreateFontString(nil,"ARTWORK","ExRTFontNormal")
 				button.text:SetFont(button.text:GetFont(),11,"")
 				button.text:SetPoint("TOP",button.icon,"BOTTOM",0,-3)
@@ -6429,12 +6066,14 @@ function module.options:Load()
 				button.text:SetPoint("RIGHT",-2,0)
 				button.text:SetJustifyH("CENTER")
 				button.text:SetJustifyV("TOP")
+
 				button.class = button:CreateTexture(nil, "BACKGROUND")
 				button.class:SetPoint("TOP")
 				button.class:SetPoint("BOTTOM")
 				button.class:SetPoint("LEFT",self,0,0)
 				button.class:SetPoint("RIGHT",self,0,0)
 				button.class:Hide()
+
 				button.background = button:CreateTexture(nil, "BACKGROUND")
 				button.background:SetPoint("TOP")
 				button.background:SetPoint("BOTTOM")
@@ -6442,6 +6081,7 @@ function module.options:Load()
 				button.background:SetPoint("RIGHT",self,0,0)
 				button.background:SetColorTexture(1,1,1,.3)
 				button.background:Hide()
+
 				button.active = button:CreateTexture(nil, "BACKGROUND")
 				button.active:SetPoint("TOP")
 				button.active:SetPoint("BOTTOM")
@@ -6449,29 +6089,25 @@ function module.options:Load()
 				button.active:SetPoint("RIGHT",self,0,0)
 				button.active:SetColorTexture(.8,.6,0,1)
 				button.active:Hide()
+
 				button:SetScript("OnEnter",CategoriesButtonOnEnter)
 				button:SetScript("OnLeave",CategoriesButtonOnLeave)
 				button:SetScript("OnClick",CategoriesButtonOnClick)
 			end
-
 			local cat = cats[i]
 			local catData = module.options.CATEGORIES_VIS[cat]
 			button.icon:SetTexture(catData and catData.icon or "Interface\\Icons\\INV_MISC_QUESTIONMARK")
-
 			if catData and catData.iconTcoord then
 				button.icon:SetTexCoord(unpack(catData.iconTcoord))
 			else
 				button.icon:SetTexCoord(0,1,0,1)
 			end
-
 			button.text:SetText(catData and catData.name or cat)
 			button.active:SetShown(button.isActive)
 			button.category = cat
-
-			if cat == "ALL" then
-				button.category = nil
+			if cat == "ALL" then 
+				button.category = nil 
 			end
-
 			if ExRT.GDB.ClassID[cat] then
 				local r,g,b = ExRT.F.classColorNum(cat)
 				button.class:SetColorTexture(r,g,b,.3)
@@ -6479,39 +6115,32 @@ function module.options:Load()
 			else
 				button.class:Hide()
 			end
-
 			if not catData then
 				module.options.CATEGORIES_VIS[cat] = {sort = CATEGORIES_INDEX_COUNTER,ignoreSubcats = true}
 				CATEGORIES_INDEX_COUNTER = CATEGORIES_INDEX_COUNTER + 1
 			end
-
 			button:Show()
 		end
-
 		for i=#cats+1,#self.buttons do
 			self.buttons[i]:Hide()
 		end
-
 		self:Height(64 * #cats - 2)
 	end
 
 	self.list = ELib:ScrollFrame(self.tab.tabs[1]):Point("TOPLEFT",101,0):Size(749,589)
 	ELib:Border(self.list,0)
 	self.list.mouseWheelRange = 50
+
 	local SPELL_LINE_HEIGHT = 32
 
 	local function SpellsListLineOnUpdate(self)
-
 		if module.options.list.colBySpecFrame:IsShown() or module.options.list.colByRoleFrame:IsShown() then
 			return
 		end
-
 		local alpha = 0.4
-
 		if self:IsMouseOver() and not ExRT.lib.ScrollDropDown.DropDownList[1]:IsShown() then
 			alpha = 0.8
 		end
-
 		self.backClassColor:SetGradient("HORIZONTAL",CreateColor(self.backClassColorR, self.backClassColorG, self.backClassColorB, alpha), CreateColor(self.backClassColorR, self.backClassColorG, self.backClassColorB, 0))
 
 		if self:IsMouseOver() and not self.colExpand:IsShown() and self.colBack:IsShown() then
@@ -6526,32 +6155,25 @@ function module.options:Load()
 			self.colExpand2:Hide()
 		end
 	end
-
 	local function SpellsListTooltipFrameOnEnter(self)
 		local parent = self:GetParent()
-
 		if not parent.data then
 			return
 		end
-
 		ELib.Tooltip.Link(self,self.link or "spell:"..parent.data[1])
-		local additional = {}
 
+		local additional = {}
 		if parent.data[1] == 161642 then
 			additional[#additional+1] = L.cd2ResurrectTooltip
 		end
-
 		if module.db.spell_isTalent[ parent.data[1] ] and not parent.isItem and not module.db.spell_covenant[ parent.data[1] ] then
 			additional[#additional+1] = "|cffffffff"..L.cd2AddSpellFrameTalent.."|r"..(ExRT.isClassic and " |cffff8888(*will be shown only after first usage)|r" or "")
 		end
-
 		if module.db.spell_dispellsList[ parent.data[1] ] then
 			additional[#additional+1] = "|cffffffaa"..L.cd2AddSpellFrameDispel.."|r"
 		end
-
 		if module.db.spell_talentReplaceOther[ parent.data[1] ] then
 			local spellID = module.db.spell_talentReplaceOther[ parent.data[1] ]
-
 			if type(spellID)=='table' then
 				for i=1,#spellID do
 					local sname,_,sicon = GetSpellInfo(spellID[i])
@@ -6562,7 +6184,6 @@ function module.options:Load()
 				additional[#additional+1] = "|cffffaaaa"..L.cd2AddSpellFrameReplace .." "..(sicon and "|T"..sicon..":20|t" or "").. (sname or "???") .."|r"
 			end
 		end
-
 		if module.db.spell_isPetAbility[ parent.data[1] ] then
 			additional[#additional+1] = "|cffffffff"..L.BossWatcherBuffsAndDebuffsFilterPets.."|r"
 		end
@@ -6571,25 +6192,19 @@ function module.options:Load()
 			ELib.Tooltip:Add(nil,additional)
 		end
 	end
-
 	local function SpellsListTooltipFrameOnLeave(self)
 		GameTooltip_Hide()
 		ELib.Tooltip:HideAdd()
 	end
-
 	local function SpellsListLineColExpand(self)
 		module.options.list.colBySpecFrame:Open(self:GetParent(),self)
 	end
-
 	local function SpellsListLineColExpandRole(self)
 		module.options.list.colByRoleFrame:Open(self:GetParent(),self)
 	end
-
 	local function SpellsListChkOnClick(self)
-
 		if self.disabled then
 			VMRT.ExCD2.CDE[ self:GetParent().data[1] ] = nil
-
 			if self:GetChecked() then
 				self:SetChecked(false)
 			end
@@ -6597,15 +6212,15 @@ function module.options:Load()
 			VMRT.ExCD2.CDE[ self:GetParent().data[1] ] = true
 		else
 			VMRT.ExCD2.CDE[ self:GetParent().data[1] ] = nil
-		end
+		end	  
  		self:UpdateColors()
+
 		module:UpdateSpellDB(true)
+
 		module.options.list:Update()
 	end
-
 	local function SpellsListChkUpdateColors(self)
 		local cR,cG,cB
-
 		if self.disabled then
 			cR,cG,cB = .5,.5,.5
 		elseif self:GetChecked() then
@@ -6613,51 +6228,43 @@ function module.options:Load()
 		else
 			cR,cG,cB = .8,.2,.2
 		end
-
 		self.BorderTop:SetColorTexture(cR,cG,cB,1)
 		self.BorderLeft:SetColorTexture(cR,cG,cB,1)
 		self.BorderBottom:SetColorTexture(cR,cG,cB,1)
 		self.BorderRight:SetColorTexture(cR,cG,cB,1)
 	end
-
 	local function SpellsListCDTooltipFrameOnEnter(self)
 		local data = self:GetParent().data
-
 		if not data then
 			return
 		end
-
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		local className = self:GetParent().data_class
 
+		local className = self:GetParent().data_class
 		if module.db.specByClass[className] then
 			for i=1,#module.db.specByClass[className] do
 				if data[3+i] then
 					local icon = ""
-
 					if module.db.specIcons[module.db.specByClass[className][i]] then
 						icon = "|T".. module.db.specIcons[module.db.specByClass[className][i]] ..":20|t"
 					else
 						icon = ExRT.F.classIconInText(className,20) or ""
 					end
-
 					GameTooltip:AddLine(icon.." |c"..ExRT.F.classColor(className)..L.specLocalizate[module.db.specInLocalizate[module.db.specByClass[className][i]]].. ":|r|cffffffff "..L.cd2AddSpellFrameCDText.." "..format("%d:%02d",data[i+3][2]/60,data[i+3][2]%60).. (data[i+3][3] > 0 and ", "..L.cd2AddSpellFrameDurationText.." "..data[i+3][3] or ""))
 				end
 			end
 		else
 			GameTooltip:AddLine("|cffffffff"..L.cd2AddSpellFrameCDText.." "..data[4][2].. (data[4][3] > 0 and ", "..L.cd2AddSpellFrameDurationText.." "..data[4][3] or ""))
 		end
+
 		do
 			local cdByTalent_fix = nil
 			local readiness_lines = {}
-
 			if module.db.spell_cdByTalent_fix[ data[1] ] then
 				cdByTalent_fix = true
-
 				for j=1,#module.db.spell_cdByTalent_fix[ data[1] ],2 do
 					local spellID = module.db.spell_cdByTalent_fix[ data[1] ][j]
-					local specInfo
-
+					local specInfo 
 					if type(spellID) == "table" then
 						if spellID[2] then specInfo = L.specLocalizate[ module.db.specInLocalizate[ spellID[2] ] ] end
 						if spellID[3] then specInfo = "Hero Spec "..spellID[3] end
@@ -6668,7 +6275,6 @@ function module.options:Load()
 					local cd = module.db.spell_cdByTalent_fix[ data[1] ][j+1]
 					local isSoulbind
 					local isRank
-
 					if type(cd) == 'table' and ExRT.isLK then
 						cd = cd[#cd]
 					elseif type(cd) == 'table' and #cd > 5 then
@@ -6678,13 +6284,10 @@ function module.options:Load()
 						isRank = #cd
 						cd = cd[#cd]
 					end
-
 					if type(cd) == 'table' then
 						local tal_sid = cd[2]
-
 						if not tonumber(cd[1]) then
 							cd = tonumber(string.sub(cd[1],2))
-
 							if cd < 1 then
 								cd = "-"..( (1-cd)*100 ).."%"
 							else
@@ -6693,33 +6296,28 @@ function module.options:Load()
 						else
 							cd = "+"..cd
 						end
-
 						local spellname,_,spellicon = GetSpellInfo(tal_sid)
 						cd = cd .. " during "..(spellicon and "|T"..spellicon..":20|t" or "")..(spellname or tal_sid)
 					elseif not tonumber(cd) then
 						cd = tonumber(string.sub(cd,2))
-
 						if cd < 1 then
 							cd = "-"..( (1-cd)*100 ).."%"
 						else
 							cd = "+"..( (cd-1)*100 ).."%"
 						end
 					end
-
 					table.insert(readiness_lines,"|cffffffff - "..(sicon and "|T"..sicon..":20|t" or "")..(sname or "???") .." (".. (tonumber(cd) and cd > 0 and "+" or "").. cd .. (isSoulbind and " [soulbind rank 5]" or "") .. (isRank and " [rank "..isRank.."]" or "") ..")"..(specInfo and " <"..specInfo..">" or "").."|r")
+
 					ELib.Tooltip:Add("spell:"..spellID)
 				end
 			end
-
 			if cdByTalent_fix then
 				GameTooltip:AddLine("|cffffaaaa"..L.cd2AddSpellFrameCDChange..": |r")
-
 				for j=1,#readiness_lines do
 					GameTooltip:AddLine(readiness_lines[j])
 				end
 			end
 		end
-
 		if module.db.spell_charge_fix[ data[1] ] then
 			if module.db.spell_charge_fix[ data[1] ] == 1 then
 				GameTooltip:AddLine("|cffffffaa"..L.cd2AddSpellFrameCharge.."|r")
@@ -6732,7 +6330,6 @@ function module.options:Load()
 
 		if module.db.spell_sharingCD[ data[1] ] then
 			GameTooltip:AddLine("|cffffffaa"..L.cd2AddSpellFrameSharing..": |r")
-
 			for otherID,otherCD in pairs(module.db.spell_sharingCD[ data[1] ]) do
 				local sname = GetSpellName(otherID)
 				GameTooltip:AddLine("|cffffffff - "..(sname or "???") .." (".. otherCD ..")|r")
@@ -6746,11 +6343,9 @@ function module.options:Load()
 		for castSpellID,castData in pairs(module.db.spell_reduceCdCast) do
 			for i=1,#castData,2 do
 				local sID = castData[i]
-
 				if type(sID) == 'table' then
 					if sID[1] == data[1] then
 						local spellname,_,spellicon = GetSpellInfo(castSpellID)
-
 						if not sID[3] and not sID[4] then
 							local spellnameT,_,spelliconT = GetSpellInfo(sID[2])
 							GameTooltip:AddLine("|cffffffaa"..L.cd2AddSpellFrameCasting1.." "..(spellicon and "|T"..spellicon..":20|t" or "")..(spellname or castSpellID).." "..L.cd2AddSpellFrameCasting3.." "..(spelliconT and "|T"..spelliconT..":20|t" or "")..(spellnameT or sID[2]).." "..L.cd2AddSpellFrameCasting2.." "..(type(castData[i+1])=="table" and castData[i+1][#castData[i+1]].." (rank "..#castData[i+1]..")" or castData[i+1]).." |r")
@@ -6771,51 +6366,42 @@ function module.options:Load()
 
 		GameTooltip:Show()
 	end
-
 	local function SpellsListCDTooltipFrameOnLeave(self)
 	  	GameTooltip_Hide()
-	  	ELib.Tooltip:HideAdd()
+	  	ELib.Tooltip:HideAdd()	  
 	end
-
 	local function SpellsListDurTooltipFrameOnEnter(self)
 		local data = self:GetParent().data
-
 		if not data then
 			return
 		end
-
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 		local something
 
 		if module.db.spell_durationByTalent_fix[ data[1] ] then
 			GameTooltip:AddLine("|cffaaffaa"..L.cd2AddSpellFrameDuration..":|r")
-
 			for j=1,#module.db.spell_durationByTalent_fix[data[1]],2 do
 				local sname = GetSpellName(module.db.spell_durationByTalent_fix[ data[1] ][j]) or "???"
 				local cd = module.db.spell_durationByTalent_fix[ data[1] ][j+1]
-				local isRank
-
+				local isRank 
 				if type(cd) == 'table' then
 					isRank = #cd
 					cd = cd[#cd]
 				end
-
 				if type(cd) == 'table' then
 					cd = strjoin(",",unpack(cd))
 				elseif not tonumber(cd) then
 					cd = tonumber(string.sub(cd,2))
-
 					if cd < 1 then
 						cd = "-"..( (1-cd)*100 ).."%"
 					else
 						cd = "+"..( (cd-1)*100 ).."%"
 					end
 				end
-
 				GameTooltip:AddLine("|cffffffff - "..sname .." (".. (tonumber(cd) and cd > 0 and "+" or "").. cd .. (isRank and " [rank "..isRank.."]" or "") ..")|r")
+
 				ELib.Tooltip:Add("spell:"..module.db.spell_durationByTalent_fix[ data[1] ][j])
 			end
-
 			something = true
 		end
 		do
@@ -6824,6 +6410,7 @@ function module.options:Load()
 					local sname = GetSpellName(auraID) or "???"
 					GameTooltip:AddLine("|cffaaffaa"..L.cd2AddSpellFrameDurationLost..":|r")
 					GameTooltip:AddLine("|cffffffff - \""..sname.."\"|r")
+
 					something = true
 				end
 			end
@@ -6833,18 +6420,15 @@ function module.options:Load()
 			GameTooltip:Show()
 		end
 	end
-
 	local function SpellsListDurTooltipFrameOnLeave(self)
 	  	GameTooltip_Hide()
-	  	ELib.Tooltip:HideAdd()
+	  	ELib.Tooltip:HideAdd()	 
 	end
-
 	local function SpellsListColSetValue(self,value)
 		local isEnabled = VMRT.ExCD2.colSet[value] and VMRT.ExCD2.colSet[value].enabled
 		if value == 0 and self.zeroToNil then value = nil end
 	  	self.text:SetText(value and (L.cd2AddSpellFrameColumnText.." "..(not isEnabled and "|cffff0000" or "|cffffffff")..value) or UNUSED)
 		if self.lock then return end
-
 		if type(self.keystr) == "table" then
 			for i=1,#self.keystr do
 				VMRT.ExCD2.CDECol[ self.keystr[i] ] = value
@@ -6852,18 +6436,15 @@ function module.options:Load()
 		else
 			VMRT.ExCD2.CDECol[self.keystr] = value
 		end
-
 		module.options.list:Update()
 		module:UpdateSpellDB()
 	end
 
 	local priorChangeDelay
-
 	local function SpellsListPrioritySetValue(self,value)
 	  	self.text:SetText(L.cd2Priority.." |cffffffff"..(100-value).."%")
 		if self.lock then return end
 		VMRT.ExCD2.Priority[ self:GetParent().data[1] ] = value
-
 		if not priorChangeDelay then
 			priorChangeDelay = C_Timer.NewTimer(.5,function()
 				priorChangeDelay = nil
@@ -6874,21 +6455,16 @@ function module.options:Load()
 	end
 
 	local function SpellsListButtonModifyOnClick(self)
-
 		if module.options.addModSpellFrame:IsShown() then
 			module.options.addModSpellFrame:Hide()
 		end
-
 		module.options.addModSpellFrame.data = self:GetParent().data
 		module.options.addModSpellFrame:Show()
 	end
-
 	local function SpellsListButtonAddOnClick(self)
-
 		if module.options.addModSpellFrame:IsShown() then
 			module.options.addModSpellFrame:Hide()
 		end
-
 		module.options.addModSpellFrame.data = nil
 		module.options.addModSpellFrame.new_class = self.new_class
 		module.options.addModSpellFrame:Show()
@@ -6899,9 +6475,7 @@ function module.options:Load()
 		VMRT.ExCD2.OptFav[spellID] = not VMRT.ExCD2.OptFav[spellID]
 		self:Update(VMRT.ExCD2.OptFav[spellID] and 2 or 1)
 	end
-
 	local function SpellsListButtonStarButUpdate(self,type)
-
 		if type == 1 or not type then
 			self.NormalTexture:TexCoord(.5,1,.5,1):Color(.25,.25,.3,1)
 			self.HighlightTexture:TexCoord(0,.5,.5,1):Color(.25,.25,.3,1)
@@ -6912,32 +6486,31 @@ function module.options:Load()
 			self.PushedTexture:TexCoord(0,.5,0,.5):Color(.5,.5,1,1)
 		end
 	end
-
 	local function SpellsListButtonSortByCol()
 		module.options.list.sortByCol = true
 		module.options.list:UpdateDB(module.options.list.current)
 		module.options.list:Update()
 	end
-
 	local function SpellsListButtonSortByColOnEnter(self)
 		self.text:Color()
 	end
-
 	local function SpellsListButtonSortByColOnLeave(self)
 		self.text:Color(1,.82,0,1)
 	end
 
 	self.list.lines = {}
-
 	for i=1,ceil(589/SPELL_LINE_HEIGHT)+2 do
 		local line = CreateFrame("Frame",nil,self.list.C)
 		self.list.lines[i] = line
 		line:SetPoint("TOPLEFT",0,-(i-1)*SPELL_LINE_HEIGHT)
 		line:SetPoint("RIGHT",0,0)
 		line:SetHeight(SPELL_LINE_HEIGHT)
+
 		line.chk = ELib:Check(line):Point("LEFT",10,0):OnClick(SpellsListChkOnClick)
 		line.chk.UpdateColors = SpellsListChkUpdateColors
+
 		line.chk.CheckedTexture:SetVertexColor(0.2,1,0.2,1)
+
 		line.backClassColor = line:CreateTexture(nil, "BACKGROUND")
 		line.backClassColor:SetPoint("LEFT",0,0)
 		line.backClassColor:SetSize(350,SPELL_LINE_HEIGHT)
@@ -6945,36 +6518,47 @@ function module.options:Load()
 		line.backClassColorR = 0
 		line.backClassColorG = 0
 		line.backClassColorB = 0
+
 		line:SetScript("OnUpdate",SpellsListLineOnUpdate)
+
 		line.icon = line:CreateTexture(nil, "ARTWORK")
 		line.icon:SetSize(28,28)
 		line.icon:SetPoint("LEFT", line.chk,"RIGHT", 10, 0)
 		line.icon:SetTexCoord(.1,.9,.1,.9)
 		ELib:Border(line.icon,1,.12,.13,.15,1)
+
 		line.spellName = ELib:Text(line):Size(200,SPELL_LINE_HEIGHT):Point("LEFT",line.icon,"RIGHT",5,0):Font(ExRT.F.defFont,12):Shadow()
+
 		line.tooltipFrame = CreateFrame("Frame",nil,line)
 		line.tooltipFrame:SetAllPoints(line.spellName)
 		line.tooltipFrame:SetScript("OnEnter", SpellsListTooltipFrameOnEnter)
 		line.tooltipFrame:SetScript("OnLeave", SpellsListTooltipFrameOnLeave)
+
 		line.class = line:CreateTexture(nil, "ARTWORK")
 		line.class:SetSize(22,22)
 		line.class:SetPoint("LEFT", line.spellName, "RIGHT", 5, 0)
 		line.class:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
+
 		line.spec = line:CreateTexture(nil, "ARTWORK")
 		line.spec:SetSize(22,22)
 		line.spec:SetPoint("RIGHT", line.class, "LEFT", -2, 0)
+
 		line.spec1 = line:CreateTexture(nil, "ARTWORK")
 		line.spec1:SetSize(16,16)
 		line.spec1:SetPoint("TOPRIGHT", line.class, "TOPLEFT", -2, 0)
+
 		line.spec2 = line:CreateTexture(nil, "ARTWORK")
 		line.spec2:SetSize(16,16)
 		line.spec2:SetPoint("RIGHT", line.spec1, "LEFT", -1, 0)
+
 		line.spec3 = line:CreateTexture(nil, "ARTWORK")
 		line.spec3:SetSize(16,16)
 		line.spec3:SetPoint("RIGHT", line.spec2, "LEFT", -1, 0)
+
 		line.spec4 = line:CreateTexture(nil, "ARTWORK")
 		line.spec4:SetSize(16,16)
 		line.spec4:SetPoint("RIGHT", line.spec3, "LEFT", -1, 0)
+
 		line.col = ELib:Slider(line,""):Size(120):Point("LEFT",line.class,"RIGHT",15,-1):Range(1,10):SetTo(11):OnChange(SpellsListColSetValue)
 		line.col:SetObeyStepOnDrag(true)
 		line.col.Low:Hide()
@@ -6994,7 +6578,6 @@ function module.options:Load()
 		line.col.Text:SetTextColor(0.84,0.85,0.90,1)
 		line.col:SetScript("OnMouseWheel",nil)
 		line.col.ThumbBySpec = {}
-
 		for j=1,4 do
 			local Thumb = line.col:CreateTexture(nil,"ARTWORK",nil,1-j)
 			line.col.ThumbBySpec[j] = Thumb
@@ -7007,15 +6590,16 @@ function module.options:Load()
 		line.colBack:SetHeight(SPELL_LINE_HEIGHT)
 		line.colBack:SetPoint("LEFT",line.col)
 		line.colBack:SetPoint("RIGHT",line.col)
+
 		line.colExpand = ELib:Button(line,L.cd2BySpec):Size(90,8):Point("LEFT",line.col,(ExRT.isClassic and not ExRT.isLK) and 15 or -30,0):Point("BOTTOM",line,0,0):OnClick(SpellsListLineColExpand)
 		line.colExpand.Texture:SetGradient("VERTICAL",CreateColor(0.05,0.26,0.09,1), CreateColor(0.20,0.41,0.25,1))
 		local textObj = line.colExpand:GetTextObj()
 		textObj:SetFont(textObj:GetFont(),8,"")
+
 		line.colExpand2 = ELib:Button(line,L.cd2ByRole):Size(90,8):Point("LEFT",line.col,60,0):Point("BOTTOM",line,0,0):OnClick(SpellsListLineColExpandRole)
 		line.colExpand2.Texture:SetGradient("VERTICAL",CreateColor(0.26,0.05,0.09,1), CreateColor(0.41,0.20,0.25,1))
 		local textObj = line.colExpand2:GetTextObj()
 		textObj:SetFont(textObj:GetFont(),8,"")
-
 		if ExRT.isClassic and not ExRT.isLK then
 			line.colExpand2.Show = line.colExpand2.Hide
 			line.colExpand2:Hide()
@@ -7038,29 +6622,37 @@ function module.options:Load()
 		line.prior.Text:SetFont(GameFontHighlight:GetFont(),10,"")
 		line.prior.Text:SetTextColor(0.84,0.85,0.90,1)
 		line.prior:SetScript("OnMouseWheel",nil)
+
 		line.cd = ELib:Text(line,""):Size(40,SPELL_LINE_HEIGHT):Point("LEFT",line.prior,"RIGHT",15,1):Font(ExRT.F.defFont,14):Shadow():Center():Color(1,.3,.3)
 		line.cdTooltipFrame = CreateFrame("Frame",nil,line)
 		line.cdTooltipFrame:SetAllPoints(line.cd)
 		line.cdTooltipFrame:SetScript("OnEnter", SpellsListCDTooltipFrameOnEnter)
 		line.cdTooltipFrame:SetScript("OnLeave", SpellsListCDTooltipFrameOnLeave)
+
 		line.dur = ELib:Text(line,""):Size(40,SPELL_LINE_HEIGHT):Point("LEFT",line.cd,"RIGHT",5,0):Font(ExRT.F.defFont,14):Shadow():Center():Color(.3,1,.3)
 		line.durTooltipFrame = CreateFrame("Frame",nil,line)
 		line.durTooltipFrame:SetAllPoints(line.dur)
 		line.durTooltipFrame:SetScript("OnEnter", SpellsListDurTooltipFrameOnEnter)
 		line.durTooltipFrame:SetScript("OnLeave", SpellsListDurTooltipFrameOnLeave)
+
 		line.buttonModify = ELib:Button(line,">>"):Size(40,20):Point("LEFT",line.dur,"RIGHT",5,0):OnClick(SpellsListButtonModifyOnClick)
+
 		line.buttonAddBig = ELib:Button(line,ADD):Size(0,20):Point("LEFT",10,0):Point("RIGHT",-10,0):OnClick(SpellsListButtonAddOnClick)
+
 		line.starBut = ELib:Button(line,"",1):Size(20,20):Point("LEFT",line.dur,"RIGHT",10,0):OnClick(SpellsListButtonStarButOnClick):Tooltip(L.cd2Favorite)
 		line.starBut.Update = SpellsListButtonStarButUpdate
 		line.starBut.NormalTexture = ELib:Texture(line.starBut,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\star2"):Point('x')
 		line.starBut.HighlightTexture = ELib:Texture(line.starBut,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\star2"):Point('x')
 		line.starBut.PushedTexture = ELib:Texture(line.starBut,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\star2"):Point('x')
+
 		line.starBut:SetNormalTexture(line.starBut.NormalTexture)
 		line.starBut:SetHighlightTexture(line.starBut.HighlightTexture)
 		line.starBut:SetPushedTexture(line.starBut.PushedTexture)
+
 		line.buttonSortByCol = ELib:Button(line,"",1):Size(0,18):Point("LEFT",line.col,0,0):Point("RIGHT",line.col,0,0):OnClick(SpellsListButtonSortByCol):OnEnter(SpellsListButtonSortByColOnEnter):OnLeave(SpellsListButtonSortByColOnLeave)
 		line.buttonSortByCol.text = ELib:Text(line.buttonSortByCol,L.cd2SortOpt,10):Point("CENTER",line.buttonSortByCol)
 		line.buttonSortByCol.arrow = ELib:Texture(line.buttonSortByCol,"Interface\\AddOns\\"..GlobalAddonName.."\\media\\DiesalGUIcons16x256x128"):Point("LEFT",line.buttonSortByCol.text,"RIGHT",2,0):Size(14,14):TexCoord(0.25,0.3125,0.5,0.625)
+
 		line:Hide()
 	end
 
@@ -7071,29 +6663,29 @@ function module.options:Load()
 	self.list.colBySpecFrame.background:SetAllPoints()
 	self.list.colBySpecFrame.background:SetColorTexture(0,0,0,.8)
 	ELib:Border(self.list.colBySpecFrame,2,0.44,0.45,0.50,1)
+
 	self.list.colBySpecFrame.close = ELib:Button(self.list.colBySpecFrame,"x"):Size(155-2,10):Point("BOTTOM",0,0):OnClick(function(self) self:GetParent():Hide() end)
+
 	self.list.colBySpecFrame:Hide()
 	self.list.colBySpecFrame.spec = {}
-
 	function self.list.colBySpecFrame:Open(line,clickObj)
-
 		if self:IsShown() and self.data == line.data[1] then
 			self:Hide()
-
 			return
 		end
 
 		self:ClearAllPoints()
 		self:SetPoint("TOPRIGHT",clickObj,"BOTTOMRIGHT",5,-2)
+
 		local class = line.data_class
 		local spellID = line.data[1]
+
 		local r,g,b = ExRT.F.classColorNum(class)
 		self.background:SetColorTexture(r*0.5,g*0.5,b*0.5,1)
-		local specs = line.colExpand.specs
 
+		local specs = line.colExpand.specs
 		for i=1,#specs do
 			local slider = self.spec[i]
-
 			if not slider then
 				slider = ELib:Slider(self,L.cd2AddSpellFrameColumnText.." 1"):Size(120):Point("RIGHT",self,"TOPRIGHT",-5,-3-SPELL_LINE_HEIGHT*(i-1)-SPELL_LINE_HEIGHT/2):Range(1,10):SetTo(1):OnChange(SpellsListColSetValue)
 				self.spec[i] = slider
@@ -7114,12 +6706,13 @@ function module.options:Load()
 				slider.Text:SetFont(GameFontHighlight:GetFont(),10,"")
 				slider.Text:SetTextColor(0.44,0.45,0.50,1)
 				slider:SetScript("OnMouseWheel",nil)
+
 				slider.icon = slider:CreateTexture(nil,"ARTWORK")
 				slider.icon:SetPoint("RIGHT",slider,"LEFT",-5,0)
 				slider.icon:SetSize(20,20)
 			end
-
 			slider.icon:SetTexture(ExRT.GDB.ClassSpecializationIcons[ specs[i] ])
+
 			local specPos = line.colExpand.specsPos[i]
 			local colStr = line.data[1]..";"..(specPos or 1)
 			local col = VMRT.ExCD2.CDECol[colStr] or module.db.def_col[colStr] or line.data[3]
@@ -7127,15 +6720,16 @@ function module.options:Load()
 			slider.lock = true
 			slider:SetTo(col)
 			slider.lock = false
+
 			slider:Show()
 		end
-
 		for i=#specs+1,#self.spec do
 			self.spec[i]:Hide()
 		end
-
 		self:SetHeight(SPELL_LINE_HEIGHT * #specs + 10)
+
 		self.data = line.data[1]
+
 		self:Show()
 	end
 
@@ -7146,39 +6740,37 @@ function module.options:Load()
 	self.list.colByRoleFrame.background:SetAllPoints()
 	self.list.colByRoleFrame.background:SetColorTexture(0,0,0,.8)
 	ELib:Border(self.list.colByRoleFrame,2,0.44,0.45,0.50,1)
+
 	self.list.colByRoleFrame.close = ELib:Button(self.list.colByRoleFrame,"x"):Size(155-2,10):Point("BOTTOM",0,0):OnClick(function(self) self:GetParent():Hide() end):Tooltip(L.cd2ByRoleTip)
+
 	self.list.colByRoleFrame:Hide()
 	self.list.colByRoleFrame.role = {}
-
 	function self.list.colByRoleFrame:Open(line,clickObj)
-
 		if self:IsShown() and self.data == line.data[1] then
 			self:Hide()
-
 			return
 		end
 
 		self:ClearAllPoints()
 		self:SetPoint("TOPRIGHT",clickObj,"BOTTOMRIGHT",5,-2)
+
 		local class = line.data_class
 		local spellID = line.data[1]
+
 		local r,g,b = ExRT.F.classColorNum(class)
 		self.background:SetColorTexture(r*0.5,g*0.5,b*0.5,1)
 
 		for i=1,3 do
 			local slider = self.role[i]
-
 			if not slider then
-				slider = ELib:Slider(self,UNUSED):Size(120):Point("RIGHT",self,"TOPRIGHT",-5,-3-SPELL_LINE_HEIGHT*(i-1)-SPELL_LINE_HEIGHT/2):Range(0,10):SetTo(0):OnChange(function(self,...)
+				slider = ELib:Slider(self,UNUSED):Size(120):Point("RIGHT",self,"TOPRIGHT",-5,-3-SPELL_LINE_HEIGHT*(i-1)-SPELL_LINE_HEIGHT/2):Range(0,10):SetTo(0):OnChange(function(self,...) 
 					SpellsListColSetValue(self,...)
-
 					for j=1,#_C do
 						if _C[j].db[1] == line.data[1] then
 							_C[j].checkRole = (VMRT.ExCD2.CDECol[ line.data[1] ..";HEALER"] or VMRT.ExCD2.CDECol[ line.data[1] ..";TANK"] or VMRT.ExCD2.CDECol[ line.data[1] ..";DAMAGER"]) and true or false
 						end
 					end
 				end)
-
 				self.role[i] = slider
 				slider.zeroToNil = true
 				slider:SetObeyStepOnDrag(true)
@@ -7198,35 +6790,35 @@ function module.options:Load()
 				slider.Text:SetFont(GameFontHighlight:GetFont(),10,"")
 				slider.Text:SetTextColor(0.44,0.45,0.50,1)
 				slider:SetScript("OnMouseWheel",nil)
+
 				slider.icon = slider:CreateTexture(nil,"ARTWORK")
 				slider.icon:SetPoint("RIGHT",slider,"LEFT",-5,0)
 				slider.icon:SetSize(20,20)
 			end
-
 			slider.icon:SetAtlas(i == 1 and "groupfinder-icon-role-large-dps" or i == 2 and "groupfinder-icon-role-large-heal" or "groupfinder-icon-role-large-tank")
+
 			local colStr = line.data[1]..";"..(i == 1 and "DAMAGER" or i == 2 and "HEALER" or "TANK")
 			local col = VMRT.ExCD2.CDECol[colStr] or 0
 			slider.keystr = colStr
 			slider.lock = true
 			slider:SetTo(col)
 			slider.lock = false
+
 			slider:Show()
 		end
-
 		self:SetHeight(SPELL_LINE_HEIGHT * 3 + 10)
+
 		self.data = line.data[1]
+
 		self:Show()
 	end
 
 	local function SortCategories(cats)
 		local new = {}
-
-		for k,v in pairs(cats) do
+		for k,v in pairs(cats) do 
 			new[#new+1] = k
 		end
-
 		sort(new,function(a,b) if a and b and self.CATEGORIES_VIS[a] and self.CATEGORIES_VIS[b] then return self.CATEGORIES_VIS[a].sort < self.CATEGORIES_VIS[b].sort end end)
-
 		return new
 	end
 
@@ -7235,11 +6827,9 @@ function module.options:Load()
 		local list,cats = {},{}
 		local extraData = {}
 		local AllSpells = module.options:GetAllSpells(categoryNow == "PVP")
-
 		for _,data in pairs(AllSpells) do
 			if not categoryNow then
 				list[#list+1] = data
-
 				for cat in string.gmatch(data[2], "[^,]+") do
 					cats[cat] = true
 				end
@@ -7248,60 +6838,48 @@ function module.options:Load()
 					if cat == categoryNow then
 						list[#list+1] = data
 					end
-
 					cats[cat] = true
 				end
-
 				if (categoryNow == "ENABLED" and data[1] and GetSpellName(data[1]) and VMRT.ExCD2.CDE[ data[1] ]) then
 					list[#list+1] = data
 				end
-
 				if (categoryNow == "FAV" and data[1] and VMRT.ExCD2.OptFav[ data[1] ]) then
 					list[#list+1] = data
 				end
 			end
 		end
-
 		if self.search then
 			for i=#list,1,-1 do
 				local name = GetSpellName(list[i][1])
-
 				if name and not name:lower():find(self.search) then
 					tremove(list,i)
 				end
 			end
 		end
-
 		if categoryNow ~= "PVP" then
 			cats["PVP"] = nil
 		end
-
 		cats = SortCategories(cats)
-
 		if categoryNow and module.options.CATEGORIES_VIS[categoryNow].isClassCategory then
 			local class = categoryNow
 			local specList = (not ExRT.isClassic or ExRT.isMoP) and module.db.specByClass[class] or {0}
+
 			local newList = {}
 			local specsLen = #specList - 1
-
 			for i=1,#specList do
 				local specID = specList[i] or 0
 				local icon
-
 				if module.db.specIcons[specID] then
 					icon = "|T".. module.db.specIcons[specID] ..":20|t"
 				else
 					icon = ExRT.F.classIconInText(class,20) or ""
 				end
-
 				newList[#newList+1] = {cat = (icon or "").." |c"..ExRT.F.classColor(class)..L.specLocalizate[module.db.specInLocalizate[specID]], specID = specID, specPos = i, sortBut = i==1}
 				local count = 0
-
 				for j=1,#list do
 					local line = list[j]
-
 					for cat in string.gmatch(line[2], "[^,]+") do
-						if
+						if 
 							cat == categoryNow and
 							(
 								(i == 1 and line[4]) or
@@ -7310,35 +6888,28 @@ function module.options:Load()
 							)
 						then
 							newList[#newList+1] = line
-
 							if i > 1 then
 								extraData[#newList] = {specID = i, specPos = i}
 							end
-
 							count = count + 1
 							break
 						end
 					end
 				end
-
 				if count == 0 then
 					tremove(newList,#newList)
 				end
 			end
-
 			if not self.search then
 				newList[#newList+1] = {isAddButton = true, class = class}
 			end
-
 			list = newList
 		elseif categoryNow and not module.options.CATEGORIES_VIS[categoryNow].ignoreSubcats then
 			local newList = {}
-
 			for i=1,#cats do
 				if not module.options.CATEGORIES_VIS[categoryNow].ignoreOwncat or cats[i] ~= categoryNow then
 					newList[#newList+1] = {cat = module.options.CATEGORIES_VIS[ cats[i] ] and module.options.CATEGORIES_VIS[ cats[i] ].name or cats[i]}
 					local count = 0
-
 					for j=1,#list do
 						for cat in string.gmatch(list[j][2], "[^,]+") do
 							if cat == cats[i] then
@@ -7348,23 +6919,19 @@ function module.options:Load()
 							end
 						end
 					end
-
 					if count == 0 then
 						tremove(newList,#newList)
 					end
 				end
 			end
-
 			list = newList
 		elseif categoryNow and module.options.CATEGORIES_VIS[categoryNow].ignoreSubcats then
 			tinsert(list,1,{cat = module.options.CATEGORIES_VIS[categoryNow] and module.options.CATEGORIES_VIS[categoryNow].name or categoryNow,sortBut = true})
 		elseif not categoryNow then
 			local newList = {}
-
 			for i=1,#cats do
 				newList[#newList+1] = {cat = module.options.CATEGORIES_VIS[ cats[i] ] and module.options.CATEGORIES_VIS[ cats[i] ].name or cats[i]}
 				local count = 0
-
 				for j=1,#list do
 					for cat in string.gmatch(list[j][2], "[^,]+") do
 						if cat == cats[i] then
@@ -7373,41 +6940,33 @@ function module.options:Load()
 							break
 						end
 					end
-				end
 
+				end
 				if count == 0 then
 					tremove(newList,#newList)
 				end
 			end
-
 			if not self.search then
 				newList[#newList+1] = {isAddButton = true}
 			end
-
 			list = newList
 		end
-
 		self.list = list
 		self.extraData = extraData
-
 		if self.sortByCol then
 			self.sortByCol = nil
 			local p = 0
 			local colData = {}
-
 			for i=1,#list do
 				local data = list[i]
-
 				if data[1] then
 					local col = VMRT.ExCD2.CDECol[data[1]..";1"] or module.db.def_col[data[1]..";1"] or data[3]
-
 					if extraData[i] and extraData[i].specPos then
 						col = VMRT.ExCD2.CDECol[data[1]..";"..(extraData[i].specPos)] or col
 					elseif not data[4] then
 						for j=5,8 do
 							if data[j] then
 								local newcol = VMRT.ExCD2.CDECol[data[1]..";"..(j-3)]
-
 								if newcol then
 									col = newcol
 									break
@@ -7415,57 +6974,49 @@ function module.options:Load()
 							end
 						end
 					end
-
 					colData[i] = {p + col,i}
 				else
 					p = p + 20
 					colData[i] = {p,i}
 				end
 			end
-
 			sort(colData,function(a,b) return a[1]<b[1] end)
 			local newList = {}
 			local newExtra = {}
-
 			for i=1,#colData do
 				newList[i] = list[ colData[i][2] ]
 				newExtra[i] = extraData[ colData[i][2] ]
 			end
-
 			self.list = newList
 			self.extraData = extraData
 		elseif categoryNow == "ITEMS" and #list > 0 then
 			local header = list[1]
 			tremove(list, 1)
 			local listLen = #list
-
 			for i=1,#list/2 do
 				list[i], list[listLen-i+1] = list[listLen-i+1], list[i]
 				extraData[i], extraData[listLen-i+1] = extraData[listLen-i+1], extraData[i]
 			end
-
 			tinsert(list, 1, header)
 		end
 	end
-
 	function self.list:Update()
 		local scroll = self.ScrollBar:GetValue()
-		self:SetVerticalScroll(scroll % SPELL_LINE_HEIGHT)
+		self:SetVerticalScroll(scroll % SPELL_LINE_HEIGHT) 
 		local start = floor(scroll / SPELL_LINE_HEIGHT) + 1
+
 		local list = self.list
 		local lineCount = 1
-
 		for i=start,#list do
 			local data = list[i]
 			local extraData = self.extraData[i]
 			local line = self.lines[lineCount]
 			lineCount = lineCount + 1
-
 			if not line then
 				break
 			end
-
 			local isHideMost = false
+
 			line.spec:Hide()
 			line.spec1:Hide()
 			line.spec2:Hide()
@@ -7475,10 +7026,13 @@ function module.options:Load()
 
 			if data.cat then
 				line.spellName:SetText(data.cat)
+
 				line.class:Hide()
 				line.colBack:Hide()
 				line.buttonModify:Hide()
+
 				line.data = nil
+
 				line.buttonAddBig:Hide()
 
 				if data.sortBut then
@@ -7488,9 +7042,11 @@ function module.options:Load()
 				isHideMost = true
 			elseif data.isAddButton then
 				line.spellName:SetText("")
+
 				line.class:Hide()
 				line.colBack:Hide()
 				line.buttonModify:Hide()
+
 				line.data = nil
 
 				if data.class then
@@ -7498,47 +7054,43 @@ function module.options:Load()
 				else
 					line.buttonAddBig.new_class = nil
 				end
-
 				line.buttonAddBig:Show()
+
 				isHideMost = true
 			else
 				local spellName = GetSpellName(data[1])
 				local spellTexture = GetSpellTexture(data[1])
 				line.icon:SetTexture(data.icon or spellTexture)
 				line.spellName:SetText(spellName or "Removed spell #"..data[1])
+
 				line.tooltipFrame.link = nil
 				line.isItem = nil
-
 				if strsplit(",",data[2]) == "ITEMS" then
 					for itemID,itemSpellID in pairs(module.db.itemsToSpells) do
 						if itemSpellID == data[1] then
 							local itemName,_,itemQuality = GetItemInfo(itemID)
-
 							if itemName then
 								line.spellName:SetText((itemQuality and ITEM_QUALITY_COLORS[itemQuality] and ITEM_QUALITY_COLORS[itemQuality].hex or "")..itemName)
 							end
-
 							local itemTexture = select(5,GetItemInfoInstant(itemID))
 							line.icon:SetTexture(itemTexture)
 							line.tooltipFrame.link = "item:"..itemID
 							break
 						end
 					end
-
 					line.isItem = true
 				end
 
 				local class,specPos = nil
 				local dataSpecs = 0
-
 				for cat in string.gmatch(data[2], "[^,]+") do
 					if ExRT.GDB.ClassID[cat] then
 						class = cat
 						break
 					end
 				end
-
 				local cR,cG,cB = ExRT.F.classColorNum(class)
+
 				line.backClassColorR = cR
 				line.backClassColorG = cG
 				line.backClassColorB = cB
@@ -7551,26 +7103,22 @@ function module.options:Load()
 						line.class:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
 						line.class:SetTexCoord(unpack(CLASS_ICON_TCOORDS[class]))
 					end
-
 					line.class:Show()
+
 					local specs = ExRT.GDB.ClassSpecializationList[class]
 					local specID = nil
-
 					for j=4,4+#specs do
 						if data[j] then
 							dataSpecs = dataSpecs + 1
 							specID = specs[j-4]
 						end
 					end
-
 					if data[4] and (not ExRT.isClassic or ExRT.isMoP) then
 						dataSpecs = #specs
 					end
-
 					line.colExpand.specs = {}
 					line.colExpand.specsPos = {}
 					local specIcon = 1
-
 					for j=5,4+#specs do
 						if data[j] or data[4] then
 							line.colExpand.specs[#line.colExpand.specs+1] = specs[j-4]
@@ -7578,7 +7126,6 @@ function module.options:Load()
 
 							if data[j] then
 								local icon = line["spec"..specIcon]
-
 								if icon then
 									icon:SetTexture(ExRT.GDB.ClassSpecializationIcons[ specs[j-4] ])
 									icon:Show()
@@ -7587,12 +7134,10 @@ function module.options:Load()
 							end
 						end
 					end
-
 					if dataSpecs > 1 then
 						line.colBack:Show()
 					else
 						line.colBack:Hide()
-
 						if specID then
 							line.spec:SetTexture(ExRT.GDB.ClassSpecializationIcons[specID])
 							line.spec:Show()
@@ -7601,7 +7146,6 @@ function module.options:Load()
 							line.spec:Hide()
 						end
 					end
-
 					for j=4,4+#specs do
 						if data[j] then
 							specPos = j - 3
@@ -7612,7 +7156,6 @@ function module.options:Load()
 					line.class:Hide()
 					line.colBack:Hide()
 				end
-
 				line.data_class = class
 
 				if module.db.spell_isPetAbility[ data[1] ] then
@@ -7621,59 +7164,46 @@ function module.options:Load()
 				end
 
 				local covenantID = module.db.spell_covenant[ data[1] ]
-
 				if covenantID then
 					local texture = covenantID == 1 and "shadowlands-landingbutton-kyrian-up" or
 							covenantID == 2 and "shadowlands-landingbutton-venthyr-up" or
 							covenantID == 3 and "shadowlands-landingbutton-NightFae-up" or
 							covenantID == 4 and "shadowlands-landingbutton-necrolord-up"
-
 					if texture then
 						line.spec:SetAtlas(texture)
 						line.spec:Show()
 					end
 				end
 
-				for j=1,4 do
+				for j=1,4 do 
 					line.col.ThumbBySpec[j]:Hide()
 				end
-
 				local colDefStr = data[1]..";"..(specPos or 1)
 				local col = VMRT.ExCD2.CDECol[colDefStr] or module.db.def_col[colDefStr] or data[3]
-
 				if extraData and extraData.specPos then
 					local specPos = extraData.specPos
 					col = VMRT.ExCD2.CDECol[data[1]..";"..specPos] or col or data[3]
 				end
-
 				local defCol = col
 				line.col.keystr = colDefStr
-
 				if dataSpecs > 1 then
 					line.col.keystr = {}
 					local updateCol = data[4]
-
 					if updateCol then
 						line.col.keystr[#line.col.keystr+1] = colDefStr
 					end
-
 					local miniIcon = {}
-
 					for j=5,8 do
 						if data[j] or (data[4] and ExRT.GDB.ClassSpecializationList[class][j-4]) then
 							local str = data[1]..";"..(j-3)
 							line.col.keystr[#line.col.keystr+1] = str
-
 							if not updateCol and VMRT.ExCD2.CDECol[str] then
 								updateCol = true
 								col = VMRT.ExCD2.CDECol[str]
 							end
-
 							local specs = ExRT.GDB.ClassSpecializationList[class]
-
 							if specs then
 								local p = VMRT.ExCD2.CDECol[str] or VMRT.ExCD2.CDECol[data[1]..";1"] or module.db.def_col[str] or module.db.def_col[data[1]..";1"] or data[3]
-
 								if p ~= defCol then
 									local t = line.col.ThumbBySpec[j-4]
 									t:SetPoint("CENTER",line.col,"LEFT",7 + (line.col:GetWidth() - 14) / 9 * (p-1),miniIcon[p] == 1 and -5 or miniIcon[p] == 2 and 5 or 0)
@@ -7685,31 +7215,28 @@ function module.options:Load()
 						end
 					end
 				end
-
 				if extraData and extraData.specPos then
 					local specPos = extraData.specPos
 					col = VMRT.ExCD2.CDECol[data[1]..";"..specPos] or col or data[3]
 					line.col.keystr = data[1]..";"..specPos
 				end
-
 				line.col.lock = true
 				line.col:SetTo(col)
 				line.col.lock = false
+
 				line.prior.lock = true
 				line.prior:SetTo(VMRT.ExCD2.Priority[ data[1] ] or 50)
 				line.prior.lock = false
-				local first = nil
 
+				local first = nil
 				for j=4,4+4 do
 					if data[j] then
 						first = data[j]
 						break
 					end
 				end
-
 				if first then
 					line.cd:SetFormattedText("%d:%02d",first[2]/60,first[2]%60)
-
 					if first[3] > 0 then
 						line.dur:SetFormattedText("%d:%02d",first[3]/60,first[3]%60)
 					else
@@ -7721,15 +7248,14 @@ function module.options:Load()
 				end
 
 				local findUserCat = false
-
 				for cat in string.gmatch(data[2], "[^,]+") do
 					if cat == "USER" then
 						findUserCat = true
 						break
 					end
 				end
-
 				line.buttonModify:SetShown(findUserCat)
+
 				line.buttonAddBig:Hide()
 
 				if spellName then
@@ -7737,7 +7263,6 @@ function module.options:Load()
 				else
 					line.chk.disabled = true
 				end
-
 				line.chk:SetChecked(VMRT.ExCD2.CDE[ data[1] ])
 				line.chk:UpdateColors()
 
@@ -7746,11 +7271,10 @@ function module.options:Load()
 				else
 					line.starBut:Update(1)
 				end
-
 				line.starBut:SetShown(not findUserCat)
+
 				line.data = data
 			end
-
 			line.icon:SetShown(not isHideMost)
 			line.icon.border_top:SetShown(not isHideMost)
 			line.icon.border_bottom:SetShown(not isHideMost)
@@ -7763,168 +7287,139 @@ function module.options:Load()
 			line.cd:SetShown(not isHideMost)
 			line.dur:SetShown(not isHideMost)
 			line.tooltipFrame:SetShown(not isHideMost)
+
 			line:Show()
 		end
-
 		for i=lineCount,#self.lines do
 			self.lines[i]:Hide()
 		end
-
 		self:Height(SPELL_LINE_HEIGHT * #list)
 	end
-
 	self.list.ScrollBar.slider:SetScript("OnValueChanged", function(self)
 		self:GetParent():GetParent():Update()
 		self:UpdateButtons()
 	end)
 
 	self.searchEditBox = ELib:Edit(self.tab.tabs[1]):Point("TOPLEFT",400,18):Size(140,16):AddSearchIcon():OnChange(function (self,isUser)
-
 		if not isUser then
 			return
 		end
-
 		local text = self:GetText():lower()
-
 		if text == "" then
 			text = nil
 		end
-
 		module.options.list.search = text
 
 		if self.scheduledUpdate then
 			return
 		end
-
 		self.scheduledUpdate = C_Timer.NewTimer(.3,function()
 			self.scheduledUpdate = nil
 			module.options.list:UpdateDB(module.options.list.current)
 			module.options.list:Update()
 		end)
 	end):Tooltip(SEARCH)
-
 	self.searchEditBox:SetTextColor(0,1,0,1)
+
 	self.addModSpellFrame = ELib:Popup():Size(570,300)
+
 	self.addModSpellFrame.Save = ELib:Button(self.addModSpellFrame,L.BossmodsKromogSetupsSave):Size(558,20):Point("BOTTOM",0,1):OnClick(function(self)
 		local parent = self:GetParent()
 		local data = parent.data
-
 		if not data then
 			return
 		end
-
 		for i=4,8 do
 			if data[i] and data[i][1] == 0 then
 				data[i] = nil
 			end
 		end
-
 		if data[1] == 0 then
 			return
 		end
-
 		if data[2] and strsplit(",",data[2]) == "ITEMS" and not data.itemID then
 			return
 		end
-
 		if data[4] or data[5] or data[6] or data[7] or data[8] then
 			local isNew = true
 			local AllSpells = module.options:GetAllSpells(true)
-
 			for _,line in pairs(AllSpells) do
 				if line == data then
 					isNew = false
 					break
 				end
 			end
-
 			if isNew then
 				VMRT.ExCD2.userDB[#VMRT.ExCD2.userDB+1] = data
 			end
-
 			module.options.list:UpdateDB(module.options.list.current)
 			module.options.list:Update()
+
 			module:UpdateSpellDB(true)
 		end
 
 		parent:Hide()
 	end)
-
 	function self.addModSpellFrame.Save:Check()
 		local parent = self:GetParent()
 		local data = parent.data
 		local spellID = data[1]
-
 		if not GetSpellName(spellID) then
 			self:Disable()
 			parent.spellIDIcon:ColorBorder(true)
-
 			return
 		end
-
 		if data[2] and strsplit(",",data[2]) == "ITEMS" and not data.itemID then
 			self:Disable()
 			parent.itemToSpell:ColorBorder(true)
-
 			return
 		end
-
 		local AllSpells = module.options:GetAllSpells(true)
-
 		for _,line in pairs(AllSpells) do
 			if line[1] == spellID and line ~= parent.data then
 				self:Disable()
 				parent.spellIDIcon:ColorBorder(true)
-
 				return
 			end
 		end
-
 		parent.spellIDIcon:ColorBorder()
 		parent.itemToSpell:ColorBorder()
 		self:Enable()
 	end
-
 	self.addModSpellFrame:SetScript("OnHide",function(self)
 	end)
 
 	self.addModSpellFrame.spellIDIcon = ELib:Edit(self.addModSpellFrame):Size(180,20):Point("TOPLEFT",150,-50):LeftText("Spell ID (for icon):"):OnChange(function(self,isUser)
 		local text = self:GetText() or ""
-
 		if not tonumber(text) then
 			text = "0"
 		end
-
 		local spellID = tonumber(text)
 		local parent = self:GetParent()
-
 		if isUser then
 			parent.data[1] = spellID
 		end
-
 		parent.Save:Check()
+
 		local spellName,_,spellIcon = GetSpellInfo(spellID)
 		self.RightText:SetText((spellIcon and "|T"..spellIcon..":20|t " or "")..(spellName or ""))
 	end):Tooltip(function(self)
 		local parent = self:GetParent()
 		local spellID = parent.data[1]
-
 		if not spellID or not GetSpellName(spellID) then
 			return "Spell does not exist"
 		end
-
 		local AllSpells = module.options:GetAllSpells(true)
-
 		for _,line in pairs(AllSpells) do
 			if line[1] == spellID and line ~= parent.data then
 				return "Spell already found in cooldowns list"
 			end
 		end
 	end)
-
 	self.addModSpellFrame.spellIDIcon.leftText:Color():Shadow()
 	self.addModSpellFrame.spellIDIcon.RightText = ELib:Text(self.addModSpellFrame.spellIDIcon,"",12):Point("LEFT",self.addModSpellFrame.spellIDIcon,"RIGHT",5,0):Color():Shadow()
-	self.addModSpellFrame.chkSpellIsTalent = ELib:Check(self.addModSpellFrame,L.cd2SpellIsTalent):Tooltip(L.cd2SpellIsTalentTip):Point(150,-100):OnClick(function(self)
+
+	self.addModSpellFrame.chkSpellIsTalent = ELib:Check(self.addModSpellFrame,L.cd2SpellIsTalent):Tooltip(L.cd2SpellIsTalentTip):Point(150,-100):OnClick(function(self) 
 		local parent = self:GetParent()
 		parent.data.isTalent = self:GetChecked()
 		parent.Save:Check()
@@ -7932,11 +7427,9 @@ function module.options:Load()
 
 	self.addModSpellFrame.customIcon = ELib:Edit(self.addModSpellFrame):Size(180,20):Point("TOPLEFT",150,-75):LeftText("Custom icon:"):OnChange(function(self,isUser)
 		local text = self:GetText() or ""
-
 		if text:trim() == "" then
 			text = nil
 		end
-
 		if isUser then
 			local parent = self:GetParent()
 			parent.data.icon = text
@@ -7944,7 +7437,6 @@ function module.options:Load()
 
 		self.RightText:SetText((text and "|T"..text..":20|t " or ""))
 	end):Tooltip("Icon ID or icon path.\nLeave empty to use icon from item or spell")
-
 	self.addModSpellFrame.customIcon.leftText:Color():Shadow()
 	self.addModSpellFrame.customIcon.RightText = ELib:Text(self.addModSpellFrame.customIcon,"",12):Point("LEFT",self.addModSpellFrame.customIcon,"RIGHT",5,0):Color():Shadow()
 
@@ -7952,12 +7444,10 @@ function module.options:Load()
 		local text = self:GetText() or ""
 		self.data[1] = tonumber(text) or 0
 	end
-
 	local function addModSpellFrameEditCD(self)
 		local text = self:GetText() or ""
 		self.data[2] = tonumber(text) or 0
 	end
-
 	local function addModSpellFrameEditDur(self)
 		local text = self:GetText() or ""
 		self.data[3] = tonumber(text) or 0
@@ -7966,19 +7456,23 @@ function module.options:Load()
 	for i=1,5 do
 		self.addModSpellFrame["spellIDCLEU"..i] = ELib:Edit(self.addModSpellFrame):Size(180,20):Point("TOPLEFT",150,-150-(i-1)*25):OnChange(addModSpellFrameEditCLEU):Tooltip("Leave empty for ignoring"):LeftText("")
 		self.addModSpellFrame["spellIDCLEU"..i].leftText:Color():Shadow()
+
 		self.addModSpellFrame["cd"..i] = ELib:Edit(self.addModSpellFrame):Size(100,20):Point("LEFT",self.addModSpellFrame["spellIDCLEU"..i],"RIGHT",10,0):OnChange(addModSpellFrameEditCD)
+
 		self.addModSpellFrame["dur"..i] = ELib:Edit(self.addModSpellFrame):Size(100,20):Point("LEFT",self.addModSpellFrame["cd"..i],"RIGHT",10,0):OnChange(addModSpellFrameEditDur)
 	end
-
 	self.addModSpellFrame.spellIDCLEUtext = ELib:Text(self.addModSpellFrame,"Spell ID (for combat log event)",12):Point("BOTTOM",self.addModSpellFrame.spellIDCLEU1,"TOP",0,2):Color():Shadow()
 	self.addModSpellFrame.cdtext = ELib:Text(self.addModSpellFrame,L.cd2EditBoxCDTooltip,12):Point("BOTTOM",self.addModSpellFrame.cd1,"TOP",0,2):Color():Shadow()
 	self.addModSpellFrame.durtext = ELib:Text(self.addModSpellFrame,L.cd2EditBoxDurationTooltip,12):Point("BOTTOM",self.addModSpellFrame.dur1,"TOP",0,2):Color():Shadow()
+
 	self.addModSpellFrame.dropDown = ELib:DropDown(self.addModSpellFrame,200,10):Size(180):Point("TOPLEFT",150,-25)
 	self.addModSpellFrame.dropDown.LeftText = ELib:Text(self.addModSpellFrame.dropDown,L.cd2Class..":",12):Point("RIGHT",self.addModSpellFrame.dropDown,"LEFT",-5,0):Color():Shadow()
 
 	function self.addModSpellFrame.dropDown:SetValue(newValue)
 		ELib:DropDownClose()
+
 		module.options.addModSpellFrame.data[2] = newValue .. ",USER"
+
 		module.options.addModSpellFrame:Update()
 	end
 
@@ -7991,7 +7485,6 @@ function module.options:Load()
 			arg1 = class,
 		}
 	end
-
 	if ExRT.isClassic then
 		tremove(self.addModSpellFrame.dropDown.List, 12)
 		if not ExRT.isMoP then tremove(self.addModSpellFrame.dropDown.List, 10) end
@@ -8011,31 +7504,34 @@ function module.options:Load()
 		arg1 = "OTHER",
 	}
 	self.addModSpellFrame.dropDown.Lines = #self.addModSpellFrame.dropDown.List
+
 	self.addModSpellFrame.Delete = ELib:Button(self.addModSpellFrame,DELETE):Size(100,20):Point("LEFT",self.addModSpellFrame.dropDown,"RIGHT",50,0):OnClick(function(self)
 		local parent = self:GetParent()
 		local data = parent.data
-
 		for i=1,#VMRT.ExCD2.userDB do
 			if data == VMRT.ExCD2.userDB[i] then
 				tremove(VMRT.ExCD2.userDB, i)
 				break
 			end
 		end
-
 		parent.data = nil
+
 		module.options.list:UpdateDB(module.options.list.current)
 		module.options.list:Update()
+
 		module:UpdateSpellDB(true)
+
 		parent:Hide()
 	end)
 
 	self.addModSpellFrame.itemToSpell = ELib:Edit(self.addModSpellFrame,nil,true):Size(180,20):Point("LEFT",self.addModSpellFrame["spellIDCLEU4"],"LEFT",0,0):OnChange(function(self,isUser)
 		local parent = self:GetParent()
 		local data = parent.data
+
 		self.RightText:SetText("")
 		local itemID = tonumber(self:GetText() or "")
-		local class = strsplit(",",module.options.addModSpellFrame.data[2])
 
+		local class = strsplit(",",module.options.addModSpellFrame.data[2])
 		if class ~= "OTHER" then
 			data.itemID = itemID
 			parent.Save:Check()
@@ -8044,27 +7540,21 @@ function module.options:Load()
 		if itemID then
 			local itemName, _, _, _, _, _, _, _, _, itemIcon = GetItemInfo(itemID)
 			local _, spellID = GetItemSpell(itemID)
-
 			if itemName then
 				if spellID then
 					self.RightText:SetText("SpellID: "..spellID.." (for item "..(itemIcon and "|T"..itemIcon..":20|t" or "")..itemName..")")
-
 					return
 				end
-
 				self.RightText:SetText("No spell found for item "..(itemIcon and "|T"..itemIcon..":20|t" or "")..itemName)
-
 				return
 			end
-
 			self.RightText:SetText("No item found")
 		end
-	end):LeftText("Item ID:"):Run(function(self)
-		self.leftText:Color()
+	end):LeftText("Item ID:"):Run(function(self) 
+		self.leftText:Color() 
 		self.RightText = ELib:Text(self,"",12):Point("TOPLEFT",self,"BOTTOMLEFT",3,-3):Color():Shadow()
 	end):Tooltip(function()
 		local class = strsplit(",",module.options.addModSpellFrame.data[2])
-
 		if class == "OTHER" then
 			return "This field is only for helping to find out spell id for usable item."
 		end
@@ -8074,8 +7564,8 @@ function module.options:Load()
 		local data = self.data
 		self.spellIDIcon:SetText(data[1])
 		self.chkSpellIsTalent:SetChecked(data.isTalent)
-		local class = "OTHER"
 
+		local class = "OTHER"
 		for i=1,#self.dropDown.List do
 			if strsplit(",",data[2]) == self.dropDown.List[i].arg1 then
 				self.dropDown:SetText(self.dropDown.List[i].text)
@@ -8085,11 +7575,9 @@ function module.options:Load()
 		end
 
 		local specList = (not ExRT.isClassic or ExRT.isMoP) and module.db.specByClass[class] or {0}
-
 		for i=1,#specList do
 			local specID = specList[i]
-			local icon
-
+			local icon 
 			if module.db.specIcons[specID] then
 				icon = "|T".. module.db.specIcons[specID] ..":20|t"
 			else
@@ -8097,19 +7585,21 @@ function module.options:Load()
 			end
 
 			self["spellIDCLEU"..i]:LeftText((icon or "").." |c"..ExRT.F.classColor(class)..L.specLocalizate[module.db.specInLocalizate[specID]])
+
 			local dataSpec = data[3+i] or {0,0,0}
 			data[3+i] = dataSpec
 			self["spellIDCLEU"..i]:SetText(dataSpec[1])
 			self["cd"..i]:SetText(dataSpec[2])
 			self["dur"..i]:SetText(dataSpec[3])
+
 			self["spellIDCLEU"..i].data = dataSpec
 			self["cd"..i].data = dataSpec
 			self["dur"..i].data = dataSpec
+
 			self["spellIDCLEU"..i]:Show()
 			self["cd"..i]:Show()
 			self["dur"..i]:Show()
 		end
-
 		for i=#specList+1,5 do
 			self["spellIDCLEU"..i]:Hide()
 			self["cd"..i]:Hide()
@@ -8123,51 +7613,53 @@ function module.options:Load()
 		self.customIcon:SetShown(true)
 		self.chkSpellIsTalent:SetShown(class ~= "ITEMS")
 		self.spellIDIcon:LeftText(class == "ITEMS" and "Spell ID (for options):" or "Spell ID (for icon):")
+
 		self.Save:Check()
+
 		local isNew = true
 		local AllSpells = module.options:GetAllSpells(true)
-
 		for _,line in pairs(AllSpells) do
 			if line == data then
 				isNew = false
 				break
 			end
 		end
-
 		self.Delete:SetShown(not isNew)
 	end
 
 	self.addModSpellFrame.OnShow = function(self)
 		local data = self.data
-
 		if not data then
 			data = {0,"OTHER,USER",1,{0,0,0}}
-
 			if self.new_class then
 				data[2] = self.new_class..",USER"
 				self.new_class = nil
 			end
-
 			self.data = data
 		end
-
 		self:Update()
 	end
 
 	self.categories:Update()
 	self.categories.buttons[1]:Click()
+
 	self.optColHeader = ELib:Text(self.tab.tabs[2],L.cd2ColSet):Size(560,20):Point(15+80,-8)
+
 	local currColOpt = {}
 
 	function self:selectColumnTab()
 		local i = self and self.colID or module.options.optColTabs.selected
 		module.options.optColTabs.selected = i
 		module.options.optColTabs:UpdateTabs()
+
 		local isGeneralTab = i == (module.db.maxColumns + 1)
+
 		local optColSet = module.options.optColSet
 		local defOpt = module.db.colsDefaults
 		local VColOpt = VMRT.ExCD2.colSet[i]
+
 		optColSet.superTabFrame:Show()
+
 		optColSet.LOCK = true
 		currColOpt = {}
 
@@ -8179,11 +7671,12 @@ function module.options:Load()
 			VColOpt.textGeneral = nil
 			VColOpt.methodsGeneral = nil
 		end
-
 		optColSet.superTabFrame.list.LDisabled[10] = isGeneralTab
 		optColSet.superTabFrame.list:Update()
+
 		optColSet.chkEnable:SetChecked(VColOpt.enabled)
 		optColSet.chkGeneral:SetChecked(VColOpt.frameGeneral)
+
 		optColSet.sliderLinesNum:SetValue(VColOpt.frameLines or defOpt.frameLines)
 		optColSet.sliderAlpha:SetValue(VColOpt.frameAlpha or defOpt.frameAlpha)
 		optColSet.sliderScale:SetValue(VColOpt.frameScale or defOpt.frameScale)
@@ -8192,12 +7685,12 @@ function module.options:Load()
 		optColSet.sliderBetweenLines:SetValue(VColOpt.frameBetweenLines or defOpt.frameBetweenLines)
 		optColSet.sliderBlackBack:SetValue(VColOpt.frameBlackBack or defOpt.frameBlackBack)
 		optColSet.dropDownStrata:SetText(VColOpt.frameStrata or defOpt.frameStrata)
-
 		if VColOpt.ATF and not VColOpt.frameStrata then
 			optColSet.dropDownStrata:SetText("Auto")
 		end
 
 		optColSet.chkGeneral:doAlphas()
+
 		optColSet.sliderHeight:SetValue(VColOpt.iconSize or defOpt.iconSize)
 		optColSet.chkGray:SetChecked(VColOpt.iconGray)
 		optColSet.chkCooldown:SetChecked(VColOpt.methodsCooldown)
@@ -8211,30 +7704,26 @@ function module.options:Load()
 			local defIconPos = VColOpt.iconPosition or defOpt.iconPosition
 			optColSet.dropDownIconPos:SetText( optColSet.dropDownIconPos.PosNames[defIconPos])
 		end
-
 		if optColSet.dropDownCooldownGlowType.List[ VColOpt.iconGlowType or 1 ] then
 			optColSet.dropDownCooldownGlowType:SetText(optColSet.dropDownCooldownGlowType.List[ VColOpt.iconGlowType or 1 ].text)
 		end
 
 		optColSet.chkGeneralIcons:doAlphas()
+
 		do
 			local texturePos = nil
-
 			for j=1,#ExRT.F.textureList do
 				if ExRT.F.textureList[j] == (VColOpt.textureFile or ExRT.F.barImg) then
 					texturePos = j
 					break
 				end
 			end
-
 			if not texturePos and VColOpt.textureFile then
 				texturePos = select(3,string.find(VColOpt.textureFile,"\\([^\\]*)$"))
 			end
-
 			texturePos = texturePos or "Standart"
 			optColSet.dropDownTexture:SetText(L.cd2OtherSetTexture.." ["..texturePos.."]")
 		end
-
 		optColSet.colorPickerBorder.color:SetColorTexture(VColOpt.textureBorderColorR or defOpt.textureBorderColorR,VColOpt.textureBorderColorG or defOpt.textureBorderColorG,VColOpt.textureBorderColorB or defOpt.textureBorderColorB, VColOpt.textureBorderColorA or defOpt.textureBorderColorA)
 		optColSet.sliderBorderSize:SetValue(VColOpt.textureBorderSize or defOpt.textureBorderSize)
 		optColSet.chkAnimation:SetChecked(VColOpt.textureAnimation)
@@ -8242,30 +7731,30 @@ function module.options:Load()
 		optColSet.chkSmoothAnimation:SetChecked(VColOpt.textureSmoothAnimation)
 		optColSet.sliderSmoothAnimationDuration:SetValue(VColOpt.textureSmoothAnimationDuration or defOpt.textureSmoothAnimationDuration)
 		optColSet.chkGeneralColorize:SetChecked(VColOpt.textureGeneral)
+
 		optColSet.chkGeneralColorize:doAlphas()
+
 		do
 			local FontNameForDropDown = select(3,string.find(VColOpt.fontName or defOpt.fontName,"\\([^\\]*)$"))
 			optColSet.dropDownFont:SetText( (FontNameForDropDown or VColOpt.fontName or defOpt.fontName or "?") )
 		end
-
 		optColSet.sliderFont:SetValue(VColOpt.fontSize or defOpt.fontSize)
 		optColSet.chkFontOutline:SetChecked(VColOpt.fontOutline)
 		optColSet.chkFontShadow:SetChecked(VColOpt.fontShadow)
 		do
 			optColSet.chkFontOtherAvailable:SetChecked(VColOpt.fontOtherAvailable)
 			module.options.fontOtherAvailable(VColOpt.fontOtherAvailable)
-
 			if VColOpt.fontOtherAvailable then
 				optColSet.nowFont = "fontLeft"
 			else
 				optColSet.nowFont = "font"
 			end
-
 			optColSet.fontsTab.selectFunc(optColSet.fontsTab.tabs[1].button)
 		end
-
 		optColSet.chkGeneralFont:SetChecked(VColOpt.fontGeneral)
+
 		optColSet.chkGeneralFont:doAlphas()
+
 		optColSet.textLeftTemEdit:SetText(VColOpt.textTemplateLeft or defOpt.textTemplateLeft)
 		optColSet.textRightTemEdit:SetText(VColOpt.textTemplateRight or defOpt.textTemplateRight)
 		optColSet.textCenterTemEdit:SetText(VColOpt.textTemplateCenter or defOpt.textTemplateCenter)
@@ -8275,34 +7764,36 @@ function module.options:Load()
 			local deftextIconCDStyle = VColOpt.textIconCDStyle or defOpt.textIconCDStyle
 			optColSet.dropDownIconCDStyle:SetText(optColSet.dropDownIconCDStyle.Styles[deftextIconCDStyle])
 		end
-
 		optColSet.chkShowTargetName:SetChecked(VColOpt.textShowTargetName)
+
 		optColSet.chkGeneralText:SetChecked(VColOpt.textGeneral)
+
 		optColSet.chkGeneralText:doAlphas()
+
 		optColSet.chkShowOnlyOnCD:SetChecked(VColOpt.methodsShownOnCD)
 		optColSet.chkBotToTop:SetChecked(VColOpt.frameAnchorBottom)
 		optColSet.chkRightToLeft:SetChecked(VColOpt.frameAnchorRightToLeft)
 		optColSet.chkTopBottomCol:SetChecked(VColOpt.frameAnchorTopBottomCol)
+
 		optColSet.chkGeneralMethods:SetChecked(VColOpt.methodsGeneral)
 		do
 			local defStyleAnimation = VColOpt.methodsStyleAnimation or defOpt.methodsStyleAnimation
 			optColSet.dropDownStyleAnimation:SetText( optColSet.dropDownStyleAnimation.Styles[defStyleAnimation])
 			local defTimeLineAnimation = VColOpt.methodsTimeLineAnimation or defOpt.methodsTimeLineAnimation
 			optColSet.dropDownTimeLineAnimation:SetText(optColSet.dropDownTimeLineAnimation.Styles[defTimeLineAnimation])
+
 			local defSortingRules = VColOpt.methodsSortingRules or defOpt.methodsSortingRules
 			optColSet.dropDownSortingRules:SetText(optColSet.dropDownSortingRules.Rules[defSortingRules])
-			local ClickModText
 
-			for i=1,#optColSet.dropDownLineClickMod.Mods,2 do
+			local ClickModText
+			for i=1,#optColSet.dropDownLineClickMod.Mods,2 do 
 				if optColSet.dropDownLineClickMod.Mods[i+1] == VColOpt.methodsLineClickMod then
 					ClickModText = optColSet.dropDownLineClickMod.Mods[i]
 					break
 				end
 			end
-
 			optColSet.dropDownLineClickMod:SetText(ClickModText or optColSet.dropDownLineClickMod.Mods[1])
 		end
-
 		optColSet.chkIconTooltip:SetChecked(VColOpt.methodsIconTooltip)
 		optColSet.chkLineClick:SetChecked(VColOpt.methodsLineClick)
 		optColSet.chkLineClickWhisper:SetChecked(VColOpt.methodsLineClickWhisper)
@@ -8319,11 +7810,15 @@ function module.options:Load()
 		optColSet.chkCDOnlyTimer:SetChecked(VColOpt.methodsCDOnlyTime)
 		optColSet.chkTextIgnoreActive:SetChecked(VColOpt.methodsTextIgnoreActive)
 		optColSet.chkShowOnlyNotOnCD:SetChecked(VColOpt.methodsOnlyNotOnCD)
+
 		optColSet.chkGeneralMethods:doAlphas()
+
 		optColSet.blacklistEditBox.EditBox:SetText(VColOpt.blacklistText or defOpt.blacklistText)
 		optColSet.whitelistEditBox.EditBox:SetText(VColOpt.whitelistText or defOpt.whitelistText)
 		optColSet.chkGeneralBlackList:SetChecked(VColOpt.blacklistGeneral)
+
 		optColSet.chkGeneralBlackList:doAlphas()
+
 		optColSet.chkVisibilityPartyTypeAlways:SetChecked(not VColOpt.visibilityPartyType)
 		optColSet.chkVisibilityPartyTypeParty:SetChecked(VColOpt.visibilityPartyType == 1)
 		optColSet.chkVisibilityPartyTypeRaid:SetChecked(VColOpt.visibilityPartyType == 2)
@@ -8334,6 +7829,7 @@ function module.options:Load()
 		optColSet.chkVisibilityZoneRaid:SetChecked(not VColOpt.visibilityDisableRaid)
 		optColSet.chkVisibilityZoneOutdoor:SetChecked(not VColOpt.visibilityDisableWorld)
 		optColSet.chkGeneralVisibility:SetChecked(VColOpt.visibilityGeneral)
+
 		optColSet.chkGeneralVisibility:doAlphas()
 
 		if not isGeneralTab then
@@ -8352,6 +7848,7 @@ function module.options:Load()
 
 		optColSet.chkEnable:SetShown(not isGeneralTab)
 		optColSet.chkGeneral:SetShown(not isGeneralTab)
+
 		optColSet.chkGeneralIcons:SetShown(not isGeneralTab)
 		optColSet.chkGeneralColorize:SetShown(not isGeneralTab)
 		optColSet.chkGeneralFont:SetShown(not isGeneralTab)
@@ -8359,6 +7856,7 @@ function module.options:Load()
 		optColSet.chkGeneralMethods:SetShown(not isGeneralTab)
 		optColSet.chkGeneralVisibility:SetShown(not isGeneralTab)
 		optColSet.chkGeneralBlackList:SetShown(not isGeneralTab)
+
 		module.options.showColorFrame(module.options.colorSetupFrame)
 
 		if self then
@@ -8384,41 +7882,40 @@ function module.options:Load()
 	self.optColSet = {}
 	do
 		local tmpArr = {}
-
 		for i=1,module.db.maxColumns do
 			tmpArr[i] = tostring(i)
 		end
-
 		tmpArr[module.db.maxColumns+1] = L.cd2GeneralSet
 		tmpArr[#tmpArr+1] = ADVANCED_LABEL
 		tmpArr[#tmpArr+1] = L.Profiles
 		self.optColTabs = ELib:Tabs(self.tab.tabs[2],0,unpack(tmpArr)):Size(660,417):Point("TOP",0,-48):SetTo(module.db.maxColumns+1)
+
 		local profilesBut = self.optColTabs.tabs[module.db.maxColumns+3].button
 		profilesBut.colID = module.db.maxColumns+3
 		profilesBut:SetScript("OnClick", function(self)
 			module.options.optColTabs.selected = self.colID
 			module.options.optColTabs:UpdateTabs()
 			module.options.optColSet.superTabFrame:Hide()
+
 			module.options.optColSet.NavLineF.f = nil
 			module.options.optColSet.FindFrameBut:Hide()
 		end)
-
 		profilesBut:ClearAllPoints()
 		profilesBut:SetPoint("TOPRIGHT", -10, 24)
+
 		local advColBut = self.optColTabs.tabs[module.db.maxColumns+2].button
 		advColBut.colID = module.db.maxColumns+2
 		advColBut:SetScript("OnClick", function(self)
 			module.options.optColTabs.selected = self.colID
 			module.options.optColTabs:UpdateTabs()
 			module.options.optColSet.superTabFrame:Hide()
+
 			module.options.optColSet.NavLineF.f = nil
 			module.options.optColSet.FindFrameBut:Hide()
 		end)
-
 		advColBut:ClearAllPoints()
 		advColBut:SetPoint("RIGHT", profilesBut, "LEFT", 0, 0)
 	end
-
 	for i=1,module.db.maxColumns+1 do
 		self.optColTabs.tabs[i].button.colID = i
 		self.optColTabs.tabs[i].button:SetScript("OnClick", self.selectColumnTab)
@@ -8426,14 +7923,14 @@ function module.options:Load()
 
 	self.optColTabs:SetBackdropBorderColor(0,0,0,0)
 	self.optColTabs:SetBackdropColor(0,0,0,0)
+
 	self.tab.tabs[2].decorationLine = ELib:DecorationLine(self.tab.tabs[2],true,"BACKGROUND",-5):Point("TOPLEFT",self.tab.tabs[2],0,-28):Point("RIGHT",self,0,0):Size(0,20)
+
 	self.optColSet.superTabFrame = ExRT.lib:ScrollTabsFrame(self.optColTabs,L.cd2OtherSetTabNameGeneral,L.cd2OtherSetTabNameIcons,L.cd2OtherSetTabNameColors,L.cd2OtherSetTabNameFont,L.cd2OtherSetTabNameText,L.cd2OtherSetTabNameOther,L.cd2OtherSetTabNameVisibility,L.cd2OtherSetTabNameBlackList,L.cd2OtherSetTabNameTemplate,L.cd2ATF):Size(660,450):Point("TOP",0,-10)
 	self.optColSet.superTabFrame.list.LDisabled = {}
 	self.optColSet.superTabFrame.list:SetScript("OnUpdate",function(self)
-
 		for i=1,#self.List do
 			local line = self.List[i]
-
 			if line:IsMouseOver() and line.index and self.LDisabled[line.index] then
 				if not self.DisabledTooltipShowed then
 					self.DisabledTooltipShowed = true
@@ -8441,11 +7938,9 @@ function module.options:Load()
 					GameTooltip:AddLine(L.cd2ATFTooltipDisabled, 1, .3, .3)
 					GameTooltip:Show()
 				end
-
 				return
 			end
 		end
-
 		if self.DisabledTooltipShowed then
 			GameTooltip_Hide()
 			self.DisabledTooltipShowed = nil
@@ -8454,26 +7949,29 @@ function module.options:Load()
 
 	self.optColSet.NavLineF = ELib:Frame(self.optColTabs):Point("TOPLEFT",self.optColTabs,0,0):Size(1,1)
 	self.optColSet.NavLineF:Hide()
+
 	self.optColSet.NavLineF.line = self.optColSet.NavLineF:CreateLine(nil, "ARTWORK")
 	self.optColSet.NavLineF.line:SetTexture("Interface/AddOns/"..GlobalAddonName.."/media/lineGapped")
 	self.optColSet.NavLineF.line:SetVertexColor(.44,1,.50,1)
 	self.optColSet.NavLineF.line:SetThickness(10)
-	self.optColSet.NavLineF:SetScript("OnUpdate",function(self)
 
+	self.optColSet.NavLineF:SetScript("OnUpdate",function(self)
 		if not self.f then
 			return
 		end
-
 		local l1,t1 = self.f2:GetLeft(), self.f2:GetTop()
 		local s1 = self.f2:GetEffectiveScale()
 		local l2,t2 = self.f:GetLeft(), self.f:GetTop()
 		local s2 = self.f:GetEffectiveScale()
 		l1, t1 = l1*s1, t1*s1
 		l2, t2 = l2*s2, t2*s2
+
 		local s3 = UIParent:GetEffectiveScale()
 		l1, t1, l2, t2 = l1/s3, t1/s3, l2/s3, t2/s3
+
 		self.line:SetStartPoint("BOTTOMLEFT", UIParent, l1, t1)
 		self.line:SetEndPoint("BOTTOMLEFT", UIParent, l2, t2)
+
 		local t = GetTime() % 1
 		local d = 40/1024
 		self.line:SetTexCoord(d * t,(1 - d)+ t*d,0,1)
@@ -8488,37 +7986,34 @@ function module.options:Load()
 	end)
 
 	self.optColSet.NavLineF.f2 = self.optColSet.FindFrameBut
-	self.optColSet.chkEnable = ELib:Check(self.optColSet.superTabFrame.tab[1],">>>"..L.Enable.."<<<"):Point(10,-10):AddColorState():OnClick(function(self)
 
+	self.optColSet.chkEnable = ELib:Check(self.optColSet.superTabFrame.tab[1],">>>"..L.Enable.."<<<"):Point(10,-10):AddColorState():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.enabled = true
 		else
 			currColOpt.enabled = nil
 		end
-
 		module:ReloadAllSplits()
 	end):OnShow(function(self)
 		C_Timer.After(.1,function()
 			self:ColorState()
 		end)
 	end,true)
-	self.optColSet.chkGeneral = ELib:Check(self.optColSet.superTabFrame.tab[1],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 
+	self.optColSet.chkGeneral = ELib:Check(self.optColSet.superTabFrame.tab[1],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.frameGeneral = true
 		else
 			currColOpt.frameGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneral:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].frameGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.sliderLinesNum,module.options.optColSet.sliderAlpha,module.options.optColSet.sliderScale,module.options.optColSet.sliderWidth,module.options.optColSet.sliderColsInCol,module.options.optColSet.sliderBetweenLines,module.options.optColSet.sliderBlackBack,module.options.optColSet.butToCenter,module.options.optColSet.dropDownStrata,module.options.optColSet.textdropDownStrata)
 	end
 
-	self.optColSet.sliderLinesNum = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2lines):Size(400):Point("TOP",0,-50):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderLinesNum = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2lines):Size(400):Point("TOP",0,-50):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameLines = event
 		self.tooltipText = event
@@ -8526,7 +8021,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderWidth = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2width):Size(400):Point("TOP",0,-85):Range(1,400):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderWidth = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2width):Size(400):Point("TOP",0,-85):Range(1,400):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameWidth = event
 		self.tooltipText = event
@@ -8534,7 +8029,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderAlpha = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2alpha):Size(400):Point("TOP",0,-120):Range(0,100):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderAlpha = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2alpha):Size(400):Point("TOP",0,-120):Range(0,100):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameAlpha = event
 		self.tooltipText = event
@@ -8542,7 +8037,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderScale = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2scale):Size(400):Point("TOP",0,-155):Range(5,200):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderScale = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2scale):Size(400):Point("TOP",0,-155):Range(5,200):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameScale = event
 		self.tooltipText = event
@@ -8550,7 +8045,7 @@ function module.options:Load()
 		module:ReloadAllSplits("ScaleFix")
 	end)
 
-	self.optColSet.sliderColsInCol = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetColsInCol):Size(400):Point("TOP",0,-190):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderColsInCol = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetColsInCol):Size(400):Point("TOP",0,-190):Range(1,module.db.maxLinesInCol):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameColumns = event
 		self.tooltipText = event
@@ -8558,7 +8053,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderBetweenLines = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetBetweenLines):Size(400):Point("TOP",0,-225):Range(0,20):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderBetweenLines = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2ColSetBetweenLines):Size(400):Point("TOP",0,-225):Range(0,20):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameBetweenLines = event
 		self.tooltipText = event
@@ -8566,7 +8061,7 @@ function module.options:Load()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderBlackBack = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2BlackBack):Size(400):Point("TOP",0,-260):Range(0,100):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderBlackBack = ELib:Slider(self.optColSet.superTabFrame.tab[1],L.cd2BlackBack):Size(400):Point("TOP",0,-260):Range(0,100):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.frameBlackBack = event
 		self.tooltipText = event
@@ -8576,7 +8071,6 @@ function module.options:Load()
 
 	self.optColSet.dropDownStrata = ELib:DropDown(self.optColSet.superTabFrame.tab[1],230,-1):Point("TOPLEFT",198,-295):Size(230)
 	self.optColSet.textdropDownStrata = ELib:Text(self.optColSet.superTabFrame.tab[1],L.cd2ColStrata..":",11):Size(200,20):Point("TOPLEFT",27,-295)
-
 	for i,strataString in ipairs({"BACKGROUND","LOW","MEDIUM","HIGH","DIALOG","FULLSCREEN","FULLSCREEN_DIALOG","TOOLTIP","Auto"}) do
 		self.optColSet.dropDownStrata.List[i] = {
 			text = strataString,
@@ -8584,38 +8078,30 @@ function module.options:Load()
 			func = function (self,arg)
 				ELib:DropDownClose()
 				currColOpt.frameStrata = arg
-
 				if arg == "Auto" then
 					currColOpt.frameStrata = nil
 				end
-
 				module:ReloadAllSplits()
 				self:GetParent().parent:SetText(arg)
 			end,
-
 			tooltip = strataString == "Auto" and L.cd2ColStrataAutoTooltip,
 		}
 	end
-
 	function self.optColSet.dropDownStrata:PreUpdate()
-
 		for i=1,#self.List do
 			local v = self.List[i]
-
 			if v.arg1 == "Auto" then
 				if currColOpt.ATF then
 					v.isHidden = nil
 				else
 					v.isHidden = true
 				end
-
 				break
 			end
 		end
 	end
 
-	self.optColSet.butToCenter = ELib:Button(self.optColSet.superTabFrame.tab[1],L.cd2ColSetResetPos):Size(200,20):Point("TOP",0,-330):OnClick(function(self)
-
+	self.optColSet.butToCenter = ELib:Button(self.optColSet.superTabFrame.tab[1],L.cd2ColSetResetPos):Size(200,20):Point("TOP",0,-330):OnClick(function(self) 
 		if (module.db.maxColumns + 1) == module.options.optColTabs.selected then
 			module.frame:ClearAllPoints()
 			module.frame:SetPoint("CENTER",UIParent,"CENTER",0,0)
@@ -8623,9 +8109,9 @@ function module.options:Load()
 			module.frame.colFrame[module.options.optColTabs.selected]:ClearAllPoints()
 			module.frame.colFrame[module.options.optColTabs.selected]:SetPoint("CENTER",UIParent,"CENTER",0,0)
 		end
-	end)
+	end) 
 
-	self.optColSet.sliderHeight = ELib:Slider(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderHeight = ELib:Slider(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.iconSize = event
 		module:ReloadAllSplits()
@@ -8633,21 +8119,18 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.chkGray = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2graytooltip):Point(10,-110):OnClick(function(self)
-
+	self.optColSet.chkGray = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2graytooltip):Point(10,-110):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.iconGray = true
 		else
 			currColOpt.iconGray = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
 	self.optColSet.textIconPos = ELib:Text(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconPosition..":"):Size(200,20):Point(10,-85)
 	self.optColSet.dropDownIconPos = ELib:DropDown(self.optColSet.superTabFrame.tab[2],190,3):Size(200):Point(180,-85)
 	self.optColSet.dropDownIconPos.PosNames = {L.cd2OtherSetIconPositionLeft,L.cd2OtherSetIconPositionRight,L.cd2OtherSetIconPositionNo}
-
 	for i=1,#self.optColSet.dropDownIconPos.PosNames do
 		self.optColSet.dropDownIconPos.List[i] = {
 			text = self.optColSet.dropDownIconPos.PosNames[i],
@@ -8661,32 +8144,30 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkCooldown = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetMethodCooldown):Point(10,-135):OnClick(function(self)
-
+	self.optColSet.chkCooldown = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetMethodCooldown):Point(10,-135):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsCooldown = true
 		else
 			currColOpt.methodsCooldown = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkCooldownTextDef = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeDef):Point("TOPLEFT",self.optColSet.chkCooldown,25,-25):Tooltip(L.cd2ColSetCDTimeDefTooltip):OnClick(function(self)
+	self.optColSet.chkCooldownTextDef = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeDef):Point("TOPLEFT",self.optColSet.chkCooldown,25,-25):Tooltip(L.cd2ColSetCDTimeDefTooltip):OnClick(function(self) 
 		currColOpt.iconCooldownHideNumbers = nil
 		currColOpt.iconCooldownExRTNumbers = nil
 		module.options.optColSet:chkCooldownTextUpdate()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkCooldownExRTNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeExRT):Point("TOPLEFT",self.optColSet.chkCooldownTextDef,0,-25):Tooltip(L.cd2ColSetCDTimeExRTTooltip):OnClick(function(self)
+	self.optColSet.chkCooldownExRTNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.cd2ColSetCDTimeExRT):Point("TOPLEFT",self.optColSet.chkCooldownTextDef,0,-25):Tooltip(L.cd2ColSetCDTimeExRTTooltip):OnClick(function(self) 
 		currColOpt.iconCooldownHideNumbers = nil
 		currColOpt.iconCooldownExRTNumbers = true
 		module.options.optColSet:chkCooldownTextUpdate()
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkCooldownHideNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.BattleResHideTime):Point("TOPLEFT",self.optColSet.chkCooldownExRTNumbers,0,-25):Tooltip(L.BattleResHideTimeTooltip):OnClick(function(self)
+	self.optColSet.chkCooldownHideNumbers = ELib:Radio(self.optColSet.superTabFrame.tab[2],L.BattleResHideTime):Point("TOPLEFT",self.optColSet.chkCooldownExRTNumbers,0,-25):Tooltip(L.BattleResHideTimeTooltip):OnClick(function(self) 
 		currColOpt.iconCooldownHideNumbers = true
 		currColOpt.iconCooldownExRTNumbers = nil
 		module.options.optColSet:chkCooldownTextUpdate()
@@ -8696,7 +8177,6 @@ function module.options:Load()
 	self.optColSet.chkCooldownTextUpdate = function(self)
 		local v1,v2,v3
 		local currColOpt = VMRT.ExCD2.colSet[module.options.optColTabs.selected]
-
 		if currColOpt.iconCooldownExRTNumbers then
 			v3 = true
 		elseif currColOpt.iconCooldownHideNumbers then
@@ -8704,26 +8184,22 @@ function module.options:Load()
 		else
 			v1 = true
 		end
-
 		module.options.optColSet.chkCooldownTextDef:SetChecked(v1)
 		module.options.optColSet.chkCooldownHideNumbers:SetChecked(v2)
 		module.options.optColSet.chkCooldownExRTNumbers:SetChecked(v3)
 	end
 
-	self.optColSet.chkCooldownShowSwipe = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ShowEgde):Point("TOPLEFT",self.optColSet.chkCooldownHideNumbers,0,-25):OnClick(function(self)
-
+	self.optColSet.chkCooldownShowSwipe = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ShowEgde):Point("TOPLEFT",self.optColSet.chkCooldownHideNumbers,0,-25):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.iconCooldownShowSwipe = true
 		else
 			currColOpt.iconCooldownShowSwipe = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
 	self.optColSet.textGlowType = ELib:Text(self.optColSet.superTabFrame.tab[2],L.cd2GlowType):Point("TOPLEFT",self.optColSet.chkCooldownShowSwipe,0,-25):Size(0,25):Middle():Left()
 	self.optColSet.dropDownCooldownGlowType = ELib:DropDown(self.optColSet.superTabFrame.tab[2],160,4):Size(170):Point("LEFT",self.optColSet.textGlowType,"RIGHT",5,0):Tooltip(L.cd2GlowTypeTooltip)
-
 	for i=1,4 do
 		self.optColSet.dropDownCooldownGlowType.List[i] = {
 			text = i == 4 and L.NoText or i,
@@ -8737,51 +8213,42 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkShowTitles = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetShowTitles):Point("TOPLEFT",self.optColSet.chkCooldown,0,-150):OnClick(function(self)
-
+	self.optColSet.chkShowTitles = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetShowTitles):Point("TOPLEFT",self.optColSet.chkCooldown,0,-150):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.iconTitles = true
 		else
 			currColOpt.iconTitles = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkHideBlizzardEdges = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconHideBlizzardEdges):Point("TOPLEFT",self.optColSet.chkShowTitles,0,-25):OnClick(function(self)
-
+	self.optColSet.chkHideBlizzardEdges = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconHideBlizzardEdges):Point("TOPLEFT",self.optColSet.chkShowTitles,0,-25):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.iconHideBlizzardEdges = true
 		else
 			currColOpt.iconHideBlizzardEdges = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkMasque = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconMasque):Point("TOPLEFT",self.optColSet.chkHideBlizzardEdges,0,-25):OnClick(function(self)
-
+	self.optColSet.chkMasque = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetIconMasque):Point("TOPLEFT",self.optColSet.chkHideBlizzardEdges,0,-25):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.iconMasque = true
 		else
 			currColOpt.iconMasque = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralIcons = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
-
+	self.optColSet.chkGeneralIcons = ELib:Check(self.optColSet.superTabFrame.tab[2],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.iconGeneral = true
 		else
 			currColOpt.iconGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneralIcons:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].iconGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkGray,module.options.optColSet.sliderHeight,module.options.optColSet.dropDownIconPos,module.options.optColSet.chkCooldown,module.options.optColSet.chkShowTitles,module.options.optColSet.chkHideBlizzardEdges,module.options.optColSet.chkCooldownShowSwipe,module.options.optColSet.chkCooldownHideNumbers,module.options.optColSet.textIconPos, module.options.optColSet.textGlowType, module.options.optColSet.dropDownCooldownGlowType,module.options.optColSet.chkCooldownTextDef,module.options.optColSet.chkCooldownExRTNumbers,module.options.optColSet.chkMasque)
 	end
@@ -8795,7 +8262,6 @@ function module.options:Load()
 
 	self.optColSet.textDDTexture = ELib:Text(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetTexture..":"):Size(200,20):Point(10,-35)
 	self.optColSet.dropDownTexture = ELib:DropDown(self.optColSet.superTabFrame.tab[3],200,15):Size(200):Point(180,-35)
-
 	for i=1,#ExRT.F.textureList do
 		self.optColSet.dropDownTexture.List[i] = {}
 		local info = self.optColSet.dropDownTexture.List[i]
@@ -8804,54 +8270,49 @@ function module.options:Load()
 		info.arg2 = i
 		info.func = dropDownTextureButtonClick
 		info.texture = ExRT.F.textureList[i]
-		info.justifyH = "CENTER"
+		info.justifyH = "CENTER" 
 	end
-
 	for key,texture in ExRT.F.IterateMediaData("statusbar") do
 		local info = {}
 		self.optColSet.dropDownTexture.List[#self.optColSet.dropDownTexture.List+1] = info
+
 		info.text = key
 		info.arg1 = texture
 		info.arg2 = key
 		info.func = dropDownTextureButtonClick
 		info.texture = texture
-		info.justifyH = "CENTER"
+		info.justifyH = "CENTER" 
 	end
 
 	self.optColSet.textDDBorder = ELib:Text(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetBorder..":"):Size(200,20):Point(10,-65)
-	self.optColSet.sliderBorderSize = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(170):Point(180,-68):Range(0,20):OnChange(function(self,event)
+	self.optColSet.sliderBorderSize = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(170):Point(180,-68):Range(0,20):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.textureBorderSize = event
 		self.tooltipText = event
 		self:tooltipReload(self)
 		module:ReloadAllSplits()
 	end)
-
 	self.optColSet.colorPickerBorder = ExRT.lib.CreateColorPickButton(self.optColSet.superTabFrame.tab[3],20,20,nil,361,-65)
 	self.optColSet.colorPickerBorder:SetScript("OnClick",function (self)
-
 		if not ColorPickerFrame.SetupColorPickerAndShow then
 			ColorPickerFrame.previousValues = {currColOpt.textureBorderColorR or module.db.colsDefaults.textureBorderColorR,currColOpt.textureBorderColorG or module.db.colsDefaults.textureBorderColorG,currColOpt.textureBorderColorB or module.db.colsDefaults.textureBorderColorB, currColOpt.textureBorderColorA or module.db.colsDefaults.textureBorderColorA}
 			ColorPickerFrame.hasOpacity = true
 			local nilFunc = ExRT.NULLfunc
-
 			local function changedCallback(restore)
 				local newR, newG, newB, newA
-
 				if restore then
 					newR, newG, newB, newA = unpack(restore)
 				else
 					newA, newR, newG, newB = OpacitySliderFrame:GetValue(), ColorPickerFrame:GetColorRGB()
 				end
-
 				currColOpt.textureBorderColorR = newR
 				currColOpt.textureBorderColorG = newG
 				currColOpt.textureBorderColorB = newB
 				currColOpt.textureBorderColorA = newA
 				module:ReloadAllSplits()
+	
 				self.color:SetColorTexture(newR,newG,newB,newA)
 			end
-
 			ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = nilFunc, nilFunc, nilFunc
 			ColorPickerFrame.opacity = currColOpt.textureBorderColorA or module.db.colsDefaults.textureBorderColorA
 			ColorPickerFrame:SetColorRGB(currColOpt.textureBorderColorR or module.db.colsDefaults.textureBorderColorR,currColOpt.textureBorderColorG or module.db.colsDefaults.textureBorderColorG,currColOpt.textureBorderColorB or module.db.colsDefaults.textureBorderColorB)
@@ -8870,9 +8331,9 @@ function module.options:Load()
 				currColOpt.textureBorderColorB = newB
 				currColOpt.textureBorderColorA = newA
 				module:ReloadAllSplits()
+	
 				self.color:SetColorTexture(newR,newG,newB,newA)
 			end
-
 			info.cancelFunc = function()
 				local newR, newG, newB, newA = ColorPickerFrame:GetPreviousValues()
 				currColOpt.textureBorderColorR = newR
@@ -8880,59 +8341,54 @@ function module.options:Load()
 				currColOpt.textureBorderColorB = newB
 				currColOpt.textureBorderColorA = newA
 				module:ReloadAllSplits()
+	
 				self.color:SetColorTexture(newR,newG,newB,newA)
 			end
-
 			ColorPickerFrame:SetupColorPickerAndShow(info)
 		end
 	end)
 
-	self.optColSet.chkAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetAnimation):Point(10,-97):OnClick(function(self)
-
+	self.optColSet.chkAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetAnimation):Point(10,-97):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textureAnimation = true
 		else
 			currColOpt.textureAnimation = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkHideSpark = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetHideSpark):Point(200,-97):OnClick(function(self)
-
+	self.optColSet.chkHideSpark = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2OtherSetHideSpark):Point(200,-97):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textureHideSpark = true
 		else
 			currColOpt.textureHideSpark = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkSmoothAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2TextureSmoothAnim):Point(10,-122):OnClick(function(self)
-
+	self.optColSet.chkSmoothAnimation = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2TextureSmoothAnim):Point(10,-122):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textureSmoothAnimation = true
 		else
 			currColOpt.textureSmoothAnimation = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderSmoothAnimationDuration = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(140):Point("TOP",self.optColSet.chkSmoothAnimation,0,-2):Point("LEFT",self.optColSet.chkSmoothAnimation.text,"RIGHT",20,0):Range(10,200):OnChange(function(self,event)
+	self.optColSet.sliderSmoothAnimationDuration = ELib:Slider(self.optColSet.superTabFrame.tab[3],""):Size(140):Point("TOP",self.optColSet.chkSmoothAnimation,0,-2):Point("LEFT",self.optColSet.chkSmoothAnimation.text,"RIGHT",20,0):Range(10,200):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.textureSmoothAnimationDuration = event
 		module:ReloadAllSplits()
 		self.tooltipText = event / 100
 		self:tooltipReload(self)
 	end)
-
 	self.optColSet.sliderSmoothAnimationDuration.Low:SetText("0.1")
 	self.optColSet.sliderSmoothAnimationDuration.High:SetText("2")
+
 	self.colorSetupFrame = CreateFrame("Frame",nil,self.optColSet.superTabFrame.tab[3])
 	self.colorSetupFrame:SetSize(420,290)
 	self.colorSetupFrame:SetPoint("TOP",0,-135)
+
 	self.colorSetupFrame.backAlpha = ELib:Slider(self.colorSetupFrame,L.cd2OtherSetColorFrameAlpha):Size(400):Point("TOP",0,-163):Range(0,100)
 	self.colorSetupFrame.backCDAlpha = ELib:Slider(self.colorSetupFrame,L.cd2OtherSetColorFrameAlphaCD):Size(400):Point("TOP",0,-198):Range(0,100)
 	self.colorSetupFrame.backCooldownAlpha = ELib:Slider(self.colorSetupFrame,L.cd2OtherSetColorFrameAlphaCooldown):Size(400):Point("TOP",0,-233):Range(0,100)
@@ -8941,27 +8397,23 @@ function module.options:Load()
 	self.colorSetupFrame.backCooldownAlpha.inOptName = "textureAlphaCooldown"
 
 	local function colorPickerButtonClick(self)
-
 		if not ColorPickerFrame.SetupColorPickerAndShow then
 			ColorPickerFrame.previousValues = {currColOpt[self.inOptName.."R"] or module.db.colsDefaults[self.inOptName.."R"],currColOpt[self.inOptName.."G"] or module.db.colsDefaults[self.inOptName.."G"],currColOpt[self.inOptName.."B"] or module.db.colsDefaults[self.inOptName.."B"], 1}
 			local nilFunc = ExRT.NULLfunc
-
 			local function changedCallback(restore)
 				local newR, newG, newB, newA
-
 				if restore then
 					newR, newG, newB, newA = unpack(restore)
 				else
 					newA, newR, newG, newB = OpacitySliderFrame:GetValue(), ColorPickerFrame:GetColorRGB()
 				end
-
 				currColOpt[self.inOptName.."R"] = newR
 				currColOpt[self.inOptName.."G"] = newG
 				currColOpt[self.inOptName.."B"] = newB
 				module:ReloadAllSplits()
+	
 				self.color:SetColorTexture(newR,newG,newB,1)
 			end
-
 			ColorPickerFrame.func, ColorPickerFrame.opacityFunc, ColorPickerFrame.cancelFunc = nilFunc, nilFunc, nilFunc
 			ColorPickerFrame:SetColorRGB(currColOpt[self.inOptName.."R"] or module.db.colsDefaults[self.inOptName.."R"],currColOpt[self.inOptName.."G"] or module.db.colsDefaults[self.inOptName.."G"],currColOpt[self.inOptName.."B"] or module.db.colsDefaults[self.inOptName.."B"])
 			ColorPickerFrame.func, ColorPickerFrame.cancelFunc = changedCallback, changedCallback
@@ -8977,18 +8429,18 @@ function module.options:Load()
 				currColOpt[self.inOptName.."G"] = newG
 				currColOpt[self.inOptName.."B"] = newB
 				module:ReloadAllSplits()
+	
 				self.color:SetColorTexture(newR,newG,newB,1)
 			end
-
 			info.cancelFunc = function()
 				local newR, newG, newB = ColorPickerFrame:GetPreviousValues()
 				currColOpt[self.inOptName.."R"] = newR
 				currColOpt[self.inOptName.."G"] = newG
 				currColOpt[self.inOptName.."B"] = newB
 				module:ReloadAllSplits()
+	
 				self.color:SetColorTexture(newR,newG,newB,1)
 			end
-
 			ColorPickerFrame:SetupColorPickerAndShow(info)
 		end
 	end
@@ -9001,24 +8453,20 @@ function module.options:Load()
 	end
 
 	local function colorPickerCheckBoxClick(self)
-
 		if self:GetChecked() then
 			currColOpt[self.inOptName] = true
 		else
 			currColOpt[self.inOptName] = nil
 		end
-
 		module:ReloadAllSplits()
 	end
 
 	local colorSetupFrameColorsNames_TopText = {L.cd2OtherSetColorFrameTopText,L.cd2OtherSetColorFrameTopBack,L.cd2OtherSetColorFrameTopTimeLine}
-
 	for i=1,3 do
 		self.colorSetupFrame["topText"..i] = ELib:Text(self.colorSetupFrame,colorSetupFrameColorsNames_TopText[i],12):Size(50,20):Point(225+(i-1)*40,-15):Center():Color():Shadow()
 	end
 
 	local colorSetupFrameColorsNames_Text = {L.cd2OtherSetColorFrameText..":",L.cd2OtherSetColorFrameActive..":",L.cd2OtherSetColorFrameCooldown..":"}
-
 	for j=1,3 do
 		for i=1,3 do
 			local colorf = ExRT.lib.CreateColorPickButton(self.colorSetupFrame,20,20,nil,240+(i-1)*40,-35-(j-1)*20)
@@ -9026,52 +8474,46 @@ function module.options:Load()
 			colorf.inOptName = "textureColor"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j]
 			colorf:SetScript("OnClick",colorPickerButtonClick)
 		end
-
 		self.colorSetupFrame[ "text"..colorSetupFrameColorsNames[j] ] = ELib:Text(self.colorSetupFrame,colorSetupFrameColorsNames_Text[j],12):Size(210,20):Point(10,-35-(j-1)*20):Right():Color():Shadow()
 	end
 
 	local checksInOptNames = {"textureClassText","textureClassBackground","textureClassTimeLine"}
-
 	for i=1,3 do
 		self.colorSetupFrame[ "colorClass"..colorSetupFrameColorsObjectsNames[i] ] = ELib:Check(self.colorSetupFrame,""):Point(241+(i-1)*40,-117):Size(18,18):OnClick(colorPickerCheckBoxClick)
 		self.colorSetupFrame[ "colorClass"..colorSetupFrameColorsObjectsNames[i] ].inOptName = checksInOptNames[i]
 	end
-
 	self.colorSetupFrame["textClass"] = ELib:Text(self.colorSetupFrame,L.cd2OtherSetColorFrameClass..":",12):Size(210,20):Point(10,-115):Right():Color():Shadow()
+
 	self.colorSetupFrame.backAlpha:SetScript("OnValueChanged",colorPickerSliderValue)
 	self.colorSetupFrame.backCDAlpha:SetScript("OnValueChanged",colorPickerSliderValue)
 	self.colorSetupFrame.backCooldownAlpha:SetScript("OnValueChanged",colorPickerSliderValue)
+
 	self.colorSetupFrame.resetButton = ELib:Button(self.colorSetupFrame,L.cd2OtherSetColorFrameReset):Size(160,20):Point("TOP",-81,-265)
 	self.colorSetupFrame.softenButton = ELib:Button(self.colorSetupFrame,L.cd2OtherSetColorFrameSoften):Size(160,20):Point("TOP",81,-265)
+
 	self.colorSetupFrame.softenButton:SetScript("OnClick",function()
 		local tmpColors = {"R","G","B"}
-
 		for j=1,3 do
 			for i=1,3 do
 				local maxColor = 0
-
 				for n=1,3 do
 					local color = currColOpt[ "textureColor"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j]..tmpColors[n] ] or module.db.colsDefaults[ "textureColor"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j]..tmpColors[n] ]
 					maxColor = max(maxColor,color)
 				end
-
 				for n=1,3 do
 					local color = currColOpt[ "textureColor"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j]..tmpColors[n] ] or module.db.colsDefaults[ "textureColor"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j]..tmpColors[n] ]
-
 					if color < maxColor then
 						currColOpt[ "textureColor"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j]..tmpColors[n] ] = color + (maxColor - color) / 2
 					end
 				end
 			end
 		end
-
 		module.options.showColorFrame(module.options.colorSetupFrame)
 		module:ReloadAllSplits()
 	end)
 
 	self.colorSetupFrame.resetButton:SetScript("OnClick",function()
 		local tmpColors = {"R","G","B"}
-
 		for j=1,4 do
 			for i=1,3 do
 				for n=1,3 do
@@ -9079,29 +8521,24 @@ function module.options:Load()
 				end
 			end
 		end
-
 		currColOpt.textureAlphaBackground = nil
 		currColOpt.textureAlphaTimeLine = nil
 		currColOpt.textureAlphaCooldown = nil
-
 		for i=1,3 do
 			currColOpt[ checksInOptNames[i] ] = nil
 		end
-
 		module.options.showColorFrame(module.options.colorSetupFrame)
 		module:ReloadAllSplits()
 	end)
 
 	function self:showColorFrame()
 		local currColOpt = VMRT.ExCD2.colSet[module.options.optColTabs.selected]
-
 		for j=1,3 do
 			for i=1,3 do
 				local this = module.options.colorSetupFrame[ "color"..colorSetupFrameColorsObjectsNames[i]..colorSetupFrameColorsNames[j] ]
 				this.color:SetColorTexture(currColOpt[this.inOptName.."R"] or module.db.colsDefaults[this.inOptName.."R"],currColOpt[this.inOptName.."G"] or module.db.colsDefaults[this.inOptName.."G"],currColOpt[this.inOptName.."B"] or module.db.colsDefaults[this.inOptName.."B"],1)
 			end
 		end
-
 		for i=1,3 do
 			module.options.colorSetupFrame["colorClass"..colorSetupFrameColorsObjectsNames[i]]:SetChecked( currColOpt[ checksInOptNames[i] ] )
 		end
@@ -9112,59 +8549,53 @@ function module.options:Load()
 	end
 
 	self.colorSetupFrame:SetScript("OnShow",self.showColorFrame)
-	self.optColSet.chkGeneralColorize = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
 
+	self.optColSet.chkGeneralColorize = ELib:Check(self.optColSet.superTabFrame.tab[3],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textureGeneral = true
 		else
 			currColOpt.textureGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneralColorize:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].textureGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.dropDownTexture,module.options.optColSet.chkAnimation,module.options.colorSetupFrame,module.options.optColSet.colorPickerBorder,module.options.optColSet.sliderBorderSize,module.options.optColSet.chkHideSpark,module.options.optColSet.textDDTexture, module.options.optColSet.textDDBorder, module.options.optColSet.chkSmoothAnimation, module.options.optColSet.sliderSmoothAnimationDuration)
 	end
 
 	self.optColSet.nowFont = "font"
+
 	self.optColSet.superTabFrame.tab[4].decorationLine = ELib:DecorationLine(self.optColSet.superTabFrame.tab[4],true,"BACKGROUND"):Point("TOPLEFT",self.optColSet.superTabFrame.tab[4],0,-35):Point("BOTTOMRIGHT",self.optColSet.superTabFrame.tab[4],"TOPRIGHT",0,-55)
+
 	self.optColSet.fontsTab = ELib:Tabs(self.optColSet.superTabFrame.tab[4],0,L.cd2ColSetFontPosGeneral,L.cd2ColSetFontPosRight,L.cd2ColSetFontPosCenter,L.cd2ColSetFontPosIcon,L.cd2ColSetFontPosIconCD):Size(455,160):Point(0,-55)
 	self.optColSet.fontsTab:SetBackdropBorderColor(0,0,0,0)
 	self.optColSet.fontsTab:SetBackdropColor(0,0,0,0)
-
 	local function fontsTabButtonClick(self)
 		local tabFrame = self.mainFrame
 		tabFrame.selected = self.id
 		tabFrame.UpdateTabs(tabFrame)
+
 		module.options.optColSet.nowFont = self.fontMark
+
 		local i = module.options.optColTabs.selected
 		do
 			local FontNameForDropDown = select(3,string.find(VMRT.ExCD2.colSet[i][self.fontMark.."Name"] or module.db.colsDefaults.fontName,"\\([^\\]*)$"))
 			module.options.optColSet.dropDownFont:SetText(  (FontNameForDropDown or VMRT.ExCD2.colSet[i][self.fontMark.."Name"] or module.db.colsDefaults.fontName or "?") )
 		end
-
 		module.options.optColSet.sliderFont:SetValue(VMRT.ExCD2.colSet[i][self.fontMark.."Size"] or module.db.colsDefaults.fontSize)
 		module.options.optColSet.chkFontOutline:SetChecked(VMRT.ExCD2.colSet[i][self.fontMark.."Outline"])
 		module.options.optColSet.chkFontShadow:SetChecked(VMRT.ExCD2.colSet[i][self.fontMark.."Shadow"])
 	end
-
 	for i=1,5 do
 		self.optColSet.fontsTab.tabs[i].button:SetScript("OnClick",fontsTabButtonClick)
 	end
-
 	local fontOtherAvailableTable = {"Left","Right","Center","Icon","IconCD"}
-
 	function self.fontOtherAvailable(isAvailable)
-
 		if isAvailable then
 			for i=2,5 do
 				self.optColSet.fontsTab.tabs[i].button:Show()
 			end
-
 			self.optColSet.fontsTab.tabs[1].button:SetText(L.cd2ColSetFontPosLeft)
-
 			for i=1,5 do
 				self.optColSet.fontsTab.tabs[i].button.fontMark = "font"..fontOtherAvailableTable[i]
 			end
@@ -9172,28 +8603,24 @@ function module.options:Load()
 			for i=2,5 do
 				self.optColSet.fontsTab.tabs[i].button:Hide()
 			end
-
 			self.optColSet.fontsTab.tabs[1].button:SetText(L.cd2ColSetFontPosGeneral)
 			self.optColSet.fontsTab.tabs[1].button.fontMark = "font"
 		end
-
 		self.optColSet.fontsTab.resizeFunc(self.optColSet.fontsTab.tabs[1].button, 0, nil, nil, self.optColSet.fontsTab.tabs[1].button:GetFontString():GetStringWidth(), self.optColSet.fontsTab.tabs[1].button:GetFontString():GetStringWidth())
 		fontsTabButtonClick(module.options.optColSet.fontsTab.tabs[1].button)
 	end
 
-	self.optColSet.chkFontOtherAvailable = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetFontOtherAvailable):Point(10,-220):OnClick(function(self)
-
+	self.optColSet.chkFontOtherAvailable = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetFontOtherAvailable):Point(10,-220):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.fontOtherAvailable = true
 		else
 			currColOpt.fontOtherAvailable = nil
 		end
-
 		module:ReloadAllSplits()
 		module.options.fontOtherAvailable( self:GetChecked() )
 	end)
 
-	self.optColSet.sliderFont = ELib:Slider(self.optColSet.fontsTab,L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-60):Range(8,72):OnChange(function(self,event)
+	self.optColSet.sliderFont = ELib:Slider(self.optColSet.fontsTab,L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-60):Range(8,72):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt[module.options.optColSet.nowFont.."Size"] = event
 		module:ReloadAllSplits()
@@ -9208,7 +8635,6 @@ function module.options:Load()
 		currColOpt[module.options.optColSet.nowFont.."Name"] = arg1
 		module:ReloadAllSplits()
 		local FontNameForDropDown = select(3,string.find(arg1,"\\([^\\]*)$"))
-
 		if arg2 then
 			module.options.optColSet.dropDownFont:SetText(FontNameForDropDown or ExRT.F.fontList[arg2])
 		else
@@ -9217,7 +8643,6 @@ function module.options:Load()
 	end
 
 	self.optColSet.dropDownFont = ELib:DropDown(self.optColSet.fontsTab,350,10):Size(200):Point(180,-15)
-
 	for i=1,#ExRT.F.fontList do
 		self.optColSet.dropDownFont.List[i] = {}
 		local info = self.optColSet.dropDownFont.List[i]
@@ -9226,60 +8651,52 @@ function module.options:Load()
 		info.arg2 = i
 		info.func = dropDownFontButtonClick
 		info.font = ExRT.F.fontList[i]
-		info.justifyH = "CENTER"
+		info.justifyH = "CENTER" 
 	end
-
 	for name,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
 		self.optColSet.dropDownFont.List[#self.optColSet.dropDownFont.List+1] = info
+
 		info.text = name
 		info.arg1 = font
 		info.func = dropDownFontButtonClick
 		info.font = font
-		info.justifyH = "CENTER"
+		info.justifyH = "CENTER" 
 	end
 
-	self.optColSet.chkFontOutline = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetOutline):Point(10,-95):OnClick(function(self)
-
+	self.optColSet.chkFontOutline = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetOutline):Point(10,-95):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt[module.options.optColSet.nowFont.."Outline"] = true
 		else
 			currColOpt[module.options.optColSet.nowFont.."Outline"] = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkFontShadow = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetFontShadow):Point(10,-120):OnClick(function(self)
-
+	self.optColSet.chkFontShadow = ELib:Check(self.optColSet.fontsTab,L.cd2OtherSetFontShadow):Point(10,-120):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt[module.options.optColSet.nowFont.."Shadow"] = true
 		else
 			currColOpt[module.options.optColSet.nowFont.."Shadow"] = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralFont = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
-
+	self.optColSet.chkGeneralFont = ELib:Check(self.optColSet.superTabFrame.tab[4],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.fontGeneral = true
 		else
 			currColOpt.fontGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneralFont:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].fontGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.dropDownFont,module.options.optColSet.sliderFont,module.options.optColSet.chkFontOutline,module.options.optColSet.chkFontShadow,module.options.optColSet.chkFontOtherAvailable)
 	end
 
 	self.optColSet.textLeftTemText = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextLeft..":"):Size(200,20):Point(10,-40)
 	self.optColSet.textLeftTemEdit = ELib:Edit(self.optColSet.superTabFrame.tab[5]):Size(220,20):Point(180,-40):OnChange(function(self,isUser)
-
 		if isUser then
 			currColOpt.textTemplateLeft = self:GetText()
 			module:ReloadAllSplits()
@@ -9288,7 +8705,6 @@ function module.options:Load()
 
 	self.optColSet.textRightTemText = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextRight..":"):Size(200,20):Point(10,-65)
 	self.optColSet.textRightTemEdit = ELib:Edit(self.optColSet.superTabFrame.tab[5]):Size(220,20):Point(180,-65):OnChange(function(self,isUser)
-
 		if isUser then
 			currColOpt.textTemplateRight = self:GetText()
 			module:ReloadAllSplits()
@@ -9297,7 +8713,6 @@ function module.options:Load()
 
 	self.optColSet.textCenterTemText = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextCenter..":"):Size(200,20):Point(10,-90)
 	self.optColSet.textCenterTemEdit = ELib:Edit(self.optColSet.superTabFrame.tab[5]):Size(220,20):Point(180,-90):OnChange(function(self,isUser)
-
 		if isUser then
 			currColOpt.textTemplateCenter = self:GetText()
 			module:ReloadAllSplits()
@@ -9305,6 +8720,7 @@ function module.options:Load()
 	end)
 
 	self.optColSet.textAllTemplates = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextTooltip,11):Size(450,200):Point(10,-115):Top():Color()
+
 	self.optColSet.textResetButton = ELib:Button(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextReset):Size(340,20):Point("TOP",0,-225):OnClick(function(self)
 		currColOpt.textTemplateLeft = nil
 		currColOpt.textTemplateRight = nil
@@ -9315,27 +8731,25 @@ function module.options:Load()
 		module.options.optColSet.textCenterTemEdit:SetText(module.db.colsDefaults.textTemplateCenter)
 	end)
 
-	self.optColSet.chkIconName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextIconName):Point(10,-250):OnClick(function(self)
-
+	self.optColSet.chkIconName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextIconName):Point(10,-250):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textIconName = true
 		else
 			currColOpt.textIconName = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderIconNameChars = ELib:Slider(self.optColSet.superTabFrame.tab[5],L.cd2ColSetMaxLength):Size(140):Point("TOP",self.optColSet.chkIconName,0,-8):Point("LEFT",self.optColSet.chkIconName.text,"RIGHT",20,0):Range(1,50):OnChange(function(self,event)
+	self.optColSet.sliderIconNameChars = ELib:Slider(self.optColSet.superTabFrame.tab[5],L.cd2ColSetMaxLength):Size(140):Point("TOP",self.optColSet.chkIconName,0,-8):Point("LEFT",self.optColSet.chkIconName.text,"RIGHT",20,0):Range(1,50):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.textIconNameChars = event
 		module:ReloadAllSplits()
 		self.tooltipText = event
 		self:tooltipReload(self)
 	end)
-
 	self.optColSet.sliderIconNameChars.Low:SetText("")
 	self.optColSet.sliderIconNameChars.High:SetText("")
+
 	self.optColSet.dropDownIconCDStyle = ELib:DropDown(self.optColSet.superTabFrame.tab[5],350):Size(230):Point("TOPLEFT",self.optColSet.chkIconName,170,-30)
 	self.optColSet.textdropDownIconCDStyle = ELib:Text(self.optColSet.superTabFrame.tab[5],L.cd2ColSetCDTimeStyle..":",11):Size(200,20):Point("TOPLEFT",self.optColSet.chkIconName,0,-30)
 	self.optColSet.dropDownIconCDStyle.Styles = {
@@ -9351,7 +8765,6 @@ function module.options:Load()
 		"<10: |cff00ff008.5|r - <60: |cff00ff0046|r - 60+: |cff00ff002m|r - 120+:|cff00ff003m|r",
 		"<10: |cff00ff008|r - <100: |cff00ff0046|r - 100+: |cff00ff001m|r - 120+:|cff00ff002m|r",
 	}
-
 	for i=1,#self.optColSet.dropDownIconCDStyle.Styles do
 		self.optColSet.dropDownIconCDStyle.List[i] = {
 			text = self.optColSet.dropDownIconCDStyle.Styles[i],
@@ -9366,29 +8779,24 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkShowTargetName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextShowTargetName):Point("TOPLEFT",self.optColSet.chkIconName,0,-60):OnClick(function(self)
-
+	self.optColSet.chkShowTargetName = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetTextShowTargetName):Point("TOPLEFT",self.optColSet.chkIconName,0,-60):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textShowTargetName = true
 		else
 			currColOpt.textShowTargetName = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralText = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
-
+	self.optColSet.chkGeneralText = ELib:Check(self.optColSet.superTabFrame.tab[5],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.textGeneral = true
 		else
 			currColOpt.textGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneralText:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].textGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.textLeftTemEdit,module.options.optColSet.textRightTemEdit,module.options.optColSet.textCenterTemEdit,module.options.optColSet.chkIconName,module.options.optColSet.textAllTemplates,module.options.optColSet.textLeftTemText,module.options.optColSet.textRightTemText,module.options.optColSet.textCenterTemText,module.options.optColSet.textResetButton,module.options.optColSet.sliderIconNameChars,module.options.optColSet.dropDownIconCDStyle,module.options.optColSet.textdropDownIconCDStyle,module.options.optColSet.chkShowTargetName)
 	end
@@ -9397,54 +8805,46 @@ function module.options:Load()
 	ELib:Border(self.optColSet.superTabFrame.tab[6].scroll,0)
 	self.optColSet.col6scroll = self.optColSet.superTabFrame.tab[6].scroll.C
 	self.optColSet.col6scroll:SetWidth(456 - 16)
-	self.optColSet.chkShowOnlyOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyOnCD):Point(10,-30):OnClick(function(self)
 
+	self.optColSet.chkShowOnlyOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyOnCD):Point(10,-30):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsShownOnCD = true
 		else
 			currColOpt.methodsShownOnCD = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkBotToTop = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetBotToTop):Point(10,-55):OnClick(function(self)
-
+	self.optColSet.chkBotToTop = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetBotToTop):Point(10,-55):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.frameAnchorBottom = true
 		else
 			currColOpt.frameAnchorBottom = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkRightToLeft = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetRightToLeft):Point(10,-80):OnClick(function(self)
-
+	self.optColSet.chkRightToLeft = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetRightToLeft):Point(10,-80):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.frameAnchorRightToLeft = true
 		else
 			currColOpt.frameAnchorRightToLeft = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkTopBottomCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetTopToBot):Tooltip(L.cd2ColSetTopToBotTip):Point(10,-105):OnClick(function(self)
-
+	self.optColSet.chkTopBottomCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetTopToBot):Tooltip(L.cd2ColSetTopToBotTip):Point(10,-105):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.frameAnchorTopBottomCol = true
 		else
 			currColOpt.frameAnchorTopBottomCol = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
 	self.optColSet.textStyleAnimation = ELib:Text(self.optColSet.col6scroll,L.cd2OtherSetStyleAnimation..":",11):Size(200,20):Point(10,-130)
 	self.optColSet.dropDownStyleAnimation = ELib:DropDown(self.optColSet.col6scroll,205,3):Size(220):Point(180,-130)
 	self.optColSet.dropDownStyleAnimation.Styles = {L.cd2OtherSetStyleAnimation1,L.cd2OtherSetStyleAnimation2,L.cd2OtherSetStyleAnimation3}
-
 	for i=1,#self.optColSet.dropDownStyleAnimation.Styles do
 		self.optColSet.dropDownStyleAnimation.List[i] = {
 			text = self.optColSet.dropDownStyleAnimation.Styles[i],
@@ -9461,7 +8861,6 @@ function module.options:Load()
 	self.optColSet.textTimeLineAnimation = ELib:Text(self.optColSet.col6scroll,L.cd2OtherSetTimeLineAnimation..":",11):Size(200,20):Point(10,-155)
 	self.optColSet.dropDownTimeLineAnimation = ELib:DropDown(self.optColSet.col6scroll,205,2):Size(220):Point(180,-155)
 	self.optColSet.dropDownTimeLineAnimation.Styles = {L.cd2OtherSetTimeLineAnimation1,L.cd2OtherSetTimeLineAnimation2}
-
 	for i=1,#self.optColSet.dropDownTimeLineAnimation.Styles do
 		self.optColSet.dropDownTimeLineAnimation.List[i] = {
 			text = self.optColSet.dropDownTimeLineAnimation.Styles[i],
@@ -9475,43 +8874,36 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkIconTooltip = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetIconToolip):Point(10,-180):OnClick(function(self)
-
+	self.optColSet.chkIconTooltip = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetIconToolip):Point(10,-180):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsIconTooltip = true
 		else
 			currColOpt.methodsIconTooltip = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkLineClick = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClick):Point(10,-205):OnClick(function(self)
-
+	self.optColSet.chkLineClick = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClick):Point(10,-205):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsLineClick = true
 		else
 			currColOpt.methodsLineClick = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkLineClickWhisper = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClickWhisper):Point(10,-230):OnClick(function(self)
-
+	self.optColSet.chkLineClickWhisper = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetLineClickWhisper):Point(10,-230):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsLineClickWhisper = true
 		else
 			currColOpt.methodsLineClickWhisper = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
 	self.optColSet.textLineClickMod = ELib:Text(self.optColSet.col6scroll,L.cd2ClickKeyMod..":",11):Size(200,20):Point(10,-255)
 	self.optColSet.dropDownLineClickMod = ELib:DropDown(self.optColSet.col6scroll,205,4):Size(150):Point(250,-255)
 	self.optColSet.dropDownLineClickMod.Mods = {"-",nil,SHIFT_KEY or "Shift","shift",CTRL_KEY or "Ctrl","ctrl",ALT_KEY_TEXT or "Alt","alt"}
-
 	for i=1,#self.optColSet.dropDownLineClickMod.Mods,2 do
 		local text = self.optColSet.dropDownLineClickMod.Mods[i]
 		self.optColSet.dropDownLineClickMod.List[ #self.optColSet.dropDownLineClickMod.List+1 ] = {
@@ -9526,21 +8918,18 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkNewSpellNewLine = ELib:Check(self.optColSet.col6scroll,L.cd2NewSpellNewLine):Point(10,-280):Tooltip(L.cd2NewSpellNewLineTooltip):OnClick(function(self)
-
+	self.optColSet.chkNewSpellNewLine = ELib:Check(self.optColSet.col6scroll,L.cd2NewSpellNewLine):Point(10,-280):Tooltip(L.cd2NewSpellNewLineTooltip):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsNewSpellNewLine = true
 		else
 			currColOpt.methodsNewSpellNewLine = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
 	self.optColSet.textSortingRules = ELib:Text(self.optColSet.col6scroll,L.cd2MethodsSortingRules..":",11):Size(200,20):Point(10,-305)
 	self.optColSet.dropDownSortingRules = ELib:DropDown(self.optColSet.col6scroll,405,6):Size(220):Point(180,-305)
 	self.optColSet.dropDownSortingRules.Rules = {L.cd2MethodsSortingRules1,L.cd2MethodsSortingRules2,L.cd2MethodsSortingRules3,L.cd2MethodsSortingRules4,L.cd2MethodsSortingRules5,L.cd2MethodsSortingRules6}
-
 	for i=1,#self.optColSet.dropDownSortingRules.Rules do
 		self.optColSet.dropDownSortingRules.List[i] = {
 			text = self.optColSet.dropDownSortingRules.Rules[i],
@@ -9555,29 +8944,25 @@ function module.options:Load()
 		}
 	end
 
-	self.optColSet.chkHideOwnSpells = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsDisableOwn):Point(10,-330):OnClick(function(self)
-
+	self.optColSet.chkHideOwnSpells = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsDisableOwn):Point(10,-330):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsHideOwnSpells = true
 		else
 			currColOpt.methodsHideOwnSpells = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkAlphaNotInRange = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsAlphaNotInRange):Point(10,-355):OnClick(function(self)
-
+	self.optColSet.chkAlphaNotInRange = ELib:Check(self.optColSet.col6scroll,L.cd2MethodsAlphaNotInRange):Point(10,-355):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsAlphaNotInRange = true
 		else
 			currColOpt.methodsAlphaNotInRange = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderAlphaNotInRange = ELib:Slider(self.optColSet.col6scroll,""):Size(140):Point("TOPLEFT",self.optColSet.chkAlphaNotInRange,270,-3):Range(0,100):OnChange(function(self,event)
+	self.optColSet.sliderAlphaNotInRange = ELib:Slider(self.optColSet.col6scroll,""):Size(140):Point("TOPLEFT",self.optColSet.chkAlphaNotInRange,270,-3):Range(0,100):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.methodsAlphaNotInRangeNum = event
 		module:ReloadAllSplits()
@@ -9585,146 +8970,125 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.chkDisableActive = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetDisableActive):Point(10,-380):OnClick(function(self)
-
+	self.optColSet.chkDisableActive = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetDisableActive):Point(10,-380):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsDisableActive = true
 		else
 			currColOpt.methodsDisableActive = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkOneSpellPerCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetOneSpellPerCol):Point(10,-405):OnClick(function(self)
-
+	self.optColSet.chkOneSpellPerCol = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetOneSpellPerCol):Point(10,-405):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsOneSpellPerCol = true
 		else
 			currColOpt.methodsOneSpellPerCol = nil
 		end
-
 		module:ReloadAllSplits()
 	end):Tooltip(L.cd2ColSetOneSpellPerColTooltip)
 
-	self.optColSet.chkSortByAvailability = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailability):Point(10,-430):OnClick(function(self)
-
+	self.optColSet.chkSortByAvailability = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailability):Point(10,-430):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsSortByAvailability = true
 		else
 			currColOpt.methodsSortByAvailability = nil
 		end
-
 		module:ReloadAllSplits()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkSortByAvailability_activeToTop = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailabilityActiveToTop):Point("TOPLEFT",self.optColSet.chkSortByAvailability,0,-25):Tooltip(L.cd2SortByAvailabilityActiveToTopTooltip):OnClick(function(self)
-
+	self.optColSet.chkSortByAvailability_activeToTop = ELib:Check(self.optColSet.col6scroll,L.cd2SortByAvailabilityActiveToTop):Point("TOPLEFT",self.optColSet.chkSortByAvailability,0,-25):Tooltip(L.cd2SortByAvailabilityActiveToTopTooltip):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsSortActiveToTop = true
 		else
 			currColOpt.methodsSortActiveToTop = nil
 		end
-
 		module:ReloadAllSplits()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkReverseSorting = ELib:Check(self.optColSet.col6scroll,L.cd2ReverseSorting):Point("TOPLEFT",self.optColSet.chkSortByAvailability_activeToTop,0,-25):OnClick(function(self)
-
+	self.optColSet.chkReverseSorting = ELib:Check(self.optColSet.col6scroll,L.cd2ReverseSorting):Point("TOPLEFT",self.optColSet.chkSortByAvailability_activeToTop,0,-25):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsReverseSorting = true
 		else
 			currColOpt.methodsReverseSorting = nil
 		end
-
 		module:ReloadAllSplits()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkCDOnlyTimer = ELib:Check(self.optColSet.col6scroll,L.cd2CDOnlyTimer):Point("TOPLEFT",self.optColSet.chkReverseSorting,0,-25):Tooltip(L.cd2CDOnlyTimerTooltip):OnClick(function(self)
-
+	self.optColSet.chkCDOnlyTimer = ELib:Check(self.optColSet.col6scroll,L.cd2CDOnlyTimer):Point("TOPLEFT",self.optColSet.chkReverseSorting,0,-25):Tooltip(L.cd2CDOnlyTimerTooltip):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsCDOnlyTime = true
 		else
 			currColOpt.methodsCDOnlyTime = nil
 		end
-
 		module:ReloadAllSplits()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkTextIgnoreActive = ELib:Check(self.optColSet.col6scroll,L.cd2TextIgnoreActive):Point("TOPLEFT",self.optColSet.chkCDOnlyTimer,0,-25):Tooltip(L.cd2TextIgnoreActiveTooltip):OnClick(function(self)
-
+	self.optColSet.chkTextIgnoreActive = ELib:Check(self.optColSet.col6scroll,L.cd2TextIgnoreActive):Point("TOPLEFT",self.optColSet.chkCDOnlyTimer,0,-25):Tooltip(L.cd2TextIgnoreActiveTooltip):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsTextIgnoreActive = true
 		else
 			currColOpt.methodsTextIgnoreActive = nil
 		end
-
 		module:ReloadAllSplits()
 		module.main:GROUP_ROSTER_UPDATE()
 	end)
 
-	self.optColSet.chkShowOnlyNotOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyNotOnCD):Point("TOPLEFT",self.optColSet.chkTextIgnoreActive,0,-25):OnClick(function(self)
-
+	self.optColSet.chkShowOnlyNotOnCD = ELib:Check(self.optColSet.col6scroll,L.cd2OtherSetOnlyNotOnCD):Point("TOPLEFT",self.optColSet.chkTextIgnoreActive,0,-25):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsOnlyNotOnCD = true
 		else
 			currColOpt.methodsOnlyNotOnCD = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralMethods = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
-
+	self.optColSet.chkGeneralMethods = ELib:Check(self.optColSet.col6scroll,L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsGeneral = true
 		else
 			currColOpt.methodsGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
 
 	function self.optColSet.chkGeneralMethods:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].methodsGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkShowOnlyOnCD,module.options.optColSet.chkBotToTop,module.options.optColSet.chkRightToLeft,module.options.optColSet.dropDownStyleAnimation,module.options.optColSet.dropDownTimeLineAnimation,module.options.optColSet.chkIconTooltip,module.options.optColSet.chkLineClick,module.options.optColSet.chkNewSpellNewLine,
-			module.options.optColSet.dropDownSortingRules,module.options.optColSet.textSortingRules,module.options.optColSet.textStyleAnimation,module.options.optColSet.textTimeLineAnimation,module.options.optColSet.chkHideOwnSpells,module.options.optColSet.chkAlphaNotInRange,module.options.optColSet.sliderAlphaNotInRange,module.options.optColSet.chkDisableActive,module.options.optColSet.chkOneSpellPerCol,module.options.optColSet.chkLineClickWhisper,module.options.optColSet.chkSortByAvailability,
+			module.options.optColSet.dropDownSortingRules,module.options.optColSet.textSortingRules,module.options.optColSet.textStyleAnimation,module.options.optColSet.textTimeLineAnimation,module.options.optColSet.chkHideOwnSpells,module.options.optColSet.chkAlphaNotInRange,module.options.optColSet.sliderAlphaNotInRange,module.options.optColSet.chkDisableActive,module.options.optColSet.chkOneSpellPerCol,module.options.optColSet.chkLineClickWhisper,module.options.optColSet.chkSortByAvailability, 
 			module.options.optColSet.chkSortByAvailability_activeToTop, module.options.optColSet.chkReverseSorting, module.options.optColSet.chkCDOnlyTimer, module.options.optColSet.chkTextIgnoreActive, module.options.optColSet.chkShowOnlyNotOnCD, module.options.optColSet.dropDownLineClickMod, module.options.optColSet.textLineClickMod,module.options.optColSet.chkTopBottomCol)
 	end
 
-	self.optColSet.chkOnlyInCombat = ELib:Check(self.optColSet.superTabFrame.tab[7],L.TimerOnlyInCombat):Point(10,-30):OnClick(function(self)
-
+	self.optColSet.chkOnlyInCombat = ELib:Check(self.optColSet.superTabFrame.tab[7],L.TimerOnlyInCombat):Point(10,-30):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.methodsOnlyInCombat = true
 		else
 			currColOpt.methodsOnlyInCombat = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
 	self.optColSet.visibilityTextPartyType = ELib:Text(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityPartyType..":",10):Point(10,-60):Color()
-	self.optColSet.chkVisibilityPartyTypeAlways = ELib:Radio(self.optColSet.superTabFrame.tab[7],ALWAYS):Point(10,-75):OnClick(function(self)
+
+	self.optColSet.chkVisibilityPartyTypeAlways = ELib:Radio(self.optColSet.superTabFrame.tab[7],ALWAYS):Point(10,-75):OnClick(function(self) 
 		module.options.optColSet.chkVisibilityPartyTypeAlways:SetChecked(true)
 		module.options.optColSet.chkVisibilityPartyTypeParty:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeRaid:SetChecked(false)
 		currColOpt.visibilityPartyType = nil
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.chkVisibilityPartyTypeParty = ELib:Radio(self.optColSet.superTabFrame.tab[7],AGGRO_WARNING_IN_PARTY.." / "..SOLO):Point(10,-95):OnClick(function(self)
+	self.optColSet.chkVisibilityPartyTypeParty = ELib:Radio(self.optColSet.superTabFrame.tab[7],AGGRO_WARNING_IN_PARTY.." / "..SOLO):Point(10,-95):OnClick(function(self) 
 		module.options.optColSet.chkVisibilityPartyTypeAlways:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeParty:SetChecked(true)
 		module.options.optColSet.chkVisibilityPartyTypeRaid:SetChecked(false)
 		currColOpt.visibilityPartyType = 1
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.chkVisibilityPartyTypeRaid = ELib:Radio(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityPartyTypeRaid):Point(10,-115):OnClick(function(self)
+	self.optColSet.chkVisibilityPartyTypeRaid = ELib:Radio(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityPartyTypeRaid):Point(10,-115):OnClick(function(self) 
 		module.options.optColSet.chkVisibilityPartyTypeAlways:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeParty:SetChecked(false)
 		module.options.optColSet.chkVisibilityPartyTypeRaid:SetChecked(true)
@@ -9733,106 +9097,88 @@ function module.options:Load()
 	end)
 
 	self.optColSet.visibilityTextZoneType = ELib:Text(self.optColSet.superTabFrame.tab[7],L.cd2OtherVisibilityZoneType..":",10):Point(10,-140):Color()
-	self.optColSet.chkVisibilityZoneArena = ELib:Check(self.optColSet.superTabFrame.tab[7],ARENA):Point(10,-155):OnClick(function(self)
 
+	self.optColSet.chkVisibilityZoneArena = ELib:Check(self.optColSet.superTabFrame.tab[7],ARENA):Point(10,-155):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityDisableArena = nil
 		else
 			currColOpt.visibilityDisableArena = true
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneBG = ELib:Check(self.optColSet.superTabFrame.tab[7],BATTLEGROUND):Point(10,-180):OnClick(function(self)
-
+	self.optColSet.chkVisibilityZoneBG = ELib:Check(self.optColSet.superTabFrame.tab[7],BATTLEGROUND):Point(10,-180):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityDisableBG = nil
 		else
 			currColOpt.visibilityDisableBG = true
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneScenario = ELib:Check(self.optColSet.superTabFrame.tab[7],TRACKER_HEADER_SCENARIO):Point(10,-205):OnClick(function(self)
-
+	self.optColSet.chkVisibilityZoneScenario = ELib:Check(self.optColSet.superTabFrame.tab[7],TRACKER_HEADER_SCENARIO):Point(10,-205):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityDisable3ppl = nil
 		else
 			currColOpt.visibilityDisable3ppl = true
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZone5ppl = ELib:Check(self.optColSet.superTabFrame.tab[7],CALENDAR_TYPE_DUNGEON):Point(10,-230):OnClick(function(self)
-
+	self.optColSet.chkVisibilityZone5ppl = ELib:Check(self.optColSet.superTabFrame.tab[7],CALENDAR_TYPE_DUNGEON):Point(10,-230):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityDisable5ppl = nil
 		else
 			currColOpt.visibilityDisable5ppl = true
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneRaid = ELib:Check(self.optColSet.superTabFrame.tab[7],RAID):Point(10,-255):OnClick(function(self)
-
+	self.optColSet.chkVisibilityZoneRaid = ELib:Check(self.optColSet.superTabFrame.tab[7],RAID):Point(10,-255):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityDisableRaid = nil
 		else
 			currColOpt.visibilityDisableRaid = true
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkVisibilityZoneOutdoor = ELib:Check(self.optColSet.superTabFrame.tab[7],WORLD):Point(10,-280):OnClick(function(self)
-
+	self.optColSet.chkVisibilityZoneOutdoor = ELib:Check(self.optColSet.superTabFrame.tab[7],WORLD):Point(10,-280):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityDisableWorld = nil
 		else
 			currColOpt.visibilityDisableWorld = true
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.chkGeneralVisibility = ELib:Check(self.optColSet.superTabFrame.tab[7],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
-
+	self.optColSet.chkGeneralVisibility = ELib:Check(self.optColSet.superTabFrame.tab[7],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.visibilityGeneral = true
 		else
 			currColOpt.visibilityGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneralVisibility:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].visibilityGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.chkOnlyInCombat,module.options.optColSet.visibilityTextPartyType,module.options.optColSet.chkVisibilityPartyTypeAlways,module.options.optColSet.chkVisibilityPartyTypeParty,module.options.optColSet.chkVisibilityPartyTypeRaid,module.options.optColSet.visibilityTextZoneType,module.options.optColSet.chkVisibilityZoneArena,module.options.optColSet.chkVisibilityZoneBG,module.options.optColSet.chkVisibilityZoneScenario,module.options.optColSet.chkVisibilityZone5ppl,module.options.optColSet.chkVisibilityZoneRaid,module.options.optColSet.chkVisibilityZoneOutdoor)
 	end
 
 	self.optColSet.blacklistText = ELib:Text(self.optColSet.superTabFrame.tab[8],L.cd2ColSetBlacklistTooltip,11):Size(430,200):Point(10,-30):Top():Color()
+
 	self.optColSet.blacklistEditBox = ELib:MultiEdit(self.optColSet.superTabFrame.tab[8]):Size(430,140):Point("TOP",0,-85)
 	do
 		local scheluded = nil
-
 		local function ScheludeFunc(self)
 			scheluded = nil
 			module:ReloadAllSplits()
 		end
-
 		function self.optColSet.blacklistEditBox:OnTextChanged(isUser)
-
 			if not isUser then
 				return
 			end
-
 			currColOpt.blacklistText = strtrim( self:GetText() )
-
 			if not scheluded then
 				scheluded = ExRT.F.ScheduleTimer(ScheludeFunc, 1)
 			end
@@ -9840,41 +9186,34 @@ function module.options:Load()
 	end
 
 	self.optColSet.whitelistText = ELib:Text(self.optColSet.superTabFrame.tab[8],L.cd2ColSetWhitelistTooltip,11):Size(430,200):Point(10,-235):Top():Color()
+
 	self.optColSet.whitelistEditBox = ELib:MultiEdit(self.optColSet.superTabFrame.tab[8]):Size(430,140):Point("TOP",0,-290)
 	do
 		local scheluded = nil
-
 		local function ScheludeFunc(self)
 			scheluded = nil
 			module:ReloadAllSplits()
 		end
-
 		function self.optColSet.whitelistEditBox:OnTextChanged(isUser)
-
 			if not isUser then
 				return
 			end
-
 			currColOpt.whitelistText = strtrim( self:GetText() )
-
 			if not scheluded then
 				scheluded = ExRT.F.ScheduleTimer(ScheludeFunc, 1)
 			end
 		end
 	end
 
-	self.optColSet.chkGeneralBlackList = ELib:Check(self.optColSet.superTabFrame.tab[8],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self)
-
+	self.optColSet.chkGeneralBlackList = ELib:Check(self.optColSet.superTabFrame.tab[8],L.cd2ColSetGeneral):Point("TOPRIGHT",-10,-10):Left():OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.blacklistGeneral = true
 		else
 			currColOpt.blacklistGeneral = nil
 		end
-
 		module:ReloadAllSplits()
 		self:doAlphas()
 	end)
-
 	function self.optColSet.chkGeneralBlackList:doAlphas()
 		ExRT.lib.SetAlphas(VMRT.ExCD2.colSet[module.options.optColTabs.selected].blacklistGeneral and module.options.optColTabs.selected ~= (module.db.maxColumns + 1) and 0.5 or 1,module.options.optColSet.blacklistEditBox,module.options.optColSet.whitelistEditBox,module.options.optColSet.whitelistText,module.options.optColSet.blacklistText)
 	end
@@ -9968,12 +9307,14 @@ function module.options:Load()
 			textIconName = false,
 			methodsCooldown = true,
 			iconCooldownShowSwipe = true,
+
 			ATFLines = 2,
 			ATFCol = 6,
 			ATFGrowth = 2,
 			ATF = true,
 			fontCDSize = 10,
 			iconGlowType = 3,
+
 			func = function(parent,templateFrame)
 				local f1 = ELib:Frame(parent):Point("BOTTOMRIGHT",parent,"RIGHT",-20,0):Size(80,48)
 				ELib:Texture(f1,.8,.8,.8,.8,"BACKGROUND"):Point('x')
@@ -9981,6 +9322,7 @@ function module.options:Load()
 				local i1=templateFrame.lines[1] i1:ClearAllPoints() i1:SetPoint("BOTTOMRIGHT",f1,"BOTTOMLEFT",0,0)
 				local i2=templateFrame.lines[2] i2:ClearAllPoints() i2:SetPoint("RIGHT",i1,"LEFT",0,0)
 				local i3=templateFrame.lines[3] i3:ClearAllPoints() i3:SetPoint("BOTTOM",i1,"TOP",0,0)
+
 				local f2 = ELib:Frame(parent):Point("TOPRIGHT",parent,"RIGHT",-20,-1):Size(80,48)
 				ELib:Texture(f2,.8,.8,.8,.8,"BACKGROUND"):Point("TOPLEFT",f2,0,0):Point("BOTTOMRIGHT",f2,-54,0)
 				ELib:Texture(f2,.2,.2,.2,.8,"BACKGROUND"):Point("TOPLEFT",f2,"TOPRIGHT",-54,0):Point("BOTTOMRIGHT",f2,0,0)
@@ -9991,7 +9333,6 @@ function module.options:Load()
 				local i4=templateFrame.lines[7] i4:ClearAllPoints() i4:SetPoint("BOTTOM",i1,"TOP",0,0)
 				local i5=templateFrame.lines[8] i5:ClearAllPoints() i5:SetPoint("RIGHT",i4,"LEFT",0,0)
 			end,
-
 			disableOnGeneral = true,
 			DiffSpellData = {
 				spells = 	{98008,	108280,	8143,	49576,	61999,	51052,	48707,	48792	},
@@ -10026,6 +9367,7 @@ function module.options:Load()
 			textTemplateLeft = "%name%",
 			textTemplateRight = "%time%",
 			textTemplateCenter = "",
+
 			frameBetweenLines = 1,
 			_heightType = 1,
 		},
@@ -10056,6 +9398,7 @@ function module.options:Load()
 			textIconName = true,
 			methodsCooldown = true,
 			textIconNameChars = 6,
+
 			frameWidth = 40,
 			frameColumns = 4,
 			_heightType = 1,
@@ -10199,6 +9542,7 @@ function module.options:Load()
 		[11] = {
 			_twoSized = true,
 			_Scaled = .8,
+
 			iconSize = 40,
 			textureAnimation = true,
 			methodsStyleAnimation = 1,
@@ -10226,7 +9570,9 @@ function module.options:Load()
 			methodsNewSpellNewLine = true,
 			frameColumns = 5,
 			iconHideBlizzardEdges = true,
+
 			frameLines = 60,
+
 			DiffSpellData = {
 				spells = 	{31821,	31821,	0,	0,	0,	97462,	0,	0,	0,	0,	20484,	20484},
 				spellsCD = 	{90,	0,	0,	0,	0,	0,	0,	0,	0,	0,	20,	0},
@@ -10262,7 +9608,9 @@ function module.options:Load()
 			textTemplateRight = "%time%",
 			textTemplateCenter = "",
 			iconTitles = true,
+
 			frameBetweenLines = 0,
+
 			DiffSpellData = {
 				spells = 	{31821,	31821,	31821,	97462,	97462,	51052,	51052,	51052,	},
 				spellsCD = 	{0,	90,	0,	0,	0,	0,	0,	20,	},
@@ -10297,12 +9645,14 @@ function module.options:Load()
 			textTemplateLeft = "%name%",
 			textTemplateRight = "%time%",
 			textTemplateCenter = "",
+
 			frameBetweenLines = 0,
 			_heightType = 1,
 		},
 		[15] = {
 			_twoSized = true,
 			_Scaled = .85,
+
 			iconSize = 13,
 			textureAnimation = true,
 			methodsStyleAnimation = 2,
@@ -10331,6 +9681,7 @@ function module.options:Load()
 			frameColumns = 5,
 			frameLines = 60,
 			frameBetweenLines = 0,
+
 			DiffSpellData = {
 				spells = 	{31821,	31821,	31821,	0,	0,	97462,	97462,	0,	0,	0,	740,	740,	740,	0,	0,	51052,	51052,	51052,	0,	0,	64843,	64843,	64843,},
 				spellsCD = 	{0,	90,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	0,	20,	0,	0,	0,	0,	70,},
@@ -10409,13 +9760,16 @@ function module.options:Load()
 			iconHideBlizzardEdges = true,
 			iconCooldownShowSwipe = true,
 			textIconNameChars = true,
+
 			iconGeneral = true,
 			textureGeneral = true,
 			methodsGeneral = true,
 			fontGeneral = true,
 			textGeneral = true,
 			frameGeneral = true,
+
 			frameColumns = true,
+
 			textureSmoothAnimation = true,
 			textureSmoothAnimationDuration = true,
 			iconCooldownHideNumbers = true,
@@ -10423,11 +9777,13 @@ function module.options:Load()
 			iconGlowType = true,
 			methodsDisableActive = true,
 			methodsOneSpellPerCol = true,
+
 			fontCDSize = true,
 			ATF = true,
 			ATFLines = true,
 			ATFCol = true,
 			ATFGrowth = true,
+
 			_frameAlpha = "frameAlpha",
 			_frameWidth = "frameWidth",
 			_frameBlackBack = "frameBlackBack",
@@ -10457,7 +9813,6 @@ function module.options:Load()
 	end
 
 	local function TemplateButtonOnEnter(self)
-
 		if self.templateData.disableOnGeneral and module.options.optColTabs.selected == (module.db.maxColumns + 1) then
 			self.backgTexture:SetColorTexture(1,0,0,0.3)
 			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
@@ -10467,30 +9822,24 @@ function module.options:Load()
 			self.backgTexture:SetColorTexture(1,1,1,0.3)
 		end
 	end
-
 	local function TemplateButtonOnLeave(self)
 		self.backgTexture:SetColorTexture(0,0,0,0)
 		GameTooltip_Hide()
 	end
-
 	local function TemplateButtonOnClick(self)
 		local templateData = self.templateData
-
 		if templateData.disableOnGeneral and module.options.optColTabs.selected == (module.db.maxColumns + 1) then
 			return
 		end
 	  	module.options.optColSet.templateRestore:Show()
 	  	module.options.optColSet.templateSaveData = {}
 	  	ExRT.F.table_copy(currColOpt,module.options.optColSet.templateSaveData)
-
 	  	for key,val in pairs(module.options.optColSet.templateData.toOptions) do
 			if type(val) == "boolean" then
 				val = key
 			end
-
   			if key:sub(1,1)=="_" then
   				key = key:sub(2)
-
   				if templateData[key] then
   					currColOpt[val] = templateData[key]
   				elseif key == "frameWidth" then
@@ -10502,33 +9851,30 @@ function module.options:Load()
   				currColOpt[val] = templateData[key]
   			end
 	  	end
-
 	  	module:ReloadAllSplits()
 	  	module.options.selectColumnTab()
 	end
-
 	local TemplateMT = {__index = self.optColSet.templateData.def}
+
 	self.optColSet.templatesScrollFrame = ELib:ScrollFrame(self.optColSet.superTabFrame.tab[9]):Size(430,380):Point("TOP",0,-50):Height( ceil(#self.optColSet.templateData/2) * 125 + 10 )
-
-	for i=1,#self.optColSet.templateData do
+	for i=1,#self.optColSet.templateData do 
 		local templateData = self.optColSet.templateData[i]
-
 		if ExRT.F.table_len(templateData) > 0 then
 			local buttonFrame = CreateFrame("Button",nil,self.optColSet.templatesScrollFrame.C)
-
 			if templateData._twoSized then
 				buttonFrame:SetSize(370,120)
 			else
 				buttonFrame:SetSize(185,120)
 			end
-
 			buttonFrame:SetPoint(templateData._twoSized and "TOP" or (i-1)%2 == 0 and "TOPRIGHT" or "TOPLEFT",self.optColSet.templatesScrollFrame.C,"TOP",0,-floor((i-1)/2) * 125 - 5)
 			buttonFrame.backgTexture = buttonFrame:CreateTexture(nil, "BACKGROUND")
 			buttonFrame.backgTexture:SetAllPoints()
 			buttonFrame.templateData = templateData
+
 			buttonFrame:SetScript("OnEnter",TemplateButtonOnEnter)
 			buttonFrame:SetScript("OnLeave",TemplateButtonOnLeave)
 			buttonFrame:SetScript("OnClick",TemplateButtonOnClick)
+
 			local templateFrame = module:CreateColumn(buttonFrame)
 			self.optColSet.templates[i] = templateFrame
 			setmetatable(templateData,TemplateMT)
@@ -10536,7 +9882,6 @@ function module.options:Load()
 			templateFrame:ClearAllPoints()
 			templateFrame:Show()
 			templateFrame:SetPoint("CENTER")
-
 			if templateData._heightType == 1 then
 				local l = #(templateData.DiffSpellData and templateData.DiffSpellData.spells or self.optColSet.templateData.spells)
 				l = ceil(l / (templateData.frameColumns or 1))
@@ -10549,24 +9894,25 @@ function module.options:Load()
 			if templateData._Scaled then
 				templateFrame:SetScale(templateData._Scaled)
 			end
-
 			if templateData.func then
 				templateData.func(buttonFrame,templateFrame)
 			end
 
 			local spellData = templateData.DiffSpellData or self.optColSet.templateData
-			local classColorsTable = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
-			local lineC = 0
 
-			for j=1,#spellData.spells do
+			local classColorsTable = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
+
+			local lineC = 0
+			for j=1,#spellData.spells do 
 				lineC = lineC + 1
 				local bar = templateFrame.lines[lineC]
-				local spellClass = spellData.spellsClass[j]
 
+				local spellClass = spellData.spellsClass[j]
 				if spellData.spells[j] ~= 0 then
 					local spellID = spellData.spells[j]
 					local spellName,_,spellTexture = GetSpellInfo(spellID or 0)
 					spellName = spellName or "unk"
+
 					bar.data = {
 						name = ExRT.SDB.charName,
 						fullName = ExRT.SDB.charName,
@@ -10578,20 +9924,19 @@ function module.options:Load()
 						cd = spellData.spellsCD[j],
 						duration = spellData.spellsDuration[j],
 						classColor = classColorsTable[spellClass] or module.db.notAClass,
+
 						disabled = spellData.spellsDead[j],
 						isCharge = spellData.spellsCharge[j],
+
 						specialUpdateData = function(data)
 							local currTime = GetTime()
-
 							if data.isCharge then
 								if (data.charge + data.cd) < currTime then
 									data.charge = currTime
 									data.lastUse = currTime
 								end
-
 								return
 							end
-
 							if data.cd ~= 0 then
 								if (data.lastUse + data.cd) < currTime then
 									data.lastUse = currTime
@@ -10608,7 +9953,6 @@ function module.options:Load()
 				bar:UpdateStyle()
 				bar:Update()
 				bar:UpdateStatus()
-
 				if spellClass == "title" then
 					bar:CreateTitle()
 				end
@@ -10625,11 +9969,9 @@ function module.options:Load()
 	self.optColSet.templateRestore:SetScript("OnEnter",function (self)
 	  	self.text:SetTextColor(1,1,0,1)
 	end)
-
 	self.optColSet.templateRestore:SetScript("OnLeave",function (self)
-	  	self.text:SetTextColor(1,1,1,1)
+	  	self.text:SetTextColor(1,1,1,1)	  
 	end)
-
 	self.optColSet.templateRestore:SetScript("OnClick",function (self)
 		wipe(currColOpt)
 		ExRT.F.table_copy(module.options.optColSet.templateSaveData,currColOpt)
@@ -10637,10 +9979,9 @@ function module.options:Load()
 		module.options.selectColumnTab()
 		self:Hide()
 	end)
-
 	self.optColSet.templateRestore:Hide()
-	self.optColSet.chkATF = ELib:Check(self.optColSet.superTabFrame.tab[10],L.Enable):Point(10,-10):OnClick(function(self)
 
+	self.optColSet.chkATF = ELib:Check(self.optColSet.superTabFrame.tab[10],L.Enable):Point(10,-10):OnClick(function(self) 
 		if self:GetChecked() then
 			currColOpt.ATF = true
 			currColOpt.frameGeneral = false
@@ -10654,11 +9995,10 @@ function module.options:Load()
 		else
 			currColOpt.ATF = nil
 		end
-
 		module:ReloadAllSplits()
 	end)
 
-	self.optColSet.sliderATFHeight = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderATFHeight = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.iconSize = event
 		module:ReloadAllSplits()
@@ -10666,7 +10006,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFFont = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-85):Range(8,72):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderATFFont = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2OtherSetFontSize):Size(400):Point("TOP",0,-85):Range(8,72):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.fontCDSize = event
 		module:ReloadAllSplits()
@@ -10676,14 +10016,13 @@ function module.options:Load()
 
 	self.optColSet.ATFframePreview = ELib:Frame(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",140,-140):Size(80,45)
 	ELib:Texture(self.optColSet.ATFframePreview,.8,.8,.8,.8,"BACKGROUND"):Point('x')
+
 	ELib:Text(self.optColSet.superTabFrame.tab[10],L.cd2ATFPosition..":"):Point("RIGHT",self.optColSet.ATFframePreview,"LEFT",-30,0):Color()
 
 	function self.optColSet.ATFRadiosCheck()
-
 		for k,v in pairs(self.optColSet.ATFRadios) do
 			v:SetChecked(false)
 		end
-
 		local pos = VMRT.ExCD2.colSet[module.options.optColTabs.selected].ATFPos or 1
 		local k = pos == 1 and "LB" or
 			pos == 2 and "LT" or
@@ -10696,77 +10035,70 @@ function module.options:Load()
 			"C"
 		self.optColSet.ATFRadios[k]:SetChecked(true)
 	end
-
 	self.optColSet.ATFRadios = {}
-	self.optColSet.ATFRadios.LB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"BOTTOMLEFT",-2,2):OnClick(function(self)
+	self.optColSet.ATFRadios.LB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"BOTTOMLEFT",-2,2):OnClick(function(self) 
 		currColOpt.ATFPos = 1
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.LT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"TOPLEFT",-2,-2):OnClick(function(self)
+	self.optColSet.ATFRadios.LT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"TOPLEFT",-2,-2):OnClick(function(self) 
 		currColOpt.ATFPos = 2
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.TL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"TOPLEFT",2,2):OnClick(function(self)
+	self.optColSet.ATFRadios.TL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"TOPLEFT",2,2):OnClick(function(self) 
 		currColOpt.ATFPos = 3
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.TR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"TOPRIGHT",-2,2):OnClick(function(self)
+	self.optColSet.ATFRadios.TR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMRIGHT",self.optColSet.ATFframePreview,"TOPRIGHT",-2,2):OnClick(function(self) 
 		currColOpt.ATFPos = 4
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.RT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"TOPRIGHT",2,-2):OnClick(function(self)
+	self.optColSet.ATFRadios.RT = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"TOPRIGHT",2,-2):OnClick(function(self) 
 		currColOpt.ATFPos = 5
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.RB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",2,2):OnClick(function(self)
+	self.optColSet.ATFRadios.RB = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("BOTTOMLEFT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",2,2):OnClick(function(self) 
 		currColOpt.ATFPos = 6
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.BR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",-2,-2):OnClick(function(self)
+	self.optColSet.ATFRadios.BR = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPRIGHT",self.optColSet.ATFframePreview,"BOTTOMRIGHT",-2,-2):OnClick(function(self) 
 		currColOpt.ATFPos = 7
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.BL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"BOTTOMLEFT",2,-2):OnClick(function(self)
+	self.optColSet.ATFRadios.BL = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",self.optColSet.ATFframePreview,"BOTTOMLEFT",2,-2):OnClick(function(self) 
 		currColOpt.ATFPos = 8
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
-
-	self.optColSet.ATFRadios.C = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("CENTER",self.optColSet.ATFframePreview,"CENTER",0,0):OnClick(function(self)
+	self.optColSet.ATFRadios.C = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("CENTER",self.optColSet.ATFframePreview,"CENTER",0,0):OnClick(function(self) 
 		currColOpt.ATFPos = 9
 		module.options.optColSet.ATFRadiosCheck()
 		module:ReloadAllSplits()
 	end)
 
 	ELib:Text(self.optColSet.superTabFrame.tab[10],L.cd2ATFGrowth..":"):Point("TOPLEFT",320,-115):Color()
-	self.optColSet.ATFTypeGrowth1 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-140):OnClick(function(self)
+
+	self.optColSet.ATFTypeGrowth1 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-140):OnClick(function(self) 
 		currColOpt.ATFGrowth = 1
 		module.options.optColSet.ATFTypeGrowth2:SetChecked(false)
 		module:ReloadAllSplits()
 	end)
+
 	do
 		local p = self.optColSet.ATFTypeGrowth1
 		local x,y = 20, 5
-
 		for i=1,3 do
 			p["l"..i] = p:CreateLine(nil, "BACKGROUND", nil, -5)
 			p["l"..i]:SetTexture("Interface/AddOns/"..GlobalAddonName.."/media/line")
 			p["l"..i]:SetVertexColor(1,0,0,1)
 			p["l"..i]:SetThickness(8)
+
 			x, y = (i % 2) == 1 and 20 or 120, i < 3 and 10 or -10
 			p["l"..i]:SetStartPoint("CENTER",p, x, y)
 			x, y = (i % 2) == 1 and 120 or 20, i < 2 and 10 or -10
@@ -10774,34 +10106,33 @@ function module.options:Load()
 		end
 	end
 
-	self.optColSet.ATFTypeGrowth2 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-180):OnClick(function(self)
+	self.optColSet.ATFTypeGrowth2 = ELib:Radio(self.optColSet.superTabFrame.tab[10]):Point("TOPLEFT",280,-180):OnClick(function(self) 
 		currColOpt.ATFGrowth = 2
 		module.options.optColSet.ATFTypeGrowth1:SetChecked(false)
 		module:ReloadAllSplits()
 	end)
+
 	do
 		local p = self.optColSet.ATFTypeGrowth2
 		local x,y = 20, 10
-
 		for i=1,11 do
 			p["l"..i] = p:CreateLine(nil, "BACKGROUND", nil, -5)
 			p["l"..i]:SetTexture("Interface/AddOns/"..GlobalAddonName.."/media/line")
 			p["l"..i]:SetVertexColor(1,0,0,1)
 			p["l"..i]:SetThickness(8)
-			p["l"..i]:SetStartPoint("CENTER",p, x, y)
 
+			p["l"..i]:SetStartPoint("CENTER",p, x, y)
 			if (i % 2) == 0 then
 				x = x + 20
 				y = y + 20
 			else
 				y = y - 20
 			end
-
 			p["l"..i]:SetEndPoint("CENTER",p, x, y)
 		end
 	end
 
-	self.optColSet.sliderATFMaxCol = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxCol):Size(400):Point("TOP",0,-230):Range(1,20):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderATFMaxCol = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxCol):Size(400):Point("TOP",0,-230):Range(1,20):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.ATFCol = event
 		module:ReloadAllSplits()
@@ -10809,7 +10140,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFMaxLine = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxLine):Size(400):Point("TOP",0,-265):Range(1,20):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderATFMaxLine = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFMaxLine):Size(400):Point("TOP",0,-265):Range(1,20):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.ATFLines = event
 		module:ReloadAllSplits()
@@ -10817,7 +10148,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFOffsetX = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetX):Size(400):Point("TOP",0,-300):Range(-300,300):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderATFOffsetX = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetX):Size(400):Point("TOP",0,-300):Range(-300,300):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.ATFOffsetX = event
 		module:ReloadAllSplits()
@@ -10825,7 +10156,7 @@ function module.options:Load()
 		self:tooltipReload(self)
 	end)
 
-	self.optColSet.sliderATFOffsetY = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetY):Size(400):Point("TOP",0,-335):Range(-300,300):SetObey(true):OnChange(function(self,event)
+	self.optColSet.sliderATFOffsetY = ELib:Slider(self.optColSet.superTabFrame.tab[10],L.cd2ATFOffsetY):Size(400):Point("TOP",0,-335):Range(-300,300):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
 		currColOpt.ATFOffsetY = event
 		module:ReloadAllSplits()
@@ -10835,7 +10166,6 @@ function module.options:Load()
 
 	self.optColSet.dropDownATFFramePrior = ELib:DropDown(self.optColSet.superTabFrame.tab[10],350,-1):Size(230):Point("TOPLEFT",180,-370):Tooltip(L.cd2FramePriorTooltip)
 	self.optColSet.textdropDownATFFramePrior = ELib:Text(self.optColSet.superTabFrame.tab[10],L.cd2FramePrior..":",11):Size(200,20):Point("LEFT",10,0):Point("TOP",self.optColSet.dropDownATFFramePrior,0,0)
-
 	for i=1,#module.db.rframes do
 		self.optColSet.dropDownATFFramePrior.List[i] = {
 			text = module.db.rframes[i].text or module.db.rframes[i].name,
@@ -10848,17 +10178,16 @@ function module.options:Load()
 			end
 		}
 	end
-
 	function self.optColSet.dropDownATFFramePrior:Update(opt)
 		opt = opt or currColOpt.ATFFramePrior
 		local optData = ExRT.F.table_find3(module.db.rframes, opt, "name")
-
 		if optData then
 			self:SetText(optData.text or optData.name or "")
 		else
 			self:SetText("")
 		end
 	end
+
 	do
 		module.options.optColTabs.selected = module.db.maxColumns+1
 		module.options.tab.tabs[2]:SetScript("OnShow",function ()
@@ -10868,16 +10197,14 @@ function module.options:Load()
 	end
 
 	local advTab = self.optColTabs.tabs[module.db.maxColumns+2]
-	advTab.hotfixEdit = ELib:MultiEdit(advTab):Size(650,200):Point("TOPLEFT",0,-30):SetText(VMRT.ExCD2.Hotfixes or ""):OnChange(function(self,isUser)
 
+	advTab.hotfixEdit = ELib:MultiEdit(advTab):Size(650,200):Point("TOPLEFT",0,-30):SetText(VMRT.ExCD2.Hotfixes or ""):OnChange(function(self,isUser)
 		if not isUser then
 			return
 		end
-
 		VMRT.ExCD2.Hotfixes = self:GetText()
 		advTab.hotfixApplyBut:Show()
 	end)
-
 	advTab.hotfixEditText = ELib:Text(advTab,"Hotfixes: [?]"):Point("BOTTOMLEFT",advTab.hotfixEdit,"TOPLEFT",10,3):Color():Run(function(self) self.TooltipOverwrite = "Functionality to change predefined addons data for spells.\nExample to change spells cooldown: \"62618:cd:120\". (Change cooldown of spell 62618 to 2 mins)\nExample to change spells duration: \"1044:dur:15\". (Change duration of spell 1044 to 15 sec)" end):Tooltip()
 	advTab.hotfixApplyBut = ELib:Button(advTab,APPLY):Point("TOPLEFT",advTab.hotfixEdit,"TOPRIGHT",5,-2):Size(90,25):Shown(false):OnClick(function (self)
 		self:Hide()
@@ -10892,23 +10219,25 @@ function module.options:Load()
 
 	profilesTab.currentText = ELib:Text(profilesTab,L.ProfilesCurrent,11):Size(650,200):Point(15,-15):Top():Color()
 	profilesTab.currentName = ELib:Text(profilesTab,"",14):Size(650,200):Point(210,-15):Top():Color(1,1,0)
+
 	profilesTab.currentName.UpdateText = function(self)
 		self:SetText(GetCurrentProfileName())
 	end
-
 	profilesTab.currentName:UpdateText()
+
 	profilesTab.choseText = ELib:Text(profilesTab,L.ProfilesChooseDesc,11):Size(650,200):Point(15,-40):Top():Color()
+
 	profilesTab.choseNewText = ELib:Text(profilesTab,L.ProfilesNew,11):Size(650,200):Point(15,-75+12):Top()
 	profilesTab.choseNew = ELib:Edit(profilesTab):Size(170,20):Point(10,-75)
+
 	profilesTab.choseNewButton = ELib:Button(profilesTab,L.ProfilesAdd):Size(70,20):Point("LEFT",profilesTab.choseNew,"RIGHT",0,0):OnClick(function (self)
 		local text = profilesTab.choseNew:GetText()
 		profilesTab.choseNew:SetText("")
-
 		if text == "" or text == "default" or VMRT.ExCD2.Profiles.List[text] or text == VMRT.ExCD2.Profiles.Now then
 			return
 		end
-
 		VMRT.ExCD2.Profiles.List[text] = ExRT.F.table_copy2(NewVMRTTableData)
+
 		StaticPopupDialogs["EXRT_EXCD_ACTIVATENEW"] = {
 			text = L.ProfilesActivateAlert,
 			button1 = L.YesText,
@@ -10916,7 +10245,6 @@ function module.options:Load()
 			OnAccept = function()
 				module:SelectProfile(text)
 			end,
-
 			timeout = 0,
 			whileDead = true,
 			hideOnEscape = true,
@@ -10932,15 +10260,12 @@ function module.options:Load()
 		local list = {
 			{ text = GetCurrentProfileName(), func = func, arg1 = VMRT.ExCD2.Profiles.Now, _sort = "0" },
 		}
-
 		for name,_ in pairs(VMRT.ExCD2.Profiles.List) do
 			if name ~= VMRT.ExCD2.Profiles.Now then
 				list[#list + 1] = { text = name == "default" and L.ProfilesDefault or name, func = func, arg1 = name, _sort = "1"..name }
 			end
 		end
-
 		sort(list,function(a,b) return a._sort < b._sort end)
-
 		return list
 	end
 
@@ -10954,24 +10279,22 @@ function module.options:Load()
 	local function CopyProfile(name)
 		local newdb = VMRT.ExCD2.Profiles.List[name]
 		local currname = VMRT.ExCD2.Profiles.Now
-
 		if module:SelectProfile(name) then
 			VMRT.ExCD2.Profiles.List[name] = newdb
 			VMRT.ExCD2.Profiles.Now = currname
+
 			profilesTab.currentName:UpdateText()
+
 			print(L.cd2ProfileCopySuccess:format(name))
 		end
 	end
-
 	profilesTab.copyText = ELib:Text(profilesTab,L.ProfilesCopy,11):Size(605,200):Point(15,-120+12):Top()
 	profilesTab.copyDropDown = ELib:DropDown(profilesTab,220,10):Point(10,-120):Size(235)
-
 	function profilesTab.copyDropDown:ToggleUpadte()
 		self.List = GetCurrentProfilesList(function(_,arg1)
 			ELib:DropDownClose()
 			CopyProfile(arg1)
 		end)
-
 		for i=1,#self.List do
 			if self.List[i].arg1 == VMRT.ExCD2.Profiles.Now then
 				tremove(self.List, i)
@@ -10989,7 +10312,6 @@ function module.options:Load()
 				VMRT.ExCD2.Profiles.List[name] = nil
 				profilesTab:UpdateAutoTexts()
 			end,
-
 			timeout = 0,
 			whileDead = true,
 			hideOnEscape = true,
@@ -10997,16 +10319,13 @@ function module.options:Load()
 		}
 		StaticPopup_Show("EXRT_EXCD_PROFILES_REMOVE")
 	end
-
 	profilesTab.deleteText = ELib:Text(profilesTab,L.ProfilesDelete,11):Size(605,200):Point(15,-160+12):Top()
 	profilesTab.deleteDropDown = ELib:DropDown(profilesTab,220,10):Point(10,-160):Size(235)
-
 	function profilesTab.deleteDropDown:ToggleUpadte()
 		self.List = GetCurrentProfilesList(function(_,arg1)
 			ELib:DropDownClose()
 			DeleteProfile(arg1)
 		end)
-
 		for i=#self.List,1,-1 do
 			if self.List[i].arg1 == VMRT.ExCD2.Profiles.Now then
 				tremove(self.List, i)
@@ -11020,8 +10339,8 @@ function module.options:Load()
 
 	function profilesTab.importWindow:ImportFunc(str)
 		local headerLen = str:sub(1,4) == "EXRT" and 8 or 7
-		local header = str:sub(1,headerLen)
 
+		local header = str:sub(1,headerLen)
 		if (header:sub(1,headerLen-1) ~= "EXRTCDP" and header:sub(1,headerLen-1) ~= "MRTCDP") or (header:sub(headerLen,headerLen) ~= "0" and header:sub(headerLen,headerLen) ~= "1") then
 			StaticPopupDialogs["EXRT_EXCD_IMPORT"] = {
 				text = "|cffff0000"..ERROR_CAPS.."|r "..L.ProfilesFail3,
@@ -11032,7 +10351,6 @@ function module.options:Load()
 				preferredIndex = 3,
 			}
 			StaticPopup_Show("EXRT_EXCD_IMPORT")
-
 			return
 		end
 
@@ -11052,32 +10370,28 @@ function module.options:Load()
 	local IGNORE_PROFILE_KEYS = {
 		["Profiles"] = true,
 	}
-
 	function profilesTab:ProfileToText()
 		local new = {}
-
 		for key,val in pairs(VMRT.ExCD2) do
 			if not IGNORE_PROFILE_KEYS[key] then
 				new[key] = val
 			end
 		end
-
 		local strlist = ExRT.F.TableToText(new)
 		strlist[1] = "0,"..strlist[1]
 		local str = table.concat(strlist)
-		local compressed
 
+		local compressed
 		if #str < 1000000 then
 			compressed = LibDeflate:CompressDeflate(str,{level = 5})
 		end
-
 		local encoded = "MRTCDP"..(compressed and "1" or "0")..LibDeflate:EncodeForPrint(compressed or str)
+
 		ExRT.F.dprint("Str len:",#str,"Encoded len:",#encoded)
 
 		if ExRT.isDev then
 			module.db.exportTable = new
 		end
-
 		profilesTab.exportWindow.Edit:SetText(encoded)
 		profilesTab.exportWindow:Show()
 	end
@@ -11088,31 +10402,25 @@ function module.options:Load()
 		}
 		local R = {
 			data = {},
-			Restore = function(self,t)
-
+			Restore = function(self,t) 
 				for k,v in pairs(self.data) do
 					t[k] = v
 				end
 			end
 		}
-
 		for k,v in pairs(KeysToSave) do
 			R.data[k] = res[k]
 		end
-
 		return R
 	end
-
 	function profilesTab:LockedFilter(res)
 		local KeysToErase = {
 			["Profiles"] = true,
 		}
-
 		for k,v in pairs(KeysToErase) do
 			res[k] = nil
 		end
 	end
-
 	function profilesTab:OnlyVisualFilter(res)
 		local KeysToErase = {
 			["Hotfixes"] = true,
@@ -11124,7 +10432,6 @@ function module.options:Load()
 			["userDB"] = true,
 			["OptFav"] = true,
 		}
-
 		for k,v in pairs(KeysToErase) do
 			res[k] = VMRT.ExCD2[k]
 		end
@@ -11133,27 +10440,24 @@ function module.options:Load()
 	function profilesTab:TextToProfile(str,uncompressed)
 		local decoded = LibDeflate:DecodeForPrint(str)
 		local decompressed
-
 		if uncompressed then
 			decompressed = decoded
 		else
 			decompressed = LibDeflate:DecompressDeflate(decoded)
 		end
-
 		decoded = nil
+
 		local _,tableData = strsplit(",",decompressed,2)
 		decompressed = nil
-		local successful, res = pcall(ExRT.F.TextToTable,tableData)
 
+		local successful, res = pcall(ExRT.F.TextToTable,tableData)
 		if ExRT.isDev then
 			module.db.lastImportDB = res
-
 			if module.db.exportTable and type(res)=="table" then
 				module.db.diffTable = {}
 				print("Compare table",ExRT.F.table_compare(res,module.db.exportTable,module.db.diffTable))
 			end
 		end
-
 		if successful and res then
 			profilesTab:LockedFilter(res)
 			StaticPopupDialogs["EXRT_EXCD_IMPORT"] = {
@@ -11170,7 +10474,6 @@ function module.options:Load()
 					module:ReloadProfile()
 					res = nil
 				end,
-
 				OnButton2 = function()
 					profilesTab:OnlyVisualFilter(res)
 					local saved = profilesTab:SaveDataFilter(VMRT.ExCD2)
@@ -11179,22 +10482,17 @@ function module.options:Load()
 					module:ReloadProfile()
 					res = nil
 				end,
-
 				OnButton3 = function()
 					ExRT.F.ShowInput(L.ProfilesNewProfile,function(_,name)
-
 						if name == "" or VMRT.ExCD2.Profiles.List[name] or name == "default" or name == VMRT.ExCD2.Profiles.Now then
 							res = nil
-
 							return
 						end
-
 						VMRT.ExCD2.Profiles.List[name] = res
 						module:SelectProfile(name)
 						res = nil
 					end,nil,nil,nil,function(self)
 						local name = self:GetText()
-
 						if name == "" or VMRT.ExCD2.Profiles.List[name] or name == "default" or name == VMRT.ExCD2.Profiles.Now then
 							self:GetParent().OK:Disable()
 						else
@@ -11202,11 +10500,9 @@ function module.options:Load()
 						end
 					end)
 				end,
-
 				OnButton4 = function()
 					res = nil
 				end,
-
 				timeout = 0,
 				whileDead = true,
 				hideOnEscape = true,
@@ -11229,26 +10525,20 @@ function module.options:Load()
 	profilesTab.autoText = ELib:Text(profilesTab,L.cd2AutoChangeTooltip,12):Size(605,200):Point(10,-240):Top():Color()
 
 	local function GetTextProfileName(profileName)
-
 		if not profileName then
 			return
 		end
-
 		local prefix
-
 		if profileName == VMRT.ExCD2.Profiles.Now then
 			prefix = "|cff00ff00"
 		elseif not VMRT.ExCD2.Profiles.List[profileName] then
 			prefix = "|cffff0000"
 		end
-
 		if profileName == "default" then
 			profileName = L.ProfilesDefault
 		end
-
 		return (prefix or "")..profileName
 	end
-
 	function profilesTab:UpdateAutoTexts()
 		self.autoRaidDown:SetText(GetTextProfileName(VMRT.ExCD2.Profiles.Raid) or "|cff999999"..L.cd2DontChange)
 		self.autoDungDown:SetText(GetTextProfileName(VMRT.ExCD2.Profiles.Dung) or "|cff999999"..L.cd2DontChange)
@@ -11267,7 +10557,6 @@ function module.options:Load()
 			VMRT.ExCD2.Profiles[self.OptKey] = arg1
 			profilesTab:UpdateAutoTexts()
 		end
-
 		self.List = GetCurrentProfilesList(func)
 		tinsert(self.List,1,{text = L.cd2DontChange, func = func})
 	end
@@ -11275,29 +10564,39 @@ function module.options:Load()
 	profilesTab.autoRaidDown = ELib:DropDown(profilesTab,220,10):Point(10,-270):Size(235):AddText(RAID,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 	profilesTab.autoRaidDown.OptKey = "Raid"
 	profilesTab.autoRaidDown.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoDungDown = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoRaidDown,0,-40):Size(235):AddText(CALENDAR_TYPE_DUNGEON,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 	profilesTab.autoDungDown.OptKey = "Dung"
 	profilesTab.autoDungDown.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoArenaDown = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoRaidDown,320,0):Size(235):AddText(ARENA,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 	profilesTab.autoArenaDown.OptKey = "Arena"
 	profilesTab.autoArenaDown.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoBGDown = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoArenaDown,0,-40):Size(235):AddText(BATTLEGROUND,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 	profilesTab.autoBGDown.OptKey = "BG"
 	profilesTab.autoBGDown.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoOtherDown = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoDungDown,0,-40):Size(235):AddText(OTHER,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 	profilesTab.autoOtherDown.OptKey = "Other"
 	profilesTab.autoOtherDown.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	local class = (select(2,UnitClass'player')) or ""
+
 	profilesTab.autoTextSpec = ELib:Text(profilesTab,L.cd2AutoChangeSpecTooltip,12):Size(605,200):Point(10,-380):Top():Color()
+
 	profilesTab.autoSpec1Down = ELib:DropDown(profilesTab,220,10):Point(10,-410):Size(235)
 	profilesTab.autoSpec1Down.OptKey = "Spec1" .. class
 	profilesTab.autoSpec1Down.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoSpec2Down = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoSpec1Down,0,-40):Size(235)
 	profilesTab.autoSpec2Down.OptKey = "Spec2" .. class
 	profilesTab.autoSpec2Down.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoSpec3Down = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoSpec1Down,320,0):Size(235)
 	profilesTab.autoSpec3Down.OptKey = "Spec3" .. class
 	profilesTab.autoSpec3Down.ToggleUpadte = AutoDropDown_ToggleUpadte
+
 	profilesTab.autoSpec4Down = ELib:DropDown(profilesTab,220,10):Point("TOPLEFT",profilesTab.autoSpec2Down,320,0):Size(235)
 	profilesTab.autoSpec4Down.OptKey = "Spec4" .. class
 	profilesTab.autoSpec4Down.ToggleUpadte = AutoDropDown_ToggleUpadte
@@ -11311,7 +10610,6 @@ function module.options:Load()
 	else
 		for i=1,4 do
 			local _, name = GetSpecializationInfo(i)
-
 			if name then
 				profilesTab["autoSpec"..i.."Down"]:AddText(name,11,function(self)self:NewPoint("TOPLEFT",'x',5,12):Color(1,.82,0,1) end)
 			else
@@ -11321,40 +10619,36 @@ function module.options:Load()
 	end
 
 	profilesTab:UpdateAutoTexts()
-	self.optSetTab = ELib:OneTab(self.tab.tabs[2],L.cd2OtherSet):Size(652,34):Point("TOP",0,-532)
-	self.chkSplit = ELib:Check(self.optSetTab,L.cd2split,VMRT.ExCD2.SplitOpt):Point("LEFT",10,0):Tooltip(L.cd2splittooltip):OnClick(function(self,event)
 
+	self.optSetTab = ELib:OneTab(self.tab.tabs[2],L.cd2OtherSet):Size(652,34):Point("TOP",0,-532)
+
+	self.chkSplit = ELib:Check(self.optSetTab,L.cd2split,VMRT.ExCD2.SplitOpt):Point("LEFT",10,0):Tooltip(L.cd2splittooltip):OnClick(function(self,event)
 		if self:GetChecked() then
 			VMRT.ExCD2.SplitOpt = true
 		else
 			VMRT.ExCD2.SplitOpt = nil
 		end
-
 		module:UpdateLockState()
 		module:SplitExCD2Window()
 		module:ReloadAllSplits()
 	end)
 
 	self.chkNoRaid = ELib:Check(self.optSetTab,L.cd2noraid,VMRT.ExCD2.NoRaid):Point("LEFT",165,0):OnClick(function(self,event)
-
 		if self:GetChecked() then
 			VMRT.ExCD2.NoRaid = true
 		else
 			VMRT.ExCD2.NoRaid = nil
 		end
-
 		module:UpdateRoster()
 	end)
 
 	self.testMode = ELib:Check(self.optSetTab,L.cd2GeneralSetTestMode,module.db.testMode):Point("LEFT",325,0):Tooltip(L.cd2HelpTestButton):OnClick(function(self,event)
-
 		if self:GetChecked() then
 			module.db.testMode = true
 		else
 			module.db.testMode = nil
 			TestMode(1)
 		end
-
 		module:UpdateSpellDB(true)
 	end)
 
@@ -11365,13 +10659,10 @@ function module.options:Load()
 			button1 = L.YesText,
 			button2 = L.NoText,
 			OnAccept = function()
-
 				if not VMRT.ExCD2.colSet[tabSelected] then
 					VMRT.ExCD2.colSet[tabSelected] = {}
 				end
-
 				table_wipe2(VMRT.ExCD2.colSet[tabSelected])
-
 				for optName,optVal in pairs(module.db.colsInit) do
 					VMRT.ExCD2.colSet[tabSelected][optName] = optVal
 				end
@@ -11379,14 +10670,13 @@ function module.options:Load()
 				module.options.selectColumnTab(self.optColTabs.tabs[tabSelected].button)
 				module:ReloadAllSplits()
 			end,
-
 			timeout = 0,
 			whileDead = true,
 			hideOnEscape = true,
 			preferredIndex = 3,
 		}
 		StaticPopup_Show("EXRT_EXCD_DEFAULT")
-	end)
+	end) 
 
 	self.butHistoryClear = ELib:Button(self.tab.tabs[3],L.cd2HistoryClear):Size(180,20):Point("TOPRIGHT",-3,-6):OnClick(function()
 		table_wipe2(module.db.historyUsage)
@@ -11394,28 +10684,23 @@ function module.options:Load()
 	end)
 
 	local historyBoxUpdateTable = {}
-
 	local function historyBoxUpdate(v)
 		table_wipe2(historyBoxUpdateTable)
 		local count = 0
-
 		for i=1,#module.db.historyUsage do
 			if VMRT.ExCD2.CDE[module.db.historyUsage[i][2]] then
 				count = count + 1
 			end
-
 			if count >= v and VMRT.ExCD2.CDE[module.db.historyUsage[i][2]] then
 				local tm = date("%X",module.db.historyUsage[i][1])
 				local bosshpstr = module.db.historyUsage[i][4] and format(" (%d:%.2d)",module.db.historyUsage[i][4]/60,module.db.historyUsage[i][4]%60) or ""
 				local spellName,_,spellIcon = GetSpellInfo(module.db.historyUsage[i][2])
 				historyBoxUpdateTable [#historyBoxUpdateTable + 1] = format("|cffffff00[%s]%s|r %s |Hspell:%d|h|T%s:0|t%s|h",tm,bosshpstr,module.db.historyUsage[i][3] or "?",module.db.historyUsage[i][2] or 0,spellIcon or "Interface\\Icons\\Trade_Engineering",spellName or "?")
 			end
-
 			if #historyBoxUpdateTable > 44 then
 				break
 			end
 		end
-
 		module.options.historyBox.EditBox:SetText(strjoin("\n",unpack(historyBoxUpdateTable)))
 	end
 
@@ -11423,17 +10708,14 @@ function module.options:Load()
 	self.historyBox.EditBox:SetScript("OnShow",function(self)
 		historyBoxUpdate(1)
 		local count = 0
-
 		for i=1,#module.db.historyUsage do
 			if VMRT.ExCD2.CDE[module.db.historyUsage[i][2]] then
 				count = count + 1
 			end
 		end
-
 		module.options.historyBox.ScrollBar:SetMinMaxValues(1,max(count,1))
 		module.options.historyBox.ScrollBar:UpdateButtons()
 	end)
-
 	self.historyBox.ScrollBar:SetScript("OnValueChanged",function (self,val)
 		val = ExRT.F.Round(val)
 		historyBoxUpdate(val)
@@ -11449,25 +10731,23 @@ function module.options:Load()
 			[3] = { ButtonPos = { x = 500,	y = -550 },  	HighLightBox = { x = 490, y = -560, width = 160, height = 30 },		ToolTipDir = "LEFT",	ToolTipText = L.cd2HelpButtonDefault },
 		},
 	}
-
 	if not ExRT.isClassic then
 		self.HELPButton = ExRT.lib.CreateHelpButton(self.tab.tabs[2],self.HelpPlate,self.tab)
 		self.HELPButton:SetPoint("LEFT",self.title,"RIGHT",20,-2)
 	end
 
 	self.isWide = true
+
 	module:CreateSpellData(true)
 end
 
 local function CreateBlackList(text)
 	local blacklist = {}
 	local tmpList = {strsplit("\n", text)}
-
 	for i=1,#tmpList do
 		if tmpList[i]~="" then
 			if tmpList[i]:find(":(%d+)") then
 				local name,spellID = tmpList[i]:match("([^:]+):(%d+)")
-
 				if name and spellID then
 					spellID = tonumber(spellID)
 					blacklist[ spellID ] = blacklist[ spellID ] or {}
@@ -11480,38 +10760,29 @@ local function CreateBlackList(text)
 			end
 		end
 	end
-
 	return blacklist
 end
-
 local function CreateWhiteList(text)
-
 	if text == "" then
 		return
 	end
-
 	local whitelist = {}
 	local tmpList = {strsplit("\n", text)}
-
 	for i=1,#tmpList do
 		if tmpList[i]~="" then
 			tmpList[i] = tmpList[i]:lower()
 			whitelist[ tmpList[i] ] = true
 		end
 	end
-
 	return whitelist
 end
 
 local function IconGlowNoLibStart(self)
 	local LCG = LibStub("LibCustomGlow-1.0",true)
-
 	if not LCG then
 		return
 	end
-
 	local iconGlowType = self:GetParent().parent.optionGlowType
-
 	if (not iconGlowType or iconGlowType == 1) then
 		return LCG.ButtonGlow_Start(self)
 	elseif iconGlowType == 2 then
@@ -11525,13 +10796,10 @@ end
 
 local function IconGlowNoLibStop(self)
 	local LCG = LibStub("LibCustomGlow-1.0",true)
-
 	if not LCG then
 		return
 	end
-
 	local iconGlowType = self:GetParent().parent.optionGlowType
-
 	if (not iconGlowType or iconGlowType == 1) then
 		return LCG.ButtonGlow_Stop(self)
 	elseif iconGlowType == 2 then
@@ -11551,27 +10819,26 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	end
 
 	columnFrame.iconSize = (not currColOpt.iconGeneral and currColOpt.iconSize) or (currColOpt.iconGeneral and generalOpt.iconSize) or defOpt.iconSize
+
 	local frameBetweenLines = (not currColOpt.frameGeneral and currColOpt.frameBetweenLines) or (currColOpt.frameGeneral and generalOpt.frameBetweenLines) or defOpt.frameBetweenLines
 	columnFrame.frameBetweenLines = frameBetweenLines
+
 	local frameColumns = (not currColOpt.frameGeneral and currColOpt.frameColumns) or (currColOpt.frameGeneral and generalOpt.frameColumns) or defOpt.frameColumns
 	columnFrame.frameColumns = frameColumns
 	local linesShown = (not currColOpt.frameGeneral and currColOpt.frameLines) or (currColOpt.frameGeneral and generalOpt.frameLines) or defOpt.frameLines
 	linesShown = ceil(linesShown / frameColumns)
 	columnFrame.GlinesShown = linesShown
 	local linesTotal = min(linesShown * frameColumns,module.db.maxLinesInCol)
-
 	if currColOpt.ATF then
 		linesTotal = 150
 	end
-
-	if VMRT.ExCD2.SplitOpt then
+	if VMRT.ExCD2.SplitOpt then 
 		columnFrame.Gheight = columnFrame.iconSize*linesShown+frameBetweenLines*(linesShown-1)
-		columnFrame:SetHeight(columnFrame.iconSize*linesShown+frameBetweenLines*(linesShown-1))
+		columnFrame:SetHeight(columnFrame.iconSize*linesShown+frameBetweenLines*(linesShown-1)) 
 	elseif not currColOpt.ATF then
 		columnFrame.Gheight = columnFrame.iconSize*linesShown
 		columnFrame:SetHeight(columnFrame.iconSize*linesShown)
 	end
-
 	columnFrame.NumberLastLinesActive = max(linesTotal,module.db.maxLinesInCol,#columnFrame.lines)
 
 	if currColOpt.enabled then
@@ -11582,14 +10849,12 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 				columnFrame.LOADEDs[j] = true
 			end
 		end
-
 		columnFrame.IsColumnEnabled = true
 	else
 		columnFrame.IsColumnEnabled = false
 	end
 
 	local frameStrata = (not currColOpt.frameGeneral and currColOpt.frameStrata) or (currColOpt.frameGeneral and generalOpt.frameStrata) or defOpt.frameStrata
-
 	if currColOpt.ATF then
 		if not ( (not currColOpt.frameGeneral and currColOpt.frameStrata) or (currColOpt.frameGeneral and generalOpt.frameStrata) ) then
 			columnFrame.autoStrata = true
@@ -11599,18 +10864,18 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	else
 		columnFrame.autoStrata = false
 	end
-
 	columnFrame:SetFrameStrata(frameStrata)
 	columnFrame.FrameStrata = nil
-	local frameAlpha = (not currColOpt.frameGeneral and currColOpt.frameAlpha) or (currColOpt.frameGeneral and generalOpt.frameAlpha) or defOpt.frameAlpha
-	columnFrame:SetAlpha(frameAlpha/100)
-	local frameScale = (not currColOpt.frameGeneral and currColOpt.frameScale) or (currColOpt.frameGeneral and generalOpt.frameScale) or defOpt.frameScale
 
-	if VMRT.ExCD2.SplitOpt then
+	local frameAlpha = (not currColOpt.frameGeneral and currColOpt.frameAlpha) or (currColOpt.frameGeneral and generalOpt.frameAlpha) or defOpt.frameAlpha
+	columnFrame:SetAlpha(frameAlpha/100) 
+
+	local frameScale = (not currColOpt.frameGeneral and currColOpt.frameScale) or (currColOpt.frameGeneral and generalOpt.frameScale) or defOpt.frameScale
+	if VMRT.ExCD2.SplitOpt then 
 		if argScaleFix == "ScaleFix" then
 			ExRT.F.SetScaleFix(columnFrame,frameScale/100)
 		else
-			columnFrame:SetScale(frameScale/100)
+			columnFrame:SetScale(frameScale/100) 
 		end
 	else
 		columnFrame:SetScale(1)
@@ -11618,9 +10883,11 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 
 	local blackBack = (not currColOpt.frameGeneral and currColOpt.frameBlackBack) or (currColOpt.frameGeneral and generalOpt.frameBlackBack) or defOpt.frameBlackBack
 	columnFrame.texture:SetColorTexture(0,0,0,blackBack / 100)
+
 	columnFrame.optionClassColorBackground = (not currColOpt.textureGeneral and currColOpt.textureClassBackground) or (currColOpt.textureGeneral and generalOpt.textureClassBackground)
 	columnFrame.optionClassColorTimeLine = (not currColOpt.textureGeneral and currColOpt.textureClassTimeLine) or (currColOpt.textureGeneral and generalOpt.textureClassTimeLine)
 	columnFrame.optionClassColorText = (not currColOpt.textureGeneral and currColOpt.textureClassText) or (currColOpt.textureGeneral and generalOpt.textureClassText)
+
 	columnFrame.optionAnimation = (not currColOpt.textureGeneral and currColOpt.textureAnimation) or (currColOpt.textureGeneral and generalOpt.textureAnimation)
 	columnFrame.optionSmoothAnimation = (not currColOpt.textureGeneral and currColOpt.textureSmoothAnimation) or (currColOpt.textureGeneral and generalOpt.textureSmoothAnimation)
 	columnFrame.optionSmoothAnimationDuration = (not currColOpt.textureGeneral and currColOpt.textureSmoothAnimationDuration) or (currColOpt.textureGeneral and generalOpt.textureSmoothAnimationDuration) or defOpt.textureSmoothAnimationDuration
@@ -11640,10 +10907,10 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.optionIconTitles = (not currColOpt.iconGeneral and currColOpt.iconTitles) or (currColOpt.iconGeneral and generalOpt.iconTitles)
 		columnFrame.optionIconTitles = columnFrame.optionIconTitles and not (columnFrame.optionIconPosition == 3)
 	columnFrame.optionIconHideBlizzardEdges = (not currColOpt.iconGeneral and currColOpt.iconHideBlizzardEdges) or (currColOpt.iconGeneral and generalOpt.iconHideBlizzardEdges)
+
 	local iconGlowType = (not currColOpt.iconGeneral and currColOpt.iconGlowType) or (currColOpt.iconGeneral and generalOpt.iconGlowType) or defOpt.iconGlowType
 	columnFrame.optionGlowType = iconGlowType
 	local glowStart, glowStop
-
 	if LCG and (not iconGlowType or iconGlowType == 1) then
 		glowStart, glowStop = LCG.ButtonGlow_Start, LCG.ButtonGlow_Stop
 	elseif LCG and iconGlowType == 2 then
@@ -11655,10 +10922,10 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	elseif not LCG then
 		glowStart, glowStop = IconGlowNoLibStart, IconGlowNoLibStop
 	end
-
 	columnFrame.glowStart = glowStart or ExRT.NULLfunc
 	columnFrame.glowStop = glowStop or ExRT.NULLfunc
-	columnFrame.methodsIconTooltip = (not currColOpt.methodsGeneral and currColOpt.methodsIconTooltip) or (currColOpt.methodsGeneral and generalOpt.methodsIconTooltip)
+
+	columnFrame.methodsIconTooltip = (not currColOpt.methodsGeneral and currColOpt.methodsIconTooltip) or (currColOpt.methodsGeneral and generalOpt.methodsIconTooltip) 
 	columnFrame.methodsLineClick = (not currColOpt.methodsGeneral and currColOpt.methodsLineClick) or (currColOpt.methodsGeneral and generalOpt.methodsLineClick)
 	columnFrame.methodsLineClickWhisper = (not currColOpt.methodsGeneral and currColOpt.methodsLineClickWhisper) or (currColOpt.methodsGeneral and generalOpt.methodsLineClickWhisper)
 	columnFrame.methodsLineClickMod = (not currColOpt.methodsGeneral and currColOpt.methodsLineClickMod) or (currColOpt.methodsGeneral and generalOpt.methodsLineClickMod)
@@ -11670,6 +10937,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		columnFrame.methodsAlphaNotInRangeNum = columnFrame.methodsAlphaNotInRangeNum / 100
 	columnFrame.methodsDisableActive = (not currColOpt.methodsGeneral and currColOpt.methodsDisableActive) or (currColOpt.methodsGeneral and generalOpt.methodsDisableActive)
 	columnFrame.methodsOneSpellPerCol = (not currColOpt.methodsGeneral and currColOpt.methodsOneSpellPerCol) or (currColOpt.methodsGeneral and generalOpt.methodsOneSpellPerCol)
+
 	columnFrame.methodsSortByAvailability = (not currColOpt.methodsGeneral and currColOpt.methodsSortByAvailability) or (currColOpt.methodsGeneral and generalOpt.methodsSortByAvailability)
 	columnFrame.methodsSortActiveToTop = (not currColOpt.methodsGeneral and currColOpt.methodsSortActiveToTop) or (currColOpt.methodsGeneral and generalOpt.methodsSortActiveToTop)
 	columnFrame.methodsReverseSorting = (not currColOpt.methodsGeneral and currColOpt.methodsReverseSorting) or (currColOpt.methodsGeneral and generalOpt.methodsReverseSorting)
@@ -11677,6 +10945,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.methodsCDOnlyTime = (not currColOpt.methodsGeneral and currColOpt.methodsCDOnlyTime) or (currColOpt.methodsGeneral and generalOpt.methodsCDOnlyTime)
 	columnFrame.methodsTextIgnoreActive = (not currColOpt.methodsGeneral and currColOpt.methodsTextIgnoreActive) or (currColOpt.methodsGeneral and generalOpt.methodsTextIgnoreActive)
 	columnFrame.methodsOnlyNotOnCD = (not currColOpt.methodsGeneral and currColOpt.methodsOnlyNotOnCD) or (currColOpt.methodsGeneral and generalOpt.methodsOnlyNotOnCD)
+
 	columnFrame.methodsOnlyInCombat = (not currColOpt.visibilityGeneral and currColOpt.methodsOnlyInCombat) or (currColOpt.visibilityGeneral and generalOpt.methodsOnlyInCombat)
 	columnFrame.visibilityPartyType = (not currColOpt.visibilityGeneral and currColOpt.visibilityPartyType) or (currColOpt.visibilityGeneral and generalOpt.visibilityPartyType)
 	columnFrame.visibilityArena = not ( (not currColOpt.visibilityGeneral and currColOpt.visibilityDisableArena) or (currColOpt.visibilityGeneral and generalOpt.visibilityDisableArena) )
@@ -11685,19 +10954,25 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.visibility5ppl = not ( (not currColOpt.visibilityGeneral and currColOpt.visibilityDisable5ppl) or (currColOpt.visibilityGeneral and generalOpt.visibilityDisable5ppl) )
 	columnFrame.visibilityRaid = not ( (not currColOpt.visibilityGeneral and currColOpt.visibilityDisableRaid) or (currColOpt.visibilityGeneral and generalOpt.visibilityDisableRaid) )
 	columnFrame.visibilityWorld = not ( (not currColOpt.visibilityGeneral and currColOpt.visibilityDisableWorld) or (currColOpt.visibilityGeneral and generalOpt.visibilityDisableWorld) )
+
 	columnFrame.textTemplateLeft = (not currColOpt.textGeneral and currColOpt.textTemplateLeft) or (currColOpt.textGeneral and generalOpt.textTemplateLeft) or defOpt.textTemplateLeft
 	columnFrame.textTemplateRight = (not currColOpt.textGeneral and currColOpt.textTemplateRight) or (currColOpt.textGeneral and generalOpt.textTemplateRight) or defOpt.textTemplateRight
 	columnFrame.textTemplateCenter = (not currColOpt.textGeneral and currColOpt.textTemplateCenter) or (currColOpt.textGeneral and generalOpt.textTemplateCenter) or defOpt.textTemplateCenter
+
 	columnFrame.textIconNameChars = (not currColOpt.textGeneral and currColOpt.textIconNameChars) or (currColOpt.textGeneral and generalOpt.textIconNameChars) or defOpt.textIconNameChars
 	columnFrame.textIconCDStyle = (not currColOpt.textGeneral and currColOpt.textIconCDStyle) or (currColOpt.textGeneral and generalOpt.textIconCDStyle) or defOpt.textIconCDStyle
+
 	columnFrame.textShowTargetName = (not currColOpt.textGeneral and currColOpt.textShowTargetName) or (currColOpt.textGeneral and generalOpt.textShowTargetName)
+
 	local blacklistText = (not currColOpt.blacklistGeneral and currColOpt.blacklistText) or (currColOpt.blacklistGeneral and generalOpt.blacklistText) or defOpt.blacklistText
 	columnFrame.BlackList = CreateBlackList(blacklistText)
 	local whitelistText = (not currColOpt.blacklistGeneral and currColOpt.whitelistText) or (currColOpt.blacklistGeneral and generalOpt.whitelistText) or defOpt.whitelistText
 	columnFrame.WhiteList = CreateWhiteList(whitelistText)
+
 	local frameWidth = (not currColOpt.frameGeneral and currColOpt.frameWidth) or (currColOpt.frameGeneral and generalOpt.frameWidth) or defOpt.frameWidth
 	columnFrame:SetWidth(frameWidth*frameColumns)
 	columnFrame.barWidth = frameWidth
+
 	columnFrame.optionGray = (not currColOpt.iconGeneral and currColOpt.iconGray) or (currColOpt.iconGeneral and generalOpt.iconGray)
 	columnFrame.fontSize = (not currColOpt.fontGeneral and currColOpt.fontSize) or (currColOpt.fontGeneral and generalOpt.fontSize) or defOpt.fontSize
 	columnFrame.fontName = (not currColOpt.fontGeneral and currColOpt.fontName) or (currColOpt.fontGeneral and generalOpt.fontName) or defOpt.fontName
@@ -11705,39 +10980,47 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.fontShadow = (not currColOpt.fontGeneral and currColOpt.fontShadow) or (currColOpt.fontGeneral and generalOpt.fontShadow)
 	columnFrame.textureFile = (not currColOpt.textureGeneral and currColOpt.textureFile) or (currColOpt.textureGeneral and generalOpt.textureFile) or defOpt.textureFile
 	columnFrame.textureBorderSize = (not currColOpt.textureGeneral and currColOpt.textureBorderSize) or (currColOpt.textureGeneral and generalOpt.textureBorderSize) or defOpt.textureBorderSize
+
 	columnFrame.textureBorderColorR = (not currColOpt.textureGeneral and currColOpt.textureBorderColorR) or (currColOpt.textureGeneral and generalOpt.textureBorderColorR) or defOpt.textureBorderColorR
 	columnFrame.textureBorderColorG = (not currColOpt.textureGeneral and currColOpt.textureBorderColorG) or (currColOpt.textureGeneral and generalOpt.textureBorderColorG) or defOpt.textureBorderColorG
 	columnFrame.textureBorderColorB = (not currColOpt.textureGeneral and currColOpt.textureBorderColorB) or (currColOpt.textureGeneral and generalOpt.textureBorderColorB) or defOpt.textureBorderColorB
 	columnFrame.textureBorderColorA = (not currColOpt.textureGeneral and currColOpt.textureBorderColorA) or (currColOpt.textureGeneral and generalOpt.textureBorderColorA) or defOpt.textureBorderColorA
+
 	local fontOtherAvailable = (not currColOpt.fontGeneral and currColOpt.fontOtherAvailable) or (currColOpt.fontGeneral and generalOpt.fontOtherAvailable)
+
 	local fontOpts = (not currColOpt.fontGeneral and currColOpt) or (currColOpt.fontGeneral and generalOpt)
+
 	columnFrame.fontLeftSize = (not fontOtherAvailable and fontOpts.fontSize) or (fontOtherAvailable and fontOpts.fontLeftSize) or defOpt.fontSize
 	columnFrame.fontLeftName = (not fontOtherAvailable and fontOpts.fontName) or (fontOtherAvailable and fontOpts.fontLeftName) or defOpt.fontName
 	columnFrame.fontLeftOutline = (not fontOtherAvailable and fontOpts.fontOutline) or (fontOtherAvailable and fontOpts.fontLeftOutline)
 	columnFrame.fontLeftShadow = (not fontOtherAvailable and fontOpts.fontShadow) or (fontOtherAvailable and fontOpts.fontLeftShadow)
+
 	columnFrame.fontRightSize = (not fontOtherAvailable and fontOpts.fontSize) or (fontOtherAvailable and fontOpts.fontRightSize) or defOpt.fontSize
 	columnFrame.fontRightName = (not fontOtherAvailable and fontOpts.fontName) or (fontOtherAvailable and fontOpts.fontRightName) or defOpt.fontName
 	columnFrame.fontRightOutline = (not fontOtherAvailable and fontOpts.fontOutline) or (fontOtherAvailable and fontOpts.fontRightOutline)
 	columnFrame.fontRightShadow = (not fontOtherAvailable and fontOpts.fontShadow) or (fontOtherAvailable and fontOpts.fontRightShadow)
+
 	columnFrame.fontCenterSize = (not fontOtherAvailable and fontOpts.fontSize) or (fontOtherAvailable and fontOpts.fontCenterSize) or defOpt.fontSize
 	columnFrame.fontCenterName = (not fontOtherAvailable and fontOpts.fontName) or (fontOtherAvailable and fontOpts.fontCenterName) or defOpt.fontName
 	columnFrame.fontCenterOutline = (not fontOtherAvailable and fontOpts.fontOutline) or (fontOtherAvailable and fontOpts.fontCenterOutline)
 	columnFrame.fontCenterShadow = (not fontOtherAvailable and fontOpts.fontShadow) or (fontOtherAvailable and fontOpts.fontCenterShadow)
+
 	columnFrame.fontIconSize = (not fontOtherAvailable and fontOpts.fontSize) or (fontOtherAvailable and fontOpts.fontIconSize) or defOpt.fontSize
 	columnFrame.fontIconName = (not fontOtherAvailable and fontOpts.fontName) or (fontOtherAvailable and fontOpts.fontIconName) or defOpt.fontName
 	columnFrame.fontIconOutline = (not fontOtherAvailable and fontOpts.fontOutline) or (fontOtherAvailable and fontOpts.fontIconOutline)
 	columnFrame.fontIconShadow = (not fontOtherAvailable and fontOpts.fontShadow) or (fontOtherAvailable and fontOpts.fontIconShadow)
+
 	columnFrame.fontIconCDSize = (not fontOtherAvailable and fontOpts.fontSize) or (fontOtherAvailable and fontOpts.fontIconCDSize) or defOpt.fontSize
 	columnFrame.fontIconCDName = (not fontOtherAvailable and fontOpts.fontName) or (fontOtherAvailable and fontOpts.fontIconCDName) or defOpt.fontName
 	columnFrame.fontIconCDOutline = (not fontOtherAvailable and fontOpts.fontOutline) or (fontOtherAvailable and fontOpts.fontIconCDOutline)
 	columnFrame.fontIconCDShadow = (not fontOtherAvailable and fontOpts.fontShadow) or (fontOtherAvailable and fontOpts.fontIconCDShadow)
+
 	columnFrame.fontCDSize = (not currColOpt.fontGeneral and currColOpt.fontCDSize) or (currColOpt.fontGeneral and generalOpt.fontCDSize) or defOpt.fontCDSize
 
 	for j=1,3 do
 		for n=1,3 do
 			local object = colorSetupFrameColorsObjectsNames[j]
 			local state = colorSetupFrameColorsNames[n]
-
 			if not columnFrame["optionColor"..object..state] then
 				columnFrame["optionColor"..object..state] = {}
 			end
@@ -11751,6 +11034,7 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 	columnFrame.optionAlphaBackground = (not currColOpt.textureGeneral and currColOpt.textureAlphaBackground) or (currColOpt.textureGeneral and generalOpt.textureAlphaBackground) or defOpt.textureAlphaBackground
 	columnFrame.optionAlphaTimeLine = (not currColOpt.textureGeneral and currColOpt.textureAlphaTimeLine) or (currColOpt.textureGeneral and generalOpt.textureAlphaTimeLine) or defOpt.textureAlphaTimeLine
 	columnFrame.optionAlphaCooldown = (not currColOpt.textureGeneral and currColOpt.textureAlphaCooldown) or (currColOpt.textureGeneral and generalOpt.textureAlphaCooldown) or defOpt.textureAlphaCooldown
+
 	columnFrame.ATFenabled = currColOpt.ATF
 
 	if currColOpt.ATF then
@@ -11760,7 +11044,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		local ATFPointCol1,ATFPointCol2 = "LEFT", "RIGHT"
 		local ATFPointLine1,ATFPointLine2 = "BOTTOM", "TOP"
 		local ATFBetweenLinesCol, ATFBetweenLinesLine = -frameBetweenLines, frameBetweenLines
-
 		if ATFPos == 1 then
 			ATFPoint1,ATFPoint2 = "BOTTOMRIGHT", "BOTTOMLEFT"
 			ATFPointCol1,ATFPointCol2 = "RIGHT", "LEFT"
@@ -11807,11 +11090,9 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 			ATFPointLine1,ATFPointLine2 = "TOP", "BOTTOM"
 			ATFBetweenLinesCol, ATFBetweenLinesLine = frameBetweenLines, -frameBetweenLines
 		end
-
 		if ATFGrowth == 2 then
 			ATFPointCol1,ATFPointCol2,ATFPointLine1,ATFPointLine2 = ATFPointLine1,ATFPointLine2,ATFPointCol1,ATFPointCol2
 		end
-
 		columnFrame.ATFPoint1 = ATFPoint1
 		columnFrame.ATFPoint2 = ATFPoint2
 		columnFrame.ATFPointCol1 = ATFPointCol1
@@ -11820,18 +11101,21 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		columnFrame.ATFPointLine2 = ATFPointLine2
 		columnFrame.ATFBetweenLinesCol = ATFBetweenLinesCol
 		columnFrame.ATFBetweenLinesLine = ATFBetweenLinesLine
+
 		columnFrame.ATFCol = ATFGrowth == 2 and (currColOpt.ATFLines or defOpt.ATFLines) or (currColOpt.ATFCol or defOpt.ATFCol)
 		columnFrame.ATFMax = (currColOpt.ATFLines or defOpt.ATFLines) * (currColOpt.ATFCol or defOpt.ATFCol)
+
 		columnFrame.ATFOffsetX = currColOpt.ATFOffsetX or defOpt.ATFOffsetX
 		columnFrame.ATFOffsetY = currColOpt.ATFOffsetY or defOpt.ATFOffsetY
-		columnFrame.ATFGrowth = ATFGrowth
-		local framePriorOpt
 
+		columnFrame.ATFGrowth = ATFGrowth
+
+		local framePriorOpt
 		if currColOpt.ATFFramePrior then
 			local new = ExRT.F.table_find3(module.db.rframes, currColOpt.ATFFramePrior, "name")
-
 			if new then
 				new = new.opts
+
 				framePriorOpt = ExRT.F.table_copy2(module.db.rframes_def)
 
 				for j=#new,1,-1 do
@@ -11843,23 +11127,25 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 				}
 			end
 		end
-
 		columnFrame.ATFFramePrior = framePriorOpt
+
 		columnFrame.optionCooldown = true
 		columnFrame.optionHideSpark = true
 		columnFrame.iconSize = currColOpt.iconSize or defOpt.iconSize
 		columnFrame.barWidth = columnFrame.iconSize + 0.001
+
 		columnFrame.textTemplateLeft = ""
 		columnFrame.textTemplateRight = ""
 		columnFrame.textTemplateCenter = ""
+
 		columnFrame.optionIconTitles = false
 		columnFrame.optionTimeLineAnimation = 1
 		columnFrame.methodsNewSpellNewLine = false
+
 		columnFrame.texture:SetColorTexture(0,0,0,0)
 	end
 
 	local isMasqueEnabled = (not currColOpt.iconGeneral and currColOpt.iconMasque) or (currColOpt.iconGeneral and generalOpt.iconMasque)
-
 	if isMasqueEnabled and module.db.Masque then
 		if not columnFrame.Masque_Group then
 			columnFrame.Masque_Group = module.db.Masque:Group("MRT", "Raid cooldowns Col "..columnFrame.colNum)
@@ -11873,7 +11159,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		for n=1,#columnFrame.lines do
 			local line = columnFrame.lines[n]
 			line:UpdateStyle()
-
 			if line:IsShown() then
 				line:UpdateStatus()
 			end
@@ -11882,49 +11167,40 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		local frameAnchorBottom = (not currColOpt.methodsGeneral and currColOpt.frameAnchorBottom) or (currColOpt.methodsGeneral and generalOpt.frameAnchorBottom)
 		local frameAnchorRightToLeft = (not currColOpt.methodsGeneral and currColOpt.frameAnchorRightToLeft) or (currColOpt.methodsGeneral and generalOpt.frameAnchorRightToLeft)
 		local frameAnchorTopBottomCol = (not currColOpt.methodsGeneral and currColOpt.frameAnchorTopBottomCol) or (currColOpt.methodsGeneral and generalOpt.frameAnchorTopBottomCol)
-		local lastLine = nil
 
-		for n=1,linesTotal do
+		local lastLine = nil
+		for n=1,linesTotal do 
 			local line
 			local colLine = columnFrame.lines[n]
-
 			if columnFrame.ATFenabled then
 				line = 1
 			elseif frameAnchorBottom then
 				local inLine = (n-1) % frameColumns
 				line = ((n-1) - inLine) / frameColumns
-
 				if frameAnchorTopBottomCol then
 					inLine = floor((n-1) / linesShown)
 					line = (n-1) % linesShown
 				end
-
 				colLine:ClearAllPoints()
-
 				if frameAnchorRightToLeft then
-					colLine:SetPoint("BOTTOMRIGHT", -inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines)
+					colLine:SetPoint("BOTTOMRIGHT", -inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines) 
 				else
-					colLine:SetPoint("BOTTOMLEFT", inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines)
+					colLine:SetPoint("BOTTOMLEFT", inLine*frameWidth, line*columnFrame.iconSize+line*frameBetweenLines) 
 				end
-
 				colLine.ATFanchored = nil
 			else
 				local inLine = (n-1) % frameColumns
 				line = ExRT.F.Round( ((n-1) - inLine) / frameColumns )
-
 				if frameAnchorTopBottomCol then
 					inLine = floor((n-1) / linesShown)
 					line = (n-1) % linesShown
 				end
-
 				colLine:ClearAllPoints()
-
 				if frameAnchorRightToLeft then
-					colLine:SetPoint("TOPRIGHT", -inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines)
+					colLine:SetPoint("TOPRIGHT", -inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines) 
 				else
-					colLine:SetPoint("TOPLEFT", inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines)
+					colLine:SetPoint("TOPLEFT", inLine*frameWidth, -line*columnFrame.iconSize-line*frameBetweenLines) 
 				end
-
 				colLine.ATFanchored = nil
 			end
 
@@ -11933,7 +11209,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 			else
 				colLine.IsNewLine = nil
 			end
-
 			lastLine = line
 		end
 
@@ -11949,7 +11224,6 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 		columnFrame.optionIsEnabled = nil
 		columnFrame:Hide()
 	end
-
 	if currColOpt.ATF then
 		columnFrame:ClearAllPoints()
 		columnFrame:SetPoint("LEFT",UIParent,"RIGHT",-2000, 0)
@@ -11968,126 +11242,112 @@ function module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,mainWidth
 
 	columnFrame.Gwidth = frameWidth*frameColumns
 end
+
 do
 	local Masque, MSQ_Version = LibStub("Masque", true)
-
 	if Masque then
 		module.db.Masque = Masque
 	end
 end
 
 local lastSplitsReload = 0
-
 function module:ReloadAllSplits(argScaleFix)
 	local _ctime = GetTime()
-
 	if lastSplitsReload > _ctime then
 		return
 	end
-
 	lastSplitsReload = _ctime + 0.05
 	local Width = 0
 	local maxHeight = 0
+
 	local generalOpt = VMRT.ExCD2.colSet[module.db.maxColumns+1]
 	local defOpt = module.db.colsDefaults
-
-	for i=1,module.db.maxColumns do
+	for i=1,module.db.maxColumns do 
 		local columnFrame = module.frame.colFrame[i]
 		local currColOpt = VMRT.ExCD2.colSet[i]
+
 		module:ColApplyStyle(columnFrame,currColOpt,generalOpt,defOpt,Width,argScaleFix)
 
 		if currColOpt.enabled and not currColOpt.ATF then
 			if columnFrame.Gheight > maxHeight then
 				maxHeight = columnFrame.Gheight
 			end
-
 			Width = Width + columnFrame.Gwidth
 		end
 	end
-
 	module.frame:SetWidth(Width)
 	module.frame:SetHeight(maxHeight)
 	module.frame:SetAlpha((generalOpt.frameAlpha or defOpt.frameAlpha)/100)
-
 	if argScaleFix == "ScaleFix" then
 		ExRT.F.SetScaleFix(module.frame,(generalOpt.frameScale or defOpt.frameScale)/100)
 	else
-		module.frame:SetScale((generalOpt.frameScale or defOpt.frameScale)/100)
+		module.frame:SetScale((generalOpt.frameScale or defOpt.frameScale)/100) 
 	end
-
 	module.frame:SetFrameStrata(generalOpt.frameStrata or defOpt.frameStrata)
+
 	module:updateCombatVisibility()
+
 	module:ATFFrameDataReset()
+
  	UpdateAllData()
 end
 
 function module:SplitExCD2Window()
-
 	if VMRT.ExCD2.SplitOpt then
-		for i=1,module.db.maxColumns do
+		for i=1,module.db.maxColumns do 
 			module.frame.colFrame[i]:SetParent(UIParent)
 			module.frame.colFrame[i]:EnableMouse(false)
 		end
-
 		module.frame:Hide()
 	else
-		for i=1,module.db.maxColumns do
+		for i=1,module.db.maxColumns do 
 			module.frame.colFrame[i]:SetParent(module.frame)
 			ExRT.F.LockMove(module.frame.colFrame[i],nil,module.frame.colFrame[i].lockTexture)
 			ExRT.lib.AddShadowComment(module.frame.colFrame[i],1)
 		end
-
 		module.frame:Show()
 	end
 end
 
 function module:UpdateLockState()
-
 	if VMRT.ExCD2.lock then
 		ExRT.F.LockMove(module.frame,nil,module.frame.texture)
 		ExRT.lib.AddShadowComment(module.frame,1)
-
-		if VMRT.ExCD2.SplitOpt then
-			for i=1,module.db.maxColumns do
+		if VMRT.ExCD2.SplitOpt then 
+			for i=1,module.db.maxColumns do 
 				ExRT.F.LockMove(module.frame.colFrame[i],nil,module.frame.colFrame[i].lockTexture)
 				ExRT.lib.AddShadowComment(module.frame.colFrame[i],1)
-			end
+			end 
 		end
 	else
 		ExRT.F.LockMove(module.frame,true,module.frame.texture)
 		ExRT.lib.AddShadowComment(module.frame,nil,L.cd2)
-
-		if VMRT.ExCD2.SplitOpt then
-			for i=1,module.db.maxColumns do
+		if VMRT.ExCD2.SplitOpt then 
+			for i=1,module.db.maxColumns do 
 				ExRT.F.LockMove(module.frame.colFrame[i],true,module.frame.colFrame[i].lockTexture)
 				ExRT.lib.AddShadowComment(module.frame.colFrame[i],nil,L.cd2,i,72,"OUTLINE")
-			end
+			end 
 		end
 	end
 end
 
 function module:slash(arg1,arg2)
-
 	if string.find(arg1,"runcd ") then
 		local sid,name = arg2:match("%a+ (%d+) (.+)")
-
 		if sid and name then
 			print("Run CD "..sid.." by "..name)
 			sid = tonumber(sid)
 			local line = module.db.cdsNav[name][sid]
-
 			if line then
 				CLEUstartCD(line)
 			end
 		end
 	elseif string.find(arg1,"resetcd ") then
 		local sid,name = arg2:match("%a+ (%d+) (.+)")
-
 		if sid and name then
 			print("Reset CD "..sid.." by "..name)
 			sid = tonumber(sid)
 			local j = module.db.cdsNav[name][sid]
-
 			if j then
 				j:SetCD(0)
 			end
@@ -12098,7 +11358,6 @@ function module:slash(arg1,arg2)
 		else
 			module:Disable()
 		end
-
 		if module.options.chkEnable then
 			module.options.chkEnable:SetChecked(VMRT.ExCD2.enabled)
 		end
@@ -12106,6 +11365,7 @@ function module:slash(arg1,arg2)
 end
 
 module.db.AllSpells = {
+
 	{107574,"WARRIOR,DPS",3,
 		nil,{107574,90,20},{107574,90,20},{401150,90,20},
 		isTalent=true,cdDiff={296320,"*0.80"},durationDiff={400314,"*2"},sameTalent={107574,401150}},
@@ -12301,6 +11561,7 @@ module.db.AllSpells = {
 	{436358,"WARRIOR",3,
 		{436358,45,0},
 		isTalent=true},
+
 	{391054,"PALADIN,RES",1,
 		{391054,600,0},nil,nil,nil,
 		isBattleRes=true},
@@ -12433,7 +11694,7 @@ module.db.AllSpells = {
 							hpB4 = 0
 						end
 						local val = 1 - hpB4 / maxHP
-
+	
 						line:SetCD((line.cd or 0) * (1 - val * 0.6))
 					end
 				end
@@ -12587,6 +11848,7 @@ module.db.AllSpells = {
 	{432459,"PALADIN",3,
 		{432459,60,0},
 		isTalent=true,cdDiff={432804,"*0.8"}},
+
 	{186257,"HUNTER,MOVE",4,
 		{186257,180,12},nil,nil,nil,
 		durationDiff={339558,3},cdDiff={266921,-30,339558,{-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27,-28,-29,-30},336742,"*0.65",203235,"*0.5"},ignoreUseWithAura=375238,changeCdWithAura={381749,"*0.85"}},
@@ -12775,7 +12037,7 @@ module.db.AllSpells = {
 		isTalent=true},
 	{213691,"HUNTER",3,
 		{213691,30,0},
-		isTalent=true,
+		isTalent=true,		
 		CLEU_PREP = [[
 			spell378771_var_213691 = {}
 		]],CLEU_SPELL_DAMAGE=[[
@@ -12814,6 +12076,7 @@ module.db.AllSpells = {
 	{474421,"HUNTER",3,
 		nil,nil,{474421,60,0},
 		isTalent=true},
+
 	{13750,	"ROGUE,DPS",3,
 		nil,nil,{13750,180,20},nil,
 		isTalent=true,cdDiff={{1236403,nil,52},-30,296320,"*0.80"}},
@@ -13005,6 +12268,7 @@ module.db.AllSpells = {
 	{384631,"ROGUE",3,
 		nil,nil,nil,{323654,90,12},
 		isTalent=true},
+
 	{204883,"PRIEST",3,
 		nil,nil,{204883,15,0},nil,
 		changeCdWithHaste=true,cdDiff={390947,-3}},
@@ -13205,6 +12469,7 @@ module.db.AllSpells = {
 	{421453,"PRIEST",3,
 		nil,{421453,240,0},nil,nil,
 		isTalent=true},
+
 	{48707,	"DEATHKNIGHT,DEF",4,
 		{48707,60,5},
 		durationDiff={205727,"*1.4",207321,5},cdDiff={205727,-20},stopDurWithAuraFade=48707},
@@ -13360,6 +12625,7 @@ module.db.AllSpells = {
 	{327574,"DEATHKNIGHT,DEFTANK",3,
 		nil,{327574,120,0},nil,nil,
 		isTalent=true},
+
 	{556,	"SHAMAN",3,
 		{556,600,0},nil,nil,nil},
 	{108271,"SHAMAN,DEF",4,
@@ -13739,6 +13005,7 @@ module.db.AllSpells = {
 	{108270,"SHAMAN",3,
 		{108270,180,30},
 		isTalent=true},
+
 	{342245,"MAGE,DEF",3,
 		{342245,60,10},
 		isTalent=true,stopDurWithAuraFade={342246,110909},startCdAfterAuraApply={110909,342246},cdDiff={342249,-10}},
@@ -14110,6 +13377,7 @@ module.db.AllSpells = {
 	{390612,"MAGE,PVP",3,
 		nil,nil,nil,{390612,15,0},
 		isTalent=true},
+
 	{104316,"WARLOCK",3,
 		nil,nil,{104316,20,0},nil,
 		isTalent=true,cdDiff={212628,-5}},
@@ -14257,6 +13525,7 @@ module.db.AllSpells = {
 	{442726,"WARLOCK",3,
 		nil,{442726,60,0},
 		isTalent=true},
+
 	{115181,"MONK",3,
 		nil,{115181,15,0},nil,nil,
 		isTalent=true},
@@ -14469,6 +13738,7 @@ module.db.AllSpells = {
 	{387184,"MONK",3,
 		nil,{387184,120,0},
 		isTalent=true},
+
 	{22812,	"DRUID,DEFTANK,DEF",4,
 		{22812,60,8},nil,nil,nil,nil,
 		durationDiff={329800,8,327993,4,393611,2},cdDiff={203965,{"*0.85","*0.7"},340529,{"*0.9","*0.89","*0.88","*0.87","*0.86","*0.85","*0.84","*0.83","*0.82","*0.81","*0.80","*0.79","*0.78","*0.76"}}},
@@ -14720,6 +13990,7 @@ module.db.AllSpells = {
 	{204066,"DRUID,PVP",3,
 		nil,nil,nil,{204066,60,8},nil,
 		isTalent=true},
+
 	{188499,"DEMONHUNTER",3,
 		nil,{188499,15,0},nil,
 		changeCdWithHaste=true,resetBy=191427},
@@ -14773,7 +14044,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var204596[sourceName] or 0)) > 0.1 then
 					spell389718_var204596[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][204596]
 					if line then
 						line:ReduceCD(5)
@@ -14784,7 +14055,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var204596[sourceName] or 0)) > 0.1 then
 					spell389718_var204596[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][204596]
 					if line then
 						line:ReduceCD(5)
@@ -14801,7 +14072,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var207684[sourceName] or 0)) > 0.1 then
 					spell389718_var207684[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][207684]
 					if line then
 						line:ReduceCD(5)
@@ -14812,7 +14083,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var207684[sourceName] or 0)) > 0.1 then
 					spell389718_var207684[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][207684]
 					if line then
 						line:ReduceCD(5)
@@ -14829,7 +14100,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202137[sourceName] or 0)) > 0.1 then
 					spell389718_var202137[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][202137]
 					if line then
 						line:ReduceCD(5)
@@ -14840,7 +14111,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202137[sourceName] or 0)) > 0.1 then
 					spell389718_var202137[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][202137]
 					if line then
 						line:ReduceCD(5)
@@ -14891,7 +14162,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202138[sourceName] or 0)) > 0.1 then
 					spell389718_var202138[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][202138]
 					if line then
 						line:ReduceCD(5)
@@ -14902,7 +14173,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var202138[sourceName] or 0)) > 0.1 then
 					spell389718_var202138[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][202138]
 					if line then
 						line:ReduceCD(5)
@@ -14922,7 +14193,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 204598 or spellID == 207685 or spellID == 204490 or spellID == 204843) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var390163[sourceName] or 0)) > 0.1 then
 					spell389718_var390163[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][390163]
 					if line then
 						line:ReduceCD(5)
@@ -14933,7 +14204,7 @@ module.db.AllSpells = {
 			if sourceName and (spellID == 389860) and session_gGUIDs[sourceName][389718] then
 				if (timestamp - (spell389718_var390163[sourceName] or 0)) > 0.1 then
 					spell389718_var390163[sourceName] = timestamp
-
+					
 					local line = CDList[sourceName][390163]
 					if line then
 						line:ReduceCD(5)
@@ -14953,6 +14224,7 @@ module.db.AllSpells = {
 	{207029,"DEMONHUNTER,PVP",3,
 		nil,nil,{207029,20,0},
 		isTalent=true},
+
 	{358267,"EVOKER,MOVE",3,
 		{358267,35,0},
 		hasCharges=365933,ignoreUseWithAura=375234,changeCdWithAura={381748,"*0.85"},resetBy={{357210,441257}},cdDiff={429483,-5}},
@@ -15081,9 +14353,11 @@ module.db.AllSpells = {
 	{377509,"EVOKER,PVP",3,
 		nil,nil,{377509,60,0},
 		isTalent=true},
+
 	{161642,"NO,RES",3,
 		{161642,0,0},
 		afterCombatReset=true,isBattleRes=true},
+
 	{90355,	"PET,HUNTER,UTIL",3,
 		{90355,360,40},
 		afterCombatNotReset=true},
@@ -15134,6 +14408,7 @@ module.db.AllSpells = {
 		{19505,15,0}},
 	{33395,	"PET,MAGE",3,
 		{33395,25,0}},
+
 	{68992,	"RACIAL",3,
 		{68992,90,10},
 		isRacial="Worgen"},
@@ -15218,6 +14493,7 @@ module.db.AllSpells = {
 	{436344,"RACIAL",3,
 		{436344,120,0},
 		isRacial="EarthenDwarf"},
+
 	{67826,	"ITEMS",3,
 		{67826,3600,0},
 		isTalent=true,afterCombatNotReset=true},
@@ -15238,7 +14514,7 @@ module.db.AllSpells = {
 		sameSpell={90631,89479},icon="Interface\\Icons\\inv_guild_standard_horde_a",startCdAfterUse={{90633,120},{90632,120}},item=64400},
 	{187614,"ITEMS",3,
 		{187614,120,15},
-		item={124634,124636,124635}},
+		item={124634,124636,124635}},	
 	{187612,"ITEMS",3,
 		{187612,120,15},
 		item=124638},
@@ -15394,6 +14670,7 @@ module.db.AllSpells = {
 	{431416,"ITEMS",3,
 		{431416,300,0},
 		sameSpell={307192,213664,216431,216802,216468,338447,301308,431416,431418,1238009,1238009,1238009},icon=1385244},
+
 	{295373,"ESSENCES",3,
 		{295373,30,0},
 		isTalent=true,sameSpell={295373,299349,299353}},
@@ -15451,6 +14728,7 @@ module.db.AllSpells = {
 	{298452,"ESSENCES",3,
 		{298452,60,0},
 		isTalent=true,cdDiff={299376,-15},sameSpell={298452,299376,299378}},
+
 	{324739,"COVENANTS",3,
 		{324739,300,240},
 		isTalent=true,isCovenant=1},
@@ -15692,6 +14970,7 @@ if ExRT.isMoP then
 		{48505,	"DRUID",	1,	nil,{48505,	90,	10}},
 		{102342,"DRUID",	1,	nil,nil,nil,nil,{102342,60,	12}},
 		{106898,"DRUID",	1,	{106898,120,	8},	nil,			{77764,	120,	8},	{77761,	120,	8},	},
+
 		{355,	"WARRIOR",	1,	{355,	8,	0}},
 		{12975,	"WARRIOR",	1,	{12975,	180,	20}},
 		{871,	"WARRIOR",	1,	{871,	180,	12}},
@@ -15703,11 +14982,13 @@ if ExRT.isMoP then
 		{114030,"WARRIOR",	1,	{114030,120,	12}},
 		{114207,"WARRIOR",	1,	{114207,180,	10}},
 		{118038,"WARRIOR",	1,	nil,	{118038,120,	8},	{118038,120,	8},	nil,			},
+
 		{11958,	"MAGE",		1,	{11958,	180,	0}},
 		{12472,	"MAGE",		1,	nil,nil,nil,{12472,	180,	20}},
 		{45438,	"MAGE",		1,	{45438,	300,	10}},
 		{55342,	"MAGE",		1,	{55342,	180,	30}},
 		{80353,	"MAGE",		1,	{80353,	300,	40}},
+
 		{642,	"PALADIN",	1,	{642,	300,	8}},
 		{633,	"PALADIN",	1,	{633,	600,	0}},
 		{31884,	"PALADIN",	1,	{31884,	180,	20}},
@@ -15719,6 +15000,7 @@ if ExRT.isMoP then
 		{31821,	"PALADIN",	1,	{31821,	180,	6}},
 		{54428,	"PALADIN",	1,	{54428,	120,	9}},
 		{114039,"PALADIN",	1,	{114039,30,	6}},
+
 		{16190,	"SHAMAN",	1,	nil,nil,nil,{16190,	180,	12}},
 		{98008,	"SHAMAN",	1,	nil,nil,nil,{98008,	180,	6}},
 		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
@@ -15729,11 +15011,14 @@ if ExRT.isMoP then
 		{108280,"SHAMAN",	1,	{108280,180,	10}},
 		{108281,"SHAMAN",	1,	{108281,120,	10}},
 		{120668,"SHAMAN",	1,	{120668,300,	10}},
+
 		{20707,	"WARLOCK",	1,	{20707,	600,	0}},
 		{110913,"WARLOCK",	1,	{110913,180,	8}},
+
 		{34477, "HUNTER",	1,	{34477,	30,	0}},
 		{19577, "HUNTER",	1,	{19577,	60,	3}},
 		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
+
 		{64843, "PRIEST",	1,	nil,nil,{64843,	180,	8}},
 		{62618, "PRIEST",	1,	nil,{62618,	180,	10}},
 		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
@@ -15745,9 +15030,11 @@ if ExRT.isMoP then
 		{73325,	"PRIEST",	1,	{73325,	90,	0}},
 		{108968,"PRIEST",	1,	{108968,300,	0},	nil,			nil,			{142723,600,	0},	},
 		{109964,"PRIEST",	1,	nil,			{109964,60,	10},	nil,			nil,			},
+
 		{5277, 	"ROGUE",	1,	{5277,	120,	10}},
 		{57934, "ROGUE",	1,	{57934,	30,	6}},
 		{76577,	"ROGUE",	1,	{76577,	180,	5}},
+
 		{49576,	"DEATHKNIGHT",	1,	{49576,	25,	0}},
 		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},
 		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},
@@ -15757,34 +15044,39 @@ if ExRT.isMoP then
 		{49028,	"DEATHKNIGHT",	1,	nil,{49028,	90,	12}},
 		{49016,	"DEATHKNIGHT",	1,	nil,nil,nil,{49016,	180,	30}},
 		{108199,"DEATHKNIGHT",	1,	{108199,60,	0}},
+
 		{115213,"MONK",		1,	nil,			{115213,180,	6},	nil,			nil,			},
 		{115310,"MONK",		1,	nil,			nil,			nil,			{115310,180,	0},	},
 		{115176,"MONK",		1,	{115176,180,	8},	nil,			nil,			nil,			},
 		{116849,"MONK",		1,	nil,			nil,			nil,			{116849,120,	12},	},
+
 	}
+
 	module.db.spell_autoTalent[84608] = 73
 	module.db.spell_autoTalent[92364] = 105
 	module.db.spell_autoTalent[53503] = 70
+
 	ExRT.F.table_add2(module.db.spell_isTalent,{
-		[55694]=2,	[103840]=2,	[107566]=3,	[102060]=3,	[46924]=4,	[46968]=4,	[118000]=4,
-		[114028]=5,	[114029]=5,	[114030]=5,	[107574]=6,	[12292]=6,	[107570]=6,	[85499]=1,
-		[105593]=2,	[20066]=2,	[114163]=3,	[20925]=3,	[114039]=4,	[105809]=5,	[114165]=6,
-		[114158]=6,	[114157]=6,	[109248]=2,	[19386]=2,	[19577]=2,	[109304]=3,	[109260]=3,
-		[82726]=4,	[120679]=4,	[131894]=5,	[120697]=5,	[117050]=6,	[109259]=6,	[120360]=6,
-		[74001]=2,	[36554]=4,	[137619]=6,	[108920]=1,	[108921]=1,	[123040]=3,	[19236]=4,
-		[112833]=4,	[10060]=5,	[121135]=6,	[127632]=6,	[110744]=6,	[122121]=6,	[120517]=6,
-		[120644]=6,	[123693]=1,	[115989]=1,	[49039]=2,	[51052]=2,	[96268]=3,	[108194]=3,
-		[48743]=4,	[108199]=6,	[108200]=6,	[108201]=6,	[108270]=1,	[108271]=1,	[51485]=2,
-		[108273]=2,	[108285]=3,	[108287]=3,	[16166]=4,	[16188]=4,	[108281]=5,	[117014]=6,
-		[12043]=1,	[108843]=1,	[115610]=2,	[11426]=2,	[113724]=3,	[111264]=3,	[102051]=3,
-		[110959]=4,	[11958]=4,	[112948]=5,	[1463]=6,	[108359]=1,	[47897]=2,	[6789]=2,
-		[30283]=2,	[108416]=3,	[110913]=3,	[111397]=4,	[108482]=4,	[108501]=5,	[108503]=5,
-		[108508]=6,	[116841]=1,	[115098]=2,	[124081]=2,	[123986]=2,	[116844]=4,	[119392]=4,
-		[119381]=4,	[122278]=5,	[122783]=5,	[116847]=6,	[123904]=6,	[102280]=1,	[132302]=1,
-		[108238]=2,	[102351]=2,	[102359]=3,	[132469]=3,	[106731]=4,	[102560]=4,	[102543]=4,
-		[102558]=4,	[33891]=4,	[99]=5,		[102793]=5,	[5211]=5,	[108288]=6,	[108291]=6,
-		[108292]=6,	[108293]=6,	[108294]=6,	[124974]=6,
+		[55694]=2,	[103840]=2,	[107566]=3,	[102060]=3,	[46924]=4,	[46968]=4,	[118000]=4,	
+		[114028]=5,	[114029]=5,	[114030]=5,	[107574]=6,	[12292]=6,	[107570]=6,	[85499]=1,	
+		[105593]=2,	[20066]=2,	[114163]=3,	[20925]=3,	[114039]=4,	[105809]=5,	[114165]=6,	
+		[114158]=6,	[114157]=6,	[109248]=2,	[19386]=2,	[19577]=2,	[109304]=3,	[109260]=3,	
+		[82726]=4,	[120679]=4,	[131894]=5,	[120697]=5,	[117050]=6,	[109259]=6,	[120360]=6,	
+		[74001]=2,	[36554]=4,	[137619]=6,	[108920]=1,	[108921]=1,	[123040]=3,	[19236]=4,	
+		[112833]=4,	[10060]=5,	[121135]=6,	[127632]=6,	[110744]=6,	[122121]=6,	[120517]=6,	
+		[120644]=6,	[123693]=1,	[115989]=1,	[49039]=2,	[51052]=2,	[96268]=3,	[108194]=3,	
+		[48743]=4,	[108199]=6,	[108200]=6,	[108201]=6,	[108270]=1,	[108271]=1,	[51485]=2,	
+		[108273]=2,	[108285]=3,	[108287]=3,	[16166]=4,	[16188]=4,	[108281]=5,	[117014]=6,	
+		[12043]=1,	[108843]=1,	[115610]=2,	[11426]=2,	[113724]=3,	[111264]=3,	[102051]=3,	
+		[110959]=4,	[11958]=4,	[112948]=5,	[1463]=6,	[108359]=1,	[47897]=2,	[6789]=2,	
+		[30283]=2,	[108416]=3,	[110913]=3,	[111397]=4,	[108482]=4,	[108501]=5,	[108503]=5,	
+		[108508]=6,	[116841]=1,	[115098]=2,	[124081]=2,	[123986]=2,	[116844]=4,	[119392]=4,	
+		[119381]=4,	[122278]=5,	[122783]=5,	[116847]=6,	[123904]=6,	[102280]=1,	[132302]=1,	
+		[108238]=2,	[102351]=2,	[102359]=3,	[132469]=3,	[106731]=4,	[102560]=4,	[102543]=4,	
+		[102558]=4,	[33891]=4,	[99]=5,		[102793]=5,	[5211]=5,	[108288]=6,	[108291]=6,	
+		[108292]=6,	[108293]=6,	[108294]=6,	[124974]=6,	
 	})
+
 	ExRT.F.table_add2(module.db.spell_charge_fix,{
 		[6940]=105622,
 		[1022]=105622,
@@ -15810,6 +15102,7 @@ if ExRT.isMoP then
 		[77130]=171933,
 		[115295]=1,
 	})
+
 	ExRT.F.table_add2(module.db.spell_durationByTalent_fix,{
 		[31884] = {53376,"*1.5"},
 		[31842] = {53376,"*1.5"},
@@ -15828,13 +15121,14 @@ if ExRT.isMoP then
 		[12042] = {62210,"*2"},
 		[61336] = {114223,"*0.5"},
 		[52174] = {159708,3},
-		[47585] = {159598,3},
+		[47585] = {159598,3},	
 		[51533] = {159640,-15},
 		[113860] = {159665,"*0.5"},
 		[113861] = {159665,"*0.5"},
 		[113858] = {159665,"*0.5"},
 		[112071] = {159445,45},
 	})
+
 	ExRT.F.table_add2(module.db.spell_cdByTalent_fix,{
 		[498] = {114154,"*0.5"},
 		[633] = {54939,120,	114154,"*0.5"},
@@ -15896,6 +15190,7 @@ if ExRT.isMoP then
 		[113858] = {159665,"*0.5"},
 		[115080] = {123391,120},
 		[119996] = {123023,-5},
+	
 		[31842] = {144613,-60,162604,"*0.5"},
 		[1719] = {123144,-90},
 		[12975] = {123146,-60},
@@ -15909,12 +15204,14 @@ if ExRT.isMoP then
 		[102342] = {131739,-30},
 		[116680] = {138289,-5},
 		[113656] = {123149,-5},
+
 		[740] = {92364,-300},
 		[871] = {84608,-60,63329,120},
 		[642] = {114154,"*0.5"},
 		[633] = {114154,"*0.5"},
 		[31884] = {53503,-60},
 	})
+
 	ExRT.F.table_add2(module.db.tierSetsSpells,{
 		[65161] = {nil,144613},
 		[65141] = {nil,123103},
@@ -15936,15 +15233,16 @@ if ExRT.isMoP then
 		[11171] = {{165437},{166677}},
 		[7171] = {{165605},nil},
 	})
+
 	ExRT.F.table_add2(module.db.tierSetsList, {
 		[99377] = 65161, [99378] = 65161, [99375] = 65161, [99376] = 65161, [99374] = 65161, [99133] = 65161, [99124] = 65161, [99125] = 65161, [99134] = 65161, [99135] = 65161, [99626] = 65161, [99666] = 65161, [99656] = 65161, [99648] = 65161, [99665] = 65161, [99003] = 65161, [98980] = 65161, [99076] = 65161, [98982] = 65161, [98979] = 65161,
 		[87108] = 65141, [87107] = 65141, [87106] = 65141, [87105] = 65141, [87104] = 65141, [85344] = 65141, [85345] = 65141, [85346] = 65141, [85347] = 65141, [85348] = 65141, [86684] = 65141, [86685] = 65141, [86686] = 65141, [86687] = 65141, [86688] = 65141,
 		[87113] = 66141, [87112] = 66141, [87111] = 66141, [87110] = 66141, [87109] = 66141, [85319] = 66141, [85320] = 66141, [85321] = 66141, [85322] = 66141, [85323] = 66141, [86659] = 66141, [86660] = 66141, [86661] = 66141, [86662] = 66141, [86663] = 66141,
-		[87196] = 71141, [87195] = 71141, [87194] = 71141, [87193] = 71141, [87192] = 71141,  [85332] = 71141, [85329] = 71141, [85330] = 71141, [85331] = 71141, [85333] = 71141, [86669] = 71141, [86670] = 71141, [86671] = 71141, [86672] = 71141, [86673] = 71141,
-		[87201] = 73141, [87199] = 73141, [87200] = 73141, [87198] = 73141, [87197] = 73141, [85324] = 73141, [85325] = 73141, [85326] = 73141, [85327] = 73141, [85328] = 73141, [86664] = 73141, [86665] = 73141, [86666] = 73141, [86667] = 73141, [86668] = 73141,
-		[96574] = 250151, [96575] = 250151, [96576] = 250151, [96578] = 250151, [96577] = 250151, [95230] = 250151, [95231] = 250151, [95232] = 250151, [95233] = 250151, [95234] = 250151, [95830] = 250151, [95831] = 250151, [95832] = 250151, [95833] = 250151, [95834] = 250151,
-		[86922] = 250141, [86921] = 250141, [86919] = 250141, [86920] = 250141, [86918] = 250141, [85314] = 250141, [85315] = 250141, [85316] = 250141, [85317] = 250141, [85318] = 250141, [86654] = 250141, [86655] = 250141, [86656] = 250141, [86657] = 250141, [86658] = 250141,
-		[87011] = 62141, [87010] = 62141, [87009] = 62141, [87008] = 62141, [87007] = 62141, [85374] = 62141, [85375] = 62141, [85376] = 62141, [85377] = 62141, [85378] = 62141, [86714] = 62141, [86715] = 62141, [86716] = 62141, [86717] = 62141, [86718] = 62141,
+		[87196] = 71141, [87195] = 71141, [87194] = 71141, [87193] = 71141, [87192] = 71141,  [85332] = 71141, [85329] = 71141, [85330] = 71141, [85331] = 71141, [85333] = 71141, [86669] = 71141, [86670] = 71141, [86671] = 71141, [86672] = 71141, [86673] = 71141,	
+		[87201] = 73141, [87199] = 73141, [87200] = 73141, [87198] = 73141, [87197] = 73141, [85324] = 73141, [85325] = 73141, [85326] = 73141, [85327] = 73141, [85328] = 73141, [86664] = 73141, [86665] = 73141, [86666] = 73141, [86667] = 73141, [86668] = 73141,	
+		[96574] = 250151, [96575] = 250151, [96576] = 250151, [96578] = 250151, [96577] = 250151, [95230] = 250151, [95231] = 250151, [95232] = 250151, [95233] = 250151, [95234] = 250151, [95830] = 250151, [95831] = 250151, [95832] = 250151, [95833] = 250151, [95834] = 250151,	
+		[86922] = 250141, [86921] = 250141, [86919] = 250141, [86920] = 250141, [86918] = 250141, [85314] = 250141, [85315] = 250141, [85316] = 250141, [85317] = 250141, [85318] = 250141, [86654] = 250141, [86655] = 250141, [86656] = 250141, [86657] = 250141, [86658] = 250141,	
+		[87011] = 62141, [87010] = 62141, [87009] = 62141, [87008] = 62141, [87007] = 62141, [85374] = 62141, [85375] = 62141, [85376] = 62141, [85377] = 62141, [85378] = 62141, [86714] = 62141, [86715] = 62141, [86716] = 62141, [86717] = 62141, [86718] = 62141,	
 		[84413] = 62162, [84414] = 62162, [84415] = 62162, [84416] = 62162, [84417] = 62162, [84837] = 62162, [84855] = 62162, [84875] = 62162, [84904] = 62162, [84917] = 62162, [85016] = 62162, [85031] = 62162, [85062] = 62162, [85068] = 62162, [85085] = 62162, [88251] = 62162, [88252] = 62162, [88253] = 62162, [88254] = 62162, [88255] = 62162, [91232] = 62162, [91233] = 62162, [91234] = 62162, [91235] = 62162, [91236] = 62162, [91237] = 62162, [91238] = 62162, [91239] = 62162, [91240] = 62162, [91241] = 62162, [91585] = 62162, [91587] = 62162, [91589] = 62162, [91591] = 62162, [91593] = 62162, [93499] = 62162, [93500] = 62162, [93501] = 62162, [93502] = 62162, [93503] = 62162, [94362] = 62162, [94381] = 62162, [94389] = 62162, [94431] = 62162, [94451] = 62162, [98825] = 62162, [98826] = 62162, [98827] = 62162, [98828] = 62162, [98829] = 62162, [99852] = 62162, [99853] = 62162, [99854] = 62162, [99855] = 62162, [99856] = 62162, [100032] = 62162, [100051] = 62162, [100059] = 62162, [100101] = 62162, [100121] = 62162, [100328] = 62162, [100329] = 62162, [100330] = 62162, [100331] = 62162, [100332] = 62162, [100333] = 62162, [100334] = 62162, [100335] = 62162, [100336] = 62162, [100337] = 62162, [100592] = 62162, [100611] = 62162, [100619] = 62162, [100661] = 62162, [100681] = 62162, [102648] = 62162, [102667] = 62162, [102673] = 62162, [102715] = 62162, [102735] = 62162, [102845] = 62162, [102864] = 62162, [102870] = 62162, [102912] = 62162, [102932] = 62162, [103224] = 62162, [103225] = 62162, [103226] = 62162, [103227] = 62162, [103228] = 62162, [103421] = 62162, [103422] = 62162, [103423] = 62162, [103424] = 62162, [103425] = 62162,
 		[85359] = 256141, [85360] = 256141, [85361] = 256141, [85362] = 256141, [85363] = 256141, [86699] = 256141, [86700] = 256141, [86701] = 256141, [86702] = 256141, [86703] = 256141, [87114] = 256141, [87115] = 256141, [87116] = 256141, [87117] = 256141, [87118] = 256141,
 		[85379] = 104141, [85380] = 104141, [85381] = 104141, [85382] = 104141, [85383] = 104141, [86719] = 104141, [86720] = 104141, [86721] = 104141, [86722] = 104141, [86723] = 104141, [86938] = 104141, [86939] = 104141, [86940] = 104141, [86941] = 104141, [86942] = 104141,
@@ -15954,9 +15252,11 @@ if ExRT.isMoP then
 		[95270] = 270151, [95271] = 270151, [95272] = 270151, [95273] = 270151, [95274] = 270151, [95900] = 270151, [95901] = 270151, [95902] = 270151, [95903] = 270151, [95904] = 270151, [96644] = 270151, [96645] = 270151, [96646] = 270151, [96647] = 270151, [96648] = 270151,
 		[85394] = 269141, [85395] = 269141, [85396] = 269141, [85397] = 269141, [85398] = 269141, [86734] = 269141, [86735] = 269141, [86736] = 269141, [86737] = 269141, [86738] = 269141, [87084] = 269141, [87085] = 269141, [87086] = 269141, [87087] = 269141, [87088] = 269141,
 		[85299] = 259141, [85300] = 259141, [85301] = 259141, [85302] = 259141, [85303] = 259141, [86639] = 259141, [86640] = 259141, [86641] = 259141, [86642] = 259141, [86643] = 259141, [87124] = 259141, [87125] = 259141, [87126] = 259141, [87127] = 259141, [87128] = 259141,
-		[115540] = 11171, [115541] = 11171, [115542] = 11171, [115543] = 11171, [115544] = 11171,
-		[115575] = 7171, [115576] = 7171, [115577] = 7171, [115578] = 7171, [115579] = 7171,
+		[115540] = 11171, [115541] = 11171, [115542] = 11171, [115543] = 11171, [115544] = 11171, 
+		[115575] = 7171, [115576] = 7171, [115577] = 7171, [115578] = 7171, [115579] = 7171, 
+		
 	})
+
 	ExRT.F.table_add2(module.db.spell_talentReplaceOther,{
 		[85673] = 114163,
 		[3411] = 114029,
@@ -15972,6 +15272,7 @@ if ExRT.isMoP then
 		[43265] = 152280,
 		[45438] = 157913,
 	})
+	
 	ExRT.F.table_add2(module.db.spell_aura_list,{
 		[109964]=109964,
 		[33206]=33206,
@@ -16006,6 +15307,7 @@ if ExRT.isMoP then
 		[122278]=122278,
 		[112071]=112071,
 	})
+	
 	ExRT.F.table_add2(module.db.spell_afterCombatReset,{
 		[740]=true,
 		[86659]=true,
@@ -16056,6 +15358,7 @@ if ExRT.isMoP then
 	ExRT.F.table_add2(module.db.spell_reduceCdByAuraFade,{
 		[31850]={{31850,159548},-120},
 	})
+	
 elseif ExRT.isCata then
 	module.db.AllSpells = {
 		{29166,	"DRUID",	1,	{29166,	180,	10}},
@@ -16066,6 +15369,7 @@ elseif ExRT.isCata then
 		{33891,	"DRUID",	1,	{33891,	180,	25}},
 		{48505,	"DRUID",	1,	{48505,	90,	10}},
 		{50334,	"DRUID",	1,	{50334,	180,	15}},
+
 		{355,	"WARRIOR",	1,	{355,	8,	0}},
 		{12975,	"WARRIOR",	1,	{12975,	180,	20}},
 		{871,	"WARRIOR",	1,	{871,	300,	10}},
@@ -16075,10 +15379,12 @@ elseif ExRT.isCata then
 		{55694,	"WARRIOR",	1,	{55694,	180,	10}},
 		{64382,	"WARRIOR",	1,	{64382,	300,	10}},
 		{97462,	"WARRIOR",	1,	{97462,	180,	10}},
+
 		{11958,	"MAGE",		1,	{11958,	480,	0}},
 		{12472,	"MAGE",		1,	{12472,	180,	20}},
 		{45438,	"MAGE",		1,	{45438,	300,	10}},
 		{55342,	"MAGE",		1,	{55342,	180,	30}},
+
 		{642,	"PALADIN",	1,	{642,	300,	8}},
 		{633,	"PALADIN",	1,	{633,	600,	0}},
 		{86150,	"PALADIN",	1,	{86150,	300,	0}},
@@ -16091,6 +15397,7 @@ elseif ExRT.isCata then
 		{31821,	"PALADIN",	1,	{31821,	120,	6}},
 		{54428,	"PALADIN",	1,	{54428,	120,	9}},
 		{70940, "PALADIN", 	1, 	{70940, 180, 	6}},
+
 		{16190,	"SHAMAN",	1,	{16190,	180,	12}},
 		{98008,	"SHAMAN",	1,	{98008,	180,	6}},
 		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
@@ -16098,10 +15405,13 @@ elseif ExRT.isCata then
 		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},
 		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},
 		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},
+
 		{20707,	"WARLOCK",	1,	{20707,	900,	0}},
+
 		{34477, "HUNTER",	1,	{34477,	30,	0}},
 		{19577, "HUNTER",	1,	{19577,	60,	3}},
 		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
+
 		{64843, "PRIEST",	1,	{64843,	480,	8}},
 		{62618, "PRIEST",	1,	{62618,	180,	10}},
 		{724, 	"PRIEST",	1,	{724,	180,	0}},
@@ -16110,8 +15420,10 @@ elseif ExRT.isCata then
 		{64901, "PRIEST",	1,	{64901,	360,	0}},
 		{47788, "PRIEST",	1,	{47788,	180,	10}},
 		{33206, "PRIEST",	1,	{33206,	180,	8}},
+
 		{5277, 	"ROGUE",	1,	{5277,	180,	15}},
 		{57934, "ROGUE",	1,	{57934,	30,	6}},
+
 		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},
 		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},
 		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},
@@ -16137,11 +15449,15 @@ elseif ExRT.isCata then
 	module.db.spell_isTalent[50334] = true
 	module.db.spell_isTalent[98008] = true
 	module.db.spell_isTalent[70940] = true
+
 	module.db.spell_resetOtherSpells[GetSpellInfo(11958) or "spell:11958"] = {GetSpellInfo(45438)}
+
 	module.db.spell_aura_list[GetSpellInfo(45438) or "spell:45438"] = GetSpellInfo(45438)
 	module.db.spell_aura_list[GetSpellInfo(47788) or "spell:47788"] = GetSpellInfo(47788)
 	module.db.spell_aura_list[GetSpellInfo(9863) or "spell:9863"] = GetSpellInfo(9863)
+
 	module.db.spell_afterCombatNotReset[GetSpellInfo(20608) or "spell:20608"] = true	module.db.spell_afterCombatNotReset[20608] = true
+
 	module.db.spell_cdByTalent_fix[31884] = {53375,{-20,-40,-60},93417,{-30,-60}}
 	module.db.spell_cdByTalent_fix[871] = {12312,{-30,-60}}
 	module.db.spell_cdByTalent_fix[10278] = {20174,{-60,-120}}
@@ -16153,17 +15469,22 @@ elseif ExRT.isCata then
 	module.db.spell_cdByTalent_fix[9863] = {17123,{"*0.7","*0.4"}}
 	module.db.spell_cdByTalent_fix[42650] = {55620,{-60,-120}}
 	module.db.spell_cdByTalent_fix[49576] = {49588,{-5,-10}}
+
 	module.db.spell_cdByTalent_fix[740] = {92363,{-150,-300}}
 	module.db.spell_cdByTalent_fix[64843] = {87430,{-150,-300}}
+
 	module.db.spell_durationByTalent_fix[1044] = {20174,{2,4}}
 	module.db.spell_durationByTalent_fix[98008] = {16173,{"*1.2","*1.4"}}
 	module.db.spell_durationByTalent_fix[16190] = {16173,{"*1.2","*1.4"}}
+
 	module.db.spellIgnoreAfterFirstUse[9863] = 10
 	module.db.spellIgnoreAfterFirstUse[64843] = 10
 	module.db.spellIgnoreAfterFirstUse[64901] = 10
 	module.db.spellIgnoreAfterFirstUse[42650] = 10
+
 	module.db.spell_startCDbyAuraFade[GetSpellInfo(57934) or "spell:57934"] = 57934		module.db.spell_startCDbyAuraFade[57934] = 57934
 	module.db.spell_startCDbyAuraFade[GetSpellInfo(57934) or "spell:57934"] = GetSpellInfo(57934)		module.db.spell_startCDbyAuraFade[57934] = GetSpellInfo(57934)
+
 	module.db.spell_sharingCD[GetSpellInfo(31884) or "spell:31884"] = {[GetSpellInfo(642) or "spell:642"]=30}
 elseif ExRT.isLK then
 	module.db.AllSpells = {
@@ -16172,6 +15493,7 @@ elseif ExRT.isLK then
 		{6795,	"DRUID",	1,	{6795,	8,	0}},
 		{9863,	"DRUID",	1,	{9863,	480,	8}},
 		{5209,	"DRUID",	1,	{5209,	180,	6}},
+
 		{355,	"WARRIOR",	1,	{355,	8,	0}},
 		{12975,	"WARRIOR",	1,	{12975,	180,	20}},
 		{871,	"WARRIOR",	1,	{871,	300,	10}},
@@ -16180,10 +15502,12 @@ elseif ExRT.isLK then
 		{676,	"WARRIOR",	1,	{676,	60,	10}},
 		{55694,	"WARRIOR",	1,	{55694,	180,	10}},
 		{64382,	"WARRIOR",	1,	{64382,	300,	10}},
+
 		{11958,	"MAGE",		1,	{11958,	480,	0}},
 		{12472,	"MAGE",		1,	{12472,	180,	20}},
 		{45438,	"MAGE",		1,	{45438,	300,	10}},
 		{55342,	"MAGE",		1,	{55342,	180,	30}},
+
 		{642,	"PALADIN",	1,	{642,	300,	12}},
 		{10310,	"PALADIN",	1,	{10310,	1200,	0}},
 		{19752,	"PALADIN",	1,	{19752,	600,	180}},
@@ -16195,17 +15519,21 @@ elseif ExRT.isLK then
 		{62124,	"PALADIN",	1,	{62124,	8,	0}},
 		{64205,	"PALADIN",	1,	{64205,	120,	10}},
 		{31821,	"PALADIN",	1,	{31821,	120,	6}},
+
 		{16190,	"SHAMAN",	1,	{16190,	300,	12}},
 		{32182,	"SHAMAN",	1,	{32182,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
 		{2825,	"SHAMAN",	1,	{2825,	300,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},
 		{20608,	"SHAMAN",	1,	{21169,	1800,	0}},
 		{2894, 	"SHAMAN",	1,	{2894,	600,	120}},
 		{2062, 	"SHAMAN",	1,	{2062, 	600,	120}},
+
 		{20765,	"WARLOCK",	1,	{20765,	900,	0}},
+
 		{19801, "HUNTER",	1,	{19801,	8,	0}},
 		{34477, "HUNTER",	1,	{34477,	30,	0}},
 		{19577, "HUNTER",	1,	{19577,	60,	3}},
 		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
+
 		{64843, "PRIEST",	1,	{64843,	480,	8}},
 		{724, 	"PRIEST",	1,	{724,	180,	0}},
 		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
@@ -16213,8 +15541,10 @@ elseif ExRT.isLK then
 		{64901, "PRIEST",	1,	{64901,	360,	0}},
 		{47788, "PRIEST",	1,	{47788,	180,	10}},
 		{33206, "PRIEST",	1,	{33206,	180,	8}},
+
 		{5277, 	"ROGUE",	1,	{5277,	180,	15}},
 		{57934, "ROGUE",	1,	{57934,	30,	6}},
+
 		{49576,	"DEATHKNIGHT",	1,	{49576,	35,	0}},
 		{48707,	"DEATHKNIGHT",	1,	{48707,	45,	5}},
 		{42650,	"DEATHKNIGHT",	1,	{42650,	600,	0}},
@@ -16235,11 +15565,15 @@ elseif ExRT.isLK then
 	module.db.spell_isTalent[GetSpellInfo(49028) or "spell:49028"] = true	module.db.spell_isTalent[49028] = true
 	module.db.spell_isTalent[GetSpellInfo(49016) or "spell:49016"] = true	module.db.spell_isTalent[49016] = true
 	module.db.spell_isTalent[GetSpellInfo(31821) or "spell:31821"] = true	module.db.spell_isTalent[31821] = true
+
 	module.db.spell_resetOtherSpells[GetSpellInfo(11958) or "spell:11958"] = {GetSpellInfo(45438)}
+
 	module.db.spell_aura_list[GetSpellInfo(45438) or "spell:45438"] = GetSpellInfo(45438)
 	module.db.spell_aura_list[GetSpellInfo(47788) or "spell:47788"] = GetSpellInfo(47788)
 	module.db.spell_aura_list[GetSpellInfo(9863) or "spell:9863"] = GetSpellInfo(9863)
+
 	module.db.spell_afterCombatNotReset[GetSpellInfo(20608) or "spell:20608"] = true	module.db.spell_afterCombatNotReset[20608] = true
+
 	module.db.spell_cdByTalent_fix[31884] = {53375,{-30,-60}}
 	module.db.spell_cdByTalent_fix[871] = {12312,{-30,-60}}
 	module.db.spell_cdByTalent_fix[10278] = {20174,{-60,-120}}
@@ -16251,14 +15585,19 @@ elseif ExRT.isLK then
 	module.db.spell_cdByTalent_fix[9863] = {17123,{"*0.7","*0.4"}}
 	module.db.spell_cdByTalent_fix[42650] = {55620,{-60,-120}}
 	module.db.spell_cdByTalent_fix[49576] = {49588,{-5,-10}}
+
 	module.db.spell_durationByTalent_fix[1044] = {20174,{2,4}}
+
 	module.db.spellIgnoreAfterFirstUse[9863] = 10
 	module.db.spellIgnoreAfterFirstUse[64843] = 10
 	module.db.spellIgnoreAfterFirstUse[64901] = 10
 	module.db.spellIgnoreAfterFirstUse[42650] = 10
+
 	module.db.spell_startCDbyAuraFade[GetSpellInfo(57934) or "spell:57934"] = 57934		module.db.spell_startCDbyAuraFade[57934] = 57934
 	module.db.spell_startCDbyAuraFade[GetSpellInfo(57934) or "spell:57934"] = GetSpellInfo(57934)		module.db.spell_startCDbyAuraFade[57934] = GetSpellInfo(57934)
+
 	module.db.spell_sharingCD[GetSpellInfo(31884) or "spell:31884"] = {[GetSpellInfo(642) or "spell:642"]=30}
+
 elseif ExRT.isBC then
 	module.db.AllSpells = {
 		{29166,	"DRUID",	1,	{29166,	360,	20}},
@@ -16266,38 +15605,46 @@ elseif ExRT.isBC then
 		{6795,	"DRUID",	1,	{6795,	10,	0}},
 		{9863,	"DRUID",	1,	{9863,	600,	8}},
 		{5209,	"DRUID",	1,	{5209,	600,	6}},
+
 		{355,	"WARRIOR",	1,	{355,	10,	0}},
 		{12975,	"WARRIOR",	1,	{12975,	480,	20}},
 		{871,	"WARRIOR",	1,	{871,	1800,	10}},
 		{1161,	"WARRIOR",	1,	{1161,	600,	6}},
 		{12809,	"WARRIOR",	1,	{12809,	45,	5}},
 		{676,	"WARRIOR",	1,	{676,	60,	10}},
+
 		{11958,	"MAGE",		1,	{11958,	480,	0}},
 		{12472,	"MAGE",		1,	{12472,	180,	20}},
 		{45438,	"MAGE",		1,	{45438,	300,	10}},
 		{12042,	"MAGE",		1,	{12042,	180,	15}},
+
 		{1020,	"PALADIN",	1,	{1020,	300,	12}},
 		{10310,	"PALADIN",	1,	{10310,	3600,	0}},
 		{19752,	"PALADIN",	1,	{19752,	3600,	180}},
 		{31884,	"PALADIN",	1,	{31884,	180,	20}},
 		{10278,	"PALADIN",	1,	{10278,	300,	10}},
+
 		{16190,	"SHAMAN",	1,	{16190,	300,	12}},
 		{32182,	"SHAMAN",	1,	{32182,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Alliance" then return true end end},
 		{2825,	"SHAMAN",	1,	{2825,	600,	40},	specialCheck=function() if UnitFactionGroup('player')=="Horde" then return true end end},
 		{20608,	"SHAMAN",	1,	{21169,	3600,	0}},
 		{2894, 	"SHAMAN",	1,	{2894,	1200,	120}},
 		{2062, 	"SHAMAN",	1,	{2062, 	1200,	120}},
+
 		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},
 		{29858,	"WARLOCK",	1,	{29858,	300,	0}},
+
 		{19801, "HUNTER",	1,	{19801,	20,	0}},
 		{34477, "HUNTER",	1,	{34477,	120,	30}},
 		{19577, "HUNTER",	1,	{19577,	60,	3}},
 		{5384, 	"HUNTER",	1,	{5384,	30,	0}},
+
 		{28275, "PRIEST",	1,	{28275,	360,	180}},
 		{6346, 	"PRIEST",	1,	{6346,	180,	0}},
 		{32548, "PRIEST",	1,	{32548,	300,	15},	specialCheck=function(_,_,_,r) if r=="Draenei" then return true end end},
 		{10060, "PRIEST",	1,	{10060,	180,	15}},
 		{33206, "PRIEST",	1,	{33206,	120,	8}},
+
 		{5277, 	"ROGUE",	1,	{5277,	300,	15}},
 	}
 	module.db.spell_isTalent[GetSpellInfo(16190) or "spell:16190"] = true	module.db.spell_isTalent[16190] = true
@@ -16305,9 +15652,12 @@ elseif ExRT.isBC then
 	module.db.spell_isTalent[GetSpellInfo(11958) or "spell:11958"] = true	module.db.spell_isTalent[11958] = true
 	module.db.spell_isTalent[GetSpellInfo(33206) or "spell:33206"] = true	module.db.spell_isTalent[33206] = true
 	module.db.spell_isTalent[GetSpellInfo(12042) or "spell:12042"] = true	module.db.spell_isTalent[12042] = true
+
 	module.db.spell_resetOtherSpells[GetSpellInfo(11958) or "spell:11958"] = {GetSpellInfo(45438)}
 	module.db.spell_aura_list[GetSpellInfo(45438) or "spell:45438"] = GetSpellInfo(45438)
+
 	module.db.spell_cdByTalent_fix[10278] = {20174,{-60,-120}}
+
 elseif ExRT.isClassic then
 	module.db.AllSpells = {
 		{29166,	"DRUID",	1,	{29166,	360,	20}},
@@ -16315,15 +15665,20 @@ elseif ExRT.isClassic then
 		{6795,	"DRUID",	1,	{6795,	10,	0}},
 		{9863,	"DRUID",	1,	{9863,	300,	10}},
 		{5209,	"DRUID",	1,	{5209,	600,	6}},
+
 		{355,	"WARRIOR",	1,	{355,	10,	0}},
 		{12975,	"WARRIOR",	1,	{12975,	600,	20}},
 		{871,	"WARRIOR",	1,	{871,	1800,	10}},
 		{1161,	"WARRIOR",	1,	{1161,	600,	6}},
+
 		{11958,	"MAGE",		1,	{11958,	480,	40}},
+
 		{1020,	"PALADIN",	1,	{1020,	300,	12}},
 		{10310,	"PALADIN",	1,	{10310,	3600,	0}},
 		{19752,	"PALADIN",	1,	{19752,	3600,	0}},
+
 		{17359,	"SHAMAN",	1,	{17359,	300,	12}},
+
 		{20765,	"WARLOCK",	1,	{20765,	1800,	0}},
 	}
 end

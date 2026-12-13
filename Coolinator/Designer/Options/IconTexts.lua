@@ -9,12 +9,17 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
   previewInset:SetSize(160, 120)
   previewInset:SetPoint("TOP")
   addonTable.Skins.AddFrame("InsetFrame", previewInset)
+
   local preview = CreateFrame("Frame", nil, previewInset)
+
   preview:SetPoint("TOP")
+
   preview:SetAllPoints()
   preview:SetFlattensRenderLayers(true)
   preview:SetScale(3)
+
   preview:SetSize(40, 40)
+
   local wrapper = CreateFrame("Frame", nil, preview)
   wrapper:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
   wrapper:SetPoint("CENTER")
@@ -23,9 +28,10 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
   wrapper.Icon:SetPoint("CENTER")
   wrapper.Icon:SetAllPoints()
   wrapper.Icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
-  local expectedTexts = {"keybinding", "count", "cooldown"}
-  local widgetOptions = {}
 
+  local expectedTexts = {"keybinding", "count", "cooldown"}
+
+  local widgetOptions = {}
   for _, kind in ipairs(expectedTexts) do
     local optionsContainer = CreateFrame("Frame", nil, container)
     optionsContainer:SetPoint("TOP", preview, "BOTTOM", 0, -30)
@@ -33,6 +39,7 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
     optionsContainer:SetPoint("RIGHT")
     optionsContainer:SetHeight(10)
     optionsContainer.allFrames = addonTable.Designer.Options.GenerateOptions(optionsContainer, 0, 0, addonTable.Designer.IconTextsConfig[kind])
+
     widgetOptions[kind] = optionsContainer
   end
 
@@ -41,14 +48,17 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
   titleText:SetJustifyH("RIGHT")
   titleText:SetPoint("RIGHT", -40, 0)
   titleText:SetShadowOffset(1, -1)
+
   local titleMap = {
     cooldown = addonTable.Locales.COOLDOWN,
     count = addonTable.Locales.COUNT,
     keybinding = addonTable.Locales.KEYBINDING,
   }
+
   local selectedMarker = addonTable.Designer.Options.GetSelectorMarker(CreateFrame("Frame", nil, container), false)
   local hoverMarker = addonTable.Designer.Options.GetSelectorMarker(CreateFrame("Frame", nil, container), true)
   local selection = nil
+
   local keyboardTrap = CreateFrame("Frame", nil, container)
   keyboardTrap:Hide()
 
@@ -60,11 +70,9 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
   keyboardTrap:SetScript("OnKeyDown", function(_, key)
     keyboardTrap:SetPropagateKeyboardInput(false)
     local amount = addonTable.Designer.Options.pixelStep
-
     if IsShiftKeyDown() then
       amount = amount * 4
     end
-
     if key == "LEFT" then
       OffsetWidgets(-amount, 0)
     elseif key == "RIGHT" then
@@ -80,7 +88,6 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
       keyboardTrap:SetPropagateKeyboardInput(true)
     end
   end)
-
   keyboardTrap:RegisterEvent("PLAYER_REGEN_ENABLED")
   keyboardTrap:RegisterEvent("PLAYER_REGEN_DISABLED")
   keyboardTrap:SetScript("OnEvent", function(_, event)
@@ -88,7 +95,6 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
   end)
 
   local function UpdateSelection()
-
     if selection then
       selectedMarker:Show()
       selectedMarker:SetFrameStrata("HIGH")
@@ -100,12 +106,10 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
         if kind == selection.kind then
           optionsContainer:Show()
           optionsContainer.details = selection.details
-
           for _, f in ipairs(optionsContainer.allFrames) do
             if f.getInitData then
               f:Init(f.getInitData(selection.details))
             end
-
             f:SetValue(f.Getter())
           end
         else
@@ -118,27 +122,22 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
       keyboardTrap:SetShown(not InCombatLockdown())
     else
       titleText:Hide()
-
       for _, optionsContainer in pairs(widgetOptions) do
         optionsContainer:Hide()
       end
-
       selectedMarker:Hide()
       keyboardTrap:Hide()
     end
   end
 
   local function ToggleSelection(w)
-
     if selection == w then
       selection = nil
     else
       selection = w
     end
-
     UpdateSelection()
   end
-
   local function ForceSelection(w)
     selection = w
     UpdateSelection()
@@ -163,23 +162,19 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
       hoverMarker:SetPoint("TOPLEFT", w, "TOPLEFT", -2, 2)
       hoverMarker:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", 2, -2)
     end)
-
     w:SetScript("OnLeave", function()
       hoverMarker:Hide()
     end)
-
     w:SetScript("OnDragStart", function()
       w:StartMoving()
       ForceSelection(w)
     end)
-
     w:SetScript("OnDragStop", function()
       w:StopMovingOrSizing()
       addonTable.Designer.Options.UpdateWidgetPointsBasic(preview, w, 2)
       ForceSelection(w)
       addonTable.Designer.Options.Announce()
     end)
-
     w:SetScript("OnMouseUp", function()
       ToggleSelection(w)
     end)
@@ -192,16 +187,14 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
   function container:SetValue(details)
     container.details = details.texts
     wrapper.Icon:SetShown(not details.textsOnly)
-    local font = addonTable.Config.Get(addonTable.Config.Options.NUMBER_FONT)
 
+    local font = addonTable.Config.Get(addonTable.Config.Options.NUMBER_FONT)
     for _, key in ipairs(expectedTexts) do
       local text = preview.widgets[key].text
       local textDetails = details.texts[key]
-
       if textDetails then
         text:ClearAllPoints()
         text:SetFontObject(addonTable.CurrentNumberFont)
-
         if font.slug then
           text:SetSmoothScaling(true)
           text:SetTextScale(1)
@@ -211,10 +204,8 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
           text:SetTextScale(textDetails.scale)
           text:SetScale(1)
         end
-
         text:SetPoint(textDetails.anchor[1] == nil and "CENTER" or textDetails.anchor[1]:match("LEFT") or textDetails.anchor[1]:match("RIGHT") or "CENTER")
         text:SetTextColor(textDetails.color.r, textDetails.color.g, textDetails.color.b)
-
         if key == "cooldown" then
           if textDetails.showFractions then
             text:SetText("2.9")
@@ -222,16 +213,15 @@ function addonTable.Designer.Options.GetIconTextPositioning(rootParent, iconID)
             text:SetText("3")
           end
         end
-
         if textDetails.visible then
           preview.widgets[key]:SetAlpha(1)
         else
           preview.widgets[key]:SetAlpha(0.5)
         end
-
         local w, h = text:GetSize()
         preview.widgets[key]:SetSize(w * text:GetScale(), h * text:GetScale())
         preview.widgets[key].details = textDetails
+
         addonTable.Display.ApplyAnchor(preview.widgets[key], {textDetails.anchor[1], textDetails.anchor[2], textDetails.anchor[3]})
       end
     end

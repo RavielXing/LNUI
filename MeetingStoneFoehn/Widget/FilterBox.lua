@@ -1,4 +1,7 @@
+-- FilterBox.lua
+
 BuildEnv(...)
+
 FilterBox = Addon:NewClass('FilterBox', 'Frame')
 
 function FilterBox:Constructor()
@@ -41,7 +44,9 @@ function FilterBox:Constructor()
 
     MinBox:SetCallback('OnValueChanged', UpdateCheck)
     MaxBox:SetCallback('OnValueChanged', UpdateCheck)
+
     self:SetHeight(60)
+
     self.MinBox = MinBox
     self.MaxBox = MaxBox
     self.Check = Check

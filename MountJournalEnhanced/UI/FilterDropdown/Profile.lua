@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 local eventProfile = {
     filter = {
         source = {
@@ -19,11 +20,9 @@ local function save(id)
 end
 
 local function mergeRecursive(source, target)
-
     for k, v in pairs(source) do
         if target[k] ~= nil then
             local targetType = type(target[k])
-
             if targetType == type(v) then
                 if targetType == "table" then
                     mergeRecursive(v, target[k])
@@ -38,13 +37,16 @@ end
 local function load(id)
     ADDON:ResetSortSettings()
     ADDON:ResetFilterSettings()
+
     local profile = type(id) == "number" and ADDON.settings.filterProfile[id] or eventProfile
     mergeRecursive(profile.sort, ADDON.settings.sort)
     mergeRecursive(profile.filter, ADDON.settings.filter)
+
     MountJournal.searchBox:SetText(profile.search)
 end
 
 function ADDON.UI.FDD:AddProfiles(root)
+
     local icons = {
         456034,
         456036,
@@ -52,21 +54,24 @@ function ADDON.UI.FDD:AddProfiles(root)
         456040,
         456042,
     }
+
     local profileButtons = {}
     local element = root:CreateTitle(ADDON.L.FILTER_PROFILE, WHITE_FONT_COLOR)
     element:AddInitializer(function(button, elementDescription, menu)
+
         MenuVariants.CreateHighlight(button)
         local fontHeight = button.fontString:GetHeight()
-        profileButtons = {}
 
+        profileButtons = {}
         for id, icon in pairs(icons) do
             local profileButton = button:AttachTemplate("WowMenuAutoHideButtonTemplate")
             profileButton.Texture:SetTexture(icon)
             profileButton:SetSize(fontHeight-2, fontHeight-2)
             profileButton:SetFrameStrata(button:GetFrameStrata())
-            profileButton:RegisterForClicks("AnyUp")
-            profileButton:SetScript("OnClick", function(_, mouseButton)
 
+            profileButton:RegisterForClicks("AnyUp")
+
+            profileButton:SetScript("OnClick", function(_, mouseButton)
                 if type(id) == "number" and mouseButton == "RightButton" then
                     save(id)
                 else
@@ -76,12 +81,12 @@ function ADDON.UI.FDD:AddProfiles(root)
                     menu:SendResponse(elementDescription, MenuResponse.Close)
                 end
             end)
-
             profileButton:SetScript("OnEnter", function(self)
                 button.highlight:ClearAllPoints()
                 button.highlight:SetSize(fontHeight+2, fontHeight)
                 button.highlight:SetPoint("CENTER", self, "CENTER", 0, 0)
                 button.highlight:Show()
+
                 GameTooltip:SetOwner(button, "ANCHOR_NONE")
                 GameTooltip:SetPoint("LEFT", button, "RIGHT")
                 GameTooltip:ClearLines()
@@ -89,7 +94,6 @@ function ADDON.UI.FDD:AddProfiles(root)
                 GameTooltip:AddLine(ADDON.L.FILTER_PROFILE_TOOLTIP_TEXT)
                 GameTooltip:Show()
             end)
-
             profileButton:SetScript("OnLeave", function()
                 button.highlight:Hide()
             end)
@@ -99,24 +103,20 @@ function ADDON.UI.FDD:AddProfiles(root)
         end
 
         local yOffset = -7
-
         if #profileButtons > 5 then
             yOffset = -3
         end
 
         profileButtons[#profileButtons]:SetPoint("RIGHT")
-
         for i = #profileButtons-1, 1, -1 do
             profileButtons[i]:SetPoint("RIGHT", (#profileButtons -i)*(yOffset-fontHeight-2), 0)
         end
     end)
-
     element:AddResetter(function(self)
         self.highlight:SetSize(0, 0)
         self.highlight:SetBlendMode("DISABLE")
         self.highlight:ClearAllPoints()
         self.highlight = nil
-
         for _, profileButton in pairs(profileButtons) do
             profileButton.Texture:SetTexture()
             profileButton:SetSize(0,0)
@@ -127,23 +127,22 @@ function ADDON.UI.FDD:AddProfiles(root)
             profileButton:SetScript("OnLeave", nil)
         end
     end)
+
 end
 
 local function prepareEventProfile()
-
     for categoryName, _ in pairs(ADDON.DB.Source) do
         if nil == eventProfile.filter.source[categoryName] then
             eventProfile.filter.source[categoryName] = false
         end
     end
-
     if false == eventProfile.filter.source["World Event"] then
         eventProfile.filter.source["World Event"] = {}
     end
-
     for categoryName, _ in pairs(ADDON.DB.Source["World Event"]) do
         if not eventProfile.filter.source["World Event"][categoryName] then
             eventProfile.filter.source["World Event"][categoryName] = false
         end
     end
 end
+

@@ -9,10 +9,12 @@ local UnitClass = UnitClass
 local UpdateArenaOpponentSpecDisplay = UnitFrameUtil and UnitFrameUtil.UpdateArenaOpponentSpecDisplay
 local GetArenaOpponentIndex = BattleGroundEnemies.GetArenaOpponentIndex
 local GetBoundArenaOpponent = BattleGroundEnemies.GetBoundArenaOpponent
+
 local generalDefaults = {
   showSpecIfExists = true,
   showHighestPriority = true,
 }
+
 local defaultSettings = {
   Enabled = true,
   Parent = "Button",
@@ -35,6 +37,7 @@ local defaultSettings = {
   },
   UseButtonHeightAsHeight = true,
 }
+
 local generalOptions = function(location)
   return {
     showSpecIfExists = {
@@ -64,11 +67,9 @@ local options = function(location)
       get = function(option)
         return Data.GetOption(location.Cooldown, option)
       end,
-
       set = function(option, ...)
         return Data.SetOption(location.Cooldown, option, ...)
       end,
-
       order = 3,
       args = Data.AddCooldownSettings(location.Cooldown),
     },
@@ -94,15 +95,12 @@ local SpecClassPriority = BattleGroundEnemies:NewButtonModule({
 })
 
 local function createArenaSpecIcon(parent)
-
   if not UpdateArenaOpponentSpecDisplay then
     return nil
   end
-
   local icon = parent:CreateTexture(nil, "BORDER", nil, 2)
   icon:SetAllPoints()
   icon:SetAlpha(0)
-
   return icon
 end
 
@@ -119,7 +117,6 @@ local function attachToPlayerButton(playerButton)
   frame.PriorityIcon = frame:CreateTexture(nil, "BORDER", nil, 3)
   frame.PriorityIcon:SetAllPoints()
   frame.Cooldown = BattleGroundEnemies.MyCreateCooldown(frame)
-
   if frame.Cooldown.SetUseAuraDisplayTime then
     frame.Cooldown:SetUseAuraDisplayTime(true)
   end
@@ -131,11 +128,9 @@ local function attachToPlayerButton(playerButton)
   frame:Hide()
 
   function frame:EnsureLiveCCContainer()
-
     if self.LiveCCContainer or (playerButton.PlayerDetails and playerButton.PlayerDetails.isFakePlayer) then
       return
     end
-
     if not AuraContainerSortMethod or not AuraContainerSortDirection then
       return
     end
@@ -144,6 +139,7 @@ local function attachToPlayerButton(playerButton)
     container:SetAllPoints()
     container:SetEnabled(false)
     container:SetUnit("none")
+
     local width, height = self:GetSize()
     local cooldownSettings = self.config.Cooldown
     container:AddAuraSlot("CC", "HARMFUL|CROWD_CONTROL", {
@@ -153,27 +149,26 @@ local function attachToPlayerButton(playerButton)
         auraButton:SetAllPoints()
         auraButton:SetMouseClickEnabled(false)
         auraButton:SetMouseMotionEnabled(false)
+
         local icon = auraButton:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints()
-
         if width > 0 and height > 0 then
           BattleGroundEnemies.CropImage(icon, width, height)
         end
-
         auraButton:SetIcon(icon)
+
         local cooldown = CreateFrame("Cooldown", nil, auraButton)
         cooldown:SetAllPoints()
         cooldown:SetSwipeTexture("Interface/Buttons/WHITE8X8")
-
         if cooldown.SetUseAuraDisplayTime then
           cooldown:SetUseAuraDisplayTime(true)
         end
-
         BattleGroundEnemies.AttachCooldownSettings(cooldown)
         cooldown:ApplyCooldownSettings(cooldownSettings, true, { 0, 0, 0, 0.5 })
         auraButton:SetDurationCooldown(cooldown)
       end,
     })
+
     self.LiveCCContainer = container
   end
 
@@ -190,7 +185,6 @@ local function attachToPlayerButton(playerButton)
 
   function frame:SetLiveCCUnit(unitID, forceRefresh)
     local container = self.LiveCCContainer
-
     if not container then
       return
     end
@@ -214,7 +208,6 @@ local function attachToPlayerButton(playerButton)
       container:SetUnit(nextUnit)
       self.LiveCCUnit = nextUnit
       self.LiveCCEnabled = shouldEnable
-
       if shouldEnable then
         container:SetEnabled(true)
       end
@@ -234,20 +227,17 @@ local function attachToPlayerButton(playerButton)
       or BattleGroundEnemies.betweenRounds
     then
       self:SetLiveCCUnit(nil)
-
       return false
     end
 
     if self:IsCompoundLiveCCUnit(unitID) then
       self:SetLiveCCUnit(nil)
-
       return false
     end
 
     if GetBoundArenaOpponent(BattleGroundEnemies, unitID) == playerButton then
       self.LiveCCVerifiedUnit = unitID
       self:SetLiveCCUnit(unitID, forceRefresh)
-
       return true
     end
 
@@ -269,12 +259,10 @@ local function attachToPlayerButton(playerButton)
 
     if self.LiveCCVerifiedUnit == unitID then
       self:SetLiveCCUnit(unitID, forceRefresh)
-
       return true
     end
 
     self:SetLiveCCUnit(nil)
-
     return false
   end
 
@@ -283,49 +271,39 @@ local function attachToPlayerButton(playerButton)
   end
 
   function frame:MakeSureWeAreOnTop()
-
     if true then
       return
     end
-
     local numPoints = self:GetNumPoints()
     local highestLevel = 0
-
     for i = 1, numPoints do
       local _, relativeTo, _, _, _ = self:GetPoint(i)
-
       if relativeTo then
         local level = relativeTo:GetFrameLevel()
-
         if level and level > highestLevel then
           highestLevel = level
         end
       end
     end
-
     self:SetFrameLevel(highestLevel + 1)
   end
 
   function frame:Update()
     self:MakeSureWeAreOnTop()
     local highestPrioritySpell
-    local priorityAuras = self.PriorityAuras
 
+    local priorityAuras = self.PriorityAuras
     for i = 1, #priorityAuras do
       local priorityAura = priorityAuras[i]
-
       if not highestPrioritySpell or (priorityAura.Priority > highestPrioritySpell.Priority) then
         highestPrioritySpell = priorityAura
       end
     end
-
     if highestPrioritySpell then
       frame.SpecClassIcon:Hide()
-
       if frame.ArenaSpecIcon then
         frame.ArenaSpecIcon:Hide()
       end
-
       frame.DisplayedAura = highestPrioritySpell
       frame.PriorityIcon:Show()
       local iconToShow = highestPrioritySpell.icon or GetSpellTexture(118)
@@ -336,11 +314,9 @@ local function attachToPlayerButton(playerButton)
       )
     else
       frame.SpecClassIcon:Show()
-
       if frame.ArenaSpecIcon then
         frame.ArenaSpecIcon:Show()
       end
-
       frame.DisplayedAura = false
       frame.PriorityIcon:Hide()
       frame.Cooldown:Clear()
@@ -364,59 +340,47 @@ local function attachToPlayerButton(playerButton)
   frame.CropImage = function(self)
     local width = self:GetWidth()
     local height = self:GetHeight()
-
     if width and height and width > 0 and height > 0 then
       if self.ShowsSpec then
         BattleGroundEnemies.CropImage(self.SpecClassIcon, width, height)
       end
-
       if self.ArenaSpecIcon then
         BattleGroundEnemies.CropImage(self.ArenaSpecIcon, width, height)
       end
-
       BattleGroundEnemies.CropImage(self.PriorityIcon, width, height)
     end
   end
 
   function frame:UpdateSpecIcon()
     local playerDetails = playerButton.PlayerDetails
-
     if not self.config or not playerDetails then
       return
     end
-
     self.ShowsSpec = false
+
     local arenaIndex = GetArenaOpponentIndex(playerButton)
     local useArenaSpec = arenaIndex and UpdateArenaOpponentSpecDisplay and self.config.showSpecIfExists
     self.SpecClassIcon:SetAlpha(1)
-
     if self.ArenaSpecIcon then
       self.ArenaSpecIcon:SetAlpha(0)
     end
-
     local specData = playerButton:GetSpecData()
-
     if specData and self.config.showSpecIfExists then
       self.SpecClassIcon:SetTexture(specData.specIcon)
       self.ShowsSpec = true
     else
       local class = playerDetails.PlayerClass
-
       if arenaIndex and class == "UNKNOWN" then
         local _, liveClass = UnitClass(playerDetails.PlayerArenaUnitID)
-
         if liveClass then
           class = liveClass
         end
       end
-
       local classIconAtlas = GetClassAtlas and GetClassAtlas(class)
-
       if classIconAtlas then
         self.SpecClassIcon:SetAtlas(classIconAtlas)
       else
         local coords = CLASS_ICON_TCOORDS[playerDetails.PlayerClass]
-
         if playerDetails.PlayerClass and coords then
           self.SpecClassIcon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
           self.SpecClassIcon:SetTexCoord(unpack(coords))
@@ -425,55 +389,42 @@ local function attachToPlayerButton(playerButton)
         end
       end
     end
-
     if useArenaSpec then
       local hasSpec = UpdateArenaOpponentSpecDisplay({ specPortrait = self.ArenaSpecIcon }, arenaIndex)
       self.ArenaSpecIcon:SetAlphaFromBoolean(hasSpec, 1, 0)
       self.SpecClassIcon:SetAlphaFromBoolean(hasSpec, 0, 1)
     end
-
     self:CropImage()
   end
 
   frame.ApplyAllSettings = function(self)
-
     if not self.config then
       return
     end
-
     local moduleSettings = self.config
     self:Show()
-
     if not playerButton.PlayerDetails then
       return
     end
-
     self:UpdateSpecIcon()
     self.Cooldown:ApplyCooldownSettings(moduleSettings.Cooldown, true, { 0, 0, 0, 0.5 })
-
     if not moduleSettings.showHighestPriority then
       self:ResetPriorityData()
     end
-
     self:EnsureLiveCCContainer()
-
     if self:IsCompoundLiveCCUnit(playerButton.unitID) then
       self:SetLiveCCUnit(nil)
     else
       self:SyncLiveCCUnit(playerButton.unitID, false)
     end
-
     self:MakeSureWeAreOnTop()
   end
-
   frame.ArenaOpponentShown = frame.ApplyAllSettings
   frame.ArenaOpponentHidden = frame.ApplyAllSettings
-
   return frame
 end
 
 function SpecClassPriority:AttachToPlayerButton(playerButton)
   playerButton.SpecClassPriority = attachToPlayerButton(playerButton)
-
   return playerButton.SpecClassPriority
 end

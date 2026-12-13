@@ -2,40 +2,55 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local SetSpellCooldown = addon.CooldownUtil.SetSpellCooldown;
+
+
 local Def = {
 	MainKeys = {
 		"HelpPlateButton", "CharacterPreview", "WardrobeCollection", "Bg",
 	},
+
 	ChildKeys = {
 		"SaveOutfitButton", "MoneyFrame", "PurchaseOutfitButton", "DividerBar",
 	},
+
 	OutfitCollection = {
 		MaximizedHeight = 860,
 		MinimizedHeight = 776,
 		BackgroundAlpha = 0.6,
 	},
+
 	MainFrame = {
 		MaximizedWidth = 1618,
 		MaximizedHeight = 883,
+
 		MinimizedWidth = 314,
 		MinimizedHeight = 800,
 	},
+
 	ClickHandlerName = "PLMR_OUTFIT",
 	MacroIcon = 2869702,
 	PlumberMacroCommand = "outfit",
+
 	DefaultOffsetX = -480,
 	DefaultOffsetY = 0,
+
 	FrameName = "PlumberOutfitSelectFrame",
+
 	OutfitEntry = {
 		IconButtonWidth = 36,
 		TextButtonWidth = 192,
 		IconTextGap = 8,
 		FrameGap = 12,
 	},
+
 	TextureFile = "Interface/AddOns/Plumber/Art/Frame/TransmogUI.png",
+
 	equipOutfitSpellID = Constants.TransmogOutfitDataConsts.EQUIP_TRANSMOG_OUTFIT_MANUAL_SPELL_ID,
+
 	SecureButttonPrivateKey = "EquipOutfit",
 };
+
+
 local EL = CreateFrame("Frame");
 local Mod = {};
 local AcquireOutfitMacro;
@@ -44,14 +59,20 @@ local ExtraFrame;
 local CreateExtraFrame;
 local RepositionFrame;
 local CreateRepositionFrame;
-local USE_STANDALONE_UI = false;
-local ToggleOutfitSelectFrame;
-do
+
+
+local USE_STANDALONE_UI = false;	-- Users started to notice the missing Lock Appearance function, so we cannot use our own UI until Blizzard add an API to achieve that.
+local ToggleOutfitSelectFrame;	-- For 12.0.5+
+
+
+do  -- DragButton On TransmogFrame
 	local DragButton;
+
 	local DragButtonMixin = {};
 
 	function DragButtonMixin:OnEnter()
 		self.Text:SetTextColor(1, 1, 1);
+
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self.Text, "ANCHOR_RIGHT", 6, 0);
 		tooltip:SetText(L["Quick Access Outfit Button"], 1, 1, 1);
@@ -73,11 +94,14 @@ do
 	function DragButtonMixin:SetIconAndText(icon, text)
 		local iconSize = 16;
 		local gap = 6;
+
 		self.Icon:SetSize(iconSize, iconSize);
 		self.Text:ClearAllPoints();
 		self.Text:SetPoint("LEFT", self.Icon, "RIGHT", gap, 0);
+
 		self.Icon:SetTexture(icon);
 		self.Text:SetText(text);
+
 		local contentWidth = API.Round(iconSize + gap + self.Text:GetWrappedWidth());
 		local buttonWidth = math.max(240, contentWidth);
 		self:SetWidth(buttonWidth);
@@ -85,13 +109,11 @@ do
 	end
 
 	function DragButtonMixin:OnDragStart()
-
 		if API.CheckAndDisplayErrorIfInCombat() then
 			return
 		end
 
 		local macroID = AcquireOutfitMacro();
-
 		if macroID then
 			PickupMacro(macroID);
 		end
@@ -102,29 +124,37 @@ do
 		ExtraFrame = f;
 		f:SetSize(308, 34);
 		f:SetFrameLevel(128);
+
 		local alpha = 0.5;
+
 		local Left = f:CreateTexture(nil, "OVERLAY");
 		Left:SetSize(40, 12);
 		Left:SetTexture(Def.TextureFile);
 		Left:SetTexCoord(0, 80/512, 0, 24/512);
 		Left:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0);
+
 		local Right = f:CreateTexture(nil, "OVERLAY");
 		Right:SetSize(40, 12);
 		Right:SetTexture(Def.TextureFile);
 		Right:SetTexCoord(160/512, 240/512, 0, 24/512);
 		Right:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0);
+
 		local Center = f:CreateTexture(nil, "OVERLAY");
 		Center:SetSize(40, 12);
 		Center:SetTexture(Def.TextureFile);
 		Center:SetTexCoord(80/512, 160/512, 0, 24/512);
 		Center:SetPoint("TOPLEFT", Left, "TOPRIGHT", 0, 0);
 		Center:SetPoint("BOTTOMRIGHT", Right, "BOTTOMLEFT", 0, 0);
+
 		API.DisableSharpening(Left);
 		API.DisableSharpening(Right);
 		API.DisableSharpening(Center);
+
 		Left:SetAlpha(alpha);
 		Right:SetAlpha(alpha);
 		Center:SetAlpha(alpha);
+
+
 		DragButton = CreateFrame("Button", nil, f);
 		DragButton:SetSize(240, 30);
 		DragButton:SetPoint("CENTER", f, "CENTER", 16, 0);
@@ -136,14 +166,18 @@ do
 		DragButton:SetScript("OnLeave", DragButton.OnLeave);
 		DragButton:SetScript("OnDragStart", DragButton.OnDragStart);
 		DragButton:RegisterForDrag("LeftButton");
+
 		f:SetPoint("TOPLEFT", TransmogFrame, "TOPLEFT", 4, -21);
 	end
 end
-do
+
+
+do  -- Drag to repostion TransmogFrame (For Minimized Mode)
 	local RepositionFrameMixin = {};
 
 	function RepositionFrameMixin:OnDragStart()
 		if InCombatLockdown() then return end;
+
 		self.isDragging = true;
 		self:RegisterEvent("PLAYER_REGEN_DISABLED");
 		self:SetScript("OnEvent", self.OnEvent);
@@ -163,7 +197,6 @@ do
 
 	function RepositionFrameMixin:OnHide()
 		self:Hide();
-
 		if self.isDragging then
 			self:StopDragging();
 		end
@@ -179,7 +212,6 @@ do
 			TransmogFrame:StopMovingOrSizing();
 			local x0, y0 = UIParent:GetCenter();
 			local x1, y1 = TransmogFrame:GetCenter();
-
 			if x0 and y0 and x1 and y1 then
 				local x = API.Round(x1 - x0);
 				local y = API.Round(y1 - y0);
@@ -194,7 +226,6 @@ do
 	end
 
 	function RepositionFrameMixin:OnEnter()
-
 		if not InCombatLockdown() then
 			SetCursor("Interface/CURSOR/UI-Cursor-Move.blp");
 		end
@@ -207,9 +238,11 @@ do
 	function CreateRepositionFrame(parent)
 		local f = CreateFrame("Button", nil, parent);
 		RepositionFrame = f;
+
 		f:SetSize(Def.MainFrame.MinimizedWidth - 48, 24);
 		f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0);
 		f:SetFrameLevel(parent.NineSlice:GetFrameLevel() + 1);
+
 		Mixin(f, RepositionFrameMixin);
 		f:SetScript("OnDragStart", f.OnDragStart);
 		f:SetScript("OnDragStop", f.OnDragStop);
@@ -219,25 +252,24 @@ do
 		f:RegisterForDrag("LeftButton");
 	end
 end
-do
+
+
+do  -- Outfit Macro    #plumber:outfit
 	local function WriteFunc_outfit(body)
 		local header = "#plumber:"..Def.PlumberMacroCommand;
 		local icon = Def.MacroIcon;
 		local macro = "/click "..Def.ClickHandlerName;
 		body = header.."\n"..macro;
-
 		return body, icon
 	end
 
 	local function Generator_outfit()
 		local name = L["Outfit Collection"];
 		local body, icon = WriteFunc_outfit();
-
 		if not body then
 			body = "#plumber:"..Def.PlumberMacroCommand;
 			icon = Def.MacroIcon;
 		end
-
 		return name, icon, body
 	end
 
@@ -251,9 +283,12 @@ do
 		modifyType = "Overwrite",
 		writeFunc = WriteFunc_outfit,
 	};
+
 	addon.AddPlumberMacro(OutfitCommand);
 end
-do
+
+
+do  -- Blizzard Frame Modification
 	local function SetWidgetShown(state)
 		local f = TransmogFrame;
 
@@ -271,7 +306,6 @@ do
 		Mod.loaded = true;
 		Mod.FlagTransmogFrameOpenedByPlumber();
 		TransmogFrame:HookScript("OnShow", Mod.SwitchMode);
-
 		if TransmogFrame:IsShown() then
 			Mod.SwitchMode();
 		end
@@ -294,8 +328,8 @@ do
 		if not RepositionFrame then
 			CreateRepositionFrame(TransmogFrame);
 		end
-
 		RepositionFrame:Show();
+
 		EL:ListenEvents(true);
 	end
 
@@ -308,7 +342,6 @@ do
 		if not ExtraFrame then
 			CreateExtraFrame(TransmogFrame);
 		end
-
 		ExtraFrame:Show();
 
 		if RepositionFrame then
@@ -319,7 +352,6 @@ do
 	end
 
 	function Mod.SwitchMode()
-
 		if C_Transmog.IsAtTransmogNPC() or (not Mod.openedByPlumber) then
 			Mod.MaximizeTransmogUI();
 		else
@@ -328,7 +360,6 @@ do
 	end
 
 	function Mod.FlagTransmogFrameOpenedByPlumber()
-
 		if not Mod.openedByPlumber then
 			Mod.openedByPlumber = true;
 			C_Timer.After(1.0, function()
@@ -337,11 +368,14 @@ do
 		end
 	end
 end
-do
+
+
+do  --SecureHandler
 	ClickHandler = CreateFrame("Button", Def.ClickHandlerName, nil, "SecureHandlerClickTemplate");
 	ClickHandler:RegisterForClicks("AnyUp");
 	ClickHandler:SetFrameRef("UIParent", UIParent);
 	ClickHandler:SetSize(1, 1);
+
 	local HANDLER_ONCLICK = [=[
 		local frame = self:GetFrameRef("TransmogFrame");
 		if not frame then return end;
@@ -356,23 +390,22 @@ do
 			frame:Hide();
 		end
 	]=];
-	function ClickHandler:SetFramePosition(x, y)
 
+	function ClickHandler:SetFramePosition(x, y)
 		if type(x) == "number" and type(y) == "number" then
 			self:SetAttribute("_onclick", HANDLER_ONCLICK:format(x, y));
 		end
 	end
 
 	ClickHandler:SetFramePosition(Def.DefaultOffsetX, Def.DefaultOffsetY);
-	ClickHandler:SetScript("PreClick", function(self)
 
+	ClickHandler:SetScript("PreClick", function(self)
 		if API.CheckAndDisplayErrorIfInCombat() then
 			return
 		end
 
 		if USE_STANDALONE_UI then
 			ToggleOutfitSelectFrame();
-
 			return;
 		end
 
@@ -382,12 +415,11 @@ do
 
 		if TransmogFrame then
 			Mod.Transmog_OnLoad();
-			self:SetScript("PreClick", function()
 
+			self:SetScript("PreClick", function()
 				if API.CheckAndDisplayErrorIfInCombat() then
 					return
 				end
-
 				Mod.FlagTransmogFrameOpenedByPlumber();
 			end);
 
@@ -397,17 +429,15 @@ do
 
 	function ClickHandler:InitializePosition()
 		local db = PlumberDB.TransmogOutfitSelect_Position;
-
 		if db and db[1] and db[2] then
 			ClickHandler:SetFramePosition(db[1], db[2]);
 		end
 	end
 
 	ClickHandler:SetScript("OnEvent", function(self, event)
-
+		--Load Initial Position
 		if event == "PLAYER_ENTERING_WORLD" then
 			self:UnregisterEvent(event);
-
 			if InCombatLockdown() then
 				self:RegisterEvent("PLAYER_REGEN_ENABLED");
 			else
@@ -423,12 +453,12 @@ do
 
 	ClickHandler:RegisterEvent("PLAYER_ENTERING_WORLD");
 end
-do
-	function EL:OnEvent(event, ...)
 
+
+do  --EL Event Listener
+	function EL:OnEvent(event, ...)
 		if event == "PLAYER_REGEN_DISABLED" then
 			self:ListenEvents(false);
-
 			if TransmogFrame then
 				TransmogFrame:Hide();
 			end
@@ -436,19 +466,15 @@ do
 	end
 
 	function EL:OnKeyDown(key)
-
 		if InCombatLockdown() then
 			self:ListenEvents(false);
-
 			return
 		end
 
 		local valid;
-
 		if key == "ESCAPE" then
 			valid = true;
 			self:ListenEvents(false);
-
 			if TransmogFrame then
 				TransmogFrame:Hide();
 			end
@@ -458,7 +484,6 @@ do
 	end
 
 	function EL:ListenEvents(state)
-
 		if state then
 			self:RegisterEvent("PLAYER_REGEN_DISABLED");
 			self:SetScript("OnEvent", self.OnEvent);
@@ -470,7 +495,9 @@ do
 		end
 	end
 end
-do
+
+
+do	--OutfitEntryMixin
 	PlumberOutfitSelectOutfitEntryMixin = {};
 
 	function PlumberOutfitSelectOutfitEntryMixin:OnLoad()
@@ -483,14 +510,16 @@ do
 		if not Def.OutfitEntryWidth then
 			Def.OutfitEntryWidth = 	Def.OutfitEntry.IconButtonWidth + Def.OutfitEntry.IconTextGap + Def.OutfitEntry.TextButtonWidth;
 		end
-
 		self:SetWidth(Def.OutfitEntryWidth);
+
 		self.Border:SetTexture(Def.TextureFile);
 		self.Border:SetTexCoord(0, 96/512, 32/512, 128/512);
 		self.BorderHighlight:SetTexture(Def.TextureFile);
 		self.BorderHighlight:SetTexCoord(0, 96/512, 32/512, 128/512);
+
 		self.Background:SetTexture(Def.TextureFile);
 		self.Background:SetTexCoord(96/512, 1, 32/512, 128/512);
+
 		self.IconButton:SetScript("OnDragStart", function()
 			self:PickupOutfit();
 		end);
@@ -522,42 +551,38 @@ do
 
 	function PlumberOutfitSelectOutfitEntryMixin:SetActive(selected)
 		self.selected = selected;
-
 		if selected then
 			self.Border:SetTexCoord(0, 96/512, 128/512, 224/512);
 			self.Background:SetTexCoord(96/512, 1, 128/512, 224/512);
+			--self.BorderHighlight:SetAlpha(0);
 			self.Name:SetTextColor(1, 1, 1);
 		else
 			self.Border:SetTexCoord(0, 96/512, 32/512, 128/512);
 			self.Background:SetTexCoord(96/512, 1, 32/512, 128/512);
+			--self.BorderHighlight:SetAlpha(1);
 			self.Name:SetTextColor(1, 0.82, 0);
 		end
 	end
 
 	function PlumberOutfitSelectOutfitEntryMixin:PickupOutfit()
 		local outfitID = self.outfitID;
-
 		if (not outfitID) and self.GetElementData then
 			local elementData = self:GetElementData();
 			outfitID = elementData and elementData.outfitID;
 		end
-
 		if outfitID then
 			C_TransmogOutfitInfo.PickupOutfit(outfitID);
 		end
 	end
 
 	function PlumberOutfitSelectOutfitEntryMixin:ShowTooltip()
-
 		if self.spellID then
 			GameTooltip:SetOwner(self.IconButton, "ANCHOR_RIGHT");
 			GameTooltip:SetSpellByID(self.spellID);
-
 			return;
 		end
 
 		local elementData = self:GetElementData();
-
 		if not (elementData and elementData.outfitID) then
 			return;
 		end
@@ -612,14 +637,40 @@ do
 	end
 
 	function PlumberOutfitSelectOutfitEntryMixin:Init(elementData)
+		--[[
+		self.IconButton:SetScript("OnClick", function(_button, buttonName)
+			local toggleLock = false;
+
+			if buttonName == "RightButton" then
+				toggleLock = true;
+			end
+		end);
+		--]]
+
 		self.Icon:SetTexture(elementData.icon);
 		self.Name:SetText(elementData.name);
 		self:SetActive(elementData.isActive);
 		self:UpdateLocked(elementData.outfitID);
+
+		--[[
+		local situationText = "";
+		if elementData.situationCategories then
+			for index, situationCategory in ipairs(elementData.situationCategories) do
+				situationText = situationText..situationCategory;
+
+				if index ~= #elementData.situationCategories then
+					situationText = situationText..TRANSMOG_SITUATION_CATEGORY_LIST_SEPARATOR;
+				end
+			end
+		end
+		--]]
 	end
 end
-do
+
+
+do	--12.0.5 Change
 	local MainFrame;
+
 	local OutfitSelectFrameMixin = {};
 
 	function OutfitSelectFrameMixin:OnShow()
@@ -639,7 +690,6 @@ do
 	end
 
 	function OutfitSelectFrameMixin:OnEvent(event, ...)
-
 		if event == "TRANSMOG_OUTFITS_CHANGED" or event == "TRANSMOG_DISPLAYED_OUTFIT_CHANGED" then
 			self:RefreshList();
 		elseif event == "PLAYER_REGEN_DISABLED" then
@@ -654,7 +704,6 @@ do
 
 		if outfitsInfo then
 			local activeOutfitID = C_TransmogOutfitInfo.GetActiveOutfitID();
-
 			for index, outfitInfo in ipairs(outfitsInfo) do
 				local outfitData = {
 					outfitID = outfitInfo.outfitID,
@@ -678,7 +727,7 @@ do
 		self.ClearTransmogFrame:UpdateLocked(self.ClearTransmogFrame.outfitID);
 
 		if scrollToActive and activeDataIndex then
-			local alignment = ScrollBoxConstants.AlignNearest;
+			local alignment = ScrollBoxConstants.AlignNearest;	--AlignBegin
 			local offset = 0;
 			local noInterpolation = true;
 			self.OutfitList.ScrollBox:ScrollToElementDataIndex(activeDataIndex, alignment, offset, noInterpolation);
@@ -686,11 +735,9 @@ do
 	end
 
 	function OutfitSelectFrameMixin:OnKeyDown(key)
-
 		if InCombatLockdown() then
 			self:Hide();
 			self:SetScript("OnKeyDown", nil);
-
 			return;
 		end
 
@@ -705,12 +752,12 @@ do
 	end
 
 	local function OutfitSelectFrame_Show()
-
 		if not MainFrame then
 			local f = CreateFrame("Frame", Def.FrameName, UIParent, "Plumber_OutfitSelectFrameTemplate");
 			MainFrame = f;
 			Mixin(f, OutfitSelectFrameMixin);
 			f:Hide();
+
 			f:SetPortraitTextureSizeAndOffset(38, -5, -1);
 			f:SetTitleOffsets(35);
 			f:SetPortraitTextureRaw(Def.TextureFile);
@@ -718,9 +765,11 @@ do
 			f:SetTitle(TRANSMOGRIFY);
 			f:SetBackgroundColor(CreateColor(0, 0, 0, 0.6));
 			f:SetToplevel(true);
+
 			f.TitleContainer:EnableMouse(true);
 			f.TitleContainer:RegisterForDrag("LeftButton");
 			f.TitleContainer:SetHitRectInsets(0, 32, 0, 0);
+
 			f.TitleContainer:SetScript("OnDragStart", function()
 				f:StartMoving();
 			end);
@@ -737,15 +786,18 @@ do
 				ResetCursor();
 			end);
 
+
 			local frameGap = Def.OutfitEntry.FrameGap;
 			local layoutSize = Def.OutfitEntry.IconButtonWidth + frameGap;
 			local listHeight = 10 * layoutSize - frameGap;
 			f.OutfitList:SetHeight(listHeight);
 			f:SetHeight(96 + listHeight + 24);
+
 			f.OutfitList.DividerTop:SetTexture(Def.TextureFile);
 			f.OutfitList.DividerTop:SetTexCoord(128/512, 1, 224/512, 232/512);
 			f.OutfitList.DividerBottom:SetTexture(Def.TextureFile);
 			f.OutfitList.DividerBottom:SetTexCoord(128/512, 1, 224/512, 232/512);
+
 			local spellID = 1247917;
 			local spellIcon = C_Spell.GetSpellTexture(spellID);
 			local ctf = f.ClearTransmogFrame;
@@ -758,7 +810,9 @@ do
 			ctf.Name:SetPoint("RIGHT", f, "RIGHT", -Def.OutfitEntry.IconTextGap, 0);
 			ctf.Name:SetMaxLines(2);
 			ctf.Background:SetTexture(nil);
+
 			local view = CreateScrollBoxListLinearView();
+
 			view:SetElementInitializer("Plumber_OutfitSelectOutfitEntryTemplate", function(frame, elementData)
 				frame:Init(elementData);
 			end);
@@ -767,10 +821,12 @@ do
 			local padLeft = 20;
 			local padRight = 0;
 			local spacing = frameGap;
-			view:SetPadding(padV, padV, padLeft, padRight, spacing);
+			view:SetPadding(padV, padV, padLeft, padRight, spacing);	--top, bottom, left, right, spacing
 			view:SetElementStretchDisabled(true);
+
 			ScrollUtil.InitScrollBoxListWithScrollBar(f.OutfitList.ScrollBox, f.OutfitList.ScrollBar, view);
 			ScrollUtil.AddResizableChildrenBehavior(f.OutfitList.ScrollBox);
+
 			f:SetScript("OnShow", f.OnShow);
 			f:SetScript("OnHide", f.OnHide);
 			f:SetScript("OnEvent", f.OnEvent);
@@ -781,7 +837,6 @@ do
 	end
 
 	function ToggleOutfitSelectFrame()
-
 		if MainFrame and MainFrame:IsShown() then
 			MainFrame:Hide();
 		else
@@ -789,19 +844,18 @@ do
 		end
 	end
 end
-do
-	local function EnableModule(state)
 
+
+do  --Module Registry
+	local function EnableModule(state)
 		if state and not EL.enabled then
 			EL.enabled = true;
 			addon.BlizzardFrameUtil:AddFrameModifier("TransmogFrame", Mod.Transmog_OnLoad);
 		elseif (not state) and EL.enabled then
 			EL.enabled = nil;
-
 			if TransmogFrame then
 				Mod.MaximizeTransmogUI();
 			end
-
 			addon.BlizzardFrameUtil:RemoveFrameModifier("TransmogFrame", Mod.Transmog_OnLoad);
 		end
 	end

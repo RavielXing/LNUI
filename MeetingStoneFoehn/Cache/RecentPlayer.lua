@@ -1,6 +1,8 @@
 -- 最近玩友列表里的一行：记着这个人跟哪次活动、什么职业、装等多少。
 BuildEnv(...)
+
 RecentPlayer = Addon:NewClass('RecentPlayer', Object)
+
 RecentPlayer:InitAttr{
     'Name',
     'BattleTag',
@@ -26,11 +28,9 @@ function RecentPlayer:GetTimeText()
 end
 
 function RecentPlayer:BaseSortHandler()
-
     if not self._baseSortValue then
         self:UpdateSortValue()
     end
-
     return self._baseSortValue
 end
 
@@ -45,12 +45,12 @@ end
 function RecentPlayer:SetTime(value)
     self._baseSortValue = nil
     self._Time = value
-
     return true
 end
 
 function RecentPlayer:FromDB(manager, db)
     local unit = RecentPlayer:New(manager)
+
     unit:SetName(db.name)
     unit:SetBattleTag(db.bTag)
     unit:SetRole(db.role)
@@ -77,19 +77,15 @@ function RecentPlayer:ToDB()
 end
 
 function RecentPlayer:Match(text, class, role)
-
     if class ~= 0 and self:GetClass() ~= class then
         return false
     end
-
     if role ~= 0 and self:GetRole() ~= role then
         return false
     end
-
     if text then
         return self:GetName():find(text, nil, true)
     end
-
     return true
 end
 

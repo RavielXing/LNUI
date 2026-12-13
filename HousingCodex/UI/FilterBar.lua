@@ -1,10 +1,14 @@
 local _, addon = ...
+
 local L = addon.L
+
 addon.FilterBar = {}
 local FilterBar = addon.FilterBar
+
 FilterBar.tagGroups = nil
 FilterBar.dropdownButton = nil
 FilterBar.initialized = false
+
 local TRACKABLE_OPTIONS = {
     { key = "all",           labelKey = "FILTER_TRACKABLE_ALL" },
     { key = "trackable",     labelKey = "FILTER_TRACKABLE" },
@@ -16,29 +20,29 @@ function FilterBar:Initialize()
 
     if not C_HousingCatalog or not C_HousingCatalog.GetAllFilterTagGroups then
         addon:Debug("FilterBar: GetAllFilterTagGroups API not available")
-
         return
     end
 
     self.tagGroups = C_HousingCatalog.GetAllFilterTagGroups()
     self.initialized = true
+
     addon:Debug("FilterBar initialized with " .. (self.tagGroups and #self.tagGroups or 0) .. " tag groups")
 end
 
 function FilterBar:CreateDropdown(parent)
     if self.dropdownButton then return self.dropdownButton end
+
     local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1FilterDropdownTemplate")
     dropdown.resizeToTextPadding = 36
     dropdown:SetText(L["FILTERS"])
-
     if dropdown.Text then
         dropdown.Text:ClearAllPoints()
         dropdown.Text:SetPoint("TOP", -6, 0)
         dropdown.Text:SetFontObject(addon:GetFontObject("GameFontNormalSmall"))
         addon:RegisterFontString(dropdown.Text, "GameFontNormalSmall")
     end
-
     self.dropdownButton = dropdown
+
     dropdown:SetupMenu(function(dropdownFrame, rootDescription)
         self:SetupMenu(rootDescription)
     end)
@@ -56,6 +60,7 @@ local SPECIAL_FILTERS = {
 function FilterBar:SetupMenu(rootDescription)
     local searcher = addon.catalogSearcher
     if not searcher then return end
+
     rootDescription:CreateCheckbox(
         L["FILTER_COLLECTED"],
         function() return addon.Filters.showCollected end,
@@ -64,7 +69,6 @@ function FilterBar:SetupMenu(rootDescription)
             addon.Filters:SaveState()
         end
     )
-
     rootDescription:CreateCheckbox(
         L["FILTER_NOT_COLLECTED"],
         function() return addon.Filters.showUncollected end,
@@ -75,6 +79,7 @@ function FilterBar:SetupMenu(rootDescription)
     )
 
     rootDescription:CreateSpacer()
+
     rootDescription:CreateCheckbox(
         L["FILTER_WISHLIST_ONLY"],
         function() return addon.Filters.showWishlistOnly end,
@@ -108,18 +113,15 @@ function FilterBar:SetupMenu(rootDescription)
         function()
             return not addon.Filters:HasActiveCurrencyFilter()
         end,
-
         function()
             addon.Filters:ClearCurrencyFilter()
             addon.Filters:SaveState()
-
             return MenuResponse.Refresh
         end
     )
-
     currencySubmenu:CreateSpacer()
-    local currencyOptions = addon.Filters:GetCurrencyFilterOptions()
 
+    local currencyOptions = addon.Filters:GetCurrencyFilterOptions()
     if #currencyOptions == 0 then
         currencySubmenu:CreateTitle(L["FILTER_NO_CURRENCIES"])
     else
@@ -131,11 +133,9 @@ function FilterBar:SetupMenu(rootDescription)
                 function()
                     return addon.Filters:IsCurrencyFilterSelected(currencyKey)
                 end,
-
                 function()
                     addon.Filters:SetCurrencyFilterEnabled(currencyKey, not addon.Filters:IsCurrencyFilterSelected(currencyKey))
                     addon.Filters:SaveState()
-
                     return MenuResponse.Refresh
                 end
             )
@@ -144,49 +144,40 @@ function FilterBar:SetupMenu(rootDescription)
 
     local patchSubmenu = rootDescription:CreateButton(L["FILTER_ADDED_PATCH_HEADER"])
     local patchOptions = addon.Filters:GetAddedPatchFilterOptions()
-
     if #patchOptions == 0 then
         patchSubmenu:CreateTitle(L["FILTER_NO_PATCHES"])
     end
-
     patchSubmenu:CreateButton(
         L["CHECK_ALL"],
         function()
             addon.Filters:SetAllAddedPatchesEnabled(true)
-
             return MenuResponse.Refresh
         end
     )
-
     patchSubmenu:CreateButton(
         L["UNCHECK_ALL"],
         function()
             addon.Filters:SetAllAddedPatchesEnabled(false)
-
             return MenuResponse.Refresh
         end
     )
-
     patchSubmenu:CreateSpacer()
-
     for _, patch in ipairs(patchOptions) do
         patchSubmenu:CreateCheckbox(
             patch,
             function()
                 return addon.Filters:IsAddedPatchSelected(patch)
             end,
-
             function()
                 addon.Filters:SetAddedPatchEnabled(patch, not addon.Filters:IsAddedPatchSelected(patch))
-
                 return MenuResponse.Refresh
             end
         )
     end
 
     rootDescription:CreateSpacer()
-    local trackableSubmenu = rootDescription:CreateButton(L["FILTER_TRACKABLE_HEADER"])
 
+    local trackableSubmenu = rootDescription:CreateButton(L["FILTER_TRACKABLE_HEADER"])
     for _, opt in ipairs(TRACKABLE_OPTIONS) do
         local label = L[opt.labelKey]
         trackableSubmenu:CreateRadio(
@@ -208,48 +199,42 @@ function FilterBar:SetupMenu(rootDescription)
             searcher[filter.toggler](searcher)
             addon.Filters:SaveState()
         end
-
         rootDescription:CreateCheckbox(label, getter, toggler)
     end
 
     if not self.tagGroups then return end
+
     rootDescription:CreateSpacer()
 
     for _, tagGroup in ipairs(self.tagGroups) do
         if tagGroup.tags and next(tagGroup.tags) then
             local groupSubmenu = rootDescription:CreateButton(tagGroup.groupName)
+
             groupSubmenu:CreateButton(
                 L["CHECK_ALL"],
                 function()
                     searcher:SetAllInFilterTagGroup(tagGroup.groupID, true)
                     addon.Filters:SaveState()
-
                     return MenuResponse.Refresh
                 end,
-
                 tagGroup.groupID
             )
-
             groupSubmenu:CreateButton(
                 L["UNCHECK_ALL"],
                 function()
                     searcher:SetAllInFilterTagGroup(tagGroup.groupID, false)
                     addon.Filters:SaveState()
-
                     return MenuResponse.Refresh
                 end,
-
                 tagGroup.groupID
             )
 
             local sortedTags = {}
-
             for _, tagInfo in pairs(tagGroup.tags) do
                 if tagInfo.anyAssociatedEntries then
                     table.insert(sortedTags, tagInfo)
                 end
             end
-
             table.sort(sortedTags, function(a, b) return a.orderIndex < b.orderIndex end)
 
             for _, tagInfo in ipairs(sortedTags) do
@@ -270,9 +255,12 @@ function FilterBar:ResetToDefault(options)
     options = options or {}
     local searcher = addon.catalogSearcher
     if not searcher then return end
+
     addon:WithSearcherBatchUpdate("ResetToDefault", function()
         addon.Filters:SetCollectionDirect(true, true)
+
         addon.Filters:SetWishlistOnly(false)
+
         addon.Filters:SetPromoOnly(false)
 
         if not options.preserveGlobalVisibility then
@@ -280,8 +268,11 @@ function FilterBar:ResetToDefault(options)
         end
 
         addon.Filters:ClearCurrencyFilter(true)
+
         addon.Filters:SetAllAddedPatchesEnabled(true, true)
+
         addon.Filters:SetTrackableState("all")
+
         searcher:SetCustomizableOnly(false)
         searcher:SetAllowedIndoors(true)
         searcher:SetAllowedOutdoors(true)
@@ -295,6 +286,7 @@ function FilterBar:ResetToDefault(options)
     end)
 
     addon.Filters:SaveState()
+
     addon:Debug("FilterBar reset to defaults")
 end
 

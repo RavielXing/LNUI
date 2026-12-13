@@ -5,6 +5,7 @@ local MCE = LibStub("AceAddon-3.0"):NewAddon(addon, C.Addon.AceName,
 local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
+
 local pcall = pcall
 local select = select
 local tostring = tostring
@@ -19,23 +20,30 @@ local hooksecurefunc = hooksecurefunc
 local issecretvalue = issecretvalue
 local canaccessallvalues = canaccessallvalues
 local CLIENT_INTERFACE_VERSION = select(4, GetBuildInfo())
+
 local RELOAD_PROMPT_POPUP_ID = "MCE_ReloadPrompt"
+
 MCE.Constants = C
+
 local weakMeta = { __mode = "k" }
 addon.weakMeta = weakMeta
 addon.frameState = setmetatable({}, weakMeta)
 addon.fontState = setmetatable({}, weakMeta)
+
 local driver = CreateFrame("Frame", "MinimalistCooldownEdgeDriver")
 driver:Hide()
 addon.driver = driver
+
 do
     local xpcall, geterrorhandler = xpcall, geterrorhandler
     local tremove = table.remove
     local GetTime = GetTime
+
     local pendingTasks, pendingCount = {}, 0
     local spareTasks = {}
     local delayedTasks = {}
     local tickers = {}
+
     local handleMeta = {
         __index = {
             Cancel = function(self) self.cancelled = true end,
@@ -48,7 +56,6 @@ do
     end
 
     driver:SetScript("OnUpdate", function(_, elapsed)
-
         if pendingCount > 0 then
             local batch, batchCount = pendingTasks, pendingCount
             pendingTasks, pendingCount = spareTasks, 0
@@ -63,7 +70,6 @@ do
 
         for i = #delayedTasks, 1, -1 do
             local task = delayedTasks[i]
-
             if task.cancelled then
                 tremove(delayedTasks, i)
             elseif GetTime() >= task.at then
@@ -73,14 +79,11 @@ do
         end
 
         local tickerCount = #tickers
-
         if tickerCount > 0 then
             for i = 1, tickerCount do
                 local ticker = tickers[i]
-
                 if not ticker.cancelled then
                     ticker.elapsed = ticker.elapsed + elapsed
-
                     if ticker.elapsed >= ticker.interval then
                         ticker.elapsed = 0
                         Run(ticker.fn)
@@ -105,17 +108,14 @@ do
     end
 
     function addon.RunAfter(delay, fn)
-
         if not delay or delay <= 0 then
             addon.RunNextFrame(fn)
-
             return nil
         end
 
         local task = setmetatable({ at = GetTime() + delay, fn = fn }, handleMeta)
         delayedTasks[#delayedTasks + 1] = task
         driver:Show()
-
         return task
     end
 
@@ -123,22 +123,20 @@ do
         local ticker = setmetatable({ interval = interval, elapsed = 0, fn = fn }, handleMeta)
         tickers[#tickers + 1] = ticker
         driver:Show()
-
         return ticker
     end
 end
 
 function addon.IsSecretValue(value)
     local ok, result = pcall(issecretvalue, value)
-
     return ok and result or false
 end
 
 function addon.CanAccessAllValues(...)
     local ok, result = pcall(canaccessallvalues, ...)
-
     return ok and result or false
 end
+
 do
     local math_abs = math.abs
     local EPSILON = C.Styler.NumericComparisonEpsilon
@@ -147,7 +145,6 @@ do
         if issecretvalue(a) or issecretvalue(b) then return false end
         if a == b then return true end
         if type(a) ~= "number" or type(b) ~= "number" then return false end
-
         return math_abs(a - b) < EPSILON
     end
 
@@ -163,7 +160,6 @@ end
 function addon.IsMUIStyledCooldown(cooldown)
     if not MCE:IsMUIAvailable() then return false end
     local parent = addon.GetParentSafe(cooldown)
-
     return parent and parent.mUIBorder ~= nil
 end
 
@@ -193,7 +189,6 @@ local function IsOwnershipProviderAddon(addonName)
 end
 
 local function QueryAddonLoaded(addonName)
-
     if type(addonName) ~= "string" or addonName == "" then
         return false
     end
@@ -232,14 +227,15 @@ end
 function MCE:IsForbidden(frame)
     if not frame then return true end
     local ok, val = pcall(checkForbidden, frame)
-
     return not ok or val
 end
 
 function addon.GetParentSafe(frame)
     if not frame then return nil end
+
     local getParentMethod = MCE:SafeTableGet(frame, "GetParent")
     if type(getParentMethod) ~= "function" then return nil end
+
     local ok, parent = pcall(getParent, frame)
     if not ok then return nil end
 
@@ -247,13 +243,11 @@ function addon.GetParentSafe(frame)
 end
 
 function MCE:SafeTableGet(tbl, key)
-
     if tbl == nil or key == nil then
         return nil
     end
 
     local ok, value = pcall(getTableValue, tbl, key)
-
     if not ok then
         return nil
     end
@@ -263,12 +257,10 @@ end
 
 function MCE:IsSecretValue(value)
     local ok, result = pcall(checkSecretValue, value)
-
     return ok and result or false
 end
 
 function MCE:GetNonSecretString(value)
-
     if type(value) ~= "string" then
         return nil
     end
@@ -286,20 +278,18 @@ end
 
 function MCE:CanUseFrameAsTableKey(frame)
     if not frame then return false end
-    local frameType = type(frame)
 
+    local frameType = type(frame)
     if frameType ~= "table" and frameType ~= "userdata" then
         return false
     end
 
     local ok, isSecret = pcall(checkSecretValue, frame)
-
     if not ok or isSecret then
         return false
     end
 
     local accessOk, canAccess = pcall(canaccessallvalues, frame)
-
     if not accessOk or not canAccess then
         return false
     end
@@ -308,19 +298,16 @@ function MCE:CanUseFrameAsTableKey(frame)
 end
 
 function MCE:GetNonSecretParentKey(frame)
-
     if not frame or not frame.GetParentKey then
         return nil
     end
 
     local ok, parentKey = pcall(getParentKey, frame)
-
     if not ok then
         return nil
     end
 
     parentKey = self:GetNonSecretString(parentKey)
-
     if not parentKey then
         return nil
     end
@@ -329,19 +316,16 @@ function MCE:GetNonSecretParentKey(frame)
 end
 
 function MCE:GetFrameName(frame)
-
     if not frame or self:IsForbiddenCached(frame) then
         return nil
     end
 
     local getName = self:SafeTableGet(frame, "GetName")
-
     if type(getName) ~= "function" then
         return nil
     end
 
     local ok, name = pcall(getName, frame)
-
     if not ok then
         return nil
     end
@@ -350,7 +334,6 @@ function MCE:GetFrameName(frame)
 end
 
 function MCE:IsLossOfControlCooldown(cooldown)
-
     if not self:CanUseFrameAsTableKey(cooldown) then
         return false
     end
@@ -360,13 +343,11 @@ function MCE:IsLossOfControlCooldown(cooldown)
     end
 
     local parent = addon.GetParentSafe(cooldown)
-
     if not self:CanUseFrameAsTableKey(parent) then
         return false
     end
 
     local overlay = self:SafeTableGet(parent, "lossOfControlCooldown")
-
     if not self:CanUseFrameAsTableKey(overlay) then
         return false
     end
@@ -380,18 +361,14 @@ function MCE:IsForbiddenCached(frame)
     if not frame then return true end
     local ok, fs = pcall(getTableValue, frameState, frame)
     if not ok then fs = nil end
-
     if fs then
         local cached = fs.isForbidden
         if cached ~= nil then return cached end
     end
-
     local result = self:IsForbidden(frame)
-
     if fs then
         fs.isForbidden = result
     end
-
     return result
 end
 
@@ -401,59 +378,52 @@ function MCE:IsLossOfControlCooldownCached(cooldown)
     if not cooldown then return false end
     local ok, fs = pcall(getTableValue, frameState, cooldown)
     if not ok then fs = nil end
-
     if fs then
         local cached = fs.isLoC
         if cached ~= nil then return cached end
+
         local result = self:IsLossOfControlCooldown(cooldown)
         fs.isLoC = result
-
         return result
     end
 
     local cachedOk, cached = pcall(getTableValue, lossOfControlCache, cooldown)
     if cachedOk and cached ~= nil then return cached end
+
     if not self:CanUseFrameAsTableKey(cooldown) then return false end
+
     local result = self:IsLossOfControlCooldown(cooldown)
     pcall(setTableValue, lossOfControlCache, cooldown, result)
-
     return result
 end
 
 function MCE.NormalizeFontStyle(style)
     if not style or style == C.Style.FontStyles.None then return "" end
-
     return style
 end
 
 function MCE.ResolveFontPath(fontPath)
-
     if fontPath == C.Style.Fonts.GameDefault then
         return GameFontNormal:GetFont()
     end
-
     return fontPath
 end
 
 function MCE:SetAddonLoadState(addonName, isLoaded)
-
     if type(addonName) ~= "string" or addonName == "" then
         return false
     end
 
     addonLoadState[addonName] = isLoaded == true
-
     return addonLoadState[addonName]
 end
 
 function MCE:IsAddonLoadedCached(addonName)
-
     if type(addonName) ~= "string" or addonName == "" then
         return false
     end
 
     local cached = addonLoadState[addonName]
-
     if cached ~= nil then
         return cached
     end
@@ -467,10 +437,8 @@ end
 
 function MCE:IsHealerCCAvailable()
     if addon.ClientCompat.IsForever then return false end
-
     if _G.HealerCCAnchor or _G.HealerCCEnemyAnchor then
         self:SetAddonLoadState(C.Addon.HealerCCName, true)
-
         return true
     end
 
@@ -478,10 +446,8 @@ function MCE:IsHealerCCAvailable()
 end
 
 function MCE:IsDominosAvailable()
-
     if _G.DominosFrame1 or _G.DominosActionButton1 then
         self:SetAddonLoadState(C.Addon.DominosName, true)
-
         return true
     end
 
@@ -491,10 +457,8 @@ function MCE:IsDominosAvailable()
 end
 
 function MCE:IsBartender4Available()
-
     if _G.BT4Button1 then
         self:SetAddonLoadState(C.Addon.Bartender4Name, true)
-
         return true
     end
 
@@ -503,7 +467,6 @@ end
 
 function MCE:IsSArenaAvailable()
     if addon.ClientCompat.IsForever then return false end
-
     return self:IsAddonLoadedCached(C.Addon.SArenaName)
 end
 
@@ -517,10 +480,8 @@ function MCE:IsForeverAurasAvailable()
 end
 
 function MCE:IsMyDRsAvailable()
-
     if _G.MyDRsContainer or type(_G.MyDRs) == "table" then
         self:SetAddonLoadState(C.Addon.MyDRsName, true)
-
         return true
     end
 
@@ -528,10 +489,8 @@ function MCE:IsMyDRsAvailable()
 end
 
 function MCE:IsShackledAvailable()
-
     if _G[C.Adapter.Shackled.BarFrameName] then
         self:SetAddonLoadState(C.Addon.ShackledName, true)
-
         return true
     end
 
@@ -539,10 +498,8 @@ function MCE:IsShackledAvailable()
 end
 
 function MCE:IsElvUIAvailable()
-
     if type(_G.ElvUI) == "table" then
         self:SetAddonLoadState("ElvUI", true)
-
         return true
     end
 
@@ -551,10 +508,8 @@ end
 
 function MCE:IsCooldownManagerCenteredAvailable()
     local addonName = C.Addon.CooldownManagerCenteredName
-
     if type(_G[addonName]) == "table" then
         self:SetAddonLoadState(addonName, true)
-
         return true
     end
 
@@ -562,10 +517,8 @@ function MCE:IsCooldownManagerCenteredAvailable()
 end
 
 function MCE:IsMUIAvailable()
-
     if type(_G.mUI) == "table" then
         self:SetAddonLoadState(C.Addon.MUIName, true)
-
         return true
     end
 
@@ -573,10 +526,8 @@ function MCE:IsMUIAvailable()
 end
 
 function MCE:IsShinyAurasAvailable()
-
     if _G.ShinyAurasFrame or type(_G.ShinyAurasDB) == "table" then
         self:SetAddonLoadState(C.Addon.ShinyAurasName, true)
-
         return true
     end
 
@@ -584,10 +535,8 @@ function MCE:IsShinyAurasAvailable()
 end
 
 function MCE:IsBetterBlizzFramesAvailable()
-
     if type(_G.BBF) == "table" then
         self:SetAddonLoadState(C.Addon.BetterBlizzFramesName, true)
-
         return true
     end
 
@@ -595,10 +544,8 @@ function MCE:IsBetterBlizzFramesAvailable()
 end
 
 function MCE:IsBetterBlizzPlatesAvailable()
-
     if type(_G.BBP) == "table" then
         self:SetAddonLoadState(C.Addon.BetterBlizzPlatesName, true)
-
         return true
     end
 
@@ -606,34 +553,28 @@ function MCE:IsBetterBlizzPlatesAvailable()
 end
 
 function MCE:IsCategoryBlockedByAddonConflict(category)
-
     if category == C.Categories.Unitframe then
         return self:IsBetterBlizzFramesAvailable()
     end
-
     if category == C.Categories.Nameplate then
         return self:IsBetterBlizzPlatesAvailable()
     end
-
     return false
 end
 
 function MCE:InvalidateOwnership()
     local registry = self:GetModule("TargetRegistry", true)
-
     if registry then
         registry:InvalidateOwnership()
     end
 end
 
 function MCE:IsCategoryActive(category, config)
-
     if config == nil then
         local profile = self.db and self.db.profile
         local categories = profile and profile.categories
         config = categories and categories[category]
     end
-
     return config and config.enabled == true
         and not self:IsCategoryBlockedByAddonConflict(category)
         or false
@@ -641,7 +582,6 @@ end
 
 function MCE:IsShinyAurasAdapterEnabled()
     local profile = self.db and self.db.profile
-
     if not profile then
         return true
     end
@@ -651,7 +591,6 @@ end
 
 function MCE:IsDominosAdapterEnabled()
     local profile = self.db and self.db.profile
-
     if not profile then
         return true
     end
@@ -661,7 +600,6 @@ end
 
 function MCE:IsBartender4AdapterEnabled()
     local profile = self.db and self.db.profile
-
     if not profile then
         return true
     end
@@ -671,7 +609,6 @@ end
 
 function MCE:IsElvUIAdapterEnabled()
     local profile = self.db and self.db.profile
-
     if not profile then
         return true
     end
@@ -681,13 +618,11 @@ end
 
 local function BuildChatMessage(...)
     local count = select("#", ...)
-
     if count == 0 then
         return CHAT_PREFIX
     end
 
     local parts = {}
-
     for i = 1, count do
         parts[i] = tostring(select(i, ...))
     end
@@ -702,6 +637,7 @@ end
 function MCE:WarnBetterBlizzFramesUnitFrameConflict()
     if self.db and self.db.profile.showLoginMessages == false then return end
     if self.betterBlizzFramesUnitFrameConflictWarned then return end
+
     self.betterBlizzFramesUnitFrameConflictWarned = true
     self:Print("|cffff7a1a" .. L["BETTERBLIZZFRAMES_UNITFRAME_CONFLICT_WARNING"] .. "|r")
 end
@@ -709,6 +645,7 @@ end
 function MCE:WarnBetterBlizzPlatesNameplateConflict()
     if self.db and self.db.profile.showLoginMessages == false then return end
     if self.betterBlizzPlatesNameplateConflictWarned then return end
+
     self.betterBlizzPlatesNameplateConflictWarned = true
     self:Print("|cffff7a1a" .. L["BETTERBLIZZPLATES_NAMEPLATE_CONFLICT_WARNING"] .. "|r")
 end
@@ -719,12 +656,12 @@ local categoryConflictRefreshPending = false
 local function QueueCategoryConflictRefresh(self, category, adapterName)
     pendingCategoryConflicts[category] = adapterName
     if categoryConflictRefreshPending then return end
+
     categoryConflictRefreshPending = true
     addon.RunNextFrame(function()
         categoryConflictRefreshPending = false
         local registry = self:GetModule("TargetRegistry", true)
         local styleEngine = self:GetModule("StyleEngine", true)
-
         if registry and styleEngine then
             for pendingCategory in pairs(pendingCategoryConflicts) do
                 for cooldown in registry:IterateCategory(pendingCategory) do
@@ -737,13 +674,12 @@ local function QueueCategoryConflictRefresh(self, category, adapterName)
 
         for _, pendingAdapterName in pairs(pendingCategoryConflicts) do
             local adapter = self:GetModule(pendingAdapterName, true)
-
             if adapter and adapter:IsEnabled() then
                 adapter:Disable()
             end
         end
-
         wipe(pendingCategoryConflicts)
+
         self:ForceUpdateAll(true)
         AceConfigRegistry:NotifyChange(addonName)
     end)
@@ -777,7 +713,6 @@ function MCE:ShouldPromptForReload()
 end
 
 function MCE:EnsureReloadPromptDialog()
-
     if self.reloadPromptDialogRegistered or type(StaticPopupDialogs) ~= "table" then
         return
     end
@@ -790,17 +725,16 @@ function MCE:EnsureReloadPromptDialog()
             self:ClearReloadRequired()
             ReloadUI()
         end,
-
         timeout = 0,
         whileDead = true,
         hideOnEscape = true,
         preferredIndex = STATICPOPUP_NUMDIALOGS,
     }
+
     self.reloadPromptDialogRegistered = true
 end
 
 function MCE:QueueReloadPrompt()
-
     if not self:ShouldPromptForReload() or self.reloadPromptQueued then
         return
     end
@@ -817,7 +751,6 @@ function MCE:QueueReloadPrompt()
 end
 
 function MCE:HandleTrackedBlizzardOptionsClosed()
-
     if not self.visitedBlizzardOptions then
         return
     end
@@ -827,9 +760,7 @@ function MCE:HandleTrackedBlizzardOptionsClosed()
 end
 
 function MCE:EnsureSettingsPanelCloseHooks()
-
     local function HookSettingsFrame(frame)
-
         if not frame or not frame.HookScript or frame._mceReloadPromptHooked then
             return false
         end
@@ -837,21 +768,19 @@ function MCE:EnsureSettingsPanelCloseHooks()
         frame:HookScript("OnHide", function()
             self:HandleTrackedBlizzardOptionsClosed()
         end)
-
         frame._mceReloadPromptHooked = true
-
         return true
     end
 
     local hooked = false
     hooked = HookSettingsFrame(_G.SettingsPanel) or hooked
     hooked = HookSettingsFrame(_G.InterfaceOptionsFrame) or hooked
+
     self.settingsPanelCloseHooksInstalled = hooked or self.settingsPanelCloseHooksInstalled
 end
 
 function MCE:RegisterBlizzardOptionsPanel(panel)
     local frame = panel and (panel.frame or panel)
-
     if not frame or not frame.HookScript or frame._mceReloadPromptTracked then
         return panel
     end
@@ -860,14 +789,12 @@ function MCE:RegisterBlizzardOptionsPanel(panel)
         self.visitedBlizzardOptions = true
         self:EnsureSettingsPanelCloseHooks()
     end)
-
     frame._mceReloadPromptTracked = true
 
     return panel
 end
 
 function MCE:EnsureOptionsCloseHooks()
-
     if self.optionsCloseHooksInstalled or type(hooksecurefunc) ~= "function" then
         return
     end
@@ -875,21 +802,17 @@ function MCE:EnsureOptionsCloseHooks()
     hooksecurefunc(AceConfigDialog, "Open", function(_, appName)
         local widget = AceConfigDialog.OpenFrames and AceConfigDialog.OpenFrames[appName]
         local frame = widget and widget.frame
-
         if not frame or not frame.HookScript then
             return
         end
 
         frame._mceReloadPromptAppName = appName
-
         if not frame._mceReloadPromptHooked then
             frame:HookScript("OnHide", function(closingFrame)
-
                 if closingFrame and closingFrame._mceReloadPromptAppName == addonName then
                     self:QueueReloadPrompt()
                 end
             end)
-
             frame._mceReloadPromptHooked = true
         end
     end)
@@ -900,7 +823,6 @@ end
 local function CategoryDefaults(categoryKey, enabled, fontSize)
     local defaults = C.Defaults.Category
     local allowThresholdColors = C.Defaults.AllowThresholdColorsByCategory[categoryKey] == true
-
     return {
         enabled = enabled,
         font = defaults.Font,
@@ -954,15 +876,17 @@ local PLAYER_AURA_STYLE_FIELDS = {
     "stackOffsetX",
     "stackOffsetY",
 }
+
 local PLAYER_AURA_TYPE_KEYS = {
     C.PlayerAuraTypes.Buff,
     C.PlayerAuraTypes.Debuff,
     C.PlayerAuraTypes.ExternalDefensiveBuffs,
 }
+
 local LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY = "defensiveBuff"
 local LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY = "externalDefensiveBuff"
-local PLAYER_AURA_TYPE_KEY_LOOKUP = {}
 
+local PLAYER_AURA_TYPE_KEY_LOOKUP = {}
 for i = 1, #PLAYER_AURA_TYPE_KEYS do
     PLAYER_AURA_TYPE_KEY_LOOKUP[PLAYER_AURA_TYPE_KEYS[i]] = true
 end
@@ -1008,12 +932,14 @@ actionbarDefaults.stanceButtonEnabled = C.Defaults.Actionbar.StanceButtonEnabled
 actionbarDefaults.hideChargeTimers = C.Defaults.Actionbar.HideChargeTimers
 actionbarDefaults.reverseSwipe = C.Defaults.Actionbar.ReverseSwipe
 actionbarDefaults.swipeAlpha = C.Defaults.Actionbar.SwipeAlpha
+
 local nameplateDefaults = CategoryDefaults(C.Categories.Nameplate, false, C.Defaults.Nameplate.FontSize)
 nameplateDefaults.allowThresholdColors = nil
 nameplateDefaults.stackSize = C.Defaults.Nameplate.StackSize
 nameplateDefaults.stackAnchor = C.Defaults.Nameplate.StackAnchor
 nameplateDefaults.stackOffsetX = C.Defaults.Nameplate.StackOffsetX
 nameplateDefaults.stackOffsetY = C.Defaults.Nameplate.StackOffsetY
+
 local unitframeDefaults = CategoryDefaults(C.Categories.Unitframe, false, 12)
 unitframeDefaults.stackSize = C.Defaults.Unitframe.StackSize
 unitframeDefaults.stackAnchor = C.Defaults.Unitframe.StackAnchor
@@ -1022,13 +948,18 @@ unitframeDefaults.stackOffsetY = C.Defaults.Unitframe.StackOffsetY
 unitframeDefaults.auraCdTextOnlyMine = true
 unitframeDefaults.onlyMineDebuffs = C.Defaults.Unitframe.OnlyMineDebuffs
 unitframeDefaults.onlyMineBuffs = C.Defaults.Unitframe.OnlyMineBuffs
+unitframeDefaults.debuffsBelowFrame = C.Defaults.Unitframe.DebuffsBelowFrame
+unitframeDefaults.buffPlacement = C.Defaults.Unitframe.BuffPlacement
 unitframeDefaults.castBarReposition = C.Defaults.Unitframe.CastBarReposition
+
 local playerAuraStyleDefaults = CategoryDefaults(C.Categories.PlayerAura, true, 12)
 playerAuraStyleDefaults.reverseSwipe = C.Defaults.PlayerAura.ReverseSwipe
 playerAuraStyleDefaults.swipeAlpha = C.Defaults.PlayerAura.SwipeAlpha
 playerAuraStyleDefaults.timerInsideIcon = C.Defaults.PlayerAura.TimerInsideIcon
+
 local playerAuraExternalDefensiveBuffsDefaults = PlayerAuraTypeDefaults(playerAuraStyleDefaults)
 playerAuraExternalDefensiveBuffsDefaults.enabled = false
+
 local playerAuraDefaults = {
     enabled = false,
     disableFading = C.Defaults.PlayerAura.DisableFading,
@@ -1036,10 +967,10 @@ local playerAuraDefaults = {
     [C.PlayerAuraTypes.Debuff] = PlayerAuraTypeDefaults(playerAuraStyleDefaults),
     [C.PlayerAuraTypes.ExternalDefensiveBuffs] = playerAuraExternalDefensiveBuffsDefaults,
 }
+
 local defaultDurationTextColors = DurationTextColorDefaults()
 
 local function EnsureDurationTextColorConfig(config)
-
     if type(config) ~= "table" then
         return CopyTable(defaultDurationTextColors)
     end
@@ -1066,7 +997,6 @@ local function EnsureDurationTextColorConfig(config)
             if threshold.threshold == nil then
                 threshold.threshold = defaultThreshold.threshold
             end
-
             if type(threshold.color) ~= "table" then
                 threshold.color = CopyTable(defaultThreshold.color)
             else
@@ -1091,7 +1021,6 @@ local function EnsureDurationTextColorConfig(config)
 end
 
 local function EnsurePlayerAuraConfig(config)
-
     if type(config) ~= "table" then
         return CopyTable(playerAuraDefaults)
     end
@@ -1103,7 +1032,6 @@ local function EnsurePlayerAuraConfig(config)
     end
 
     local externalDefensiveBuffsKey = C.PlayerAuraTypes.ExternalDefensiveBuffs
-
     if type(config[externalDefensiveBuffsKey]) ~= "table" then
         if type(config[LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY]) == "table" then
             config[externalDefensiveBuffsKey] = config[LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY]
@@ -1111,7 +1039,6 @@ local function EnsurePlayerAuraConfig(config)
             config[externalDefensiveBuffsKey] = config[LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY]
         end
     end
-
     config[LEGACY_PLAYER_AURA_EXTERNAL_DEFENSIVE_BUFF_KEY] = nil
     config[LEGACY_PLAYER_AURA_DEFENSIVE_BUFF_KEY] = nil
 
@@ -1119,7 +1046,6 @@ local function EnsurePlayerAuraConfig(config)
         local typeKey = PLAYER_AURA_TYPE_KEYS[i]
         local defaultTypeConfig = playerAuraDefaults[typeKey]
         local typeConfig = config[typeKey]
-
         if type(typeConfig) ~= "table" then
             typeConfig = CopyTable(defaultTypeConfig)
             config[typeKey] = typeConfig
@@ -1136,7 +1062,6 @@ local function EnsurePlayerAuraConfig(config)
 end
 
 local function EnsureActionbarConfig(config)
-
     if type(config) ~= "table" then
         return CopyTable(actionbarDefaults)
     end
@@ -1144,15 +1069,12 @@ local function EnsureActionbarConfig(config)
     if config.stanceButtonEnabled == nil then
         config.stanceButtonEnabled = C.Defaults.Actionbar.StanceButtonEnabled
     end
-
     if config.hideChargeTimers == nil then
         config.hideChargeTimers = C.Defaults.Actionbar.HideChargeTimers
     end
-
     if config.reverseSwipe == nil then
         config.reverseSwipe = C.Defaults.Actionbar.ReverseSwipe
     end
-
     if type(config.swipeAlpha) ~= "number" then
         config.swipeAlpha = C.Defaults.Actionbar.SwipeAlpha
     end
@@ -1163,8 +1085,8 @@ end
 local function CleanupObsoleteProfileFields(profile)
     profile.cooldownManagerCenteredOverrideEnabled = nil
     profile.compactPartyAuraText = nil
-    local categories = type(profile.categories) == "table" and profile.categories or nil
 
+    local categories = type(profile.categories) == "table" and profile.categories or nil
     if not categories then
         return
     end
@@ -1172,35 +1094,31 @@ local function CleanupObsoleteProfileFields(profile)
     categories.partyraidframes = nil
     categories.compactPartyAura = nil
     categories[C.Categories.PartyRaidRetired] = nil
-    local actionbarCategory = categories[C.Categories.Actionbar]
 
+    local actionbarCategory = categories[C.Categories.Actionbar]
     if type(actionbarCategory) == "table" then
         actionbarCategory.textColorByDuration = nil
     end
 
     local nameplateCategory = categories[C.Categories.Nameplate]
-
     if type(nameplateCategory) == "table" then
         nameplateCategory.allowThresholdColors = nil
     end
 
     local playerAuraCategory = categories[C.Categories.PlayerAura]
-
     if type(playerAuraCategory) == "table" then
         playerAuraCategory.compactDurationText = nil
-
         for i = 1, #PLAYER_AURA_STYLE_FIELDS do
             playerAuraCategory[PLAYER_AURA_STYLE_FIELDS[i]] = nil
         end
-
         playerAuraCategory.textAnchor = nil
         playerAuraCategory.allowThresholdColors = nil
         playerAuraCategory.auraCdTextOnlyMine = nil
     end
+
 end
 
 local function CleanupObsoleteDatabaseFields(db, profile)
-
     if type(db) == "table" and type(db.global) == "table" then
         db.global.versionAlertsShown = nil
     end
@@ -1212,6 +1130,7 @@ end
 
 MCE.DurationTextColorDefaults = DurationTextColorDefaults
 MCE.EnsureDurationTextColorConfig = EnsureDurationTextColorConfig
+
 local cooldownManagerDefaults = CategoryDefaults(C.Categories.CooldownManager, false, 18)
 cooldownManagerDefaults.essentialFontSize = C.Defaults.CooldownManager.EssentialFontSize
 cooldownManagerDefaults.utilityFontSize = C.Defaults.CooldownManager.UtilityFontSize
@@ -1221,11 +1140,11 @@ cooldownManagerDefaults.utilityStackSize = C.Defaults.CooldownManager.UtilitySta
 cooldownManagerDefaults.buffIconStackSize = C.Defaults.CooldownManager.BuffIconStackSize
 cooldownManagerDefaults.auraColorEnabled = C.Defaults.CooldownManager.AuraColorEnabled
 cooldownManagerDefaults.auraColor = CopyTable(C.Defaults.CooldownManager.AuraColor)
+
 local healerCCDefaults = CategoryDefaults(C.Categories.HealerCC, false, 18)
 healerCCDefaults.allowThresholdColors = nil
 
 local function EnsureCooldownManagerConfig(config)
-
     if type(config) ~= "table" then
         return CopyTable(cooldownManagerDefaults)
     end
@@ -1233,33 +1152,25 @@ local function EnsureCooldownManagerConfig(config)
     if type(config.essentialFontSize) ~= "number" then
         config.essentialFontSize = C.Defaults.CooldownManager.EssentialFontSize
     end
-
     if type(config.utilityFontSize) ~= "number" then
         config.utilityFontSize = C.Defaults.CooldownManager.UtilityFontSize
     end
-
     if type(config.buffIconFontSize) ~= "number" then
         config.buffIconFontSize = C.Defaults.CooldownManager.BuffIconFontSize
     end
-
     local legacyStackSize = type(config.stackSize) == "number" and config.stackSize or nil
-
     if type(config.essentialStackSize) ~= "number" then
         config.essentialStackSize = legacyStackSize or C.Defaults.CooldownManager.EssentialStackSize
     end
-
     if type(config.utilityStackSize) ~= "number" then
         config.utilityStackSize = legacyStackSize or C.Defaults.CooldownManager.UtilityStackSize
     end
-
     if type(config.buffIconStackSize) ~= "number" then
         config.buffIconStackSize = legacyStackSize or C.Defaults.CooldownManager.BuffIconStackSize
     end
-
     if config.auraColorEnabled == nil then
         config.auraColorEnabled = C.Defaults.CooldownManager.AuraColorEnabled
     end
-
     if type(config.auraColor) ~= "table" then
         config.auraColor = CopyTable(C.Defaults.CooldownManager.AuraColor)
     else
@@ -1290,7 +1201,6 @@ miniAurasDefaults.overlayHideSwipe = C.Defaults.MiniAuras.OverlayHideSwipe
 miniAurasDefaults.swipeAlpha = C.Defaults.MiniAuras.SwipeAlpha
 
 local function EnsureMiniAurasConfig(config)
-
     if type(config) ~= "table" then
         return CopyTable(miniAurasDefaults)
     end
@@ -1301,7 +1211,6 @@ local function EnsureMiniAurasConfig(config)
         config.raidFrameAuraFontSize = type(config.friendlyCdFontSize) == "number"
             and config.friendlyCdFontSize or C.Defaults.MiniAuras.RaidFrameAuraFontSize
     end
-
     if config.raidFrameAuraHideCountdownNumbers == nil then
         if config.friendlyCdHideCountdownNumbers ~= nil then
             config.raidFrameAuraHideCountdownNumbers = config.friendlyCdHideCountdownNumbers
@@ -1309,7 +1218,6 @@ local function EnsureMiniAurasConfig(config)
             config.raidFrameAuraHideCountdownNumbers = C.Defaults.MiniAuras.RaidFrameAuraHideCountdownNumbers
         end
     end
-
     if config.raidFrameAuraHideSwipe == nil then
         if config.friendlyCdHideSwipe ~= nil then
             config.raidFrameAuraHideSwipe = config.friendlyCdHideSwipe
@@ -1331,13 +1239,17 @@ local sArenaDefaults = CategoryDefaults(C.Categories.SArena, false, 18)
 sArenaDefaults.classIconFontSize = C.Defaults.SArena.ClassIconFontSize
 sArenaDefaults.drFontSize = C.Defaults.SArena.DRFontSize
 sArenaDefaults.trinketRacialFontSize = C.Defaults.SArena.TrinketRacialFontSize
+
 local tellMeWhenDefaults = CategoryDefaults(C.Categories.TellMeWhen, false, C.Defaults.TellMeWhen.FontSize)
+
 local myDRsDefaults = CategoryDefaults(C.Categories.MyDRs, false, C.Defaults.MyDRs.FontSize)
 myDRsDefaults.swipeAlpha = C.Defaults.MyDRs.SwipeAlpha
 myDRsDefaults.reverseSwipe = C.Defaults.MyDRs.ReverseSwipe
+
 local shackledDefaults = CategoryDefaults(C.Categories.Shackled, false, C.Defaults.Shackled.FontSize)
 shackledDefaults.swipeAlpha = C.Defaults.Shackled.SwipeAlpha
 shackledDefaults.reverseSwipe = C.Defaults.Shackled.ReverseSwipe
+
 MCE.defaults = {
     profile = {
         showLoginMessages = true,
@@ -1368,6 +1280,7 @@ MCE.defaults = {
 function MCE:UpgradeProfile()
     local profile = self.db and self.db.profile
     if not profile then return end
+
     CleanupObsoleteDatabaseFields(self.db, profile)
 
     if profile.shinyAurasAdapterEnabled == nil then
@@ -1403,7 +1316,6 @@ function MCE:UpgradeProfile()
         and rawget(profile.categories, C.Categories.MiniAuras) == nil then
         profile.categories[C.Categories.MiniAuras] = CopyTable(legacyMiniCCConfig)
     end
-
     profile.categories.minicc = nil
 
     if type(profile.categories[C.Categories.HealerCC]) ~= "table" then
@@ -1424,11 +1336,13 @@ function MCE:UpgradeProfile()
         EnsureMiniAurasConfig(profile.categories[C.Categories.MiniAuras])
     profile.categories[C.Categories.PlayerAura] =
         EnsurePlayerAuraConfig(profile.categories[C.Categories.PlayerAura])
+
     EnsureDurationTextColorConfig(profile.durationTextColors)
 end
 
 function MCE:HandleProfileUpdated()
     if self.suppressProfileCallbacks then return end
+
     self:UpgradeProfile()
     self:ForceUpdateAll(true)
     AceConfigRegistry:NotifyChange(addonName)
@@ -1436,11 +1350,9 @@ end
 
 function MCE:ADDON_LOADED(_, loadedAddonName)
     self:SetAddonLoadState(loadedAddonName, true)
-
     if IsOwnershipProviderAddon(loadedAddonName) then
         self:InvalidateOwnership()
     end
-
     if loadedAddonName == C.Addon.BetterBlizzFramesName then
         self:HandleBetterBlizzFramesUnitFrameConflict()
     elseif loadedAddonName == C.Addon.BetterBlizzPlatesName then
@@ -1464,7 +1376,9 @@ function MCE:OnInitialize()
     self.visitedBlizzardOptions = false
     self:EnsureReloadPromptDialog()
     self:EnsureOptionsCloseHooks()
+
     LibStub("AceConfig-3.0"):RegisterOptionsTable(addonName, self.GetOptions)
+
     do
         local status = AceConfigDialog:GetStatusTable(addonName)
         status.width = math.max(status.width or 0, C.Options.FrameWidth)
@@ -1477,7 +1391,6 @@ function MCE:OnInitialize()
     self.optionsFrame = self:RegisterBlizzardOptionsPanel(
         AceConfigDialog:AddToBlizOptions(addonName, C.Addon.ShortName, nil, "general")
     )
-
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Action Bars"], C.Addon.ShortName, C.Categories.Actionbar))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Nameplates"], C.Addon.ShortName, C.Categories.Nameplate))
     self:RegisterBlizzardOptionsPanel(AceConfigDialog:AddToBlizOptions(addonName, L["Unit Frames"], C.Addon.ShortName, C.Categories.Unitframe))
@@ -1501,7 +1414,6 @@ function MCE:OnInitialize()
     if self:IsBetterBlizzFramesAvailable() then
         self:WarnBetterBlizzFramesUnitFrameConflict()
     end
-
     if self:IsBetterBlizzPlatesAvailable() then
         self:WarnBetterBlizzPlatesNameplateConflict()
     end
@@ -1512,10 +1424,8 @@ function MCE:OnDisable()
 end
 
 function MCE:SlashCommand(input)
-
     if AceConfigDialog.OpenFrames and AceConfigDialog.OpenFrames[addonName] then
         AceConfigDialog:Close(addonName)
-
         return
     end
 
@@ -1524,7 +1434,6 @@ end
 
 function MCE:CancelDebouncedOptionRefresh()
     local pending = self.pendingOptionRefresh
-
     if pending then
         pending:Cancel()
         self.pendingOptionRefresh = nil
@@ -1535,8 +1444,8 @@ end
 
 function MCE:RequestDebouncedOptionRefresh(fullScan, delay)
     self.pendingOptionRefreshFullScan = self.pendingOptionRefreshFullScan or fullScan or false
-    local pending = self.pendingOptionRefresh
 
+    local pending = self.pendingOptionRefresh
     if pending then
         pending:Cancel()
     end
@@ -1552,8 +1461,8 @@ end
 function MCE:ForceUpdateAll(fullScan)
     self:CancelDebouncedOptionRefresh()
     self:GetModule("Styler"):ForceUpdateAll(fullScan)
-    local playerAuraStyler = self:GetModule("PlayerAuraStyler", true)
 
+    local playerAuraStyler = self:GetModule("PlayerAuraStyler", true)
     if playerAuraStyler and playerAuraStyler.ForceUpdateAll then
         playerAuraStyler:ForceUpdateAll()
     end

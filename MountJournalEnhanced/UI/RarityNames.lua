@@ -1,9 +1,9 @@
 local _, ADDON = ...
+
 local hooked
 local LibMountsRarity
 
 local function RestoreOriginalColor(collected, button)
-
     if collected then
         button.name:SetTextColor(1.0, 0.82, 0)
         button.name:SetFontObject("GameFontNormal")
@@ -14,34 +14,29 @@ local function RestoreOriginalColor(collected, button)
 end
 
 local function DetermineQuality(rarity)
-
     if rarity < 2.0 then
         return Enum.ItemQuality.Legendary
     end
-
     if rarity < 10.0 then
         return Enum.ItemQuality.Epic
     end
-
     if rarity < 20.0 then
         return Enum.ItemQuality.Rare
     end
-
     if rarity < 50.0 then
         return Enum.ItemQuality.Uncommon
     end
-
     return Enum.ItemQuality.Common
 end
 
 local function ColorNames(button, elementData)
-
     if ADDON.settings.ui.colorizeNameByRarity then
+
         local mountID = elementData.mountID
         local collected = select(11, C_MountJournal.GetMountInfoByID(mountID))
+
         LibMountsRarity = LibMountsRarity or LibStub("MountsRarity-2.0")
         local rarity = LibMountsRarity:GetRarityByID(mountID)
-
         if rarity ~= nil then
             local quality = DetermineQuality(rarity)
             local r, g, b = C_Item.GetItemQualityColor(quality)
@@ -54,13 +49,11 @@ local function ColorNames(button, elementData)
 end
 
 ADDON:RegisterUISetting('colorizeNameByRarity', true, ADDON.L.SETTING_COLOR_NAMES, function(flag)
-
     if ADDON.initialized then
         if flag then
             MountJournal.ScrollBox:ForEachFrame(function(button, elementData)
                 ColorNames(button, elementData)
             end)
-
             if not hooked then
                 hooksecurefunc("MountJournal_InitMountButton", ColorNames)
                 hooked = true

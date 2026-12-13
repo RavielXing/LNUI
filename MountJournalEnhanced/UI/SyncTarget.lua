@@ -1,4 +1,5 @@
 local ADDON_NAME, ADDON = ...
+
 local HANDLE_NAME = ADDON_NAME..'-follow-target'
 
 local function stopWatchingTarget()
@@ -7,7 +8,6 @@ local function stopWatchingTarget()
 end
 
 local function toggleWatcher()
-
     if ADDON.settings.ui.syncTarget then
         ADDON.Events:RegisterCallback("OnMountUpTarget", function(_, mountId)
             ADDON.Api:SetSelected(mountId)
@@ -15,8 +15,8 @@ local function toggleWatcher()
         ADDON.Events:RegisterCallback("CastMountTarget", function(_, mountId)
             ADDON.Api:SetSelected(mountId)
         end, HANDLE_NAME)
-        local currentMount = ADDON:ScanAuras("target")
 
+        local currentMount = ADDON:ScanAuras("target")
         if currentMount then
             ADDON.Api:SetSelected(currentMount)
         end
@@ -31,7 +31,9 @@ end
 
 local function BuildToggle()
     local L = ADDON.L
+
     local button = CreateFrame("Button", nil, MountJournal)
+
     button:SetSize(30, 30)
     button.NormalTexture = button:CreateTexture()
     button.NormalTexture:SetAtlas("UI-HUD-ActionBar-IconFrame")
@@ -45,16 +47,18 @@ local function BuildToggle()
     button.HighlightTexture:SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
     button.HighlightTexture:SetSize(31, 31)
     button:SetHighlightTexture(button.HighlightTexture)
+
     button.texture = button:CreateTexture(nil, "ARTWORK")
     button.texture:SetAllPoints()
     button.texture:SetTexture(132177)
     UpdateTexture(button)
-    local ElvSkin = ADDON.UI:GetElvUI('Skins')
 
+    local ElvSkin = ADDON.UI:GetElvUI('Skins')
     if ElvSkin then
         button:SetPushedTexture(0)
         button:GetHighlightTexture():SetColorTexture(1, 1, 1, .25)
         button:SetNormalTexture(0)
+
         ElvSkin:HandleIcon(button.texture)
     end
 
@@ -63,7 +67,6 @@ local function BuildToggle()
         UpdateTexture(button)
         toggleWatcher()
     end)
-
     button:HookScript("OnEnter", function()
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
         GameTooltip_SetTitle(GameTooltip, L.SYNC_TARGET_TIP_TITLE)
@@ -71,7 +74,6 @@ local function BuildToggle()
         GameTooltip_AddInstructionLine(GameTooltip, L.SYNC_TARGET_TIP_FLAVOR, true)
         GameTooltip:Show()
     end)
-
     button:HookScript("OnLeave", function()
         GameTooltip:Hide()
     end)
@@ -84,5 +86,6 @@ end
 ADDON.Events:RegisterCallback("loadUI", function()
     ADDON.UI:RegisterToolbarGroup("08-follow-target", BuildToggle())
 end, HANDLE_NAME)
+
 EventRegistry:RegisterCallback("MountJournal.OnShow", toggleWatcher, HANDLE_NAME)
 EventRegistry:RegisterCallback("MountJournal.OnHide", stopWatchingTarget, HANDLE_NAME)

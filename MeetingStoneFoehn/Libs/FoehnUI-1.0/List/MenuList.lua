@@ -4,8 +4,11 @@
 -- 行用ListRow的子类：点击、悬停转成列表的OnItemClick/OnItemEnter/OnItemLeave，画行发OnItemFormatted(行, 条目)。
 -- 选中只有两种：NONE（菜单）和RADIO（候选框）。RADIO记着选中的下标和条目（.selectedItem，业务换列表前会读它）。
 local UI = LibStub('FoehnUI-1.0')
+
 local floor, max, min = math.floor, math.max, math.min
+
 local MenuList = UI:NewClass('MenuList', 'Frame.BackdropTemplate')
+
 local DEFAULT_ITEM_HEIGHT = 20
 -- 自动宽度时内容区最窄这么宽。
 local MIN_AUTO_WIDTH = 20
@@ -22,7 +25,9 @@ function MenuList:Constructor()
 end
 
 -- 数据和尺寸
+
 function MenuList:SetItemList(list)
+    self:StopGlide()
     self.itemList = list
 end
 
@@ -32,13 +37,11 @@ end
 
 function MenuList:GetItem(index)
     local list = self.itemList
-
     return list and index and list[index]
 end
 
 function MenuList:GetItemCount()
     local list = self.itemList
-
     return list and #list or 0
 end
 
@@ -101,9 +104,9 @@ function MenuList:GetAutoSize()
 end
 
 -- 滚动
+
 function MenuList:SetScrollStep(step)
     self.scrollStep = step
-
     if self.ScrollBar then
         self.ScrollBar:SetScrollStep(step)
     end
@@ -128,22 +131,80 @@ function MenuList:GetOffset()
 end
 
 function MenuList:ScrollToRow(row)
+    self:StopGlide()
     self:SetOffset(row)
 end
 
--- 滚动条拖动、点箭头时调。短列表的滚动条按行走，不做平滑：条目少、一页就几行，按行翻就是它该有的样子。
+-- 滚动条拖动、点箭头时调。拖滑块时直接跟手，不然滑块会在光标和滑到的位置之间来回跳；点箭头照样平滑。
 function MenuList:OnScrollBarValue(row)
-    self:SetOffset(row)
+    local bar = self.ScrollBar
+    if bar and bar:IsDraggingThumb() then
+        self:StopGlide()
+        self:SetOffset(row)
+        return
+    end
+    self:ScrollSmooth(row)
 end
 
+-- 菜单滚动始终平滑（跟浏览列表一致），不受“平滑动画效果”开关影响。
+-- glidePos是滑到的位置（带小数），offset只放取整后的行。要是每帧从取整后的offset起算，
+-- 剩一行时一帧挪不到半行，取整又回原地，就永远停在差一行的地方。
+function MenuList:ScrollSmooth(row)
+    row = min(max(floor(row + 0.5), 1), MaxOffset(self))
+    if row == self.offset and not self.glideTarget then
+        self:SetOffset(row)
+        return
+    end
+    if not self.glideFrame then
+        local frame = CreateFrame('Frame', nil, self)
+        frame:Hide()
+        frame:SetScript('OnUpdate', function(_, elapsed)
+            self:StepGlide(elapsed)
+        end)
+        -- 菜单一关（滑框跟着藏）就忘掉没滑完的目标，免得下次打开、换了表又往旧位置滑。
+        -- 挂在滑框自己身上：菜单的OnHide子类会用SetScript整个换掉。建好先藏、再挂，免得这一下把目标清掉。
+        frame:SetScript('OnHide', function()
+            self.glideTarget, self.glidePos = nil, nil
+        end)
+        self.glideFrame = frame
+    end
+    self.glidePos = self.glidePos or self.offset
+    self.glideTarget = row
+    self.glideFrame:Show()
+end
+
+function MenuList:StopGlide()
+    self.glideTarget, self.glidePos = nil, nil
+    if self.glideFrame then
+        self.glideFrame:Hide()
+    end
+end
+
+function MenuList:StepGlide(elapsed)
+    local target = self.glideTarget
+    if not target then
+        self:StopGlide()
+        return
+    end
+    local value, done = UI:Glide(self.glidePos or self.offset, target, elapsed)
+    self.glidePos = value
+    local row = floor(value + 0.5)
+    if row ~= self.offset then
+        self:SetOffset(row)
+    end
+    if done then
+        self:StopGlide()
+    end
+end
+
+-- 连着滚几格从还没滑到的目标接着算，不然滑的途中再滚会少走几行。
 local function OnMouseWheel(self, delta)
-    self:SetOffset(self.offset - delta * self.scrollStep)
+    self:ScrollSmooth((self.glideTarget or self.offset) - delta * self.scrollStep)
 end
 
 -- 第一次需要滚的时候才建滚动条、才接滚轮；不需要滚时滚轮留给底下的框。
 local function GetScrollBar(self)
     local bar = self.ScrollBar
-
     if not bar then
         bar = UI:GetClass('ListScrollBar'):New(self)
         bar:SetPoint('TOPRIGHT', -self.paddingRight, -(SCROLLBAR_ARROW + self.paddingTop))
@@ -152,17 +213,16 @@ local function GetScrollBar(self)
         self.ScrollBar = bar
         self:SetScript('OnMouseWheel', OnMouseWheel)
     end
-
     return bar
 end
 
 local function ScrollBarWidth(self)
     local bar = self.ScrollBar
-
     return bar and bar:IsShown() and bar:GetFixedWidth() or 0
 end
 
 -- 选中
+
 function MenuList:SetSelectMode(mode)
     self.radio = mode:upper() == 'RADIO' or nil
     self.selected = nil
@@ -170,13 +230,10 @@ function MenuList:SetSelectMode(mode)
 end
 
 function MenuList:SetSelected(index)
-
     if not self.radio then
         return
     end
-
     local item = self:GetItem(index)
-
     if index ~= self.selected or item ~= self.selectedItem then
         self.selected = index
         self.selectedItem = item
@@ -199,21 +256,19 @@ end
 
 -- 按条目找回下标（换过列表、条目挪了位置），找不到就清掉选中。
 function MenuList:SetSelectedItem(item)
-
     if not self.radio then
         return
     end
-
     for i = 1, self:GetItemCount() do
         if self.itemList[i] == item then
             return self:SetSelected(i)
         end
     end
-
     self:SetSelected(nil)
 end
 
 -- 行
+
 function MenuList:SetOwner(owner)
     self.owner = owner
 end
@@ -232,7 +287,6 @@ end
 
 local function GetRow(self, i)
     local row = self.rows[i]
-
     if not row then
         row = self.itemClass:New(self)
         row:Hide()
@@ -240,20 +294,20 @@ local function GetRow(self, i)
         row:SetFrameLevel(self:GetFrameLevel() + 1)
         self.rows[i] = row
         PlaceRow(self, row, i)
+        UI:ApplyFont(row)
     end
-
     return row
 end
 
 -- 行高、边距变了，或者滚动条出现/消失（右边让不让位），重新摆一遍已有的行。
 function MenuList:UpdateContentSize()
-
     for i, row in ipairs(self.rows) do
         PlaceRow(self, row, i)
     end
 end
 
 -- 刷新
+
 local function OnFrame(self)
     self:SetScript('OnUpdate', nil)
     self:Update()
@@ -277,7 +331,6 @@ function MenuList:Update()
 
     local autoSize = self.autoSize
     local width = MIN_AUTO_WIDTH
-
     for i = 1, shown do
         local row = GetRow(self, i)
         local index = offset + i - 1
@@ -286,12 +339,10 @@ function MenuList:Update()
         row:SetChecked(self:IsSelected(index))
         row:Show()
         row:FireFormat()
-
         if autoSize and row.GetAutoWidth then
             width = max(width, row:GetAutoWidth())
         end
     end
-
     for i = shown + 1, #self.rows do
         self.rows[i]:Hide()
     end

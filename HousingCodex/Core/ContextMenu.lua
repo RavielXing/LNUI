@@ -1,18 +1,19 @@
 local _, addon = ...
 local L = addon.L
+
 addon.ContextMenu = {}
+
 local MENU_TAG = "HOUSING_CODEX_CONTEXT_MENU"
+
 StaticPopupDialogs["HOUSINGCODEX_HIDE_DECOR_CONFIRM"] = {
     text = "%s",
     button1 = YES,
     button2 = NO,
     OnAccept = function(_, data)
-
         if data and data.recordID then
             addon:SetDecorHidden(data.recordID, true)
         end
     end,
-
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -21,6 +22,7 @@ StaticPopupDialogs["HOUSINGCODEX_HIDE_DECOR_CONFIRM"] = {
 
 local function AddDecorOptions(rootDescription, record, recordID)
     if not record then return end
+
     local isWishlisted = addon:IsWishlisted(recordID)
     local wishlistText = isWishlisted and L["WISHLIST_REMOVE"] or L["WISHLIST_ADD"]
     rootDescription:CreateButton(wishlistText, function()
@@ -30,10 +32,8 @@ local function AddDecorOptions(rootDescription, record, recordID)
     local isHidden = addon:IsDecorHidden(recordID)
     local hiddenText = isHidden and L["CONTEXT_MENU_UNHIDE_ITEM"] or L["CONTEXT_MENU_HIDE_ITEM"]
     rootDescription:CreateButton(hiddenText, function()
-
         if isHidden then
             addon:SetDecorHidden(recordID, false)
-
             return
         end
 
@@ -63,8 +63,10 @@ end
 function addon.ContextMenu:ShowForDecor(owner, recordID)
     MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
         rootDescription:SetTag(MENU_TAG)
+
         local record = addon:GetRecord(recordID)
         if not record then return end
+
         AddDecorOptions(rootDescription, record, recordID)
         AddWowheadOption(rootDescription, owner, addon:CreateWowheadURL(record))
     end)
@@ -73,6 +75,7 @@ end
 function addon.ContextMenu:ShowForQuest(owner, questID, recordID)
     MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
         rootDescription:SetTag(MENU_TAG)
+
         local record = recordID and addon:GetRecord(recordID)
         AddDecorOptions(rootDescription, record, recordID)
 
@@ -85,34 +88,33 @@ end
 function addon.ContextMenu:ShowForAchievement(owner, achievementID, recordID)
     MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
         rootDescription:SetTag(MENU_TAG)
+
         local record = recordID and addon:GetRecord(recordID)
         AddDecorOptions(rootDescription, record, recordID)
+
         AddWowheadOption(rootDescription, owner, "https://www.wowhead.com/achievement=" .. achievementID)
     end)
 end
 
 function addon.ContextMenu:ShowForRenownFaction(owner, vendors)
     if not vendors or #vendors == 0 then return end
+
     MenuUtil.CreateContextMenu(owner, function(_, rootDescription)
         rootDescription:SetTag(MENU_TAG)
-        local hasAny = false
 
+        local hasAny = false
         for _, vendor in ipairs(vendors) do
             local locData = addon:GetNPCLocation(vendor.npcId)
-
             if locData then
                 hasAny = true
                 local name = addon:GetLocalizedNPCName(vendor.npcId, vendor.name)
                 local zone = addon:GetLocalizedZoneName(vendor.zone) or L["VENDORS_UNKNOWN_ZONE"]
                 local label = string.format(L["RENOWN_WAYPOINT_VENDOR"], name, zone)
                 rootDescription:CreateButton(label, function()
-
                     if not addon.Waypoints:Set(locData.uiMapId, locData.x / 100, locData.y / 100, name) then
                         return
                     end
-
                     addon:Print(string.format(L["VENDOR_WAYPOINT_SET"], name))
-
                     if not InCombatLockdown() then
                         if OpenWorldMap then OpenWorldMap(locData.uiMapId) end
                     end

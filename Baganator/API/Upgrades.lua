@@ -1,11 +1,12 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 if not Syndicator then
   return
 end
 
+-- Equip/unequip
 Syndicator.CallbackRegistry:RegisterCallback("EquippedCacheUpdate", function()
-
   if addonTable.API.UpgradePlugins[addonTable.Config.Get("upgrade_plugin")] ~= nil then
     Baganator.API.RequestItemButtonsRefresh()
   end
@@ -16,10 +17,10 @@ addonTable.Utilities.OnAddonLoaded("SimpleItemLevel", function()
     return SimpleItemLevel.API.ItemIsUpgrade(itemLink)
   end)
 
+  -- Level up
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("PLAYER_LEVEL_UP")
   frame:SetScript("OnEvent", function()
-
     if Baganator.API.IsUpgradePluginActive("simple_item_levels") then
       Baganator.API.RequestItemButtonsRefresh()
     end

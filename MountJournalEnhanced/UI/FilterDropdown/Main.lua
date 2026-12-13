@@ -1,5 +1,7 @@
 local _, ADDON = ...
+
 ADDON.UI.FDD = {}
+
 local SETTING_COLLECTED = "collected"
 local SETTING_ONLY_FAVORITES = "onlyFavorites"
 local SETTING_NOT_COLLECTED = "notCollected"
@@ -14,18 +16,17 @@ local SETTING_EXPANSION = "expansion"
 local SETTING_HIDDEN = "hidden"
 local SETTING_HIDDEN_INGAME = "hiddenIngame"
 local SETTING_RARITY = "rarity"
+
 ADDON:RegisterUISetting("showFilterProfilesInMenu", true, ADDON.L.SETTING_SHOW_FILTER_PROFILES_IN_MENU)
 
 local function CheckSetting(settings)
     local hasTrue, hasFalse = false, false
-
     for _, v in pairs(settings) do
         if v == true then
             hasTrue = true
         elseif v == false then
             hasFalse = true
         end
-
         if hasTrue and hasFalse then
             break
         end
@@ -33,9 +34,7 @@ local function CheckSetting(settings)
 
     return hasTrue, hasFalse
 end
-
 local function setAllSettings(settings, switch)
-
     for key, value in pairs(settings) do
         if type(value) == "table" then
             for subKey, _ in pairs(value) do
@@ -46,14 +45,12 @@ local function setAllSettings(settings, switch)
         end
     end
 end
-
 function ADDON.UI.FDD:SetAllSubFilters(settings, switch)
     setAllSettings(settings,switch)
     ADDON:FilterMounts()
 end
 
 function ADDON.UI.FDD:CreateFilter(root, text, filterKey, filterSettings, withOnly)
-
     if not filterSettings then
         filterSettings = ADDON.settings.filter
     end
@@ -66,18 +63,20 @@ function ADDON.UI.FDD:CreateFilter(root, text, filterKey, filterSettings, withOn
 
         return MenuResponse.Refresh
     end)
-
     if withOnly then
         local onlySettings = true == withOnly and filterSettings or withOnly
+
         local onlyButton
         button:AddInitializer(function(parentButton, elementDescription, menu)
             onlyButton = MenuTemplates.AttachAutoHideButton(parentButton, "")
+
             onlyButton:SetNormalFontObject("GameFontHighlight")
             onlyButton:SetHighlightFontObject("GameFontHighlight")
             onlyButton:SetText(" "..ADDON.L.FILTER_ONLY)
             onlyButton:SetSize(onlyButton:GetTextWidth(), parentButton.fontString:GetHeight())
             onlyButton:SetPoint("RIGHT")
             onlyButton:SetPoint("BOTTOM", parentButton.fontString)
+
             onlyButton:SetScript("OnClick", function()
                 setAllSettings(onlySettings, false)
                 filterSettings[filterKey] = true
@@ -86,13 +85,11 @@ function ADDON.UI.FDD:CreateFilter(root, text, filterKey, filterSettings, withOn
             end)
 
             C_Timer.After(0, function()
-
                 if parentButton:IsMouseOver() then
                     onlyButton:Show()
                 end
             end)
         end)
-
         button:AddResetter(function()
             onlyButton:SetText()
             onlyButton:SetSize(0,0)
@@ -103,7 +100,6 @@ function ADDON.UI.FDD:CreateFilter(root, text, filterKey, filterSettings, withOn
 
     return button
 end
-
 function ADDON.UI.FDD:CreateFilterSubmenu(root, text, icon, settings)
     local subMenu = root:CreateCheckbox(text, function()
         local settingHasTrue, _ = CheckSetting(settings)
@@ -115,13 +111,10 @@ function ADDON.UI.FDD:CreateFilterSubmenu(root, text, icon, settings)
 
         return MenuResponse.Refresh
     end)
-
     subMenu:AddInitializer(function(button)
         local settingHasTrue, settingHasFalse = CheckSetting(settings)
-
         if settingHasTrue and settingHasFalse then
             local dash
-
             if button.leftTexture2 then
                 dash = button.leftTexture2
                 dash:SetPoint("CENTER", button.leftTexture1, "CENTER", 0, 1)
@@ -131,13 +124,11 @@ function ADDON.UI.FDD:CreateFilterSubmenu(root, text, icon, settings)
                 button.dash = dash
                 button.leftTexture1:SetAtlas("common-dropdown-ticksquare-classic", true)
             end
-
             dash:SetAtlas("voicechat-icon-loudnessbar-2", true)
             dash:SetTexCoord(1, 0, 0, 0, 1, 1, 0, 1)
             dash:SetSize(16, 16)
         end
     end)
-
     subMenu:AddResetter(function(button)
         button.dash = nil
     end)
@@ -157,8 +148,10 @@ function ADDON.UI.FDD:AddIcon(menuButton, texture, width, height, left, right, t
             icon:SetTexture(texture)
             icon:SetTexCoord(left or 0, right or 1, top or 0, bottom or 1)
             icon:SetSize(width, height)
+
             icon:ClearAllPoints()
             icon:SetPoint("LEFT", button.leftTexture1, "RIGHT", 3, 0)
+
             button.fontString:ClearAllPoints()
             button.fontString:SetPoint("LEFT", icon, "RIGHT", 3, -1)
         end
@@ -168,13 +161,12 @@ end
 local function AddAllAndNone(root, settings)
     local allAndNone = root:CreateButton(ALL, function(data)
         ADDON.UI.FDD:SetAllSubFilters(settings, data)
-
         return MenuResponse.Refresh
     end)
-
     allAndNone:SetData(false)
     allAndNone:AddInitializer(function(button, description)
         local highlight = button.highlight
+
         local fontString = button.fontString
         fontString:SetJustifyH("CENTER")
         fontString:ClearAllPoints()
@@ -185,13 +177,12 @@ local function AddAllAndNone(root, settings)
             highlight:SetAllPoints(button.fontString)
             highlight:Show()
         end)
-
         fontString:HookScript("OnLeave", function()
             description:SetData(false)
             highlight:Hide()
         end)
-
         fontString:SetMouseClickEnabled(false)
+
         local fontString2 = MenuVariants.CreateFontString(button);
         button.fontString2 = fontString2
         fontString2:SetTextToFit(NONE)
@@ -203,14 +194,11 @@ local function AddAllAndNone(root, settings)
             highlight:SetAllPoints(fontString2)
             highlight:Show()
         end)
-
         fontString2:HookScript("OnLeave", function()
             highlight:Hide()
         end)
-
         fontString2:SetMouseClickEnabled(false)
     end)
-
     allAndNone:AddResetter(function(button)
         button.fontString:SetScript("OnEnter", nil)
         button.fontString:SetScript("OnLeave", nil)
@@ -227,93 +215,87 @@ local function setLeftPadding(button)
         local pad = button:AttachTexture();
         pad:SetSize(18, 10);
         pad:SetPoint("LEFT");
-        button.leftTexture1:SetPoint("LEFT", pad, "RIGHT");
-        local width = pad:GetWidth() + button.leftTexture1:GetWidth() + button.fontString:GetUnboundedStringWidth()
 
+        button.leftTexture1:SetPoint("LEFT", pad, "RIGHT");
+
+        local width = pad:GetWidth() + button.leftTexture1:GetWidth() + button.fontString:GetUnboundedStringWidth()
         return width, button.fontString:GetHeight()
     end)
 end
 
 local function setupSourceMenu(root)
-    local serverExpansion = GetClientDisplayExpansionLevel()
     local settings = ADDON.settings.filter[SETTING_SOURCE]
     local L = ADDON.L
+
     AddAllAndNone(root, settings)
-    local eventSettings = settings["World Event"]
-    local eventRoot = ADDON.UI.FDD:CreateFilterSubmenu(root, BATTLE_PET_SOURCE_7, 236552, eventSettings)
-    AddAllAndNone(eventRoot, eventSettings)
 
-    if ADDON.isClassic then
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, CALENDAR_FILTER_DARKMOON, "Darkmoon Faire", eventSettings, settings), 134481)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, L.EVENT_PLUNDERSTORM, "Plunderstorm", eventSettings, settings), 133168)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(187), "Love is in the Air", eventSettings, settings), 368564)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(159), "Noblegarden", eventSettings, settings), 254858)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(162), "Brewfest", eventSettings, settings), 133201)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(158), "Hallow's End", eventSettings, settings), 236552)
-    else
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, PLAYER_DIFFICULTY_TIMEWALKER, "Timewalking", eventSettings, settings), 5228749)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, CALENDAR_FILTER_DARKMOON, "Darkmoon Faire", eventSettings, settings), 134481)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, WOW_LABS_PRESENCE_GAME_MODE_BATTLE_ROYAL, "Plunderstorm", eventSettings, settings), 133168)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, L.EVENT_SCARAB, "Call of the Scarab", eventSettings, settings), 1574965, 20, 20, 0, 0.71, 0, 0.71)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(160), "Lunar Festival", eventSettings, settings), 236704)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(187), "Love is in the Air", eventSettings, settings), 368564)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(159), "Noblegarden", eventSettings, settings), 254858)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(161), "Midsummer", eventSettings, settings), 135263)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, L.EVENT_SECRETS, "Secrets of Azeroth", eventSettings, settings), 237387)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(162), "Brewfest", eventSettings, settings), 133201)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(15532), "Anniversary", eventSettings, settings), 1084434, 20, 20, 0, 0.71, 0, 0.71)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(158), "Hallow's End", eventSettings, settings), 236552)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, GetCategoryInfo(156), "Feast of Winter Veil", eventSettings, settings), 133202)
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, GetCategoryInfo(15625), "Talebound", settings, true), 7815705)
+    if ADDON.DB.Source["World Event"] then
+        local eventSettings = settings["World Event"]
+        local eventRoot = ADDON.UI.FDD:CreateFilterSubmenu(root, BATTLE_PET_SOURCE_7, 236552, eventSettings)
+        AddAllAndNone(eventRoot, eventSettings)
+
+        local eventOrder = {
+            {index ="Timewalking", label=PLAYER_DIFFICULTY_TIMEWALKER, icon={5228749}},
+            {index ="Darkmoon Faire", label=CALENDAR_FILTER_DARKMOON, icon={134481}},
+            {index ="Plunderstorm", label=WOW_LABS_PRESENCE_GAME_MODE_BATTLE_ROYAL or L.EVENT_PLUNDERSTORM, icon={133168}},
+            {index ="Call of the Scarab", label=L.EVENT_SCARAB, icon={1574965, 20, 20, 0, 0.71, 0, 0.71}},
+            {index ="Lunar Festival", label=GetCategoryInfo(160), icon={236704}},
+            {index ="Love is in the Air", label=GetCategoryInfo(187), icon={368564}},
+            {index ="Noblegarden", label=GetCategoryInfo(159), icon={254858}},
+            {index ="Midsummer", label=GetCategoryInfo(161), icon={135263}},
+            {index ="Secrets of Azeroth", label=L.EVENT_SECRETS, icon={237387}},
+            {index ="Brewfest", label=GetCategoryInfo(162), icon={133201}},
+            {index ="Anniversary", label=GetCategoryInfo(15532), icon={1084434, 20, 20, 0, 0.71, 0, 0.71}},
+            {index ="Hallow's End", label=GetCategoryInfo(158), icon={236552}},
+            {index ="Feast of Winter Veil", label=GetCategoryInfo(156), icon={133202}},
+        }
+        for _, event in ipairs(eventOrder) do
+            if ADDON.DB.Source["World Event"][event.index] then
+                ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(eventRoot, event.label, event.index, eventSettings, settings), unpack(event.icon))
+            end
+        end
     end
 
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_1, "Drop", settings, true), 133639)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_2, "Quest", settings, true), 236669)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_3, "Vendor", settings, true), 133784)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_4, "Profession", settings, true), 136241)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, INSTANCE, "Instance", settings, true), 254650)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, REPUTATION, "Reputation", settings, true), 236681)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_6, "Achievement", settings, true), 255347)
-
-    if serverExpansion >= LE_EXPANSION_SHADOWLANDS then
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, GetCategoryInfo(15441), "Covenants", settings, true), 3726261)
+    local sourceOrder = {
+        {index ="Talebound", label=GetCategoryInfo(15625), icon={7815705}},
+        {index ="Drop", label=BATTLE_PET_SOURCE_1, icon={133639}},
+        {index ="Quest", label=BATTLE_PET_SOURCE_2, icon={236669}},
+        {index ="Vendor", label=BATTLE_PET_SOURCE_3, icon={133784}},
+        {index ="Profession", label=BATTLE_PET_SOURCE_4, icon={136241}},
+        {index ="Instance", label=INSTANCE, icon={254650}},
+        {index ="Reputation", label=REPUTATION, icon={236681}},
+        {index ="Achievement", label=BATTLE_PET_SOURCE_6, icon={255347}},
+        {index ="Covenants", label=GetCategoryInfo(15441), icon={3726261}},
+        {index ="Island Expedition", label=ISLANDS_HEADER, icon={134269}},
+        {index ="Garrison", label=GARRISON_LOCATION_TOOLTIP, icon={1005027}},
+        {index ="PVP", label=PVP, icon={132487}},
+        {index ="Class", label=CLASS, icon={626001}},
+        {index ="Black Market", label=L["Black Market"], icon={626190}},
+        {index ="Trading Post", label=BATTLE_PET_SOURCE_12, icon={4696085}},
+        {index ="Legacy", label=LEGACY_CHALLENGE_FRAME_TITLE, icon={7960142, 20, 20, 0.2021484375, 0.298828125, 0.4609375, 0.59423828125}},
+        {index ="Shop", label=BATTLE_PET_SOURCE_10, icon={1120721}},
+        {index ="Promotion", label=BATTLE_PET_SOURCE_8, icon={1418621}},
+        {index ="Unavailable", label=L.FILTER_RETIRED, icon={132293}},
+    }
+    for _, source in ipairs(sourceOrder) do
+        if ADDON.DB.Source[source.index] then
+            ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, source.label, source.index, settings, true), unpack(source.icon))
+        end
     end
-
-    if serverExpansion >= LE_EXPANSION_BATTLE_FOR_AZEROTH then
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, ISLANDS_HEADER, "Island Expedition", settings, true), 134269)
-    end
-
-    if serverExpansion >= LE_EXPANSION_WARLORDS_OF_DRAENOR then
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, GARRISON_LOCATION_TOOLTIP, "Garrison", settings, true), 1005027)
-    end
-
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, PVP, "PVP", settings, true), 132487)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, CLASS, "Class", settings, true), 626001)
-
-    if serverExpansion >= LE_EXPANSION_MISTS_OF_PANDARIA then
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, L["Black Market"], "Black Market", settings, true), 626190)
-    end
-
-    if ADDON.isRetail  then
-        ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_12, "Trading Post", settings, true), 4696085)
-    end
-
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_10, "Shop", settings, true), 1120721)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, BATTLE_PET_SOURCE_8, "Promotion", settings, true), 1418621)
-    ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, L.FILTER_RETIRED, "Unavailable", settings, true), 132293)
 end
 
 local function setupTypeMenu(root)
     local settings = ADDON.settings.filter[SETTING_MOUNT_TYPE]
     local L = ADDON.L
+
     AddAllAndNone(root, settings)
+
     ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, MOUNT_JOURNAL_FILTER_FLYING, "flying", settings, true), 294468)
     ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, MOUNT_JOURNAL_FILTER_GROUND, "ground", settings, true), 132226)
     ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, MOUNT_JOURNAL_FILTER_AQUATIC, "underwater", settings, true), GetClientDisplayExpansionLevel() >= LE_EXPANSION_MISTS_OF_PANDARIA and 618981 or 132112)
     ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, L["Transform"], "transform", settings, true), 399041)
     ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, MINIMAP_TRACKING_REPAIR, "repair", settings, true), 132281)
     ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, L["Passenger"], "passenger", settings, true), 236238)
-
     if GetClientDisplayExpansionLevel() >= LE_EXPANSION_WAR_WITHIN then
         ADDON.UI.FDD:AddIcon(ADDON.UI.FDD:CreateFilter(root, MOUNT_JOURNAL_FILTER_RIDEALONG, "rideAlong", settings, true), 618976)
     end
@@ -329,6 +311,7 @@ end
 local function setupExpansionMenu(root)
     local settings = ADDON.settings.filter[SETTING_EXPANSION]
     AddAllAndNone(root, settings)
+
     local icons = {
         [0] = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\expansion\\00_wow.png",
         [1] = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\expansion\\01_bc.png",
@@ -343,7 +326,6 @@ local function setupExpansionMenu(root)
         [10] = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\expansion\\10_tww.png",
         [11] = "Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\expansion\\11_mn.png",
     }
-
     for i = GetClientDisplayExpansionLevel(), 0,-1 do
         if _G["EXPANSION_NAME" .. i] then
             local button = ADDON.UI.FDD:CreateFilter(root, _G["EXPANSION_NAME" .. i], i, settings, true)
@@ -359,7 +341,6 @@ local function setupRarityMenu(root)
         local text = "|c"..select(4, C_Item.GetItemQualityColor(quality)).._G["ITEM_QUALITY"..quality.."_DESC"].."|r".." ("..suffix..")"
         ADDON.UI.FDD:CreateFilter(root, text, quality, settings, true)
     end
-
     addButton(Enum.ItemQuality.Legendary, "<2%")
     addButton(Enum.ItemQuality.Epic, "<10%")
     addButton(Enum.ItemQuality.Rare, "<20%")
@@ -369,6 +350,7 @@ end
 
 local function setupFilterMenu(dropdown, root)
     local L = ADDON.L
+
     root:SetTag("MENU_MOUNT_COLLECTION_FILTER")
 
     if ADDON.settings.ui.showFilterProfilesInMenu then
@@ -377,37 +359,42 @@ local function setupFilterMenu(dropdown, root)
     end
 
     ADDON.UI.FDD:AddSortMenu(root:CreateButton(RAID_FRAME_SORT_LABEL))
+
     root:CreateSpacer()
+
     ADDON.UI.FDD:CreateFilter(root, COLLECTED, SETTING_COLLECTED)
     local favorites = ADDON.UI.FDD:CreateFilter(root, FAVORITES_FILTER, SETTING_ONLY_FAVORITES)
     favorites:SetEnabled(function()
         return ADDON.settings.filter.collected
     end)
-
     setLeftPadding(favorites)
     local onlyUsable = ADDON.UI.FDD:CreateFilter(root, PET_JOURNAL_FILTER_USABLE_ONLY, SETTING_ONLY_USEABLE)
     onlyUsable:SetEnabled(function()
         return ADDON.settings.filter.collected
     end)
-
     setLeftPadding(onlyUsable)
+
     ADDON.UI.FDD:CreateFilter(root, NOT_COLLECTED, SETTING_NOT_COLLECTED)
     ADDON.UI.FDD:CreateFilter(root, L.FILTER_SECRET, SETTING_HIDDEN_INGAME)
 
     if ADDON.isRetail then
         ADDON.UI.FDD:CreateFilter(root, L.FILTER_ONLY_LATEST, SETTING_ONLY_RECENT)
     end
-
-    ADDON.UI.FDD:CreateFilter(root, L["Only tradable"], SETTING_ONLY_TRADABLE)
-
+    if not ADDON.isForever then
+        ADDON.UI.FDD:CreateFilter(root, L["Only tradable"], SETTING_ONLY_TRADABLE)
+    end
     if ADDON.settings.filter[SETTING_HIDDEN] or TableHasAnyEntries(ADDON.settings.hiddenMounts) then
         ADDON.UI.FDD:CreateFilter(root, L["Hidden"], SETTING_HIDDEN)
     end
 
     root:CreateSpacer()
+
     setupSourceMenu(root:CreateButton(SOURCES))
-    setupTypeMenu(root:CreateButton(MOUNT_JOURNAL_FILTER_TYPE or TYPE))
+    if not ADDON.isForever then
+        setupTypeMenu(root:CreateButton(MOUNT_JOURNAL_FILTER_TYPE or TYPE))
+    end
     setupFactionMenu(root:CreateButton(FACTION))
+
     local familyRoot = root:CreateButton(L["Family"])
     AddAllAndNone(familyRoot, ADDON.settings.filter[SETTING_FAMILY])
     ADDON.UI.FDD:AddFamilyMenu(familyRoot)
@@ -415,14 +402,13 @@ local function setupFilterMenu(dropdown, root)
     if GetClientDisplayExpansionLevel() > 0 then
         setupExpansionMenu(root:CreateButton(EXPANSION_FILTER_TEXT))
     end
-
     ADDON.UI.FDD:AddColorMenu(root:CreateButton(COLOR))
-
-    if ADDON.isRetail then
+    if ADDON.isRetail or ADDON.isForever then
         setupRarityMenu(root:CreateButton(RARITY))
     end
 
     root:CreateSpacer()
+
     ADDON.UI:CenterDropdownButton(root:CreateButton(L["Reset filters"], function()
         ADDON:ResetFilterSettings()
         ADDON:FilterMounts()
@@ -432,14 +418,13 @@ local function setupFilterMenu(dropdown, root)
 end
 
 ADDON.Events:RegisterCallback("loadUI", function()
+
     MountJournal.FilterDropdown:SetIsDefaultCallback(function()
         return ADDON.IsUsingDefaultFilters()
     end)
-
     MountJournal.FilterDropdown:SetDefaultCallback(function()
         ADDON:ResetFilterSettings()
         ADDON:FilterMounts()
     end)
-
     MountJournal.FilterDropdown:SetupMenu(setupFilterMenu)
 end, "filter dropdown")

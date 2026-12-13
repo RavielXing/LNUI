@@ -1,10 +1,11 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 addonTable.Display.EliteMarkerMixin = {}
 
 function addonTable.Display.EliteMarkerMixin:PostInit()
   local markerDetails = addonTable.Assets.Markers[self.details.asset]
   local special = addonTable.Assets.SpecialEliteMarkers[self.details.asset]
-
   if markerDetails.mode == addonTable.Assets.Mode.Special and special then
     self.eliteTexture = addonTable.Assets.Markers[special.elite].file
     self.rareEliteTexture = addonTable.Assets.Markers[special.rareElite].file
@@ -16,14 +17,11 @@ end
 
 function addonTable.Display.EliteMarkerMixin:SetUnit(unit)
   self.unit = unit
-
   if self.unit then
     if self.details.openWorldOnly and addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true}) then
       self:Hide()
-
       return
     end
-
     self:RegisterEvent("UNIT_CLASSIFICATION_CHANGED")
     self:UpdateState()
   else
@@ -37,7 +35,6 @@ end
 
 function addonTable.Display.EliteMarkerMixin:UpdateState()
   local classification = UnitClassification(self.unit)
-
   if classification == "elite" or classification == "worldboss" then
     self:Show()
     self.marker:SetTexture(self.eliteTexture)

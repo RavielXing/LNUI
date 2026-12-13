@@ -1,23 +1,23 @@
 local _, addon = ...
+
 local CURRENT_DB_VERSION = 9
+
 local LOCALES_USING_SYSTEM_FONT_BY_DEFAULT = {
     zhCN = true,
     zhTW = true,
     koKR = true,
 }
+
 local V9_SYSTEM_FONT_DEFAULTS = {
     zhTW = true,
     koKR = true,
 }
 
 local function ApplyLocaleFontDefault(db, localeDefaults)
-
     if type(db.settings) ~= "table" then
         db.settings = {}
     end
-
     localeDefaults = localeDefaults or LOCALES_USING_SYSTEM_FONT_BY_DEFAULT
-
     if localeDefaults[GetLocale()] then
         db.settings.useCustomFont = false
     end
@@ -52,35 +52,35 @@ local defaults = {
             selectedQuestID = nil,
             selectedRecordID = nil,
             selectedExpansionKey = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
             expandedZones = {},
         },
         achievements = {
             selectedCategory = nil,
             selectedAchievementID = nil,
             selectedRecordID = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         renown = {
             selectedExpansion = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         drops = {
             selectedCategory = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         pvp = {
             selectedCategory = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         vendors = {
             selectedExpansionKey = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
             currencyFilter = {},
             expandedZones = {},
         },
         professions = {
-            completionFilter = "all",  
+            completionFilter = "all",
         },
     },
     whatsNew = {
@@ -115,7 +115,7 @@ local defaults = {
         treasureHuntWaypoints = true,
         showZoneOverlay = false,       -- Show zone overlay on world map --lnui
         zoneOverlayMinimized = false,
-        zoneOverlayPosition = "topLeft",  
+        zoneOverlayPosition = "topLeft",
         zoneOverlayAlpha = 0.9,
         includeCollectedVendorDecor = false,
         zoneOverlayPreviewScale = 1.0,
@@ -148,24 +148,20 @@ local defaults = {
 }
 
 local function MigrateDB(db)
-
     if db.version < 2 then
         if db.preview then
             db.preview.position = nil
             db.preview.height = nil
             db.preview.width = 400
         end
-
         db.version = 2
     end
 
     if db.version < 3 then
         local width = db.preview and db.preview.width
-
         if width == 400 or width == 600 then
             db.preview.width = 500
         end
-
         db.version = 3
     end
 
@@ -180,10 +176,13 @@ local function MigrateDB(db)
             local size = db.frameSize or { width = 1200, height = 800 }
             local screenW = GetScreenWidth()
             local screenH = GetScreenHeight()
+
             local centerX = (screenW / 2) + (pos.xOfs or 0)
             local centerY = (screenH / 2) + (pos.yOfs or 0)
+
             local topLeftX = centerX - (size.width / 2)
             local topLeftY = centerY + (size.height / 2)
+
             db.framePosition = {
                 point = "TOPLEFT",
                 relativePoint = "TOPLEFT",
@@ -191,7 +190,6 @@ local function MigrateDB(db)
                 yOfs = topLeftY - screenH,
             }
         end
-
         db.version = 4
     end
 
@@ -202,10 +200,8 @@ local function MigrateDB(db)
                 db.settings.ldbShowTotalOwned = false
                 db.settings.ldbShowTotal = false
             end
-
             db.settings.ldbShowText = nil
         end
-
         db.version = 5
     end
 
@@ -213,7 +209,6 @@ local function MigrateDB(db)
         if db.endeavors then
             db.endeavors.scale = "normal"
         end
-
         db.version = 6
     end
 
@@ -257,22 +252,18 @@ local function SanitizeDB(db)
     end
 
     local browser = db.browser
-
     if browser then
         browser.category = nil
         if browser.quests then browser.quests.expandedExpansions = nil end
-
         if browser.filters then
             browser.filters.collectionState = nil
             browser.filters.searchText = nil
         end
-
         if browser.achievements then browser.achievements.searchText = nil end
     end
 end
 
 function addon:InitializeDB()
-
     if not HousingCodexDB then
         HousingCodexDB = CopyTable(defaults)
         ApplyLocaleFontDefault(HousingCodexDB)
@@ -289,14 +280,17 @@ function addon:InitializeDB()
     end
 
     SanitizeDB(HousingCodexDB)
+
     self.db = HousingCodexDB
     self:Debug("Database initialized (version " .. self.db.version .. ")")
 end
 
 function addon:SaveFramePosition(frame, dbKey)
     if not frame or not dbKey then return end
+
     local point, _, relativePoint, xOfs, yOfs = frame:GetPoint()
     if not point then return end
+
     self.db[dbKey] = self.db[dbKey] or {}
     self.db[dbKey].position = {
         point = point,
@@ -308,12 +302,13 @@ end
 
 function addon:RestoreFramePosition(frame, dbKey)
     if not frame or not dbKey then return false end
+
     local data = self.db[dbKey]
     if not data or not data.position then return false end
+
     local pos = data.position
     frame:ClearAllPoints()
     frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.xOfs, pos.yOfs)
-
     return true
 end
 
@@ -339,17 +334,14 @@ function addon:GetWishlistCount()
     local wishlist = self.db and self.db.wishlist
     if type(wishlist) ~= "table" then return 0 end
     local count = 0
-
     for _, isWishlisted in pairs(wishlist) do
         if isWishlisted == true then count = count + 1 end
     end
-
     return count
 end
 
 function addon:ToggleWishlist(recordID)
     local isWishlisted = not self:IsWishlisted(recordID)
     self:SetWishlisted(recordID, isWishlisted)
-
     return isWishlisted
 end

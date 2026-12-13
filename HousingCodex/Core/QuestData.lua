@@ -1,4 +1,5 @@
 local ADDON_NAME, addon = ...
+
 addon.QuestSourceData = {
     ["Amirdrassil"] = {
         { questId = 78864, questName = "The Returning", decorIds = {7896} },
@@ -523,6 +524,7 @@ addon.QuestSourceData = {
         { questId = 55651, questName = "To Mechagon!", decorIds = {2466} },
     },
 }
+
 addon.DecorToQuestLookup = {
     [80] = { questId = 93008, questName = "Decor Treasure Hunt" },
     [81] = { questId = 93110, questName = "Decor Treasure Hunt" },

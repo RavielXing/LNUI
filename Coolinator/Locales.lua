@@ -4,11 +4,15 @@ local Locales = {
   zhTW = {},
   zhCN = {},
 }
+
 addonTable.AllLocales = Locales
+
 local L = Locales.enUS
+
 L["COOLINATOR"] = "Coolinator"
 L["SLASH_DESIGN"] = "design"
 L["IMPORTED_X"] = "Imported \"%s\""
+
 L["CUSTOMISE_COOLINATOR"] = "Customise Coolinator"
 L["CUSTOMISE_COOLINATOR_X"] = "Customise Coolinator: %s"
 L["CTRL_C_TO_COPY"] = "Ctrl+C to copy"
@@ -61,6 +65,7 @@ L["ARCANE_FLURRY"] = "Arcane Flurry"
 L["COUNT"] = "Count"
 L["KEYBINDING"] = "Keybinding"
 L["START"] = "Start"
+
 L["ENTER_PROFILE_NAME"] = "Enter Profile Name:"
 L["ENTER_DESIGN_NAME"] = "Enter Profile Name:"
 L["PROFILES"] = "Profiles"
@@ -68,6 +73,7 @@ L["NEW_PROFILE_CLONE"] = "New Profile (clone current)"
 L["NEW_PROFILE_BLANK"] = "New Profile (blank)"
 L["CONFIRM_DELETE_PROFILE_X"] = "Are you sure you want to delete profile \"%s\"?"
 L["CONFIRM_DELETE_DESIGN_X"] = "Are you sure you want to delete design \"%s\"?"
+
 L["ADD"] = "Add"
 L["CHOOSE_A_NEW_DESIGN_NAME"] = "Choose a new design name"
 L["INVALID_DESIGN_NAME"] = "Invalid design name"
@@ -138,6 +144,7 @@ L["CENTER_HORIZONTAL"] = "Center Horizontal"
 L["CENTER_VERTICAL"] = "Center Vertical"
 L["WEAPON_ENCHANT"] = "Weapon Enchant"
 L["OIL"] = "Oil"
+
 L["LAYOUT"] = "Layout"
 L["TRANSPARENCY"] = "Transparency"
 L["FADE_TRANSPARENCY"] = "Fade transparency"
@@ -158,6 +165,7 @@ L["FOREGROUND"] = "Foreground"
 L["FOREGROUND_COLOR"] = "Foreground color"
 L["BACKGROUND"] = "Background"
 L["BACKGROUND_COLOR"] = "Background color"
+L["READY_COLOR"] = "Ready color"
 L["SELECT_GROUP"] = "Select Group"
 L["INSERT"] = "Insert"
 L["THRESHOLDS"] = "Thresholds"
@@ -233,10 +241,14 @@ L["SPELL_COST_X"] = "Spell cost %d"
 L["STACK_COSTS"] = "Stack costs"
 L["TARGET_WIDTH"] = "Target width"
 L["TARGET_HEIGHT"] = "Target height"
+
 L["SETTING_CHANGED_THAT_REQUIRES_A_RELOAD"] = "Setting changed that requires a reload."
+
 L["OPTIONS"] = "Options"
 L["DELETE"] = "Delete"
+
 L["SPEC_MISMATCH_IN_BLIZZARD_CDM"] = "Specialization data mismatch in Blizzard CDM"
+
 L["SLASH_RESET"] = "reset"
 L["SLASH_DESIGN"] = "design"
 L["SLASH_REGEN"] = "regen"
@@ -249,12 +261,15 @@ L["SLASH_HELP"] = "Open the Coolinator settings."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
 L["MISSING_DESIGN_X"] = "Missing design \"%s\""
 L["CANNOT_CHANGE_DESIGN_DUE_TO_RESTRICTIONS"] = "Cannot change design due to restrictions"
+
 L["EXPORT"] = "Export"
 L["IMPORT"] = "Import"
 L["PASTE_YOUR_IMPORT_STRING_HERE"] = "Paste your import string here"
+
 L["WHAT_TO_EXPORT"] = "What to export?"
 L["DESIGN"] = "Design"
 L["PROFILE"] = "Profile"
+
 L["ENTER_THE_NEW_DESIGN_NAME"] = "Enter the new design name"
 L["ENTER_THE_NEW_PROFILE_NAME"] = "Enter the new profile name"
 L["THAT_DESIGN_NAME_ALREADY_EXISTS"] = "That design name already exists"
@@ -264,6 +279,7 @@ L["OVERWRITE"] = "Overwrite"
 L["MAKE_NEW"] = "Make new"
 L["INVALID_IMPORT"] = "Invalid import"
 L["NEW_DESIGN"] = "New Design"
+
 L["ESSENTIAL"] = "Essential"
 L["DEFAULT"] = "Default"
 L["UTILITY"] = "Utility"
@@ -276,6 +292,7 @@ L["CONFIRM_DELETE_PRESET_X"] = "Are you sure you want to delete preset \"%s\"? T
 L["ENTER_PRESET_NAME"] = "Enter preset name:"
 L["DETACH_PRESET"] = "Detach Preset"
 L["NONE_SET"] = "None set"
+
 L["HIDE_OUT_OF_COMBAT"] = "Hide out of combat"
 L["HIDE_WHEN_MOUNTED"] = "Hide when mounted"
 L["FADE_OUT_OF_COMBAT"] = "Fade out of combat"
@@ -309,11 +326,15 @@ L["SHOW"] = "Show"
 L["HIDE"] = "Hide"
 L["FADE"] = "Fade"
 L["SHAPESHIFT"] = "Shapeshift"
+
 L["ACTION_BAR"] = "Action Bar"
 L["ACTION_BAR_WIDGETS"] = "Action bar widgets"
 L["CURRENTLY_ASSIGNED_AURA"] = "<Currently Assigned Aura>"
+
 L["COOLINATOR_AURA_CHANGES_DIDNT_APPLY"] = "Coolinator aura changes didn't apply (in combat)"
+
 L["THANKS_FOR_USING_COOLINATOR_DONATE"] = "Thanks for using Coolinator. Consider donating to support development"
+
 local L = Locales.zhTW
 L["ABILITY"] = "技能"
 L["ABILITY_BAR"] = "技能量條"
@@ -589,6 +610,7 @@ L["WHEN_READY"] = "準備就緒時"
 L["WIDTH"] = "寬度"
 L["WIDTH_RESTRICTION"] = "寬度限制"
 L["WORLD"] = "世界"
+
 local L = Locales.zhCN
 L["ABILITY"] = "技能"
 L["ABILITY_BAR"] = "技能栏"

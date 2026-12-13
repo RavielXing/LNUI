@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 633
+    local version = 635
     local minVersion = 1.0
 
     local function InitDB()
@@ -275,23 +275,30 @@
         content:SetEnabled(false)
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
-        content:SetText([[|cff19CCF9[2026年12月11日更新内容][633版]：|r
-1.战斗计时(163UI_CombatTimer)升级到20261210
-|cff959697  -- 优化“进出战斗”动画效果，新增“左右划入”选项|r
-2.装备装等观察(ItemInfoOverlay)升级到2.5.1
-3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7.1
-4.冷却管理器(Coolinator)升级到194
-5.家宅装饰清单(HousingCodex)升级到3.8.1
-6.坐骑收集日志(MCL)升级到3.14.8
-7.全职业天赋汇总(MurlokExport) 升级到20261210.125314
-8.背包物品同步(Syndicator)升级到295
-9.世界任务增强(WorldQuestTab)升级到12.1.06
-10.库文件(!!!Libs)升级到20261210
-11.老农工具箱(LNui)升级到20261210
-|cff959697  -- 更新说明窗口倒计时结束，可以用Esc键关闭了|r
-12.老农插件中心(!!!163UI!!!)升级到20261210
-13.幻化装备提示(CanIMogIt)升级到12.1.7-2
-14.修复一些已知问题
+        content:SetText([[|cff19CCF9[2026年12月13日更新内容][635版]：|r
+1.老农工具箱(LNui)升级到20261213
+|cff959697  -- 新增大秘境赛季统计面板(复刻 Exwind 大米面板)；点击头像切换查看其他角色|r
+2.集合石(MeetingStoneFoehn)升级到2.4.0
+3.错误提示增强(!BaudErrorFrame)升级到20261212
+4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7.2
+5.幻化装备提示(CanIMogIt)升级到12.1.7-3
+6.Cell团队框架(Cell)升级到327_MiliUI
+7.冷却管理器(Coolinator)升级到196
+8.装备装等观察(ItemInfoOverlay)升级到2.5.2
+9.坐骑收集增强(MountJournalEnhanced)升级到2.58.0
+10.团长工具(MRT)升级到5350
+11.全职业天赋汇总(MurlokExport) 升级到20261212.133643
+12.姓名板助手(Platynator)升级到556
+13.自动交接任务(AutoTurnIn)修复忽略NPC功能
+14.CD就绪(CooldownDone)升级到2.1.2
+15.传送门通报(TeleportAnnouncer)升级到1.9.2
+16.右键菜单增强(EnhancedMenu)升级到20261212
+17.鼠标提示增强(TipTac)升级到26.12.12
+18.家宅装饰清单(HousingCodex)升级到3.8.2
+19.技能冷却计时(MinimalistCooldownEdge)升级到4.7.9
+20.背包增强插件(Baganator)升级到874
+21.便捷小工具插件(Plumber)升级到1.9.7-h
+22.技能超距提示(tullaRange)升级到12.2.2
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
         -- lnui: 原来正文高度直接取滚动区高度，滚动条没有余量，第 8 条以后的更新内容滚不出来；这里按真实文字高度重算

@@ -1,4 +1,5 @@
 local ADDON_NAME, addon = ...
+
 addon.QuestIdOverrides = {
     ["A Last Resort"] = 86891,
     ["A Matter of Strife and Death"] = 86557,

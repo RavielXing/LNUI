@@ -1,62 +1,57 @@
 local _, addon = ...
 local L = addon.L
+
 local STANDING_REACTION = {
     ["Hated"] = 1, ["Hostile"] = 2, ["Unfriendly"] = 3, ["Neutral"] = 4,
     ["Friendly"] = 5, ["Honored"] = 6, ["Revered"] = 7, ["Exalted"] = 8,
 }
+
 local FRIENDSHIP_STANDING_KEYS = {
+    ["Friend"] = "RENOWN_STANDING_FRIEND",
     ["Good Friend"] = "RENOWN_STANDING_GOOD_FRIEND",
 }
 
 local function GetFactionDataByID(factionID)
     if not factionID then return nil end
     if not C_Reputation or not C_Reputation.GetFactionDataByID then return nil end
-
     return C_Reputation.GetFactionDataByID(factionID)
 end
 
 local function GetMajorFactionData(factionID)
     if not factionID then return nil end
     if not C_MajorFactions or not C_MajorFactions.GetMajorFactionData then return nil end
-
     return C_MajorFactions.GetMajorFactionData(factionID)
 end
 
 local function HasMaximumRenown(factionID)
     if not factionID then return false end
     if not C_MajorFactions or not C_MajorFactions.HasMaximumRenown then return false end
-
     return C_MajorFactions.HasMaximumRenown(factionID) == true
 end
 
 local function GetFriendshipReputation(factionID)
     if not factionID then return nil end
     if not C_GossipInfo or not C_GossipInfo.GetFriendshipReputation then return nil end
-
     return C_GossipInfo.GetFriendshipReputation(factionID)
 end
 
 local function GetFriendshipReputationRanks(friendshipFactionID)
     if not friendshipFactionID then return nil end
     if not C_GossipInfo or not C_GossipInfo.GetFriendshipReputationRanks then return nil end
-
     return C_GossipInfo.GetFriendshipReputationRanks(friendshipFactionID)
 end
 
 local function ResolveFactionLocalizedName(factionID)
     if not factionID then return nil end
     local data = GetFactionDataByID(factionID)
-
     return data and data.name
 end
 
 local function FormatRenownLevel(level)
     local value = tonumber(level) or 0
-
     if type(RENOWN_LEVEL_LABEL) == "string" then
         return RENOWN_LEVEL_LABEL:format(value)
     end
-
     return string.format(L["RENOWN_RANK_FORMAT"], value)
 end
 
@@ -65,7 +60,6 @@ local function ClampProgress(value, maxValue)
     maxValue = maxValue or 0
     if value < 0 then return 0 end
     if maxValue > 0 and value > maxValue then return maxValue end
-
     return value
 end
 
@@ -82,37 +76,34 @@ addon.renownStandingCache = {}
 addon.renownSourcesByDecorID = {}
 addon.renownFactionsByVendorNPCID = {}
 addon.renownSourcesByVendorDecorID = {}
+
 local vendorNPCDecorLookup = nil
 
 local function GetRequirementSortValue(kind, requiredStanding, requiredRankLevel)
     if requiredRankLevel then return tonumber(requiredRankLevel) end
     if not requiredStanding then return nil end
     if kind == "standard" then return STANDING_REACTION[requiredStanding] end
-
     return tonumber(requiredStanding:match("%d+"))
 end
 
 local function BuildVendorNPCLookup()
     if vendorNPCDecorLookup then return end
     vendorNPCDecorLookup = {}
+
     if not addon.VendorSourceData then return end
 
     for _, zones in pairs(addon.VendorSourceData) do
         for _, vendors in pairs(zones) do
             for _, vendorData in ipairs(vendors) do
                 local npcId = vendorData.npcId
-
                 if npcId and vendorData.decorIds then
                     local existing = vendorNPCDecorLookup[npcId]
-
                     if not existing then
                         existing = {}
                         vendorNPCDecorLookup[npcId] = existing
                     end
-
                     local seen = {}
                     for _, id in ipairs(existing) do seen[id] = true end
-
                     for _, decorId in ipairs(vendorData.decorIds) do
                         if not seen[decorId] then
                             existing[#existing + 1] = decorId
@@ -127,6 +118,7 @@ end
 
 local function ResolveDecorEntriesForFaction(factionData)
     BuildVendorNPCLookup()
+
     local entries = {}
     local seen = {}
     local sourceOrder = 0
@@ -150,15 +142,12 @@ local function ResolveDecorEntriesForFaction(factionData)
     end
 
     local factionReq = factionData.requiredStanding
-
     if factionData.vendors then
         local function addDecorList(list)
-
             for _, decorId in ipairs(list) do
                 addEntry(decorId, factionReq)
             end
         end
-
         for _, vendor in ipairs(factionData.vendors) do
             if vendor.decorIds then
                 addDecorList(vendor.decorIds)
@@ -174,19 +163,15 @@ local function ResolveDecorEntriesForFaction(factionData)
             factionData.kind, a.requiredStanding, a.requiredRankLevel)
         local bRequirement = GetRequirementSortValue(
             factionData.kind, b.requiredStanding, b.requiredRankLevel)
-
         if aRequirement ~= bRequirement then
             if aRequirement == nil then return false end
             if bRequirement == nil then return true end
-
             return aRequirement < bRequirement
         end
-
         return a.sourceOrder < b.sourceOrder
     end)
 
     local plainIds = {}
-
     for _, entry in ipairs(entries) do
         entry.sourceOrder = nil
         table.insert(plainIds, entry.decorId)
@@ -198,34 +183,28 @@ end
 local function AddToListMap(index, key, value)
     if not key then return end
     local list = index[key]
-
     if not list then
         list = {}
         index[key] = list
     end
-
     table.insert(list, value)
 end
 
 local function AddFactionToVendorIndex(index, npcId, factionEntry)
     if not npcId then return end
     local factions = index[npcId]
-
     if not factions then
         factions = {}
         index[npcId] = factions
     end
-
     for _, existing in ipairs(factions) do
         if existing.factionID == factionEntry.factionID then return end
     end
-
     table.insert(factions, factionEntry)
 end
 
 local function IndexFactionSources(factionEntry)
     local associationsByDecorID = {}
-
     for _, decorEntry in ipairs(factionEntry.resolvedDecorEntries or {}) do
         local association = {
             faction = factionEntry,
@@ -239,18 +218,14 @@ local function IndexFactionSources(factionEntry)
     for _, vendor in ipairs(factionEntry.vendors or {}) do
         AddFactionToVendorIndex(addon.renownFactionsByVendorNPCID, vendor.npcId, factionEntry)
         local vendorDecorIDs = vendor.decorIds or factionEntry.resolvedDecorIds or {}
-
         for _, decorId in ipairs(vendorDecorIDs) do
             local association = associationsByDecorID[decorId]
-
             if association then
                 local vendorSources = addon.renownSourcesByVendorDecorID[vendor.npcId]
-
                 if not vendorSources then
                     vendorSources = {}
                     addon.renownSourcesByVendorDecorID[vendor.npcId] = vendorSources
                 end
-
                 AddToListMap(vendorSources, decorId, association)
             end
         end
@@ -258,21 +233,17 @@ local function IndexFactionSources(factionEntry)
 end
 
 local function SortSourceAssociationLists(index)
-
     for _, associations in pairs(index) do
         table.sort(associations, function(a, b)
             local aValue = GetRequirementSortValue(
                 a.faction.kind, a.requiredStanding, a.requiredRankLevel)
             local bValue = GetRequirementSortValue(
                 b.faction.kind, b.requiredStanding, b.requiredRankLevel)
-
             if aValue ~= bValue then
                 if aValue == nil then return false end
                 if bValue == nil then return true end
-
                 return aValue < bValue
             end
-
             return a.faction.factionID < b.faction.factionID
         end)
     end
@@ -281,6 +252,7 @@ end
 local function GetStandardStanding(factionID)
     local data = GetFactionDataByID(factionID)
     if not data then return nil end
+
     local reaction = data.reaction
     local standingText = StandingLabel(reaction)
     local currentValue = data.currentStanding or 0
@@ -344,16 +316,20 @@ end
 local function GetFriendshipStanding(factionID)
     local repInfo = GetFriendshipReputation(factionID)
     if not repInfo or repInfo.friendshipFactionID == 0 then return nil end
+
     local rankInfo = GetFriendshipReputationRanks(repInfo.friendshipFactionID)
     local standingText = repInfo.reaction or StandingLabel(4)
     local currentValue = repInfo.standing or 0
+
     local maxValue = repInfo.nextThreshold or 0
     local minValue = repInfo.reactionThreshold or 0
+
     local isMaxed = repInfo.nextThreshold == nil
         or (rankInfo and rankInfo.currentLevel ~= nil and rankInfo.currentLevel == rankInfo.maxLevel)
     local range = isMaxed and 1 or (maxValue > 0 and (maxValue - minValue) or 1)
     local progress = isMaxed and 1 or (maxValue > 0 and ClampProgress(currentValue - minValue, range) or 0)
     local progressPct = isMaxed and 100 or math.floor(progress / range * 100)
+
     local factionData = GetFactionDataByID(factionID)
     local factionName = factionData and factionData.name
 
@@ -373,36 +349,32 @@ end
 function addon:HasMetStandingRequirement(factionID)
     local sourceData = self.RenownSourceData and self.RenownSourceData[factionID]
     if not sourceData or not sourceData.requiredStanding then return false end
+
     local standing = self:GetFactionStandingInfo(factionID)
     if not standing or not standing.isUnlocked then return false end
+
     local required = sourceData.requiredStanding
     local kind = sourceData.kind
 
     if kind == "standard" then
         local reqReaction = STANDING_REACTION[required]
         local curReaction = standing.reaction
-
         if reqReaction and curReaction then
             return curReaction >= reqReaction
         end
-
         return standing.isMaxed
     elseif kind == "renown" then
         local reqLevel = tonumber(required:match("%d+"))
         local curLevel = standing.renownLevel
-
         if reqLevel and curLevel then
             return curLevel >= reqLevel
         end
-
         return standing.isMaxed
     elseif kind == "friendship" then
         local reqLevel = sourceData.requiredRankLevel or tonumber(required:match("%d+"))
-
         if reqLevel and standing.currentRankLevel then
             return standing.currentRankLevel >= reqLevel
         end
-
         return standing.isMaxed
     end
 
@@ -411,40 +383,35 @@ end
 
 function addon:HasMetItemStandingRequirement(factionID, itemReqStanding, requiredRankLevel)
     if not itemReqStanding then return true end
+
     local standing = self:GetFactionStandingInfo(factionID)
     if not standing or not standing.isUnlocked then return false end
+
     local sourceData = self.RenownSourceData and self.RenownSourceData[factionID]
     if not sourceData then return false end
-    local kind = sourceData.kind
 
+    local kind = sourceData.kind
     if kind == "standard" then
         local reqReaction = STANDING_REACTION[itemReqStanding]
         local curReaction = standing.reaction
-
         if reqReaction and curReaction then
             return curReaction >= reqReaction
         end
-
         return standing.isMaxed
     elseif kind == "renown" then
         local reqLevel = tonumber(itemReqStanding:match("%d+"))
         local curLevel = standing.renownLevel
-
         if reqLevel and curLevel then
             return curLevel >= reqLevel
         end
-
         return standing.isMaxed
     elseif kind == "friendship" then
         local reqLevel = requiredRankLevel or tonumber(itemReqStanding:match("%d+"))
-
         if reqLevel and standing.currentRankLevel then
             return standing.currentRankLevel >= reqLevel
         end
-
         return standing.isMaxed
     end
-
     return standing.isMaxed
 end
 
@@ -473,10 +440,11 @@ end
 function addon:GetFactionStandingInfo(factionID)
     local cached = self.renownStandingCache[factionID]
     if cached then return cached end
+
     local sourceData = self.RenownSourceData and self.RenownSourceData[factionID]
     if not sourceData then return nil end
-    local info
 
+    local info
     if sourceData.kind == "renown" then
         info = GetRenownStanding(factionID)
     elseif sourceData.kind == "friendship" then
@@ -488,19 +456,17 @@ function addon:GetFactionStandingInfo(factionID)
     if info then
         self.renownStandingCache[factionID] = info
     end
-
     return info
 end
 
 function addon:BuildRenownIndex()
-
     if not self.RenownSourceData then
         self:Debug("Cannot build Renown index: RenownSourceData not loaded")
-
         return
     end
 
     local startTime = debugprofilestop()
+
     wipe(self.renownHierarchy)
     wipe(self.renownFactionByID)
     wipe(self.renownProgressCache)
@@ -510,17 +476,18 @@ function addon:BuildRenownIndex()
     wipe(self.renownFactionsByVendorNPCID)
     wipe(self.renownSourcesByVendorDecorID)
     vendorNPCDecorLookup = nil
+
     local factionCount, resolvedCount = 0, 0
 
     for factionID, factionData in pairs(self.RenownSourceData) do
         local expKey = factionData.expansionKey
-
         if expKey then
             if not self.renownHierarchy[expKey] then
                 self.renownHierarchy[expKey] = { factions = {} }
             end
 
             local resolvedDecorEntries, resolvedDecorIds = ResolveDecorEntriesForFaction(factionData)
+
             local entry = {
                 factionID = factionID,
                 label = factionData.label,
@@ -537,7 +504,6 @@ function addon:BuildRenownIndex()
             self.renownFactionByID[factionID] = entry
             IndexFactionSources(entry)
             factionCount = factionCount + 1
-
             if #resolvedDecorIds > 0 then
                 resolvedCount = resolvedCount + 1
             end
@@ -551,7 +517,6 @@ function addon:BuildRenownIndex()
     end
 
     SortSourceAssociationLists(self.renownSourcesByDecorID)
-
     for _, vendorSources in pairs(self.renownSourcesByVendorDecorID) do
         SortSourceAssociationLists(vendorSources)
     end
@@ -559,19 +524,18 @@ function addon:BuildRenownIndex()
     self.renownIndexBuilt = true
     self.byWordIndexBuilt = false
     self:InvalidateProgressCache()
+
     self:Debug(string.format("Built Renown index: %d factions (%d with resolved decor) in %d ms",
         factionCount, resolvedCount, math.floor(debugprofilestop() - startTime)))
 end
 
 local function EnsureRenownIndex()
     if not addon.renownIndexBuilt then addon:BuildRenownIndex() end
-
     return addon.renownIndexBuilt
 end
 
 function addon:GetRenownSourcesForDecor(decorId)
     if not EnsureRenownIndex() then return {} end
-
     return self.renownSourcesByDecorID[decorId] or {}
 end
 
@@ -579,7 +543,6 @@ function addon:GetVendorDecorRenownSource(npcId, decorId)
     if not EnsureRenownIndex() then return nil end
     local vendorSources = self.renownSourcesByVendorDecorID[npcId]
     local sources = vendorSources and vendorSources[decorId]
-
     return sources and sources[1] or nil
 end
 
@@ -592,13 +555,11 @@ function addon:RenownVendorMatchesSearch(npcId, searchText)
             and self:NormalizeSearchText(faction.label):find(searchText, 1, true) then
             return true
         end
-
         if faction.localizedLabel and faction.localizedLabel ~= faction.label
             and self:NormalizeSearchText(faction.localizedLabel):find(searchText, 1, true) then
             return true
         end
     end
-
     return false
 end
 
@@ -606,20 +567,17 @@ function addon:GetRenownFactionDisplayName(factionData, standing)
     if standing and standing.factionName then return standing.factionName end
     if factionData and factionData.localizedLabel then return factionData.localizedLabel end
     if factionData and factionData.label then return factionData.label end
-
     return nil
 end
 
 function addon:RefreshFactionLocalizedLabel(factionID)
     if not factionID then return end
-
     for _, expData in pairs(self.renownHierarchy) do
         if expData.factions then
             for _, entry in ipairs(expData.factions) do
                 if entry.factionID == factionID then
                     entry.localizedLabel = ResolveFactionLocalizedName(factionID)
                     self.byWordIndexBuilt = false
-
                     return
                 end
             end
@@ -644,28 +602,25 @@ end
 
 function addon:GetFactionsForExpansion(expKey)
     local expData = self.renownHierarchy[expKey]
-
     return expData and expData.factions or {}
 end
 
 function addon:GetFactionRewardProgress(factionID)
     local cached = self.renownProgressCache[factionID]
     if cached then return cached.owned, cached.total end
+
     local faction = self.renownFactionByID[factionID]
     local decorIds = faction and faction.resolvedDecorIds
 
     if not decorIds or #decorIds == 0 then
         self.renownProgressCache[factionID] = { owned = 0, total = 0 }
-
         return 0, 0
     end
 
     local owned, total = 0, 0
-
     for _, decorId in ipairs(decorIds) do
         if self:ShouldDisplayDecor(decorId) and self:ResolveRecord(decorId) then
             total = total + 1
-
             if self:IsDecorCollected(decorId) then
                 owned = owned + 1
             end
@@ -673,25 +628,22 @@ function addon:GetFactionRewardProgress(factionID)
     end
 
     self.renownProgressCache[factionID] = { owned = owned, total = total }
-
     return owned, total
 end
 
 function addon:GetRenownExpansionProgress(expKey)
     local cached = self.renownExpansionProgressCache[expKey]
     if cached then return cached.owned, cached.total end
+
     local seen = {}
     local owned, total = 0, 0
-
     for _, faction in ipairs(self:GetFactionsForExpansion(expKey)) do
         local decorIds = faction.resolvedDecorIds
-
         if decorIds then
             for _, decorId in ipairs(decorIds) do
                 if not seen[decorId] and self:ShouldDisplayDecor(decorId) and self:ResolveRecord(decorId) then
                     seen[decorId] = true
                     total = total + 1
-
                     if self:IsDecorCollected(decorId) then
                         owned = owned + 1
                     end
@@ -699,19 +651,15 @@ function addon:GetRenownExpansionProgress(expKey)
             end
         end
     end
-
     self.renownExpansionProgressCache[expKey] = { owned = owned, total = total }
-
     return owned, total
 end
 
 function addon:GetRenownFactionCount()
     local count = 0
-
     for _, expData in pairs(self.renownHierarchy) do
         count = count + #expData.factions
     end
-
     return count
 end
 

@@ -1,4 +1,5 @@
 local addonTable = select(2, ...)
+
 addonTable.Designer.Options.pixelStep = 0.5
 local pixelStep = addonTable.Designer.Options.pixelStep
 
@@ -28,6 +29,7 @@ function addonTable.Designer.Options.UpdateWidgetPointsBasic(preview, w, snappin
   local previewRect = {left = left, bottom = bottom, width = width, height = height}
   local widgetCenter = {x = widgetRect.left + widgetRect.width / 2, y = widgetRect.bottom + widgetRect.height / 2}
   local previewCenter = {x = previewRect.left + previewRect.width / 2, y = previewRect.bottom + previewRect.height / 2}
+
   local point, x, y = "", 0, 0
 
   if math.abs(widgetCenter.y - previewCenter.y) < snapping then
@@ -71,6 +73,7 @@ function addonTable.Designer.Options.UpdateWidgetPointsBar(preview, w, snapping,
   local previewCenter = {x = previewRect.left + previewRect.width / 2, y = previewRect.bottom + previewRect.height / 2}
   local previewCutoff1 = {x = previewRect.left + previewRect.width / 3, y = previewRect.bottom + previewRect.height / 3}
   local previewCutoff2 = {x = previewRect.left + previewRect.width * 2 / 3, y = previewRect.bottom + previewRect.height * 2 / 3}
+
   local point, x, y = "", 0, 0
 
   if math.abs(widgetCenter.y - previewCenter.y) < snapping then

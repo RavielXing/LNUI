@@ -1,4 +1,5 @@
 local _, addon = ...
+
 addon.WhatsNewVersions = {
     {
         version = "1.5.0",
@@ -22,6 +23,7 @@ addon.WhatsNewVersions = {
         },
     },
 }
+
 addon.WelcomeFeatures = {
     {
         titleKey = "WELCOME_F1_TITLE",

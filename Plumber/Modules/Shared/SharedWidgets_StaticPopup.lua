@@ -1,13 +1,27 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
+
+
 local CreateKeyChordStringUsingMetaKeyState = CreateKeyChordStringUsingMetaKeyState;
+
+
 local MainFrame;
+
+
 local WHICH_DUMMY = "PLUMBER_SHARED_POPUP_CONTAINER";
+
 local SharedDialogInfo = {
 	text = "",
 	hideOnEscape = true,
+	--OnHide = function(dialog, data)
+		-- InsertedFrame is released by StaticPopup_OnHide, but the dialog is still shown
+		-- Hide the dialog otherwise it will be a blank window
+	--	StaticPopup_Hide(WHICH_DUMMY, data)
+	--end,
 };
+
+
 local StaticPopupMixin = {};
 do
 	function StaticPopupMixin:Close()
@@ -18,6 +32,7 @@ do
 		local widgetWidth = 240;
 		local sidePadding = 8;
 		local offsetY = sidePadding;
+
 		self.Text:ClearAllPoints();
 		self.Text:SetPoint("TOP", self, "TOP", 0, -offsetY);
 		self.Text:SetWidth(widgetWidth);
@@ -31,6 +46,7 @@ do
 			offsetY = offsetY + 24;
 		end
 
+		-- Widgets like checkbox are vertically aligned
 		if self.topWidget and self.widgetSpanY then
 			offsetY = offsetY + 16;
 			self.topWidget:ClearAllPoints();
@@ -38,6 +54,7 @@ do
 			offsetY = offsetY + self.widgetSpanY;
 		end
 
+		-- Red buttons like Confirm/Cancel are horizontally aligned
 		if self.firstButton and self.buttonSpanX then
 			offsetY = offsetY + 16;
 			widgetWidth = math.max(widgetWidth, self.buttonSpanX);
@@ -57,7 +74,6 @@ do
 	function StaticPopupMixin:OnHide()
 		PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE);
 		StaticPopup_Hide(WHICH_DUMMY, self.data);
-
 		if self.onHideCallback then
 			self.onHideCallback(self);
 		end
@@ -66,6 +82,7 @@ do
 	function StaticPopupMixin:OnLoad()
 		self.OnLoad = nil;
 		self:SetScript("OnLoad", nil);
+
 		local EditBoxBorder = addon.CreateNineSliceFrame(self.EditBox, "NineSlice_GenericBox_Border");
 		self.EditBoxBorder = EditBoxBorder;
 		EditBoxBorder:CoverParent(-2);
@@ -73,14 +90,13 @@ do
 		EditBoxBorder:SetUsingParentLevel(true);
 		EditBoxBorder:SetColor(0.5, 0.5, 0.5);
 
+
 		local function CreateCheckbox()
 			return addon.CreateCheckbox(self);
 		end
-
 		self.checkboxPool = API.CreateObjectPool(CreateCheckbox);
 
 		local function UIPanelButton_OnEnter(f)
-
 			if f.onEnterCallback then
 				f.onEnterCallback(f);
 			end
@@ -88,7 +104,6 @@ do
 
 		local function UIPanelButton_OnLeave(f)
 			GameTooltip:Hide();
-
 			if f.onLeaveCallback then
 				f.onLeaveCallback(f);
 			end
@@ -98,11 +113,10 @@ do
 			local f = CreateFrame("Button", nil, self, "UIPanelButtonTemplate");
 			f:SetScript("OnEnter", UIPanelButton_OnEnter);
 			f:SetScript("OnLeave", UIPanelButton_OnLeave);
-
 			return f;
 		end
-
 		self.uiPanelButtonPool = API.CreateObjectPool(CreateUIPanelButton);
+
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 	end
@@ -120,7 +134,6 @@ do
 
 	local function KeyListener_OnKeyDown(self, key)
 		local keys = CreateKeyChordStringUsingMetaKeyState(key);
-
 		if (keys == "CTRL-C" or key == "COMMAND-C") and MainFrame.EditBox:HasFocus() then
 			self:SetScript("OnKeyDown", nil);
 			MainFrame:OnCopySuccess();
@@ -128,7 +141,6 @@ do
 	end
 
 	function StaticPopupMixin:ListenHotkey(state)
-
 		if state then
 			self.KeyListener:SetScript("OnKeyDown", KeyListener_OnKeyDown);
 		else
@@ -137,13 +149,11 @@ do
 	end
 
 	function StaticPopupMixin:OnCopySuccess()
-
 		if not self.copySuccess then
 			self.copySuccess = true;
 			C_Timer.After(0, function()
 				self.copySuccess = nil;
 				self:Close();
-
 				if self.copySuccessMessage then
 					UIErrorsFrame:AddMessage(self.copySuccessMessage, 124/255, 197/255, 118/255, 1.0, 0);
 				end
@@ -154,6 +164,7 @@ do
 	function StaticPopupMixin:Setup(popupInfo)
 		self.identifier = popupInfo.identifier;
 		self.onHideCallback = popupInfo.onHideFunc;
+
 		self:ReleaseAllWidgets();
 
 		if popupInfo.text then
@@ -173,14 +184,12 @@ do
 				button:SetText(v.label);
 				button.onEnterFunc = v.onEnterFunc;
 				button.onLeaveFunc = v.onLeaveFunc;
-				button.onEnterCallback = function(f)
 
+				button.onEnterCallback = function(f)
 					if v.tooltip then
 						GameTooltip:SetOwner(f, "ANCHOR_RIGHT", -4, 0);
-
 						if v.tooltipTitle then
 							GameTooltip:SetText(v.tooltipTitle, 1, 1, 1, 1, true);
-
 							if type(self.tooltip) == "function" then
 								f:AddLine(self.tooltip(), 1, 0.82, 0, true);
 							else
@@ -201,7 +210,6 @@ do
 				if v.onClickFunc then
 					button:SetScript("OnClick", function(f, mouseButton)
 						v.onClickFunc(f, mouseButton);
-
 						if v.closePopup then
 							self:Hide();
 						end
@@ -236,7 +244,6 @@ do
 
 			for _, v in ipairs(popupInfo.widgets) do
 				local widget;
-
 				if v.type == "checkbox" then
 					widget = self.checkboxPool:Acquire();
 					widget:SetData(
@@ -259,7 +266,6 @@ do
 						widget:SetPoint("TOP", bottomWidget, "BOTTOM", 0, -gap);
 						widgetSpanY = widgetSpanY + gap + widget:GetHeight();
 					end
-
 					bottomWidget = widget;
 				end
 			end
@@ -271,6 +277,7 @@ do
 		self:Layout();
 	end
 end
+
 
 local EditBoxMixin = {};
 do
@@ -288,7 +295,6 @@ do
 
 	function EditBoxMixin:UpdateVisual()
 		local a;
-
 		if self:HasFocus() then
 			a = 0.8;
 		elseif self:IsMouseMotionFocus() then
@@ -296,7 +302,6 @@ do
 		else
 			a = 0.4;
 		end
-
 		MainFrame.EditBoxBorder:SetColor(a, a, a);
 	end
 
@@ -307,16 +312,13 @@ do
 
 	function EditBoxMixin:OnEditFocusLost()
 		self:UpdateVisual();
-
 		if self.defaultText then
 			self:SetText(self.defaultText);
 		end
-
 		self:ClearHighlightText();
 	end
 
 	function EditBoxMixin:OnTextChanged(userInput)
-
 		if userInput then
 			self:ClearFocus();
 		end
@@ -324,14 +326,12 @@ do
 
 	function EditBoxMixin:OnEscapePressed()
 		self:ClearFocus();
-
 		if C_Transmog.IsAtTransmogNPC() then
 			MainFrame:Close();
 		end
 	end
 
 	function EditBoxMixin:OnCursorChanged()
-
 		if self:HasFocus() then
 			self:HighlightText();
 		end
@@ -345,6 +345,7 @@ do
 
 	function EditBoxMixin:OnLoad()
 		self.OnLoad = nil;
+
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnShow", self.OnShow);
@@ -356,27 +357,42 @@ do
 	end
 end
 
+
 local function CreatePopup()
 	if MainFrame then return; end
+
 	MainFrame = CreateFrame("Frame", nil, UIParent, "PlumberSharedPopupFrameTemplate");
 	Mixin(MainFrame, StaticPopupMixin);
 	MainFrame:Hide();
 	MainFrame:OnLoad();
+
 	Mixin(MainFrame.EditBox, EditBoxMixin);
 	MainFrame.EditBox:OnLoad();
+
 	StaticPopupDialogs[WHICH_DUMMY] = SharedDialogInfo;
+
+	--[[ -- This one taints, so we instead add our frame as an InsertedFrame in WoW StaticPopup
+	RegisterGameMenuEscHandler(GameMenuEscPriority.Dialog, function()
+		if MainFrame:IsShown() then
+			MainFrame:Hide();
+			return true;
+		end
+	end);
+	--]]
 end
+
 
 local function ShowClipboard(text, copySuccessMessage)
 	CreatePopup();
+
 	MainFrame:ClearAllPoints();
 	MainFrame:ReleaseAllWidgets();
 	MainFrame.identifier = "clipboard";
 	MainFrame.onHideCallback = nil;
+
 	MainFrame.EditBox:Show();
 	MainFrame.EditBox:SetDefaultText(text);
 	local hotkey;
-
 	if IsMacClient and IsMacClient() then
 		hotkey = "Command+C";
 	else
@@ -386,38 +402,43 @@ local function ShowClipboard(text, copySuccessMessage)
 	MainFrame.Text:SetText(L["Press Key To Copy Format"]:format(hotkey));
 	MainFrame.Text:SetTextColor(0.6, 0.6, 0.6);
 	MainFrame.Text:Show();
+
 	MainFrame:Layout();
 	MainFrame:ListenHotkey(true);
 	MainFrame:Show();
+
 	SharedDialogInfo.closeButton = true;
 	SharedDialogInfo.closeButtonIsHide = true;
+
 	StaticPopup_Show(WHICH_DUMMY, nil, nil, nil, MainFrame);
+
 	MainFrame.copySuccessMessage = copySuccessMessage;
 	MainFrame.EditBox:SetFocus();
 end
-
 addon.ShowClipboard = ShowClipboard;
+
 
 local function ShowCustomPopup(popupInfo)
 	CreatePopup();
+
 	MainFrame:ClearAllPoints();
 	MainFrame:Setup(popupInfo);
 	MainFrame:ListenHotkey(false);
 	MainFrame:Show();
+
 	SharedDialogInfo.closeButton = nil;
 	SharedDialogInfo.closeButtonIsHide = nil;
+
 	StaticPopup_Show(WHICH_DUMMY, nil, nil, nil, MainFrame);
 end
-
 addon.ShowCustomPopup = ShowCustomPopup;
 
-local function HideCustomPopup(identifier)
 
+local function HideCustomPopup(identifier)
 	if MainFrame then
 		if (not identifier) or (MainFrame.identifier == identifier) then
 			StaticPopup_Hide(WHICH_DUMMY);
 		end
 	end
 end
-
 addon.HideCustomPopup = HideCustomPopup;

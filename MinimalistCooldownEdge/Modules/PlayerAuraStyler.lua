@@ -2,6 +2,7 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local PlayerAuraStyler = MCE:NewModule("PlayerAuraStyler", "AceEvent-3.0")
+
 local type, pcall, tostring = type, pcall, tostring
 local pairs, select, next = pairs, select, next
 local strfind = string.find
@@ -11,9 +12,11 @@ local RunNextFrame = addon.RunNextFrame
 local RunAfter = addon.RunAfter
 local GetTime = GetTime
 local _G = _G
+
 local IsSecretValue = addon.IsSecretValue
 local CanAccessAllValues = addon.CanAccessAllValues
 local GetParentSafe = addon.GetParentSafe
+
 local CATEGORY = C.Categories.PlayerAura
 local AURA_TYPE = C.PlayerAuraTypes
 local AURA_TYPE_BUFF = AURA_TYPE.Buff
@@ -24,6 +27,7 @@ local PLAYER_UNIT = "player"
 local VEHICLE_UNIT = "vehicle"
 local MAX_PARENT_SCAN_DEPTH = 8
 local SECRET_AURA_REFRESH_INTERVAL = STYLER.SecretAuraRefreshInterval or 0.25
+
 local managedButtons = setmetatable({}, addon.weakMeta)
 local managedAuraTypes = setmetatable({}, addon.weakMeta)
 local hookedButtons = setmetatable({}, addon.weakMeta)
@@ -31,6 +35,7 @@ local assignedAuraTypes = setmetatable({}, addon.weakMeta)
 local originalFontStrings = setmetatable({}, addon.weakMeta)
 local elvuiManagedButtons = setmetatable({}, addon.weakMeta)
 local alphaOverrideGuards = setmetatable({}, addon.weakMeta)
+
 local hooksInstalled = false
 local pendingForceUpdate = false
 local lastSecretAuraRefresh = 0
@@ -45,10 +50,8 @@ end
 
 local function GetAuraRoot(button)
     local current = button
-
     for _ = 1, MAX_PARENT_SCAN_DEPTH do
         if not current then break end
-
         if IsTrackedAuraRoot(current) then
             return current
         end
@@ -60,7 +63,6 @@ local function GetAuraRoot(button)
 end
 
 local function GetAuraTypeFromRoot(root)
-
     if not root then
         return nil
     end
@@ -83,7 +85,6 @@ end
 local function GetConfig()
     local profile = MCE.db and MCE.db.profile
     local categories = profile and profile.categories
-
     return categories and categories[CATEGORY] or nil
 end
 
@@ -93,7 +94,6 @@ end
 
 local function IsAuraTypeEnabled(config, auraType)
     local typeConfig = config and config[auraType]
-
     if auraType == AURA_TYPE_EXTERNAL_DEFENSIVE_BUFFS then
         return type(typeConfig) == "table" and typeConfig.enabled == true
     end
@@ -103,7 +103,6 @@ end
 
 local function GetAuraStyleConfig(config, auraType)
     local typeConfig = config and config[auraType]
-
     if type(typeConfig) == "table" then
         return typeConfig
     end
@@ -116,7 +115,6 @@ local function IsForbidden(frame)
 end
 
 local function CaptureFontStringState(region)
-
     if not region or originalFontStrings[region] then
         return
     end
@@ -135,7 +133,6 @@ local function CaptureFontStringState(region)
 
     if region.GetFont then
         local ok, fontPath, fontSize, fontStyle = pcall(region.GetFont, region)
-
         if ok then
             state.fontPath = fontPath
             state.fontSize = fontSize
@@ -145,7 +142,6 @@ local function CaptureFontStringState(region)
 
     if region.GetTextColor then
         local ok, r, g, b, a = pcall(region.GetTextColor, region)
-
         if ok then
             state.r, state.g, state.b, state.a = r, g, b, a
         end
@@ -153,13 +149,10 @@ local function CaptureFontStringState(region)
 
     if region.GetNumPoints and region.GetPoint then
         local ok, pointCount = pcall(region.GetNumPoints, region)
-
         if ok and type(pointCount) == "number" and pointCount > 0 then
             state.points = {}
-
             for i = 1, pointCount do
                 local pointOk, point, relativeTo, relativePoint, offsetX, offsetY = pcall(region.GetPoint, region, i)
-
                 if pointOk and point then
                     state.points[#state.points + 1] = {
                         point = point,
@@ -178,14 +171,12 @@ end
 
 local function RestoreFontStringState(region)
     local state = region and originalFontStrings[region]
-
     if not state or IsForbidden(region) then
         return
     end
 
     if region.ClearAllPoints and state.points then
         pcall(region.ClearAllPoints, region)
-
         for i = 1, #state.points do
             local point = state.points[i]
             pcall(region.SetPoint, region, point.point, point.relativeTo, point.relativePoint, point.offsetX or 0, point.offsetY or 0)
@@ -226,9 +217,11 @@ end
 
 local function IsSamePoint(region, point, relativeTo, relativePoint, offsetX, offsetY)
     if not region or not region.GetPoint then return false end
+
     local ok, currentPoint, currentRelativeTo, currentRelativePoint, currentOffsetX, currentOffsetY =
         pcall(region.GetPoint, region, 1)
     if not ok then return false end
+
     local compareOk, same = pcall(ComparePoint,
         currentPoint, currentRelativeTo, currentRelativePoint, currentOffsetX, currentOffsetY,
         point, relativeTo, relativePoint, offsetX, offsetY)
@@ -237,7 +230,6 @@ local function IsSamePoint(region, point, relativeTo, relativePoint, offsetX, of
 end
 
 local function CompareFont(fontPath, fontSize, fontStyle, desiredFontPath, desiredFontSize, desiredFontStyle)
-
     if IsSecretValue(fontPath) or IsSecretValue(fontStyle) then
         return false
     end
@@ -255,7 +247,6 @@ local function IsSameFont(fontPath, fontSize, fontStyle, desiredFontPath, desire
 end
 
 local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, fontStyle, color, point, relativePoint, offsetX, offsetY)
-
     if not region or IsForbidden(region) then
         return
     end
@@ -264,7 +255,6 @@ local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, f
 
     if region.GetFont and region.SetFont then
         local ok, currentFontPath, currentFontSize, currentFontStyle = pcall(region.GetFont, region)
-
         if ok and not IsSameFont(currentFontPath, currentFontSize, currentFontStyle, fontPath, fontSize, fontStyle) then
             pcall(region.SetFont, region, fontPath, fontSize, fontStyle)
         end
@@ -276,7 +266,6 @@ local function ApplyFontStringStyle(region, relativeFrame, fontPath, fontSize, f
 
     if point and relativeFrame and region.ClearAllPoints and region.SetPoint then
         relativePoint = relativePoint or point
-
         if not IsSamePoint(region, point, relativeFrame, relativePoint, offsetX or 0, offsetY or 0) then
             local previousChangingPoint = region.changingPoint
             region.changingPoint = true
@@ -289,7 +278,6 @@ end
 
 local function GetPlayerFrameUnit()
     local unit = PlayerFrame and PlayerFrame.unit
-
     if type(unit) ~= "string" or unit == "" or IsSecretValue(unit) then
         return nil
     end
@@ -299,7 +287,6 @@ end
 
 local function GetButtonUnit(button)
     local unit = button and button.unit
-
     if type(unit) == "string" and unit ~= "" and not IsSecretValue(unit) then
         return unit
     end
@@ -310,7 +297,6 @@ end
 local function GetAuraInstanceID(button)
     local info = button and button.buttonInfo
     local auraInstanceID = info and info.auraInstanceID or button and button.deadlyInstanceID
-
     if auraInstanceID then
         return auraInstanceID
     end
@@ -320,13 +306,11 @@ local function GetAuraInstanceID(button)
     end
 
     local filter = button and button.GetFilter and button:GetFilter() or nil
-
     if type(filter) ~= "string" or filter == "" then
         return nil
     end
 
     local ok, auraData = pcall(C_UnitAuras.GetAuraDataByIndex, GetButtonUnit(button), info.index, filter)
-
     if ok and type(auraData) == "table" then
         return MCE:SafeTableGet(auraData, "auraInstanceID")
     end
@@ -336,13 +320,11 @@ end
 
 local function GetAuraDurationObject(button)
     local auraInstanceID = GetAuraInstanceID(button)
-
     if not auraInstanceID then
         return nil
     end
 
     local ok, durationObject = pcall(C_UnitAuras.GetAuraDuration, GetButtonUnit(button), auraInstanceID)
-
     if ok and durationObject then
         return durationObject
     end
@@ -351,7 +333,6 @@ local function GetAuraDurationObject(button)
 end
 
 local function HideFontString(region)
-
     if not region or IsForbidden(region) then
         return
     end
@@ -359,32 +340,26 @@ local function HideFontString(region)
     if region.SetText then
         pcall(region.SetText, region, "")
     end
-
     if region.SetAlpha then
         pcall(region.SetAlpha, region, 0)
     end
-
     if region.Hide then
         pcall(region.Hide, region)
     end
 end
 
 local function IsFontString(region)
-
     if not (region and region.GetObjectType) then
         return false
     end
 
     local ok, objectType = pcall(region.GetObjectType, region)
-
     return ok and objectType == "FontString"
 end
 
 local function HideFontStringRegions(...)
-
     for i = 1, select("#", ...) do
         local region = select(i, ...)
-
         if IsFontString(region) then
             HideFontString(region)
         end
@@ -396,7 +371,6 @@ local function HideCooldownFontStrings(cooldown)
 end
 
 local function SuppressSwipeCooldownText(cooldown)
-
     if not cooldown or IsForbidden(cooldown) then
         return
     end
@@ -411,7 +385,6 @@ local function SuppressSwipeCooldownText(cooldown)
 
     if cooldown.GetCountdownFontString then
         local ok, countdownText = pcall(cooldown.GetCountdownFontString, cooldown)
-
         if ok then
             HideFontString(countdownText)
         end
@@ -423,20 +396,18 @@ local function SuppressSwipeCooldownText(cooldown)
 end
 
 local function ApplyAuraDurationObject(cooldown, button)
-
     if not (cooldown and cooldown.SetCooldownFromDurationObject) then
         return false
     end
 
     SuppressSwipeCooldownText(cooldown)
-    local durationObject = GetAuraDurationObject(button)
 
+    local durationObject = GetAuraDurationObject(button)
     if not durationObject then
         return false
     end
 
     local ok = pcall(cooldown.SetCooldownFromDurationObject, cooldown, durationObject)
-
     if not ok then
         return false
     end
@@ -444,7 +415,6 @@ local function ApplyAuraDurationObject(cooldown, button)
     cooldown.MCEPlayerAuraSignature = nil
     SuppressSwipeCooldownText(cooldown)
     cooldown:Show()
-
     return true
 end
 
@@ -453,7 +423,6 @@ local function IsConsolidatedBuffButton(button)
 end
 
 local function IsPlayerAuraButton(button)
-
     if not button or IsForbidden(button) or IsConsolidatedBuffButton(button) then
         return false
     end
@@ -466,7 +435,6 @@ local function IsPlayerAuraButton(button)
 end
 
 local function GetPlayerAuraButtonType(button)
-
     if not IsPlayerAuraButton(button) then
         return nil
     end
@@ -479,18 +447,15 @@ local function GetPlayerAuraButtonType(button)
     end
 
     local auraType = GetAuraTypeFromRoot(GetAuraRoot(button))
-
     if auraType then
         return auraType
     end
 
     local filter = button.GetFilter and button:GetFilter() or nil
-
     if type(filter) == "string" then
         if strfind(filter, "HARMFUL", 1, true) then
             return AURA_TYPE_DEBUFF
         end
-
         if strfind(filter, "HELPFUL", 1, true) then
             return AURA_TYPE_BUFF
         end
@@ -500,13 +465,11 @@ local function GetPlayerAuraButtonType(button)
 end
 
 local function GetDurationPoint(button, config)
-
     if config and config.timerInsideIcon == true then
         return "CENTER", "CENTER"
     end
 
     local container = GetParentSafe(button)
-
     if container and container.isHorizontal ~= nil then
         if container.isHorizontal then
             return container.addIconsToTop and "BOTTOM" or "TOP",
@@ -522,29 +485,23 @@ end
 
 local function GetSwipeShadeAlpha(config)
     local alphaPercent = config and config.swipeAlpha
-
     if type(alphaPercent) ~= "number" then
         alphaPercent = STYLER.DefaultSwipeAlpha
     end
-
     if alphaPercent < STYLER.AlphaPercentMin then
         alphaPercent = STYLER.AlphaPercentMin
     elseif alphaPercent > STYLER.AlphaPercentMax then
         alphaPercent = STYLER.AlphaPercentMax
     end
-
     return alphaPercent / STYLER.AlphaPercentMax
 end
 
 local function EnsureSwipeCooldown(button)
     local cooldown = button and button.MCEPlayerAuraCooldown
-
     if cooldown then
         SuppressSwipeCooldownText(cooldown)
-
         return cooldown
     end
-
     if not (button and button.Icon and CreateFrame) then
         return cooldown
     end
@@ -556,7 +513,6 @@ local function EnsureSwipeCooldown(button)
     if cooldown.SetFrameStrata and button.GetFrameStrata then
         cooldown:SetFrameStrata(button:GetFrameStrata())
     end
-
     if cooldown.SetFrameLevel and button.GetFrameLevel then
         cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
     end
@@ -564,18 +520,15 @@ local function EnsureSwipeCooldown(button)
     if cooldown.SetHideCountdownNumbers then
         pcall(cooldown.SetHideCountdownNumbers, cooldown, true)
     end
-
     if cooldown.SetDrawBling then
         pcall(cooldown.SetDrawBling, cooldown, false)
     end
-
     if cooldown.SetReverse then
         pcall(cooldown.SetReverse, cooldown, true)
     end
 
     cooldown:Hide()
     button.MCEPlayerAuraCooldown = cooldown
-
     return cooldown
 end
 
@@ -588,13 +541,11 @@ local function BuildSwipeSignature(info)
     end
 
     local timeMod = info.timeMod or 1
-
     return tostring(info.auraInstanceID or info.ID or "") .. ":" .. expirationTime .. ":" .. duration .. ":" .. timeMod
 end
 
 local function GetSwipeSignature(button)
     local info = button and button.buttonInfo
-
     if type(info) ~= "table" then
         return nil
     end
@@ -617,17 +568,18 @@ local function SyncSwipeCooldown(button, config)
 
     if not wantsSwipe or button.isExample then
         if cooldown then cooldown:Hide() end
-
         return
     end
 
     cooldown = EnsureSwipeCooldown(button)
     if not cooldown then return end
     SuppressSwipeCooldownText(cooldown)
+
     local alpha = GetSwipeShadeAlpha(config)
     local reverseSwipe = config.reverseSwipe ~= false
     local drawSwipe = config.drawSwipe ~= false
     local edgeEnabled = config.edgeEnabled == true
+
     if cooldown.MCELastDrawSwipe ~= drawSwipe
         or cooldown.MCELastEdgeEnabled ~= edgeEnabled
         or cooldown.MCELastEdgeScale ~= config.edgeScale
@@ -636,23 +588,18 @@ local function SyncSwipeCooldown(button, config)
         if cooldown.SetDrawSwipe then
             pcall(cooldown.SetDrawSwipe, cooldown, drawSwipe)
         end
-
         if cooldown.SetDrawEdge then
             pcall(cooldown.SetDrawEdge, cooldown, edgeEnabled)
         end
-
         if cooldown.SetEdgeScale and config.edgeScale then
             pcall(cooldown.SetEdgeScale, cooldown, config.edgeScale)
         end
-
         if cooldown.SetReverse then
             pcall(cooldown.SetReverse, cooldown, reverseSwipe)
         end
-
         if cooldown.SetSwipeColor then
             pcall(cooldown.SetSwipeColor, cooldown, 0, 0, 0, alpha)
         end
-
         cooldown.MCELastDrawSwipe = drawSwipe
         cooldown.MCELastEdgeEnabled = edgeEnabled
         cooldown.MCELastEdgeScale = config.edgeScale
@@ -665,11 +612,9 @@ local function SyncSwipeCooldown(button, config)
     end
 
     local signature = GetSwipeSignature(button)
-
     if not signature then
         cooldown:Hide()
         cooldown.MCEPlayerAuraSignature = nil
-
         return
     end
 
@@ -684,7 +629,6 @@ end
 
 local function GetVisibleAuraCount(button, countRegion)
     local count = button.buttonInfo and button.buttonInfo.count
-
     if type(count) == "number" and CanAccessAllValues(count) then
         return count
     end
@@ -694,13 +638,11 @@ local function GetVisibleAuraCount(button, countRegion)
     end
 
     local ok, text = pcall(countRegion.GetText, countRegion)
-
     if not ok then
         return nil
     end
 
     text = MCE:GetNonSecretString(text)
-
     if not text then
         return nil
     end
@@ -710,7 +652,6 @@ end
 
 local function RestoreButton(button)
     addon.WatchTextFit(button, false)
-
     if not managedButtons[button] then
         return
     end
@@ -724,7 +665,6 @@ local function RestoreButton(button)
         RestoreFontStringState(button.Count)
         button.Count:SetAlpha(1)
         local count = GetVisibleAuraCount(button, button.Count)
-
         if type(count) == "number" and count > 1 then
             button.Count:Show()
         end
@@ -753,11 +693,11 @@ local function StyleDuration(button, config)
         CaptureFontStringState(duration)
         duration:SetAlpha(0)
         duration:Hide()
-
         return
     end
 
     duration:SetAlpha(1)
+
     local point, relativePoint = GetDurationPoint(button, config)
     ApplyFontStringStyle(
         duration,
@@ -776,17 +716,16 @@ end
 local function StyleCount(button, config)
     local countRegion = button.Count
     if not countRegion then return end
+
     CaptureFontStringState(countRegion)
 
     if config.hideStackText then
         countRegion:SetAlpha(0)
         countRegion:Hide()
-
         return
     end
 
     local count = GetVisibleAuraCount(button, countRegion)
-
     if type(count) == "number" and count > 1 then
         countRegion:SetAlpha(1)
         countRegion:Show()
@@ -810,21 +749,18 @@ local function StyleCount(button, config)
 end
 
 local function RefreshDurationAfterAuraUpdate(button)
-
     if not managedButtons[button] then
         return
     end
 
     local auraType = managedAuraTypes[button]
     local config = GetConfig()
-
     if not IsConfigEnabled(config) or not IsAuraTypeEnabled(config, auraType) then
         return
     end
 
     local styleConfig = GetAuraStyleConfig(config, auraType)
     local duration = button and button.Duration
-
     if not duration or IsForbidden(duration) then
         return
     end
@@ -832,19 +768,16 @@ local function RefreshDurationAfterAuraUpdate(button)
     if styleConfig.hideCountdownNumbers then
         duration:SetAlpha(0)
         duration:Hide()
-
         return
     end
 
     local color = styleConfig.textColor
-
     if color and duration.SetTextColor then
         duration:SetTextColor(color.r, color.g, color.b, color.a or 1)
     end
 end
 
 local function EnforceUnfadedAlpha(button, alpha)
-
     if IsSecretValue(alpha) or not CanAccessAllValues(alpha) then
         return
     end
@@ -854,7 +787,6 @@ local function EnforceUnfadedAlpha(button, alpha)
     end
 
     local config = GetConfig()
-
     if not (config and config.disableFading) then
         return
     end
@@ -866,24 +798,21 @@ end
 
 function PlayerAuraStyler:StyleAuraButton(button)
     local auraType = GetPlayerAuraButtonType(button)
-
     if not auraType then
         RestoreButton(button)
-
         return
     end
 
     local config = GetConfig()
-
     if not IsConfigEnabled(config) or not IsAuraTypeEnabled(config, auraType) then
         RestoreButton(button)
-
         return
     end
 
     local styleConfig = GetAuraStyleConfig(config, auraType)
     managedButtons[button] = true
     managedAuraTypes[button] = auraType
+
     StyleDuration(button, styleConfig)
     StyleCount(button, styleConfig)
     SyncSwipeCooldown(button, styleConfig)
@@ -894,7 +823,6 @@ function PlayerAuraStyler:StyleAuraButton(button)
 end
 
 local function HookButton(button)
-
     if hookedButtons[button] or not IsPlayerAuraButton(button) then
         return
     end
@@ -925,11 +853,10 @@ local function HookButton(button)
 end
 
 local function ForEachKnownAuraButton(callback)
-
     local function ScanAuraFrames(auraFrames, auraType)
         if type(auraFrames) ~= "table" then return end
-        local index = 1
 
+        local index = 1
         while true do
             local button = MCE:SafeTableGet(auraFrames, index)
             if not button then return end
@@ -938,7 +865,6 @@ local function ForEachKnownAuraButton(callback)
                 assignedAuraTypes[button] = auraType
                 callback(button)
             end
-
             index = index + 1
         end
     end
@@ -950,12 +876,13 @@ local function ForEachKnownAuraButton(callback)
     ScanRoot(BuffFrame, AURA_TYPE_BUFF)
     ScanRoot(DebuffFrame, AURA_TYPE_DEBUFF)
     ScanRoot(ExternalDefensivesFrame, AURA_TYPE_EXTERNAL_DEFENSIVE_BUFFS)
+
     local consolidated = MCE:SafeTableGet(BuffFrame, "ConsolidatedBuffs")
     local tooltip = MCE:SafeTableGet(consolidated, "Tooltip")
     local tooltipAuras = MCE:SafeTableGet(tooltip, "Auras")
     ScanAuraFrames(MCE:SafeTableGet(tooltipAuras, "auraFrames"), AURA_TYPE_BUFF)
-    local deadlyDebuff = MCE:SafeTableGet(DeadlyDebuffFrame, "Debuff")
 
+    local deadlyDebuff = MCE:SafeTableGet(DeadlyDebuffFrame, "Debuff")
     if MCE:CanUseFrameAsTableKey(deadlyDebuff) then
         assignedAuraTypes[deadlyDebuff] = AURA_TYPE_DEBUFF
         callback(deadlyDebuff)
@@ -967,10 +894,10 @@ function PlayerAuraStyler:HookKnownButtons()
 end
 
 local ELVUI_AURA_HEADER_NAMES = { "ElvUIPlayerBuffs", "ElvUIPlayerDebuffs" }
+
 local ELVUI_EDGE_TEXTURE = "Interface\\Cooldown\\edge"
 
 local function IsElvUIPlayerAuraActive()
-
     if not (MCE:IsElvUIAvailable() and MCE:IsElvUIAdapterEnabled()) then
         return false
     end
@@ -980,21 +907,17 @@ end
 
 local function GetElvUIAuraType(button)
     local auraType = button and button.auraType
-
     if auraType == "buffs" then
         return AURA_TYPE_BUFF
     end
-
     if auraType == "debuffs" then
         return AURA_TYPE_DEBUFF
     end
 
     local filter = button and button.filter
-
     if filter == "HELPFUL" then
         return AURA_TYPE_BUFF
     end
-
     if filter == "HARMFUL" then
         return AURA_TYPE_DEBUFF
     end
@@ -1003,14 +926,12 @@ local function GetElvUIAuraType(button)
 end
 
 local function GetCooldownCountdownFontString(cooldown)
-
     if not cooldown or IsForbidden(cooldown) then
         return nil
     end
 
     if cooldown.GetCountdownFontString then
         local ok, fontString = pcall(cooldown.GetCountdownFontString, cooldown)
-
         if ok and IsFontString(fontString) and not IsForbidden(fontString) then
             return fontString
         end
@@ -1020,11 +941,9 @@ local function GetCooldownCountdownFontString(cooldown)
         local ok, regions = pcall(function()
             return { cooldown:GetRegions() }
         end)
-
         if ok and type(regions) == "table" then
             for i = 1, #regions do
                 local region = regions[i]
-
                 if IsFontString(region) and not IsForbidden(region) then
                     return region
                 end
@@ -1041,6 +960,7 @@ local function ApplyElvUISwipe(cooldown, config)
     local reverseSwipe = config.reverseSwipe ~= false
     local edgeScale = config.edgeScale
     local alpha = GetSwipeShadeAlpha(config)
+
     local signature = tostring(drawSwipe)
         .. ":" .. tostring(edgeEnabled)
         .. ":" .. tostring(edgeScale or "")
@@ -1054,7 +974,6 @@ local function ApplyElvUISwipe(cooldown, config)
     if cooldown.SetDrawSwipe then
         pcall(cooldown.SetDrawSwipe, cooldown, drawSwipe)
     end
-
     if drawSwipe and cooldown.SetSwipeColor then
         pcall(cooldown.SetSwipeColor, cooldown, 0, 0, 0, alpha)
     end
@@ -1062,12 +981,10 @@ local function ApplyElvUISwipe(cooldown, config)
     if cooldown.SetDrawEdge then
         pcall(cooldown.SetDrawEdge, cooldown, edgeEnabled)
     end
-
     if edgeEnabled then
         if cooldown.SetEdgeTexture then
             pcall(cooldown.SetEdgeTexture, cooldown, ELVUI_EDGE_TEXTURE)
         end
-
         if edgeScale and cooldown.SetEdgeScale then
             pcall(cooldown.SetEdgeScale, cooldown, edgeScale)
         end
@@ -1081,7 +998,6 @@ local function ApplyElvUISwipe(cooldown, config)
 end
 
 local function ResetElvUISwipe(cooldown)
-
     if not cooldown or not cooldown.MCEElvUISwipeSignature then
         return
     end
@@ -1089,7 +1005,6 @@ local function ResetElvUISwipe(cooldown)
     if cooldown.SetDrawSwipe then
         pcall(cooldown.SetDrawSwipe, cooldown, false)
     end
-
     if cooldown.SetDrawEdge then
         pcall(cooldown.SetDrawEdge, cooldown, false)
     end
@@ -1099,28 +1014,24 @@ end
 
 local function RestoreElvUIButton(button)
     addon.WatchTextFit(button, false)
-
     if not elvuiManagedButtons[button] then
         return
     end
 
     local cooldown = button.cooldown
-
     if cooldown then
         if cooldown.MCEElvUIHidNumbers then
             if cooldown.SetHideCountdownNumbers then
                 pcall(cooldown.SetHideCountdownNumbers, cooldown, false)
             end
-
             cooldown.MCEElvUIHidNumbers = nil
         end
 
         ResetElvUISwipe(cooldown)
-        local fontString = GetCooldownCountdownFontString(cooldown)
 
+        local fontString = GetCooldownCountdownFontString(cooldown)
         if fontString then
             RestoreFontStringState(fontString)
-
             if fontString.SetAlpha then
                 pcall(fontString.SetAlpha, fontString, 1)
             end
@@ -1131,56 +1042,47 @@ local function RestoreElvUIButton(button)
 end
 
 local StyleElvUIAuraButton
-
 local function RestyleFittedElvUIAura(button)
     StyleElvUIAuraButton(button)
 end
 
 StyleElvUIAuraButton = function(button)
-
     if not button or IsForbidden(button) then
         return true
     end
 
     if not IsElvUIPlayerAuraActive() then
         RestoreElvUIButton(button)
-
         return true
     end
 
     local cooldown = button.cooldown
-
     if not cooldown or IsForbidden(cooldown) then
         return true
     end
 
     local auraType = GetElvUIAuraType(button)
-
     if not auraType then
         RestoreElvUIButton(button)
-
         return true
     end
 
     local config = GetConfig()
-
     if not IsConfigEnabled(config) or not IsAuraTypeEnabled(config, auraType) then
         RestoreElvUIButton(button)
-
         return true
     end
 
     local styleConfig = GetAuraStyleConfig(config, auraType)
     elvuiManagedButtons[button] = true
+
     ApplyElvUISwipe(cooldown, styleConfig)
 
     if styleConfig.hideCountdownNumbers then
         if cooldown.SetHideCountdownNumbers then
             pcall(cooldown.SetHideCountdownNumbers, cooldown, true)
         end
-
         cooldown.MCEElvUIHidNumbers = true
-
         return true
     end
 
@@ -1188,17 +1090,16 @@ StyleElvUIAuraButton = function(button)
         if cooldown.SetHideCountdownNumbers then
             pcall(cooldown.SetHideCountdownNumbers, cooldown, false)
         end
-
         cooldown.MCEElvUIHidNumbers = nil
     end
 
     local fontString = GetCooldownCountdownFontString(cooldown)
-
     if not fontString then
         return false
     end
 
     fontString:SetAlpha(1)
+
     ApplyFontStringStyle(
         fontString,
         cooldown,
@@ -1211,13 +1112,12 @@ StyleElvUIAuraButton = function(button)
         "CENTER",
         styleConfig.textOffsetX or 0,
         styleConfig.textOffsetY or 0)
-    addon.WatchTextFit(button, styleConfig.fitTextToFrame == true, RestyleFittedElvUIAura)
 
+    addon.WatchTextFit(button, styleConfig.fitTextToFrame == true, RestyleFittedElvUIAura)
     return true
 end
 
 local function StyleElvUIAuraButtonSoon(button)
-
     if not StyleElvUIAuraButton(button) then
         RunAfter(0.05, function()
             StyleElvUIAuraButton(button)
@@ -1228,7 +1128,6 @@ end
 local function GetElvUIAurasModule()
     local engine = _G.ElvUI
     local E = type(engine) == "table" and engine[1] or nil
-
     if type(E) ~= "table" then
         return nil
     end
@@ -1237,19 +1136,16 @@ local function GetElvUIAurasModule()
 end
 
 local function InstallElvUIAurasHooks()
-
     if elvuiAurasHooked then
         return
     end
 
     local A = GetElvUIAurasModule()
-
     if type(A) ~= "table" or type(A.UpdateButton) ~= "function" then
         return
     end
 
     hooksecurefunc(A, "UpdateButton", function(_, button)
-
         if button and button.cooldown then
             StyleElvUIAuraButtonSoon(button)
         end
@@ -1259,16 +1155,12 @@ local function InstallElvUIAurasHooks()
 end
 
 local function ForEachElvUIAuraButton(callback)
-
     for h = 1, #ELVUI_AURA_HEADER_NAMES do
         local header = _G[ELVUI_AURA_HEADER_NAMES[h]]
-
         if header and not IsForbidden(header) and header.GetChildren then
             local children = { header:GetChildren() }
-
             for i = 1, #children do
                 local button = children[i]
-
                 if button and not IsForbidden(button) and button.cooldown and button.auraType then
                     callback(button)
                 end
@@ -1278,23 +1170,21 @@ local function ForEachElvUIAuraButton(callback)
 end
 
 function PlayerAuraStyler:UpdateElvUIPlayerAuras()
-
     if not IsElvUIPlayerAuraActive() then
         for button in pairs(elvuiManagedButtons) do
             RestoreElvUIButton(button)
         end
-
         return
     end
 
     InstallElvUIAurasHooks()
+
     ForEachElvUIAuraButton(function(button)
         StyleElvUIAuraButton(button)
     end)
 end
 
 function PlayerAuraStyler:InstallMixinHooks()
-
     if hooksInstalled or type(AuraButtonMixin) ~= "table" then
         return hooksInstalled
     end
@@ -1307,12 +1197,10 @@ function PlayerAuraStyler:InstallMixinHooks()
     end
 
     hooksInstalled = true
-
     return true
 end
 
 function PlayerAuraStyler:ScheduleForceUpdate()
-
     if pendingForceUpdate then
         return
     end
@@ -1330,6 +1218,7 @@ end
 
 function PlayerAuraStyler:ForceUpdateAll()
     self:InstallMixinHooks()
+
     local config = GetConfig()
     local enabled = IsConfigEnabled(config)
 
@@ -1361,17 +1250,14 @@ function PlayerAuraStyler:PLAYER_ENTERING_WORLD()
 end
 
 function PlayerAuraStyler:UNIT_AURA(unit)
-
     if type(unit) ~= "string" or IsSecretValue(unit) then
         local now = GetTime()
-
         if now - lastSecretAuraRefresh < SECRET_AURA_REFRESH_INTERVAL then
             return
         end
 
         lastSecretAuraRefresh = now
         self:ScheduleForceUpdate()
-
         return
     end
 
@@ -1388,7 +1274,6 @@ function PlayerAuraStyler:OnEnable()
 end
 
 function PlayerAuraStyler:OnDisable()
-
     for button in pairs(managedButtons) do
         RestoreButton(button)
     end

@@ -1,9 +1,10 @@
 local addonName, Cell = ...
 local F = Cell.funcs
+
 Cell.defaults.appearance = {
     ["scale"] = 1,
     ["strata"] = "MEDIUM",
-    ["accentColor"] = {"class_color", {1, 0.26667, 0.4}}, 
+    ["accentColor"] = {"class_color", {1, 0.26667, 0.4}}, -- FF4466
     ["optionsFontSizeOffset"] = 0,
     ["useGameFont"] = true,
     ["texture"] = "Cell ".._G.DEFAULT,--lnui
@@ -22,7 +23,7 @@ Cell.defaults.appearance = {
         ["animation"] = "duration",
         ["durationRoundUp"] = false,
         ["durationDecimal"] = 0,
-        ["durationTimeFormat"] = "mmss", 
+        ["durationTimeFormat"] = "mmss", -- fix from MiliUI: "minutes" | "mmss" (RaidFrames/AuraContainerCore.lua)
         ["durationColorEnabled"] = false,
         ["durationColors"] = {{0,1,0}, {1,1,0,0.5}, {1,0,0,3}},
     },
@@ -37,8 +38,11 @@ Cell.defaults.appearance = {
     ["overshield"] = {not (Cell.isTBC or Cell.isVanilla), {1, 1, 1, 1}},
     ["overshieldReverseFill"] = true,
     ["overshieldGlowReverse"] = false,
+    -- fix from MiliUI: max health reduction -- shorten the bar by the lost share, paint the rest.
+    -- Retail only (the API does not exist elsewhere). Existing saves get it from Core.lua.
     ["maxHealthLoss"] = {Cell.isRetail and true or false, {0.4, 0.05, 0.05, 1}},
 }
+
 local buttonStyleIndices = {
     "texture",
     "barColor",
@@ -67,7 +71,6 @@ local buttonStyleIndices = {
 }
 
 function F.ResetButtonStyle()
-
     for _, index in pairs(buttonStyleIndices) do
         if type(Cell.defaults.appearance[index]) == "table" then
             CellDB["appearance"][index] = F.Copy(Cell.defaults.appearance[index])

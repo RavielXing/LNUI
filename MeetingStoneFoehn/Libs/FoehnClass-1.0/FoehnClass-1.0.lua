@@ -72,7 +72,9 @@ FoehnClass-1.0：给插件用的单继承类库。普通 Lua 表和暴雪控件�
   row:SetCallback('OnPick', function(self, i) print(i) end)
   row:Fire('OnPick', 3)
 --]]
+
 local MAJOR, MINOR = 'FoehnClass-1.0', 1
+
 -- 报错文字
 local ERR_USAGE_NEW = 'Usage: Class:New(name[, super])'
 local ERR_USAGE_ISCLASS = 'Usage: Class:IsClass(value)'
@@ -85,17 +87,19 @@ local ERR_BIND_SELF = "bad argument #self to 'Bind' (class expected)"
 local ERR_NO_SUPER = 'this class not have a super class'
 local ERR_SUPERCALL_METHOD = "bad argument #1 to 'SuperCall' (string expected, got %s)"
 local ERR_SUPERCALL_MISSING = "attempt to call global '%s' (a nil value)"
+
 -- error() 的层数：报到调用这个库函数的那一行
 local LEVEL_CALLER = 2
 -- super 解析出错：解析函数(1) <- Class:New(2) <- 建类的人(3) <- 再往上一层(4)。
 -- 业务都是经 NewClass / UI:NewClass 再转一手调到 New 的，报到第 4 层才落在业务文件里
 local LEVEL_SUPER_RESOLVE = 4
+
 -- '类型' 或 '类型.模板'
 local SUPER_STRING_PATTERN = '^(%a+)%.?([%w_]*)$'
 -- SuperCall 调这个方法而第一个参数是 nil 时，改传空串：让 SuperCall('SetText') 等于清空文字
 local SETTEXT_METHOD = 'SetText'
-local Class = LibStub:NewLibrary(MAJOR, MINOR)
 
+local Class = LibStub:NewLibrary(MAJOR, MINOR)
 if not Class then
     return
 end
@@ -104,10 +108,12 @@ local error, pcall, type, pairs, rawget, setmetatable, xpcall = error, pcall, ty
 local format = string.format
 local geterrorhandler = geterrorhandler
 local CreateFrame = CreateFrame
+
 -- 这几张表挂在库对象上：以后同名库升版本时接着用，已登记的类和已建的控件基类都不丢
 Class.Object = Class.Object or {}
 Class._uiBases = Class._uiBases or {}
 Class._registries = Class._registries or {}
+
 local Object = Class.Object
 -- 升版本重跑本文件时先清空，下面重新填，免得留着上个版本才有的方法
 for key in pairs(Object) do
@@ -121,134 +127,111 @@ end
 
 -- xpcall 成功就原样返回回调的返回值，失败什么都不返回
 local function passResults(ok, ...)
-
     if ok then
         return ...
     end
 end
 
 local function copyObjectMethods(class)
-
     for key, method in pairs(Object) do
         class[key] = method
     end
 end
 
+-----------------------------------------------------------------------
 -- 判定
+-----------------------------------------------------------------------
+
 -- 局部变量名 _Meta 会出现在“对 nil/数字取下标”之类的 Lua 报错文字里，跟字段名保持一致
 local function isClass(value)
-
     if type(value) ~= 'table' then
         return false
     end
-
     local _Meta = rawget(value, '_Meta')
-
     if not _Meta then
         return false
     end
-
     return _Meta.__type == value
 end
 
 local function isObject(value)
-
     if type(value) ~= 'table' then
         return false
     end
-
     -- 类表自己身上有 _Meta，实例只能经元表读到
     if rawget(value, '_Meta') then
         return false
     end
-
     local _Meta = value._Meta
-
     if not _Meta then
         return false
     end
-
     return isClass(_Meta.__type)
 end
 
 local function isWidget(value)
-
     if type(value) ~= 'table' then
         return false
     end
-
     return value.GetObjectType and type(rawget(value, 0)) == 'userdata' or false
 end
 
 function Class:IsClass(value)
-
     if self ~= Class then
         error(ERR_USAGE_ISCLASS, LEVEL_CALLER)
     end
-
     return isClass(value)
 end
 
 function Class:IsObject(value)
-
     if self ~= Class then
         error(ERR_USAGE_ISOBJECT, LEVEL_CALLER)
     end
-
     return isObject(value)
 end
 
 function Class:IsWidget(value)
-
     if self ~= Class then
         error(ERR_USAGE_ISWIDGET, LEVEL_CALLER)
     end
-
     return isWidget(value)
 end
 
 -- 报错文字故意跟 IsClass 一样，是对外约定的一部分
 function Class:IsUIClass(value)
-
     if self ~= Class then
         error(ERR_USAGE_ISCLASS, LEVEL_CALLER)
     end
-
     if type(value) ~= 'table' then
         return false
     end
-
     local _Meta = rawget(value, '_Meta')
-
     if not _Meta then
         return false
     end
-
     return _Meta.__ui
 end
 
+-----------------------------------------------------------------------
 -- 实例
+-----------------------------------------------------------------------
+
 -- 先递归到最顶层祖先，回来的路上依次调各类自己的 Constructor，所以父类先于子类构造
 local function construct(class, object, ...)
-
     if not class then
         return
     end
-
     construct(class:GetSuper(), object, ...)
     local ctor = rawget(class, 'Constructor')
-
     if type(ctor) == 'function' then
         ctor(object, ...)
     end
-
     return object
 end
 
 local function instantiate(meta)
     local widgetType = meta.__ui
     local object
-
     if not widgetType then
         object = {}
     else
@@ -261,30 +244,24 @@ local function instantiate(meta)
             object = CreateFrame(widgetType, nil, nil, meta.__inherit)
         end
     end
-
     return setmetatable(object, meta)
 end
 
 function Object:New(...)
-
     if not isClass(self) then
         error(ERR_NEW_SELF, LEVEL_CALLER)
     end
-
     return construct(self, instantiate(self._Meta), ...)
 end
 
 function Object:Bind(object, ...)
-
     if not isClass(self) then
         error(ERR_BIND_SELF, LEVEL_CALLER)
     end
-
     -- 控件的构造参数要跟 New 出来的一样，第一个是父框
     if isWidget(object) then
         return construct(self, setmetatable(object, self._Meta), object:GetParent(), ...)
     end
-
     return construct(self, setmetatable(object, self._Meta), ...)
 end
 
@@ -301,21 +278,16 @@ function Object:GetInherit()
 end
 
 function Object:IsType(class)
-
     if not self.GetType then
         return false
     end
-
     if not isClass(class) then
         return false
     end
-
     if self:GetType() == class then
         return true
     end
-
     local super = self:GetSuper()
-
     return super and super:IsType(class) or false
 end
 
@@ -324,7 +296,6 @@ function Object:IsInstance(object)
 end
 
 function Object:SetCallback(name, func)
-
     if type(func) == 'function' then
         self.events = self.events or {}
         self.events[name] = func
@@ -337,7 +308,6 @@ function Object:Fire(name, ...)
     if not self.events then
         return
     end
-
     local handler = self.events[name]
     -- events 表别人也能直接写，存进去的不是函数就当没有
     if handler and type(handler) == 'function' then
@@ -349,40 +319,35 @@ end
 -- 找到链上第一个真正不同的版本再调，不然会自己调自己
 function Object:SuperCall(method, ...)
     local super = self:GetSuper()
-
     if not super then
         error(ERR_NO_SUPER, LEVEL_CALLER)
     end
-
     if type(method) ~= 'string' then
         error(format(ERR_SUPERCALL_METHOD, type(method)), LEVEL_CALLER)
     end
-
     if type(super[method]) ~= 'function' then
         error(format(ERR_SUPERCALL_MISSING, method), LEVEL_CALLER)
     end
 
     local own = self[method]
-
     repeat
         local candidate = super[method]
-
         if candidate ~= own then
             if method == SETTEXT_METHOD and (...) == nil then
                 return candidate(self, '')
             end
-
             return candidate(self, ...)
         end
-
         super = super:GetSuper()
     until not super
 end
 
+-----------------------------------------------------------------------
 -- 类
+-----------------------------------------------------------------------
+
 -- 控件基类的构造：第一个构造参数是控件且不是当前父框，就把实例挂过去
 local function attachToParent(object, parent)
-
     if isWidget(parent) and object:GetParent() ~= parent then
         object:SetParent(parent)
     end
@@ -392,54 +357,45 @@ end
 local uiBases = setmetatable(Class._uiBases, {
     __index = function(cache, widgetType)
         local ok, base = pcall(CreateFrame, widgetType)
-
         if not ok then
             cache[widgetType] = false
-
             return false
         end
-
         base._Meta = {__index = base, __type = base, __ui = widgetType}
         base:Hide()
         base.Constructor = attachToParent
         copyObjectMethods(base)
         cache[widgetType] = base
-
         return base
     end,
 })
+
 -- 局部变量名 objType 会出现在串格式不符时的 Lua 报错文字里，保持这个名字
 local function resolveSuper(_, super)
-
     if type(super) == 'string' then
         local objType, template = super:match(SUPER_STRING_PATTERN)
         local base = uiBases[objType:lower()]
-
         if not base then
             error(format(ERR_NOT_WIDGET_TYPE, super), LEVEL_SUPER_RESOLVE)
         end
-
         return base, template ~= '' and template or nil
     elseif isClass(super) then
         return super, super._Meta.__inherit
     elseif not super then
         return
     end
-
     error(ERR_BAD_SUPER, LEVEL_SUPER_RESOLVE)
 end
 
 Class.SuperHelper = resolveSuper
+
 -- 从最顶层祖先往下，依次调各祖先自己定义的 Inherit(新类)
 local function runInheritHooks(class, ancestor)
-
     if not ancestor then
         return
     end
-
     runInheritHooks(class, ancestor:GetSuper())
     local hook = rawget(ancestor, 'Inherit')
-
     if type(hook) == 'function' then
         hook(class)
     end
@@ -447,7 +403,6 @@ end
 
 -- 必须由 NewClass 等调用方直接（非尾调用）调进来，super 解析出错的报错层数才对得上
 function Class:New(super)
-
     if self ~= Class then
         error(ERR_USAGE_NEW, LEVEL_CALLER)
     end
@@ -455,13 +410,11 @@ function Class:New(super)
     local parent, template = resolveSuper(self, super)
     local class = {}
     local meta = {}
-
     if parent then
         for key, value in pairs(parent._Meta) do
             meta[key] = value
         end
     end
-
     class._Meta = meta
     meta.__index = class
     meta.__super = parent
@@ -474,36 +427,34 @@ function Class:New(super)
     end
 
     copyObjectMethods(class)
-
     return class
 end
 
+-----------------------------------------------------------------------
 -- 按调用者分开的类登记
+-----------------------------------------------------------------------
+
 -- 每个调用者（如插件对象）一张登记表，第一次用到时建
 local registries = setmetatable(Class._registries, {
     __index = function(all, owner)
         local registry = {}
         all[owner] = registry
-
         return registry
     end,
 })
 
 function Class:NewClass(name, ...)
     local registry = registries[self]
-
     if registry[name] then
         return
     end
-
     local class = Class:New(...)
     registry[name] = class
-    local onCreated = self.OnClassCreated
 
+    local onCreated = self.OnClassCreated
     if type(onCreated) == 'function' then
         xpcall(onCreated, reportError, self, class, name)
     end
-
     return class
 end
 

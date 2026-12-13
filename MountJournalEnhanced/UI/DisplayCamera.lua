@@ -1,9 +1,8 @@
 local _, ADDON = ...
-ADDON:RegisterUISetting('unlockDisplayCamera', true, ADDON.L.SETTING_YCAMERA, function(flag)
 
+ADDON:RegisterUISetting('unlockDisplayCamera', true, ADDON.L.SETTING_YCAMERA, function(flag)
     if ADDON.initialized then
         local cam = MountJournal.MountDisplay.ModelScene:GetActiveCamera()
-
         if cam then
             if flag then
                 cam:SetLeftMouseButtonYMode(ORBIT_CAMERA_MOUSE_MODE_PITCH_ROTATION)
@@ -16,7 +15,6 @@ end)
 
 local function SetMinMaxZoom()
     local camera = MountJournal.MountDisplay.ModelScene:GetActiveCamera()
-
     if camera then
         if not camera.CalculateTransitionalValues_Org then
             camera.CalculateTransitionalValues_Org = camera.CalculateTransitionalValues
@@ -34,13 +32,12 @@ end
 
 local function SetupCamera()
     local cam = MountJournal.MountDisplay.ModelScene:GetActiveCamera()
-
     if cam then
         ADDON:ApplySetting('unlockDisplayCamera', ADDON.settings.ui.unlockDisplayCamera)
+
         local org_GetDelta = cam.GetDeltaModifierForCameraMode
         cam.GetDeltaModifierForCameraMode = function(self, mode)
             local result = org_GetDelta(self, mode)
-
             if (mode == ORBIT_CAMERA_MOUSE_MODE_PITCH_ROTATION) then
                 result = -result
             end

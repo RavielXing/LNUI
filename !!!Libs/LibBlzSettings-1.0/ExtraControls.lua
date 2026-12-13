@@ -1,18 +1,25 @@
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
+
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
+
 -- 兼容: 颜色控件已迁到库本体并改用暴雪的 SettingsColorSwatchControlTemplate.
 -- 旧版本要求在 XML 里写 mixin="LibBlzSettingsColorControlMixin"; 这里保留一个空 mixin,
 -- 让那些旧 XML 模板继续能加载(它们不会再被实例化, 所以不需要任何方法).
 LibBlzSettingsColorControlMixin = LibBlzSettingsColorControlMixin or {}
+
 CONTROL_TYPE.EDITBOX = 4
+
 LibBlzSettingsEditboxControlMixin = CreateFromMixins(SettingsControlMixin)
 
 function LibBlzSettingsEditboxControlMixin:OnLoad()
     SettingsControlMixin.OnLoad(self)
+
     self.Editbox = CreateFrame("EditBox", nil, self, "InputBoxTemplate")
+
     Mixin(self.Editbox, DefaultTooltipMixin)
     DefaultTooltipMixin.OnLoad(self.Editbox)
     self.tooltipXOffset = 0
+
     -- 左边贴着标签区, 右边跟着行宽自适应, 不再写死宽度
     self.Editbox:SetPoint("LEFT", self, "CENTER", -72, 0)
     self.Editbox:SetPoint("RIGHT", self, "RIGHT", -24, 0)
@@ -37,12 +44,13 @@ end
 
 function LibBlzSettingsEditboxControlMixin:Init(initializer)
     SettingsControlMixin.Init(self, initializer)
+
     local setting = self:GetSetting()
     local initTooltip = GenerateClosure(Settings.InitTooltip, initializer:GetName(), initializer:GetTooltip())
+
     self.Editbox:SetText(setting:GetValue())
     self.Editbox:SetTooltipFunc(initTooltip)
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-
         if userInput and not (IMECandidatesFrame and IMECandidatesFrame:IsShown()) then  -- 限制: 用户输入/输入法框体未显示
             self:OnEditboxValueChanged(editbox:GetText())
         end
@@ -53,10 +61,10 @@ end
 
 function LibBlzSettingsEditboxControlMixin:OnSettingValueChanged(setting, value)
     SettingsControlMixin.OnSettingValueChanged(self, setting, value)
+
     -- 只在文本真的变了才回写: 否则每输入一个字符都会触发这里,
     -- SetText 会把光标顶到末尾, 没法在中间改字
     value = value or ""
-
     if self.Editbox:GetText() ~= value then
         self.Editbox:SetText(value)
     end
@@ -83,18 +91,19 @@ LibBlzSettings.RegisterControl(
     function (addOnName, category, layout, dataTbl, database)
         -- 库不提供默认模板(多个插件嵌入时同名模板会冲突), 必须由调用方通过 template 指定
         local template = dataTbl.template
-
         if type(template) ~= "string" or not C_XMLUtil.GetTemplateInfo(template) then
             return
         end
 
         local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.String)
+
         local data = {
             name = dataTbl.name,
             tooltip = dataTbl.tooltip,
             setting = setting,
             options = {},
         }
+
         local initializer = Settings.CreateSettingInitializer(template, data)
 
         if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -105,22 +114,26 @@ LibBlzSettings.RegisterControl(
 
         return setting, initializer
     end,
-
     {},
     {}
 )
 
 CONTROL_TYPE.CHECKBOX_AND_EDITBOX = 24
+
 LibBlzSettingsCheckboxEditboxControlMixin = CreateFromMixins(SettingsListElementMixin)
 
 function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
     SettingsListElementMixin.OnLoad(self)
+
     self.Checkbox = CreateFrame("CheckButton", nil, self, "SettingsCheckboxTemplate")
     self.Checkbox:SetPoint("LEFT", self, "CENTER", -80, 0)
+
     self.Editbox = CreateFrame("EditBox", nil, self, "InputBoxTemplate")
+
     Mixin(self.Editbox, DefaultTooltipMixin)
     DefaultTooltipMixin.OnLoad(self.Editbox)
     self.tooltipXOffset = 0
+
     -- 左边跟着复选框, 右边跟着行宽自适应
     self.Editbox:SetPoint("LEFT", self.Checkbox, "RIGHT", 10, 0)
     self.Editbox:SetPoint("RIGHT", self, "RIGHT", -24, 0)
@@ -141,8 +154,8 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
 
     self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
     self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
-    self.Tooltip:SetScript("OnMouseUp", function()
 
+    self.Tooltip:SetScript("OnMouseUp", function()
         if self.Checkbox:IsEnabled() then
             self.Checkbox:Click()
         end
@@ -151,21 +164,24 @@ end
 
 function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
     SettingsListElementMixin.Init(self, initializer)
+
     local cbSetting = initializer.data.cbSetting
     local cbLabel = initializer.data.cbLabel
     local cbTooltip = initializer.data.cbTooltip
     local editboxSetting = initializer.data.editboxSetting
     local editboxLabel = initializer.data.editboxLabel
     local editboxTooltip = initializer.data.editboxTooltip
+
     local initCheckboxTooltip = GenerateClosure(Settings.InitTooltip, cbLabel, cbTooltip)
     self:SetTooltipFunc(initCheckboxTooltip)
+
     self.Checkbox:Init(cbSetting:GetValue(), initCheckboxTooltip)
     self.cbrHandles:RegisterCallback(self.Checkbox, SettingsCheckboxMixin.Event.OnValueChanged, self.OnCheckboxValueChanged, self)
+
     local initEditboxTooltip = GenerateClosure(Settings.InitTooltip, editboxLabel, editboxTooltip)
     self.Editbox:SetTooltipFunc(initEditboxTooltip)
     self.Editbox:SetText(editboxSetting:GetValue())
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-
         if userInput and not (IMECandidatesFrame and IMECandidatesFrame:IsShown()) then  -- 限制: 用户输入/输入法框体未显示
             self:OnEditboxValueChanged(editbox:GetText())
         end
@@ -177,19 +193,17 @@ function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
 		self.Checkbox:SetValue(value)
 		self:EvaluateState()
 	end
-
 	self.cbrHandles:SetOnValueChangedCallback(cbSetting:GetVariable(), OnCheckboxSettingValueChanged)
 
 	local function OnEditboxSettingValueChanged(o, setting, value)
 		-- 同上: 只在外部改了值时才回写, 避免输入过程中光标跳到末尾
 		value = value or ""
-
 		if self.Editbox:GetText() ~= value then
 			self.Editbox:SetText(value)
 		end
 	end
-
 	self.cbrHandles:SetOnValueChangedCallback(editboxSetting:GetVariable(), OnEditboxSettingValueChanged)
+
     self:EvaluateState()
 end
 
@@ -197,7 +211,6 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnCheckboxValueChanged(value)
     local initializer = self:GetElementData()
     local cbSetting = initializer.data.cbSetting
     cbSetting:SetValue(value)
-
     if value then
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     else
@@ -224,6 +237,7 @@ end
 function LibBlzSettingsCheckboxEditboxControlMixin:Release()
 	self.Checkbox:Release()
 	self.Editbox:SetScript("OnTextChanged", nil)
+
 	SettingsListElementMixin.Release(self)
 end
 
@@ -232,13 +246,13 @@ LibBlzSettings.RegisterControl(
     function (addOnName, category, layout, dataTbl, database)
         -- 库不提供默认模板(多个插件嵌入时同名模板会冲突), 必须由调用方通过 template 指定
         local template = dataTbl.template
-
         if type(template) ~= "string" or not C_XMLUtil.GetTemplateInfo(template) then
             return
         end
 
         local checkboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Boolean)
         local editboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl.editbox, database, Settings.VarType.String)
+
         local data = {
             name = dataTbl.name,
             tooltip = dataTbl.tooltip,
@@ -250,6 +264,7 @@ LibBlzSettings.RegisterControl(
             editboxLabel = dataTbl.editbox.name or dataTbl.name,
             editboxTooltip = dataTbl.editbox.tooltip or dataTbl.tooltip
         }
+
         local initializer = Settings.CreateSettingInitializer(template, data)
 
         if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -260,7 +275,6 @@ LibBlzSettings.RegisterControl(
 
         return checkboxSetting, initializer
     end,
-
     { editbox = CONTROL_TYPE.EDITBOX },
     { inherits = CONTROL_TYPE.CHECKBOX }
 )

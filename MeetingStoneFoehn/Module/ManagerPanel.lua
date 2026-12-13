@@ -1,20 +1,26 @@
+
 BuildEnv(...)
+
 ManagerPanel = Addon:NewModule(CreateFrame('Frame'), 'ManagerPanel', 'AceEvent-3.0', 'AceBucket-3.0')
+
 -- 组队变化（有人进出、换队长、升降助理）单独一个桶，见OnRosterChanged。
 local ROSTER_EVENTS = {
     'PARTY_LEADER_CHANGED',
     'GROUP_ROSTER_UPDATE',
 }
+
 -- 顶栏“当前团队”那一行：人数、职责变了就重数。
 local GROUP_ROLE_EVENTS = {
     'GROUP_ROSTER_UPDATE',
     'PLAYER_ROLES_ASSIGNED',
 }
+
 local ROLE_ICON = {
     TANK = '|A:roleicon-tiny-tank:14:14|a',
     HEALER = '|A:roleicon-tiny-healer:14:14|a',
     DAMAGER = '|A:roleicon-tiny-dps:14:14|a',
 }
+
 local CHECK_USEABLE_EVENTS = {
     'UPDATE_BATTLEFIELD_STATUS',
     'LFG_UPDATE',
@@ -28,7 +34,10 @@ local CHECK_USEABLE_EVENTS = {
 
 function ManagerPanel:OnInitialize()
     UI:Embed(self, 'Owner', 'Tab', 'Refresh')
+
     MainPanel:RegisterPanel(L['管理队伍'], self, 5, 70)
+
+    -- frames
     local FullBlocker = Addon:GetClass('Cover'):New(self) do
         FullBlocker:SetPoint('TOPLEFT', -3, 3)
         FullBlocker:SetPoint('BOTTOMRIGHT', 3, -3)
@@ -48,7 +57,6 @@ function ManagerPanel:OnInitialize()
     local RefreshButton = Addon:GetClass('RefreshButton'):New(self) do
         RefreshButton:SetPoint('TOPRIGHT', self:GetOwner(), 'TOPRIGHT', -10, -23)
         RefreshButton:SetScript('OnClick', function()
-
             if self:HasActivity() then
                 C_LFGList.RefreshApplicants()
             end
@@ -91,7 +99,6 @@ function ManagerPanel:OnInitialize()
         GroupRoles:SetClipsChildren(true)
         GroupRoles:Hide()
     end
-
     local GroupRolesText = GroupRoles:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall') do
         GroupRolesText:SetPoint('LEFT', GroupRoles, 'TOPLEFT', 0, -FilterButton:GetHeight() / 2)
         GroupRolesText:SetWordWrap(false)
@@ -107,12 +114,16 @@ function ManagerPanel:OnInitialize()
     self.GroupRolesText = GroupRolesText
     self:UpdateFilterButton()
     self:RegisterMessage('MEETINGSTONE_APPLICANT_FILTER_CHANGED', 'UpdateFilterButton')
+
     self:RegisterBucketEvent(CHECK_USEABLE_EVENTS, 0.1, 'CheckUseable')
     self:RegisterBucketEvent(ROSTER_EVENTS, 0.1, 'OnRosterChanged')
     self:RegisterBucketEvent(GROUP_ROLE_EVENTS, 0.1, 'UpdateGroupRoles')
+
     self:RegisterMessage('MEETINGSTONE_CREATING_ACTIVITY', 'ShowCreatingBlocker')
+
     self:RegisterEvent('LFG_LIST_ENTRY_CREATION_FAILED', 'HideCreatingBlocker')
     self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE', 'HideCreatingBlocker')
+
     self:SetScript('OnShow', self.OnShow)
 end
 
@@ -152,18 +163,14 @@ function ManagerPanel:OnRosterChanged()
     -- 只认看见过的“没有→有”：还没算过权限（nil）不算拿到。
     local couldManage = self.canManage
     self:UpdateUseable()
-
     if self.canManage and couldManage == false then
         -- 名单事件会当场叫起列表重建、自动邀请、自动拒绝，这里不另叫。
         C_LFGList.RefreshApplicants()
-
         return
     end
-
     if self:IsVisible() then
         ApplicantPanel:UpdateApplicantsList()
     end
-
     ApplicantAuto:UpdateAutoInvite()
     ApplicantAuto:QueueAutoDecline()
 end
@@ -175,6 +182,7 @@ function ManagerPanel:UpdateUseable()
     local isManager = IsActivityManager()
     local msg = LFGListUtil_GetActiveQueueMessage(false)
     self.canManage = CanManageApplicants() and true or false
+
     self.RefreshButton:Disable()
     self.ReadOnlyHint:Hide()
 
@@ -182,7 +190,6 @@ function ManagerPanel:UpdateUseable()
         -- 有活动时申请人列表谁都能看，不拿遮罩盖；非队长只是行上的按钮和点击不给（按CanManageApplicants）。
         -- 能不能操作按CanManageApplicants，行上的按钮和点击都是这一个判据（Items.lua、ApplicantPanel）。
         self:SetApplicantListBlocker(false)
-
         if self.canManage then
             self.RefreshButton:Enable()
         elseif not self.FullBlocker:IsVisible() then
@@ -195,7 +202,6 @@ function ManagerPanel:UpdateUseable()
             self:SetApplicantListBlocker(msg or L['只有团长才能预创建队伍'])
         end
     end
-
     self:SendMessage('MEETINGSTONE_PERMISSION_UPDATE', isLeader and not msg, isManager)
 end
 
@@ -211,7 +217,6 @@ end
 function ManagerPanel:HideCreatingBlocker(event, created)
     local creating = self.FullBlocker:IsShown()
     self:SetBlocker(false)
-
     if creating or (event == 'LFG_LIST_ACTIVE_ENTRY_UPDATE' and created ~= false) then
         self:CheckUseable()
     end
@@ -224,7 +229,6 @@ end
 function ManagerPanel:SetBlocker(text, showIcon)
     self.FullBlocker:SetText(text, not showIcon)
     self.FullBlocker:SetShown(text)
-
     if text then
         self:SetApplicantListBlocker(false)
         self.ReadOnlyHint:Hide()
@@ -232,7 +236,6 @@ function ManagerPanel:SetBlocker(text, showIcon)
 end
 
 function ManagerPanel:SetApplicantListBlocker(text)
-
     if text and not self.FullBlocker:IsVisible() then
         self.ApplicantListBlocker:SetText(text)
         self.ApplicantListBlocker:Show()
@@ -248,7 +251,6 @@ end
 
 -- 申请人列表刷新时报被藏掉的人数。0就整个藏起来，不显示“已过滤0人”。
 function ManagerPanel:SetApplicantFilterCount(n)
-
     if n > 0 then
         self.FilterCount:SetText(format(L['已过滤 %d 人'], n))
         self.FilterCount:Show()
@@ -260,40 +262,33 @@ end
 -- 职责读到TANK/HEALER/DAMAGER才算，NONE、读不到（secret）都不算，也不另写“未设”。
 local function CountRole(counts, unit)
     local role = UnitGroupRolesAssigned(unit)
-
     if not issecretvalue(role) and counts[role] then
         counts[role] = counts[role] + 1
     end
 end
 
 local roleCounts = { TANK = 0, HEALER = 0, DAMAGER = 0 }
+
 -- 当前小队/团队里三种职责的人数。面板没开着时不数，打开时OnShow补一次。
 function ManagerPanel:UpdateGroupRoles()
-
     if not self:IsVisible() then
         return
     end
-
     if not IsInGroup() then
         self.GroupRoles:Hide()
-
         return
     end
-
     roleCounts.TANK, roleCounts.HEALER, roleCounts.DAMAGER = 0, 0, 0
-
     if IsInRaid() then
         for i = 1, GetNumGroupMembers() do
             CountRole(roleCounts, 'raid' .. i)
         end
     else
         CountRole(roleCounts, 'player')
-
         for i = 1, GetNumSubgroupMembers() do
             CountRole(roleCounts, 'party' .. i)
         end
     end
-
     self.GroupRolesText:SetFormattedText(L['当前团队：%s %d  %s %d  %s %d'], ROLE_ICON.TANK, roleCounts.TANK,
         ROLE_ICON.HEALER, roleCounts.HEALER, ROLE_ICON.DAMAGER, roleCounts.DAMAGER)
     self.GroupRoles:Show()

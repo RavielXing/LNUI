@@ -1,5 +1,7 @@
 local ADDON_NAME, CooldownDone = ...
+
 local L = CooldownDone.Locale
+
 L["addonName"] = "Cooldown Done"
 L["UnknownSpell"] = "Unknown spell"
 L["UnknownItem"] = "Unknown item"

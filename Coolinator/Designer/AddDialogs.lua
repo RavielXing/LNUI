@@ -11,7 +11,6 @@ local Kind = {
   Equipment = 4,
 }
 local index = 1
-
 local function GetSpellIconDialog(allGetter, activeGetter, kind)
   local frame = addonTable.CustomiseDialog.Components.GetContentFrame("CoolinatorDesignerInsertDialog" .. index, 300, 400)
   index = index + 1
@@ -20,6 +19,7 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
   container:SetPoint("TOPLEFT", addonTable.Constants.ButtonFrameOffset, -25)
   container:SetPoint("BOTTOMRIGHT")
   local inLayout = {}
+
   local offsetY = 0
 
   if kind == Kind.Item or kind == Kind.Spell or kind == Kind.Aura then
@@ -32,57 +32,48 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
 
     local function Evaluate()
       local number = tonumber(editBox:GetText())
-
       if kind == Kind.Spell then
         number = number and C_Spell.GetBaseSpell(number)
       end
-
       return number
     end
 
     local icon = frame:CreateTexture()
     icon:SetSize(25, 25)
     icon:SetPoint("RIGHT", editBox, "LEFT", -5, 0)
+
     local addIDButton = CreateFrame("Button", nil, container, "UIPanelDynamicResizeButtonTemplate")
     addIDButton:SetText(addonTable.Locales.ADD_ID)
     DynamicResizeButton_Resize(addIDButton)
     addIDButton:SetPoint("LEFT", editBox, "RIGHT", 5, 0)
+
     editBox:SetScript("OnShow", function()
       editBox:SetText("")
     end)
-
     editBox:SetScript("OnEnterPressed", function()
-
       if addIDButton:IsEnabled() then
         addIDButton:Click()
       end
     end)
-
     editBox:SetScript("OnTextChanged", function()
       local number = Evaluate()
-
       if kind == Kind.Spell or kind == Kind.Aura then
         icon:SetTexture(number and C_Spell.GetSpellTexture(number))
       elseif kind == Kind.Item then
         icon:SetTexture(number and C_Item.GetItemIconByID(number))
       end
-
       addIDButton:SetEnabled(number ~= nil)
     end)
-
     addIDButton:SetScript("OnClick", function()
       local number = Evaluate()
-
       if number then
         frame.callback(number)
         frame:Hide()
       end
     end)
-
     local function ShowTooltip(self)
       local number = Evaluate()
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-
       if number then
         if kind == Kind.Spell then
           GameTooltip:SetSpellByID(C_Spell.GetOverrideSpell(number))
@@ -93,18 +84,16 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
         end
       end
     end
-
     addIDButton:SetScript("OnEnter", ShowTooltip)
     icon:SetScript("OnEnter", ShowTooltip)
     addIDButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
-
     icon:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
   end
-
+  
   frame.scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList")
   frame.scrollBox:SetPoint("TOPLEFT", 0, offsetY)
   frame.scrollBox:SetPoint("BOTTOMRIGHT", -10, 0)
@@ -115,9 +104,7 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
   frame.view:SetElementSizeCalculator(function()
     return 40, 40
   end)
-
   frame.view:SetElementInitializer("Button", function(button, data)
-
     if not button.setup then
       button.setup = true
       button.Icon = button:CreateTexture()
@@ -127,9 +114,7 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
       button.Highlight:SetTexture("Interface/Buttons/ButtonHilight-Square")
       button.Highlight:SetAllPoints()
     end
-
     button.Highlight:Hide()
-
     if kind == Kind.Spell then
       local override = C_Spell.GetOverrideSpell(data)
       button.Icon:SetTexture(C_Spell.GetSpellTexture(override))
@@ -145,15 +130,14 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
     end
 
     button.Icon:SetDesaturated(inLayout[data] ~= nil)
+
     button:SetScript("OnClick", function()
       frame.callback(data)
       frame:Hide()
     end)
-
     button:SetScript("OnEnter", function()
       button.Highlight:Show()
       GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-
       if kind == Kind.Spell then
         GameTooltip:SetSpellByID(C_Spell.GetOverrideSpell(data))
       elseif kind == Kind.Aura then
@@ -170,34 +154,27 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
         end
       end
     end)
-
     button:SetScript("OnLeave", function()
       button.Highlight:Hide()
       GameTooltip:Hide()
     end)
   end)
-
   ScrollUtil.InitScrollBoxListWithScrollBar(frame.scrollBox, frame.scrollBar, frame.view)
 
   function frame:Update(callback, fadeActive)
     frame.callback = callback
     local all = allGetter()
-
     if not fadeActive then
       inLayout = activeGetter()
     else
       inLayout = {}
     end
-
     table.sort(all, function(a, b)
-
       if inLayout[a] ~= inLayout[b] then
         return inLayout[b] ~= nil
       end
-
       return a < b
     end)
-
     frame.view:SetDataProvider(CreateDataProvider(all))
     frame:Show()
   end
@@ -227,7 +204,6 @@ function addonTable.Designer.GetAbilityChargesDialog()
   local dialog = GetSpellIconDialog(function()
     return tFilter(addonTable.Core.GetAllAbilities(), function(a)
       local chargeInfo = C_Spell.GetSpellCharges(a)
-
       return chargeInfo ~= nil and chargeInfo.maxCharges > 1
     end, true)
   end, function()

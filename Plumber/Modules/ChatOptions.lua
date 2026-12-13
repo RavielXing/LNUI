@@ -1,17 +1,26 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
+
 local match = string.match;
+
 local GetChannelInfoFromIdentifier = C_ChatInfo.GetChannelInfoFromIdentifier;
 local LeaveChannelByLocalID = LeaveChannelByLocalID;
 local LeaveChannelByName = LeaveChannelByName;
 local GetNumDisplayChannels = GetNumDisplayChannels;
+
 local STATIC_POPUP_WHICH = "PLUMBER_AUTO_LEAVE_CHANNEL_CONFIRMATION";
+
 local ANY_AUTO_LEAVE_CHANNEL = false;
+
+
 local ChatOptions = CreateFrame("Frame");
+
 ChatOptions.unleavableChannel = {
-	[32] = true,
-	[35] = true,
+	[32] = true,    --Newcomer Chat
+	[35] = true,    --War Within Test Discussion
+
+	--Chromie Time
 	[36] = true,
 	[37] = true,
 	[38] = true,
@@ -37,15 +46,21 @@ function ChatOptions:Hook()
 	if Menu and Menu.ModifyMenu then
 		Menu.ModifyMenu("MENU_CHAT_FRAME_CHANNEL", function(owner, rootDescription, contextData)
 			if not self.enabled then return end;
+
+			--local info = localID and C_ChatInfo.GetChannelInfoFromIdentifier(localID);    --Data not immediately available
+			--if not (info and (info.channelType == 0 or info.channelType == 1)) then return end;     --Enum.PermanentChatChannelType
+
 			local isInit = true;
 			local canLeaveChannel = false;
 
 			if isInit or canLeaveChannel then
 				rootDescription:CreateDivider();
+
 				local buttonDescription;
+
+				--Leave Button
 				buttonDescription = rootDescription:CreateButton(L["Chat Leave"], function(...)
 					local localID = ChatOptions:GetContextMenuChatTarget();
-
 					if ChatOptions:CanLeaveChannel() then
 						LeaveChannelByLocalID(localID);
 					end
@@ -58,11 +73,10 @@ function ChatOptions:Hook()
 					button:Disable();
 
 					if isInit then
+						--Due to function calling order the chatTarget is available after menu is created
 						C_Timer.After(0, function()
-
 							if button:IsVisible() then
 								canLeaveChannel = ChatOptions:CanLeaveChannel();
-
 								if canLeaveChannel then
 									fontString:SetTextColor(1.000, 0.282, 0.000);
 									button:Enable();
@@ -72,16 +86,14 @@ function ChatOptions:Hook()
 					end
 				end)
 
+				--Leave On All Characters
 				buttonDescription = rootDescription:CreateButton(L["Chat Leave All Characters"], function(...)
 					local localID = ChatOptions:GetContextMenuChatTarget();
-
 					if ChatOptions:CanLeaveChannel() then
 						local info = GetChannelInfoFromIdentifier(localID);
-
 						if info and info.zoneChannelID then
 							local channelID =info.zoneChannelID;
 							local name = info.shortcut or info.name;
-
 							if channelID and name then
 								local data = {
 									text = L["Chat Auto Leave Alert Format"]:format(name);
@@ -90,6 +102,7 @@ function ChatOptions:Hook()
 										ChatOptions:SetAutoLeaveChannel(channelID, true);
 									end;
 								};
+
 								ChatOptions:SetupStaticPopup();
 								StaticPopup_Show(STATIC_POPUP_WHICH, nil, nil, data);
 							end
@@ -109,11 +122,10 @@ function ChatOptions:Hook()
 					button:Disable();
 
 					if isInit then
+						--Due to function calling order the chatTarget is available after menu is created
 						C_Timer.After(0, function()
-
 							if button:IsVisible() then
 								canLeaveChannel = ChatOptions:CanLeaveChannel();
-
 								if canLeaveChannel then
 									fontString:SetTextColor(1.000, 0.282, 0.000);
 									button:Enable();
@@ -130,34 +142,27 @@ end
 function ChatOptions:SetupStaticPopup()
 	if self.popupInserted then return end;
 	self.popupInserted = true;
-
 	if StaticPopupDialogs then
 		StaticPopupDialogs[STATIC_POPUP_WHICH] = {
-			text = "",
+			text = "",		-- supplied dynamically.
 			button1 = YES or "Yes",
 			button2 = NO or "No",
 			OnShow = function(_self, data)
 				_self.Text:SetText(data.text);
-
 				if data.showAlert then
 					_self.AlertIcon:Show();
 				end
 			end,
-
 			OnAccept = function(_self, data)
 				data.callback();
 			end,
-
 			OnCancel = function(_self, data)
 				local cancelCallback = data and data.cancelCallback or nil;
-
 				if cancelCallback ~= nil then
 					cancelCallback();
 				end
-
 				_self:Hide();
 			end,
-
 			hideOnEscape = 1,
 			timeout = 0,
 			whileDead = 1,
@@ -170,20 +175,19 @@ end
 function ChatOptions:CanLeaveChannel()
 	local localID = self:GetContextMenuChatTarget();
 	if not localID then return false end;
-	local info = GetChannelInfoFromIdentifier(localID);
 
+	local info = GetChannelInfoFromIdentifier(localID);
 	return info and (info.channelType == 0 or info.channelType == 1) and (info.zoneChannelID and (not self.unleavableChannel[info.zoneChannelID]))
 end
 
 function ChatOptions:GetCurrentChannelName()
 	local localID = self:GetContextMenuChatTarget();
-
 	if localID then
 		local info = GetChannelInfoFromIdentifier(localID);
-
 		return info and info.name
 	end
 end
+
 
 local CustomLink = {};
 do
@@ -192,7 +196,6 @@ do
 
 	function CustomLink.callback(channelID, shortcut)
 		channelID = channelID and tonumber(channelID);
-
 		if channelID and ChatOptions:ShouldAutoLeaveChannel(channelID) and shortcut then
 			ChatOptions:SetAutoLeaveChannel(channelID, false);
 			API.PrintMessage(string.format(L["Chat Auto Leave Cancel Format"], shortcut));
@@ -203,12 +206,12 @@ do
 
 	function CustomLink.GenerateLink(channelName, channelID, shortcut)
 		local link = API.GenerateCustomLink(CustomLink.typeName, L["Click To Disable"], channelID, shortcut);
-
 		if link then
 			return string.format(L["Auto Leave Channel Format"], channelName).."  "..link
 		end
 	end
 end
+
 
 function ChatOptions:ShouldAutoLeaveChannel(channelID)
 	return self.channelsToLeave and self.channelsToLeave[channelID] == true
@@ -219,18 +222,14 @@ function ChatOptions:AutoLeaveChannels()
 
 	if self.channelsToLeave then
 		local info, channelID, name, shortcut;
-
 		for localID = 1, GetNumDisplayChannels() do
 			info = GetChannelInfoFromIdentifier(localID);
-
 			if info then
 				channelID = info.zoneChannelID;
-
 				if channelID and self.channelsToLeave[channelID] then
 					if not channelsToLeave then
 						channelsToLeave = {};
 					end
-
 					table.insert(channelsToLeave, {
 						name = info.name or "Unknown",
 						shortcut = info.shortcut or "",
@@ -244,12 +243,10 @@ function ChatOptions:AutoLeaveChannels()
 
 	if channelsToLeave then
 		print(" ");
-
 		for _, info in ipairs(channelsToLeave) do
 			API.PrintMessage(CustomLink.GenerateLink(info.name, info.channelID, info.shortcut));
 			LeaveChannelByName(info.shortcut);
 		end
-
 		print(" ");
 	end
 end
@@ -283,11 +280,9 @@ function ChatOptions:UpdateAutoLeave()
 		if not self.callbackRegistered then
 			self.callbackRegistered = true;
 			EventRegistry:RegisterCallback("SetItemRef", function(_, link, text, button, chatFrame)
-
 				if ANY_AUTO_LEAVE_CHANNEL and link then
 					local channelID, shortcut = match(link, "plumber:rejoinchat:(%d+):([^:]+)");
 					channelID = channelID and tonumber(channelID);
-
 					if channelID and self:ShouldAutoLeaveChannel(channelID) then
 						self:SetAutoLeaveChannel(channelID, false);
 						API.PrintMessage(string.format(L["Chat Auto Leave Cancel Format"], shortcut));
@@ -302,21 +297,19 @@ end
 
 function ChatOptions:SetAutoLeaveChannel(channelID, shouldLeave)
 	if not self.channelsToLeave then return end;
+
 	self.channelsToLeave[channelID] = shouldLeave;
 	self:UpdateAutoLeave();
 	self:RequestUpdateChannels();
 end
 
 function ChatOptions:LoadSettings()
-
 	if not PlumberDB then
 		self.channelsToLeave = {};
-
 		return
 	end
 
 	local tbl = {};
-
 	if PlumberDB.AutoLeaveChatChannels then
 		for channelID, state in pairs(PlumberDB.AutoLeaveChatChannels) do
 			if state then
@@ -331,7 +324,6 @@ function ChatOptions:LoadSettings()
 end
 
 function ChatOptions:OnEvent(event, ...)
-
 	if event == "CHANNEL_UI_UPDATE" then
 		self:RequestUpdateChannels();
 	end
@@ -340,7 +332,6 @@ end
 local function EnableModule(state)
 	local self = ChatOptions;
 	self:SetScript("OnUpdate", nil);
-
 	if state then
 		self.enabled = true;
 		self:SetScript("OnEvent", self.OnEvent);
@@ -354,6 +345,8 @@ local function EnableModule(state)
 		self:UnregisterEvent("CHANNEL_UI_UPDATE");
 	end
 end
+
+
 do
 	local moduleData = {
 		name = L["ModuleName ChatOptions"],
@@ -367,5 +360,6 @@ do
 			"Chat",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end

@@ -2,13 +2,14 @@ local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("ShinyAurasAdapter")
+
 local CATEGORY = C.Categories
 local SA = C.Adapter.ShinyAuras
+
 local Registry
 
 local function SA_IsExternalCooldownMode()
     local db = _G.ShinyAurasDB
-
     if type(db) ~= "table" then
         return true
     end
@@ -24,7 +25,6 @@ local function IsShinyButton(frame)
     end
 
     local name = MCE:GetFrameName(frame)
-
     if type(name) == "string" then
         if name:find("ShinyBuffButton", 1, true) == 1
             or name:find("ShinyDebuffButton", 1, true) == 1
@@ -34,7 +34,6 @@ local function IsShinyButton(frame)
     end
 
     local parent = frame.GetParent and frame:GetParent() or nil
-
     if MCE:GetFrameName(parent) == SA.RootFrameName then
         return true
     end
@@ -48,14 +47,13 @@ end
 
 local function RegisterCooldown(frame)
     if not frame or MCE:IsForbidden(frame) then return end
-    local parent = frame.GetParent and frame:GetParent() or nil
 
+    local parent = frame.GetParent and frame:GetParent() or nil
     if not IsShinyButton(frame) and not IsShinyButton(parent) then
         return
     end
 
     local cooldown = frame.cooldown or frame.Cooldown
-
     if cooldown and not MCE:IsForbidden(cooldown) then
         Registry:Register(cooldown, CATEGORY.Unitframe)
     end
@@ -74,7 +72,6 @@ local function ScanChildren(frame, depth)
 
     if frame.GetChildren then
         local children = { frame:GetChildren() }
-
         for i = 1, #children do
             ScanChildren(children[i], depth + 1)
         end
@@ -93,14 +90,12 @@ function Adapter:Rebuild()
     end
 
     local root = _G[SA.RootFrameName]
-
     if root then
         ScanChildren(root, 0)
     end
 end
 
 function Adapter:TryClaim(cooldown)
-
     if not MCE:IsShinyAurasAvailable() then
         return nil
     end
@@ -114,19 +109,16 @@ function Adapter:TryClaim(cooldown)
     end
 
     local owner = cooldown.__SA_Owner
-
     if owner and IsShinyButton(owner) then
         return CATEGORY.Unitframe
     end
 
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
-
     if IsShinyButton(parent) then
         return CATEGORY.Unitframe
     end
 
     local grand = parent and parent.GetParent and parent:GetParent() or nil
-
     if IsShinyButton(grand) then
         return CATEGORY.Unitframe
     end

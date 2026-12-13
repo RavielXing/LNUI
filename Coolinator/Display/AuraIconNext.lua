@@ -1,13 +1,18 @@
 local addonTable = select(2, ...)
+
 addonTable.Display.AuraIconNextMixin = {}
+
 local offsetSize = addonTable.Constants.nativeSize - 4
 
 function addonTable.Display.AuraIconNextMixin:OnLoad()
   self:SetSize(offsetSize, offsetSize)
+
   self:SetScript("OnShow", self.OnShow)
   self:SetScript("OnHide", self.OnHide)
   self:SetScript("OnEvent", self.OnEvent)
+
   self.sizeAssistants = {}
+
   self.ButtonInit = function(auraButton)
     auraButton:SetIgnoringChildrenForBounds(true)
     auraButton:SetCollapsesLayout(true)
@@ -15,20 +20,24 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
     auraButton.Icon:SetSize(addonTable.Constants.nativeSize, addonTable.Constants.nativeSize)
     auraButton.Icon:SetPoint("CENTER")
     auraButton:SetIcon(auraButton.Icon)
+
     local mask = auraButton:CreateMaskTexture()
     mask:SetAtlas("UI-HUD-CoolDownManager-Mask")
     mask:SetAllPoints(auraButton.Icon)
     auraButton.Icon:AddMaskTexture(mask)
+
     auraButton.TextsContainer = CreateFrame("auraButton", nil, auraButton)
     auraButton.TextsContainer:SetAllPoints(auraButton.Icon)
     auraButton.TextsContainer.stacks = auraButton.TextsContainer:CreateFontString(nil, nil, "NumberFontNormal")
     auraButton.TextsContainer.countdown = auraButton.TextsContainer:CreateFontString(nil, nil, "NumberFontNormal")
     auraButton:SetApplicationCount(auraButton.TextsContainer.stacks)
+
     auraButton.BaseCooldown = CreateFrame("Cooldown", nil, auraButton, "CooldownFrameTemplate")
     auraButton.BaseCooldown:SetDrawEdge(false)
     auraButton.BaseCooldown:SetAllPoints(auraButton.Icon)
     auraButton.BaseCooldown:SetDrawBling(false)
     auraButton:SetDurationCooldown(auraButton.BaseCooldown)
+
     auraButton.TypeBorder = CreateFrame("auraButton", nil, auraButton)
     auraButton.TypeBorder.texture = auraButton.TypeBorder:CreateTexture()
     auraButton.TypeBorder:SetAllPoints(auraButton.Icon)
@@ -42,9 +51,12 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
     auraButton.PandemicBorder.texture = auraButton.PandemicBorder:CreateTexture()
     auraButton.PandemicBorder.texture:SetAllPoints()
     auraButton:AddPandemicRegion(auraButton.PandemicBorder)
+
     auraButton.Glow = addonTable.Utilities.InitFrameWithMixin(auraButton, addonTable.Display.GlowMixin)
     auraButton.Glow:SetAllPoints()
+
     auraButton:SetPoint("TOPLEFT", self)
+
     local sizeAssistant = CreateFrame("Frame", nil, self, "DisableUntrustedLayoutScriptsTemplate")
     sizeAssistant:SetSize(0.001, 0.001)
     sizeAssistant:SetPoint("TOPLEFT", auraButton, "BOTTOMRIGHT")
@@ -53,6 +65,7 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
 
   self.StyleButton = function(auraButton, details)
     auraButton.BaseCooldown:SetDrawSwipe(details.showSwipe)
+
     auraButton:SetCollapsesLayout(addonTable.Config.Get(addonTable.Config.Options.COMPRESS_LAYOUT))
     auraButton.details = details
     auraButton:ClearDurationText()
@@ -64,9 +77,9 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
     auraButton.PandemicBorder:SetFrameLevel(auraButton:GetFrameLevel() + 4)
     auraButton.TextsContainer:SetFrameLevel(auraButton:GetFrameLevel() + 5)
     auraButton.PandemicBorder.texture:SetShown(details.showPandemic)
+
     local usingGlow = addonTable.Constants.GlowsMap[details.whenActive] ~= nil
     auraButton.Glow:SetShown(usingGlow)
-
     if usingGlow then
       auraButton.Glow:SetAsset(addonTable.Constants.GlowsMap[details.whenActive], details.glowColor, details.glowReverse)
       auraButton.Glow:SetFrameLevel(auraButton:GetFrameLevel() + 5)
@@ -75,7 +88,6 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
 
   self.SetBorders = function(auraButton, details)
     auraButton.TypeBorder:SetShown(details.harmfulTypeBorder)
-
     if details.style == "square" then
       local asset = addonTable.Assets.IconBorders["Cooli: 1px"]
       auraButton.TypeBorder.texture:SetTexture(asset.file)
@@ -89,14 +101,12 @@ function addonTable.Display.AuraIconNextMixin:OnLoad()
       auraButton.PandemicBorder.texture:SetTexture(asset2.file)
       auraButton.PandemicBorder:ClearAllPoints()
       auraButton.PandemicBorder:SetPoint("CENTER", auraButton.Icon)
-
       if details.style == "actionBarBlizzard" then
         auraButton.PandemicBorder:SetSize(45, 45)
       else
         auraButton.PandemicBorder:SetSize(53, 53)
       end
     end
-
     auraButton.PandemicBorder.texture:SetVertexColor(self.details.pandemicColor.r, self.details.pandemicColor.g, self.details.pandemicColor.b)
   end
 end
@@ -118,7 +128,6 @@ function addonTable.Display.AuraIconNextMixin:GetDefaultSize()
 end
 
 function addonTable.Display.AuraIconNextMixin:ApplyPadding(horizontal, vertical)
-
   if not self.helpfulButton then
     self.index, self.helpfulButton, self.harmfulButton, self.helpfulPetButton = addonTable.Display.GeneratePlayerAuraSlots(
       {initializeFrame = function(auraButton)
@@ -140,15 +149,18 @@ function addonTable.Display.AuraIconNextMixin:ApplyPadding(horizontal, vertical)
       end, candidateFilters = self.include},
       self.details.playerSourced
     )
+
   elseif not addonTable.Utilities.IsAurasRestricted() then
     self.helpfulButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
     self.helpfulButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.helpfulButton:SetFrameLevel(self:GetFrameLevel() + 1)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self.helpfulButton, true)
+
     self.helpfulPetButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
     self.helpfulPetButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.helpfulPetButton:SetFrameLevel(self:GetFrameLevel() + 1)
     PixelUtil.SetRoundLayoutToNearestPixelRecursively(self.helpfulPetButton, true)
+
     self.harmfulButton:SetSize(offsetSize + horizontal, offsetSize + vertical)
     self.harmfulButton:SetScale(self:GetEffectiveScale() / UIParent:GetScale())
     self.harmfulButton:SetFrameLevel(self:GetFrameLevel() + 1)
@@ -164,12 +176,13 @@ end
 
 function addonTable.Display.AuraIconNextMixin:Setup(details)
   self.details = details
+
   self.include = {
     includeSpellIDs = {[self.details.resource.spellID] = true},
     isFromPlayerOrPlayerPet = true,
   }
-  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
 
+  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
   if linked then
     for _, spellID in ipairs(linked) do
       self.include.includeSpellIDs[spellID] = true
@@ -179,8 +192,10 @@ function addonTable.Display.AuraIconNextMixin:Setup(details)
   if self.helpfulButton then
     self.StyleButton(self.helpfulButton, details)
     self.StyleButton(self.helpfulPetButton, details)
+
     self.SetBorders(self.harmfulButton, details)
     self.StyleButton(self.harmfulButton, details)
+
     addonTable.Display.SetAuraSlotsFilters(self.index, self.include, self.include, self.details.playerSourced)
   end
 end
@@ -199,21 +214,18 @@ function addonTable.Display.AuraIconNextMixin:TriggerLayout()
 end
 
 function addonTable.Display.AuraIconNextMixin:OnShow()
-
   if self.index then
     addonTable.Display.SetAuraSlotsEnabled(self.index, true)
   end
 end
 
 function addonTable.Display.AuraIconNextMixin:OnHide()
-
   if self.index then
     addonTable.Display.SetAuraSlotsEnabled(self.index, false)
   end
 end
 
 function addonTable.Display.AuraIconNextMixin:OnEvent(_, restrictionType, state)
-
   if addonTable.Utilities.WillRestrictionApplySoon(restrictionType, state) then
     self.helpfulButton:SetAlpha(1)
     self.helpfulPetButton:SetAlpha(1)

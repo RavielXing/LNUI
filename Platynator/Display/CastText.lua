@@ -1,12 +1,13 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 addonTable.Display.CastTextMixin = {}
 
 function addonTable.Display.CastTextMixin:SetUnit(unit)
   self.unit = unit
-
   if self.unit then
-    addonTable.Cache:RegisterCallback(self.unit, "cast", function(state)
 
+    addonTable.Cache:RegisterCallback(self.unit, "cast", function(state)
       if state.interrupted and self.details.showInterrupted then
         self:ApplyInterrupt()
       elseif state.cast[1] == nil and state.channel[1] == nil then
@@ -37,7 +38,6 @@ end
 
 function addonTable.Display.CastTextMixin:ApplyCasting(state)
   local text = state.cast[2]
-
   if not text then
     text = state.channel[2]
   end

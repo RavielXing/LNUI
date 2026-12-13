@@ -1,8 +1,11 @@
 local _, Cell = ...
 local L = Cell.L
+---@type CellFuncs
 local F = Cell.funcs
+---@class CellIndicatorFuncs
 local I = Cell.iFuncs
 local LCG = Cell.MiliUIGlow
+
 local UnitIsVisible = UnitIsVisible
 local UnitExists = UnitExists
 local UnitGUID = UnitGUID
@@ -10,6 +13,7 @@ local UnitIsUnit = UnitIsUnit
 local UnitIsEnemy = UnitIsEnemy
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
+
 local casts = {}
 local castsOnUnit, sortedCastsOnUnit = {}, {}
 local recheck = {}
@@ -23,6 +27,9 @@ local function Reset()
     wipe(sortedCastsOnUnit)
 end
 
+-------------------------------------------------
+-- show / hide
+-------------------------------------------------
 local function HideCasts(b)
     b.indicators.targetedSpells:UpdateSize(0)
     b.indicators.targetedSpells:HideGlow()
@@ -30,13 +37,11 @@ end
 
 local function ShowCasts(b, showGlow, sortedCasts, num)
     num = min(maxIcons, num)
-
     for i = 1, num do
         local cast = sortedCasts[i]
         b.indicators.targetedSpells[i].cooldown:SetReverse(not cast.isChanneling)
         b.indicators.targetedSpells[i]:SetCooldown(cast.startTime, cast.endTime-cast.startTime, cast.icon, cast.count)
     end
-
     b.indicators.targetedSpells:UpdateSize(num)
 
     if showGlow then
@@ -46,8 +51,10 @@ local function ShowCasts(b, showGlow, sortedCasts, num)
     end
 end
 
+-------------------------------------------------
+-- update casts for guid
+-------------------------------------------------
 local function GetCastsOnUnit(guid)
-
     if castsOnUnit[guid] then
         wipe(castsOnUnit[guid])
         wipe(sortedCastsOnUnit[guid])
@@ -57,22 +64,18 @@ local function GetCastsOnUnit(guid)
     end
 
     local inListFound
-
     for sourceGUID, castInfo in pairs(casts) do
         if guid == castInfo["targetGUID"] then
-            if castInfo["endTime"] > GetTime() then 
+            if castInfo["endTime"] > GetTime() then -- not expired
                 local spellId = castInfo["spellId"]
-
                 if not castsOnUnit[guid][spellId] then
                     castsOnUnit[guid][spellId] = {["count"] = 0}
                 end
-
-                if not castsOnUnit[guid][spellId]["endTime"] or castsOnUnit[guid][spellId]["endTime"] > castInfo["endTime"] then 
+                if not castsOnUnit[guid][spellId]["endTime"] or castsOnUnit[guid][spellId]["endTime"] > castInfo["endTime"] then --! shorter duration
                     castsOnUnit[guid][spellId]["startTime"] = castInfo["startTime"]
                     castsOnUnit[guid][spellId]["endTime"] = castInfo["endTime"]
                     castsOnUnit[guid][spellId]["icon"] = castInfo["icon"]
                 end
-
                 castsOnUnit[guid][spellId]["count"] = castsOnUnit[guid][spellId]["count"] + 1
 
                 if Cell.vars.targetedSpellsList[spellId] then
@@ -89,20 +92,37 @@ local function GetCastsOnUnit(guid)
 end
 
 local function Comparator(a, b)
-
     if a.inList ~= b.inList then
         return a.inList
     end
-
     return a.startTime < b.startTime
 end
 
 local function UpdateCastsOnUnit(guid)
     if not guid then return end
+
+    -- local startTime, endTime, spellId, icon, isChanneling
     local t, showGlow = GetCastsOnUnit(guid)
 
     for spellId, castInfo in pairs(t) do
         tinsert(sortedCastsOnUnit[guid], castInfo)
+
+        -- if not endTime then --! init
+        --     startTime, endTime, spellId, icon, isChanneling = castInfo["startTime"], castInfo["endTime"], castInfo["spellId"], castInfo["icon"], castInfo["isChanneling"]
+        -- else
+        --     spellId = castInfo["spellId"]
+        --     if Cell.vars.targetedSpellsList[spellId] then --! [IN LIST]
+        --         if not inListFound or endTime > castInfo["endTime"] then --! NOT FOUND BEFORE or SHORTER DURATION
+        --             startTime, endTime, icon, isChanneling = castInfo["startTime"], castInfo["endTime"], castInfo["icon"], castInfo["isChanneling"]
+        --         end
+        --     elseif not inListFound and endTime > castInfo["endTime"] then --! [NOT IN LIST] NOT FOUND BEFORE and SHORTER DURATION
+        --         startTime, endTime, icon, isChanneling = castInfo["startTime"], castInfo["endTime"], castInfo["icon"], castInfo["isChanneling"]
+        --     end
+        -- end
+
+        -- if Cell.vars.targetedSpellsList[spellId] then
+        --     inListFound = true
+        -- end
     end
 
     local n = #sortedCastsOnUnit[guid]
@@ -115,39 +135,49 @@ local function UpdateCastsOnUnit(guid)
     end
 end
 
+-------------------------------------------------
+-- check if sourceUnit is casting
+-------------------------------------------------
 local function CheckUnitCast(sourceUnit, isRecheck)
     if not UnitIsEnemy("player", sourceUnit) then return end
 
+    -- On Midnight 12.0.0+, enemy spellcast info is secret in instances
+    -- Player's own casts (and pets) are always non-secret
     if Cell.isMidnight then
         local isPlayerCast = (sourceUnit == "player" or sourceUnit == "pet" or sourceUnit == "vehicle")
-
         if not isPlayerCast and F.IsAuraRestricted and F.IsAuraRestricted() then
-            return
+            return -- skip enemy spell tracking during restricted periods
         end
     end
 
     local sourceGUID = UnitGUID(sourceUnit)
+    -- Midnight 12.0.0+: UnitGUID for nameplates may return secret strings
     if Cell.isMidnight and issecretvalue and issecretvalue(sourceGUID) then return end
     local targetGUID
     local previousTarget, isChanneling
 
     if casts[sourceGUID] then
         previousTarget = casts[sourceGUID]["targetGUID"]
-
         if casts[sourceGUID]["endTime"] <= GetTime() then
+            --! expired
             casts[sourceGUID] = nil
             UpdateCastsOnUnit(previousTarget)
             previousTarget = nil
         end
     end
 
+    -- name, text, texture, startTimeMS, endTimeMS, isTradeSkill, castID, notInterruptible, spellId
     local name, _, texture, startTimeMS, endTimeMS, _, _, notInterruptible, spellId = UnitCastingInfo(sourceUnit)
-
     if not name then
+        -- name, text, texture, startTimeMS, endTimeMS, isTradeSkill, notInterruptible, spellId
         name, _, texture, startTimeMS, endTimeMS, _, notInterruptible, spellId = UnitChannelInfo(sourceUnit)
         isChanneling = true
     end
 
+    -- print(sourceUnit, name, spellId)
+
+    -- Enemy UnitCastingInfo fields can be secret independently of IsAuraRestricted.
+    -- Bail before we use any as a table key or in arithmetic.
     if Cell.isMidnight and issecretvalue then
         if issecretvalue(spellId) or issecretvalue(startTimeMS) or issecretvalue(endTimeMS) or issecretvalue(texture) then
             return
@@ -167,23 +197,28 @@ local function CheckUnitCast(sourceUnit, isRecheck)
                 ["spellId"] = spellId,
                 ["icon"] = texture,
                 ["isChanneling"] = isChanneling,
+                -- ["targetGUID"] = targetGUID,
+                -- ["sourceUnit"] = sourceUnit,
+                -- ["targetUnit"] = targetUnit,
                 ["recheck"] = 0,
             }
         end
 
         local targetUnit = sourceUnit.."target"
-        targetUnit = F.GetTargetUnitID(targetUnit)
+        targetUnit = F.GetTargetUnitID(targetUnit) -- units in group (players/pets), no npcs
         if targetUnit then targetGUID = UnitGUID(targetUnit) end
+
+        -- update spell target
         casts[sourceGUID]["targetUnit"] = targetUnit
         casts[sourceGUID]["targetGUID"] = targetGUID
         casts[sourceGUID]["nonNameplate"] = not strfind(sourceUnit, "^nameplate")
+
         UpdateCastsOnUnit(targetGUID)
 
         if not isRecheck then
             if not recheck[sourceGUID] or not (strfind(sourceUnit, "target$") or strfind(sourceUnit, "^nameplate")) then
                 recheck[sourceGUID] = sourceUnit
             end
-
             eventFrame:Show()
         end
     end
@@ -193,25 +228,27 @@ local function CheckUnitCast(sourceUnit, isRecheck)
     end
 end
 
+-------------------------------------------------
+-- recheck
+-------------------------------------------------
 eventFrame:Hide()
 eventFrame:SetScript("OnUpdate", function(self, elapsed)
     self.elapsed = (self.elapsed or 0) + elapsed
-
     if self.elapsed >= 0.1 then
         self.elapsed = 0
+
         local empty = true
 
         for guid, unit in pairs(recheck) do
             if casts[guid] then
                 casts[guid]["recheck"] = casts[guid]["recheck"] + 1
-
                 if casts[guid]["recheck"] >= 6 then
                     recheck[guid] = nil
                 else
                     empty = false
                     local recheckRequired = (not casts[guid]["targetUnit"] and UnitExists(unit.."target")) or (casts[guid]["targetUnit"] and not UnitIsUnit(unit.."target", casts[guid]["targetUnit"]))
-
                     if recheckRequired then
+                        -- print(unit, casts[guid]["recheck"], recheckRequired)
                         CheckUnitCast(unit, true)
                     end
                 end
@@ -226,12 +263,13 @@ eventFrame:SetScript("OnUpdate", function(self, elapsed)
     end
 end)
 
+-------------------------------------------------
+-- events
+-------------------------------------------------
 eventFrame:SetScript("OnEvent", function(_, event, sourceUnit)
-
     if event == "ENCOUNTER_END" then
         Reset()
         F.IterateAllUnitButtons(HideCasts, true)
-
         return
     end
 
@@ -239,21 +277,24 @@ eventFrame:SetScript("OnEvent", function(_, event, sourceUnit)
 
     if event == "PLAYER_TARGET_CHANGED" then
         CheckUnitCast("target")
+
     elseif event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" or event == "UNIT_SPELLCAST_DELAYED" or event == "UNIT_SPELLCAST_CHANNEL_UPDATE" or event == "NAME_PLATE_UNIT_ADDED" then
         CheckUnitCast(sourceUnit)
+
     elseif event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         local sourceGUID = UnitGUID(sourceUnit)
+        -- Midnight 12.0.0+: UnitGUID may return secret strings — can't use as table key
         if issecretvalue and issecretvalue(sourceGUID) then return end
-
         if casts[sourceGUID] then
             previousTarget = casts[sourceGUID]["targetGUID"]
             casts[sourceGUID] = nil
             UpdateCastsOnUnit(previousTarget)
         end
+
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         local sourceGUID = UnitGUID(sourceUnit)
+        -- Midnight 12.0.0+: UnitGUID may return secret strings — can't use as table key
         if issecretvalue and issecretvalue(sourceGUID) then return end
-
         if casts[sourceGUID] and not casts[sourceGUID]["nonNameplate"] then
             previousTarget = casts[sourceGUID]["targetGUID"]
             casts[sourceGUID] = nil
@@ -262,6 +303,9 @@ eventFrame:SetScript("OnEvent", function(_, event, sourceUnit)
     end
 end)
 
+-------------------------------------------------
+-- create
+-------------------------------------------------
 local function SetCooldown(frame, start, duration, icon, count)
     frame.duration:Hide()
 
@@ -281,7 +325,6 @@ local function SetCooldown(frame, start, duration, icon, count)
 end
 
 local function SetFont(frame, ...)
-
     for i = 1, #frame do
         I.SetFont(frame[i].stack, frame[i], ...)
     end
@@ -292,7 +335,6 @@ local function ShowGlowPreview(frame)
 end
 
 local function ShowGlow(frame, glowType, color, arg1, arg2, arg3, arg4)
-
     if glowType == "Normal" then
         LCG.PixelGlow_Stop(frame.tsGlowFrame)
         LCG.AutoCastGlow_Stop(frame.tsGlowFrame)
@@ -302,16 +344,19 @@ local function ShowGlow(frame, glowType, color, arg1, arg2, arg3, arg4)
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
         LCG.AutoCastGlow_Stop(frame.tsGlowFrame)
         LCG.ProcGlow_Stop(frame.tsGlowFrame)
+        -- color, N, frequency, length, thickness
         LCG.PixelGlow_Start(frame.tsGlowFrame, color, arg1, arg2, arg3, arg4)
     elseif glowType == "Shine" then
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
         LCG.PixelGlow_Stop(frame.tsGlowFrame)
         LCG.ProcGlow_Stop(frame.tsGlowFrame)
+        -- color, N, frequency, scale
         LCG.AutoCastGlow_Start(frame.tsGlowFrame, color, arg1, arg2, arg3)
     elseif glowType == "Proc" then
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
         LCG.PixelGlow_Stop(frame.tsGlowFrame)
         LCG.AutoCastGlow_Stop(frame.tsGlowFrame)
+        -- color, duration
         LCG.ProcGlow_Start(frame.tsGlowFrame, {color=color, duration=arg1, startAnim=false})
     else
         LCG.ButtonGlow_Stop(frame.tsGlowFrame)
@@ -332,6 +377,7 @@ function I.CreateTargetedSpells(parent)
     local targetedSpells = CreateFrame("Frame", parent:GetName().."TargetedSpellsParent", parent.widgets.indicatorFrame)
     parent.indicators.targetedSpells = targetedSpells
     targetedSpells:Hide()
+
     targetedSpells.tsGlowFrame = parent.widgets.tsGlowFrame
     targetedSpells._SetSize = targetedSpells.SetSize
     targetedSpells.SetSize = I.Cooldowns_SetSize
@@ -348,23 +394,33 @@ function I.CreateTargetedSpells(parent)
         local frame = I.CreateAura_BorderIcon(parent:GetName().."TargetedSpells"..i, targetedSpells, 2)
         tinsert(targetedSpells, frame)
         frame.SetCooldown = SetCooldown
+        -- frame:SetScript("OnShow", targetedSpells.UpdateSize)
+        -- frame:SetScript("OnHide", targetedSpells.UpdateSize)
         frame.cooldown:SetScript("OnCooldownDone", function()
             frame:Hide()
         end)
     end
 end
 
+-------------------------------------------------
+-- functions
+-------------------------------------------------
+-- NOTE: in case there's a casting spell, hide!
 local function EnterLeaveInstance()
     Reset()
     F.IterateAllUnitButtons(HideCasts, true)
 end
 
 function I.EnableTargetedSpells(enabled)
-
     if enabled then
         F.IterateAllUnitButtons(function(b)
             b.indicators.targetedSpells:Show()
         end, true)
+
+        -- UNIT_SPELLCAST_DELAYED UNIT_SPELLCAST_FAILED UNIT_SPELLCAST_INTERRUPTED UNIT_SPELLCAST_START UNIT_SPELLCAST_STOP
+        -- UNIT_SPELLCAST_CHANNEL_START UNIT_SPELLCAST_CHANNEL_STOP
+        -- PLAYER_TARGET_CHANGED ENCOUNTER_END
+
         eventFrame:RegisterEvent("UNIT_SPELLCAST_START")
         eventFrame:RegisterEvent("UNIT_SPELLCAST_STOP")
         eventFrame:RegisterEvent("UNIT_SPELLCAST_DELAYED")
@@ -373,18 +429,23 @@ function I.EnableTargetedSpells(enabled)
         eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
         eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
         eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_UPDATE")
+
         eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
         eventFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
         eventFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+
         eventFrame:RegisterEvent("ENCOUNTER_END")
+
         Cell.RegisterCallback("EnterInstance", "TargetedSpells_EnterInstance", EnterLeaveInstance)
         Cell.RegisterCallback("LeaveInstance", "TargetedSpells_LeaveInstance", EnterLeaveInstance)
     else
         Reset()
         eventFrame:Hide()
         eventFrame:UnregisterAllEvents()
+
         Cell.UnregisterCallback("EnterInstance", "TargetedSpells_EnterInstance")
         Cell.UnregisterCallback("LeaveInstance", "TargetedSpells_LeaveInstance")
+
         F.IterateAllUnitButtons(function(b)
             HideCasts(b)
             b.indicators.targetedSpells:Hide()

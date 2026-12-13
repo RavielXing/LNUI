@@ -1,19 +1,23 @@
 local _, addon = ...
+
 addon.TimewalkingWeek = {}
 local TimewalkingWeek = addon.TimewalkingWeek
+
 local UNKNOWN_RETRY_SECONDS = 60
 local MAX_MONTH_OFFSET = 1
 local HOLIDAY_CALENDAR_TYPE = "HOLIDAY"
+
 local VENDOR_EXPANSION = {
-    [234555] = "CLASSIC", 
-    [98685] = "TBC",      
-    [98690] = "WRATH",    
-    [101759] = "CATA",    
-    [118828] = "MOP",     
-    [239840] = "BFA",     
-    [252687] = "SL",      
-    [255019] = "DF",      
+    [234555] = "CLASSIC",
+    [98685] = "TBC",
+    [98690] = "WRATH",
+    [101759] = "CATA",
+    [118828] = "MOP",
+    [239840] = "BFA",
+    [252687] = "SL",
+    [255019] = "DF",
 }
+
 local HOLIDAY_EXPANSION = {
     [1508] = "CLASSIC", [1583] = "CLASSIC", [1584] = "CLASSIC", [1585] = "CLASSIC",
     [559] = "TBC", [622] = "TBC", [624] = "TBC", [623] = "TBC",
@@ -27,6 +31,7 @@ local HOLIDAY_EXPANSION = {
     [1703] = "SL", [1705] = "SL", [1709] = "SL", [1707] = "SL",
     [1722] = "DF", [1720] = "DF", [1721] = "DF", [1719] = "DF",
 }
+
 local state = { dayKey = nil, known = false, active = {}, retryAt = 0 }
 
 local function IsSecret(value)
@@ -35,7 +40,6 @@ end
 
 local function CanReadTable(tbl)
     if type(tbl) ~= "table" or IsSecret(tbl) then return false end
-
     return type(canaccesstable) ~= "function" or canaccesstable(tbl)
 end
 
@@ -50,21 +54,17 @@ local function ReadHolidayRow(monthOffset, day, index)
     local calendarType, eventID, title = event.calendarType, event.eventID, event.title
     if IsSecret(calendarType) or IsSecret(eventID) or IsSecret(title) then return false end
     if calendarType ~= HOLIDAY_CALENDAR_TYPE then return true end
-
     return true, eventID, title
 end
 
 local function ScanDay(monthOffset, day, isRecent, scan)
     local count = C_Calendar.GetNumDayEvents(monthOffset, day)
     if type(count) ~= "number" or IsSecret(count) then return false end
-
     for index = 1, count do
         local ok, eventID, title, missing = ReadHolidayRow(monthOffset, day, index)
         if not ok or (missing and isRecent) then return false end
-
         if eventID then
             local expansion = HOLIDAY_EXPANSION[eventID]
-
             if expansion then
                 scan.seen = true
                 if type(title) == "string" then scan.timewalkingTitles[title] = true end
@@ -74,7 +74,6 @@ local function ScanDay(monthOffset, day, isRecent, scan)
             end
         end
     end
-
     return true
 end
 
@@ -84,7 +83,6 @@ local function GetMonthInfo(monthOffset)
         or type(info.numDays) ~= "number" then
         return nil
     end
-
     return info
 end
 
@@ -92,8 +90,10 @@ local function ScanCalendar(now)
     if IsChatLockdown() then return nil end
     local viewed = GetMonthInfo(0)
     if not viewed then return nil end
+
     local todayOffset = (now.year - viewed.year) * 12 + (now.month - viewed.month)
     if todayOffset < -MAX_MONTH_OFFSET or todayOffset > MAX_MONTH_OFFSET then return nil end
+
     local today = now.monthDay
     local scan = { seen = false, active = {}, timewalkingTitles = {}, recentUnknownTitles = {} }
 
@@ -106,7 +106,6 @@ local function ScanCalendar(now)
     for monthOffset = todayOffset, math.min(todayOffset + 1, MAX_MONTH_OFFSET) do
         local month = GetMonthInfo(monthOffset)
         if not month then return nil end
-
         for day = 1, month.numDays do
             local isRecent = monthOffset == todayOffset and (day == today or day == today - 1)
             if not ScanDay(monthOffset, day, isRecent, scan) then return nil end
@@ -118,7 +117,6 @@ local function ScanCalendar(now)
             return false, scan.active
         end
     end
-
     return scan.seen, scan.active
 end
 
@@ -135,18 +133,16 @@ function TimewalkingWeek:Refresh()
     if not CanReadTable(now) or type(now.year) ~= "number" or type(now.month) ~= "number"
         or type(now.monthDay) ~= "number" then
         MarkUnknown()
-
         return
     end
 
     local dayKey = now.year * 10000 + now.month * 100 + now.monthDay
     if state.dayKey == dayKey then return end
     if GetTime() < state.retryAt then return end
-    local known, active = ScanCalendar(now)
 
+    local known, active = ScanCalendar(now)
     if not known then
         MarkUnknown()
-
         return
     end
 
@@ -158,7 +154,6 @@ end
 function TimewalkingWeek:GetRetryDelay()
     if not C_Calendar or not C_DateAndTime then return nil end
     if state.dayKey ~= nil or state.retryAt == 0 then return nil end
-
     return math.max(0, state.retryAt - GetTime())
 end
 
@@ -167,22 +162,18 @@ function TimewalkingWeek:IsTimewalkingVendor(npcId)
 end
 
 local labelColor
-
 function TimewalkingWeek:GetLabelColor()
     labelColor = labelColor or CreateColor(unpack(addon.CONSTANTS.COLORS.TEXT_TERTIARY))
-
     return labelColor
 end
 
 function TimewalkingWeek:GetLabelSuffix(npcId)
     if not self:IsTimewalkingVendor(npcId) then return "" end
-
     return " " .. self:GetLabelColor():WrapTextInColorCode("(" .. addon.L["VENDOR_TIMEWALKING_WEEK_ONLY"] .. ")")
 end
 
 function TimewalkingWeek:IsVendorOffWeek(npcId)
     local expansion = npcId and VENDOR_EXPANSION[npcId]
     if not expansion or not state.known then return false end
-
     return not state.active[expansion]
 end

@@ -1,4 +1,5 @@
 local _, ADDON = ...
+
 ADDON.DB.Customization = {
 [1239] = {
  ["achievement"]={13513,},

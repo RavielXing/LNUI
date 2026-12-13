@@ -2,22 +2,24 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local Housing = addon.Housing;
+
+
 local Controller = CreateFrame("Frame");
 Housing.HouseEditorController = Controller;
 Controller.modeHandlers = {};
 Controller.alwaysOnHandlers = {};
+
+
 local IsHouseEditorActive = C_HouseEditor.IsHouseEditorActive;
 
-function Controller.AddSubModule(modeHandler)
 
+function Controller.AddSubModule(modeHandler)
 	if modeHandler.alwaysOn then
 		table.insert(Controller.alwaysOnHandlers, modeHandler);
-
 		return
 	end
 
 	local modeID = Enum.HouseEditorMode[modeHandler.editMode];
-
 	if modeID then
 		Controller.modeHandlers[modeID] = modeHandler;
 	else
@@ -26,11 +28,19 @@ function Controller.AddSubModule(modeHandler)
 end
 
 local function Blizzard_HouseEditor_OnLoaded()
+	--parentKey="SelectInstruction" inherits="HouseEditorInstructionTemplate" parentArray="UnselectedInstructions"
+	--HouseEditorInstructionTemplate, InstructionText
+
 	Controller.blizzardAddOnLoaded = true;
 
 	for modeID, modeHandler in pairs(Controller.modeHandlers) do
 		modeHandler:BlizzardHouseEditorLoaded();
 	end
+
+
+	--CustomizeMode
+	--local CustomizeModeFrame = HouseEditorFrame.CustomizeModeFrame;
+	--hooksecurefunc(CustomizeModeFrame, "ShowDecorInstanceTooltip", CustomizeModeModule.ShowDecorInstanceTooltip);
 end
 
 function Controller:InitSubModules()
@@ -58,7 +68,6 @@ function Controller:IsBlizzardHouseEditorLoaded()
 end
 
 function Controller:OnEvent(event, ...)
-
 	if event == "PLAYER_ENTERING_WORLD" then
 		if not IsHouseEditorActive() then
 			self:UnregisterEvent(event);
@@ -69,7 +78,6 @@ function Controller:OnEvent(event, ...)
 		self:OnActiveModeChanged(newMode);
 	end
 end
-
 Controller:SetScript("OnEvent", Controller.OnEvent);
 
 function Controller:OnActiveModeChanged(newMode)
@@ -79,7 +87,6 @@ function Controller:OnActiveModeChanged(newMode)
 		if self.activeModeHandler == self.modeHandlers[newMode] then
 			return
 		end
-
 		self.activeModeHandler:Deactivate();
 		self.activeModeHandler = nil;
 	end
@@ -92,7 +99,6 @@ function Controller:OnActiveModeChanged(newMode)
 	if newMode ~= 0 then
 		if not self.isEditingHouse then
 			self.isEditingHouse = true;
-
 			for _, handler in ipairs(self.alwaysOnHandlers) do
 				handler:Activate();
 			end
@@ -100,7 +106,6 @@ function Controller:OnActiveModeChanged(newMode)
 	else
 		if self.isEditingHouse then
 			self.isEditingHouse = false;
-
 			for _, handler in ipairs(self.alwaysOnHandlers) do
 				handler:Deactivate();
 			end
@@ -109,14 +114,12 @@ function Controller:OnActiveModeChanged(newMode)
 end
 
 function Controller:UpdateActiveMode()
-
 	if C_AddOns.IsAddOnLoaded("Blizzard_HouseEditor") then
 		self:OnActiveModeChanged(C_HouseEditor.GetActiveHouseEditorMode());
 	end
 end
 
 function Controller:RequestUpdate()
-
 	if not self.pauseUpdate then
 		self.pauseUpdate = true;
 		C_Timer.After(0, function()
@@ -125,7 +128,9 @@ function Controller:RequestUpdate()
 		end);
 	end
 end
-do
+
+
+do  --Create Handler
 	local HanlderSharedMixin = {};
 
 	function HanlderSharedMixin:Activate()
@@ -143,6 +148,7 @@ do
 	function HanlderSharedMixin:Deactivate()
 		if not self.activated then return end;
 		self.activated = nil;
+
 		self:OnDeactivated();
 	end
 
@@ -157,7 +163,6 @@ do
 	end
 
 	function HanlderSharedMixin:SetEnabled(state)
-
 		if state and not self.enabled then
 			self.enabled = true;
 		elseif (not state) and self.enabled then
@@ -170,20 +175,17 @@ do
 		Controller:RequestUpdate();
 	end
 
+
 	local function CreateModeHandler(editMode)
 		local handler = CreateFrame("Frame");
 		Mixin(handler, HanlderSharedMixin);
-
 		if editMode == "AnyMode" then
 			handler.alwaysOn = true;
 		else
 			handler.editMode = editMode;
 		end
-
 		Controller.AddSubModule(handler);
-
 		return handler
 	end
-
 	Controller.CreateModeHandler = CreateModeHandler;
 end

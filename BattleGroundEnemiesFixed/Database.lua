@@ -1,4 +1,5 @@
 local _, Data = ...
+
 local _G = _G
 local ipairs = ipairs
 local pairs = pairs
@@ -9,6 +10,7 @@ local strlenutf8 = _G.strlenutf8
 local wipe = wipe
 local CopyTable = CopyTable
 local Mixin = Mixin
+
 local GetRealmName = GetRealmName
 local RegionalUniqueNamesEnabled = RegionalUniqueNamesEnabled
 local UnitNameUnmodified = _G.UnitNameUnmodified
@@ -19,11 +21,11 @@ local legacyProfileDefaults = Data.legacyProfileDefaults
 local newInstallProfileDefaults = Data.newInstallProfileDefaults
 local UpgradeProfile = Data.UpgradeProfile
 local SetCurrentDbVersion = Data.SetCurrentDbVersion
+
 local Database = {}
 Data.Database = Database
 
 local function copyDefaults(defaults, db)
-
   if type(db) ~= "table" then
     db = {}
   end
@@ -42,24 +44,20 @@ end
 local function splitProfileDefaults(defaults)
   local profile = CopyTable(defaults, true)
   local customBrackets = {}
-
   for _, playerType in ipairs({ "Allies", "Enemies" }) do
     local side = CopyTable(defaults[playerType], true)
     customBrackets[playerType] = side.customPlayerCountConfigs["**"]
     side.customPlayerCountConfigs = {}
     profile[playerType] = side
   end
-
   return { profile = profile, customBrackets = customBrackets }
 end
 
 local function applyProfileDefaults(profile, defaults)
   copyDefaults(defaults.profile, profile)
-
   for playerType, template in pairs(defaults.customBrackets) do
     local brackets = profile[playerType].customPlayerCountConfigs
     brackets["**"] = nil
-
     for _, bracket in pairs(brackets) do
       if type(bracket) == "table" then
         copyDefaults(template, bracket)
@@ -74,7 +72,6 @@ local function getProfileKeys()
 
   if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
     character = surname and name .. " " .. tostring(surname) or name
-
     if C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset) then
       realm = "Hardcore"
     elseif C_GameRules.IsGameRuleActive(Enum.GameRule.RPRuleset) then
@@ -93,19 +90,16 @@ local function getProfileKeys()
 end
 
 local function validProfileName(name)
-
   if type(name) ~= "string" then
     return false
   end
 
   local length = strlenutf8(name)
-
   return length > 0 and length <= 50 and not name:find("^ +$")
 end
 
 local function restoreStoredProfiles(profiles, defaults)
   local aceDefaults = splitProfileDefaults(legacyProfileDefaults)
-
   for _, profile in pairs(profiles) do
     if type(profile) == "table" then
       UpgradeProfile(profile)
@@ -117,7 +111,6 @@ end
 
 local function activateProfile(database, name)
   local profile = database.sv.profiles[name]
-
   if type(profile) ~= "table" then
     profile = {}
     applyProfileDefaults(profile, database.profileDefaults)
@@ -133,30 +126,29 @@ end
 function Database:Initialize(addon)
   local saved = _G.BattleGroundEnemiesDB
   local existingInstall = type(saved) == "table"
-
   if not existingInstall then
     saved = {}
   end
 
   copyDefaults({ profiles = {}, profileKeys = {}, global = {} }, saved)
-
   if type(saved.profileDefaults) ~= "table" then
     saved.profileDefaults = CopyTable(existingInstall and legacyProfileDefaults or newInstallProfileDefaults)
   end
-
   saved.profileDefaults = copyDefaults(defaultSettings.profile, saved.profileDefaults)
   _G.BattleGroundEnemiesDB = saved
+
   self.addon = addon
   self.sv = saved
   self.defaults = { profile = saved.profileDefaults, global = defaultSettings.global }
   self.profileDefaults = splitProfileDefaults(saved.profileDefaults)
   self.global = saved.global
   self.keys = getProfileKeys()
+
   restoreStoredProfiles(saved.profiles, self.profileDefaults)
   copyDefaults(defaultSettings.global, self.global)
+
   local selected = saved.profileKeys[self.keys.char]
   activateProfile(self, validProfileName(selected) and selected or "Default")
-
   return self
 end
 
@@ -166,16 +158,13 @@ end
 
 function Database:GetProfiles(names)
   names = names and wipe(names) or {}
-
   for name in pairs(self.sv.profiles) do
     names[#names + 1] = name
   end
-
   return names
 end
 
 function Database:SetProfile(name)
-
   if validProfileName(name) and name ~= self.keys.profile then
     activateProfile(self, name)
     self.addon:ProfileChanged()
@@ -183,17 +172,14 @@ function Database:SetProfile(name)
 end
 
 function Database:NewProfile(name)
-
   if validProfileName(name) and type(self.sv.profiles[name]) ~= "table" then
     self.sv.profiles[name] = CopyTable(self.profile)
   end
-
   self:SetProfile(name)
 end
 
 function Database:CopyProfile(name)
   local source = self.sv.profiles[name]
-
   if type(source) == "table" and name ~= self.keys.profile then
     local copied = CopyTable(source)
     Mixin(wipe(self.profile), copied)
@@ -210,10 +196,8 @@ function Database:ResetProfile()
 end
 
 function Database:DeleteProfile(name)
-
   if name ~= self.keys.profile and self.sv.profiles[name] then
     self.sv.profiles[name] = nil
-
     for character, selected in pairs(self.sv.profileKeys) do
       if selected == name then
         self.sv.profileKeys[character] = nil

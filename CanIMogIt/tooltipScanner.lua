@@ -1,8 +1,4 @@
-
-
 CIMIScanTooltip = {}
-
--- This only works for Retail.
 
 local function IsColorValRed(colorVal)
     return colorVal.r == 1 and colorVal.g < 0.126 and colorVal.b < 0.126
@@ -20,9 +16,6 @@ local function getBeforeAfter(rootString)
 end
 
 local function partOf(input, rootString)
-    -- Pulls the rootString out of input, leaving the rest of the string.
-    -- rootString is a constant with %s, such as "Required %s" or "Hello %s!"
-    -- We must assume that no part (before or after) of rootString is in the sub string...
     local before, after = getBeforeAfter(rootString)
     local cleanBefore, count = input:gsub(before, "")
     if before and count == 0 then return false end
@@ -32,7 +25,6 @@ local function partOf(input, rootString)
 end
 
 function CIMIScanTooltip:GetRedText(itemLink)
-    -- Returns all of the red text as space separated string.
     local redTexts = {}
     local tooltipData = C_TooltipInfo.GetItemByID(CanIMogIt:GetItemID(itemLink))
     for i, line in pairs(tooltipData.lines) do
@@ -55,14 +47,12 @@ function CIMIScanTooltip:GetRedText(itemLink)
 end
 
 local function GetClassesText(text)
-    -- Returns the text of classes required by this item, or nil if None
     if text then
         return partOf(text, ITEM_CLASSES_ALLOWED)
     end
 end
 
 function CIMIScanTooltip:GetClassesRequired(itemLink)
-    -- Returns a table of classes required for the item, if any, or nil if none.
     local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
     for i, line in pairs(tooltipData.lines) do
         local req_classes = GetClassesText(line.leftText)
@@ -72,9 +62,7 @@ function CIMIScanTooltip:GetClassesRequired(itemLink)
     end
 end
 
-
 function CIMIScanTooltip:IsItemSoulbound(itemLink, bag, slot, tooltipData)
-    -- Returns whether the item is soulbound or not.
     if bag and slot then
         return C_Container.GetContainerItemInfo(bag, slot).isBound
     end
@@ -101,7 +89,6 @@ local accountBoundTexts = {
 }
 
 function CIMIScanTooltip:IsItemWarbound(itemLink, bag, slot, tooltipData)
-    -- Returns whether the item is warbound or not.
     if not tooltipData then
         if bag and slot then
             tooltipData = C_TooltipInfo.GetBagItem(bag, slot)

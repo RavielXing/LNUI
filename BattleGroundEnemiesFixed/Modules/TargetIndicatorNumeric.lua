@@ -1,9 +1,11 @@
 local Data = select(2, ...)
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
+
 local generalDefaults = {
   HideWhenZero = true,
 }
+
 local defaultSettings = {
   Enabled = false,
   Parent = "healthBar",
@@ -23,6 +25,7 @@ local defaultSettings = {
     JustifyV = "MIDDLE",
   },
 }
+
 local generalOptions = function(location, playerType)
   return {
     HideWhenZero = {
@@ -45,11 +48,9 @@ local options = function(location, playerType)
       get = function(option)
         return Data.GetOption(location.Text, option)
       end,
-
       set = function(option, ...)
         return Data.SetOption(location.Text, option, ...)
       end,
-
       args = Data.AddNormalTextSettings(location.Text),
     },
   }
@@ -71,7 +72,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   playerButton.TargetIndicatorNumeric = BattleGroundEnemies.MyCreateFontString(playerButton)
 
   function playerButton.TargetIndicatorNumeric:UpdateTargetIndicators()
-
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
@@ -80,7 +80,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
 
     if playerButton.UnitIDs and playerButton.UnitIDs.TargetedByEnemy then
       local stale
-
       for sourceButton in pairs(playerButton.UnitIDs.TargetedByEnemy) do
         if sourceButton.Target ~= playerButton then
           stale = stale or {}
@@ -89,7 +88,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
           enemyTargets = enemyTargets + 1
         end
       end
-
       if stale then
         for _, key in ipairs(stale) do
           playerButton.UnitIDs.TargetedByEnemy[key] = nil
@@ -105,11 +103,9 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   end
 
   playerButton.TargetIndicatorNumeric.ApplyAllSettings = function(self)
-
     if not self.config then
       return
     end
-
     self:ApplyFontStringSettings(self.config.Text)
     self:UpdateTargetIndicators()
   end
@@ -125,7 +121,6 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
 
   function playerButton.TargetIndicatorNumeric:OnTestmodeTick()
     local enemyTargets = math.random(0, 5)
-
     if enemyTargets == 0 and self.config and self.config.HideWhenZero then
       self:SetText("")
     else
@@ -134,13 +129,10 @@ function targetIndicatorNumeric:AttachToPlayerButton(playerButton)
   end
 
   playerButton.TargetIndicatorNumeric.Reset = function(self)
-
     if not self:GetFont() then
       return
     end
-
     self:SetText(0)
   end
-
   return playerButton.TargetIndicatorNumeric
 end

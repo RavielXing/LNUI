@@ -1,7 +1,13 @@
+-- 1. Show Special Assignment Quest (Complete 4 normal WQs) Location on Khaz Algar (Continent) Map
+---- Locked SA Quest appears before you reach max level, but it disappears when you unlock it. It will probably be fixed in the next builds.
+
+
+
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local PinController = addon.MapPinController;
+
 local CreateVector2D = CreateVector2D;
 local GetMapPosFromWorldPos = C_Map.GetMapPosFromWorldPos;
 local GetAreaPOIInfo = C_AreaPoiInfo.GetAreaPOIInfo;
@@ -9,36 +15,47 @@ local GetMapInfoAtPosition = C_Map.GetMapInfoAtPosition;
 local IsQuestActive = C_TaskQuest.IsActive;
 local GetQuestLocation = C_TaskQuest.GetQuestLocation;
 local GetQuestInfoByQuestID = C_TaskQuest.GetQuestInfoByQuestID;
+
 local MAPID_KHAZALGAR = 2274;
+
 local POI_SPECIAL_WQ = {
-	{7823, 2988, -4587, 2552, 1108, 82355},
-	{7824, 1091, -1021, 2552, 1117, 81647},
-	{7825, 1411, -4226, 2601, 1118, 81691},
-	{7826, 3227.21, -3330, 2601, 1119, 83229},
-	{7827, 1284, -1001, 2601, 1121, 82852},
-	{7828, 4449, -834, 2601, 1120, 82787},
-	{7829, -625, -1424, 2601, 1122, 82531},
-	{7830, 4449, -834, 2601, 1123, 82414},
-	{7886, 1049, -4334, 2552, 1297, 81649},
-	{7887, 3385, -4532, 2552, 1298, 81650},
+	--Special Assignment
+	--poiID, x, y, continent, widgetSetID, questID
+	--https://wago.tools/db2/AreaPOI?filter[Name_lang]=special%20as&page=1&sort[ID]=asc
+
+	{7823, 2988, -4587, 2552, 1108, 82355},     --Special Assignment: Cinderbee Surge
+	{7824, 1091, -1021, 2552, 1117, 81647},     --Special Assignment: Titanic Resurgence (Isle of Dorn)
+	{7825, 1411, -4226, 2601, 1118, 81691},     --Special Assignment: Shadows Below
+	{7826, 3227.21, -3330, 2601, 1119, 83229},  --Special Assignment: When the Deeps Stir
+	{7827, 1284, -1001, 2601, 1121, 82852},     --Special Assignment: Lynx Rescue
+
+	{7828, 4449, -834, 2601, 1120, 82787},      --Special Assignment: Rise of the Colossals
+	{7829, -625, -1424, 2601, 1122, 82531},     --Special Assignment: Bombs from Behind
+	{7830, 4449, -834, 2601, 1123, 82414},      --Special Assignment: A Pound of Cure
+	{7886, 1049, -4334, 2552, 1297, 81649},     --Special Assignment: Titanic Resurgence
+	{7887, 3385, -4532, 2552, 1298, 81650},     --Special Assignment: Titanic Resurgence (Same name different locations?)
 };
+
+
+
 local POILocation = {};
+
+
 local QuestPinMixin = {};
 do
 	local ICON_WIDTH, ICON_HEIGHT = 20, 25;
 
 	local function WidgetTextRule(text)
-
 		if string.find(text, "%d") then
 			return true
 		end
 	end
 
 	function QuestPinMixin:PostMouseEnter(fromTimer)
-
 		if self.data.uiMapID and self.data.poiID then
 			local tooltip = GameTooltip;
 			tooltip:Hide();
+
 			local questID = self.data.questID;
 
 			if self.data.isQuest and questID then
@@ -49,7 +66,6 @@ do
 					GameTooltip_SetTooltipWaitingForData(tooltip, true);
 					tooltip:Show();
 					self:TriggerMouseReEnter();
-
 					return
 				end
 
@@ -62,7 +78,6 @@ do
 			end
 
 			local poiInfo = GetAreaPOIInfo(self.data.uiMapID, self.data.poiID);
-
 			if poiInfo then
 				tooltip:SetOwner(self, "ANCHOR_RIGHT");
 				tooltip:SetText(poiInfo.name, 1, 1, 1, 1, true);
@@ -81,12 +96,14 @@ do
 	end
 
 	function QuestPinMixin:OnMouseClickAction(mouseButton)
+
 	end
 
 	function QuestPinMixin:Update()
 		self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/WorldQuest-Capstone", "LINEAR");
 		self:SetSizeScale(1);
-		local isLocked = not self.data.isQuest;
+
+		local isLocked = not self.data.isQuest; --poiInfo.atlasName == worldquest-Capstone-questmarker-epic-Locked
 
 		if isLocked then
 			self:SetTexCoord(0, 0.5, 0, 0.625);
@@ -100,6 +117,7 @@ do
 	end
 end
 
+
 local SpecialQuestPinDataProvider = {};
 do
 	function SpecialQuestPinDataProvider:GetDBKey()
@@ -108,6 +126,7 @@ do
 
 	function SpecialQuestPinDataProvider:GetPinDataForMap(_uiMapID)
 		if _uiMapID ~= MAPID_KHAZALGAR then return end;
+
 		local data;
 		local positionToCache, p;
 		local poiID, questID, continentID, worldPosition, key, isQuest, isSpawned;
@@ -128,7 +147,6 @@ do
 			end
 
 			local uiMapID, mapPosition = GetMapPosFromWorldPos(continentID, worldPosition);
-
 			if uiMapID then
 				local x, y = mapPosition:GetXY();
 				local zoneMapInfo = GetMapInfoAtPosition(uiMapID, x, y);
@@ -140,7 +158,6 @@ do
 					localX, localY = GetQuestLocation(questID, zoneMapID);
 				else
 					local poiInfo = GetAreaPOIInfo(zoneMapID, poiID);
-
 					if poiInfo then
 						isSpawned = true;
 						localX, localY = poiInfo.position:GetXY();
@@ -151,7 +168,6 @@ do
 
 				if isSpawned then
 					uiMapID = zoneMapID;
-
 					if POILocation[key] then
 						n = n + 1;
 
@@ -169,6 +185,7 @@ do
 							questID = questID,
 							isQuest = isQuest,
 						};
+
 					else
 						if not positionToCache then
 							positionToCache = {};
@@ -176,6 +193,7 @@ do
 						end
 
 						p = p + 1;
+
 						local position = {
 							uiMapID = uiMapID,
 							x = localX,
@@ -183,11 +201,16 @@ do
 							poiID = key,
 							questID = questID,
 						};
+
 						positionToCache[p] = position;
 					end
 				end
 			end
 		end
+
+		--if positionToCache then
+		--    API.ConvertAndCacheMapPositions(positionToCache, onCoordReceivedFunc, onConvertFinishedFunc);
+		--end
 
 		return data
 	end
@@ -201,10 +224,13 @@ do
 			texture:SetTexCoord(0.25, 0.5, 0, 0.25);
 		end
 	};
+
 	SpecialQuestPinDataProvider.OptionData = OptionData;
 	PinController:AddMapDataProvider(MAPID_KHAZALGAR, SpecialQuestPinDataProvider);
 end
-do
+
+
+do  --Dev Tool
 	local DevTool;
 
 	local function Yeet()
@@ -216,8 +242,8 @@ do
 			local questID = d[6];
 			local continentID = d[4];
 			local worldPosition = CreateVector2D(d[2], d[3]);
-			local uiMapID, mapPosition = GetMapPosFromWorldPos(continentID, worldPosition);
 
+			local uiMapID, mapPosition = GetMapPosFromWorldPos(continentID, worldPosition);
 			if uiMapID then
 				index = index + 1;
 				local x, y = mapPosition:GetXY();
@@ -232,15 +258,16 @@ do
 			end
 		end
 
+
 		if not DevTool then
 			DevTool = CreateFrame("Frame");
 		end
 
 		DevTool.index = 0;
 		DevTool.t = 0;
+
 		DevTool:SetScript("OnUpdate", function(self, elapsed)
 			self.t = self.t + elapsed;
-
 			if self.t > 0.25 then
 				self.t = 0;
 			else
@@ -249,10 +276,8 @@ do
 
 			self.index = self.index + 1;
 			local data = tbl[self.index];
-
 			if not data then
 				self:SetScript("OnUpdate", nil);
-
 				return
 			end
 
@@ -260,6 +285,7 @@ do
 		end);
 	end
 end
+
 
 POILocation = {
 	[7887] = {
@@ -318,7 +344,7 @@ POILocation = {
 		["poiID"] = 7829,
 		["continent"] = 2274,
 	},
-	[7830] = {
+	[7830] = {  --Pound of Cure
 		["uiMapID"] = 2274,
 		["y"] = 0.375,
 		["x"] = 0.438,
@@ -343,15 +369,19 @@ for _, data in pairs(POI_SPECIAL_WQ) do
 	end
 end
 
-POILocation[7829] = {
+--Override Location
+POILocation[7829] = {   --Special Assignment: Bombs from Behind
 	uiMapID = 2255,
 	x = 0.4659,
-	y = 0.78,
+	y = 0.78,           --(The real y is 0.7312) We changed this manually so it doesn't overlap the map's name (HitRect of Azj-Kahet map is bit messy, there are multiple sub areas)
 };
+
 POILocation[82414] = {
+	--Pound of Cure (It seems the quest pin moves to its true location after being unlocked)
+	--We slightly move the pin so player knows it's in Azj-Kahet
 	["uiMapID"] = 2274,
-	["y"] = 0.65,
-	["x"] = 0.495,
+	["y"] = 0.65,  --0.606
+	["x"] = 0.495,  --0.491
 	["poiID"] = 7830,
 	["continent"] = 2274,
 };

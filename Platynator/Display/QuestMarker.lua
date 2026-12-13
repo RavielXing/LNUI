@@ -1,9 +1,10 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
+
 addonTable.Display.QuestMarkerMixin = {}
 
 function addonTable.Display.QuestMarkerMixin:SetUnit(unit)
   self.unit = unit
-
   if self.unit then
     addonTable.CallbackRegistry:RegisterCallback("QuestInfoUpdate", self.UpdateMarker, self)
     self:UpdateMarker()

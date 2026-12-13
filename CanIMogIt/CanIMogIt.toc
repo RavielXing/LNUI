@@ -9,7 +9,7 @@
 ## Category-zhCN: 物品装备
 ## Category-zhTW: 物品裝備
 ## Author: RoseTwiddler/TorelTwiddler, Ami Yuy, gewoonnico
-## Version: 12.1.7-2
+## Version: 12.1.7-3
 ## Notes: Adds tooltips to items showing if you have learned a transmog appearance.
 ## Notes-deDE: Fügt Gegenständen Tooltips hinzu, ob eine Transmogrifikationsvorlage bereits bekannt ist. 
 ## Notes-esES: Añade a la descripción del objeto si se conoce la apariencia.

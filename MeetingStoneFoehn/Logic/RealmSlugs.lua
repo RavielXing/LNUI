@@ -1,8 +1,9 @@
--- 国服服务器名 → 英雄榜网址里的英文slug，只给英雄榜链接用（Logic/CharacterLink.lua）。
+-- 国服服务器名 → 英雄榜、Raider.IO网址里的英文slug（Logic/CharacterLink.lua）。
 -- 由官方服务器状态接口生成（server_status?server_type=wow_mainline），数据来自server_status_20261027.json，共360个。
--- 键是服务器名去掉空格和间隔号，跟CharacterLink一致。新开服或改名时用协作目录里的gen_realm_slugs.py重新生成整份替换；
--- 查不到的服务器只禁用英雄榜那一项，WCL不受影响。
+-- 键是服务器名去掉空格和间隔号，跟CharacterLink一致。新开服或改名时按官方服务器状态接口里的英文名补一条；
+-- 查不到的服务器只禁用英雄榜和Raider.IO，WCL不受影响。
 BuildEnv(...)
+
 CN_REALM_SLUGS = {
     ['阿比迪斯'] = 'abbendis',
     ['无底海渊'] = 'abyssal-depths',

@@ -1,5 +1,14 @@
+---------------------------------------------------------------------
+-- File: RaidDebuffs_TWW.lua
+-- Author: enderneko (enderneko-dev@outlook.com)
+-- Created : 2024-07-20 14:35 +08:00
+-- Modified: 2025-08-23 13:48 +08:00
+---------------------------------------------------------------------
+
+---@class Cell
 local Cell = select(2, ...)
 local F = Cell.funcs
+
 local debuffs = {
     [1278] = { -- 卡兹阿加 - Khaz Algar
         ["general"] = {
@@ -17,6 +26,7 @@ local debuffs = {
         [2683] = { -- 地精教父 - The Gobfather
         },
     },
+
     [1273] = { -- 尼鲁巴尔王宫 - Nerub-ar Palace
         ["general"] = {
             449693, -- 威吓嚎叫
@@ -122,19 +132,23 @@ local debuffs = {
             436671, -- 冷血弑君
         },
         [2608] = { -- 流丝之庭 - The Silken Court
+            -- high
             438708, -- 针刺虫群
             440001, -- 束缚之网
             449857, -- 被刺穿
             450129, -- 熵能废灭
+            -- medium
             438773, -- 破碎护壳
             438749, -- 甲虫锁定
             438218, -- 穿刺打击（T）
             438200, -- 毒液箭（T）
             441772, -- 虚空箭（T）
+            -- low
             438656, -- 剧毒之雨
             463461, -- 熵能脆弱
             460600, -- 熵能弹幕
             460364, -- 地震岩层
+            -- disabled
             -463464, -- 地震脆弱
             -460360, -- 掘进喷发
             -438355, -- 灾变熵能
@@ -144,6 +158,7 @@ local debuffs = {
             "-441788", -- 蛛网漩涡
         },
         [2602] = { -- 安苏雷克女王 - Queen Ansurek
+            -- high
             437586, -- 活性毒素
             451278, -- 浓缩毒素
             438974, -- 皇谕责罚
@@ -152,6 +167,7 @@ local debuffs = {
             445152, -- 侍僧精华
             438804, -- 剧毒新星
             445818, -- 吐沫的饕餮者
+            -- medium
             464638, -- 泛沫毒素
             448660, -- 酸蚀箭
             "439829", -- 流丝之墓
@@ -160,6 +176,7 @@ local debuffs = {
             443342, -- 啃噬（T）
             443656, -- 感染（T）
             449236, -- 腐蚀锐牙（T）
+            -- low
             441556, -- 反应蒸汽
             445877, -- 泛沫蒸汽
             441872, -- 皇家虫茧
@@ -171,6 +188,7 @@ local debuffs = {
             447532, -- 麻痹毒液
             448461, -- 寰宇天启
             449944, -- 酸蚀天启
+            -- disabled
             -455387, -- 深渊回响
             "-439825", -- 流丝之墓
             -441865, -- 皇家镣铐
@@ -179,6 +197,7 @@ local debuffs = {
             -464628, -- 反应创伤
         },
     },
+
     [1296] = { -- 解放安德麦 - Liberation of Undermine
         ["general"] = {
         },
@@ -299,6 +318,7 @@ local debuffs = {
             1215209, -- 破坏区域
         },
     },
+
     [1302] = { -- 法力熔炉：欧米伽 - Manaforge Omega
         ["general"] = {
             1215904, -- 不稳定的法力
@@ -448,6 +468,7 @@ local debuffs = {
             1252803, -- 自毁 - Self-Destruct
         },
         [2691] = { -- 诸界吞噬者迪门修斯 - Dimensius, the All-Devouring
+            -- P1
             1243609, -- 浮空 - Airborne
             1243577, -- 引力倒逆 - Reverse Gravity
             1228206, -- 过量物质(球) - Excess Mass
@@ -455,24 +476,29 @@ local debuffs = {
             1243699, -- 空间碎片 - Spatial Fragment
             1231002, -- 黑暗能量 - Dark Energy
             1230168, -- 凡躯的脆弱(T) - Mortal Fragility
+            -- P1.5
             1230674, -- 面条效应 - Spaghettification
             1237097, -- 天体物理射流 - Astrophysical Jet
+            -- P2
             1238773, -- 灭绝 - Extinction
             1239270, -- 虚空守护 - Voidwarding
             1237325, -- 伽马爆发 - Gamma Burst
             1246145, -- 湮灭之触(T) - Touch of Oblivion
             1246542, -- 虚无缠缚 - Null Binding
             1237696, -- 碎片地带 - Debris Field
+            -- P3
             1234054, -- 暗影震荡(环) - Shadowquake
             1232394, -- 重力井 - Gravity Well
             1250055, -- 虚空之握 - Voidgrasp
             1234266, -- 寰宇脆弱(T) - Cosmic Fragility
+            -- misc
             1229325, -- 湮灭 - Oblivion
             -1246930, -- 星辰之核 - Stellar Core
             -1235114, -- 翔空雷什 - Soaring Reshii
             -1235303, -- 先驱的拥抱 - Harbinger's Embrace
         },
     },
+
     [1274] = { -- 千丝之城 - City of Threads
         ["general"] = {
             443401, -- 剧毒打击
@@ -521,6 +547,7 @@ local debuffs = {
             439341, -- 捻接
         },
     },
+
     [1267] = { -- 圣焰隐修院 - Priory of the Sacred Flame
         ["general"] = {
             424420, -- 余烬冲击
@@ -562,6 +589,7 @@ local debuffs = {
             425556, -- 神圣之地
         },
     },
+
     [1210] = { -- 暗焰裂口 - Darkflame Cleft
         ["general"] = {
             469620, -- 蠕行暗影
@@ -605,6 +633,7 @@ local debuffs = {
             "422807", -- 烛光
         },
     },
+
     [1272] = { -- 燧酿酒庄 - Cinderbrew Meadery
         ["general"] = {
             442589, -- 蜂蜡
@@ -645,6 +674,7 @@ local debuffs = {
             435789, -- 燧火创伤
         },
     },
+
     [1269] = { -- 矶石宝库 - The Stonevault
         ["general"] = {
             449455, -- 咆哮恐惧
@@ -660,7 +690,7 @@ local debuffs = {
             -- 464876, -- 震荡跃击
             -- 449129, -- 熔岩重炮
         },
-        [2572] = {
+        [2572] = { -- E.D.N.A.
             424889, -- 震地回响
             424795, -- 折光射线
             -- 424893, -- 石盾
@@ -685,6 +715,7 @@ local debuffs = {
             457465, -- 熵灭
         },
     },
+
     [1270] = { -- 破晨号 - The Dawnbreaker
         ["general"] = {
             "451115", -- 恐惧猛击
@@ -726,6 +757,7 @@ local debuffs = {
             434096, -- 粘性蛛网
         },
     },
+
     [1271] = { -- 艾拉-卡拉，回响之城 - Ara-Kara, City of Echoes
         ["general"] = {
             "433843", -- 爆发蛛网
@@ -762,6 +794,7 @@ local debuffs = {
             432119, -- 消隐
         },
     },
+
     [1268] = { -- 驭雷栖巢 - The Rookery
         ["general"] = {
             430179, -- 渗透腐蚀
@@ -788,6 +821,7 @@ local debuffs = {
             433067, -- 渗流碎片
         },
     },
+
     [1298] = { -- 水闸行动 - Operation: Floodgate
         ["general"] = {
             469799, -- 过载
@@ -835,6 +869,7 @@ local debuffs = {
             466124, -- 涡轮增压
         },
     },
+
     [1303] = { -- 奥尔达尼生态圆顶 - Eco-Dome Al'dani
         ["general"] = {
             1236981, -- 干扰手雷
@@ -860,4 +895,5 @@ local debuffs = {
         },
     },
 }
+
 F.LoadBuiltInDebuffs(debuffs)

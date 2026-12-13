@@ -1,10 +1,14 @@
-local MAJOR, MINOR = "LibBlzSettings-1.0", 12010701
+local MAJOR, MINOR = "LibBlzSettings-1.0", 12010702
+
 local LibBlzSettings = LibStub:NewLibrary(MAJOR, MINOR)
+
 if not LibBlzSettings then return end
+
 LibBlzSettings.SETTING_TYPE = {
     ADDON_VARIABLE = 1,
     PROXY = 2,
 }
+
 LibBlzSettings.CONTROL_TYPE = {
     -- Single Control                   单一控件
     CHECKBOX = 1,                       -- 选择框
@@ -27,10 +31,13 @@ LibBlzSettings.CONTROL_TYPE = {
     CUSTOM_FRAME = 52,                  -- 自定义框体 (非控制器 例如: 预览、表头等...)
     LIB_SHARED_MEDIA_DROPDOWN = 101,    -- 下拉菜单用以选择一种LibSharedMedia素材类型, 需要LibSharedMedia-3.0库(这应当在你的插件中包含), 否则不会显示
 }
+
 local SETTING_TYPE = LibBlzSettings.SETTING_TYPE
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
 local Utils = {}
+
 ---   配置错误报告                     ---
+
 -- 设为 true 后, 配置有误而被跳过的设置项会输出到聊天框 (默认静默跳过, 保持旧行为)
 if LibBlzSettings.debug == nil then
     LibBlzSettings.debug = false
@@ -58,26 +65,23 @@ end
 
 -- 前置声明: 定义在文件后半部分, 但下拉菜单的参数校验器需要在上面引用
 local ValidateOption
+
 -- 颜色值的格式转换
 -- 本库存档只用 "#rrggbb"; 暴雪的 SettingsColorSwatchControlTemplate 只接受
 -- 8 位十六进制的 "AARRGGBB"(CreateColorFromHexString 有长度断言), 所以中间转一层.
 -- 暴雪控件不支持 alpha, 这里也不做任何 alpha 转换.
 local function HexToSwatchColor(value)
     local hex = type(value) == "string" and value:match("^#?(%x+)$")
-
     if hex and #hex == 6 then
         return "FF"..string.upper(hex)
     end
-
     return "FFFFFFFF"
 end
 
 local function SwatchColorToHex(value)
-
     if type(value) == "string" and #value == 8 and value:match("^%x+$") then
         return "#"..string.lower(value:sub(3, 8))
     end
-
     return "#ffffff"
 end
 
@@ -88,6 +92,7 @@ local SETTING_TYPE_REQUIRE = {
         setValue = "function"
     }
 }
+
 local CONTROL_TYPE_METADATA = {
     [CONTROL_TYPE.CHECKBOX] = {                 -- 选择框
         setting = {
@@ -96,12 +101,14 @@ local CONTROL_TYPE_METADATA = {
         requireArguments = {},
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Boolean)
+
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
                 setting = setting,
                 options = {}
             }
+
             local initializer = Settings.CreateSettingInitializer("SettingsCheckboxControlTemplate", data)
 
             if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -127,16 +134,14 @@ local CONTROL_TYPE_METADATA = {
             if dataTbl.step <= 0 then
                 return false, "step 必须大于 0"
             end
-
             if dataTbl.minValue > dataTbl.maxValue then
                 return false, "minValue 不能大于 maxValue"
             end
-
             return true
         end,
-
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Number)
+
             local options = Settings.CreateSliderOptions(dataTbl.minValue, dataTbl.maxValue, dataTbl.step)
 
             if type(dataTbl.format) == "function" then
@@ -153,6 +158,7 @@ local CONTROL_TYPE_METADATA = {
                 setting = setting,
                 options = options,
             }
+
             local initializer = Settings.CreateSettingInitializer("SettingsSliderControlTemplate", data)
 
             if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -168,33 +174,31 @@ local CONTROL_TYPE_METADATA = {
         setting = {},
         requireArguments = {
             options = function (data)
-
                 if type(data) ~= "table" or #data == 0 then
                     return false, "options 必须是非空数组"
                 end
-
                 for index = 1, #data do
                     local passed, reason = ValidateOption(data[index])
-
                     if not passed then
                         return false, ("options 第 %d 项无效: %s"):format(index, reason)
                     end
                 end
-
                 return true
             end
         },
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local options, varType = Utils.CreateOptions(dataTbl.options, dataTbl.isCheckboxDropdown)
             local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, varType)
+
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
                 setting = setting,
                 options = options,
             }
-            local initializer = Settings.CreateSettingInitializer("SettingsDropdownControlTemplate", data)
 
+            local initializer = Settings.CreateSettingInitializer("SettingsDropdownControlTemplate", data)
+            
             if dataTbl.isCheckboxDropdown then
                 initializer.getSelectionTextFunc = Utils.CreateSelectionTextFunction(UNIT_NAMEPLATES_STACK_NONE or "None")
             end
@@ -217,17 +221,21 @@ local CONTROL_TYPE_METADATA = {
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local key = dataTbl.key
             local variable = addOnName.."."..key
-            local rawGet, rawSet
 
+            local rawGet, rawSet
             if dataTbl.settingType == SETTING_TYPE.PROXY then
                 rawGet, rawSet = dataTbl.getValue, dataTbl.setValue
             else
+                -- 代理设置项不会把默认值写进数据库: 全新配置下 database[key] 一直是 nil,
+                -- 色块会显示成白色, 读取方拿到的也是 nil. 注册时先落一份默认值进去.
+                if database and database[key] == nil then
+                    database[key] = SwatchColorToHex(HexToSwatchColor(dataTbl.default))
+                end
+
                 rawGet = function ()
                     return database and database[key]
                 end
-
                 rawSet = function (value)
-
                     if database then
                         database[key] = value
                     end
@@ -239,7 +247,6 @@ local CONTROL_TYPE_METADATA = {
                 function ()
                     return HexToSwatchColor(rawGet())
                 end,
-
                 function (value)
                     rawSet(SwatchColorToHex(value))
                 end)
@@ -253,20 +260,19 @@ local CONTROL_TYPE_METADATA = {
             end
 
             local initializer = Settings.CreateColorSwatch(category, setting, dataTbl.tooltip)
+
             -- 暴雪这个控件的 SetButtonState 是空实现(TODO 注释), 被父项或修改谓词禁用时色块仍可点;
             -- 这里包一层 EvaluateState, 恢复旧颜色控件的禁用行为
             local baseInitFrame = initializer.InitFrame
-
             function initializer:InitFrame(frame)
                 local result = baseInitFrame(self, frame)
-                local baseEvaluateState = frame.EvaluateState
 
+                local baseEvaluateState = frame.EvaluateState
                 if baseEvaluateState and frame.ColorSwatch then
                     frame.EvaluateState = function (control)
                         baseEvaluateState(control)
                         control.ColorSwatch:SetEnabled(control:IsEnabled())
                     end
-
                     frame:EvaluateState()
                 end
 
@@ -294,13 +300,13 @@ local CONTROL_TYPE_METADATA = {
                 buttonText = dataTbl.buttonText,
                 buttonClick = dataTbl.execute,
             }
+	
             local initializer = Settings.CreateElementInitializer("SettingButtonControlTemplate", data)
 
             if dataTbl.canSearch or dataTbl.canSearch == nil then
                 if dataTbl.name then
                     initializer:AddSearchTags(dataTbl.name)
                 end
-
                 initializer:AddSearchTags(dataTbl.buttonText)
             end
 
@@ -318,7 +324,9 @@ local CONTROL_TYPE_METADATA = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
             }
+
             local initializer = Settings.CreateElementInitializer("SettingsListSectionHeaderTemplate", data)
+
             layout:AddInitializer(initializer)
 
             return nil, initializer
@@ -334,6 +342,7 @@ local CONTROL_TYPE_METADATA = {
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local checkboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Boolean)
             local sliderSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl.slider, database, Settings.VarType.Number, dataTbl.slider.name or dataTbl.name)
+
             local options = Settings.CreateSliderOptions(dataTbl.slider.minValue, dataTbl.slider.maxValue, dataTbl.slider.step)
 
             if type(dataTbl.slider.format) == "function" then
@@ -343,7 +352,7 @@ local CONTROL_TYPE_METADATA = {
                     return value
                 end)
             end
-
+            
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
@@ -378,6 +387,7 @@ local CONTROL_TYPE_METADATA = {
             local dropdownOptions, dropdownVarType = Utils.CreateOptions(dataTbl.dropdown.options, dataTbl.dropdown.isCheckboxDropdown)
             local checkboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Boolean)
             local dropdownSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl.dropdown, database, dropdownVarType, dataTbl.dropdown.name or dataTbl.name)
+
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
@@ -414,6 +424,7 @@ local CONTROL_TYPE_METADATA = {
         },
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local checkboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Boolean)
+
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
@@ -423,6 +434,7 @@ local CONTROL_TYPE_METADATA = {
                 OnButtonClick = dataTbl.button.execute,
                 clickRequiresSet = dataTbl.button.requireSet,
             }
+
             local initializer = Settings.CreateSettingInitializer("SettingsCheckboxWithButtonControlTemplate", data)
 
             if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -445,17 +457,18 @@ local CONTROL_TYPE_METADATA = {
                     or data == Settings.VarType.Number
                     or data == Settings.VarType.String
             end,
-
             template = "string",
         },
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, dataTbl.varType)
+
             local data = {
                 name = dataTbl.name,
                 tooltip = dataTbl.tooltip,
                 setting = setting,
                 options = {}
             }
+
             local initializer = Settings.CreateSettingInitializer(dataTbl.template, data)
 
             if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -474,7 +487,6 @@ local CONTROL_TYPE_METADATA = {
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local initializer = Settings.CreatePanelInitializer(dataTbl.template, dataTbl)
             layout:AddInitializer(initializer)
-
             return nil, initializer
         end
     },
@@ -489,23 +501,19 @@ local CONTROL_TYPE_METADATA = {
         requireArguments = {
             mediaType = function (data)
                 local lib = LibStub("LibSharedMedia-3.0", true)
-
                 if not lib then
                     return false
                 end
-
                 for _, mediaType in pairs(lib.MediaType) do
                     if data == mediaType then
                         return true
                     end
                 end
-
                 return false
             end
         },
         buildFunction = function (addOnName, category, layout, dataTbl, database)
             local lib = LibStub("LibSharedMedia-3.0", true)
-
             if not lib then
                 return
             end
@@ -513,7 +521,6 @@ local CONTROL_TYPE_METADATA = {
             local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.String)
 
             local function OnOptionEnter(data)
-
                 if dataTbl.mediaType == lib.MediaType.FONT and LibBlzSettings.SharedMediaPreview.Font then
                     LibBlzSettings.SharedMediaPreview.Font:SetFont(data.value, 40, "OUTLINE")
                     LibBlzSettings.SharedMediaPreview.Font:SetText(PREVIEW or "Preview")
@@ -529,7 +536,6 @@ local CONTROL_TYPE_METADATA = {
                 end
 
                 local data = container:GetData()
-
 				for index, optionData in ipairs(data) do
 					optionData.onEnter = OnOptionEnter
 				end
@@ -538,7 +544,6 @@ local CONTROL_TYPE_METADATA = {
             end
 
             local function OnShow()
-
                 if not LibBlzSettings.SharedMediaPreview then
                     LibBlzSettings.SharedMediaPreview = CreateFrame("Frame", nil, SettingsPanel)
                     LibBlzSettings.SharedMediaPreview:SetPoint("CENTER", SettingsPanel, "RIGHT")
@@ -561,7 +566,6 @@ local CONTROL_TYPE_METADATA = {
             end
 
             local function OnHide()
-
                 if LibBlzSettings.SharedMediaPreview.Font then
                     LibBlzSettings.SharedMediaPreview.Font:Hide()
                 end
@@ -570,6 +574,7 @@ local CONTROL_TYPE_METADATA = {
             end
 
             local initializer = Settings.CreateDropdown(category, setting, GetOptions, dataTbl.tooltip)
+
             initializer.OnShow = OnShow
             initializer.OnHide = OnHide
 
@@ -577,30 +582,27 @@ local CONTROL_TYPE_METADATA = {
         end
     }
 }
+
 -- 挂在库表上: LibStub 载入更高 MINOR 时会重新执行本文件, 若用局部表, 旧分类的引用就丢了,
 -- 之后 OpenToCategory 再也找不到它们
 if not LibBlzSettings.registeredCategories then
     LibBlzSettings.registeredCategories = {}
 end
-
 local registeredCategories = LibBlzSettings.registeredCategories
 
 function LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, varType, name)
 
     if type(dataTbl) ~= "table" then
         ReportConfigError(addOnName, dataTbl, "RegisterSetting 需要设置数据表")
-
         return nil
     end
 
     if type(dataTbl.key) ~= "string" then
         ReportConfigError(addOnName, dataTbl, "缺少字符串类型的 key, 无法注册设置项")
-
         return nil
     end
 
     local default = dataTbl.default
-
     if default == nil then
         -- 没写 default: 按类型给一个能用的值
         if varType == Settings.VarType.Boolean then
@@ -612,7 +614,6 @@ function LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, 
         end
     elseif type(default) ~= varType then
         ReportConfigError(addOnName, dataTbl, ("default 是 %s, 与设置类型 %s 不符, 已按类型转换"):format(type(default), tostring(varType)))
-
         if varType == Settings.VarType.Boolean then
             -- 只有显式 true 才算开启, 避免 default = 1 被静默当成 false
             default = default == true
@@ -628,13 +629,13 @@ function LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, 
         if type(dataTbl.minValue) == "number" and default < dataTbl.minValue then
             default = dataTbl.minValue
         end
-
         if type(dataTbl.maxValue) == "number" and default > dataTbl.maxValue then
             default = dataTbl.maxValue
         end
     end
 
     local setting
+
     local variable = addOnName.."."..dataTbl.key
 
     if dataTbl.settingType == SETTING_TYPE.ADDON_VARIABLE then
@@ -643,7 +644,6 @@ function LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, 
         setting = Settings.RegisterProxySetting(category, variable, varType, dataTbl.name or name, default, dataTbl.getValue, dataTbl.setValue)
     else
         ReportConfigError(addOnName, dataTbl, ("无效的 settingType: %s (应为 SETTING_TYPE.ADDON_VARIABLE 或 SETTING_TYPE.PROXY)"):format(tostring(dataTbl.settingType)))
-
         return nil
     end
 
@@ -652,7 +652,6 @@ function LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, 
         local function OnValueChanged(_, value)
             dataTbl.onValueChanged(value)
         end
-
         setting:SetValueChangedCallback(OnValueChanged)
     end
 
@@ -662,14 +661,12 @@ end
 function Utils.CreateOptions(options, isCheckboxDropdown)
     local varType = Settings.VarType.Number
     local entrys = {}
-
     if options then
         for i, option in ipairs(options) do
             if type(option) == "string" then
                 table.insert(entrys, {i, option})
             elseif type(option) == "table" then
                 local count = #option
-
                 if count == 0 then
                     -- {name = "文本", tooltip = "提示", value = 3} 具名写法
                     -- 复选框下拉的 value 只作为位标记, 统一用下标, 避免字符串值与位运算混用
@@ -678,7 +675,6 @@ function Utils.CreateOptions(options, isCheckboxDropdown)
                     else
                         local value = option.value or i
                         table.insert(entrys, {value, option.name, option.tooltip})
-
                         if type(value) ~= "number" then
                             varType = Settings.VarType.String
                         end
@@ -693,13 +689,10 @@ function Utils.CreateOptions(options, isCheckboxDropdown)
                     -- {值, "文本", "提示"}
                     -- 旧实现在复选框下拉里会被上一分支抢先匹配, 导致三元素写法失效
                     local value = option[1]
-
                     if isCheckboxDropdown and type(value) ~= "number" then
                         value = i
                     end
-
                     table.insert(entrys, {value, option[2], option[3]})
-
                     if not isCheckboxDropdown and type(value) ~= "number" then
                         varType = Settings.VarType.String
                     end
@@ -713,7 +706,7 @@ function Utils.CreateOptions(options, isCheckboxDropdown)
 
         for _, entry in ipairs(entrys) do
             if varType == Settings.VarType.String then
-                container:Add(tostring(entry[1]), entry[2], entry[3])
+                container:Add(tostring(entry[1]), entry[2], entry[3])   
             else
                 if isCheckboxDropdown then
                     container:AddCheckbox(entry[1], entry[2], entry[3])
@@ -732,7 +725,6 @@ end
 -- 校验单个下拉选项的形态
 -- 支持: "文本" / {"文本"} / {"文本", "提示"} / {值, "文本", "提示"} / {name = "文本", value = 值, tooltip = "提示"}
 function ValidateOption(option)
-
     if type(option) == "string" then
         return true
     end
@@ -742,42 +734,34 @@ function ValidateOption(option)
     end
 
     local count = #option
-
     if count == 0 then
         if type(option.name) ~= "string" then
             return false, "具名选项缺少字符串类型的 name"
         end
-
         if option.tooltip ~= nil and type(option.tooltip) ~= "string" then
             return false, "具名选项的 tooltip 必须是字符串"
         end
-
         return true
     elseif count == 1 then
         if type(option[1]) ~= "string" then
             return false, "单元素选项的文本必须是字符串"
         end
-
         return true
     elseif count == 2 then
         if type(option[1]) ~= "string" then
             return false, "两元素选项的第一个值必须是字符串文本"
         end
-
         if option[2] ~= nil and type(option[2]) ~= "string" then
             return false, "两元素选项的工具提示必须是字符串"
         end
-
         return true
     elseif count == 3 then
         if type(option[2]) ~= "string" then
             return false, "三元素选项的第二个值必须是字符串文本"
         end
-
         if option[3] ~= nil and type(option[3]) ~= "string" then
             return false, "三元素选项的工具提示必须是字符串"
         end
-
         return true
     end
 
@@ -787,14 +771,12 @@ end
 -- 返回 (是否通过, 失败原因, 是否应当静默跳过)
 -- 第三个返回值用于区分 "配置写错了" 和 "运行条件不满足(例如没装 LibSharedMedia)"
 function Utils.CheckControl(dataTbl, controlType)
-
     if type(dataTbl) ~= "table" then
         return false, "配置项必须是 table"
     end
 
     controlType = controlType or dataTbl.controlType
     local metadata = CONTROL_TYPE_METADATA[controlType]
-
     if not metadata then
         return false, ("未知的 controlType: %s"):format(tostring(controlType))
     end
@@ -813,11 +795,9 @@ function Utils.CheckControl(dataTbl, controlType)
         -- 检查继承类型
         if metadata.setting.inherits then
             local inherited, reason, inheritedSkipped = Utils.CheckControl(dataTbl, metadata.setting.inherits)
-
             if inheritedSkipped then
                 return false, nil, true
             end
-
             if not inherited then
                 return false, reason
             end
@@ -825,7 +805,6 @@ function Utils.CheckControl(dataTbl, controlType)
 
         -- 检查设置项类型
         local settingRequire = SETTING_TYPE_REQUIRE[dataTbl.settingType]
-
         if type(settingRequire) ~= "table" then
             return false, ("无效的 settingType: %s (应为 SETTING_TYPE.ADDON_VARIABLE 或 SETTING_TYPE.PROXY)"):format(tostring(dataTbl.settingType))
         end
@@ -835,7 +814,6 @@ function Utils.CheckControl(dataTbl, controlType)
             local ok = value ~= nil
                 and ((type(expected) == "string" and type(value) == expected)
                     or (type(expected) == "function" and expected(value) == true))
-
             if not ok then
                 return false, ("参数 %s 缺失或类型不正确"):format(argumentName)
             end
@@ -874,7 +852,6 @@ function Utils.CheckControl(dataTbl, controlType)
     -- 跨字段校验(例如滑块的范围与步长)
     if type(metadata.validate) == "function" then
         local passed, reason = metadata.validate(dataTbl)
-
         if not passed then
             return false, reason
         end
@@ -885,7 +862,6 @@ end
 
  function Utils.CreateSelectionTextFunction(text)
 	return function(selections)
-
 		if #selections == 0 then
 			return text;
 		end
@@ -895,28 +871,22 @@ end
 end
 
 local function SetupControl(addOnName, category, layout, dataTbl, database)
-
     if type(dataTbl) ~= "table" then
         ReportConfigError(addOnName, dataTbl, "配置项必须是 table")
-
         return
     end
 
     local metadata = CONTROL_TYPE_METADATA[dataTbl.controlType]
-
     if not metadata then
         ReportConfigError(addOnName, dataTbl, ("未知的 controlType: %s"):format(tostring(dataTbl.controlType)))
-
         return
     end
 
     local valid, reason, skipped = Utils.CheckControl(dataTbl)
-
     if not valid then
         if not skipped then
             ReportConfigError(addOnName, dataTbl, reason)
         end
-
         return
     end
 
@@ -931,7 +901,6 @@ local function SetupControl(addOnName, category, layout, dataTbl, database)
 
     if type(metadata.buildFunction) ~= "function" then
         ReportConfigError(addOnName, dataTbl, "该 controlType 没有 buildFunction (是否忘记加载 ExtraControls.lua?)")
-
         return
     end
 
@@ -950,7 +919,6 @@ local function SetupControl(addOnName, category, layout, dataTbl, database)
 
     if not initializer then
         ReportConfigError(addOnName, dataTbl, "buildFunction 没有返回 initializer")
-
         return
     end
 
@@ -986,7 +954,6 @@ local function SetupControl(addOnName, category, layout, dataTbl, database)
         -- 构建子配置项
         if dataTbl.subSettings then
             local isModifiable
-
             if type(dataTbl.subSettingsModifiable) == "function" then
                 isModifiable = dataTbl.subSettingsModifiable
             elseif setting then
@@ -997,7 +964,6 @@ local function SetupControl(addOnName, category, layout, dataTbl, database)
 
             for _, subDataTbl in ipairs(dataTbl.subSettings) do
                 local _, subInitializer = SetupControl(addOnName, category, layout, subDataTbl, database)
-
                 if subInitializer and isModifiable then
                     subInitializer:SetParentInitializer(initializer, isModifiable)
                 end
@@ -1016,7 +982,6 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory, paren
         -- 子分类的注册表键名和暴雪 API 都要求 name, 漏写时不再直接拼接 nil 崩溃
         if type(dataTbl.name) ~= "string" then
             ReportConfigError(addOnName, dataTbl, "子分类缺少字符串类型的 name")
-
             return
         end
 
@@ -1043,8 +1008,10 @@ local function BuildCategory(addOnName, dataTbl, database, parentCategory, paren
     end
 
     registeredCategories[categoryKey] = category
+
     -- 仅纵向布局才继续初始化
     if layout:IsVerticalLayout() then
+
         if type(database) == "table" then
             -- 提供了表类型作为数据库, 不做额外处理
         elseif type(database) == "string" then
@@ -1113,7 +1080,6 @@ function LibBlzSettings.ModifiedClickOptions(mustChooseKey, altTooltip, ctrlTool
 end
 
 function LibBlzSettings.RegisterControl(name, buildFunction, requireArguments, settingMeta)
-
     if not CONTROL_TYPE_METADATA[name] then
         CONTROL_TYPE_METADATA[name] = {
             setting = settingMeta,
@@ -1130,18 +1096,15 @@ end
     - addToOptions  boolean 如果留空或为true, LibBlzSettings将会将此分类页面直接添加到选项菜单的插件页下
 ]]
 function LibBlzSettings:RegisterVerticalSettingsTable(addOnName, dataTbl, database, addToOptions)
-
     if addToOptions == nil then
         addToOptions = true
     end
 
     if dataTbl and type(dataTbl) == "table" then
         local category, layout = BuildCategory(addOnName, dataTbl, database)
-
         if addToOptions then
             Settings.RegisterAddOnCategory(category)
         end
-
         return category, layout
     end
 end
@@ -1155,7 +1118,6 @@ end
 function LibBlzSettings:OpenToCategory(addOnName, subCategoryName)
     local key = subCategoryName and (addOnName.."."..subCategoryName) or addOnName
     local category = registeredCategories[key]
-
     if not category then
         return false
     end
@@ -1168,9 +1130,7 @@ function LibBlzSettings:OpenToCategory(addOnName, subCategoryName)
         if category.SetExpanded then
             category:SetExpanded(true)
         end
-
         SettingsPanel:SelectCategory(category)
-
         return true
     end
 
@@ -1180,6 +1140,5 @@ function LibBlzSettings:OpenToCategory(addOnName, subCategoryName)
     end
 
     Settings.OpenToCategory(category:GetID())
-
     return true
 end

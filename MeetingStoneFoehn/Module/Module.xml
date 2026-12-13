@@ -21,6 +21,8 @@
     <Script file="OptionPanel.lua"/>
     <!-- 设置页的渲染：OptionPanel.lua的OnInitialize要调它的方法，排在后面 -->
     <Script file="OptionPanelNative.lua"/>
+    <!-- 设置页“查看名单”按钮打开的只读小窗，运行时才建框 -->
+    <Script file="MarkedPlayersPanel.lua"/>
     <Script file="DataBroker.lua"/>
     <Script file="BrowseFilter.lua"/>
     <!-- 赛季和职业面板：只定义BrowsePanel的方法，加载门里才调，紧跟着BrowseFilter。SeasonLayout在BrowseSeasonPanel里定，它排第一 -->
@@ -34,4 +36,6 @@
     <Script file="QuestFindGroup.lua"/>
     <!-- 队友钥石按钮挂在浏览页刷新按钮左边，要在BrowsePanel之后 -->
     <Script file="PartyKeystoneFrame.lua"/>
+    <!-- 使用其他字体：就绪时登记主窗、悬浮窗、设置页，要它们都建好；设置页的下拉在运行时才调它 -->
+    <Script file="Fonts.lua"/>
 </Ui>

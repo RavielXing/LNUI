@@ -1,15 +1,17 @@
 -- 最近玩友面板：玩家列表，上面是职业、职责、搜索筛选。
 BuildEnv(...)
+
 RecentPanel = Addon:NewModule(CreateFrame('Frame', nil, MainPanel), 'RecentPanel', 'AceEvent-3.0')
 
 function RecentPanel:OnInitialize()
     UI:Embed(self, 'Refresh')
-    MainPanel:RegisterPanel(L['最近玩友'], self, 5, 100, 5)
 
+    MainPanel:RegisterPanel(L['最近玩友'], self, 5, 100, 5)
     local function UpdateFilter()
         local class  = self.ClassDropdown:GetValue()
         local role   = self.RoleDropdown:GetValue()
         local search = self.SearchInput:GetText()
+
         self.MemberList:SetFilterText(search, class, role)
         self.MemberList:Refresh()
     end
@@ -40,6 +42,7 @@ function RecentPanel:OnInitialize()
         ClassDropdown:SetSize(100, 26)
         ClassDropdown:SetDefaultValue(0)
         ClassDropdown:SetDefaultText(L['全部'])
+
         local list = {} do
             local function checked(item, owner)
                 return owner:GetValue() == item.value
@@ -55,6 +58,7 @@ function RecentPanel:OnInitialize()
 
             for i = 1, GetNumClasses() do
                 local text, _, id = GetClassInfo(i)
+
                 tinsert(list, {
                     text      = WrapTextInColorCode(text, RAID_CLASS_COLORS[id].colorStr),
                     value     = id,
@@ -131,6 +135,7 @@ function RecentPanel:OnInitialize()
     SearchInput:SetSize(220, 26)
     SearchInput:HookScript('OnTextChanged', UpdateFilter)
     SearchInput:SetPoint('TOPLEFT', SearchLabel, 'BOTTOMLEFT', 0, -5)
+
     local BatchDeleteButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate') do
         BatchDeleteButton:SetPoint('BOTTOMRIGHT', self, 'TOPRIGHT', 0, 30)
         BatchDeleteButton:SetSize(80, 22)
@@ -138,7 +143,6 @@ function RecentPanel:OnInitialize()
         BatchDeleteButton:Disable()
         BatchDeleteButton:SetScript('OnClick', function()
             UI:CallMessageDialog(L['你确定要删除当前列表里的全部玩友吗？'], function(result)
-
                 if result then
                     self:BatchDelete()
                     self:Refresh()
@@ -157,7 +161,6 @@ function RecentPanel:OnInitialize()
         MemberList:SetSortHandler(function(player)
             return player:BaseSortHandler()
         end)
-
         -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
         MemberList:InitHeader({
             {
@@ -168,7 +171,6 @@ function RecentPanel:OnInitialize()
                 iconHandler = function(player)
                     return player:IsLeader() and [[Interface\GROUPFRAME\UI-Group-LeaderIcon]] or nil
                 end,
-
                 sortHandler = function(player)
                     return player:IsLeader() and 1 or 2
                 end
@@ -181,7 +183,6 @@ function RecentPanel:OnInitialize()
                 textHandler = function(player)
                     return ' ' .. player:GetNameText()
                 end,
-
                 sortHandler = function(player)
                     return player:GetName()
                 end
@@ -194,7 +195,6 @@ function RecentPanel:OnInitialize()
                 iconHandler = function(player)
                     return [[INTERFACE\GLUES\CHARACTERCREATE\UI-CHARACTERCREATE-CLASSES]], CLASS_ICON_TCOORDS[player:GetClass()]
                 end,
-
                 sortHandler = function(player)
                     return player:GetClass()
                 end
@@ -208,14 +208,11 @@ function RecentPanel:OnInitialize()
                     -- 没分职责（NONE或nil）时这个函数什么都不返回也不报错，pcall判不出来，
                     -- 坐标全是nil会把整张职责图集压成一格显示。
                     local l, r, t, b = GetTexCoordsForRoleSmallCircle(player:GetRole())
-
                     if not l then
                         return NONE
                     end
-
                     return '', 1, 1, 1, [[Interface\LFGFrame\UI-LFG-ICON-PORTRAITROLES]], l, r, t, b
                 end,
-
                 sortHandler = function(player)
                     return player:GetRole()
                 end,
@@ -227,7 +224,6 @@ function RecentPanel:OnInitialize()
                 textHandler = function(player)
                     return player:GetItemLevel()
                 end,
-
                 sortHandler = function(player)
                     return 9999 - (player:GetItemLevel() or 0)
                 end
@@ -240,7 +236,6 @@ function RecentPanel:OnInitialize()
                 textHandler = function(player)
                     return player:GetManager():GetName(), NORMAL_FONT_COLOR:GetRGB()
                 end,
-
                 sortHandler = function(player)
                     return player:GetManager():GetCode()
                 end
@@ -252,7 +247,6 @@ function RecentPanel:OnInitialize()
                 textHandler = function(player)
                     return player:GetTimeText()
                 end,
-
                 sortHandler = MemberList:GetSortHandler(),
             },
             {
@@ -263,7 +257,6 @@ function RecentPanel:OnInitialize()
                 enableMouse = true,
                 textHandler = function(player)
                     local notes = player:GetNotes()
-
                     if notes then
                         return notes, HIGHLIGHT_FONT_COLOR:GetRGB()
                     else
@@ -276,28 +269,22 @@ function RecentPanel:OnInitialize()
         MemberList:SetCallback('OnItemMenu', function(_, anchor, player)
             self:ToggleUnitMenu(anchor, player)
         end)
-
         MemberList:SetCallback('OnRefresh', function(MemberList)
             return self.BatchDeleteButton:SetEnabled(MemberList:GetItemCount() > 0)
         end)
-
         MemberList:SetCallback('OnGridClick_Notes', function(_, _, player)
             UI:CallInputDialog(L['修改备注'], function(result, text)
-
                 if result then
                     self:SetPlayerNotes(player, text)
                 end
             end, 'Notes', player:GetNotes(), 64, 260)
         end)
-
         MemberList:SetCallback('OnItemEnter', function(_, _, player)
             MainPanel:OpenRecentPlayerTooltip(player)
         end)
-
         MemberList:SetCallback('OnItemLeave', function()
             MainPanel:CloseTooltip()
         end)
-
         MemberList:RegisterFilter(function(player, ...)
             return player:Match(...)
         end)
@@ -311,6 +298,7 @@ function RecentPanel:OnInitialize()
     self.SearchInput       = SearchInput
     self.ClassDropdown     = ClassDropdown
     self.RoleDropdown      = RoleDropdown
+
     self:SetScript('OnShow', self.Refresh)
 end
 
@@ -320,7 +308,6 @@ function RecentPanel:OnEnable()
 end
 
 function RecentPanel:Update()
-
     if not self.code then
         return
     end
@@ -336,7 +323,6 @@ end
 
 function RecentPanel:SetPlayerNotes(player, notes)
     notes = notes:trim()
-
     if notes == '' then
         notes = nil
     end
@@ -350,15 +336,14 @@ function RecentPanel:LFG_LIST_AVAILABILITY_UPDATE()
 end
 
 function RecentPanel:BatchDelete()
-
     for i = 1, self.MemberList:GetItemCount() do
         local player = self.MemberList:GetItem(i)
-
         if player then
             player:GetManager():RemoveUnit(player)
         end
     end
 end
+
 
 function RecentPanel:ToggleUnitMenu(anchor, player)
     UI:ToggleMenu(anchor, {
@@ -373,7 +358,6 @@ function RecentPanel:ToggleUnitMenu(anchor, player)
             confirmInput    = 260,
             confirmDefault  = player:GetNotes(),
             func            = function(result, text)
-
                 if result then
                     self:SetPlayerNotes(player, text)
                 end
@@ -397,14 +381,12 @@ function RecentPanel:ToggleUnitMenu(anchor, player)
             func = function(result)
                 BNSendFriendInvite(player:GetBattleTag())
             end,
-
             disabled = not player:GetBattleTag(),
         },
         {
             text = DELETE,
             confirm = L['你确定要删除这条记录吗？'],
             func = function(result)
-
                 if result then
                     player:GetManager():RemoveUnit(player)
                     self:Refresh()

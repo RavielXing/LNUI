@@ -1,35 +1,34 @@
 local _, addon = ...
+
 addon.vendorMapVendorsByMapID = nil
 addon.vendorPinProgressCache = addon.vendorPinProgressCache or {}
+
 local zoneRootMapCache = {}
 
 function addon:GetZoneRootMapID(uiMapID)
     if not uiMapID then return nil end
+
     local cached = zoneRootMapCache[uiMapID]
     if cached ~= nil then return cached end
-    local currentMapID = uiMapID
 
+    local currentMapID = uiMapID
     for _ = 1, 20 do
         local mapInfo = C_Map.GetMapInfo(currentMapID)
         if not mapInfo then break end
 
         if mapInfo.mapType and mapInfo.mapType == Enum.UIMapType.Zone then
             zoneRootMapCache[uiMapID] = currentMapID
-
             return currentMapID
         end
 
         local parentMapID = mapInfo.parentMapID
-
         if not parentMapID or parentMapID == 0 or parentMapID == currentMapID then
             break
         end
 
         local parentInfo = C_Map.GetMapInfo(parentMapID)
-
         if parentInfo and parentInfo.mapType and parentInfo.mapType == Enum.UIMapType.Continent then
             zoneRootMapCache[uiMapID] = currentMapID
-
             return currentMapID
         end
 
@@ -37,7 +36,6 @@ function addon:GetZoneRootMapID(uiMapID)
     end
 
     zoneRootMapCache[uiMapID] = uiMapID
-
     return uiMapID
 end
 
@@ -59,32 +57,26 @@ local CITY_CHILDREN = {
 
 function addon:GetCityChildMapIDs(zoneMapID)
     if not zoneMapID then return nil end
-
     return CITY_CHILDREN[zoneMapID]
 end
 
 function addon:IsOtherFactionVendor(vendorFaction)
-
     if not vendorFaction or vendorFaction == "" or vendorFaction == "Neutral" then
         return false
     end
-
     return vendorFaction ~= (UnitFactionGroup("player") or "")
 end
 
 local function InsertVendorIntoMap(vendorsByMapID, mapID, mapEntry)
     local list = vendorsByMapID[mapID]
-
     if not list then
         list = {}
         vendorsByMapID[mapID] = list
     end
-
     table.insert(list, mapEntry)
 end
 
 local function InsertVendorLocation(vendorsByMapID, npcId, vendorName, locData)
-
     if not locData.uiMapId or not locData.x or not locData.y or locData.x <= 0 or locData.y <= 0 then
         return
     end
@@ -98,15 +90,14 @@ local function InsertVendorLocation(vendorsByMapID, npcId, vendorName, locData)
         faction = locData.faction,
     }
     InsertVendorIntoMap(vendorsByMapID, locData.uiMapId, mapEntry)
-    local rootMapID = addon:GetZoneRootMapID(locData.uiMapId)
 
+    local rootMapID = addon:GetZoneRootMapID(locData.uiMapId)
     if rootMapID and rootMapID ~= locData.uiMapId then
         InsertVendorIntoMap(vendorsByMapID, rootMapID, mapEntry)
     end
 end
 
 local function BuildVendorMapIndex()
-
     if addon.vendorMapVendorsByMapID then
         return
     end
@@ -114,14 +105,13 @@ local function BuildVendorMapIndex()
     if not addon.vendorIndexBuilt then
         addon:BuildVendorIndex()
     end
-
     addon:EnsurePlayerProfessionSkillLines()
+
     local vendorsByMapID = {}
 
     for npcId, vendorEntry in pairs(addon.vendorIndex) do
         if addon:ShouldShowVendorForPlayerProfessionFilter(npcId) then
             local locations = addon:GetNPCLocations(npcId)
-
             if locations then
                 for _, locData in ipairs(locations) do
                     InsertVendorLocation(vendorsByMapID, npcId, vendorEntry.npcName, locData)
@@ -141,12 +131,10 @@ end
 
 function addon:GetAllVendorMapVendors()
     BuildVendorMapIndex()
-
     return addon.vendorMapVendorsByMapID
 end
 
 function addon:GetVendorPinProgress(npcId)
-
     if not npcId then
         return 0, 0, {}, 0, 0
     end
@@ -156,13 +144,11 @@ function addon:GetVendorPinProgress(npcId)
     end
 
     local cached = addon.vendorPinProgressCache[npcId]
-
     if cached then
         return cached.owned, cached.total, cached.missingNames, cached.promoOwned, cached.promoTotal
     end
 
     local vendor = addon.vendorIndex and addon.vendorIndex[npcId]
-
     if not vendor or not vendor.decorIds then
         return 0, 0, {}, 0, 0
     end

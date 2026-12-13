@@ -1,12 +1,17 @@
 local _, addon = ...
+
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
+
 local SOURCE_ROW_BASE_HEIGHT = CONSTS.SOURCE_ROW_BASE_HEIGHT
 local DECOR_ROW_HEIGHT = CONSTS.DECOR_ROW_HEIGHT
+
 addon.DropsTab = {}
 local DropsTab = addon.DropsTab
+
 Mixin(DropsTab, addon.TabBaseMixin)
 DropsTab.tabName = "DropsTab"
+
 DropsTab.cfg = {
     dbKey                 = "drops",
     indexBuiltFlag        = "dropIndexBuilt",
@@ -15,6 +20,7 @@ DropsTab.cfg = {
     tabDebugLabel         = "DropsTab created",
     searchPlaceholderKey  = "DROPS_SEARCH_PLACEHOLDER",
     filterPrefix          = "DROPS",
+
     getSortedCategories   = function() return addon:GetSortedDropCategories() end,
     getSourcesForCategory = function(cat) return addon:GetDropsForCategory(cat) end,
     getCategoryInfo       = function(cat) return addon:GetSourceCategoryInfo(cat) end,
@@ -26,6 +32,7 @@ DropsTab.cfg = {
     emptyNoResultsKey     = "DROPS_EMPTY_NO_RESULTS",
     searchFallbackToVisibleCategory = true,
 }
+
 DropsTab.frame = nil
 DropsTab.toolbar = nil
 DropsTab.categoryPanel = nil
@@ -38,6 +45,7 @@ DropsTab.filterButtons = {}
 DropsTab.emptyState = nil
 DropsTab.noCategoryState = nil
 DropsTab.noResultsState = nil
+
 DropsTab.selectedCategory = nil
 DropsTab.selectedSourceName = nil
 DropsTab.selectedDecorId = nil
@@ -46,13 +54,10 @@ DropsTab.filterContainer = nil
 
 local function CopySourceDataWithDecorIds(sourceData, decorIds)
     local copy = {}
-
     for key, value in pairs(sourceData) do
         copy[key] = value
     end
-
     copy.decorIds = decorIds
-
     return copy
 end
 
@@ -70,7 +75,6 @@ local function SourceHeaderMatchesSearch(sourceData, searchText, category)
     end
 
     local catInfo = DropsTab.cfg.getCategoryInfo(category)
-
     if catInfo then
         local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
         if catLabel:find(searchText, 1, true) then return true end
@@ -87,43 +91,46 @@ function DropsTab:SetupSourceRow(frame, elementData)
     frame.sourceNameKey = elementData.sourceName
     frame.sourceCategoryKey = elementData.sourceCategory
     frame.decorIds = decorIds
+
     addon:ResetBackgroundTexture(frame.bg)
     frame.bg:SetColorTexture(unpack(COLORS.ROW_BG))
+
     frame.sourceContainer:Show()
     frame.decorContainer:Show()
     frame.decorContainer:SetHeight(decorCount * DECOR_ROW_HEIGHT)
+
     local displayName = addon:GetLocalizedSourceName(elementData.sourceName) or L["UNKNOWN"]
     frame.sourceTooltipHint = displayName
     frame.sourceName:SetText(displayName)
     frame.sourceName:SetTextColor(unpack(COLORS.SOURCE_NAME_GOLD))
     addon:SetFontSize(frame.sourceName, 14, "")
+
     local owned = self:GetVisibleSourceCollectionProgress(elementData)
     frame.sourceProgress:SetText(string.format("%d/%d", owned, decorCount))
     local progressComplete = owned == decorCount and decorCount > 0
     frame.sourceProgress:SetTextColor(unpack(progressComplete and COLORS.PROGRESS_COMPLETE or COLORS.TEXT_TERTIARY))
     addon:SetFontSize(frame.sourceProgress, 11, "")
+
     self:SetupDecorRows(frame, decorIds)
+
     local isSourceSelected = self.selectedCategory == elementData.sourceCategory
         and self.selectedSourceName == elementData.sourceName
     self:UpdateSourceSelectionVisual(frame, isSourceSelected)
 end
 
 function DropsTab:GetVisibleSourceElement(sourceData, category, filter, searchText, visCache)
-
     if visCache then
         return visCache[category .. "\0" .. sourceData.sourceName]
     end
 
     local visibleSourceData = self:GetVisibleSourceData(sourceData)
     if not visibleSourceData then return nil end
-    local sourceForFilter = visibleSourceData
 
+    local sourceForFilter = visibleSourceData
     if searchText ~= "" and not SourceHeaderMatchesSearch(visibleSourceData, searchText, category) then
         local matchingDecorIds = {}
-
         for _, decorId in ipairs(visibleSourceData.decorIds or {}) do
             local name = addon:ResolveDecorName(decorId, addon:GetRecord(decorId))
-
             if name and addon:NormalizeSearchText(name):find(searchText, 1, true) then
                 matchingDecorIds[#matchingDecorIds + 1] = decorId
             end
@@ -136,13 +143,12 @@ function DropsTab:GetVisibleSourceElement(sourceData, category, filter, searchTe
     if self:SourcePassesCompletionFilter(sourceForFilter, filter) then
         return sourceForFilter
     end
-
     return nil
 end
 
 DropsTab:RegisterTabVisibility("DROPS")
-addon:RegisterInternalEvent("DATA_LOADED", function()
 
+addon:RegisterInternalEvent("DATA_LOADED", function()
     if DropsTab:IsShown() and not addon.dropIndexBuilt then
         addon:BuildDropIndex()
         DropsTab:RefreshDisplay()
@@ -150,6 +156,7 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
 end)
 
 DropsTab:RegisterOwnershipRefresh(function() DropsTab:RefreshDisplay() end)
+
 addon.MainFrame:RegisterContentAreaInitializer("DropsTab", "DROPS", function(contentArea)
     DropsTab:Create(contentArea)
 end)

@@ -9,20 +9,26 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
   previewInset:SetSize(430, 180)
   previewInset:SetPoint("TOP")
   addonTable.Skins.AddFrame("InsetFrame", previewInset)
+
   local preview = CreateFrame("Frame", nil, previewInset)
+
   preview:SetPoint("TOP")
+
   preview:SetAllPoints()
   preview:SetFlattensRenderLayers(true)
   preview:SetScale(3)
+
   preview:SetSize(60, 60)
+
   local wrapper = CreateFrame("Frame", nil, preview)
   wrapper:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
   wrapper:SetPoint("CENTER")
+
   preview.bar = CreateFrame("Frame", nil, preview)
   preview.bar:SetPoint("CENTER")
   addonTable.Display.GenerateStatusBar(preview.bar)
-  local widgetOptions = {}
 
+  local widgetOptions = {}
   for kind in pairs(texts) do
     local optionsContainer = CreateFrame("Frame", nil, container)
     optionsContainer:SetPoint("TOP", preview, "BOTTOM", 0, -30)
@@ -30,6 +36,7 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
     optionsContainer:SetPoint("RIGHT")
     optionsContainer:SetHeight(10)
     optionsContainer.allFrames = addonTable.Designer.Options.GenerateOptions(optionsContainer, 0, 0, addonTable.Designer.BarTextsConfig[kind])
+
     widgetOptions[kind] = optionsContainer
   end
 
@@ -38,8 +45,8 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
   titleText:SetJustifyH("RIGHT")
   titleText:SetPoint("RIGHT", -40, 0)
   titleText:SetShadowOffset(1, -1)
-  local titleMap = {}
 
+  local titleMap = {}
   for kind, textDetails in pairs(texts) do
     titleMap[kind] = textDetails.title
   end
@@ -47,6 +54,7 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
   local selectedMarker = addonTable.Designer.Options.GetSelectorMarker(CreateFrame("Frame", nil, container), false)
   local hoverMarker = addonTable.Designer.Options.GetSelectorMarker(CreateFrame("Frame", nil, container), true)
   local selection = nil
+
   local keyboardTrap = CreateFrame("Frame", nil, container)
   keyboardTrap:Hide()
 
@@ -58,11 +66,9 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
   keyboardTrap:SetScript("OnKeyDown", function(_, key)
     keyboardTrap:SetPropagateKeyboardInput(false)
     local amount = addonTable.Designer.Options.pixelStep
-
     if IsShiftKeyDown() then
       amount = amount * 4
     end
-
     if key == "LEFT" then
       OffsetWidgets(-amount, 0)
     elseif key == "RIGHT" then
@@ -78,7 +84,6 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
       keyboardTrap:SetPropagateKeyboardInput(true)
     end
   end)
-
   keyboardTrap:RegisterEvent("PLAYER_REGEN_ENABLED")
   keyboardTrap:RegisterEvent("PLAYER_REGEN_DISABLED")
   keyboardTrap:SetScript("OnEvent", function(_, event)
@@ -86,7 +91,6 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
   end)
 
   local function UpdateSelection()
-
     if selection then
       selectedMarker:Show()
       selectedMarker:SetFrameStrata("HIGH")
@@ -98,12 +102,10 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
         if kind == selection.kind then
           optionsContainer:Show()
           optionsContainer.details = selection.details
-
           for _, f in ipairs(optionsContainer.allFrames) do
             if f.getInitData then
               f:Init(f.getInitData(selection.details))
             end
-
             f:SetValue(f.Getter())
           end
         else
@@ -116,27 +118,22 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
       keyboardTrap:SetShown(not InCombatLockdown())
     else
       titleText:Hide()
-
       for _, optionsContainer in pairs(widgetOptions) do
         optionsContainer:Hide()
       end
-
       selectedMarker:Hide()
       keyboardTrap:Hide()
     end
   end
 
   local function ToggleSelection(w)
-
     if selection == w then
       selection = nil
     else
       selection = w
     end
-
     UpdateSelection()
   end
-
   local function ForceSelection(w)
     selection = w
     UpdateSelection()
@@ -161,23 +158,19 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
       hoverMarker:SetPoint("TOPLEFT", w, "TOPLEFT", -2, 2)
       hoverMarker:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", 2, -2)
     end)
-
     w:SetScript("OnLeave", function()
       hoverMarker:Hide()
     end)
-
     w:SetScript("OnDragStart", function()
       w:StartMoving()
       ForceSelection(w)
     end)
-
     w:SetScript("OnDragStop", function()
       w:StopMovingOrSizing()
       addonTable.Designer.Options.UpdateWidgetPointsBar(preview.bar, w, 1)
       ForceSelection(w)
       addonTable.Designer.Options.Announce()
     end)
-
     w:SetScript("OnMouseUp", function()
       ToggleSelection(w)
     end)
@@ -204,7 +197,6 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
 
   function container:SetValue(details)
     container.details = details.texts
-
     if details.layout == "horizontal" then
       preview.bar.details = {
         foreground = details.foreground, background = details.background, border = details.border,
@@ -218,18 +210,15 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
         layout = details.layout,
       }
     end
-
     SizeBar()
-    local font = addonTable.Config.Get(addonTable.Config.Options.NUMBER_FONT)
 
+    local font = addonTable.Config.Get(addonTable.Config.Options.NUMBER_FONT)
     for key in pairs(texts) do
       local text = preview.widgets[key].text
       local textDetails = details.texts[key]
-
       if textDetails then
         text:ClearAllPoints()
         text:SetFontObject(addonTable.CurrentNumberFont)
-
         if font.slug then
           text:SetSmoothScaling(true)
           text:SetTextScale(1)
@@ -239,12 +228,10 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
           text:SetTextScale(textDetails.scale)
           text:SetScale(1)
         end
-
         local anchor = textDetails.anchor[1]
         local oldText = text:GetText()
         text:ClearText()
         text:SetJustifyH("CENTER")
-
         if textDetails.rotate then
           if anchor:match("TOP") then
             text:SetJustifyH("LEFT")
@@ -258,37 +245,31 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
             text:SetJustifyH("RIGHT")
           end
         end
-
         text:SetText(oldText)
         local statusDim = textDetails.rotate and preview.bar.statusHeight or preview.bar.statusWidth
         local width = math.max(text:GetLineHeight(), textDetails.widthLimit * statusDim / text:GetScale())
         local xDiff, yDiff = 0, 0
-
         if textDetails.rotate then
           xDiff, yDiff = addonTable.Display.CalculateBarTextOffset(textDetails.anchor[1] or "CENTER", width, text:GetLineHeight())
         end
-
         text:SetPoint(textDetails.anchor[1] or "CENTER", xDiff, yDiff)
         text:SetTextColor(textDetails.color.r, textDetails.color.g, textDetails.color.b)
         text:SetWidth(width)
-
         if textDetails.visible then
           preview.widgets[key]:SetAlpha(1)
         else
           preview.widgets[key]:SetAlpha(0.5)
         end
-
         local w, h = text:GetSize()
-
         if textDetails.rotate then
           local tmp = h
           h = w
           w = tmp
         end
-
         preview.widgets[key]:SetSize(w * text:GetScale(), h * text:GetScale())
         text:SetRotation(textDetails.rotate and -math.pi / 2 or 0)
         preview.widgets[key].details = textDetails
+
         preview.widgets[key]:ClearAllPoints()
         local x, y = textDetails.anchor[2], textDetails.anchor[3]
         preview.widgets[key]:SetPoint(textDetails.anchor[1], wrapper, textDetails.anchor[1], x, y)
@@ -297,9 +278,7 @@ function addonTable.Designer.Options.GetBarTextPositioning(rootParent, texts)
 
     UpdateSelection()
   end
-
   container:SetScript("OnShow", function()
-
     if container.details then
       SizeBar()
     end

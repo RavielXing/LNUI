@@ -1,16 +1,18 @@
 local _, ADDON = ...
+
 local buttonList = {}
 local renderToolbar
+
 do
     local options
 
-    if ADDON.isClassic then
+    if ADDON.isClassic or ADDON.isForever then
         options = {
             SyncTarget = ADDON.L.SYNC_TARGET_TIP_TITLE,
             PetSlot = ADDON.L.PET_ASSIGNMENT_TITLE,
             RandomFavorite = MOUNT_JOURNAL_SUMMON_RANDOM_FAVORITE_MOUNT,
         }
-    else
+    elseif ADDON.isRetail then
         options = {
             Equiment = MOUNT_EQUIPMENT_LEVEL_UP_FEATURE,
             SyncTarget = ADDON.L.SYNC_TARGET_TIP_TITLE,
@@ -25,21 +27,17 @@ do
     end
 
     local defaults = CopyTable(options)
-
     for key in pairs(defaults) do
         defaults[key] = true
     end
-
     ADDON:RegisterUISetting('toolbarButtons',
         defaults,
         ADDON.L.SETTING_SHOW_TOOLBAR_BUTTONS,
         function()
-
             if ADDON.initialized then
                 renderToolbar()
             end
         end,
-
         options
     )
 end
@@ -47,6 +45,7 @@ end
 renderToolbar = function()
     local lastButton
     local activeCount = 0
+
     local names = GetKeysArray(buttonList)
     table.sort(names)
 
@@ -56,12 +55,14 @@ renderToolbar = function()
             local index = button:GetAttribute("MJE_ToolbarIndex") or "none"
             local shouldShow = ADDON.settings.ui.toolbarButtons[index]
             shouldShow = shouldShow or nil == shouldShow
-            button:SetShown(shouldShow)
-
+            if shouldShow ~= button:IsShown() and (not button:IsProtected() or not InCombatLockdown()) then
+                button:SetShown(shouldShow)
+            end
             return shouldShow
         end, true)
 
         if #group > 0 then
+
             group[#group]:ClearAllPoints()
 
             if lastButton then
@@ -82,6 +83,10 @@ renderToolbar = function()
 
     if MountJournal.SummonRandomFavoriteSpellFrame then
         MountJournal.SummonRandomFavoriteSpellFrame.Label:SetShown(activeCount == 1 and MountJournal.SummonRandomFavoriteSpellFrame.Button:IsShown())
+        if not BLIZZARD_COLLECTIONS_MOUNT_JOURNAL_SHOW_FAVORITES then
+            hooksecurefunc(MountJournal.SummonRandomFavoriteSpellFrame, "UpdateVisibility", function (self) self:Show() end)
+            MountJournal.SummonRandomFavoriteSpellFrame:Show()
+        end
     end
 end
 
@@ -98,12 +103,12 @@ function ADDON.UI:RegisterToolbarGroup(name, ...)
 end
 
 ADDON.Events:RegisterCallback("loadUI", function()
-
     if MountJournal.SummonRandomFavoriteSpellFrame then
         if InCombatLockdown() then
             local placeholder = CreateFrame("Frame", nil, MountJournal)
             placeholder:SetSize(33.000026,33.000026)
             ADDON.UI:RegisterToolbarGroup("00-random-mount", placeholder)
+
             ADDON.Events:RegisterFrameEventAndCallback("PLAYER_REGEN_ENABLED", function()
                 ADDON.Events:UnregisterCallback("PLAYER_REGEN_ENABLED", 'toolbar')
                 placeholder:Hide()

@@ -1,22 +1,3 @@
---[[
-This file contains tests explicitly for the creator's accounts.
-This won't work for anyone else, due to requiring your account
-to be in a certain state.
-
-The items here are always considered _not_ in your bags, so
-they will not always match up to what may be in your bags.
-For example, if an item is BoE normally, but you have it soulbound,
-it will show as BoE here. It effectively means we don't include
-the bind state in these tests.
-
-To use:
-
-/script CanIMogIt.Tests:RunTests("Adele")
-
-or for verbose:
-/script CanIMogIt.Tests:RunTests("Adele", true)
-]]
-
 CanIMogIt.Tests = {}
 
 local testsAdele = {
@@ -147,7 +128,7 @@ local testsBriarlynn = {
         ["expected"] = CanIMogIt.UNKNOWN,
     },
     ["Warbound items hide with Show Non Transmoggable off"] = {
-        ["itemID"] = 220304, -- This item doesn't appear to be warbound anymore. Need a new item.
+        ["itemID"] = 220304,
         ["expected"] = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND,
         ["textExpected"] = "",
         ["options"] = {
@@ -161,7 +142,6 @@ local tests = {
     ["Kamadyn"] = testsKamadyn,
     ["Briarlynn"] = testsBriarlynn,
 }
-
 
 function CanIMogIt.Tests:RunTests(characterName, verbose)
     if characterName == nil then
@@ -207,7 +187,6 @@ function CanIMogIt.Tests:RunTest(testName, test, verbose)
         return false
     end
 
-    -- Set the options for the test
     if test.options ~= nil then
         CanIMogIt.Tests:SetOptions(test.options)
     end
@@ -251,7 +230,6 @@ function CanIMogIt.Tests:RunTest(testName, test, verbose)
     return true
 end
 
-
 local currentOptions = {}
 
 function CanIMogIt.Tests:SetOptions(options)
@@ -268,40 +246,30 @@ function CanIMogIt.Tests:ResetOptions()
     currentOptions = {}
 end
 
-
 function CanIMogIt.Tests:EnableSkipTimer()
     CanIMogIt:Print("Skip Timer enabled")
 
-    -- Function to round a number to a specified number of decimal places
     local function roundToDecimalPlaces(number, decimalPlaces)
         local multiplier = 10^decimalPlaces
         return math.floor(number * multiplier + 0.5) / multiplier
     end
 
-    -- Create a frame to handle the OnUpdate event
     CanIMogIt.Tests.frame = CreateFrame("Frame")
 
-    -- Variable to store the time of the last frame
     local lastTime = GetTime()
 
-    -- Threshold for large frame time (in seconds)
-    local threshold = 0.05  -- Example: 50 milliseconds
+    local threshold = 0.05
 
-    -- OnUpdate event handler
     CanIMogIt.Tests.frame:SetScript("OnUpdate", function(self, elapsed)
-        -- Get the current time
         local currentTime = GetTime()
 
-        -- Calculate the time difference between frames
         local deltaTime = currentTime - lastTime
 
-        -- Check if the time difference exceeds the threshold
         if deltaTime > threshold then
             local roundedDeltaTime = roundToDecimalPlaces(deltaTime, 3)
             print("Large frame time detected: " .. roundedDeltaTime .. " seconds")
         end
 
-        -- Update the last time
         lastTime = currentTime
     end)
 end

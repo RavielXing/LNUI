@@ -1,3 +1,4 @@
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -5,7 +6,6 @@ local function Announce()
 end
 
 local function GetSettings(kind)
-
   if kind == "crowdControl" or addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS_GLOBAL) then
     return addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)[kind]
   else
@@ -15,7 +15,9 @@ end
 
 local function GetAuraOptions(parent, kind)
   local container = CreateFrame("Frame", nil, parent)
+
   local Refresh
+
   do
     local editBox = CreateFrame("EditBox", nil, container, "InputBoxTemplate")
     editBox:SetNumeric(true)
@@ -33,6 +35,7 @@ local function GetAuraOptions(parent, kind)
     excludeButton:SetPoint("LEFT", includeButton, "RIGHT", 5, 0)
     addonTable.Skins.AddFrame("Button", includeButton)
     addonTable.Skins.AddFrame("Button", excludeButton)
+
     editBox:SetScript("OnTextChanged", function()
       local spellID = tonumber(editBox:GetText()) or 0
       includeButton:SetEnabled(C_Spell.DoesSpellExist(spellID))
@@ -45,29 +48,22 @@ local function GetAuraOptions(parent, kind)
 
     includeButton:SetScript("OnClick", function()
       local spellID = tonumber(editBox:GetText()) or 0
-
       if not C_Spell.DoesSpellExist(spellID) then
         addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.THAT_SPELL_DOESNT_EXIST)
-
         return
       end
-
       GetSettings(kind).include[spellID] = 1
       GetSettings(kind).exclude[spellID] = nil
       editBox:SetText("")
       Announce()
       Refresh()
     end)
-
     excludeButton:SetScript("OnClick", function()
       local spellID = tonumber(editBox:GetText()) or 0
-
       if not C_Spell.DoesSpellExist(spellID) then
         addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.THAT_SPELL_DOESNT_EXIST)
-
         return
       end
-
       GetSettings(kind).include[spellID] = nil
       GetSettings(kind).exclude[spellID] = true
       editBox:SetText("")
@@ -78,7 +74,6 @@ local function GetAuraOptions(parent, kind)
     local tooltipsCheckbox = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.ID_IN_TOOLTIPS, -30, function(value)
       C_CVar.SetCVar("tooltipShowAuraSpellIDs", value and 1 or 0)
     end)
-
     tooltipsCheckbox:SetPoint("LEFT", excludeButton, "RIGHT", 10, 0)
     tooltipsCheckbox:SetPoint("RIGHT")
     tooltipsCheckbox:SetScript("OnShow", function()
@@ -87,13 +82,11 @@ local function GetAuraOptions(parent, kind)
 
     if kind ~= "crowdControl" then
       local useGloballyCheckbox = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.GLOBAL_FILTERS, -30, function(value)
-
         if value ~= addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS_GLOBAL) then
           addonTable.Config.Set(addonTable.Config.Options.AURA_FILTERS_GLOBAL, value)
           Refresh()
         end
       end)
-
       useGloballyCheckbox:SetPoint("RIGHT", editBox, "LEFT", -10, 0)
       useGloballyCheckbox:SetPoint("LEFT", editBox, "LEFT", -150, 0)
       useGloballyCheckbox:SetScript("OnShow", function()
@@ -113,32 +106,37 @@ local function GetAuraOptions(parent, kind)
   local ScrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   ScrollBar:SetPoint("TOPRIGHT", -10, -35)
   ScrollBar:SetPoint("BOTTOMRIGHT", -10, 10)
+  --addonTable.Skins.AddFrame("TrimScrollBar", ScrollBar)
   local ScrollChild = CreateFrame("Frame", nil, ScrollBox)
   ScrollChild.scrollable = true
   ScrollUtil.InitScrollBoxWithScrollBar(ScrollBox, ScrollBar, CreateScrollBoxLinearView())
   ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar)
   ScrollBox:SetPanExtent(100)
+
   local pool = CreateFramePool("Frame", ScrollChild, nil,  nil, false, function(frame)
     frame:SetHeight(40)
+
     frame.Icon = frame:CreateTexture()
     frame.Icon:SetSize(25, 25)
     frame.Icon:SetPoint("LEFT", 10, 0)
+
     frame.Label = frame:CreateFontString(nil, nil, "GameFontHighlight")
     frame.Label:SetPoint("LEFT", frame.Icon, "RIGHT", 5, 0)
     frame.Label:SetWidth(160)
     frame.Label:SetJustifyH("LEFT")
     frame.Label:SetWordWrap(false)
+
     frame.Dropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
     frame.Dropdown:SetWidth(100)
     frame.Dropdown:SetPoint("LEFT", frame.Label, "RIGHT", 10, 0)
     addonTable.Skins.AddFrame("Dropdown", frame.Dropdown)
+
     frame.Dropdown:SetupMenu(function(_, rootDescription)
       rootDescription:CreateRadio(addonTable.Locales.INCLUDE, function()
         return GetSettings(kind).include[frame.spellID] ~= nil and (addonTable.Constants.IsClassic or not GetSettings(kind).includeAllPlayers[frame.spellID])
       end, function()
         local spellID = frame.spellID
         local settings = GetSettings(kind)
-
         if settings.include[spellID] == nil or settings.includeAllPlayers[spellID] then
           settings.include[spellID] = settings.include[spellID] or 1
           settings.includeAllPlayers[spellID] = false
@@ -147,14 +145,12 @@ local function GetAuraOptions(parent, kind)
           Refresh()
         end
       end)
-
       if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
         rootDescription:CreateRadio(addonTable.Locales.INCLUDE_ALL_PLAYERS, function()
           return GetSettings(kind).include[frame.spellID] ~= nil and GetSettings(kind).includeAllPlayers[frame.spellID]
         end, function()
           local spellID = frame.spellID
           local settings = GetSettings(kind)
-
           if settings.include[spellID] == nil or not settings.includeAllPlayers[spellID] then
             settings.include[spellID] = settings.include[spellID] or 1
             settings.includeAllPlayers[spellID] = true
@@ -164,13 +160,11 @@ local function GetAuraOptions(parent, kind)
           end
         end)
       end
-
       rootDescription:CreateRadio(addonTable.Locales.EXCLUDE, function()
         return GetSettings(kind).exclude[frame.spellID] ~= nil
       end, function()
         local spellID = frame.spellID
         local settings = GetSettings(kind)
-
         if settings.exclude[spellID] == nil then
           settings.include[spellID] = nil
           settings.includeAllPlayers[spellID] = nil
@@ -186,13 +180,11 @@ local function GetAuraOptions(parent, kind)
         return val
       end, function(val)
         local settings = GetSettings(kind)
-
         if settings.include[frame.spellID] ~= nil and settings.include[frame.spellID] ~= val then
           settings.include[frame.spellID] = val
           Announce()
         end
       end)
-
       frame.prioritySlider:ClearAllPoints()
       frame.prioritySlider:SetPoint("LEFT", frame.Dropdown, "RIGHT", -20, 0)
       frame.prioritySlider:SetPoint("RIGHT", -45, 0)
@@ -210,23 +202,19 @@ local function GetAuraOptions(parent, kind)
       Announce()
       Refresh()
     end)
-
     addonTable.Skins.AddFrame("IconButton", frame.removeEntryButton, {"delete"})
 
     function frame:Set(spellID)
       frame.spellID = spellID
-      local settings = GetSettings(kind)
 
+      local settings = GetSettings(kind)
       if frame.prioritySlider then
         frame.prioritySlider:SetShown(settings.include[spellID] ~= nil)
-
         if settings.include[spellID] then
           frame.prioritySlider:SetValue(settings.include[spellID])
         end
       end
-
       frame.Icon:SetTexture(C_Spell.GetSpellTexture(spellID))
-
       if C_Spell.IsSpellDataCached(spellID) then
         frame.Label:SetText(LIGHTGRAY_FONT_COLOR:WrapTextInColorCode(spellID) .. " " .. C_Spell.GetSpellName(spellID))
       elseif C_Spell.DoesSpellExist(spellID) then
@@ -243,12 +231,13 @@ local function GetAuraOptions(parent, kind)
     local settings = GetSettings(kind)
     local includeSpells = GetKeysArray(settings.include)
     local excludeSpells = GetKeysArray(settings.exclude)
+
     local list = includeSpells
     tAppendAll(includeSpells, excludeSpells)
     table.sort(list)
+
     pool:ReleaseAll()
     local offsetY = 0
-
     for _, spellID in ipairs(list) do
       local frame = pool:Acquire()
       frame:Set(spellID)
@@ -258,7 +247,6 @@ local function GetAuraOptions(parent, kind)
       frame:SetPoint("RIGHT")
       frame:Show()
     end
-
     ScrollChild:SetHeight(-offsetY)
     ScrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
   end
@@ -271,7 +259,9 @@ end
 local function GetDeduplicateOptions(parent)
   local container = CreateFrame("Frame", nil, parent)
   local _, class = UnitClass("player")
+
   local Refresh
+
   do
     local editBox = CreateFrame("EditBox", nil, container, "InputBoxTemplate")
     editBox:SetNumeric(true)
@@ -284,14 +274,13 @@ local function GetDeduplicateOptions(parent)
     DynamicResizeButton_Resize(deduplicateButton)
     deduplicateButton:SetPoint("LEFT", editBox, "RIGHT", 5, 0)
     addonTable.Skins.AddFrame("Button", deduplicateButton)
+
     editBox:SetScript("OnTextChanged", function()
       local spellID = tonumber(editBox:GetText()) or 0
       local allClasses = addonTable.Config.Get(addonTable.Config.Options.AURA_DEDUPLICATE)
-
       if not allClasses[class] then
         allClasses[class] = {}
       end
-
       deduplicateButton:SetEnabled(C_Spell.DoesSpellExist(spellID) and not tIndexOf(allClasses[class], spellID))
     end)
 
@@ -301,23 +290,17 @@ local function GetDeduplicateOptions(parent)
 
     deduplicateButton:SetScript("OnClick", function()
       local spellID = tonumber(editBox:GetText()) or 0
-
       if not C_Spell.DoesSpellExist(spellID) then
         addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.THAT_SPELL_DOESNT_EXIST)
-
         return
       end
-
       local allClasses = addonTable.Config.Get(addonTable.Config.Options.AURA_DEDUPLICATE)
-
       if not allClasses[class] then
         allClasses[class] = {}
       end
-
       if tIndexOf(allClasses[class], spellID) ~= nil then
         return
       end
-
       table.insert(allClasses[class], spellID)
       table.sort(allClasses[class])
       Announce()
@@ -327,7 +310,6 @@ local function GetDeduplicateOptions(parent)
     local tooltipsCheckbox = addonTable.CustomiseDialog.Components.GetCheckbox(container, addonTable.Locales.ID_IN_TOOLTIPS, -30, function(value)
       C_CVar.SetCVar("tooltipShowAuraSpellIDs", value and 1 or 0)
     end)
-
     tooltipsCheckbox:SetPoint("LEFT", deduplicateButton, "RIGHT", 10, 0)
     tooltipsCheckbox:SetPoint("RIGHT")
     tooltipsCheckbox:SetScript("OnShow", function()
@@ -341,21 +323,26 @@ local function GetDeduplicateOptions(parent)
   local ScrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   ScrollBar:SetPoint("TOPRIGHT", -10, -35)
   ScrollBar:SetPoint("BOTTOMRIGHT", -10, 10)
+  --addonTable.Skins.AddFrame("TrimScrollBar", ScrollBar)
   local ScrollChild = CreateFrame("Frame", nil, ScrollBox)
   ScrollChild.scrollable = true
   ScrollUtil.InitScrollBoxWithScrollBar(ScrollBox, ScrollBar, CreateScrollBoxLinearView())
   ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar)
   ScrollBox:SetPanExtent(100)
+
   local pool = CreateFramePool("Frame", ScrollChild, nil,  nil, false, function(frame)
     frame:SetHeight(40)
+
     frame.Icon = frame:CreateTexture()
     frame.Icon:SetSize(25, 25)
     frame.Icon:SetPoint("LEFT", 10, 0)
+
     frame.Label = frame:CreateFontString(nil, nil, "GameFontHighlight")
     frame.Label:SetPoint("LEFT", frame.Icon, "RIGHT", 5, 0)
     frame.Label:SetWidth(160)
     frame.Label:SetJustifyH("LEFT")
     frame.Label:SetWordWrap(false)
+
     frame.removeEntryButton = CreateFrame("Button", nil, frame)
     frame.removeEntryButton:SetSize(30, 30)
     frame.removeEntryButton:SetNormalAtlas("128-RedButton-Delete")
@@ -368,13 +355,12 @@ local function GetDeduplicateOptions(parent)
       Announce()
       Refresh()
     end)
-
     addonTable.Skins.AddFrame("IconButton", frame.removeEntryButton, {"delete"})
 
     function frame:Set(spellID)
       frame.spellID = spellID
-      frame.Icon:SetTexture(C_Spell.GetSpellTexture(spellID))
 
+      frame.Icon:SetTexture(C_Spell.GetSpellTexture(spellID))
       if C_Spell.IsSpellDataCached(spellID) then
         frame.Label:SetText(LIGHTGRAY_FONT_COLOR:WrapTextInColorCode(spellID) .. " " .. C_Spell.GetSpellName(spellID))
       elseif C_Spell.DoesSpellExist(spellID) then
@@ -389,15 +375,14 @@ local function GetDeduplicateOptions(parent)
 
   Refresh = function()
     local allClasses = addonTable.Config.Get(addonTable.Config.Options.AURA_DEDUPLICATE)
-
     if not allClasses[class] then
       allClasses[class] = {}
     end
 
     local list = allClasses[class]
+
     pool:ReleaseAll()
     local offsetY = 0
-
     for _, spellID in ipairs(list) do
       local frame = pool:Acquire()
       frame:Set(spellID)
@@ -407,7 +392,6 @@ local function GetDeduplicateOptions(parent)
       frame:SetPoint("RIGHT")
       frame:Show()
     end
-
     ScrollChild:SetHeight(-offsetY)
     ScrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
   end
@@ -419,6 +403,7 @@ end
 
 function addonTable.CustomiseDialog.GetAuraFilters(parent)
   local container = CreateFrame("Frame", nil, parent)
+
   local tabContainers = {
     {name = addonTable.Locales.DEBUFFS_ENEMY, container = GetAuraOptions(container, "debuffs")},
     {name = addonTable.Locales.BUFFS_FRIENDLY, container = GetAuraOptions(container, "buffs")},
@@ -434,38 +419,34 @@ function addonTable.CustomiseDialog.GetAuraFilters(parent)
 
   local Tabs = {}
   local lastTab
-
   for _, setup in ipairs(tabContainers) do
     local tabContainer = setup.container
     tabContainer:SetPoint("TOPLEFT", addonTable.Constants.ButtonFrameOffset, -45)
     tabContainer:SetPoint("BOTTOMRIGHT")
-    local tabButton = addonTable.CustomiseDialog.Components.GetTab(container, setup.name)
 
+    local tabButton = addonTable.CustomiseDialog.Components.GetTab(container, setup.name)
     if lastTab then
       tabButton:SetPoint("LEFT", lastTab, "RIGHT", 5, 0)
     else
       tabButton:SetPoint("TOPLEFT", 0 + addonTable.Constants.ButtonFrameOffset + 5, 0)
     end
-
     lastTab = tabButton
     tabContainer.button = tabButton
     tabButton:SetScript("OnClick", function()
-
       for _, c in ipairs(tabContainers) do
         PanelTemplates_DeselectTab(c.container.button)
         c.container:Hide()
       end
-
       PanelTemplates_SelectTab(tabButton)
       tabContainer:Show()
     end)
-
     tabContainer:Hide()
+
     table.insert(Tabs, tabButton)
   end
-
   container.Tabs = Tabs
   PanelTemplates_SetNumTabs(container, #container.Tabs)
+
   container:SetScript("OnShow", function()
     Tabs[1]:Click()
   end)

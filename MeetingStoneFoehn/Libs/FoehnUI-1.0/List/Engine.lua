@@ -2,22 +2,27 @@
 -- 第i个可滚行固定由池里第(i-1)%池大小+1个行来画，行挂在行摞上第i行的位置，滚动时整摞一起挪。
 -- 往下滚一行，顶上那行出去、底下进来一行，进来的正好接上出去那行的槽位：只给它挂新位置、画一遍，
 -- 还露着的行内容和位置都不用动。
+--
 -- 两条路：
 --   数据刷新（Refresh）：推迟到下一帧，判令牌→排序→过滤→对选中→量尺寸和滚动范围→摆行；
 --   滚动（滚轮、拖滑块、SetOffset）：推迟到下一帧，只摆行，不排序、不过滤、不重算滚动范围。
 -- 两条路都推迟到同一个OnUpdate里跑，同一帧里有数据刷新就只跑数据刷新（它本身也摆行）。
+--
 -- 位置按像素算（top：滚动区顶边对着数据第几个像素）。对外仍是行号：offset是"顶上那一整行"，
 -- 业务调ScrollToRow/SetOffset、点箭头、滚轮都落在整行上；只有拖滚动条按像素停在哪算哪（pixelTop）。
 -- 滚轮不一帧跳到位：drawTop是正在画的位置，每帧往目标挪一截（UI:Glide），这期间只挪行摞、同步滑块，
 -- 有行进出才补画进来的那几行。
+--
 -- 一行换画另一条时，SetID、SetHeight、SetChecked、Show、FireFormat一个都不能省：
 -- 行的点击、提示框、双击报名都是拿GetID()去取数据的，省掉一次行号就停在上一条上。
 -- 量过数据（数据刷新、改尺寸）以后所有露着的行都重画，跟以前一样；分组列表有行进出时，
 -- ApplyGroups照旧把整屏的行重发分组、重画（组首组尾跟着这一屏变）。
 local UI = LibStub('FoehnUI-1.0')
 local Engine = UI:NewMixin('ListEngine')
+
 local floor = math.floor
 local type, error = type, error
+
 -- 冻结条底部那条线、滚动分割线的高度和颜色（同一种线）。
 local DIVIDER_HEIGHT = 2
 local DIVIDER_R, DIVIDER_G, DIVIDER_B, DIVIDER_A = 1, 0.82, 0, 0.45
@@ -39,22 +44,17 @@ local TargetTop
 
 local function OnFrame(self, elapsed)
     local gliding = self.drawTop
-
     if gliding then
         local top, done = UI:Glide(gliding, TargetTop(self), elapsed)
         self.drawTop = not done and top or nil
-
         if self.ScrollBar then
             self.ScrollBar:SyncValue(Round(top))
         end
     end
-
     if not self.drawTop then
         self:SetScript('OnUpdate', nil)
     end
-
     local serial = self.layoutSerial
-
     if self.pendingData then
         self.pendingData = nil
         self.pendingMeasure = nil
@@ -71,11 +71,9 @@ local function OnFrame(self, elapsed)
         self.pendingScroll = nil
         self:LayoutRows()
     end
-
     if gliding and serial == self.layoutSerial then
         self:LayoutRows()
     end
-
     if gliding and not self.drawTop then
         self:FinishGlide()
     end
@@ -84,10 +82,8 @@ end
 -- 滑行停下：途中鼠标下那一行没建提示框，这里补一次（U-1 c）。
 -- 冻结条的行也要补：它们不随滑行动，但Row:OnEnter/FireFormat按同一个drawTop压住了提示框。
 local function FireEnteredRows(rows)
-
     for i = 1, #rows do
         local row = rows[i]
-
         if row.isEntered and row:IsVisible() then
             row:FireHandler('OnItemEnter')
         end
@@ -108,11 +104,9 @@ end
 -- 玩家拖主窗时每帧都来：只挪几何（列表区宽度、列宽），可见行数和冻结条等松手再量。
 local function OnSizeChanged(self)
     self:UpdateContentSize()
-
     if self.ApplyColumnWidths then
         self:ApplyColumnWidths()
     end
-
     if UI:IsSizing() then
         UI:DeferUntilSized(self, Remeasure)
     else
@@ -129,46 +123,35 @@ end
 -- 目标位置（像素）：拖过滚动条就是拖到的那个像素，否则是offset那一行的上沿；夹在[0, 滚动范围]里。
 function TargetTop(self)
     local range = self.scrollRange
-
     if range <= 0 then
         return 0
     end
-
     local top = self.pixelTop
-
     if not top then
         local offset = self.offset
-
         if offset > self.maxOffset then
             offset = self.maxOffset
         end
-
         top = (offset - 1) * self.rowStep
     end
-
     if top > range then
         return range
     elseif top < 0 then
         return 0
     end
-
     return top
 end
 
 -- 像素折回行号：贴底就是最后一档；没贴底取最近的整行，但不报最后一档（AtBottom按它判）。
 local function RowOfTop(self, top)
     local maxOffset = self.maxOffset
-
     if top >= self.scrollRange then
         return maxOffset
     end
-
     local row = 1 + floor(top / self.rowStep + 0.5)
-
     if row >= maxOffset then
         row = maxOffset - 1
     end
-
     return row < 1 and 1 or row
 end
 
@@ -181,31 +164,24 @@ end
 -- 连着滚时目标一格一格往前加，画面追着最新的目标走，不排队。
 local function OnMouseWheel(self, delta)
     local current = self.offset
-
     if current > self.maxOffset then
         current = self.maxOffset
     end
-
     local row = Round(current - delta * self:GetScrollStep())
-
     if row < 1 then
         row = 1
     end
-
     if row == self.offset and not self.pixelTop then
         return
     end
-
     local from = self.drawTop or self.layoutTop
     self.offset = row
     self.pixelTop = nil
-
     if TargetTop(self) ~= from then
         self.drawTop = from
     else
         self.pendingScroll = true
     end
-
     self:SetScript('OnUpdate', OnFrame)
 end
 
@@ -214,18 +190,14 @@ local function OnArrowClick(button)
     local bar = button:GetParent()
     local list = bar.list
     local current = list.offset
-
     if current > list.maxOffset then
         current = list.maxOffset
     end
-
     local step = list:GetScrollStep()
     local row = button == bar.ScrollUpButton and current - step or current + step
-
     if row > list.maxOffset then
         row = list.maxOffset
     end
-
     list:ScrollToRow(row)
     PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
 end
@@ -235,19 +207,15 @@ end
 local function FrozenRowOnClick(row, button, ...)
     local list = row:GetOwner()
     local original = list and list.frozenClicks[row]
-
     if original then
         original(row, button, ...)
     end
-
     if button == 'LeftButton' then
         row:SetChecked(false)
         local highlight = row:GetHighlightTexture()
-
         if highlight then
             highlight:Hide()
         end
-
         row:UnlockHighlight()
     end
 end
@@ -263,6 +231,7 @@ function Engine:InitEngine()
     self.shadowCount = 0
     self.groupIndexOf = {}       -- 滚动区第i条属于第几组
     self.groupCount = 0
+
     self.offset = 1
     self.maxOffset = 1
     self.shownRows = 0
@@ -283,21 +252,25 @@ function Engine:InitEngine()
     self.layoutSerial = 0
     self.scrollVersion = 0
     self.msScrollCalls, self.msDupScroll = 0, 0
+
     -- 滚动子体：列表区本体，宽度让出滚动条。搜索中遮罩会把它整个藏掉。
     local content = CreateFrame('Frame', nil, self)
     content:SetPoint('TOPLEFT', self, 'TOPLEFT', 0, 0)
     content:SetClipsChildren(true)
     self.content = content
+
     -- 滚动区：冻结条下面那一块，裁掉露出去的半行，所以顶上的半行不会叠到冻结条上。
     local area = CreateFrame('Frame', nil, content)
     area:SetClipsChildren(true)
     self.scrollArea = area
     self.scrollAreaTop = nil
+
     -- 行摞：第i个可滚行挂在它上面(i-1)*行距的位置，滚动时整摞往上挪top个像素。
     local stack = CreateFrame('Frame', nil, area)
     stack:SetHeight(1)
     self.rowStack = stack
     self.stackShift = nil
+
     -- 冻结条挂在列表本体上，不挂滚动子体：跟滚动区完全脱钩，永远钉在列表顶部。
     local strip = CreateFrame('Frame', nil, self)
     strip:SetPoint('TOPLEFT', self, 'TOPLEFT', 0, 0)
@@ -314,6 +287,7 @@ function Engine:InitEngine()
     strip:SetHeight(1)
     strip:Hide()
     self.strip = strip
+
     self:SetScript('OnSizeChanged', OnSizeChanged)
     self:SetScript('OnShow', OnShow)
 end
@@ -325,11 +299,9 @@ end
 
 function Engine:GetItemClass()
     local class = self.itemClass
-
     if not class then
         error('FoehnUI: call SetItemClass before the list shows any row', 2)
     end
-
     return class
 end
 
@@ -355,7 +327,6 @@ function Engine:SetItemHighlightWithoutChecked(flag)
 end
 
 function Engine:SetGroupHandle(handle)
-
     if type(handle) == 'function' then
         self.groupHandle = handle
     end
@@ -390,7 +361,6 @@ function Engine:SetItemBoundRows()
 end
 
 function Engine:SetReverse(reverse)
-
     if reverse then
         error('FoehnUI: reversed lists are not supported', 2)
     end
@@ -406,11 +376,9 @@ end
 
 -- 置顶冻结：列表最前面连续满足判定的那几行画在顶部的冻结条里，不跟着滚。
 function Engine:SetFrozenItemPredicate(predicate)
-
     if type(predicate) ~= 'function' then
         predicate = nil
     end
-
     if predicate ~= self.frozenPredicate then
         self.frozenPredicate = predicate
         self:Refresh()
@@ -419,11 +387,9 @@ end
 
 -- 滚动分割线：最前面连续满足判定的那几行照常滚，只在这块末尾画一条线。开着冻结时不画（冻结条自带一条）。
 function Engine:SetScrollDividerPredicate(predicate)
-
     if type(predicate) ~= 'function' then
         predicate = nil
     end
-
     if predicate ~= self.scrollDividerPredicate then
         self.scrollDividerPredicate = predicate
         self:Refresh()
@@ -441,15 +407,13 @@ end
 
 function Engine:Update()
     local token = self:GetChangeToken()
-
     if token ~= nil and token == self.lastChangeToken then
         self.updateSkips = self.updateSkips + 1
-
         return
     end
-
     self.lastChangeToken = token
     self.updateRuns = self.updateRuns + 1
+
     self:UpdateSortArrows()
     self:Sort()
     -- 走self:，业务可以在实例上包UpdateFilter。
@@ -461,7 +425,6 @@ end
 
 function Engine:SetScrollStep(step)
     self.scrollStep = step
-
     if self.ScrollBar then
         self.ScrollBar:SetScrollStep(PageStep(self))
     end
@@ -474,7 +437,6 @@ end
 -- 第一次需要滚动时才建滚动条；建了以后滚轮归列表。
 function Engine:GetScrollBar()
     local bar = self.ScrollBar
-
     if not bar then
         bar = UI:GetClass('ListScrollBar'):New(self)
         bar:SetPoint('TOPRIGHT', self, 'TOPRIGHT', 0, -SCROLLBAR_INSET)
@@ -486,7 +448,6 @@ function Engine:GetScrollBar()
         self:EnableMouseWheel(true)
         self:SetScript('OnMouseWheel', OnMouseWheel)
     end
-
     return bar
 end
 
@@ -500,24 +461,19 @@ end
 -- 同步滑块那一步滑块不会再回调，没有重入。
 function Engine:ScrollToRow(row)
     row = Round(row)
-
     if row < 1 then
         row = 1
     end
-
     if row == self.offset and not self.pixelTop and not self.drawTop then
         return
     end
-
     self.offset = row
     self.pixelTop = nil
     self.drawTop = nil
     local bar = self.ScrollBar
-
     if bar then
         bar:SyncValue(Round(TargetTop(self)))
     end
-
     self.pendingScroll = true
     self:SetScript('OnUpdate', OnFrame)
 end
@@ -559,11 +515,9 @@ end
 function Engine:GetMaxCount()
     local spacing = self:GetItemSpacing()
     local height = self:GetHeight() - self.frozenHeight
-
     if height < 0 then
         height = 0
     end
-
     return floor((height + spacing) / (self:GetItemHeight() + spacing))
 end
 
@@ -571,11 +525,9 @@ end
 function Engine:UpdateContentSize()
     local width, height = self:GetWidth(), self:GetHeight()
     local bar = self.ScrollBar
-
     if bar and bar:IsShown() then
         width = width - bar:GetFixedWidth()
     end
-
     if width ~= self.contentWidth or height ~= self.contentHeight then
         self.contentWidth, self.contentHeight = width, height
         self.content:SetSize(width, height)
@@ -586,25 +538,22 @@ end
 -- 量数据：冻结几行、分割线在哪、能滚多少（只在数据刷新时跑）
 local function CountLeading(list, predicate)
     local n = 0
-
     while true do
         local item = list:GetItem(n + 1)
-
         if not item or not predicate(item) then
             return n
         end
-
         n = n + 1
     end
 end
 
 function Engine:MeasureData()
     self:UpdateContentSize()
+
     local count = self:GetItemCount()
     local height = self:GetHeight()
     local itemHeight, spacing = self:GetItemHeight(), self:GetItemSpacing()
     local step = itemHeight + spacing
-
     if step ~= self.rowStep then
         self:ReanchorRows(step)
     end
@@ -612,43 +561,36 @@ function Engine:MeasureData()
     -- 冻结：每轮现数（"在不在申请"会变，数据对象却没换）。最多占到整屏减一行，给滚动区至少留一行。
     local frozen = 0
     local predicate = self.frozenPredicate
-
     if predicate and count > 0 then
         frozen = CountLeading(self, predicate)
         local limit = floor((height + spacing) / step) - 1
-
         if limit < 0 then
             limit = 0
         end
-
         if frozen > limit then
             frozen = limit
         end
     end
-
     local frozenHeight = frozen > 0 and (frozen * step - spacing + DIVIDER_HEIGHT) or 0
     self.frozenItemCount = frozen
     self.frozenHeight = frozenHeight
+
     -- 分割线画在"已申请块"最后一行下面；块是0行或整个列表都是（没有分界）时不画；开着冻结不画。
     local divider = 0
     local dividerPredicate = self.scrollDividerPredicate
-
     if not predicate and dividerPredicate and count > 0 then
         divider = CountLeading(self, dividerPredicate)
-
         if divider >= count then
             divider = 0
         end
     end
-
     self.dividerIndex = divider
+
     -- 滚动区挪到冻结条下面，可视高减掉冻结条。
     local areaHeight = height - frozenHeight
-
     if areaHeight < 0 then
         areaHeight = 0
     end
-
     if self.scrollAreaTop ~= frozenHeight or self.scrollAreaHeight ~= areaHeight then
         local area = self.scrollArea
         area:ClearAllPoints()
@@ -666,29 +608,22 @@ function Engine:MeasureData()
     local maxOffset = scrollCount <= capacity and 1 or (scrollCount - capacity + 1)
     self.maxOffset = maxOffset
     local range = 0
-
     if maxOffset > 1 then
         range = scrollCount * step - spacing - Round(areaHeight)
-
         if range < 1 then
             range = 1
         end
     end
-
     self.scrollRange = range
     local offset = self.offset
-
     if offset > maxOffset then
         offset = maxOffset
     end
-
     if offset < 1 then
         offset = 1
     end
-
     -- 拖停在半行上的，数据变了还停在那个像素（夹进新范围）。
     local pixelTop = self.pixelTop
-
     if pixelTop then
         if range == 0 then
             self.pixelTop = nil
@@ -697,68 +632,54 @@ function Engine:MeasureData()
                 pixelTop = range
                 self.pixelTop = range
             end
-
             offset = RowOfTop(self, pixelTop)
         end
     end
-
     self.offset = offset
-
     if range == 0 then
         self.drawTop = nil
     end
-
     if maxOffset > 1 or self.ScrollBar then
         self:GetScrollBar():Sync(0, range, Round(self.drawTop or TargetTop(self)))
     end
-
     self.layoutClean = nil
+
     self:ApplyFrozenRows(frozen, itemHeight, frozenHeight)
+
     -- 滚动区的数据跟上一轮比（不分配）：变了才换版本号。重复摆行的计数（msDupScroll）按它判。
     local shadow = self.shadow
     local changed = scrollCount ~= self.shadowCount
-
     for i = 1, scrollCount do
         local item = self:GetItem(i + frozen)
-
         if shadow[i] ~= item then
             shadow[i] = item
             changed = true
         end
     end
-
     for i = scrollCount + 1, self.shadowCount do
         shadow[i] = nil
     end
-
     self.shadowCount = scrollCount
-
     if changed then
         self.scrollVersion = self.scrollVersion + 1
     end
 
     -- 分组：滚动区每条属于第几组（相邻两条组数据不同就换组）。
     local handle = self.groupHandle
-
     if handle then
         local groupIndexOf = self.groupIndexOf
         local group, previous = 0, nil
-
         for i = 1, scrollCount do
             local data = handle(shadow[i])
-
             if i == 1 or data ~= previous then
                 group = group + 1
             end
-
             previous = data
             groupIndexOf[i] = group
         end
-
         for i = scrollCount + 1, self.groupCount do
             groupIndexOf[i] = nil
         end
-
         self.groupCount = scrollCount
     end
 end
@@ -775,7 +696,6 @@ function Engine:CreateRow(parent)
     self.createdRows = self.createdRows + 1
     -- 刚造出来的行，有些格子（成员列）按自己的矩形排版，第一帧矩形还没算好，下一帧再整轮刷一次。
     self.rowsAdded = true
-
     return row
 end
 
@@ -787,14 +707,11 @@ end
 
 function Engine:ReanchorRows(step)
     self.rowStep = step
-
     if self.ScrollBar then
         self.ScrollBar:SetScrollStep(PageStep(self))
     end
-
     -- 滚动区的行不在这里挂：它们按画的是第几行挂位置，量完数据那次摆行整轮重画时按新行距重挂。
     local frozenRows, strip = self.frozenRows, self.strip
-
     for k = 1, #frozenRows do
         AnchorRow(frozenRows[k], strip, -(k - 1) * step)
     end
@@ -803,27 +720,23 @@ end
 -- 新行先不挂位置：摆行时按它要画第几行挂。
 function Engine:AcquireRow(k)
     local row = self.rows[k]
-
     if not row then
         row = self:CreateRow(self.rowStack)
         self.rows[k] = row
         self:Fire('OnItemCreated', row, self.createdRows)
+        UI:ApplyFont(row)
     end
-
     return row
 end
 
 function Engine:ApplyRowDivider(row, shown)
     local texture = self.rowDividers[row]
-
     if not shown then
         if texture then
             texture:Hide()
         end
-
         return
     end
-
     if not texture then
         texture = row:CreateTexture(nil, 'OVERLAY')
         texture:SetHeight(DIVIDER_HEIGHT)
@@ -832,45 +745,39 @@ function Engine:ApplyRowDivider(row, shown)
         texture:SetColorTexture(DIVIDER_R, DIVIDER_G, DIVIDER_B, DIVIDER_A)
         self.rowDividers[row] = texture
     end
-
     texture:Show()
 end
 
 -- 冻结条：列表最前面frozen行，每次数据刷新都整轮重画；没有冻结行时整条藏掉。
 function Engine:ApplyFrozenRows(frozen, itemHeight, frozenHeight)
     local strip = self.strip
-
     if frozen == 0 then
         strip:Hide()
-
         return
     end
-
     strip:SetHeight(frozenHeight)
     strip:Show()
+
     local rows = self.frozenRows
     local step = self.rowStep
-
     for i = 1, frozen do
         local row = rows[i]
-
         if not row then
             row = self:CreateRow(strip)
             AnchorRow(row, strip, -(i - 1) * step)
             rows[i] = row
             self:Fire('OnItemCreated', row, self.createdRows)
+            UI:ApplyFont(row)
             self.frozenClicks[row] = row:GetScript('OnClick')
             row:SetSelectable(false)
             row:SetScript('OnClick', FrozenRowOnClick)
         end
-
         row:SetHeight(itemHeight)
         row:SetID(i)
         row:SetChecked(self:IsSelected(i))
         row:Show()
         row:FireFormat()
     end
-
     for i = frozen + 1, #rows do
         rows[i]:Hide()
     end
@@ -892,15 +799,14 @@ function Engine:LayoutRows()
         local step = self.rowStep
         local range = self.scrollRange
         local top = self.drawTop or TargetTop(self)
-
         if top > range then
             top = range
         elseif top < 0 then
             top = 0
         end
-
         top = Round(top)
         self.layoutTop = top
+
         first = 1 + floor(top / step)
         local bottom = first * step
         -- 顶上那一行只剩间距露在外面时不算它。
@@ -908,22 +814,18 @@ function Engine:LayoutRows()
             first = first + 1
             bottom = bottom + step
         end
-
         local last = first
         local limit = top + visible
-
         while last < count and bottom < limit do
             last = last + 1
             bottom = bottom + step
         end
-
         if first <= count then
             shown = last - first + 1
         end
 
         -- 行摞跟着top走（行挂在它上面固定的位置）；stackShift是不足一行的那段，用来还原滚动位置。
         self.stackShift = top - (first - 1) * step
-
         if top ~= self.stackTop then
             local stack = self.rowStack
             stack:ClearAllPoints()
@@ -940,7 +842,6 @@ function Engine:LayoutRows()
         for k = #rows + 1, shown do
             self:AcquireRow(k)
         end
-
         -- 池变大以后槽位跟着换了算法，不用另外作废：还画着同一行的槽位照用，其余的下面重画或藏掉。
         local pool = #rows
         local drawnAt = self.drawnAt
@@ -954,12 +855,10 @@ function Engine:LayoutRows()
         local stack = self.rowStack
         local divider = self.dividerIndex
         local drawn = 0
-
         for k = 1, shown do
             local i = first + k - 1
             local s = (i - 1) % pool + 1
             local row = rows[s]
-
             if drawnAt[s] ~= i then
                 local index = i + frozen
                 AnchorRow(row, stack, -(i - 1) * step)
@@ -972,16 +871,13 @@ function Engine:LayoutRows()
                 drawnAt[s] = i
                 drawn = drawn + 1
             end
-
             buttons[k] = row
         end
-
         -- 池里这一屏用不上的行藏掉，并作废：业务只重画露着的行（GetButton），藏着的行内容会旧，再露出来要重画。
         for s = 1, pool do
             if (s - first) % pool >= shown then
                 drawnAt[s] = nil
                 local row = rows[s]
-
                 if row:IsShown() then
                     row:Hide()
                 end
@@ -993,7 +889,6 @@ function Engine:LayoutRows()
             if self.msLastVersion == self.scrollVersion and self.msLastTop == top then
                 self.msDupScroll = self.msDupScroll + 1
             end
-
             self.msLastVersion, self.msLastTop = self.scrollVersion, top
             self.msScrollCalls = self.msScrollCalls + 1
         end
@@ -1007,7 +902,6 @@ function Engine:LayoutRows()
     for k = shown + 1, self.shownRows do
         buttons[k] = nil
     end
-
     self.shownRows = shown
     self.layoutFirst = first
     self.layoutClean = true
@@ -1027,19 +921,16 @@ end
 function Engine:ApplyGroups(first, shown)
     local buttons, groupIndexOf = self.buttons, self.groupIndexOf
     local startK = 1
-
     for k = 2, shown + 1 do
         if k > shown or groupIndexOf[first + k - 1] ~= groupIndexOf[first + startK - 1] then
             local head = buttons[startK]
             head:Group(groupIndexOf[first + startK - 1] % 2 == 1, buttons[k - 1])
             head:FireFormat()
-
             for j = startK + 1, k - 1 do
                 local row = buttons[j]
                 row:Group(nil, nil, head)
                 row:FireFormat()
             end
-
             startK = k
         end
     end
@@ -1048,13 +939,11 @@ end
 -- 可见行（皮肤、"无结果"遮罩定位、外部脚本都读这些）
 function Engine:GetShownCount()
     local buttons = self.buttons
-
     for i = #buttons, 1, -1 do
         if buttons[i]:IsShown() then
             return i
         end
     end
-
     return 0
 end
 

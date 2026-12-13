@@ -1,32 +1,27 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
+
 local menu = CreateFrame("Frame", nil, UIParent)
 local onActiveRow = false
-
 if addonTable.Constants.IsGamepadInUse then
   menu:Hide()
   menu:SetScript("OnShow", function()
     addonTable.Gamepad.AnnounceShow(menu, true)
   end)
-
   menu:SetScript("OnHide", function()
     addonTable.Gamepad.AnnounceHide(menu)
   end)
-
   function menu:SmartNavigationCloseHandler()
     menu:Hide()
-
     return true
   end
-
   function menu:StartFocus()
     self.gamepadFooter:ShowAndActivateBindings()
   end
-
   function menu:EndFocus()
     self.gamepadFooter:HideAndDeactivateBindings()
     menu:Hide()
   end
-
   menu:SetFrameStrata("DIALOG")
   menu.background = menu:CreateTexture()
   menu.background:SetAtlas("common-dropdown-bg")
@@ -39,6 +34,7 @@ if addonTable.Constants.IsGamepadInUse then
   menu.FrameGlow:SetPoint("TOPLEFT", -27, 20)
   menu.FrameGlow:SetPoint("BOTTOMRIGHT", 27, -23)
   menu.FrameGlow:SetFrameLevel(menu:GetFrameLevel() + 200)
+
   local bindings = {
     {
       button = GAMEPAD_FACE_BOTTOM, label = ACTION_LABEL_SELECT,
@@ -51,6 +47,7 @@ if addonTable.Constants.IsGamepadInUse then
     }
   }
   menu.gamepadFooter = addonTable.Gamepad.GetBindingsFooter(bindings, menu, -10, -15)
+
   menu.buttonsPool = CreateFramePool("Button", menu)
   menu.secureButtonsPool = CreateFramePool("Button", menu, "InsecureActionButtonTemplate")
 end
@@ -58,13 +55,11 @@ end
 local sizingFontString = UIParent:CreateFontString(nil, nil, "GameFontHighlight")
 
 function addonTable.ItemViewCommon.ShowGamepadMenu(parent, anchor, entries)
-
   if not addonTable.Constants.IsGamepadInUse then
     return
   end
 
   local max = 0
-
   for _, e in ipairs(entries) do
     sizingFontString:ClearText()
     sizingFontString:SetText(e.label)
@@ -72,21 +67,21 @@ function addonTable.ItemViewCommon.ShowGamepadMenu(parent, anchor, entries)
   end
 
   menu:SetSize(max + 13, 22 * #entries)
+
   menu:ClearAllPoints()
   menu:SetPoint(unpack(anchor))
+
   menu.buttonsPool:ReleaseAll()
   menu.secureButtonsPool:ReleaseAll()
   menu:Show()
 
   for i, e in ipairs(entries) do
     local b
-
     if e.macro then
       b = menu.secureButtonsPool:Acquire()
       b:SetAttribute("type", "macro")
       b:RegisterForClicks("AnyUp", "AnyDown")
       b:SetAttribute("macrotext", e.macro)
-
       if not b.hooked then
         b:HookScript("OnClick", function()
           menu:Hide()
@@ -99,7 +94,6 @@ function addonTable.ItemViewCommon.ShowGamepadMenu(parent, anchor, entries)
         menu:Hide()
       end)
     end
-
     b:SetFrameStrata("DIALOG")
     b:SetFrameLevel(menu:GetFrameLevel() + 20)
     b:SetNormalFontObject(GameFontHighlight)
@@ -112,21 +106,17 @@ function addonTable.ItemViewCommon.ShowGamepadMenu(parent, anchor, entries)
     b:SetPoint("LEFT", 0, 0)
     b:SetPoint("RIGHT", 0, 0)
     b:SetEnabled(e.enabled ~= false)
-
     if e.enabled ~= false then
       b:GetFontString():SetTextColor(1, 1, 1)
     else
       b:GetFontString():SetTextColor(0.5, 0.5, 0.5)
     end
-
     function b:OnSmartNavSelect()
       onActiveRow = b:IsEnabled()
     end
-
     function b:OnSmartNavDeselect()
       onActiveRow = false
     end
-
     b:Show()
 
     if i == 1 then
@@ -134,3 +124,4 @@ function addonTable.ItemViewCommon.ShowGamepadMenu(parent, anchor, entries)
     end
   end
 end
+

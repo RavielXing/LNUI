@@ -2,6 +2,8 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local JoinText = API.JoinText;
+
+
 local ControlCenter = {};
 addon.ControlCenter = ControlCenter;
 ControlCenter.modules = {};
@@ -9,27 +11,45 @@ ControlCenter.newDBKeys = {};
 ControlCenter.dbKeyXModule = {};
 ControlCenter.changelogs = {};
 ControlCenter.changelogs_Forever = {};
+
+
 local CategoryDefinition = {
+	--[categoryIndex] = {key = string},
+	--The key must match the keys in the localization
+
 	[-2] = {key = "Beta"},
+
 	[-1] = {key = "Timerunning"},
-	[0] = {key = "Unknown"},
+
+	[0] = {key = "Unknown"},    --Used during development
+
+
 	[1] = {key = "General"},
 	[2] = {key = "NPC Interaction"},
 	[3] = {key = "Tooltip"},
 	[4] = {key = "Class"},
 	[5] = {key = "Reduction"},
+
+
 	[1002] = {key = "Dragonflight", defaultCollapsed = true},
+
 	[1208] = {key = "Plumber"},
 };
+
+
 local PrimaryCategory = {
 	"Signature", "Current",
 	"ActionBar", "Chat", "Collection", "Housing", "Instance", "Inventory", "Loot", "Map", "Profession", "Quest", "UnitFrame", "Old",
 	"Uncategorized",
 };
 
+
 function ControlCenter:InitializeModules()
+	--Initial Enable/Disable Modules
+
 	local db = PlumberDB;
 	local enabled, isForceEnabled;
+
 	local timerunningSeason = API.GetTimerunningSeason();
 
 	for _, moduleData in pairs(self.modules) do
@@ -44,7 +64,6 @@ function ControlCenter:InitializeModules()
 
 	for _, moduleData in pairs(self.modules) do
 		isForceEnabled = false;
-
 		if (not moduleData.validityCheck) or (moduleData.validityCheck()) then
 			enabled = db[moduleData.dbKey] or moduleData.virtual;
 			moduleData.isValid = true;
@@ -66,7 +85,6 @@ function ControlCenter:InitializeModules()
 			if moduleData.toggleFunc then
 				if enabled then
 					local success, result = pcall(moduleData.toggleFunc, enabled);
-
 					if not success then
 						table.insert(loadingErrors, result);
 					end
@@ -82,7 +100,7 @@ function ControlCenter:InitializeModules()
 			end
 
 			if enabled and isForceEnabled then
-				API.PrintMessage(string.format(L["New Feature Auto Enabled Format"], moduleData.name));
+				API.PrintMessage(string.format(L["New Feature Auto Enabled Format"], moduleData.name));     --Todo: click link to view detail |cff71d5ff
 			end
 
 			self.dbKeyXModule[moduleData.dbKey] = moduleData;
@@ -97,13 +115,19 @@ function ControlCenter:InitializeModules()
 
 	self.newDBKeys = {};
 
+
+	--NewFeatureMark
+	--/run PlumberDB.seenNewFeatureMark = nil
 	if not db.seenNewFeatureMark then
 		db.seenNewFeatureMark = {};
 	end
-
 	self.seenNewFeatureMark = db.seenNewFeatureMark;
+
+	addon.isAllModulesLoaded = true;
 	addon.CallbackRegistry:Trigger("ModulesLoaded");
 
+
+	-- Display errors if any
 	if loadingErrors[1] then
 		for i, result in ipairs(loadingErrors) do
 			C_Timer.After(0.1 * i, function()
@@ -114,8 +138,11 @@ function ControlCenter:InitializeModules()
 end
 
 function ControlCenter:AddModule(moduleData)
+	--moduleData = {name = ModuleName, dbKey = PlumberDB[key], description = string, toggleFunc = function, validityCheck = function, categoryID = number, uiOrder = number}
 
 	if not moduleData.categoryID then
+		-- Assign a categoryID for modules added post settings revamp
+		-- The old settings UI is only used in Classic
 		moduleData.categoryID = 1;
 		moduleData.uiOrder = 0;
 	end
@@ -129,39 +156,38 @@ end
 
 function ControlCenter:GetCategoryName(id)
 	local key = CategoryDefinition[id] and CategoryDefinition[id].key;
-
 	return key and L["Module Category "..key] or "Unknown Category"
 end
 
 function ControlCenter:GetValidModules()
-
 	if self.validModules then
 		return self.validModules
 	end
 
+
 	local settingsOpenTime = PlumberDB.settingsOpenTime;
 	local canShowNewTag;
-
 	if settingsOpenTime then
 		canShowNewTag = true;
 	else
 		settingsOpenTime = 0;
 		canShowNewTag = false;
 	end
-
-	settingsOpenTime = settingsOpenTime - 7 * 86400;
+	settingsOpenTime = settingsOpenTime - 7 * 86400;    --NewFeatureMark gone after 7 days
 	PlumberDB.settingsOpenTime = time()
 
-	local function SortFunc_Module(a, b)
 
+	local function SortFunc_Module(a, b)
 		if a.categoryID ~= b.categoryID then
 			return a.categoryID < b.categoryID
 		end
 
 		if a.uiOrder ~= b.uiOrder then
 			return a.uiOrder < b.uiOrder
+			--should be finished here
 		else
 			if (a.categoryID == b.categoryID) and (a ~= b) then
+				--print("Plumber: Duplicated Module uiOrder", a.uiOrder, a.name, b.name);   --debug
 			end
 		end
 
@@ -173,6 +199,7 @@ function ControlCenter:GetValidModules()
 	end
 
 	table.sort(self.modules, SortFunc_Module);
+
 	local validModules = {};
 	local lastCategoryID;
 	local numCate = 0;
@@ -182,7 +209,6 @@ function ControlCenter:GetValidModules()
 	for i, data in ipairs(self.modules) do
 		if data.isValid then
 			numValid = numValid + 1;
-
 			if data.categoryID ~= lastCategoryID then
 				lastCategoryID = data.categoryID;
 				numCate = numCate + 1;
@@ -203,16 +229,15 @@ function ControlCenter:GetValidModules()
 	end
 
 	self.validModules = validModules;
-
 	return validModules
 end
+
 
 function ControlCenter:GetModule(dbKey)
 	return dbKey and self.dbKeyXModule[dbKey]
 end
 
 function ControlCenter:GetModuleDescription(dbKey)
-
 	if dbKey and self.dbKeyXModule[dbKey] then
 		return self.dbKeyXModule[dbKey].description
 	end
@@ -220,10 +245,8 @@ end
 
 function ControlCenter:GetModuleCategoryName(dbKey)
 	local module = self:GetModule(dbKey);
-
 	if module and module.categoryKeys then
 		local text;
-
 		for i, cateKey in ipairs(module.categoryKeys) do
 			if i == 1 then
 				text = self:GetPrimaryCategoryName(cateKey);
@@ -231,23 +254,28 @@ function ControlCenter:GetModuleCategoryName(dbKey)
 				text = text..", "..self:GetPrimaryCategoryName(cateKey);
 			end
 		end
-
 		return text
 	end
 end
-do
+
+
+do  --Our SuperTracking system is unused
 	function ControlCenter:ShouldShowNavigatorOnDreamseedPins()
 		return PlumberDB.Navigator_Dreamseed and not PlumberDB.Navigator_MasterSwitch
 	end
 
 	function ControlCenter:EnableSuperTracking()
+		--PlumberDB.Navigator_MasterSwitch = true;
+		--local SuperTrackFrame = addon.GetSuperTrackFrame();
+		--SuperTrackFrame:TryEnableByModule();
 	end
 end
-do
+
+
+do  --Settings Panel Revamp
 	local SortFunc = {};
 
 	function SortFunc.Alphabet(a, b)
-
 		if a.virtual ~= b.virtual then
 			return not a.virtual
 		end
@@ -256,7 +284,6 @@ do
 	end
 
 	function SortFunc.Date(a, b)
-
 		if a.virtual ~= b.virtual then
 			return not a.virtual
 		end
@@ -272,34 +299,32 @@ do
 		return a.moduleAddedTime ~= nil
 	end
 
+
 	local CurrentSortMethod = SortFunc.Alphabet;
+
 	local FilterSortByMethods = {
 		SortFunc.Alphabet,
 		SortFunc.Date,
 	};
 
+	-- Modules that affect each other should be shown next to each other regardless of sort method
 	local function RegroupLinkedModules(modules)
 		local index = 1;
-
 		while modules[index] do
 			local module = modules[index];
-
 			if module.linkedReason then
 				local j = index + 1;
 				local tempModule = modules[j];
-
 				while tempModule do
 					if tempModule.linkedReason == module.linkedReason then
 						table.remove(modules, j);
 						index = index + 1;
 						table.insert(modules, index, tempModule);
 					end
-
 					j = j + 1;
 					tempModule = modules[j];
 				end
 			end
-
 			index = index + 1;
 		end
 	end
@@ -321,7 +346,6 @@ do
 	end
 
 	function ControlCenter:SetCurrentSortMethod(index)
-
 		if not (index and FilterSortByMethods[index]) then
 			index = 1;
 		end
@@ -337,17 +361,16 @@ do
 	end
 
 	function ControlCenter:GetValidSortMethodIndex(index)
-
 		if not (index and FilterSortByMethods[index]) then
 			index = 1;
 		end
-
 		return index
 	end
 
 	function ControlCenter:GetNumFilters()
 		return #FilterSortByMethods
 	end
+
 
 	function ControlCenter:GetPrimaryCategoryName(categoryKey)
 		return L["SC "..categoryKey] or "Unknown"
@@ -360,17 +383,14 @@ do
 	function ControlCenter:UpdateSettingsOpenTime()
 		local settingsOpenTime = PlumberDB.settingsOpenTime;
 		local canShowNewTag;
-
 		if settingsOpenTime then
 			canShowNewTag = true;
 		else
 			settingsOpenTime = 0;
 			canShowNewTag = false;
 		end
-
-		settingsOpenTime = settingsOpenTime - 7 * 86400;
+		settingsOpenTime = settingsOpenTime - 7 * 86400;    --NewFeatureMark gone after 7 days
 		PlumberDB.settingsOpenTime = time()
-
 		return settingsOpenTime, canShowNewTag
 	end
 
@@ -383,7 +403,6 @@ do
 	end
 
 	function ControlCenter:GetSortedModules()
-
 		if ControlCenter.sortedModules then
 			return ControlCenter.sortedModules
 		end
@@ -393,6 +412,7 @@ do
 		local tinsert = table.insert;
 		local tbl = {};
 		local numValid = 0;
+
 		local categoryXModule = {};
 		local anyNewFeatureInCategory = {};
 
@@ -433,7 +453,6 @@ do
 
 		for _, cateKey in ipairs(PrimaryCategory) do
 			numModules = categoryXModule[cateKey] and #categoryXModule[cateKey] or 0;
-
 			if numModules > 0 then
 				tinsert(tbl, {
 					key = cateKey,
@@ -446,12 +465,10 @@ do
 		end
 
 		ControlCenter.sortedModules = tbl;
-
 		return tbl
 	end
 
 	function ControlCenter:GetSearchResult(keyword)
-
 		if not keyword then
 			return self:GetSortedModules();
 		end
@@ -463,14 +480,15 @@ do
 		local tinsert = table.insert;
 		local tbl = {};
 		local numValid = 0;
+
 		local categoryXModule = {};
 		local anyNewFeatureInCategory = {};
 		local shownCategory = {};
+
 		keyword = lower(keyword);
 
 		for _, cateKey in ipairs(PrimaryCategory) do
 			local categoryName = ControlCenter:GetPrimaryCategoryName(cateKey);
-
 			if categoryName and find(lower(categoryName), keyword, 1, true) then
 				shownCategory[cateKey] = true;
 			end
@@ -490,6 +508,7 @@ do
 						end
 					end
 
+					--Support searching in descriptions?
 					if data.description then
 						text = JoinText(" ", text, lower(data.description));
 					end
@@ -536,7 +555,6 @@ do
 
 		for _, cateKey in ipairs(PrimaryCategory) do
 			numModules = categoryXModule[cateKey] and #categoryXModule[cateKey] or 0;
-
 			if numModules > 0 then
 				tinsert(tbl, {
 					key = cateKey,
@@ -553,23 +571,19 @@ do
 
 	function ControlCenter:FlagCurrentNewFeatureMarkerSeen()
 		local settingsOpenTime, canShowNewTag = self:UpdateSettingsOpenTime();
-
 		for i, data in ipairs(self.modules) do
 			if data.isValid then
 				data.isNewFeature = nil;
-
 				if canShowNewTag and data.moduleAddedTime and data.moduleAddedTime > settingsOpenTime then
 					self:FlagNewFeatureMarkerSeen(data.dbKey);
 				end
 			end
 		end
-
 		self:ClearFilterCache();
 	end
 
 	function ControlCenter:AnyNewFeatureMarker()
 		local settingsOpenTime, canShowNewTag = self:UpdateSettingsOpenTime();
-
 		for i, data in ipairs(self.modules) do
 			if data.isValid then
 				if canShowNewTag and data.moduleAddedTime and data.moduleAddedTime > settingsOpenTime and (not self:IsNewFeatureMarkerSeen(data.dbKey)) then
@@ -579,12 +593,15 @@ do
 		end
 	end
 end
-do
+
+
+do  --Option: Always Enable New Features
 	addon.CallbackRegistry:Register("NewDBKeysAdded", function(newDBKeys)
 		ControlCenter.newDBKeys = newDBKeys;
 	end);
 
 	local function ToggleFunc_EnableNewByDefault(state)
+
 	end
 
 	local moduleData = {
@@ -595,4 +612,6 @@ do
 		categoryID = 1208,
 		uiOrder = 1,
 	};
+
+	--ControlCenter:AddModule(moduleData);
 end

@@ -7,7 +7,7 @@
 ## Category: 管理工具
 ## Category-zhCN: 管理工具
 ## Category-zhTW: 管理工具
-## Version: 1.9.7 g
+## Version: 1.9.7 h
 ## Notes: Provides a variety of quality-of-life features.|n|nOpen Settings with Slash Command:|n/plumber
 ## Notes-zhCN: 提供多种便捷功能。|n|n使用此命令打开设置界面|n/plumber
 ## Notes-frFR: Fournit diverses améliorations d'ergonomie.|n|nOuvrez les paramètres avec la commande :|n/plumber
@@ -19,6 +19,7 @@
 ## X-GameType: Mists [AllowLoadGameType mists]
 ## X-GameType: TBC [AllowLoadGameType tbc]
 ## X-GameType: Vanilla [AllowLoadGameType vanilla]
+
 
 Initialization.lua
 Locales\Localization.xml
@@ -37,9 +38,7 @@ Modules\ReputationTracker.lua [AllowLoadGameType standard, camelot]
 Modules\ControlCenter\ControlCenter.xml
 
 Modules\LootUI\LootUI.xml
-Modules\SpellFlyout_Secure.lua
-Modules\SpellFlyout_Insecure.lua
-Modules\Macros.lua
+Modules\Macros\Macros.xml
 Modules\StaticPopup_Basic.lua
 
 Modules\ExpansionLandingPage\Basic.xml

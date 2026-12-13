@@ -311,7 +311,7 @@
 				<MaskTexture parentKey="Exclusion" file="Interface/AddOns/Plumber/Art/BasicShape/Mask-Exclusion" hWrapMode="CLAMPTOWHITE" vWrapMode="CLAMPTOWHITE">
 					<MaskedTextures>
 						<MaskedTexture childKey="Spike"/>
-
+						<!--MaskedTexture childKey="Glow"/-->
 					</MaskedTextures>
 					<Size x="32" y="32"/>
 					<Anchors>

@@ -1,13 +1,5 @@
--- Constants for CanIMogIt
-
 local L = CanIMogIt.L
 
-
---------------------------------------------
--- Tooltip icon, color and text constants --
---------------------------------------------
-
--- Icons
 CanIMogIt.KNOWN_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\KNOWN:0|t "
 CanIMogIt.KNOWN_ICON_OVERLAY = "Interface\\Addons\\CanIMogIt\\Icons\\KNOWN_OVERLAY"
 CanIMogIt.KNOWN_SOULBOUND_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\KNOWN_BOP:0|t "
@@ -43,8 +35,6 @@ CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON_OVERLAY = "Interface\\Addons\\CanIMogIt
 CanIMogIt.QUESTIONABLE_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\QUESTIONABLE:0|t "
 CanIMogIt.QUESTIONABLE_ICON_OVERLAY = "Interface\\Addons\\CanIMogIt\\Icons\\QUESTIONABLE_OVERLAY"
 
-
--- Colorblind colors
 CanIMogIt.BLUE =   "|cff15abff"
 CanIMogIt.BLUE_GREEN = "|cff009e73"
 CanIMogIt.PINK = "|cffcc79a7"
@@ -54,8 +44,6 @@ CanIMogIt.YELLOW = "|cfff0e442"
 CanIMogIt.GRAY =   "|cff888888"
 CanIMogIt.WHITE =   "|cffffffff"
 
-
--- Tooltip Text
 local KNOWN =                                           L["Learned."]
 local KNOWN_BOE =                                       L["Learned."]
 local KNOWN_FROM_ANOTHER_ITEM =                         L["Learned from another item."]
@@ -64,10 +52,10 @@ local KNOWN_BY_ANOTHER_CHARACTER =                      L["Learned for a differe
 local KNOWN_BY_ANOTHER_CHARACTER_BOE =                  L["Learned for a different class."]
 local KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER =           L["Learned for a different class and item."]
 local KNOWN_FROM_ANOTHER_ITEM_AND_CHARACTER_BOE =       L["Learned for a different class and item."]
-local UNKNOWABLE_SOULBOUND =                            L["Cannot learn: Soulbound"] .. " " -- subClass
-local UNKNOWABLE_BY_CHARACTER =                         L["Cannot learn:"] .. " " -- subClass
-local UNKNOWABLE_BY_CHARACTER_WARBOUND =                L["Cannot learn:"] .. " " -- subClass
-local CAN_BE_LEARNED_BY =                               L["Can be learned by:"] -- list of classes
+local UNKNOWABLE_SOULBOUND =                            L["Cannot learn: Soulbound"] .. " "
+local UNKNOWABLE_BY_CHARACTER =                         L["Cannot learn:"] .. " "
+local UNKNOWABLE_BY_CHARACTER_WARBOUND =                L["Cannot learn:"] .. " "
+local CAN_BE_LEARNED_BY =                               L["Can be learned by:"]
 local UNKNOWN =                                         L["Not learned."]
 local PARTIAL =                                         UNKNOWN
 local NOT_TRANSMOGABLE =                                L["Cannot be learned."]
@@ -75,8 +63,6 @@ local NOT_TRANSMOGABLE_BOE =                            L["Cannot be learned."]
 local NOT_TRANSMOGABLE_WARBOUND =                       L["Cannot be learned."]
 local CANNOT_DETERMINE =                                L["Cannot determine status on other characters."]
 
-
--- Combine icons, color, and text into full tooltip
 CanIMogIt.KNOWN =                                           CanIMogIt.KNOWN_ICON .. CanIMogIt.BLUE .. KNOWN
 CanIMogIt.KNOWN_BOE =                                       CanIMogIt.KNOWN_BOE_ICON .. CanIMogIt.YELLOW .. KNOWN
 CanIMogIt.KNOWN_WARBOUND =                                  CanIMogIt.KNOWN_WARBOUND_ICON .. CanIMogIt.PINK .. KNOWN
@@ -98,7 +84,6 @@ CanIMogIt.NOT_TRANSMOGABLE =                                CanIMogIt.NOT_TRANSM
 CanIMogIt.NOT_TRANSMOGABLE_BOE =                            CanIMogIt.NOT_TRANSMOGABLE_BOE_ICON .. CanIMogIt.YELLOW .. NOT_TRANSMOGABLE
 CanIMogIt.NOT_TRANSMOGABLE_WARBOUND =                       CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON .. CanIMogIt.PINK .. NOT_TRANSMOGABLE
 CanIMogIt.CANNOT_DETERMINE =                                CanIMogIt.QUESTIONABLE_ICON
-
 
 CanIMogIt.tooltipIcons = {
     [CanIMogIt.KNOWN] = CanIMogIt.KNOWN_ICON,
@@ -124,8 +109,6 @@ CanIMogIt.tooltipIcons = {
     [CanIMogIt.CANNOT_DETERMINE] = CanIMogIt.QUESTIONABLE_ICON,
 }
 
-
--- Used by itemOverlay
 CanIMogIt.tooltipOverlayIcons = {
     [CanIMogIt.KNOWN] = CanIMogIt.KNOWN_ICON_OVERLAY,
     [CanIMogIt.KNOWN_BOE] = CanIMogIt.KNOWN_BOE_ICON_OVERLAY,
@@ -150,16 +133,8 @@ CanIMogIt.tooltipOverlayIcons = {
     [CanIMogIt.CANNOT_DETERMINE] = CanIMogIt.QUESTIONABLE_ICON_OVERLAY,
 }
 
-
--- Other text
-
 CanIMogIt.DATABASE_START_UPDATE_TEXT = L["Updating appearances database."]
-CanIMogIt.DATABASE_DONE_UPDATE_TEXT = L["Items updated: "] -- followed by a number
-
-
---------------------------------------------
--- Location constants                     --
---------------------------------------------
+CanIMogIt.DATABASE_DONE_UPDATE_TEXT = L["Items updated: "]
 
 CanIMogIt.ICON_LOCATIONS = {
     ["TOPLEFT"] = {"TOPLEFT", 2, -2},
@@ -174,32 +149,16 @@ CanIMogIt.ICON_LOCATIONS = {
     ["AUCTION_HOUSE"] = {"LEFT", 137, 0}
 }
 
---------------------------------------------
--- Blizzard frame constants --
---------------------------------------------
+CanIMogIt.NUM_BLACKMARKET_BUTTONS = 12
 
-
----- Auction Houses ----
-CanIMogIt.NUM_BLACKMARKET_BUTTONS = 12  -- No Blizzard constant
-
----- Containers ----
--- Bags = NUM_CONTAINER_FRAMES
--- Bag Items = MAX_CONTAINER_ITEMS  -- Blizzard removed this variable in 9.0 for some reason
 CanIMogIt.MAX_CONTAINER_ITEMS = MAX_CONTAINER_ITEMS or 40
--- Bank = NUM_BANKGENERIC_SLOTS
 
 CanIMogIt.NUM_BANK_ITEMS = 112
 
----- Others ----
-CanIMogIt.NUM_ENCOUNTER_JOURNAL_ENCOUNTER_LOOT_FRAMES = 10 -- Blizzard functions are locals
+CanIMogIt.NUM_ENCOUNTER_JOURNAL_ENCOUNTER_LOOT_FRAMES = 10
 CanIMogIt.NUM_MAIL_INBOX_ITEMS = 7
--- Mail Attachments = ATTACHMENTS_MAX_RECEIVE
--- Merchant Items = MERCHANT_ITEMS_PER_PAGE
--- Trade Skill = no constants
--- Loot Roll = NUM_GROUP_LOOT_FRAMES -- Blizzard removed in patch 10.1.5, using our own constant
 CanIMogIt.NUM_GROUP_LOOT_FRAMES = 4
 
--- Built-in colors
 CanIMogIt.BLIZZARD_RED = "|cffff1919"
 CanIMogIt.BLIZZARD_GREEN = "|cff19ff19"
 CanIMogIt.BLIZZARD_DARK_GREEN = "|cff40c040"

@@ -3,30 +3,29 @@
 -- 历史资料片的新内容和groupId==0的世界首领这类得在CATEGORY里手工登记，判不出又没登记的进“未归类”。
 -- 换赛季记得顺手改下面的CURRENT_SEASON_DUNGEONS兜底表。
 BuildEnv(...)
+
 -- 本地化表L在Localization/Locale.lua建好了（Localization.xml比本文件先加载）。
+
 ADDON_NAME = ...
 ADDON_LOGO = [[Interface\AddOns\]] .. ADDON_NAME .. [[\Media\Logo.tga]]
 -- toc里另有## VersionDate（纯数字，如20260926）：要比版本先后只能比它，1.0.1这种语义化版本号没法比大小。
 -- 发版要改的：toc三条Title（写死了版本号）、## Version、## VersionDate；插件里没有地方比版本。
 ADDON_VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, 'Version')
+
 -- 以字符串为键的缓存都用它，别用弱键表(__mode='k')：Lua 5.1里字符串不会被回收，弱键不生效，缓存只增不减。
 -- 到上限就整个清掉重来，被缓存的都是纯函数的结果，丢了只是下次多算一次。
 -- 计数器放闭包里，别放进表里当键：会跟数据键撞（备注恰好是“n”），被缓存的表自己带.n时也会串。
 function NewBoundedCache(limit)
     local count = 0
     local cache = {}
-
     return setmetatable(cache, {
         __newindex = function(t, k, v)
-
             if count >= limit then
                 for key in pairs(t) do
                     rawset(t, key, nil)
                 end
-
                 count = 0
             end
-
             rawset(t, k, v)
             count = count + 1
         end,
@@ -36,10 +35,12 @@ end
 -- 地区门禁开关，全区域都启用。现在没有读取方（别的插件也不读），留着是为了要按地区开时有现成的开关，
 -- 老条件是GetCurrentRegion() == 4 and GetLocale() == "zhCN"。
 ADDON_REGIONSUPPORT = true
+
 _G.BINDING_NAME_MEETINGSTONE_TOGGLE = L['打开/关闭集合石']
 -- 按键设置里那一栏的标题（Bindings.xml的category）。存的按键按绑定名MEETINGSTONE_TOGGLE记，改栏名不丢键。
 _G.BINDING_HEADER_MEETINGSTONEFOEHN = L['集合石']
 _G.BINDING_HEADER_MEETINGSTONE = ADDON_TITLE
+
 -- 本赛季大秘境groupId的手写兜底。平时按挑战模式地图现算（Logic/SeasonDungeons.lua），用不上这张表；
 -- 只在客户端给不出地图表时顶一下，那时多半是刚换赛季，记得顺手换成新赛季的。
 CURRENT_SEASON_DUNGEONS = {
@@ -52,6 +53,7 @@ CURRENT_SEASON_DUNGEONS = {
     382, -- 夺目谷
     139, -- 塞塔里斯神庙
 }
+
 -- 本赛季团本groupId的手写兜底。平时按冒险指南的“本赛季”那层现算（Logic/SeasonDungeons.lua），用不上这张表；
 -- 只在冒险指南那层取不到时顶一下，聊天框会提示。换赛季时一起换。
 CURRENT_SEASON_RAIDS = {
@@ -59,10 +61,14 @@ CURRENT_SEASON_RAIDS = {
     424, -- 烈毒之渊
     429, -- 潮缚石窟
 }
-MIN_PLAYER_LEVEL = 10
+
+-- App
+
 ACTIVITY_FILTER_BROWSE = 1
 ACTIVITY_FILTER_CREATE = 2
 ACTIVITY_FILTER_OTHER = 3
+
+
 INVITE_STATUS_NAMES = {
     failed = LFG_LIST_APP_CANCELLED,
     cancelled = LFG_LIST_APP_CANCELLED,
@@ -72,6 +78,7 @@ INVITE_STATUS_NAMES = {
     inviteaccepted = LFG_LIST_APP_INVITE_ACCEPTED,
     invitedeclined = LFG_LIST_APP_INVITE_DECLINED,
 }
+
 -- 按[versionId]分桶，versionId是资料片序号（菜单标题就是EXPANSION_NAME..versionId），别跟分类编号混：分类3是团本，桶3是大地的裂变。
 -- 地下城、团本按groupId写进groups，groupId为0的世界首领这类按活动ID写进activities，行尾带上副本名。
 -- 取消登记要整行删掉或注释掉，别改成false：那样它既不进这个桶也不进“未归类”，菜单里就没了。
@@ -288,7 +295,7 @@ CATEGORY = {
         activities = {
             [723] = true, -- 世界首领
         }
-    },
+    },	
     [9] = {
         groups = {
 			-- 巨龙时代：302,303,304,305,306,307,308,309
@@ -333,22 +340,23 @@ CATEGORY = {
             [377] = true, -- 解放安德麦
             [378] = true, -- 法力熔炉
             [381] = true, -- 生态原顶
+
             [331] = true,
-            [332] = true,
-            [333] = true,
-            [334] = true,
-            [335] = true,
-            [336] = true,
-            [337] = true,
-            [338] = true,
-            [339] = true,
-            [340] = true,
-            [341] = true,
-            [342] = true,
-            [343] = true,
-            [373] = true,
-            [374] = true,
-            [375] = true,
+            [332] = true, 
+            [333] = true, 
+            [334] = true, 
+            [335] = true, 
+            [336] = true, 
+            [337] = true, 
+            [338] = true, 
+            [339] = true, 
+            [340] = true, 
+            [341] = true, 
+            [342] = true, 
+            [343] = true, 
+            [373] = true, 
+            [374] = true, 
+            [375] = true, 
             [394] = true, -- 档案馆突袭
             [395] = true, -- 虚空之锋庇护所
         },
@@ -377,6 +385,7 @@ CATEGORY = {
 			[422] = true, -- 孢陨幽境
             [424] = true, -- 烈毒之渊
             [429] = true, -- 潮缚石窟
+
             [405] = true, -- 学府骚动
             [406] = true, -- 幻日广场
             [407] = true, -- 戮日圣殿
@@ -399,14 +408,21 @@ CATEGORY = {
         },
     },
 }
+--/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivityGroups(a.selectedCategory, bit.bor(a.baseFilters, a.selectedFilters)))
+--/dump C_LFGList.GetActivityGroupInfo(251)
+--/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivities(a.selectedCategory, 0, bit.bor(a.baseFilters, a.selectedFilters)))
+--/dump C_LFGList.GetActivityInfo(657)
+--/dump C_LFGList.GetAvailableActivityGroups(302)
+
 RAID_CLASS_COLORS = {}
 CLASS_ICON_TCOORDS = {}
-
 for i = 1, GetNumClasses() do
     local classLocale, class, id = GetClassInfo(i)
+
     RAID_CLASS_COLORS[id] = _G.RAID_CLASS_COLORS[class]
     RAID_CLASS_COLORS[class] = _G.RAID_CLASS_COLORS[class]
     RAID_CLASS_COLORS[classLocale] = _G.RAID_CLASS_COLORS[class]
+
     CLASS_ICON_TCOORDS[id] = _G.CLASS_ICON_TCOORDS[class]
     CLASS_ICON_TCOORDS[class] = _G.CLASS_ICON_TCOORDS[class]
     CLASS_ICON_TCOORDS[classLocale] = _G.CLASS_ICON_TCOORDS[class]
@@ -414,23 +430,20 @@ end
 
 ACTIVITY_NAME_CACHE = setmetatable({}, {
     __index = function(t, k)
-
         if type(k) ~= 'number' then
             return
         end
-
 		local activityInfo = GetActivityInfo(k);
         -- 活动被暴雪下架后GetActivityInfo拿不到，不判空会报错。
         -- 调用点是“最近玩友”那种整页渲染的地方，一条坏数据就会让整页出不来。
         if not activityInfo then
             return
         end
-
         t[k] = activityInfo.fullName;
-
         return t[k]
     end,
 })
+
 -- id是dungeonEncounterID（DungeonEncounter.ID，跟下面基希克斯的3513同一列），journal是journalEncounterID（冒险指南，
 -- 浏览页BOSS过滤按它取当前客户端语言的首领名）。名字是简中，取不到冒险指南的名字时顶上。
 local LIQUID_ABYSS_BOSSES = {
@@ -439,6 +452,7 @@ local LIQUID_ABYSS_BOSSES = {
     {id = 3420, journal = 2871, name = '斯索拉克'}, {id = 3421, journal = 2887, name = '双子毒牙'},
     {id = 3429, journal = 2883, name = '盘卷祭坛'}, {id = 3492, journal = 2895, name = '乌拉特克'},
 }
+
 -- 浏览页团本面板BOSS过滤的兜底表。平时用冒险指南现取的列表（GetSeasonRaidBosses，SeasonDungeons.lua），换赛季不用改这里；
 -- 某个团本冒险指南取不到时才用这里同groupId那项，本赛季名单整个取不到时整张用。
 -- 只列多首领的：基希克斯破封、潮缚石窟只有一个首领，不列。
@@ -446,6 +460,7 @@ local LIQUID_ABYSS_BOSSES = {
 RAID_BOSS_FILTER = {
     {groupId = 424, name = '烈毒之渊', bosses = LIQUID_ABYSS_BOSSES},
 }
+
 GEMERALPLAYSTYLE = {
     [Enum.LFGEntryGeneralPlaystyle.Learning] = GROUP_FINDER_GENERAL_PLAYSTYLE1,
     [Enum.LFGEntryGeneralPlaystyle.FunRelaxed] = GROUP_FINDER_GENERAL_PLAYSTYLE2,

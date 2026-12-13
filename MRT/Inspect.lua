@@ -1,9 +1,10 @@
-local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GlobalAddonName, ExRT = ...
+
 local UnitName, GetTime = UnitName, GetTime
 local pairs, type, tonumber, abs = pairs, type, tonumber, abs
 local UnitCombatlogname, RaidInCombat, ScheduleTimer, DelUnitNameServer = ExRT.F.UnitCombatlogname, ExRT.F.RaidInCombat, ExRT.F.ScheduleTimer, ExRT.F.delUnitNameServer
 local CheckInteractDistance, CanInspect, TooltipUtil, C_TooltipInfo = CheckInteractDistance, CanInspect, TooltipUtil, C_TooltipInfo
+
 local GetSpellInfo = ExRT.F.GetSpellInfo or GetSpellInfo
 local GetInspectSpecialization, GetTalentInfo = GetInspectSpecialization, GetTalentInfo or ExRT.F.GetTalentInfoMoP
 local GetInventoryItemQuality, GetInventoryItemID = GetInventoryItemQuality, GetInventoryItemID
@@ -12,27 +13,28 @@ local C_SpecializationInfo_GetInspectSelectedPvpTalent
 local GetItemInfo, GetItemInfoInstant  = C_Item and C_Item.GetItemInfo or GetItemInfo,  C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 local GetNumSpecializationsForClassID = C_SpecializationInfo and C_SpecializationInfo.GetNumSpecializationsForClassID or GetNumSpecializationsForClassID
-
 if ExRT.isMoP then
 	C_SpecializationInfo_GetInspectSelectedPvpTalent = ExRT.NULLfunc
 elseif ExRT.isClassic then
 	GetInspectSpecialization = function () return 0 end
-
 	if not ExRT.isCata then
 		GetNumSpecializationsForClassID = GetInspectSpecialization
 		GetTalentInfo = ExRT.NULLfunc
 	end
-
 	C_SpecializationInfo_GetInspectSelectedPvpTalent = ExRT.NULLfunc
 else
 	C_SpecializationInfo_GetInspectSelectedPvpTalent = C_SpecializationInfo.GetInspectSelectedPvpTalent
 end
 
 local VMRT = nil
+
 local module = ExRT:New("Inspect",nil,true)
 local ELib,L = ExRT.lib,ExRT.L
+
 local cooldownsModule = ExRT.A.ExCD2
+
 local LibDeflate = LibStub:GetLibrary("LibDeflate")
+
 module.db.inspectDB = {}
 module.db.inspectDBAch = {}
 module.db.inspectQuery = {}
@@ -40,7 +42,9 @@ module.db.inspectItemsOnly = {}
 module.db.inspectNotItemsOnly = {}
 module.db.inspectID = nil
 module.db.inspectCleared = nil
+
 module.db.inspectTrees = {}
+
 cooldownsModule.db.inspectDB = module.db.inspectDB
 
 if ExRT.isClassic and not SetAchievementComparisonUnit then
@@ -48,28 +52,29 @@ if ExRT.isClassic and not SetAchievementComparisonUnit then
 end
 
 local inspectForce = false
-
 function module:Force() inspectForce = true end
-
 function module:Slowly() inspectForce = false end
+
 module.db.statsNames = {
 	haste = {L.cd2InspectHaste,L.cd2InspectHasteGem},
 	mastery = {L.cd2InspectMastery,L.cd2InspectMasteryGem},
 	crit = {L.cd2InspectCrit,L.cd2InspectCritGem,L.cd2InspectCritGemLegendary},
 	spirit = {L.cd2InspectSpirit,L.cd2InspectAll},
+
 	intellect = {L.cd2InspectInt,L.cd2InspectIntGem,L.cd2InspectAll},
 	agility = {L.cd2InspectAgi,L.cd2InspectAll},
 	strength = {L.cd2InspectStr,L.cd2InspectStrGem,L.cd2InspectAll},
 	spellpower = {L.cd2InspectSpd},
+
 	versatility = {L.cd2InspectVersatility,L.cd2InspectVersatilityGem},
 	leech = {L.cd2InspectLeech},
 	armor = {L.cd2InspectBonusArmor},
 	avoidance = {L.cd2InspectAvoidance},
 	speed = {L.cd2InspectSpeed},
+
 	corruption = {"%+(%d+) ?"..(ITEM_MOD_CORRUPTION or "Corruption").."$"},
 	corruption_res = {"%+(%d+) ?"..(ITEM_MOD_CORRUPTION_RESISTANCE or "Corruption resistance").."$"},
 }
-
 if ExRT.locale == "koKR" then
 	module.db.statsNames.corruption = {"^"..(ITEM_MOD_CORRUPTION or "Corruption").." ?%+(%d+)".."$"}
 	module.db.statsNames.corruption_res = {"^"..(ITEM_MOD_CORRUPTION_RESISTANCE or "Corruption resistance").." ?%+(%d+)".."$"}
@@ -93,17 +98,16 @@ module.db.itemsSlotTable = {
 	16,
 	17,
 }
-
 if (ExRT.isClassic and not ExRT.isMoP) or (ExRT.isFE) then
 	module.db.itemsSlotTable[#module.db.itemsSlotTable+1] = 18
 end
 
-local inspectScantip
-
+local inspectScantip 
 if ExRT.isClassic then
 	inspectScantip = CreateFrame("GameTooltip", "ExRTInspectScanningTooltip", nil, "GameTooltipTemplate")
 	inspectScantip:SetOwner(WorldFrame, "ANCHOR_NONE")
 end
+
 do
 	local essenceData,essenceDataByKey = nil
 	local dbcData = {
@@ -140,27 +144,28 @@ do
 	local CURRENT_MAX,CURRENT_MIN = 37,2
 
 	function module:GetEssenceData()
-
 		if not essenceData then
 			essenceData = {}
-
-			for i=CURRENT_MIN,CURRENT_MAX do
+			for i=CURRENT_MIN,CURRENT_MAX do 
 				local ess = C_AzeriteEssence.GetEssenceHyperlink(i,1)
-
 				if ess and ess ~= "" and dbcData[i] then
 					ess = ess:match("%[(.-)%]"):gsub("%-","%%-")
+
 					local currData = {
 						name = ess,
 						id = i,
 					}
 					essenceData[#essenceData+1] = currData
+
 					local essData = C_AzeriteEssence.GetEssenceInfo(i)
 
 					for j=1,4 do
 						for k=0,1 do
 							local spellID = dbcData[i][(j-1)*4+3+k]
 							local spellName,_,spellTexture = GetSpellInfo(spellID)
+
 							module.db.essenceSpellsData[spellID] = true
+
 							currData[j*(k == 0 and 1 or -1)] = {
 								icon = essData and essData.icon or spellTexture,
 								spellID = spellID,
@@ -176,27 +181,21 @@ do
 				end
 			end
 		end
-
 		return essenceData
 	end
-
 	function module:GetEssenceDataByKey()
-
 		if not essenceDataByKey then
 			essenceDataByKey = {}
 			local e = module:GetEssenceData()
-
 			for k,v in pairs(e) do
 				essenceDataByKey[v.id] = v
 			end
 		end
-
 		return essenceDataByKey
 	end
 end
 
 local function CheckForSuccesInspect(name)
-
 	if not module.db.inspectDB[name] then
 		module.db.inspectQuery[name] = true
 	end
@@ -204,7 +203,6 @@ end
 
 local function forbidden()end
 local exec_env = setmetatable({}, { __index = function(t, k)
-
 	if k == "_G" then
 		return t
 	elseif k == "ShowUIPanel" then
@@ -216,51 +214,41 @@ end})
 
 local rereg_auto = nil
 local rereg_auto2 = nil
+
 local lastCheckNext = {}
 local inspectLastTime = 0
-
 local function InspectNext()
-
 	if RaidInCombat() or (InspectFrame and InspectFrame:IsShown()) then
 		return
 	end
-
 	if C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret('target') then
 		return
 	elseif canaccessvalue and not canaccessvalue(UnitName'target') then
 		return
 	end
-
 	local nowTime = GetTime()
-
 	for name,timeAdded in pairs(module.db.inspectQuery) do
 		if name and UnitName(name) and (not ExRT.isClassic or (not InCombatLockdown() and CheckInteractDistance(name,1))) and CanInspect(name,false) and (not lastCheckNext[name] or nowTime - lastCheckNext[name] > 30) then
 			lastCheckNext[name] = nowTime
-
 			if ExRT.isLK then
 				MuteSoundFile(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
 				C_Timer.After(2,function()
 					UnmuteSoundFile(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
 				end)
 			end
-
 			NotifyInspect(name)
 
 			if (VMRT and VMRT.InspectViewer and VMRT.InspectViewer.EnableA4ivs) and not module.db.inspectDBAch[name] and (not ExRT.isClassic or ExRT.isMoP) then
 				if AchievementFrameComparison then
 					AchievementFrameComparison:UnregisterEvent("INSPECT_ACHIEVEMENT_READY")
 					module.db.blizzinterfaceunloaded = true
-
 					if rereg_auto then
 						rereg_auto:Cancel()
 					end
-
-					rereg_auto = C_Timer.NewTimer(10,function()
-
+					rereg_auto = C_Timer.NewTimer(10,function() 
 						if module.db.blizzinterfaceunloaded then
 							AchievementFrameComparison:RegisterEvent("INSPECT_ACHIEVEMENT_READY")
 						end
-
 						rereg_auto = nil
 					end)
 				end
@@ -271,7 +259,6 @@ local function InspectNext()
 					setfenv(func, exec_env)
 					func(name)
 					setfenv(func, def_env)
-
 					if AchievementFrame_DisplayComparison:IsShown() then
 						HideUIPanel(AchievementFrame_DisplayComparison)
 					end
@@ -284,24 +271,19 @@ local function InspectNext()
 			if InspectPVPFrame and not INSPECTED_UNIT then
 				InspectPVPFrame:UnregisterEvent("INSPECT_HONOR_UPDATE")
 				module.db.blizzinterfaceunloaded2 = true
-
 				if rereg_auto2 then
 					rereg_auto2:Cancel()
 				end
-
-				rereg_auto2 = C_Timer.NewTimer(10,function()
-
+				rereg_auto2 = C_Timer.NewTimer(10,function() 
 					if module.db.blizzinterfaceunloaded2 then
 						InspectPVPFrame:RegisterEvent("INSPECT_HONOR_UPDATE")
 					end
-
 					rereg_auto2 = nil
 				end)
 			end
 
 			module.db.inspectQuery[name] = nil
 			ExRT.F.Timer(CheckForSuccesInspect,10,name)
-
 			return
 		elseif not UnitName(name) then
 			module.db.inspectQuery[name] = nil
@@ -310,17 +292,13 @@ local function InspectNext()
 end
 
 local function InspectQueue()
-
 	if RaidInCombat() or (ExRT.isClassic and not ExRT.isLK) then
 		return
 	end
-
 	local n = GetNumGroupMembers() or 0
 	local timeAdded = GetTime()
-
 	for j=1,n do
 		local name,_,subgroup,_,_,_,_,online = GetRaidRosterInfo(j)
-
 		if name and not module.db.inspectDB[name] and online then
 			module.db.inspectQuery[name] = timeAdded
 			module.db.inspectNotItemsOnly[name] = true
@@ -328,8 +306,7 @@ local function InspectQueue()
 	end
 end
 
-function module:AddToQueue(name)
-
+function module:AddToQueue(name) 
 	if not module.db.inspectQuery[name] then
 		lastCheckNext[name] = nil
 		module.db.inspectQuery[name] = GetTime()
@@ -341,17 +318,13 @@ local InspectItems = nil
 do
 	local ITEM_LEVEL = (ITEM_LEVEL or "NO DATA FOR ITEM_LEVEL"):gsub("%%d","(%%d+)")
 	local dataNames = {'tiersets','items','items_ilvl','azerite','essence'}
-
 	function InspectItems(name,inspectedName,inspectSavedID,onlyPrepCall)
-
 		if module.db.inspectCleared or module.db.inspectID ~= inspectSavedID then
 			return
 		end
-
 		module.db.inspectDB[name] = module.db.inspectDB[name] or {}
 		local inspectData = module.db.inspectDB[name]
 		inspectData['ilvl'] = 0
-
 		for _,dataName in pairs(dataNames) do
 			if inspectData[dataName] then
 				for q,w in pairs(inspectData[dataName]) do inspectData[dataName][q] = nil end
@@ -359,28 +332,26 @@ do
 				inspectData[dataName] = {}
 			end
 		end
-
 		for stateName,stateData in pairs(module.db.statsNames) do
 			inspectData[stateName] = 0
 		end
 
 		cooldownsModule:ClearSessionDataReason(name,"azerite","essence","tier","item","legendary")
+
 		local ilvl_count = 0
+
 		local isArtifactEqipped = 0
 		local ArtifactIlvlSlot1,ArtifactIlvlSlot2 = 0,0
 		local mainHandSlot, offHandSlot = 0,0
-
 		for i=1,#module.db.itemsSlotTable do
 			local itemSlotID = module.db.itemsSlotTable[i]
 			local itemLink, tooltipData
-
 			if not ExRT.isClassic then
 				tooltipData = C_TooltipInfo.GetInventoryItem(inspectedName, itemSlotID)
 				itemLink = GetInventoryItemLink(inspectedName, itemSlotID)
 			else
 				inspectScantip:SetInventoryItem(inspectedName, itemSlotID)
 				itemLink = select(2,inspectScantip:GetItem())
-
 				if itemLink and (itemSlotID == 16 or itemSlotID == 17) and itemLink:find("item::") then
 					itemLink = GetInventoryItemLink(inspectedName, itemSlotID)
 				end
@@ -392,28 +363,23 @@ do
 
 				if itemSlotID == 16 or itemSlotID == 17 then
 					local _,_,quality = GetItemInfo(itemLink)
-
 					if quality == 6 then
 						isArtifactEqipped = isArtifactEqipped + 1
 					end
 				end
 
 				local AzeritePowers = nil
-
 				if not ExRT.isClassic then
 					local isAzeriteItem = C_AzeriteEmpoweredItem.IsAzeriteEmpoweredItemByID(itemLink)
-
 					if isAzeriteItem then
 						local powers = C_AzeriteEmpoweredItem.GetAllTierInfoByItemID(itemLink,inspectData.classID)
-
 						if powers then
 							AzeritePowers = {}
-
 							for j=1,#powers do
 								for k=1,#powers[j].azeritePowerIDs do
 									local powerID = powers[j].azeritePowerIDs[k]
-									local powerData = C_AzeriteEmpoweredItem.GetPowerInfo(powerID)
 
+									local powerData = C_AzeriteEmpoweredItem.GetPowerInfo(powerID)
 									if powerData then
 										local spellName,_,spellTexture = GetSpellInfo(powerData.spellID)
 
@@ -437,9 +403,7 @@ do
 						end
 					end
 				end
-
 				local EssencePowers
-
 				if itemSlotID == 2 and C_AzeriteEssence and select(3,GetItemInfo(itemLink)) == 6 then
 					EssencePowers = module:GetEssenceData()
 				end
@@ -449,16 +413,13 @@ do
 				end
 
 				local linesNum
-
 				if not ExRT.isClassic then
 					linesNum = tooltipData and tooltipData.lines and #tooltipData.lines or 0
 				else
 					linesNum = inspectScantip:NumLines()
 				end
-
 				for j=2, linesNum do
 					local tooltipLine, text
-
 					if not ExRT.isClassic then
 						tooltipLine = tooltipData.lines[j]
 						text = tooltipLine.leftText
@@ -466,43 +427,36 @@ do
 						tooltipLine = _G["ExRTInspectScanningTooltipTextLeft"..j]
 						text = tooltipLine:GetText()
 					end
-
 					if text and text ~= "" then
 						for stateName,stateData in pairs(module.db.statsNames) do
 							inspectData[stateName] = inspectData[stateName] or 0
 							local findText = text:gsub("[,]",""):gsub("(%d+)[ ]+(%d+)","%1%2")
-
 							for k=1,#stateData do
 								local findData = findText:match(stateData[k])
-
 								if findData then
 									local cR,cG,cB
-
 									if not ExRT.isClassic then
 										cR,cG,cB = tooltipLine.leftColor:GetRGB()
 									else
 										cR,cG,cB = tooltipLine:GetTextColor()
 									end
-
 									cR = abs(cR - 0.5)
 									cG = abs(cG - 0.5)
 									cB = abs(cB - 0.5)
-
 									if cR < 0.01 and cG < 0.01 and cB < 0.01 then
 										findData = 0
 									end
-
 									inspectData[stateName] = inspectData[stateName] + tonumber(findData)
 								end
 							end
 						end
 
 						local ilvl = text:match(ITEM_LEVEL)
-
 						if ilvl then
 							ilvl = tonumber(ilvl)
 							inspectData['ilvl'] = inspectData['ilvl'] + ilvl
 							ilvl_count = ilvl_count + 1
+
 							inspectData['items_ilvl'][itemSlotID] = ilvl
 
 							if itemSlotID == 16 then
@@ -513,6 +467,7 @@ do
 								ArtifactIlvlSlot2 = ilvl
 							elseif itemSlotID == 2 and select(3,GetItemInfo(itemLink)) == 6 and itemLink:match("item:(%d+)") == "158075" then
 								cooldownsModule.db.spell_cdByTalent_scalable_data[296320][name] = "*"..(1 - max(min((ilvl - 120) * 0.3 + 19.8, 25),10) / 100)
+
 							end
 						end
 
@@ -520,31 +475,27 @@ do
 							for k=1,#AzeritePowers do
 								if text:find(AzeritePowers[k].name.."$") == 3 then
 									inspectData.azerite[#inspectData.azerite + 1] = AzeritePowers[k]
+
 									cooldownsModule.db.session_gGUIDs[name] = {AzeritePowers[k].spellID,"azerite"}
 								end
 							end
 						end
-
 						if EssencePowers then
 							for k=1,#EssencePowers do
 								if text:find(EssencePowers[k].name.."$") == 1 then
 									local isMajor
-
 									if not ExRT.isClassic then
 										isMajor = tooltipData.lines[j-1].leftText == " "
 									else
-										isMajor = _G["ExRTInspectScanningTooltipTextLeft"..(j-1)]:GetText() == " "
+										isMajor = _G["ExRTInspectScanningTooltipTextLeft"..(j-1)]:GetText() == " "	
 									end
-
 									local tier = 4
 									local r,g,b
-
 									if not ExRT.isClassic then
 										r,g,b = tooltipLine.leftColor.r, tooltipLine.leftColor.g, tooltipLine.leftColor.b
 									else
 										r,g,b = tooltipLine:GetTextColor()
 									end
-
 									if abs(r-0.639)<0.01 and abs(g-0.217)<0.01 and abs(b-0.933)<0.01 then
 										tier = 3
 									elseif abs(r-0.117)<0.01 and abs(g-1)<0.01 and abs(b-0)<0.01 then
@@ -558,8 +509,8 @@ do
 									if isMajor then
 										local ess = EssencePowers[k][tier]
 										inspectData.essence[#inspectData.essence + 1] = ess
-										cooldownsModule.db.session_gGUIDs[name] = {ess.spellID,"essence"}
 
+										cooldownsModule.db.session_gGUIDs[name] = {ess.spellID,"essence"}
 										for l=tier-1,1,-1 do
 											local ess = EssencePowers[k][l]
 											cooldownsModule.db.session_gGUIDs[name] = {ess.spellID,"essence"}
@@ -567,13 +518,11 @@ do
 									end
 
 									local ess = EssencePowers[k][tier*(-1)]
-
 									if not isMajor then
 										inspectData.essence[#inspectData.essence + 1] = ess
 									end
 
 									cooldownsModule.db.session_gGUIDs[name] = {ess.spellID,"essence"}
-
 									for l=tier-1,1,-1 do
 										local ess = EssencePowers[k][l*(-1)]
 										cooldownsModule.db.session_gGUIDs[name] = {ess.spellID,"essence"}
@@ -586,23 +535,21 @@ do
 
 				if not inspectData['items_ilvl'][itemSlotID] then
 					local ilvl = select(4,GetItemInfo(itemLink))
-
 					if ilvl then
 						inspectData['ilvl'] = inspectData['ilvl'] + ilvl
 						ilvl_count = ilvl_count + 1
+
 						inspectData['items_ilvl'][itemSlotID] = ilvl
 					end
 				end
 
 				itemID = tonumber(itemID or 0)
-				local tierSetID = cooldownsModule.db.tierSetsList[itemID]
 
+				local tierSetID = cooldownsModule.db.tierSetsList[itemID]
 				if tierSetID then
 					inspectData['tiersets'][tierSetID] = inspectData['tiersets'][tierSetID] and inspectData['tiersets'][tierSetID] + 1 or 1
 				end
-
 				local isTrinket = cooldownsModule.db.itemsToSpells[itemID]
-
 				if isTrinket then
 					cooldownsModule.db.session_gGUIDs[name] = {isTrinket,"item"}
 				end
@@ -613,11 +560,9 @@ do
 					if numBonusIDs and numBonusIDs ~= "" and restLink then
 						for j=1,tonumber(numBonusIDs) do
 							local bonusID = select(j,strsplit(":",restLink))
-
 							if bonusID then
 								bonusID = tonumber(bonusID) or 0
 								local spellID = cooldownsModule.db.itemsBonusToSpell[bonusID]
-
 								if spellID then
 									cooldownsModule.db.session_gGUIDs[name] = {spellID,"legendary"}
 								end
@@ -627,20 +572,18 @@ do
 				end
 
 				if (itemSlotID == 16 or itemSlotID == 17) and isArtifactEqipped > 0 then
+
 					local _,itemID,enchant,gem1,gem2,gem3,gem4,suffixID,uniqueID,level,specializationID,upgradeType,instanceDifficultyID,numBonusIDs,restLink = strsplit(":",itemLink:match("|H.-|h") or itemLink,15)
 
 					if ((gem1 and gem1 ~= "") or (gem2 and gem2 ~= "") or (gem1 and gem3 ~= "")) and (numBonusIDs and numBonusIDs ~= "") then
 						numBonusIDs = tonumber(numBonusIDs)
-
 						for j=1,numBonusIDs do
 							if not restLink then
 								break
 							end
-
 							local _,newRestLink = strsplit(":",restLink,2)
 							restLink = newRestLink
 						end
-
 						if restLink then
 							restLink = restLink:gsub("|h.-$","")
 
@@ -656,7 +599,6 @@ do
 								if not restLink then
 									break
 								end
-
 								local numBonusRelic,newRestLink = strsplit(":",restLink,2)
 								numBonusRelic = tonumber(numBonusRelic or "?") or 0
 								restLink = newRestLink
@@ -666,19 +608,16 @@ do
 								end
 
 								local relicBonus = numBonusRelic
-
 								for j=1,numBonusRelic do
 									if not restLink then
 										break
 									end
-
 									local bonusID,newRestLink = strsplit(":",restLink,2)
 									restLink = newRestLink
 									relicBonus = relicBonus .. ":" .. bonusID
 								end
 
 								local relicItemID = select(3+relic, strsplit(":",itemLink) )
-
 								if relicItemID and relicItemID ~= "" then
 									inspectData['items']['relic'..relic] = "item:"..relicItemID.."::::::::110:0::0:"..relicBonus..":::"
 								end
@@ -692,51 +631,44 @@ do
 				inspectScantip:ClearLines()
 			end
 		end
-
 		if isArtifactEqipped > 0 then
 			inspectData['ilvl'] = inspectData['ilvl'] - ArtifactIlvlSlot1 - ArtifactIlvlSlot2 + max(ArtifactIlvlSlot1,ArtifactIlvlSlot2) * 2
+
 		elseif mainHandSlot > 0 and offHandSlot == 0 then
 			inspectData['ilvl'] = inspectData['ilvl'] + mainHandSlot
 		end
-
 		inspectData['ilvl'] = inspectData['ilvl'] / 16
 
 		for tierUID,count in pairs(inspectData['tiersets']) do
 			local p2 = cooldownsModule.db.tierSetsSpells[tierUID][1]
 			local p4 = cooldownsModule.db.tierSetsSpells[tierUID][2]
-
 			if p2 and count >= 2 then
 				if type(p2) ~= "table" then
 					cooldownsModule.db.session_gGUIDs[name] = {p2,"tier"}
 				else
 					local sID = p2[ inspectData.specIndex or 0 ]
-
 					if sID then
 						cooldownsModule.db.session_gGUIDs[name] = {sID,"tier"}
 					end
 				end
 			end
-
 			if p4 and count >= 4 then
 				if type(p4) ~= "table" then
 					cooldownsModule.db.session_gGUIDs[name] = {p4,"tier"}
 				else
 					local sID = p4[ inspectData.specIndex or 0 ]
-
 					if sID then
 						cooldownsModule.db.session_gGUIDs[name] = {sID,"tier"}
 					end
 				end
 			end
 		end
-
 		cooldownsModule:UpdateAllData()
 
 		if not onlyPrepCall then
 			ExRT.F:FireCallback("InspectItems", name, inspectData)
 		end
 	end
-
 	module.InspectItems = InspectItems
 end
 
@@ -747,26 +679,22 @@ if not ExRT.isClassic or ExRT.isMoP then
 	hooksecurefunc("SetAchievementComparisonUnit", function() module.db.achievementCleared = nil end)
 	hooksecurefunc("ClearAchievementComparisonUnit", function() module.db.achievementCleared = true end)
 end
+
 do
 	local tmr = -5
 	local queueTimer = 0
-
 	function module:timer(elapsed)
 		tmr = tmr + elapsed
-
 		if tmr > (inspectForce and 1 or 2) then
 			queueTimer = queueTimer + tmr
 			tmr = 0
-
 			if queueTimer > 60 then
 				queueTimer = 0
 				InspectQueue()
 			end
-
 			InspectNext()
 		end
 	end
-
 	function module:ResetTimer() tmr = 0 end
 end
 
@@ -775,7 +703,6 @@ function module:Enable()
 	module:RegisterEvents('PLAYER_SPECIALIZATION_CHANGED','INSPECT_READY','UNIT_INVENTORY_CHANGED','PLAYER_EQUIPMENT_CHANGED','GROUP_ROSTER_UPDATE','ZONE_CHANGED_NEW_AREA','INSPECT_ACHIEVEMENT_READY','CHALLENGE_MODE_START','ENCOUNTER_START','ENCOUNTER_END','UNIT_SPELLCAST_SUCCEEDED')
 	module:RegisterAddonMessage()
 end
-
 function module:Disable()
 	module:UnregisterTimer()
 	module:UnregisterEvents('PLAYER_SPECIALIZATION_CHANGED','INSPECT_READY','UNIT_INVENTORY_CHANGED','PLAYER_EQUIPMENT_CHANGED','GROUP_ROSTER_UPDATE','ZONE_CHANGED_NEW_AREA','INSPECT_ACHIEVEMENT_READY','CHALLENGE_MODE_START','ENCOUNTER_START','ENCOUNTER_END','UNIT_SPELLCAST_SUCCEEDED')
@@ -786,7 +713,6 @@ local sessionSoulbindCheckLimit = false
 
 function module.main:ADDON_LOADED()
 	VMRT = _G.VMRT
-
 	if ExRT.SDB.charName then
 		module.db.inspectQuery[ExRT.SDB.charName] = GetTime()
 		module.db.inspectNotItemsOnly[ExRT.SDB.charName] = true
@@ -794,16 +720,15 @@ function module.main:ADDON_LOADED()
 
 	VMRT.Inspect = VMRT.Inspect or {}
 	VMRT.Inspect.Soulbinds = VMRT.Inspect.Soulbinds or {}
+
 	module:Enable()
 
 	if UnitLevel'player' <= 60 then
 		for senderFull,str in pairs(VMRT.Inspect.Soulbinds) do
 			local sender
-
 			if select(2,strsplit("-",senderFull)) == ExRT.SDB.realmKey then
 				sender = strsplit("-",senderFull)
 			end
-
 			module:ParseSoulbind(sender or senderFull,str)
 		end
 	else
@@ -815,7 +740,6 @@ function module.main:ADDON_LOADED()
 end
 
 function module.main:PLAYER_SPECIALIZATION_CHANGED(arg)
-
 	if arg and UnitName(arg) then
 		local name = UnitCombatlogname(arg)
 		if not name then return end
@@ -826,7 +750,6 @@ function module.main:PLAYER_SPECIALIZATION_CHANGED(arg)
 		end
 
 		local _,class = UnitClass(name)
-
 		if cooldownsModule.db.spell_talentsList[class] then
 			for specID,specTalents in pairs(cooldownsModule.db.spell_talentsList[class]) do
 				for _,spellID in pairs(specTalents) do
@@ -838,26 +761,27 @@ function module.main:PLAYER_SPECIALIZATION_CHANGED(arg)
 		end
 
 		cooldownsModule:ClearSessionDataReason(name,"talent","pvptalent","autotalent")
+
 		cooldownsModule:UpdateAllData()
+
 		module.db.inspectQuery[name] = GetTime()
 		module.db.inspectNotItemsOnly[name] = true
 	end
 end
 
 function module.main:UNIT_SPELLCAST_SUCCEEDED(unitID,castGUID,spellID)
-
 	if unitID and (not canaccessvalue or canaccessvalue(spellID)) and (spellID == 384255 or spellID == 200749) and UnitName(unitID) then
 		local name = UnitCombatlogname(unitID)
 		if not name then return end
-		module:AddToQueue(name)
+
+		module:AddToQueue(name) 
 
 		if spellID == 200749 then
 			if VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs then
 				VMRT.ExCD2.gnGUIDs[name] = nil
 			end
-
+	
 			local _,class = UnitClass(name)
-
 			if cooldownsModule.db.spell_talentsList[class] then
 				for specID,specTalents in pairs(cooldownsModule.db.spell_talentsList[class]) do
 					for _,spellID in pairs(specTalents) do
@@ -867,41 +791,35 @@ function module.main:UNIT_SPELLCAST_SUCCEEDED(unitID,castGUID,spellID)
 					end
 				end
 			end
-
+	
 			cooldownsModule:ClearSessionDataReason(name,"talent","pvptalent","autotalent")
+	
 			cooldownsModule:UpdateAllData()
 		end
 	end
 end
+
 do
 	local scheludedQueue = nil
-
 	local function funcScheduledUpdate()
 		scheludedQueue = nil
 		InspectQueue()
 	end
-
 	function module.main:GROUP_ROSTER_UPDATE()
-
 		if not scheludedQueue then
 			scheludedQueue = ScheduleTimer(funcScheduledUpdate,2)
 		end
 	end
 
 	local prevDiff = nil
-
 	local function ZoneCheck()
 		local _,_,difficulty = GetInstanceInfo()
-
 		if difficulty == 8 or prevDiff == 8 then
 			local n = GetNumGroupMembers() or 0
-
 			if IsInRaid() then
 				n = min(n,5)
-
 				for j=1,n do
 					local name,_,subgroup = GetRaidRosterInfo(j)
-
 					if name and subgroup == 1 then
 						module.db.inspectNotItemsOnly[name] = true
 						module.db.inspectQuery[name] = GetTime()
@@ -910,13 +828,10 @@ do
 			else
 				for j=1,5 do
 					local uid = "party"..j
-
 					if j==5 then
 						uid = "player"
 					end
-
 					local name = UnitCombatlogname(uid)
-
 					if name then
 						module.db.inspectNotItemsOnly[name] = true
 						module.db.inspectQuery[name] = GetTime()
@@ -924,10 +839,8 @@ do
 				end
 			end
 		end
-
 		prevDiff = difficulty
 	end
-
 	function module.main:ZONE_CHANGED_NEW_AREA()
 		ExRT.F.Timer(ZoneCheck,2)
 
@@ -935,7 +848,6 @@ do
 			scheludedQueue = ScheduleTimer(funcScheduledUpdate,4)
 		end
 	end
-
 	function module.main:CHALLENGE_MODE_START()
 		ExRT.F.Timer(ZoneCheck,2)
 
@@ -946,80 +858,61 @@ do
 		module.main:ENCOUNTER_START()
 	end
 end
+
 do
 	local GetAndCacheSubTreeInfo_Data = {}
-
 	local function GetAndCacheSubTreeInfo(subTreeID,activeConfig)
-
 		if not GetAndCacheSubTreeInfo_Data[subTreeID] then
 			GetAndCacheSubTreeInfo_Data[subTreeID] = C_Traits.GetSubTreeInfo(activeConfig, subTreeID)
 		end
-
+	
 		return GetAndCacheSubTreeInfo_Data[subTreeID]
 	end
-
 	local function GetAndCacheSubTreeInfo_Reset()
 		wipe(GetAndCacheSubTreeInfo_Data)
 	end
 
 	local lastInspectTime = {}
-
 	function module.main:INSPECT_READY(arg)
-
 		if module.db.inspectCleared or RaidInCombat() or (canaccessvalue and not canaccessvalue(UnitName("target"))) or (C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret("target")) then
 			return
 		end
-
 		ExRT.F.dprint('INSPECT_READY',arg)
-
-		if not arg then
+		if not arg then 
 			return
 		end
-
 		local currTime = GetTime()
-
 		if lastInspectTime[arg] and (currTime - lastInspectTime[arg]) < 0.2 then
 			return
 		end
-
 		local _,_,_,race,_,name,realm = GetPlayerInfoByGUID(arg)
-
 		if (canaccessvalue and not canaccessvalue(name)) then
 			return
 		end
-
 		lastInspectTime[arg] = currTime
-
 		if name then
-			if realm and realm ~= "" then name = name.."-"..realm end
+			if realm and realm ~= "" then name = name..(ExRT.isFE and " " or "-")..realm end
 			local inspectedName = name
-
-			if UnitName("target") == DelUnitNameServer(name) then
+			if UnitName("target") == DelUnitNameServer(name) then 
 				inspectedName = "target"
 			elseif not UnitName(name) then
 				return
 			end
-
 			module:ResetTimer()
 			local _,class,classID = UnitClass(inspectedName)
 
 			for i,slotID in pairs(module.db.itemsSlotTable) do
 				local link = GetInventoryItemLink(inspectedName, slotID)
 			end
-
 			ScheduleTimer(InspectItems, inspectForce and 0.65 or 1.3, name, inspectedName, module.db.inspectID)
-
 			if not inspectForce then
 			end
 
 			lastCheckNext[name] = nil
-
 			if module.db.inspectDB[name] and module.db.inspectItemsOnly[name] and not module.db.inspectNotItemsOnly[name] then
 				module.db.inspectItemsOnly[name] = nil
-
 				return
 			end
-
 			module.db.inspectItemsOnly[name] = nil
 			module.db.inspectNotItemsOnly[name] = nil
 
@@ -1028,14 +921,12 @@ do
 			else
 				module.db.inspectDB[name] = {}
 			end
-
 			local data = module.db.inspectDB[name]
-			data.spec = floor( GetInspectSpecialization(inspectedName) + 0.5 )
 
+			data.spec = floor( GetInspectSpecialization(inspectedName) + 0.5 )
 			if data.spec < 10000 and VMRT.ExCD2 and VMRT.ExCD2.gnGUIDs then
 				VMRT.ExCD2.gnGUIDs[name] = data.spec
 			end
-
 			data.class = class
 			data.classID = classID
 			data.level = UnitLevel(inspectedName)
@@ -1044,24 +935,22 @@ do
 			data.GUID = arg
 			data.lastUpdate = currTime
 			data.lastUpdateTime = time()
-			local specIndex = 1
 
+			local specIndex = 1
 			for i=1,GetNumSpecializationsForClassID(classID) do
 				if GetSpecializationInfoForClassID(classID,i) == data.spec then
 					specIndex = i
 					break
 				end
 			end
-
 			data.specIndex = specIndex
 
 			for i=1,7 do
 				data[i] = 0
 			end
-
 			data.talentsIDs = {}
-			local classTalents = cooldownsModule.db.spell_talentsList[class]
 
+			local classTalents = cooldownsModule.db.spell_talentsList[class]
 			if classTalents then
 				for _,list in pairs(classTalents) do
 					for _,spellID in pairs(list) do
@@ -1069,7 +958,6 @@ do
 					end
 				end
 			end
-
 			cooldownsModule:ClearSessionDataReason(name,"talent","pvptalent","autotalent")
 
 			for spellID,specID in pairs(cooldownsModule.db.spell_autoTalent) do
@@ -1081,12 +969,12 @@ do
 			if not ExRT.isClassic then
 				local activeConfig = Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID
 				local config = C_Traits.GetConfigInfo(activeConfig)
-
 				if config and config.treeIDs then
 					GetAndCacheSubTreeInfo_Reset()
+
 					local treeID = config.treeIDs[1]
 					local nodes = C_Traits.GetTreeNodes(treeID)
-
+	
 					if not module.db.inspectTrees[data.spec] then
 						local tree = {
 							minX = math.huge,
@@ -1097,24 +985,21 @@ do
 							nodeIDToNum = {},
 						}
 						module.db.inspectTrees[data.spec] = tree
-
+	
 						for i=1,#nodes do
 							local nodeID = nodes[i]
 							local node = C_Traits.GetNodeInfo(activeConfig,nodeID)
-
 							if node and node.ID ~= 0 and node.entryIDs then
 								for j=1,#node.entryIDs do
 									local entryID = node.entryIDs[j]
 									local entry = C_Traits.GetEntryInfo(activeConfig,entryID)
-
 									if entry then
-										if Enum.TraitNodeType and Enum.TraitNodeType.SubTreeSelection and node.type == Enum.TraitNodeType.SubTreeSelection then
+										if Enum.TraitNodeType and Enum.TraitNodeType.SubTreeSelection and node.type == Enum.TraitNodeType.SubTreeSelection then 
+											
 										elseif entry.definitionID then
 											local definitionInfo = C_Traits.GetDefinitionInfo(entry.definitionID)
-
 											if definitionInfo and definitionInfo.spellID then
 												local spellID = definitionInfo.spellID
-
 												if j==1 then
 													local x,y = node.posX, node.posY
 													tree[#tree+1] = {
@@ -1124,18 +1009,17 @@ do
 														max = node.maxRanks and node.maxRanks > 1 and node.maxRanks or nil,
 														subTree = node.subTreeID and node.subTreeID or nil,
 													}
-
 													if not node.subTreeID then
 														if tree.minX > x then tree.minX = x end
 														if tree.maxX < x then tree.maxX = x end
 														if tree.minY > y then tree.minY = y end
 														if tree.maxY < y then tree.maxY = y end
 													end
-
 													if node.visibleEdges then
 														for k=1,#node.visibleEdges do
 															local edge = node.visibleEdges[k]
 															local targetNode = edge.targetNode
+		
 															tree[#tree].edges = tree[#tree].edges or {}
 															tinsert(tree[#tree].edges,targetNode)
 														end
@@ -1144,10 +1028,8 @@ do
 													if not tree[#tree].spellIDs then
 														tree[#tree].spellIDs = {tree[#tree].spellID}
 													end
-
 													tinsert(tree[#tree].spellIDs,spellID)
 												end
-
 												tree.spellIDtoNode[spellID] = #tree
 												tree.nodeIDToNum[nodeID] = #tree
 											end
@@ -1156,88 +1038,76 @@ do
 								end
 							end
 						end
-
 						for i=1,#tree do
 							local node = tree[i]
-
 							if node.subTree then
 								local subTreeInfo = GetAndCacheSubTreeInfo(node.subTree,activeConfig)
-
 								if subTreeInfo then
 									node.x = node.x - subTreeInfo.posX
 									node.y = node.y - subTreeInfo.posY
 								end
-
 								node.x = tree.minX + (tree.maxX - tree.minX) * 0.5 + node.x
 								node.y = tree.minY + (tree.maxY - tree.minY) * 0.35 + node.y
 							end
 						end
 					end
-
+					
 					data.talentSubTree = nil
 					cooldownsModule:SetPlayerTalentTree(name)
 					local entries = {}
 					local c = 0
-
 					for i=1,#nodes do
 						local nodeID = nodes[i]
 						local node = C_Traits.GetNodeInfo(activeConfig,nodeID)
-
 						if node and node.ID ~= 0 and node.activeEntry then
 							local entryID = node.activeEntry.entryID
 							local entry = C_Traits.GetEntryInfo(activeConfig,entryID)
-
 							if entry then
-								if Enum.TraitNodeType and Enum.TraitNodeType.SubTreeSelection and node.type == Enum.TraitNodeType.SubTreeSelection then
+								if Enum.TraitNodeType and Enum.TraitNodeType.SubTreeSelection and node.type == Enum.TraitNodeType.SubTreeSelection then 
+
 								elseif entry.definitionID then
 									local definitionInfo = C_Traits.GetDefinitionInfo(entry.definitionID)
-
 									if definitionInfo then
 										local spellID = definitionInfo.spellID
-
 										if spellID then
 											local list = cooldownsModule.db.spell_talentsList[class]
-
 											if not list then
 												list = {}
 												cooldownsModule.db.spell_talentsList[class] = list
 											end
-
+						
 											list[specIndex] = list[specIndex] or {}
-
+						
 											if not ExRT.F.table_find(list[specIndex],spellID) then
 												list[specIndex][ #list[specIndex]+1 ] = spellID
 											end
-
 											if node.subTreeID and (not data.talentSubTree or node.subTreeActive) then
 												if data.talentSubTree ~= node.subTreeID then
 													cooldownsModule:SetPlayerTalentTree(name, node.subTreeID)
 												end
-
 												data.talentSubTree = node.subTreeID
 											end
-
 											if node.currentRank and node.currentRank > 0 and (not node.subTreeID or node.subTreeActive) then
 												c = c + 1
 												data[c] = spellID
-
 												if node.maxRanks and node.maxRanks > 1 then
 													data[-c] = node.activeRank
+		
 													cooldownsModule:SetTalentClassicRank(name,spellID,node.activeRank)
 												else
 													data[-c] = nil
 												end
-
 												entries[entryID] = true
+		
 												cooldownsModule.db.session_gGUIDs[name] = {spellID,"talent"}
-
+						
 												if cooldownsModule.db.spell_talentProvideAnotherTalents[spellID] then
 													for k,v in pairs(cooldownsModule.db.spell_talentProvideAnotherTalents[spellID]) do
 														cooldownsModule.db.session_gGUIDs[name] = {v,"talent"}
 													end
 												end
 											end
-
+						
 											cooldownsModule.db.spell_isTalent[spellID] = true
 										end
 									end
@@ -1245,35 +1115,32 @@ do
 							end
 						end
 					end
-
 					for i=c+1,1000 do
 						if not data[i] then
 							break
 						end
-
 						data[i] = nil
 						data[-i] = nil
 					end
-
 					cooldownsModule:SetTalentEntries(name,entries)
-
+	
 					for i=1,4 do
 						local talentID = C_SpecializationInfo_GetInspectSelectedPvpTalent(inspectedName, i)
-
-						if talentID then
+						if talentID then	
 							local _, _, _, _, available, spellID = GetPvpTalentInfoByID(talentID)
-
 							if spellID then
 								local list = cooldownsModule.db.spell_talentsList[class]
-
 								if not list then
 									list = {}
 									cooldownsModule.db.spell_talentsList[class] = list
 								end
-
+		
 								list[-1] = list[-1] or {}
+		
 								list[-1][spellID] = spellID
+		
 								cooldownsModule.db.session_gGUIDs[name] = {spellID,"pvptalent"}
+		
 								cooldownsModule.db.spell_isPvpTalent[spellID] = true
 							end
 						end
@@ -1281,67 +1148,64 @@ do
 				end
 			elseif ExRT.isMoP then
 				local talentGroup = 1
-
 				for tier=1, 7 do
 					data[-tier] = nil
-
 					for column=1, 3 do
 						local talentData = C_SpecializationInfo.GetTalentInfo({tier=tier, column=column, groupIndex=talentGroup, isInspect=true, target=inspectedName})
 
 						if talentData and talentData.spellID then
-							local list = cooldownsModule.db.spell_talentsList[class]
 
+							local list = cooldownsModule.db.spell_talentsList[class]
 							if not list then
 								list = {}
 								cooldownsModule.db.spell_talentsList[class] = list
 							end
-
+		
 							list[0] = list[0] or {}
-
+		
 							if not ExRT.F.table_find(list[0],talentData.spellID) then
 								list[0][ #list[0]+1 ] = talentData.spellID
 							end
-
 							if (talentData.selected or talentData.isGrantedByAura) then
 								cooldownsModule.db.session_gGUIDs[name] = {talentData.spellID,"talent"}
-
+		
 								if cooldownsModule.db.spell_talentProvideAnotherTalents[talentData.spellID] then
 									for k,v in pairs(cooldownsModule.db.spell_talentProvideAnotherTalents[talentData.spellID]) do
 										cooldownsModule.db.session_gGUIDs[name] = {v,"talent"}
 									end
 								end
-
+	
 								cooldownsModule:SetTalentClassicRank(name,talentData.spellID,1)
 							end
-
 							if (talentData.selected) then
 								data[tier] = column
 								data.talentsIDs[tier] = talentData.talentID
 								data[-tier] = talentData.spellID
 							end
-
+		
 							cooldownsModule.db.spell_isTalent[GetSpellInfo(talentData.spellID) or "spell:"..talentData.spellID] = true
 							cooldownsModule.db.spell_isTalent[talentData.spellID] = true
+
 						end
 					end
 				end
 
 				for glyphPos=1,6 do
 					local P = 7 + (glyphPos % 2 == 0 and glyphPos / 2 or (glyphPos+1)/2+3)
+
 					data[P] = nil
 					local enabled, glyphType, glyphTooltipIndex, glyphSpell, iconFilename, glyphID = GetGlyphSocketInfo(glyphPos, talentGroup, true, inspectedName)
-
 					if glyphSpell then
 						data[P] = glyphSpell
-						local list = cooldownsModule.db.spell_talentsList[class]
 
+						local list = cooldownsModule.db.spell_talentsList[class]
 						if not list then
 							list = {}
 							cooldownsModule.db.spell_talentsList[class] = list
 						end
-
+	
 						list[0] = list[0] or {}
-
+	
 						if not ExRT.F.table_find(list[0],glyphSpell) then
 							list[0][ #list[0]+1 ] = glyphSpell
 						end
@@ -1355,12 +1219,14 @@ do
 						end
 
 						cooldownsModule:SetTalentClassicRank(name,glyphSpell,1)
+
 						cooldownsModule.db.spell_isTalent[GetSpellInfo(glyphSpell) or "spell:"..glyphSpell] = true
 						cooldownsModule.db.spell_isTalent[glyphSpell] = true
 					end
 				end
 			elseif ExRT.isLK then
 				local talentsStr, specIndex = module:GetInspectTalentsClassicData(class)
+
 				data.talentsStr = talentsStr and time()..":"..talentsStr or nil
 
 				if ExRT.isCata then
@@ -1369,31 +1235,29 @@ do
 				end
 
 				local c = 0
-
 				while talentsStr do
 					local spellID,spellRanks,on = strsplit(":",talentsStr,3)
 					talentsStr = on
-					spellID = tonumber(spellID)
 
+					spellID = tonumber(spellID)
 					if spellID and spellID ~= 0 then
 						local rankSelected = spellRanks:sub(1,1)
 						local rankMax = spellRanks:sub(2,2)
-						local list = cooldownsModule.db.spell_talentsList[class]
 
+						local list = cooldownsModule.db.spell_talentsList[class]
 						if not list then
 							list = {}
 							cooldownsModule.db.spell_talentsList[class] = list
 						end
-
+	
 						list[0] = list[0] or {}
-
+	
 						if not ExRT.F.table_find(list[0],spellID) then
 							list[0][ #list[0]+1 ] = spellID
 						end
-
 						if rankSelected and (tonumber(rankSelected) or 0) > 0 then
 							cooldownsModule.db.session_gGUIDs[name] = {spellID,"talent"}
-
+	
 							if cooldownsModule.db.spell_talentProvideAnotherTalents[spellID] then
 								for k,v in pairs(cooldownsModule.db.spell_talentProvideAnotherTalents[spellID]) do
 									cooldownsModule.db.session_gGUIDs[name] = {v,"talent"}
@@ -1402,7 +1266,7 @@ do
 
 							cooldownsModule:SetTalentClassicRank(name,spellID,tonumber(rankSelected))
 						end
-
+	
 						cooldownsModule.db.spell_isTalent[GetSpellInfo(spellID) or "spell:"..spellID] = true
 						cooldownsModule.db.spell_isTalent[spellID] = true
 					end
@@ -1414,7 +1278,6 @@ do
 			if PlayerGetTimerunningSeasonID and PlayerGetTimerunningSeasonID() == 2 then
 				for i=1,255 do
 					local auraData = C_UnitAuras.GetAuraDataByIndex(inspectedName, i)
-
 					if not auraData then
 						break
 					elseif auraData.spellId == 1232454 then
@@ -1428,46 +1291,35 @@ do
 		end
 	end
 end
+
 do
 	local lastInspectTime,lastInspectGUID = 0
-	module.db.acivementsIDs = {}
-
+	module.db.acivementsIDs = {} 
 	function module.main:INSPECT_ACHIEVEMENT_READY(guid)
-
 		if module.db.blizzinterfaceunloaded and AchievementFrameComparison then
 			AchievementFrameComparison:RegisterEvent("INSPECT_ACHIEVEMENT_READY")
 			module.db.blizzinterfaceunloaded = nil
 		end
-
 		if module.db.blizzinterfaceunloaded2 and InspectPVPFrame then
 			InspectPVPFrame:UnregisterEvent("INSPECT_HONOR_UPDATE")
 			module.db.blizzinterfaceunloaded2 = nil
 		end
-
 		if RaidInCombat() then
 			return
 		end
-
 		ExRT.F.dprint('INSPECT_ACHIEVEMENT_READY',guid)
-
 		if module.db.achievementCleared then
 			C_Timer.NewTimer(.3,function() ClearAchievementComparisonUnit() end)
-
 			return
 		end
-
 		local currTime = GetTime()
-
 		if not guid or (lastInspectGUID == guid and (currTime - lastInspectTime) < 0.2) then
 			C_Timer.NewTimer(.3,function() ClearAchievementComparisonUnit() end)
-
 			return
 		end
-
 		lastInspectGUID = guid
 		lastInspectTime = currTime
 		local _,_,_,_,_,name,realm = GetPlayerInfoByGUID(guid)
-
 		if name then
 			if realm and realm ~= "" then name = name.."-"..realm end
 
@@ -1476,15 +1328,12 @@ do
 			else
 				module.db.inspectDBAch[name] = {}
 			end
-
 			local data = module.db.inspectDBAch[name]
 			data.guid = guid
 			data.points = GetComparisonAchievementPoints()
-
 			for _,id in pairs(module.db.acivementsIDs) do
 				if id > 0 then
 					local completed, month, day, year, unk1 = GetAchievementComparisonInfo(id)
-
 					if completed then
 						data[id] = month..":"..day..":"..year
 					end
@@ -1492,14 +1341,12 @@ do
 					id = -id
 					local info = GetComparisonStatistic(id)
 					info = tonumber(info or "-")
-
 					if info then
 						data[id] = info
 					end
 				end
 			end
 		end
-
 		if not AchievementFrame or not AchievementFrame:IsShown() then
 			C_Timer.NewTimer(.3,function() ClearAchievementComparisonUnit() end)
 		end
@@ -1507,14 +1354,11 @@ do
 end
 
 function module.main:UNIT_INVENTORY_CHANGED(arg)
-
 	if ExRT.isClassic and not ExRT.isLK then
 		return
 	end
-
 	if arg=='player' then return end
 	local name = UnitCombatlogname(arg or "?")
-
 	if name and name ~= ExRT.SDB.charName then
 		module.db.inspectItemsOnly[name] = true
 		module.db.inspectQuery[name] = GetTime()
@@ -1530,40 +1374,33 @@ end
 local function sortSoulbindTree(a,b)
 	return a.row < b.row
 end
-
 function module:PrepCovenantData()
-
 	if ExRT.isClassic then
 		return
 	end
-
 	if UnitLevel'player' > 60 then
 		return
 	end
 
 	local covenantID = C_Covenants.GetActiveCovenantID()
-
 	if covenantID == 0 then
 		return
 	end
 
 	local soulbindID = C_Soulbinds.GetActiveSoulbindID()
-
 	if soulbindID == 0 then
 		return
 	end
 
 	local soulbindData = C_Soulbinds.GetSoulbindData(soulbindID)
 	local covenantData = C_Covenants.GetCovenantData(soulbindData.covenantID)
-	local soulbinds
 
+	local soulbinds
 	if soulbindData and soulbindData.tree and soulbindData.tree.nodes then
 		soulbinds = "S:"..covenantID..":"..soulbindID
 		sort(soulbindData.tree.nodes,sortSoulbindTree)
-
 		for i=1,#soulbindData.tree.nodes do
 			local node = soulbindData.tree.nodes[i]
-
 			if node.state == Enum.SoulbindNodeState.Selected then
 				if node.conduitID ~= 0 then
 					soulbinds = soulbinds .. ":" .. node.conduitID .. "-".. (node.conduitRank + (node.socketEnhanced and 2 or 0)) .. "-"..node.conduitType
@@ -1573,7 +1410,6 @@ function module:PrepCovenantData()
 			end
 		end
 	end
-
 	return soulbinds
 end
 
@@ -1787,81 +1623,63 @@ end
 
 if ExRT.isLK then
 	function module:PrepTalentsClassicData()
-
 		if not ExRT.isClassic then
 			return
 		end
-
 		local class = select(2,UnitClass("player"))
 		local talents
-
 		for spec=1,3 do
 			for talPos=1,31 do
 				local name, iconTexture, tier, column, rank, maxRank, isExceptional, available = GetTalentInfoClassic(spec, talPos)
-
 				if name and maxRank > 0 and rank > 0 then
 					talents = (talents and talents..":" or "") .. (module.TALENTDATA[class][spec][tier][column] or 0) .. ":" .. rank .. maxRank
 				end
 			end
 		end
-
 		return talents
 	end
 else
 	function module:PrepTalentsClassicData()
-
 		if not ExRT.isClassic then
 			return
 		end
-
 		local class = select(2,UnitClass("player"))
 		local talents
-
 		for spec=1,3 do
 			for talPos=1,31 do
 				local name, iconTexture, tier, column, rank, maxRank, isExceptional, available = GetTalentInfoClassic(spec, talPos, 1)
-
 				if name and maxRank > 0 and rank > 0 then
 					talents = (talents and talents..":" or "") .. module.TALENTDATA[class][spec][talPos] .. ":" .. rank .. maxRank
 				end
 			end
 		end
-
 		return talents
 	end
 end
 
 function module:GetInspectTalentsClassicData(class)
-
 	if not ExRT.isLK then
 		return
 	end
-
 	if not module.TALENTDATA[class or ""] then
 		return
 	end
-
 	local talents
 	local specMax,specMaxNum = 1,1
-
 	for spec=1,3 do
 		local selectedNum = 0
-
 		for talPos=1,31 do
 			local name, iconTexture, tier, column, rank, maxRank, isExceptional, available = GetTalentInfoClassic(spec, talPos, true)
-
 			if name and maxRank > 0 and rank > 0 then
 				talents = (talents and talents..":" or "") .. (module.TALENTDATA[class][spec][tier][column] or 0) .. ":" .. rank .. maxRank
 				selectedNum = selectedNum + 1
 			end
 		end
-
 		if selectedNum > specMaxNum then
 			specMax = spec
 			specMaxNum = selectedNum
 		end
 	end
-
 	return talents, specMax
 end
 
@@ -1873,15 +1691,12 @@ end
 
 function module:IsAzeriteItemEnabled()
 	local azeriteItemLocation = C_AzeriteItem.FindActiveAzeriteItem()
-
 	if azeriteItemLocation then
 		if azeriteItemLocation:GetEquipmentSlot() == 2 then
 			local isAzeriteItemEnabled = C_AzeriteItem.IsAzeriteItemEnabled(azeriteItemLocation) or false
-
 			return isAzeriteItemEnabled
 		end
 	end
-
 	return false
 end
 
@@ -1889,42 +1704,34 @@ local EQUIPPED_FIRST = 1
 local EQUIPPED_LAST = 19
 
 function module.main:ENCOUNTER_END()
-
 	if C_ChallengeMode and not C_ChallengeMode.IsChallengeModeActive() then
 		return
 	end
-
 	local _, zoneType, difficulty, _, maxPlayers, _, _, mapID = GetInstanceInfo()
-
 	if difficulty == 7 or difficulty == 17 then
 		return
 	end
-
 	for _, name in ExRT.F.IterateRoster do
 		module:AddToQueue(name)
 	end
 end
 
 function module.main:ENCOUNTER_START()
-
 	if ExRT.isClassic or ExRT.isMN then
 		return
 	end
-
 	local str = ""
+
 	local isAzeriteItemEnabled = module:IsAzeriteItemEnabled()
 
 	if isAzeriteItemEnabled then
 		local essTiers,essList = "",""
 		local milestones,milestone = C_AzeriteEssence.GetMilestones()
-
 		if milestones then
 			for i,milestone in ipairs(milestones) do
 				local eID = C_AzeriteEssence.GetMilestoneEssence(milestone.ID)
-
 				if eID then
 					local ess = C_AzeriteEssence.GetEssenceInfo(eID)
-
 					if milestone.ID == 115 then
 						essTiers =  ess.rank .. essTiers
 						essList = eID .. essList
@@ -1935,34 +1742,28 @@ function module.main:ENCOUNTER_START()
 				end
 			end
 		end
-
 		if essTiers ~= "" then
 			if essList:find("^:") then
 				essList = "0"..essList
 				essTiers = "0"..essTiers
 			end
-
 			str = str .. (str ~= "" and "^" or "") .. "E:" .. essTiers ..":" .. essList
 		end
 	end
-
+	
 	local legendaries = ""
-
 	for _,itemSlotID in pairs(module.db.itemsSlotTable) do
 		if GetInventoryItemQuality("player", itemSlotID) == 5 then
 			local itemLink = GetInventoryItemLink("player", itemSlotID)
-
 			if itemLink then
 				local _,_,_,_,_,_,_,_,_,_,_,_,_,numBonusIDs,restLink = strsplit(":",itemLink,15)
-
+	
 				if numBonusIDs and numBonusIDs ~= "" and restLink then
 					for j=1,tonumber(numBonusIDs) do
 						local bonusID = select(j,strsplit(":",restLink))
-
 						if bonusID then
 							bonusID = tonumber(bonusID) or 0
 							local spellID = cooldownsModule.db.itemsBonusToSpell[bonusID]
-
 							if spellID then
 								legendaries = legendaries .. ":" .. spellID
 							end
@@ -1972,43 +1773,35 @@ function module.main:ENCOUNTER_START()
 			end
 		end
 	end
-
 	if legendaries ~= "" then
 		str = str .. (str ~= "" and "^" or "") .. "L" .. legendaries
 	end
 
 	local tal = ""
-
 	if not ExRT.isClassic then
 		local activeConfig = C_ClassTalents.GetActiveConfigID()
-
 		if activeConfig then
 			local config = C_Traits.GetConfigInfo(activeConfig)
-
 			if config and config.treeIDs then
 				local treeID = config.treeIDs[1]
 				local treeInfo = C_Traits.GetTreeInfo(activeConfig,treeID)
 				local nodes = C_Traits.GetTreeNodes(treeID)
-
+		
 				for i=1,#nodes do
 					local nodeID = nodes[i]
 					local node = C_Traits.GetNodeInfo(activeConfig,nodeID)
-
 					if node and node.ID ~= 0 and node.activeEntry and node.currentRank and node.currentRank > 0 then
 						local entryID = node.activeEntry.entryID
 						local entry = C_Traits.GetEntryInfo(activeConfig,entryID)
-
 						if entry then
-							if Enum.TraitNodeType and Enum.TraitNodeType.SubTreeSelection and node.type == Enum.TraitNodeType.SubTreeSelection then
+							if Enum.TraitNodeType and Enum.TraitNodeType.SubTreeSelection and node.type == Enum.TraitNodeType.SubTreeSelection then 
+								
 							elseif entry.definitionID then
 								local definitionInfo = C_Traits.GetDefinitionInfo(entry.definitionID)
-
 								if definitionInfo then
 									local spellID = definitionInfo.spellID
-
 									if spellID then
 										tal = tal .. ":" .. (spellID or 0)
-
 										if node.maxRanks and node.maxRanks > 1 and (not node.subTreeID or node.subTreeActive) then
 											tal = tal .. "-" .. (node.activeRank)
 										end
@@ -2024,31 +1817,27 @@ function module.main:ENCOUNTER_START()
 		if tal ~= "" then
 			local compressed = LibDeflate:CompressDeflate(tal,{level = 9})
 			local encoded = LibDeflate:EncodeForWoWAddonChannel(compressed)
-
+			
 			if encoded then
 				tal = encoded:gsub("%^","##")
-				ExRT.F.SendExMsgExt({prefixNum = ExRT.F.GetOwnPartyNum()+1},"inspect","R\tY"..tal)
+				ExRT.F.SendExMsgExt({prefixNum = ExRT.F.GetOwnPartyNum()+1},"inspect","R\tY"..tal)	
 			end
-
 			tal = ""
 		end
 	else
 		for tier=1,7 do
 			local tierSpellID
-
 			for col=1,3 do
 				local talentID, _, _, selected, available, spellID, _, _, _, _, grantedByAura = GetTalentInfo(tier,col,1)
-
 				if selected then
 					tierSpellID = spellID
 					break
 				end
 			end
-
+	
 			tal = tal .. ":" .. (tierSpellID or 0)
 		end
 	end
-
 	if tal ~= "" then
 		str = str .. (str ~= "" and "^" or "") .. (not ExRT.isClassic and "Y" or "T") .. tal
 	end
@@ -2058,34 +1847,29 @@ function module.main:ENCOUNTER_START()
 		local powerID
 		local itemLocation = ItemLocation:CreateEmpty()
 		local equipSlotIndex = EQUIPPED_FIRST
-
 		while equipSlotIndex <= EQUIPPED_LAST do
 			itemLocation:SetEquipmentSlot(equipSlotIndex)
-
+	
 			if C_Item.DoesItemExist(itemLocation) and C_AzeriteEmpoweredItem.IsAzeriteEmpoweredItem(itemLocation) then
 				local powers = C_AzeriteEmpoweredItem.GetAllTierInfo(itemLocation)
-
 				for i,tier in ipairs(powers) do
 					for j=1,#tier.azeritePowerIDs do
 						powerID = tier.azeritePowerIDs[j]
-
 						if C_AzeriteEmpoweredItem.IsPowerSelected(itemLocation,powerID) and powerID ~= 13 then
 							azerite = azerite .. ":" .. powerID
 						end
 					end
 				end
 			end
-
+	
 			equipSlotIndex = equipSlotIndex + 1;
 		end
-
 		if azerite ~= "" then
 			str = str .. (str ~= "" and "^" or "") .. "A" .. azerite
 		end
 	end
 
 	local soulbinds = module:PrepCovenantData()
-
 	if soulbinds then
 		str = str .. (str ~= "" and "^" or "") .. soulbinds
 	end
@@ -2098,7 +1882,6 @@ end
 function module.main:ENCOUNTER_START_SIM()
 	local f = ExRT.F.SendExMsg
 	local y
-
 	local function o(...)y=select(2,...):sub(3) print(...) end
 	ExRT.F.SendExMsg = o
 	module.main:ENCOUNTER_START()
@@ -2107,41 +1890,35 @@ function module.main:ENCOUNTER_START_SIM()
 end
 
 function module:ParseSoulbind(sender,main)
-
 	if cooldownsModule:IsEnabled() then
 		cooldownsModule:ClearSessionDataReason(sender,"soulbind")
 	end
 
 	local inspectData = module.db.inspectDB[sender]
-
 	if inspectData then
-		inspectData.soulbinds = inspectData.soulbinds or {}
+		inspectData.soulbinds = inspectData.soulbinds or {}	
 		wipe(inspectData.soulbinds)
 	end
 
 	local _,covenantID,soulbindID,tree = strsplit(":",main,4)
 	covenantID = tonumber(covenantID)
 	soulbindID = tonumber(soulbindID or "")
-
 	if cooldownsModule:IsEnabled() then
 		cooldownsModule:AddCovenant(sender,covenantID)
 	end
-
 	if inspectData then
 		inspectData.covenantID = covenantID
 		inspectData.soulbindID = soulbindID
 	end
-
 	while tree do
 		local powerStr,on = strsplit(":",tree,2)
 		tree = on
-		local spellID = tonumber(powerStr)
 
+		local spellID = tonumber(powerStr)
 		if spellID then
 			if cooldownsModule:IsEnabled() then
 				cooldownsModule.db.session_gGUIDs[sender] = {spellID,"soulbind"}
 			end
-
 			if inspectData then
 				inspectData.soulbinds[spellID] = 1
 			end
@@ -2157,7 +1934,6 @@ function module:ParseSoulbind(sender,main)
 					cooldownsModule.db.session_gGUIDs[sender] = {spellID,"soulbind"}
 					cooldownsModule:SetSoulbindRank(sender,spellID,conduitRank)
 				end
-
 				if inspectData then
 					inspectData.soulbinds[spellID] = conduitRank
 				end
@@ -2169,28 +1945,26 @@ function module:ParseSoulbind(sender,main)
 end
 
 function module:addonMessage(sender, prefix, subPrefix, ...)
-
 	if prefix == "inspect" then
 		if subPrefix == "R" then
 			local str = ...
 			local senderFull = sender
-
 			if select(2,strsplit("-",sender)) == ExRT.SDB.realmKey then
 				sender = strsplit("-",sender)
 			end
-
 			while str do
 				local main,next = strsplit("^",str,2)
 				str = next
-				local key = main:sub(1,1)
 
+				local key = main:sub(1,1)
 				if key == "E" then
 					if cooldownsModule:IsEnabled() then
 						cooldownsModule:ClearSessionDataReason(sender,"essence")
+
 						local essencePowers = module:GetEssenceDataByKey()
+	
 						local _,tiers,list = strsplit(":",main,3)
 						local count = 0
-
 						while list do
 							local now,on = strsplit(":",list,2)
 							list = on
@@ -2199,7 +1973,6 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 							now = tonumber(now)
 							tier = tonumber(tier)
 							local e = essencePowers[now]
-
 							if e then
 								if count == 1 then
 									for l=tier,1,-1 do
@@ -2207,7 +1980,6 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 										cooldownsModule.db.session_gGUIDs[sender] = {ess.spellID,"essence"}
 									end
 								end
-
 								for l=tier,1,-1 do
 									local ess = e[l*(-1)]
 									cooldownsModule.db.session_gGUIDs[sender] = {ess.spellID,"essence"}
@@ -2220,29 +1992,26 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 						if cooldownsModule:IsEnabled() then
 							cooldownsModule:ClearSessionDataReason(sender,"talent")
 						end
-
+	
 						local inspectData = module.db.inspectDB[sender]
 						local row = 0
+	
 						local _,list = strsplit(":",main,2)
-
 						while list do
 							local spellID,on = strsplit(":",list,2)
 							list = on
+	
 							spellID = tonumber(spellID or "?")
-
 							if spellID then
 								if spellID ~= 0 and cooldownsModule:IsEnabled() then
 									cooldownsModule.db.session_gGUIDs[sender] = {spellID,"talent"}
 									cooldownsModule.db.spell_isTalent[spellID] = true
 								end
-
 								row = row + 1
-
 								if inspectData then
 									if spellID == 0 then
 										spellID = nil
 									end
-
 									inspectData[row] = spellID
 								end
 							end
@@ -2252,8 +2021,8 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 					if ExRT.isClassic then
 						return
 					end
-
 					local str2 = main:sub(2):gsub("##","^")
+						
 					local decoded = LibDeflate:DecodeForWoWAddonChannel(str2)
 					if not decoded then return end
 					local decompressed = LibDeflate:DecompressDeflate(decoded)
@@ -2264,20 +2033,19 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 					end
 
 					local inspectData = module.db.inspectDB[sender]
+
 					local list = decompressed
 					local c = 0
-
 					while list do
 						local spellID,on = strsplit(":",list,2)
 						list = on
 						local rank
+
 						spellID,rank = strsplit("-",spellID)
 						spellID = tonumber(spellID or "?")
-
 						if spellID then
 							if spellID ~= 0 then
 								rank = tonumber(rank or "")
-
 								if cooldownsModule:IsEnabled() then
 									cooldownsModule.db.session_gGUIDs[sender] = {spellID,"talent"}
 									cooldownsModule.db.spell_isTalent[spellID] = true
@@ -2286,11 +2054,9 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 										cooldownsModule:SetTalentClassicRank(sender,spellID,rank)
 									end
 								end
-
 								if inspectData then
 									c = c + 1
 									inspectData[c] = spellID
-
 									if rank then
 										inspectData[-c] = rank
 									else
@@ -2300,13 +2066,11 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 							end
 						end
 					end
-
 					if inspectData then
 						for i=c+1,1000 do
 							if not inspectData[i] then
 								break
 							end
-
 							inspectData[i] = nil
 							inspectData[-i] = nil
 						end
@@ -2314,16 +2078,15 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 				elseif key == "A" then
 					if cooldownsModule:IsEnabled() then
 						cooldownsModule:ClearSessionDataReason(sender,"azerite")
+	
 						local _,list = strsplit(":",main,2)
-
 						while list do
 							local powerID,on = strsplit(":",list,2)
 							list = on
+	
 							powerID = tonumber(powerID or "?")
-
 							if powerID and powerID ~= 0 then
 								local powerData = C_AzeriteEmpoweredItem.GetPowerInfo(powerID)
-
 								if powerData then
 									local spellID = powerData.spellID
 									cooldownsModule.db.session_gGUIDs[sender] = {spellID,"azerite"}
@@ -2335,13 +2098,13 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 				elseif key == "L" then
 					if cooldownsModule:IsEnabled() then
 						cooldownsModule:ClearSessionDataReason(sender,"legendary")
+	
 						local _,list = strsplit(":",main,2)
-
 						while list do
 							local spellID,on = strsplit(":",list,2)
 							list = on
+	
 							spellID = tonumber(spellID or "?")
-
 							if spellID and spellID ~= 0 then
 								cooldownsModule.db.session_gGUIDs[sender] = {spellID,"legendary"}
 							end
@@ -2354,7 +2117,6 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 						sessionSoulbindCheckLimit = true
 						local count = 0
 						for _ in pairs(VMRT.Inspect.Soulbinds) do count = count + 1 end
-
 						if count > 1500 then
 							wipe(VMRT.Inspect.Soulbinds)
 						end
@@ -2369,26 +2131,24 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 					end
 
 					local _,list = strsplit(":",main,2)
-
 					while list do
 						local spellID,ranks,on = strsplit(":",list,3)
 						list = on
-						spellID = tonumber(spellID or "?")
 
+						spellID = tonumber(spellID or "?")
 						if spellID and spellID ~= 0 and cooldownsModule:IsEnabled() then
 							cooldownsModule.db.session_gGUIDs[sender] = {spellID,"talent"}
-							cooldownsModule.db.spell_isTalent[GetSpellInfo(spellID) or "spell:"..spellID] = true
+
+							cooldownsModule.db.spell_isTalent[GetSpellInfo(spellID) or "spell:"..spellID] = true	
 							cooldownsModule.db.spell_isTalent[spellID] = true
 						end
 					end
 
 					VMRT.Inspect.TalentsClassic = VMRT.Inspect.TalentsClassic or {}
-
 					if not sessionSoulbindCheckLimit then
 						sessionSoulbindCheckLimit = true
 						local count = 0
 						for _ in pairs(VMRT.Inspect.TalentsClassic) do count = count + 1 end
-
 						if count > 1500 then
 							wipe(VMRT.Inspect.TalentsClassic)
 						end
@@ -2399,14 +2159,11 @@ function module:addonMessage(sender, prefix, subPrefix, ...)
 			end
 		elseif subPrefix == "REQ" then
 			local arg1, unit = ...
-
 			if unit and (unit == UnitName'player' or strsplit("-",unit) == UnitName'player') then
 				local currTime = GetTime()
-
 				if module.db.reqantispam and (currTime - module.db.reqantispam < 5) then
 					return
 				end
-
 				module.db.reqantispam = currTime
 
 				if arg1 == "S" then

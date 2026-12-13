@@ -1,10 +1,14 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
+
 local QueueReason = {
   Lockbox = 1,
   ConsumableCharges = 2,
 }
+
 local itemsToSkip = {}
 local itemsWithCharges = {}
+
 local events = {
   "UNIT_SPELLCAST_START",
   "UNIT_SPELLCAST_FAILED",
@@ -12,11 +16,13 @@ local events = {
   "UNIT_SPELLCAST_INTERRUPTED",
   "UNIT_SPELLCAST_STOP",
 }
+
 local monitor = CreateFrame("Frame")
+
 local timer
 local counter = 0
-monitor:SetScript("OnEvent", function(self, eventName, unit, castID, spellID)
 
+monitor:SetScript("OnEvent", function(self, eventName, unit, castID, spellID)
   if eventName == "UNIT_SPELLCAST_START" then
     counter = counter + 1
   elseif eventName == "UNIT_SPELLCAST_INTERRUPTED" or eventName == "UNIT_SPELLCAST_FAILED_QUIET" then
@@ -27,7 +33,6 @@ monitor:SetScript("OnEvent", function(self, eventName, unit, castID, spellID)
       Baganator.API.RequestItemButtonsRefresh()
     end)
   end
-
   if counter == 0 then
     monitor:UnregisterAllEvents()
     timer:Cancel()
@@ -36,7 +41,6 @@ monitor:SetScript("OnEvent", function(self, eventName, unit, castID, spellID)
 end)
 
 addonTable.CallbackRegistry:RegisterCallback("ItemSpellUsed", function(_, itemID)
-
   if not itemsWithCharges[itemID] then
     return
   end
@@ -44,11 +48,9 @@ addonTable.CallbackRegistry:RegisterCallback("ItemSpellUsed", function(_, itemID
   for _, e in ipairs(events) do
     monitor:RegisterUnitEvent(e, "player")
   end
-
   if timer then
     timer:Cancel()
   end
-
   timer = C_Timer.NewTimer(15, function()
     monitor:UnregisterAllEvents()
   end)
@@ -88,7 +90,6 @@ function BaganatorCategoryViewsSpecialisedSplittingMixin:ApplySplitting(everythi
   for index, info in ipairs(everything) do
     if not itemsToSkip[info.itemID] and info.itemID ~= nil and info.itemLocation and C_Item.DoesItemExist(info.itemLocation) then
       Syndicator.Search.GetClassSubClass(info)
-
       if self.guidCache[info.guid] then
         info.specialSplitting = self.guidCache[info.guid]
         info.key = info.key .. "_" .. info.specialSplitting
@@ -109,16 +110,13 @@ end
 
 function BaganatorCategoryViewsSpecialisedSplittingMixin:Process()
   local keys = GetKeysArray(self.queued)
-
   for _, index in ipairs(keys) do
     local splitType = self.queued[index]
-
     if addonTable.CheckTimeout() then
       self:SetScript("OnUpdate", function()
         addonTable.ReportEntry()
         self:Process()
       end)
-
       return
     end
 
@@ -137,13 +135,11 @@ function BaganatorCategoryViewsSpecialisedSplittingMixin:Process()
               break
             end
           end
-
           if not info.specialSplitting then
             info.specialSplitting = 1
           end
         elseif splitType == QueueReason.ConsumableCharges then
           local chargeText = addonTable.Utilities.GetChargesLine(info.tooltipInfoSpell)
-
           if chargeText == nil then
             itemsToSkip[info.itemID] = true
           else
@@ -151,18 +147,15 @@ function BaganatorCategoryViewsSpecialisedSplittingMixin:Process()
             itemsWithCharges[info.itemID] = true
           end
         end
-
         if info.specialSplitting then
           if self.oldGUIDCache[info.guid] and self.oldGUIDCache[info.guid] ~= info.specialSplitting then
             addonTable.NewItems:MarkNewItemTimeout(info.itemLocation.bagID, info.itemLocation.slotIndex, info.guid)
           end
-
           self.guidCache[info.guid] = info.specialSplitting
           info.key = info.key .. "_" .. info.specialSplitting
           info.keyNoGUID = info.keyNoGUID .. "_" .. info.specialSplitting
           info.keyGUID = info.keyGUID .. "_" .. info.specialSplitting
         end
-
         info.tooltipInfoSpell = nil
         self.queued[index] = nil
       end
@@ -177,11 +170,9 @@ function BaganatorCategoryViewsSpecialisedSplittingMixin:Process()
   else
     self.oldGUIDCache = {}
     self:SetScript("OnUpdate", nil)
-
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       addonTable.Utilities.DebugOutput("splitting took", debugprofilestop() - self.start)
     end
-
     self.callback()
   end
 end

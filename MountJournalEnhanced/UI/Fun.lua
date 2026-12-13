@@ -1,7 +1,6 @@
 local ADDON_NAME, ADDON = ...
 
 local function togglePortrait(cool)
-
     if ADDON.isClassic then
         if cool then
             CollectionsJournal.portrait:SetTexture("Interface\\Addons\\MountJournalEnhanced\\UI\\icons\\mje.png")
@@ -30,15 +29,16 @@ ADDON.Events:RegisterCallback("loadUI", function()
     end
 
     portrait:EnableMouse(true)
+    local toggle = true
     portrait:HookScript("OnMouseDown", function()
-
         if CollectionsJournal_GetTab(CollectionsJournal) == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS then
-            togglePortrait(strsub(portrait:GetTexture(), 1, 8) == "Portrait")
+            togglePortrait(toggle)
+            toggle = not toggle
         end
     end)
 end, "fun stuff")
-local today = C_DateAndTime.GetCurrentCalendarTime()
 
+local today = C_DateAndTime.GetCurrentCalendarTime()
 if today.month == 4 and today.monthDay == 1 then
     EventRegistry:RegisterCallback("MountJournal.OnShow", function()
         togglePortrait(true)

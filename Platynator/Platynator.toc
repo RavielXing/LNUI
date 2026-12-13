@@ -7,8 +7,9 @@
 ## Category: 界面增强
 ## Category-zhCN: 界面增强
 ## Category-zhTW: 介面增強
-## Version: 554
+## Version: 556
 ## Author: plusmouse
+## PrivateSavedVariables: 1
 ## SavedVariables: PLATYNATOR_CONFIG
 ## SavedVariablesPerCharacter: PLATYNATOR_CURRENT_PROFILE, PLATYNATOR_LAST_INSTANCE
 ## AddonCompartmentFunc: Platynator_AddonCompartmentCallback

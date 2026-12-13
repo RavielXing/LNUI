@@ -1,8 +1,10 @@
 local ADDON_NAME, TeleportAnnouncer = ...
+
 local L = TeleportAnnouncer.Locale
 
 function TeleportAnnouncer:prepareDBAndSettings()
     TeleportAnnouncerDB = (type(TeleportAnnouncerDB) == "table" and TeleportAnnouncerDB) or {}
+
     local LibBlzSettings = LibStub("LibBlzSettings-1.0")
     local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
     local SETTING_TYPE = LibBlzSettings.SETTING_TYPE
@@ -60,16 +62,14 @@ function TeleportAnnouncer:prepareDBAndSettings()
         }
     }
     local category, _ = LibBlzSettings:RegisterVerticalSettingsTable(ADDON_NAME, settings, TeleportAnnouncerDB, true)
+
     _G.SLASH_TELEPORTANNOUNCER1 = "/ta";
-
     _G.SlashCmdList["TELEPORTANNOUNCER"] = function()
-
         if InCombatLockdown() then
             print("|cffff0000" .. ERR_NOT_IN_COMBAT .. "|r")
-
             return
         end
-
         Settings.OpenToCategory(category:GetID())
     end
 end
+

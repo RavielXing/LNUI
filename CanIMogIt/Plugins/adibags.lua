@@ -1,15 +1,4 @@
--- Adds overlays to items in the addon AdiBags: https://mods.curse.com/addons/wow/adibags
-
--- AdiBags is deprecated and no longer maintained.
--- No further updates will be made to this file.
-
 if C_AddOns.IsAddOnLoaded("AdiBags") then
-
-
-    ----------------------------
-    -- UpdateIcon functions   --
-    ----------------------------
-
 
     function AdiBagsItemButton_CIMIUpdateIcon(self)
         if not self or not self:GetParent() then return end
@@ -22,15 +11,8 @@ if C_AddOns.IsAddOnLoaded("AdiBags") then
         CIMI_SetIcon(self, AdiBagsItemButton_CIMIUpdateIcon, CanIMogIt:GetTooltipText(nil, bag, slot))
     end
 
-
-    ----------------------------
-    -- Begin adding to frames --
-    ----------------------------
-
-
     function CIMI_AdiBagsAddFrame(event, addonName)
         if event ~= "PLAYER_LOGIN" and event ~= "BANKFRAME_OPENED" and not CanIMogIt.Events[event] then return end
-        -- Add to frames
         for i=1,600 do
             local frame = _G["AdiBagsItemButton"..i]
             if frame then
@@ -40,19 +22,11 @@ if C_AddOns.IsAddOnLoaded("AdiBags") then
     end
     CanIMogIt.eventFrame:AddSmartEvent(CIMI_AdiBagsAddFrame, {"PLAYER_LOGIN", "BANKFRAME_OPENED"})
 
-
-    ------------------------
-    -- Event functions    --
-    ------------------------
-
-
     function CIMI_AdiBagsEvents(self, event, ...)
         if not CanIMogIt.Events[event] then return end
-        -- Update event
         for i=1,600 do
             local frame = _G["AdiBagsItemButton"..i]
             if frame then
-                -- Added a timer here because their function runs too far after the BAG_UPDATE event.
                 C_Timer.After(.5, function() AdiBagsItemButton_CIMIUpdateIcon(frame.CanIMogItOverlay) end)
             end
         end

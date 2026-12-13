@@ -3,7 +3,9 @@ if not(GetLocale() == "zhCN") then
 end
 
 local ADDON_NAME, ItemInfoOverlay = ...
+
 local L = ItemInfoOverlay.Locale
+
 L["addon.name"] = ADDON_NAME
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000此功能来自\"SanluliUtils\", 若你已载入该插件, 此功能不会生效|r"
 L["alias.itemUpgrade"] = {

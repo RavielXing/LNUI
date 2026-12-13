@@ -1,11 +1,14 @@
 local _, addon = ...
+
 local COLORS = addon.CONSTANTS.COLORS
+
 local DETAILS_MIN_HEIGHT = 60
 local PADDING = 8
 local ROW_GAP = 10
 local SPACING_SMALL = 2
 local METADATA_GAP = 4
 local DIVIDER_OFFSET = 1
+
 local CONSTS = addon.CONSTANTS
 local CAMERA_IMMEDIATE = CONSTS.CAMERA.TRANSITION_IMMEDIATE
 local CAMERA_DISCARD = CONSTS.CAMERA.MODIFICATION_DISCARD
@@ -19,13 +22,16 @@ local ROTATION_SPEED = CONSTS.CAMERA.ROTATION_SPEED
 local ZOOM_STEP = CONSTS.CAMERA.ZOOM_STEP
 local SCENE_PRESETS = CONSTS.SCENE_PRESETS
 local DEFAULT_SCENE_ID = CONSTS.DEFAULT_SCENE_ID
+
 local WIDTH_PRESETS = { 300, 500, 700 }
+
 local COLOR_PRESET_INACTIVE = { 0.5, 0.5, 0.5, 0.8 }
 local COLOR_PRESET_HOVER = { 0.8, 0.8, 0.8, 1 }
 local COLOR_PRESET_ACTIVE = { 0.9, 0.75, 0.3, 1 }
+
 local COLOR_CATEGORY = { 0.75, 0.65, 0.9 }
 local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
-local SOURCE_ACHIEVEMENT_COLOR = "|cffffff00"  
+local SOURCE_ACHIEVEMENT_COLOR = "|cffffff00"
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
 local COPPER_PER_GOLD = 10000
 local COIN_TEXTURE_FONT_HEIGHT = 14
@@ -44,7 +50,6 @@ addon.Preview = {}
 local Preview = addon.Preview
 
 local function GetSelectedVendorDecorDetails(recordID)
-
     if addon.Tabs and addon.Tabs:IsSelected("VENDORS") then
         local vendorsTab = addon.VendorsTab
         if vendorsTab
@@ -59,11 +64,9 @@ local function GetSelectedVendorDecorDetails(recordID)
 
     if addon.GetDefaultVendorDecorDetails then
         local vendorDetails = addon:GetDefaultVendorDecorDetails(recordID)
-
         if vendorDetails and addon.GetAllVendorDecorDetails then
             vendorDetails.allVendors = addon:GetAllVendorDecorDetails(recordID)
         end
-
         return vendorDetails
     end
 
@@ -83,15 +86,14 @@ end
 
 local function ExtractHyperlinkToken(link)
     if type(link) ~= "string" or link == "" then return nil end
-
     return link:match("|H([^|]+)|h")
 end
 
 local function FormatHyperlinkedCostToken(link, text)
     local token = ExtractHyperlinkToken(link)
     if not token or not text or text == "" then return nil end
-    local color = link:match("(|c%x%x%x%x%x%x%x%x)|H") or "|cffffffff"
 
+    local color = link:match("(|c%x%x%x%x%x%x%x%x)|H") or "|cffffffff"
     return color .. "|H" .. token .. "|h" .. text .. "|h|r"
 end
 
@@ -104,11 +106,9 @@ local function GetCurrencyLink(currencyID, amount)
     end
 
     local ok, link = pcall(C_CurrencyInfo.GetCurrencyLink, currencyID, amount)
-
     if ok and link and link ~= "" then
         return link
     end
-
     return nil
 end
 
@@ -118,16 +118,16 @@ local function FormatItemLinkToken(itemID, label)
     then
         return nil
     end
-
     return string.format("|cffffffff|Hitem:%d::::::::|h%s|h|r", itemID, label)
 end
 
 local function FormatCurrencyCostToken(currencyInfo, cost, currencyLabel)
     if not currencyLabel or currencyLabel == "" then return nil end
+
     local currencyIcon = FormatTextureMarkup(currencyInfo and currencyInfo.iconFileID)
     local tokenText = currencyIcon and (currencyIcon .. " " .. currencyLabel) or currencyLabel
-    local amount
 
+    local amount
     if cost and not IsSecretValue(cost) then
         amount = tonumber(cost)
     end
@@ -144,19 +144,16 @@ local function FormatCurrencyCostToken(currencyInfo, cost, currencyLabel)
 end
 
 local function GetVendorsTrackingContext()
-
     if not addon.Tabs or not addon.Tabs:IsSelected("VENDORS") then
         return nil, nil
     end
 
     local vendorsTab = addon.VendorsTab
-
     if not vendorsTab or not vendorsTab.IsShown or not vendorsTab:IsShown() then
         return nil, nil
     end
 
     local npcId = vendorsTab.selectedVendorNpcId
-
     if not npcId then
         return nil, nil
     end
@@ -166,25 +163,21 @@ end
 
 local function FormatVendorCostComponent(cost, currencyName)
     if not cost then return nil end
-
     if currencyName and currencyName ~= "" then
         local currencyInfo = addon.GetCurrencyDisplayInfo and addon:GetCurrencyDisplayInfo(currencyName)
         local currencyLabel = currencyInfo and currencyInfo.name or addon:GetLocalizedCurrencyName(currencyName)
         if not currencyLabel or currencyLabel == "" then return tostring(cost) end
-        local costToken = FormatCurrencyCostToken(currencyInfo, cost, currencyLabel)
 
+        local costToken = FormatCurrencyCostToken(currencyInfo, cost, currencyLabel)
         return tostring(cost) .. " " .. (costToken or currencyLabel)
     end
 
     local goldAmount = type(cost) == "number" and cost or tonumber(cost)
     local isSecret = goldAmount and IsSecretValue(goldAmount)
-
     if goldAmount and not isSecret and goldAmount > 0 then
         local coinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString
-
         if coinTextureString then
             local ok, coinText = pcall(coinTextureString, goldAmount * COPPER_PER_GOLD, COIN_TEXTURE_FONT_HEIGHT)
-
             if ok and coinText and coinText ~= "" then
                 return coinText
             end
@@ -195,23 +188,20 @@ local function FormatVendorCostComponent(cost, currencyName)
 end
 
 local function GetLoadedItemName(itemID)
-
     if C_Item and C_Item.GetItemNameByID then
         local ok, name = pcall(C_Item.GetItemNameByID, itemID)
-
         if ok and type(name) == "string" and name ~= "" and not IsSecretValue(name) then
             return name
         end
     end
-
     return nil
 end
 
 local function RunNativeSourceItemCallbacks(itemID)
     local callbacks = nativeSourceItemCallbacks[itemID]
     if not callbacks or not GetLoadedItemName(itemID) then return end
-    nativeSourceItemCallbacks[itemID] = nil
 
+    nativeSourceItemCallbacks[itemID] = nil
     for _, callback in ipairs(callbacks) do
         callback(itemID)
     end
@@ -219,9 +209,9 @@ end
 
 addon:RegisterInternalEvent(addon.Events.ITEM_COST_NAME_LOADED, function(itemID)
     RunNativeSourceItemCallbacks(itemID)
+
     local currentRecordID = Preview.currentRecordID
     local currentRecord = currentRecordID and addon:GetRecord(currentRecordID)
-
     if currentRecord then
         Preview:UpdateDetails(currentRecord)
     end
@@ -238,11 +228,10 @@ local function FormatItemCostComponent(component)
 
     local label = addon:GetItemCostLabel(itemID)
     if not label then return nil end
-    local iconFileID
 
+    local iconFileID
     if C_Item and C_Item.GetItemIconByID then
         local ok, icon = pcall(C_Item.GetItemIconByID, itemID)
-
         if ok and type(icon) == "number" and icon > 0 and not IsSecretValue(icon) then
             iconFileID = icon
         end
@@ -252,7 +241,6 @@ local function FormatItemCostComponent(component)
     local tokenText = iconMarkup and (iconMarkup .. " " .. label) or label
     local itemToken = FormatItemLinkToken(itemID, tokenText)
     if not itemToken then return nil end
-
     return tostring(amount) .. " " .. itemToken
 end
 
@@ -260,21 +248,22 @@ local function GetNativeSourceItemCostID(record)
     local questSource = record
         and addon.DecorToQuestLookup
         and addon.DecorToQuestLookup[record.recordID]
-
     return questSource and NATIVE_SOURCE_ITEM_COST_BY_QUEST_ID[questSource.questId] or nil
 end
 
 function addon:FormatNativeSourceText(record)
     local sourceText = record and record.sourceText
     if not sourceText or sourceText == "" then return sourceText end
+
     local itemID = GetNativeSourceItemCostID(record)
     local hasTexture = sourceText:find("|T", 1, true) or sourceText:find("|A", 1, true)
     if not itemID or not hasTexture then return sourceText end
+
     local itemName = GetLoadedItemName(itemID)
     if not itemName then return sourceText, itemID end
     if sourceText:find(itemName, 1, true) then return sourceText end
-    local itemToken = FormatItemLinkToken(itemID, itemName)
 
+    local itemToken = FormatItemLinkToken(itemID, itemName)
     return itemToken and (sourceText .. " " .. itemToken) or sourceText
 end
 
@@ -283,19 +272,16 @@ function addon:RequestNativeSourceItemCostName(itemID, onLoaded)
 
     if type(onLoaded) == "function" then
         local callbacks = nativeSourceItemCallbacks[itemID]
-
         if not callbacks then
             callbacks = {}
             nativeSourceItemCallbacks[itemID] = callbacks
         end
-
         if not tContains(callbacks, onLoaded) then
             callbacks[#callbacks + 1] = onLoaded
         end
     end
 
     local _, isResolved = addon:GetItemCostLabel(itemID)
-
     if isResolved then
         RunNativeSourceItemCallbacks(itemID)
     end
@@ -303,20 +289,17 @@ end
 
 local function FormatSelectedVendorCost(vendorDetails)
     if not vendorDetails then return nil end
-    local formatted = {}
 
+    local formatted = {}
     for _, component in ipairs(vendorDetails.costComponents or {}) do
         local text
-
         if component.kind == "item" and component.itemID then
             text = FormatItemCostComponent(component)
         else
             text = FormatVendorCostComponent(component.amount, component.currencyName)
         end
-
         if text then table.insert(formatted, text) end
     end
-
     if #formatted > 0 then
         return table.concat(formatted, " + ")
     end
@@ -326,7 +309,6 @@ end
 
 local function FormatSelectedVendorSourceLine(label, value)
     if not label or label == "" or not value or value == "" then return nil end
-
     return SOURCE_PREFIX_COLOR .. label .. ": " .. COLOR_RESET .. value
 end
 
@@ -339,7 +321,6 @@ end
 
 local function FormatCompactVendorSourceLine(vendorDetails)
     local parts = { vendorDetails.vendorName }
-
     if vendorDetails.zoneName and vendorDetails.zoneName ~= "" then
         parts[#parts + 1] = vendorDetails.zoneName
     end
@@ -355,7 +336,6 @@ end
 
 local function GetAchievementIDFromLink(link)
     if type(link) ~= "string" then return nil end
-
     return tonumber(link:match("^achievement:(%d+)"))
 end
 
@@ -366,29 +346,27 @@ local function GetAchievementLinkSafe(achievementID)
     then
         return nil
     end
-
     local ok, link = pcall(GetAchievementLink, achievementID)
     if ok and type(link) == "string" and link ~= "" then return link end
-
     return nil
 end
 
 local function FormatVendorGateAchievement(recordID)
     local achievementID = recordID and addon.DecorToAchievementLookup and addon.DecorToAchievementLookup[recordID]
     if not achievementID then return nil end
+
     local value = GetAchievementLinkSafe(achievementID)
         or (SOURCE_ACHIEVEMENT_COLOR .. addon:GetAchievementName(achievementID) .. COLOR_RESET)
     local isReward = addon.DecorVendorGateRewards and addon.DecorVendorGateRewards[recordID]
     local lineFormat = isReward and addon.L["VENDOR_GATE_REWARD_LINE"] or addon.L["VENDOR_GATE_REQUIRED_LINE"]
-
     return string.format(lineFormat, value)
 end
 
 local function FormatSelectedVendorSource(vendorDetails, recordID)
     if not vendorDetails or not vendorDetails.vendorName then return nil end
+
     local lines = {}
     local category = addon.L["PROGRESS_SOURCE_VENDORS"] or "Vendors"
-
     if vendorDetails.isPromotional then
         category = category .. " - " .. (addon.L["SOURCE_PROMOTIONAL"] or "Promotional")
     end
@@ -406,14 +384,14 @@ local function FormatSelectedVendorSource(vendorDetails, recordID)
             addon.L["DETAILS_SOURCE_VENDOR"],
             vendorDetails.vendorName
         )
-
         if vendorLine then table.insert(lines, vendorLine) end
+
         local zoneLine = FormatSelectedVendorSourceLine(
             addon.L["DETAILS_SOURCE_ZONE"],
             vendorDetails.zoneName
         )
-
         if zoneLine then table.insert(lines, zoneLine) end
+
         local costText = FormatSelectedVendorCost(vendorDetails)
         local costLine = FormatSelectedVendorSourceLine(addon.L["DETAILS_SOURCE_COST"], costText)
         if costLine then table.insert(lines, costLine) end
@@ -438,7 +416,6 @@ end
 
 function Preview:GetSelectionContextKey(recordID)
     local vendorDetails = GetSelectedVendorDecorDetails(recordID)
-
     if vendorDetails then
         return "VENDORS:"
             .. tostring(vendorDetails.contextKind or "unknown")
@@ -447,7 +424,6 @@ function Preview:GetSelectionContextKey(recordID)
             .. ":"
             .. tostring(recordID)
     end
-
     return "RECORD:" .. tostring(recordID)
 end
 
@@ -455,6 +431,7 @@ function Preview:FormatCategoryPath(record)
     local categoryID = record.categoryIDs and record.categoryIDs[1]
     local catInfo = categoryID and addon:GetCategoryInfo(categoryID)
     if not catInfo or not catInfo.name then return "" end
+
     local subcategoryID = record.subcategoryIDs and record.subcategoryIDs[1]
     local subInfo = subcategoryID and addon:GetSubcategoryInfo(subcategoryID)
     if not subInfo or not subInfo.name then return catInfo.name end
@@ -464,42 +441,48 @@ end
 
 function Preview:Create()
     if self.frame then return self.frame end
-    local region = addon.MainFrame and addon.MainFrame.previewRegion
 
+    local region = addon.MainFrame and addon.MainFrame.previewRegion
     if not region then
         addon:Debug("PreviewFrame: MainFrame.previewRegion not ready")
-
         return nil
     end
 
     self.frame = region
-    self:CreateContentArea()
-    addon:Debug("PreviewFrame created (integrated)")
 
+    self:CreateContentArea()
+
+    addon:Debug("PreviewFrame created (integrated)")
     return region
 end
 
 function Preview:CreateContentArea()
     local region = self.frame
+
     local details = CreateFrame("Frame", nil, region)
     details:SetPoint("TOPLEFT", region, "TOPLEFT", DIVIDER_OFFSET, 0)
     details:SetPoint("TOPRIGHT", region, "TOPRIGHT", 0, 0)
     details:SetHeight(DETAILS_MIN_HEIGHT)
     self.detailsArea = details
+
     self:CreateIdentityBlock()
+
     local separator = region:CreateTexture(nil, "ARTWORK")
     separator:SetHeight(1)
     separator:SetPoint("TOPLEFT", details, "BOTTOMLEFT", 0, 0)
     separator:SetPoint("TOPRIGHT", details, "BOTTOMRIGHT", 0, 0)
     separator:SetColorTexture(0.3, 0.3, 0.3, 0.8)
     self.detailsSeparator = separator
+
     local modelArea = CreateFrame("Frame", nil, region)
     modelArea:SetPoint("TOPLEFT", separator, "BOTTOMLEFT", 0, 0)
     modelArea:SetPoint("BOTTOMRIGHT", region, "BOTTOMRIGHT", 0, 0)
     self.modelArea = modelArea
+
     local modelBg = modelArea:CreateTexture(nil, "BACKGROUND")
     modelBg:SetAllPoints()
     modelBg:SetColorTexture(0, 0, 0, 1)
+
     self:CreateModelScene()
     self:CreateFallbackUI()
     self:CreateWidthPresets()
@@ -508,20 +491,18 @@ end
 
 function Preview:SetDetailsPanelShown(shown)
     if not self.detailsArea or not self.modelArea then return end
-    self.detailsArea:SetShown(shown)
 
+    self.detailsArea:SetShown(shown)
     if self.detailsSeparator then
         self.detailsSeparator:SetShown(shown)
     end
 
     self.modelArea:ClearAllPoints()
-
     if shown and self.detailsSeparator then
         self.modelArea:SetPoint("TOPLEFT", self.detailsSeparator, "BOTTOMLEFT", 0, 0)
     else
         self.modelArea:SetPoint("TOPLEFT", self.frame, "TOPLEFT", DIVIDER_OFFSET, 0)
     end
-
     self.modelArea:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", 0, 0)
 end
 
@@ -533,7 +514,9 @@ function Preview:CreateModelScene()
     self.modelScene = modelScene
     self.currentSceneID = DEFAULT_SCENE_ID
     self.sceneCameraBaselines = self.sceneCameraBaselines or {}
+
     modelScene:EnableMouse(true)
+
     modelScene:EnableMouseWheel(true)
     modelScene:SetScript("OnMouseWheel", function(_, delta)
         self:OnModelSceneMouseWheel(delta)
@@ -545,6 +528,7 @@ end
 function Preview:OnModelSceneMouseWheel(delta)
     local camera = self.modelScene and self.modelScene:GetActiveCamera()
     if not camera or not camera.ZoomByPercent then return end
+
     camera:ZoomByPercent(delta * ZOOM_STEP)
 end
 
@@ -552,7 +536,6 @@ function Preview:GetActiveOrbitCamera()
     local camera = self.modelScene and self.modelScene:GetActiveCamera()
     if not camera or not camera.GetCameraType then return nil end
     if camera:GetCameraType() ~= "OrbitCamera" then return nil end
-
     return camera
 end
 
@@ -562,19 +545,15 @@ function Preview:ConfigureOrbitCameraControls(camera)
     if camera.SetLeftMouseButtonXMode then
         camera:SetLeftMouseButtonXMode(ORBIT_MOUSE_YAW, true)
     end
-
     if camera.SetLeftMouseButtonYMode then
         camera:SetLeftMouseButtonYMode(ORBIT_MOUSE_PITCH, true)
     end
-
     if camera.SetRightMouseButtonXMode then
         camera:SetRightMouseButtonXMode(ORBIT_MOUSE_PAN_HORIZONTAL, true)
     end
-
     if camera.SetRightMouseButtonYMode then
         camera:SetRightMouseButtonYMode(ORBIT_MOUSE_PAN_VERTICAL, true)
     end
-
     if camera.SetMouseWheelMode then
         camera:SetMouseWheelMode(ORBIT_MOUSE_ZOOM, false)
     end
@@ -583,12 +562,12 @@ end
 function Preview:CreateCameraUpdateDriver(modelScene)
     local lastPitchCamera = nil
     local lastPitchValue = nil
+
     local updateDriver = CreateFrame("Frame", nil, modelScene)
     updateDriver:SetScript("OnUpdate", function(_, elapsed)
         if not modelScene:IsShown() then return end
         local autoRotate = addon.db and addon.db.settings.autoRotatePreview
         local isLeftMouseDown = modelScene:IsLeftMouseButtonDown()
-
         if not isLeftMouseDown then
             lastPitchCamera = nil
             lastPitchValue = nil
@@ -596,34 +575,31 @@ function Preview:CreateCameraUpdateDriver(modelScene)
         end
 
         if modelScene:GetWidth() == 0 or modelScene:GetHeight() == 0 then return end
+
         local camera = modelScene:GetActiveCamera()
         if not camera then return end
 
         if isLeftMouseDown and camera.GetPitch and camera.SetPitch then
             local currentPitch = camera:GetPitch()
-
             if lastPitchCamera ~= camera or lastPitchValue == nil then
                 lastPitchCamera = camera
                 lastPitchValue = currentPitch
             else
                 local pitchDelta = currentPitch - lastPitchValue
-
                 if pitchDelta ~= 0 then
                     camera:SetPitch(lastPitchValue - pitchDelta)
-
                     if camera.SnapToTargetInterpolationPitch then
                         camera:SnapToTargetInterpolationPitch()
                     end
                 end
-
                 lastPitchValue = camera:GetPitch()
             end
         end
 
         if not autoRotate or isLeftMouseDown or modelScene:IsRightMouseButtonDown() then return end
+
         local yaw = camera:GetYaw() or 0
         camera:SetYaw((yaw + elapsed * ROTATION_SPEED) % (math.pi * 2))
-
         if camera.SnapToTargetInterpolationYaw then
             camera:SnapToTargetInterpolationYaw()
         end
@@ -635,8 +611,10 @@ end
 function Preview:CaptureSceneCameraBaseline(sceneID, camera)
     if not sceneID or not camera or not camera.GetYaw or not camera.GetPitch then return end
     if self.sceneCameraBaselines[sceneID] then return end
+
     local minZoomDistance = camera.GetMinZoomDistance and camera:GetMinZoomDistance() or nil
     local maxZoomDistance = camera.GetMaxZoomDistance and camera:GetMaxZoomDistance() or nil
+
     self.sceneCameraBaselines[sceneID] = {
         yaw = camera:GetYaw(),
         pitch = camera:GetPitch(),
@@ -651,7 +629,6 @@ function Preview:ResetCameraToSceneBaseline(sceneID, camera)
 
     if camera.SetYaw then
         camera:SetYaw(baseline.yaw)
-
         if camera.SnapToTargetInterpolationYaw then
             camera:SnapToTargetInterpolationYaw()
         end
@@ -659,7 +636,6 @@ function Preview:ResetCameraToSceneBaseline(sceneID, camera)
 
     if camera.SetPitch then
         camera:SetPitch(baseline.pitch)
-
         if camera.SnapToTargetInterpolationPitch then
             camera:SnapToTargetInterpolationPitch()
         end
@@ -670,11 +646,12 @@ function Preview:ApplySceneZoomRange(sceneID, camera)
     local baseline = self.sceneCameraBaselines and self.sceneCameraBaselines[sceneID]
     if not baseline or not camera then return end
     if not camera.SetMinZoomDistance or not camera.SetMaxZoomDistance then return end
+
     local minZoomDistance = baseline.minZoomDistance
     local maxZoomDistance = baseline.maxZoomDistance
     if not minZoomDistance or not maxZoomDistance then return end
-    local extendedMinZoomDistance = math.max(0.05, minZoomDistance * PREVIEW_MIN_ZOOM_SCALE)
 
+    local extendedMinZoomDistance = math.max(0.05, minZoomDistance * PREVIEW_MIN_ZOOM_SCALE)
     if extendedMinZoomDistance > maxZoomDistance then
         extendedMinZoomDistance = maxZoomDistance
     end
@@ -692,14 +669,17 @@ function Preview:CreateFallbackUI()
     fallback:SetAllPoints()
     fallback:Hide()
     self.fallbackContainer = fallback
+
     local icon = fallback:CreateTexture(nil, "ARTWORK")
     icon:SetSize(64, 64)
     icon:SetPoint("CENTER", 0, 20)
     self.fallbackIcon = icon
+
     local message = addon:CreateFontString(fallback, "OVERLAY", "GameFontNormalLarge")
     message:SetPoint("TOP", icon, "BOTTOM", 0, -12)
     message:SetTextColor(unpack(COLORS.TEXT_TERTIARY))
     self.fallbackMessage = message
+
     local placeholder = addon:CreateFontString(self.modelArea, "OVERLAY", "GameFontNormalLarge")
     placeholder:SetPoint("CENTER")
     placeholder:SetText(addon.L["PREVIEW_NO_SELECTION"])
@@ -710,22 +690,26 @@ end
 function Preview:CreateWidthPresets()
     local BUTTON_WIDTH = 18
     local BUTTON_SPACING = 2
+
     local container = CreateFrame("Frame", nil, self.modelArea)
     container:SetSize(#WIDTH_PRESETS * (BUTTON_WIDTH + BUTTON_SPACING), 16)
     container:SetPoint("BOTTOMRIGHT", self.modelArea, "BOTTOMRIGHT", -21, 1)
     container:SetFrameLevel(self.modelArea:GetFrameLevel() + 10)
+
     self.widthPresetButtons = {}
 
     for i, presetWidth in ipairs(WIDTH_PRESETS) do
         local btn = CreateFrame("Button", nil, container)
         btn:SetSize(BUTTON_WIDTH, 14)
         btn:SetPoint("LEFT", container, "LEFT", (i - 1) * (BUTTON_WIDTH + BUTTON_SPACING), 0)
+
         local label = addon:CreateFontString(btn, "OVERLAY", "GameFontNormalSmall")
         label:SetPoint("CENTER")
-        label:SetText(string.rep(".", i))  
+        label:SetText(string.rep(".", i))
         label:SetTextColor(unpack(COLOR_PRESET_INACTIVE))
         btn.label = label
         btn.width = presetWidth
+
         btn:SetScript("OnEnter", function()
             label:SetTextColor(unpack(COLOR_PRESET_HOVER))
         end)
@@ -735,7 +719,6 @@ function Preview:CreateWidthPresets()
         end)
 
         btn:SetScript("OnClick", function()
-
             if addon.MainFrame then
                 addon.MainFrame:SetPreviewWidth(presetWidth)
                 self:UpdateWidthPresetHighlight()
@@ -756,6 +739,7 @@ end
 function Preview:UpdateWidthPresetHighlight()
     local buttons = self.widthPresetButtons
     if not buttons then return end
+
     local currentWidth = addon.MainFrame and addon.MainFrame:GetPreviewWidth()
         or addon.CONSTANTS.PREVIEW_DEFAULT_WIDTH
 
@@ -767,6 +751,7 @@ end
 
 function Preview:CreateIdentityBlock()
     local details = self.detailsArea
+
     local name = addon:CreateFontString(details, "OVERLAY", "GameFontNormalLarge")
     name:SetPoint("TOPLEFT", details, "TOPLEFT", PADDING, -PADDING)
     name:SetPoint("RIGHT", details, "RIGHT", -PADDING, 0)
@@ -775,14 +760,17 @@ function Preview:CreateIdentityBlock()
     name:SetMaxLines(2)
     name:SetTextColor(1, 1, 1)
     self.detailsName = name
+
     local owned = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     owned:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2)
     owned:SetTextColor(0.7, 0.7, 0.7)
     self.detailsOwned = owned
+
     local placed = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     placed:SetPoint("LEFT", owned, "RIGHT", 8, 0)
     placed:SetTextColor(0.4, 0.8, 0.4)
     self.detailsPlaced = placed
+
     local sourceContainer = CreateFrame("Frame", nil, details)
     sourceContainer:SetPoint("TOPLEFT", owned, "BOTTOMLEFT", 0, -ROW_GAP)
     sourceContainer:SetPoint("RIGHT", details, "RIGHT", -PADDING, 0)
@@ -791,7 +779,6 @@ function Preview:CreateIdentityBlock()
     sourceContainer:SetScript("OnHyperlinkEnter", function(frame, link)
         GameTooltip:SetOwner(frame, "ANCHOR_CURSOR_RIGHT", 10, 0)
         local achievementID = GetAchievementIDFromLink(link)
-
         if achievementID and GameTooltip.SetAchievementByID then
             GameTooltip:SetAchievementByID(achievementID)
             GameTooltip:AddLine(" ")
@@ -799,77 +786,80 @@ function Preview:CreateIdentityBlock()
         else
             GameTooltip:SetHyperlink(link)
         end
-
         GameTooltip:Show()
     end)
-
     sourceContainer:SetScript("OnHyperlinkLeave", function()
         GameTooltip:Hide()
     end)
-
     sourceContainer:SetScript("OnHyperlinkClick", function(_, link, text)
         local achievementID = GetAchievementIDFromLink(link)
         if not achievementID then return end
-
         if IsModifiedClick("CHATLINK") then
             if ChatFrameUtil and ChatFrameUtil.InsertLink then
                 ChatFrameUtil.InsertLink(GetAchievementLinkSafe(achievementID) or text)
             end
-
             return
         end
-
         addon:ToggleAchievementTracking(achievementID)
     end)
-
     self.sourceContainer = sourceContainer
+
     local source = addon:CreateFontString(sourceContainer, "OVERLAY", "GameFontHighlight")
     source:SetAllPoints()
     source:SetJustifyH("LEFT")
     source:SetJustifyV("TOP")
     source:SetWordWrap(true)
-
     if source.SetSpacing then
         source:SetSpacing(SOURCE_LINE_SPACING)
     end
-
     source:SetTextColor(0.8, 0.8, 0.8)
     self.detailsSource = source
+
     local sizeLabel = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     sizeLabel:SetPoint("TOPLEFT", sourceContainer, "BOTTOMLEFT", 0, -ROW_GAP - METADATA_GAP)
     sizeLabel:SetText(addon.L["DETAILS_SIZE"])
     sizeLabel:SetTextColor(0.5, 0.5, 0.5)
     self.detailsSizeLabel = sizeLabel
+
     local sizeValue = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     sizeValue:SetPoint("LEFT", sizeLabel, "RIGHT", 4, 0)
     sizeValue:SetTextColor(1, 1, 1)
     self.detailsSize = sizeValue
+
     local placeLabel = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     placeLabel:SetPoint("LEFT", sizeValue, "RIGHT", 12, 0)
     placeLabel:SetText(addon.L["DETAILS_PLACE"])
     placeLabel:SetTextColor(0.5, 0.5, 0.5)
+
     local placeValue = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     placeValue:SetPoint("LEFT", placeLabel, "RIGHT", 4, 0)
     placeValue:SetTextColor(1, 1, 1)
     self.detailsPlacement = placeValue
+
     local dyeableValue = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     self.detailsDyeable = dyeableValue
+
     local categoryValue = addon:CreateFontString(details, "OVERLAY", "GameFontHighlight")
     categoryValue:SetJustifyH("LEFT")
     categoryValue:SetTextColor(unpack(COLOR_CATEGORY))
     self.detailsCategory = categoryValue
+
     self:CreateActionsRow(details, sizeLabel)
+
     self:UpdateMetadataLayout()
+
     self:ClearDetails()
 end
 
 function Preview:CreateActionsRow(details, anchorElement)
     addon:CreateActionsRow(self, details, anchorElement, ROW_GAP, PADDING)
+
     local patchValue = addon:CreateFontString(self.actionsRow, "OVERLAY", "GameFontHighlight")
     patchValue:SetPoint("RIGHT", self.actionsRow, "RIGHT", 0, 0)
     patchValue:SetTextColor(1, 1, 1)
     patchValue:Hide()
     self.detailsAddedPatch = patchValue
+
     local patchLabel = addon:CreateFontString(self.actionsRow, "OVERLAY", "GameFontHighlight")
     patchLabel:SetPoint("RIGHT", patchValue, "LEFT", -4, 0)
     patchLabel:SetText(addon.L["DETAILS_ADDED_PATCH"])
@@ -884,15 +874,14 @@ function Preview:UpdateWishlistButton()
 end
 
 function Preview:UpdateDetails(record)
-
     if not record then
         self:ClearDetails()
         self:SetDetailsPanelShown(false)
-
         return
     end
 
     self:SetDetailsPanelShown(true)
+
     self.detailsName:SetText(record.name or addon.L["UNKNOWN"])
     self.detailsName:SetTextColor(1, 1, 1)
 
@@ -917,14 +906,12 @@ function Preview:UpdateDetails(record)
     local useVendorSource = ShouldUseVendorSource(vendorDetails, record, isPromo)
     local selectedVendorSource = useVendorSource and FormatSelectedVendorSource(vendorDetails, record.recordID) or nil
     local pendingNativeSourceItemID
-
     if selectedVendorSource then
         self.detailsSource:SetText(selectedVendorSource)
     else
         if record.sourceText and record.sourceText ~= "" then
             local sourceText, pendingItemID = addon:FormatNativeSourceText(record)
             pendingNativeSourceItemID = pendingItemID
-
             if isPromo then
                 self.detailsSource:SetText(sourceText .. " — " .. addon.L["SOURCE_PROMOTIONAL"])
             else
@@ -936,14 +923,14 @@ function Preview:UpdateDetails(record)
             self.detailsSource:SetText(addon.L["DETAILS_SOURCE_UNKNOWN"])
         end
     end
-
     if pendingNativeSourceItemID then
         local pendingItemID = pendingNativeSourceItemID
         addon:RequestNativeSourceItemCostName(pendingItemID)
     end
-
     self.sourceContainer:SetHeight(self.detailsSource:GetStringHeight() or 20)
+
     self.detailsSize:SetText(record.sizeKey and addon.L[record.sizeKey] or "-")
+
     local placement = {}
     if record.isIndoors then table.insert(placement, addon.L["PLACEMENT_IN"]) end
     if record.isOutdoors then table.insert(placement, addon.L["PLACEMENT_OUT"]) end
@@ -970,11 +957,13 @@ function Preview:UpdateDetails(record)
     end
 
     self:UpdateActionButtons(record)
+
     self:RecalculateDetailsHeight()
 end
 
 function Preview:ClearDetails()
     if not self.detailsName then return end
+
     self.detailsName:SetText(addon.L["PREVIEW_NO_SELECTION"])
     self.detailsName:SetTextColor(0.5, 0.5, 0.5)
     self.detailsOwned:SetText("")
@@ -985,20 +974,16 @@ function Preview:ClearDetails()
     self.detailsPlacement:SetText("-")
     self.detailsDyeable:SetText("")
     self.detailsCategory:SetText("")
-
     if self.detailsAddedPatch then
         self.detailsAddedPatch:SetText("")
         self.detailsAddedPatch:Hide()
         self.detailsAddedPatchLabel:Hide()
     end
-
     self:UpdateWishlistButton()
-
     if self.trackButton then
         local isVendor = GetVendorsTrackingContext() ~= nil
         addon:ApplyTrackButtonState(self.trackButton, false, false, isVendor)
     end
-
     if self.linkButton then
         self.linkButton:SetEnabled(false)
     end
@@ -1008,34 +993,35 @@ end
 
 function Preview:RecalculateDetailsHeight()
     if not self.detailsArea then return end
+
     local height = PADDING
+
     height = height + self.detailsName:GetStringHeight()
     height = height + SPACING_SMALL
-    local ownedText = self.detailsOwned:GetText()
 
+    local ownedText = self.detailsOwned:GetText()
     if ownedText and ownedText ~= "" then
         height = height + self.detailsOwned:GetStringHeight()
     end
-
     height = height + ROW_GAP
-    local sourceText = self.detailsSource:GetText()
 
+    local sourceText = self.detailsSource:GetText()
     if sourceText and sourceText ~= "" then
         height = height + self.detailsSource:GetStringHeight()
         height = height + ROW_GAP + METADATA_GAP
     end
 
     height = height + self.detailsSize:GetStringHeight()
-
     if self.metadataTwoRows then
         height = height + SPACING_SMALL
         height = height + self.detailsDyeable:GetStringHeight()
     end
-
     height = height + ROW_GAP
+
     local AB = addon.CONSTANTS.ACTION_BUTTON
     height = height + AB.HEIGHT + 4
     height = height + PADDING
+
     self.detailsArea:SetHeight(math.max(DETAILS_MIN_HEIGHT, height))
 end
 
@@ -1043,11 +1029,14 @@ local SMALL_WIDTH_THRESHOLD = WIDTH_PRESETS[1]
 
 function Preview:UpdateMetadataLayout()
     if not self.detailsDyeable or not self.detailsCategory then return end
+
     local currentWidth = addon.MainFrame and addon.MainFrame:GetPreviewWidth()
         or addon.CONSTANTS.PREVIEW_DEFAULT_WIDTH
     local useTwoRows = (currentWidth <= SMALL_WIDTH_THRESHOLD)
+
     if self.metadataTwoRows == useTwoRows then return end
     self.metadataTwoRows = useTwoRows
+
     self.detailsDyeable:ClearAllPoints()
     self.detailsCategory:ClearAllPoints()
     self.actionsRow:ClearAllPoints()
@@ -1062,15 +1051,18 @@ function Preview:UpdateMetadataLayout()
         self.detailsCategory:SetPoint("LEFT", self.detailsDyeable, "RIGHT", 12, 0)
         self.actionsRow:SetPoint("TOPLEFT", self.detailsSizeLabel, "BOTTOMLEFT", 0, -ROW_GAP)
     end
-
     self.actionsRow:SetPoint("RIGHT", self.detailsArea, "RIGHT", -PADDING, 0)
+
     self.detailsCategory:SetWordWrap(not useTwoRows)
+
     self:RecalculateDetailsHeight()
 end
 
 function Preview:UpdateActionButtons(record)
     if not self.trackButton or not self.linkButton then return end
+
     self:UpdateWishlistButton()
+
     local recordID = (record and record.recordID) or self.currentRecordID
     local vendorsTab, npcId, zoneName = GetVendorsTrackingContext()
 
@@ -1088,7 +1080,6 @@ end
 function Preview:OnTrackButtonClick()
     local recordID = self.currentRecordID
     local vendorsTab, npcId, zoneName = GetVendorsTrackingContext()
-
     if vendorsTab and recordID then
         vendorsTab:ToggleVendorDecorTracking(npcId, recordID, zoneName)
     else
@@ -1121,7 +1112,6 @@ function Preview:ShowTrackButtonTooltip(btn)
         else
             addon:ShowTrackTooltip(btn, L["VENDORS_ACTION_TRACK"], L["VENDORS_ACTION_TRACK_TOOLTIP"], 1, 1, 1)
         end
-
         return
     end
 
@@ -1140,18 +1130,15 @@ end
 
 function Preview:GetActor()
     if not self.modelScene then return nil end
-
     return self.modelScene:GetActorByTag("decor") or self.modelScene:GetActorByTag("item")
 end
 
 function Preview:ShowDecor(recordID)
-
     if not self.frame then
         self:Create()
     end
 
     local record = addon:ResolveRecord(recordID)
-
     if not record then
         self.placeholderText:Hide()
         self.currentRecordID = recordID
@@ -1162,49 +1149,42 @@ function Preview:ShowDecor(recordID)
         self.detailsName:SetText(addon:ResolveDecorName(recordID, nil))
         self.detailsName:SetTextColor(1, 1, 1)
         local sourceText = addon:GetDropSourceText(recordID)
-
         if sourceText and sourceText ~= "" then
             self.detailsSource:SetText(sourceText)
             self.sourceContainer:SetHeight(self.detailsSource:GetStringHeight() or 20)
         end
-
         local addedPatch = addon.DecorAddedPatchByRecordID and addon.DecorAddedPatchByRecordID[recordID]
-
         if addedPatch and addedPatch ~= "" then
             self.detailsAddedPatch:SetText(addedPatch)
             self.detailsAddedPatch:Show()
             self.detailsAddedPatchLabel:Show()
         end
-
         self:RecalculateDetailsHeight()
         local fallbackIcon, fallbackIconType = addon:ResolveDecorIcon(recordID)
         self:ShowFallback(addon.L["PREVIEW_NOT_IN_CATALOG"], fallbackIcon, fallbackIconType)
         self.modelReloadNeeded = false
-
         return
     end
 
     self.placeholderText:Hide()
     self.currentRecordID = recordID
     self.currentContextKey = self:GetSelectionContextKey(recordID)
+
     self:UpdateDetails(record)
 
     if not record.modelAsset then
         self:ShowFallback(addon.L["PREVIEW_NO_MODEL"], record.icon, record.iconType)
         self.modelReloadNeeded = false
-
         return
     end
 
     local sceneID = record.modelSceneID or SCENE_PRESETS[record.size] or DEFAULT_SCENE_ID
-
     if sceneID ~= self.currentSceneID then
         self.modelScene:TransitionToModelSceneID(sceneID, CAMERA_IMMEDIATE, CAMERA_DISCARD, true)
         self.currentSceneID = sceneID
     end
 
     local camera = self:GetActiveOrbitCamera()
-
     if camera then
         self:ConfigureOrbitCameraControls(camera)
         self:CaptureSceneCameraBaseline(sceneID, camera)
@@ -1213,17 +1193,16 @@ function Preview:ShowDecor(recordID)
     end
 
     local actor = self:GetActor()
-
     if not actor then
         self:ShowFallback(addon.L["PREVIEW_ERROR"], record.icon, record.iconType)
         self.modelReloadNeeded = false
         addon:Debug("Preview: no actor found in scene " .. sceneID)
-
         return
     end
 
     actor:SetPreferModelCollisionBounds(true)
     actor:SetModelByFileID(record.modelAsset)
+
     self:HideFallback()
     self.modelReloadNeeded = false
     addon:Debug("Preview showing model for: " .. record.name)
@@ -1235,7 +1214,6 @@ function Preview:ShowFallback(message, icon, iconType)
     if icon then
         addon:SetIcon(self.fallbackIcon, icon, iconType)
     end
-
     self.fallbackIcon:SetShown(icon ~= nil)
     self.fallbackMessage:SetText(message or "")
     self.fallbackContainer:Show()
@@ -1251,6 +1229,7 @@ function Preview:ClearModel()
     local actor = self:GetActor()
     if actor then actor:ClearModel() end
     if self.modelScene then self.modelScene:Hide() end
+
     self.currentRecordID = nil
     self.currentContextKey = nil
     self.currentSceneID = nil
@@ -1266,13 +1245,11 @@ function Preview:Show()
 
     if InCombatLockdown() then
         addon:Print(addon.L["COMBAT_LOCKDOWN_MESSAGE"])
-
         return false
     end
 
     if not addon.MainFrame or not addon.MainFrame.frame then
         addon:Debug("Preview:Show() - MainFrame not ready")
-
         return false
     end
 
@@ -1281,22 +1258,18 @@ function Preview:Show()
     end
 
     addon.MainFrame:ExpandForPreview()
-
     return true
 end
 
 function Preview:IsShown()
     local region = addon.MainFrame and addon.MainFrame.previewRegion
-
     return region and region:IsShown()
 end
 
 function Preview:OnMainFrameHide()
-
     if self.modelScene then
         self.modelScene:Hide()
     end
-
     if self.currentRecordID then
         self.modelReloadNeeded = true
     end
@@ -1305,16 +1278,15 @@ end
 function Preview:OnMainFrameShow()
     if not self.currentRecordID or not self.modelReloadNeeded then return end
     if not self:IsShown() then return end
+
     self:ShowDecor(self.currentRecordID)
 end
 
 addon:RegisterInternalEvent("RECORD_SELECTED", function(recordID)
-
     if not recordID then
         if Preview:IsShown() then
             Preview:ClearModel()
         end
-
         return
     end
 
@@ -1324,13 +1296,11 @@ addon:RegisterInternalEvent("RECORD_SELECTED", function(recordID)
            and not Preview.modelReloadNeeded then
             return
         end
-
         Preview:ShowDecor(recordID)
     end
 end)
 
 addon:RegisterInternalEvent("SEARCH_TEXT_CHANGED", function()
-
     if Preview:IsShown() then
         Preview:ClearModel()
     end
@@ -1343,7 +1313,6 @@ local function RefreshCurrentActionButtons()
 end
 
 addon:RegisterInternalEvent("TRACKING_CHANGED", function(recordID)
-
     if Preview.currentRecordID == recordID then
         RefreshCurrentActionButtons()
     end
@@ -1354,14 +1323,12 @@ addon:RegisterInternalEvent("VENDOR_TRACKING_CHANGED", function()
 end)
 
 addon:RegisterInternalEvent("TAB_CHANGED", function()
-
     if Preview:IsShown() then
         Preview:ClearModel()
     end
 end)
 
 addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
-
     if Preview.currentRecordID == recordID then
         Preview:UpdateWishlistButton()
     end
@@ -1370,7 +1337,6 @@ end)
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function(recordID)
     if not Preview:IsShown() or not Preview.currentRecordID then return end
     if recordID ~= nil and recordID ~= Preview.currentRecordID then return end
-
     if not addon:ShouldDisplayDecor(Preview.currentRecordID) then
         Preview:ClearModel()
     end

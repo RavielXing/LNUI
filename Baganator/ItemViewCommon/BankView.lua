@@ -1,3 +1,4 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorItemViewCommonBankViewMixin = {}
 
@@ -5,10 +6,12 @@ function BaganatorItemViewCommonBankViewMixin:OnLoad()
   ButtonFrameTemplate_HidePortrait(self)
   ButtonFrameTemplate_HideButtonBar(self)
   self.Inset:Hide()
+
   self:RegisterForDrag("LeftButton")
   self:SetMovable(true)
   self:SetClampedToScreen(true)
   self:SetUserPlaced(false)
+
   self.ButtonsManager = addonTable.Utilities.InitFrameWithMixin(self, addonTable.ItemViewCommon.ButtonsMixin)
 
   if addonTable.Constants.IsGamepadInUse then
@@ -17,7 +20,9 @@ function BaganatorItemViewCommonBankViewMixin:OnLoad()
   end
 
   self.Anchor = addonTable.ItemViewCommon.GetAnchorSetter(self, addonTable.Config.Options.BANK_ONLY_VIEW_POSITION)
+
   self.tabPool = addonTable.ItemViewCommon.GetTabButtonPool(self)
+
   self.Tabs = {}
 
   if Syndicator.Constants.BankTabsAsBags then
@@ -30,10 +35,9 @@ function BaganatorItemViewCommonBankViewMixin:OnLoad()
     self.Character = CreateFrame("Frame", nil, self, self.characterTemplate)
     self.Character:SetPoint("TOPLEFT")
   end
-
   self:InitializeWarband(self.warbandTemplate)
-  self.currentTab = self.Character
 
+  self.currentTab = self.Character
   if Syndicator.Constants.WarbandBankActive and addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Warband then
     self:SetTab(addonTable.Constants.BankTabType.Warband)
   elseif not Syndicator.Constants.WarbandBankActive and addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Warband then
@@ -69,11 +73,11 @@ function BaganatorItemViewCommonBankViewMixin:SetTab(index)
 end
 
 function BaganatorItemViewCommonBankViewMixin:InitializeWarband(template)
-
   if Syndicator.Constants.WarbandBankActive then
     self.Warband = CreateFrame("Frame", nil, self, template)
     self.Warband:Hide()
     self.Warband:SetPoint("TOPLEFT")
+
     local characterTab = self.tabPool:Acquire()
     addonTable.Skins.AddFrame("TabButton", characterTab)
     characterTab:SetText(addonTable.Locales.CHARACTER)
@@ -88,8 +92,8 @@ function BaganatorItemViewCommonBankViewMixin:InitializeWarband(template)
     warbandTab:SetScript("OnClick", function()
       self:SetTab(2)
     end)
-
     addonTable.Skins.AddFrame("TabButton", warbandTab)
+
     self.Tabs[1]:SetPoint("BOTTOM", 0, -30)
     PanelTemplates_SetNumTabs(self, #self.Tabs)
   end
@@ -100,7 +104,6 @@ function BaganatorItemViewCommonBankViewMixin:IsTransferActive()
 end
 
 function BaganatorItemViewCommonBankViewMixin:OnDragStart()
-
   if not addonTable.Config.Get(addonTable.Config.Options.LOCK_FRAMES) then
     self:StartMoving()
     self:SetUserPlaced(false)
@@ -115,11 +118,9 @@ function BaganatorItemViewCommonBankViewMixin:OnDragStop()
 end
 
 function BaganatorItemViewCommonBankViewMixin:OnEvent(eventName)
-
   if eventName == "BANKFRAME_OPENED" then
     self:Show()
     self.liveBankActive = true
-
     if addonTable.Constants.IsGamepadInUse and InCombatLockdown() then
       self:Hide()
     elseif self.hasCharacter then
@@ -133,7 +134,6 @@ function BaganatorItemViewCommonBankViewMixin:OnEvent(eventName)
 end
 
 function BaganatorItemViewCommonBankViewMixin:OnShow()
-
   if addonTable.Constants.IsGamepadInUse then
     addonTable.Gamepad.AnnounceShow(self)
     self.showing = true
@@ -142,7 +142,6 @@ function BaganatorItemViewCommonBankViewMixin:OnShow()
   if Syndicator.Constants.WarbandBankActive then
     if C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.AccountBanker) then
       self:SetTab(2)
-
       for _, tab in ipairs(self.Tabs) do
         tab:Hide()
       end
@@ -152,24 +151,20 @@ function BaganatorItemViewCommonBankViewMixin:OnShow()
       end
     end
   end
-
   if self.Tabs[1] then
     local function Select()
-
       if self.currentTab == self.Character then
         PanelTemplates_SelectTab(self.Tabs[1])
       elseif self.currentTab == self.Warband then
         PanelTemplates_SelectTab(self.Tabs[2])
       end
     end
-
     Select()
-    C_Timer.After(0, Select)
+    C_Timer.After(0, Select) -- Necessary because if the tabs were only shown this frame they won't select properly
   end
 end
 
 function BaganatorItemViewCommonBankViewMixin:OnHide()
-
   if C_Bank then
     C_Bank.CloseBankFrame()
   else
@@ -181,13 +176,13 @@ function BaganatorItemViewCommonBankViewMixin:OnHide()
   end
 
   addonTable.Gamepad.AnnounceHide(self)
+
   addonTable.CallbackRegistry:TriggerEvent("SearchTextChanged", "")
   addonTable.CallbackRegistry:TriggerEvent("ItemContextChanged")
 end
 
 function BaganatorItemViewCommonBankViewMixin:UpdateViewToCharacter(characterName)
   addonTable.CallbackRegistry:TriggerEvent("CharacterSelect", characterName)
-
   if not self.Character:IsShown() then
     self.Tabs[1]:Click()
   else
@@ -197,7 +192,6 @@ end
 
 function BaganatorItemViewCommonBankViewMixin:UpdateViewToWarband(_, tabIndex)
   self.Warband:SetCurrentTab(tabIndex)
-
   if not self.Warband:IsShown() then
     self.Tabs[2]:Click()
   else
@@ -207,6 +201,7 @@ end
 
 function BaganatorItemViewCommonBankViewMixin:UpdateView()
   addonTable.ReportEntry()
+
   self.start = debugprofilestop()
 
   if Syndicator.Constants.WarbandBankActive and not C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.AccountBanker) then
@@ -219,14 +214,13 @@ function BaganatorItemViewCommonBankViewMixin:UpdateView()
   end, function()
     return self.currentTab.isLive
   end)
-
   self.ButtonsManager:AddButton("topRight", "sort", function(_, button)
     self.currentTab:CombineStacksAndSort(button == "RightButton")
   end, function()
     return self.currentTab.isLive and not self.currentTab.isLocked
   end)
-
   self.ButtonsManager:AddButton("topRight", "customise")
+
   local sideSpacing = addonTable.Utilities.GetSpacing()
 
   if self.Tabs[1] then
@@ -234,6 +228,7 @@ function BaganatorItemViewCommonBankViewMixin:UpdateView()
   end
 
   self.SearchWidget:SetSpacing(sideSpacing)
+
   self.currentTab:UpdateView()
 
   if BankFrame.BankPanel then
@@ -248,8 +243,10 @@ function BaganatorItemViewCommonBankViewMixin:GetBankType()
   return self.currentTab and self.currentTab.bankType
 end
 
+
 function BaganatorItemViewCommonBankViewMixin:OnTabFinished()
   self.ButtonsManager:Arrange()
+
   self:SetSize(self.currentTab:GetSize())
 
   if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
@@ -258,7 +255,6 @@ function BaganatorItemViewCommonBankViewMixin:OnTabFinished()
 end
 
 function BaganatorItemViewCommonBankViewMixin:Transfer()
-
   if self.SearchWidget.SearchBox:GetText() == "" then
     addonTable.Dialogs.ShowConfirm(addonTable.Locales.CONFIRM_TRANSFER_ALL_ITEMS_FROM_BANK, YES, NO, function()
       self.currentTab:RemoveSearchMatches(function() end)

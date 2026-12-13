@@ -1,7 +1,10 @@
+-- PartyKeystone.lua
 -- 队友钥石：旁听小队里三套现成的钥石协议（LibKS、RTKKey、AngryKeystones），只取“哪个副本、几层”。
 -- 不hook、不读别的插件的函数/框/存档，只收发自己注册过的前缀；LibKS、RTKKey按协议回自己的钥匙，AK只收不回。
 BuildEnv(...)
+
 PartyKeystone = Addon:NewModule('PartyKeystone', 'AceEvent-3.0')
+
 -- 一直留到这个人离队/开关关掉：三套协议只在钥匙变了或被要时才发，按时间过期会把刚拿到的钥匙又变回“未知”。
 -- 这个窗口只给Store用：窗口内别的来源的“无钥石”不能擦掉有效钥匙。
 local OVERRIDE_GAP = 30
@@ -14,6 +17,7 @@ local ACTION_GAP = 5
 -- 三套协议的包都很短，超长的不是它们发的，直接丢。
 local MAX_TEXT = 64
 local MAX_LEVEL = 99
+
 -- parse返回mapID, level（都是数字）；解析不了返回nil。“无钥石”统一成0, 0。
 -- reply为nil的只收不回；announce没有就复用reply。
 local PROTOCOLS = {
@@ -22,17 +26,13 @@ local PROTOCOLS = {
         request = 'R',
         parse = function(text)
             local level, mapID = text:match('^(%d+),(%d+),%d+$')
-
             return tonumber(mapID), tonumber(level)
         end,
-
         reply = function(mapID, level)
             local score = C_ChallengeMode.GetOverallDungeonScore and C_ChallengeMode.GetOverallDungeonScore()
-
             if issecretvalue(score) or type(score) ~= 'number' then
                 score = 0
             end
-
             return format('%d,%d,%d', level, mapID, score)
         end,
     },
@@ -41,10 +41,8 @@ local PROTOCOLS = {
         request = 'REQ',
         parse = function(text)
             local mapID, level = text:match('^KEY:(%d+):(%d+)::%d*$')
-
             return tonumber(mapID), tonumber(level)
         end,
-
         reply = function(mapID, level)
             return format('KEY:%d:%d::0', mapID, level)
         end,
@@ -54,29 +52,25 @@ local PROTOCOLS = {
     AngryKeystones = {
         request = 'Schedule|request',
         parse = function(text)
-
             if text == 'Schedule|0' then
                 return 0, 0
             end
-
             local mapID, level = text:match('^Schedule|(%d+):(%d+)$')
-
             return tonumber(mapID), tonumber(level)
         end,
-
         announce = function(mapID, level)
-
             if level == 0 then
                 return 'Schedule|0'
             end
-
             return format('Schedule|%d:%d', mapID, level)
         end,
     },
 }
 -- 发请求/广播按固定顺序走三套协议。
 local PREFIXES = { 'LibKS', 'RTKKey', 'AngryKeystones' }
+
 local PARTY_UNITS = { 'party1', 'party2', 'party3', 'party4' }
+
 -- 只做5人小队：团队里三套协议的玩法都不一样，不碰。
 local function InParty()
     return IsInGroup(LE_PARTY_CATEGORY_HOME) and not IsInRaid(LE_PARTY_CATEGORY_HOME)
@@ -85,11 +79,9 @@ end
 -- 队伍单位和发送者都统一成“名字-服务器”（去空格、本服补后缀），不然同一个人两边的键对不上。
 local function UnitKey(unit)
     local name, realm = UnitName(unit)
-
     if not name or issecretvalue(name) or issecretvalue(realm) then
         return
     end
-
     return NormalizePlayerName(GetFullName(name, realm)), name
 end
 
@@ -97,17 +89,13 @@ end
 -- 先按全名比，再按名字比；5人队里名字基本唯一，够用。
 local function ResolvePartyMember(sender)
     local who = NormalizePlayerName(sender)
-
     if not who then
         return
     end
-
     local base = who:match('^([^-]+)')
-
     for _, unit in ipairs(PARTY_UNITS) do
         if UnitExists(unit) then
             local key, name = UnitKey(unit)
-
             if key and (key == who or (name and (name == who or name == base))) then
                 return key
             end
@@ -123,23 +111,18 @@ local function OwnKeystone()
         or mapID <= 0 or level <= 0 then
         return 0, 0
     end
-
     return mapID, level
 end
 
 -- 0, 0是“无钥石”；其余要层数在范围里、副本能查到名字，别的组合（只有一边是0、乱填的编号）都丢。
 local function IsValid(mapID, level)
-
     if mapID == 0 and level == 0 then
         return true
     end
-
     if mapID < 1 or level < 1 or level > MAX_LEVEL then
         return false
     end
-
     local name = C_ChallengeMode.GetMapUIInfo(mapID)
-
     return type(name) == 'string' and not issecretvalue(name) and name ~= ''
 end
 
@@ -147,22 +130,17 @@ end
 -- 失败（受限场景、被节流）不重试，交给调用方提示；也不包pcall，真报错要让玩家看得到。
 local function Send(prefix, text)
     local result = C_ChatInfo.SendAddonMessage(prefix, text, 'PARTY')
-
     return result == nil or result == true or result == 0
 end
 
 local function ChatText(mapID, level)
-
     if level <= 0 then
         return L['我没有钥石']
     end
-
     local name = C_ChallengeMode.GetMapUIInfo(mapID)
-
     if type(name) ~= 'string' or issecretvalue(name) or name == '' then
         name = L['未知地下城']
     end
-
     return format(L['我的钥石：%s +%d'], name, level)
 end
 
@@ -180,7 +158,6 @@ function PartyKeystone:OnInitialize()
     for _, prefix in ipairs(PREFIXES) do
         C_ChatInfo.RegisterAddonMessagePrefix(prefix)
     end
-
     self:RegisterEvent('CHAT_MSG_ADDON')
     self:RegisterEvent('GROUP_ROSTER_UPDATE')
 end
@@ -197,41 +174,32 @@ end
 function PartyKeystone:GetRoster()
     local list = {}
     local me, myName = UnitKey('player')
-
     if me then
         tinsert(list, { unit = 'player', fullName = me, name = myName })
     end
-
     if not InParty() then
         return list
     end
-
     for _, unit in ipairs(PARTY_UNITS) do
         if UnitExists(unit) then
             local key, name = UnitKey(unit)
-
             if key then
                 tinsert(list, { unit = unit, fullName = key, name = name })
             end
         end
     end
-
     return list
 end
 
 -- nil是未知；level为0是无钥石。自己的现读，不走缓存。
 function PartyKeystone:Get(fullName)
-
     if not fullName then
         return
     end
-
     if fullName == self:GetPlayerKey() then
         local mapID, level = OwnKeystone()
-
         return { mapID = mapID, level = level, source = 'self' }
     end
-
     return self.cache[fullName]
 end
 
@@ -242,11 +210,9 @@ end
 
 local function AnnounceText(prefix, mapID, level)
     local proto = PROTOCOLS[prefix]
-
     if proto.announce then
         return proto.announce(mapID, level)
     end
-
     return proto.reply(mapID, level)
 end
 
@@ -258,30 +224,24 @@ end
 -- 左键：发自己的钥匙；小队里走PARTY，不在小队只发“说”；插件通讯只在小队里发。
 -- withChat=false给入队事件用，不发聊天；force=true绕过硬冷却，事件自己按新队员去重。
 function PartyKeystone:AnnounceOwnKey(withChat, force)
-
     if not self:IsFeatureOn() then
         return false, 'off'
     end
-
     -- 聊天锁里（大秘境、首领战、PvP对局）插件发不出聊天和插件消息，先挡下，不占冷却。
     if Restriction:IsDataLocked() then
         return false, 'lockdown'
     end
-
     local now = GetTime()
-
     if not force then
         if now - self.lastAnnounce < ACTION_GAP then
             return false, 'cooldown'
         end
-
         self.lastAnnounce = now
     end
 
     local mapID, level = OwnKeystone()
     local ok = true
     local skipLibKS = HasLibKeystone()
-
     if InParty() then
         for _, prefix in ipairs(PREFIXES) do
             if not (skipLibKS and prefix == 'LibKS') and not Send(prefix, AnnounceText(prefix, mapID, level)) then
@@ -295,79 +255,62 @@ function PartyKeystone:AnnounceOwnKey(withChat, force)
         local sendChat = C_ChatInfo.SendChatMessage or SendChatMessage
         sendChat(ChatText(mapID, level), InParty() and 'PARTY' or 'SAY')
     end
-
     return ok, ok and nil or 'send'
 end
 
 -- 右键：向小队要一次钥匙，三套协议各发一条。全发出去才返回true。
 -- force=true留给入队事件；按钮右键用硬冷却。
 function PartyKeystone:Request(force)
-
     if not self:IsFeatureOn() then
         return false, 'off'
     end
-
     if not InParty() then
         return false, 'party'
     end
-
     -- 跟发送失败一样不算在等，免得锁里进队的人被标成“未响应”。
     if Restriction:IsDataLocked() then
         self.requestedAt = nil
-
         return false, 'lockdown'
     end
-
     local now = GetTime()
-
     if not force then
         if now - self.lastRequest < ACTION_GAP then
             return false, 'cooldown'
         end
-
         self.lastRequest = now
     end
 
     local ok = true
-
     for _, prefix in ipairs(PREFIXES) do
         if not Send(prefix, PROTOCOLS[prefix].request) then
             ok = false
         end
     end
-
     -- 没全发出去就不算在等：不然新来的人一进队就被标成“未响应”。
     self.requestedAt = ok and now or nil
-
     if ok then
         -- 等够了发一次更新，开着的提示自己把没回的人换成“未响应”。
         C_Timer.After(REPLY_WAIT, function()
             self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_UPDATED')
         end)
     end
-
     return ok, ok and nil or 'send'
 end
 
 function PartyKeystone:Reply(prefix)
     local reply = PROTOCOLS[prefix].reply
-
     if not reply then
         return
     end
-
     -- 本机有LibKeystone时这条请求交给它回，别再回一份0分。
     if prefix == 'LibKS' and HasLibKeystone() then
         return
     end
-
     local now = GetTime()
     local last = self.lastReply[prefix]
-
     if last and now - last < REPLY_GAP then
         return
     end
-
     self.lastReply[prefix] = now
     local mapID, level = OwnKeystone()
     Send(prefix, reply(mapID, level))
@@ -378,57 +321,43 @@ end
 function PartyKeystone:Store(who, mapID, level, source)
     local now = GetTime()
     local old = self.cache[who]
-
     if level == 0 and old and old.level > 0 and old.source ~= source and now - old.time < OVERRIDE_GAP then
         return
     end
-
     self.cache[who] = { mapID = mapID, level = level, time = now, source = source }
     self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_UPDATED', who)
 end
 
 -- 只旁听，不改也不拦别人的消息。四个参数任一是secret就整条跳过：secret不能比较，也不能拆。
 function PartyKeystone:CHAT_MSG_ADDON(_, prefix, text, channel, sender)
-
     if issecretvalue(prefix) or issecretvalue(text) or issecretvalue(channel) or issecretvalue(sender) then
         return
     end
-
     if not PROTOCOLS[prefix] or channel ~= 'PARTY' then
         return
     end
-
     if not self:IsFeatureOn() or not InParty() then
         return
     end
-
     if type(text) ~= 'string' or #text > MAX_TEXT or type(sender) ~= 'string' then
         return
     end
-
     -- 自己发的包PARTY也会回到自己这里。先按全名认出自己，不然跨服同名队友会被按名字认成发送者。
     if NormalizePlayerName(sender) == self:GetPlayerKey() then
         return
     end
-
     local who = ResolvePartyMember(sender)
-
     if not who then
         return
     end
-
     if text == PROTOCOLS[prefix].request then
         self:Reply(prefix)
-
         return
     end
-
     local mapID, level = PROTOCOLS[prefix].parse(text)
-
     if not mapID or not level or not IsValid(mapID, level) then
         return
     end
-
     self:Store(who, mapID, level, prefix)
 end
 
@@ -437,21 +366,17 @@ end
 function PartyKeystone:GROUP_ROSTER_UPDATE()
     local roster = self:GetRoster()
     local keep, names = {}, {}
-
     for i, member in ipairs(roster) do
         keep[member.fullName] = true
         names[i] = member.fullName
     end
-
     for who in pairs(self.cache) do
         if not keep[who] then
             self.cache[who] = nil
         end
     end
-
     local sig = table.concat(names, ';')
     local joined = false
-
     if InParty() then
         if not self.rosterInitialized then
             joined = true
@@ -464,10 +389,8 @@ function PartyKeystone:GROUP_ROSTER_UPDATE()
             end
         end
     end
-
     self.rosterSet = keep
     self.rosterInitialized = true
-
     if not InParty() then
         self.requestedAt = nil
     end
@@ -476,7 +399,6 @@ function PartyKeystone:GROUP_ROSTER_UPDATE()
         self.rosterSig = sig
         self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_ROSTER')
     end
-
     if joined and self:IsFeatureOn() then
         self:AnnounceOwnKey(false, true)
         self:Request(true)
@@ -485,12 +407,10 @@ end
 
 -- 设置页开关改了以后调。关掉就把收到的都清掉，界面跟着藏按钮和提示。
 function PartyKeystone:OnOptionChanged()
-
     if not self:IsFeatureOn() then
         wipe(self.cache)
         wipe(self.lastReply)
         self.requestedAt = nil
     end
-
     self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_OPTION')
 end

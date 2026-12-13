@@ -1,19 +1,21 @@
+---@class addonTableBaganator
 local addonTable = select(2, ...)
+
 BaganatorItemViewCommonBankViewCharacterViewMixin = {}
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
-  addonTable.Utilities.AddBagSortManager(self)
-  addonTable.Utilities.AddBagTransferManager(self)
-  addonTable.Utilities.AddScrollBar(self)
-  addonTable.CallbackRegistry:RegisterCallback("SearchTextChanged",  function(_, text)
+  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
+  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
 
+  addonTable.Utilities.AddScrollBar(self)
+
+  addonTable.CallbackRegistry:RegisterCallback("SearchTextChanged",  function(_, text)
     if self:IsVisible() then
       self:ApplySearch(text)
     end
   end)
 
   self.refreshState = {}
-
   for _, value in pairs(addonTable.Constants.RefreshReason) do
     self.refreshState[value] = true
   end
@@ -21,16 +23,13 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
   Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate",  function(_, character, updatedBags)
     self:SetLiveCharacter(character)
     self:NotifyBagUpdate(updatedBags)
-
     if next(updatedBags.bank) then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     end
-
     if updatedBags.containerBags.bank then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
     end
-
     if character == self.liveCharacter and self:IsVisible() and next(self.refreshState) ~= nil then
       self:GetParent():UpdateView()
     end
@@ -49,22 +48,18 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
   end)
 
   Syndicator.CallbackRegistry:RegisterCallback("CharacterDeleted", function(_, character)
-
     if self.lastCharacter == character then
       self.lastCharacter = self.liveCharacter
     end
-
     if self:IsVisible() then
       self:GetParent():UpdateView()
     end
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged",  function(_, settingName)
-
     if not self.lastCharacter then
       return
     end
-
     if settingName == addonTable.Config.Options.BANK_ONLY_VIEW_SHOW_BAG_SLOTS and self:IsVisible() then
       self.BagSlots:Update(self.lastCharacter, self.isLive)
       self:OnFinished(true)
@@ -73,12 +68,10 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:OnLoad()
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("CharacterSelect", function(_, character)
-
     if character ~= self.lastCharacter then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
       self.refreshState[addonTable.Constants.RefreshReason.Character] = true
-
       if self:IsVisible() then
         self.lastCharacter = character
         self:GetParent():UpdateView()
@@ -101,11 +94,9 @@ end
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:DoSort(isReverse)
   local indexesToUse = {}
-
   for index in ipairs(Syndicator.Constants.AllBankIndexes) do
     indexesToUse[index] = true
   end
-
   local bagChecks = addonTable.Sorting.GetBagUsageChecks(Syndicator.Constants.AllBankIndexes)
 
   local function DoSortInternal()
@@ -118,7 +109,6 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:DoSort(isReverse)
       addonTable.Config.Get(addonTable.Config.Options.SORT_IGNORE_SLOTS_AT_END),
       addonTable.Config.Get(addonTable.Config.Options.SORT_IGNORE_BANK_SLOTS_COUNT)
     )
-
     self.sortManager:Apply(status, DoSortInternal, function() end)
   end
 
@@ -147,7 +137,6 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:CombineStacksAndSort(
     if addonTable.Config.Get(addonTable.Config.Options.SORT_START_AT_BOTTOM) then
       isReverse = not isReverse
     end
-
     addonTable.API.ExternalContainerSorts[sortMethod].callback(isReverse, Baganator.API.Constants.ContainerType.Bank)
   elseif sortMethod == "combine_stacks_only" then
     self:CombineStacks(function() end)
@@ -160,8 +149,11 @@ end
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:RemoveSearchMatches(getItems)
   local matches = (getItems and getItems()) or self:GetSearchMatches()
+
   local emptyBagSlots = addonTable.Transfers.GetBagsSlots(Syndicator.API.GetCharacter(self.liveCharacter).bags, Syndicator.Constants.AllBagIndexes)
+
   local status = addonTable.Transfers.FromBagsToBags(matches, Syndicator.Constants.AllBagIndexes, emptyBagSlots)
+
   self.transferManager:Apply(status, {"BagCacheUpdate"}, function()
     self:RemoveSearchMatches(getItems)
   end, function() end)
@@ -177,10 +169,8 @@ end
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:UpdateForCharacter(character, isLive)
   local characterData = Syndicator.API.GetCharacter(character)
-
   if not characterData then
     self:GetParent():SetTitle("")
-
     return
   else
     self:GetParent():SetTitle(addonTable.Locales.XS_BANK:format(characterData.details.character))
@@ -192,15 +182,14 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:UpdateForCharacter(ch
   end)
 
   self.searchToApply = self.searchToApply or self.refreshState[addonTable.Constants.RefreshReason.Searches] or self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets]
+
   local oldLast = self.lastCharacter
   self.lastCharacter = character
-
   if oldLast ~= self.lastCharacter then
     self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
     self.refreshState[addonTable.Constants.RefreshReason.Character] = true
     addonTable.CallbackRegistry:TriggerEvent("CharacterSelect", character)
-
     return
   end
 
@@ -209,11 +198,14 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:UpdateForCharacter(ch
   end
 
   self.isLive = isLive
+
   addonTable.Utilities.AddGeneralDropSlot(self, function()
     return Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bank
   end, Syndicator.Constants.AllBankIndexes)
+
   self.BagSlots:Update(character, self.isLive)
   local containerInfo = characterData.containerInfo
+
   self.BankMissingHint:SetShown(characterData.bank[1] == nil or #characterData.bank[1] == 0)
   self:GetParent().SearchWidget:SetShown(addonTable.Config.Get(addonTable.Config.Options.SHOW_SEARCH_BOX) and characterData.bank[1] and #characterData.bank[1] ~= 0)
 
@@ -239,27 +231,29 @@ function BaganatorItemViewCommonBankViewCharacterViewMixin:UpdateForCharacter(ch
     end
 
     self.CurrencyWidget:UpdateCurrencyTextPositions(self.BankMissingHint:GetWidth())
+
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
+
     self:GetParent():OnTabFinished()
   end
 end
 
 function BaganatorItemViewCommonBankViewCharacterViewMixin:OnFinished(forceResize)
-
   if self.BankMissingHint:IsShown() then
     return
   end
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] or forceResize then
     local sideSpacing, topSpacing, searchSpacing = addonTable.Utilities.GetSpacing()
-    local buttonPadding = 5
 
+    local buttonPadding = 5
     if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
       buttonPadding = 3
     end
 
     self:SetSize(10, 10)
     local externalVerticalSpacing = (self.BagSlots:GetHeight() > 0 and (self.BagSlots:GetTop() - self:GetTop()) or 0) + (self:GetParent().Tabs[1] and self:GetParent().Tabs[1]:IsShown() and (self:GetParent():GetBottom() - self:GetParent().Tabs[1]:GetBottom() + 5) or 0)
+
     self:SetSize(
       self.Container:GetWidth() + sideSpacing * 2 + addonTable.Constants.ButtonFrameOffset - 2,
       math.min(self.Container:GetHeight() + 50 + searchSpacing + buttonPadding + self.CurrencyWidget:GetExtraHeight(), UIParent:GetHeight() / self:GetParent():GetScale() - externalVerticalSpacing)

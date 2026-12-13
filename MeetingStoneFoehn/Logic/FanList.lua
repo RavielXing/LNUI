@@ -4,35 +4,32 @@
 local addon = LibStub('AceAddon-3.0'):GetAddon('MeetingStone')
 local FanList = {}
 addon.FanList = FanList
+
 -- 用到时再取LfgService（本文件比它先加载）。GetModule不带silent，取不到会直接报错，不会拿到nil。
 local lfgService
-
 local function GetLfgService()
-
     if not lfgService then
         lfgService = addon:GetModule('LfgService')
     end
-
     return lfgService
 end
 
 -- 整队成员缓存，按GetRosterVersion校验。弱键：活动对象被对象池丢掉后条目自动回收。
 local memberCache = setmetatable({}, {__mode = 'k'})
+
 -- 只按名字查的索引。队员名拿不到服务器，只能退到这一层。
 local fanNameSet
+
 -- 粉丝表的键里，服务器是GetRealmName()去掉[..]后缀，跟它拼键的写法一致。会话内不变，取一次记住。
 local myRealm
 
 function FanList.MyRealm()
-
     if not myRealm then
         local realm = GetRealmName()
-
         if type(realm) == 'string' and realm ~= '' then
             myRealm = realm:gsub('%[.-%]', '')
         end
     end
-
     return myRealm
 end
 
@@ -50,7 +47,6 @@ end
 
 -- 打开时要做的事（装浏览页图标那层）。已经开着就当场做。
 function FanList.OnEnabled(fn)
-
     if fanEnabled then
         fn()
     else
@@ -60,24 +56,19 @@ end
 
 -- 框要留住引用：事件注册本身不保证它不被回收，丢了就等不到整合包后加载。
 local laonongWatcher
-
 if not fanEnabled then
     local watcher = CreateFrame('Frame')
     laonongWatcher = watcher
     watcher:RegisterEvent('ADDON_LOADED')
     watcher:SetScript('OnEvent', function(self, _, name)
-
         if name ~= LAONONG_ADDON then
             return
         end
-
         self:UnregisterEvent('ADDON_LOADED')
         fanEnabled = true
-
         for i = 1, #enableListeners do
             enableListeners[i]()
         end
-
         wipe(enableListeners)
     end)
 end
@@ -99,13 +90,10 @@ function FanList.IsFan(name)
     if type(name) ~= 'string' or name == '' then return false end
     if not FanList.Ready() then return false end
     local p = U1Donators.players
-
     if name:find('-', 1, true) then
         return p[name] ~= nil
     end
-
     local realm = FanList.MyRealm()
-
     return realm ~= nil and p[name .. '-' .. realm] ~= nil
 end
 
@@ -115,24 +103,21 @@ function FanList.IsFanName(name)
     if not fanEnabled then return false end
     if type(name) ~= 'string' or name == '' then return false end
     if not FanList.Ready() then return false end
-
     if not fanNameSet or not next(fanNameSet) then
         fanNameSet = {}
-
         for full in pairs(U1Donators.players) do
             local base = full:match('^([^-]+)') or full
             fanNameSet[base] = true
         end
     end
-
     local base = name:match('^([^-]+)') or name
-
     return fanNameSet[base] == true
 end
 
 -- 整队成员，全插件只在这里读成员表，别的地方都走它。
 -- C_LFGList每次调用都新建一张表（约1.2KB），团本tooltip三十几号人，几处各读一遍会在悬停时堆出大量垃圾。
 -- 走LfgService的出口，顺带做了secret清洗。
+
 function FanList.GetMembers(activity)
     if type(activity) ~= 'table' then return nil end
     local numMembers
@@ -143,17 +128,17 @@ function FanList.GetMembers(activity)
     if activity.GetRosterVersion then rosterVersion = activity:GetRosterVersion() end
     local cached = memberCache[activity]
     if cached and cached.rosterVersion == rosterVersion and cached.rows then return cached.rows end
+
     local resultID
     if activity.GetID then resultID = activity:GetID() end
+
     local rows = {}
     local svc = GetLfgService()
-
     if not (resultID and numMembers and numMembers > 0) then
         return rows
     end
 
     local complete = true
-
     for i = 1, numMembers do
         -- 第5个是队长标记（成员列要画皇冠），第6个是名字（粉丝判定用），第7个是逃跑者标记（提示框用）。
         local role, class, classLocalized, specLocalized, isLeader, name, isLeaver =
@@ -168,18 +153,15 @@ function FanList.GetMembers(activity)
             name = name,
             isLeaver = isLeaver and true or nil,
         } or false
-
         if not rows[i] then
             complete = false
         end
     end
-
     -- 受限场景（副本、战斗）里成员表是secret，读出来全是false，这种残缺结果别进缓存：
     -- 受限期间版本号不变，缓存会一直命中，离开受限后tooltip成员行还是空的，职业过滤也认不出职业。
     if complete then
         memberCache[activity] = { rosterVersion = rosterVersion, rows = rows, readAt = GetTime(), nameTries = 0 }
     end
-
     return rows
 end
 
@@ -191,23 +173,18 @@ local NAME_RETRY_MAX = 3
 
 local function FillMissingNames(activity, rows)
     local cached = memberCache[activity]
-
     if not cached or cached.rows ~= rows or cached.nameTries >= NAME_RETRY_MAX or cached.readAt == GetTime() then
         return
     end
-
     local resultID = activity.GetID and activity:GetID()
     if not resultID then return end
     local svc
     local missing = false
-
     for i = 1, #rows do
         local row = rows[i]
-
         if type(row) == 'table' and row.name == nil then
             svc = svc or GetLfgService()
             local _, _, _, _, _, name = svc:GetSearchResultMemberInfo(resultID, i)
-
             if name then
                 row.name = name
             else
@@ -215,7 +192,6 @@ local function FillMissingNames(activity, rows)
             end
         end
     end
-
     -- 一个都不缺就不算一次，以后也不用再扫；还缺才记次数。
     if svc then
         cached.nameTries = missing and cached.nameTries + 1 or NAME_RETRY_MAX
@@ -231,7 +207,6 @@ function FanList.GetMemberNames(activity)
     if not rows then return nil end
     FillMissingNames(activity, rows)
     local names = {}
-
     for i = 1, #rows do
         local row = rows[i]
         -- 读不到的成员是false，跳过。
@@ -239,7 +214,6 @@ function FanList.GetMemberNames(activity)
             names[#names + 1] = row.name
         end
     end
-
     return names
 end
 
@@ -249,38 +223,28 @@ function FanList.GetFanNamesText(activity)
     local names = FanList.GetMemberNames(activity)
     local leader = activity and activity.GetLeader and activity:GetLeader()
     local hit, seen
-
     local function add(full, nameOnly)
-
         if type(full) ~= 'string' or full == '' then
             return
         end
-
         local matched = nameOnly and FanList.IsFanName(full) or FanList.IsFan(full)
-
         if not matched then
             return
         end
-
         local dash = full:find('-', 1, true)
         local short = dash and full:sub(1, dash - 1) or full
         seen = seen or {}
-
         if seen[short] then
             return
         end
-
         seen[short] = true
         hit = hit and (hit .. ', ' .. short) or short
     end
-
     if names then
         for i = 1, #names do
             add(names[i], true)
         end
     end
-
     add(leader)
-
     return hit
 end

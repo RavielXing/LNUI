@@ -1,17 +1,28 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
+
+
 local GetGlobalObject = API.GetGlobalObject;
 local Database_DecorAchievement = addon.Housing.Database.DecorAchievement;
+
+
 local SharedAchievementLinkScripts = {};
 addon.SharedAchievementLinkScripts = SharedAchievementLinkScripts;
+
+
 local strtrim = strtrim;
 local match = string.match;
+
+
 local MODULE_ENABLED;
 local MountXAchievement = {};
+
+
 local LABEL = "Achievement:";
-do
+do  --Localize Match Format
 	local locale = GetLocale() or "enUS";
+
 	local allLabelText = {
 		enUS = "Achievement:",
 		deDE = "Erfolg:",
@@ -33,18 +44,17 @@ do
 	allLabelText = nil;
 end
 
-local Cache = {};
+
+local Cache = {};   --MountXAchievement
 do
 	Cache.mountAchvSource = {};
 
 	function Cache:Load()
-
 		if PlumberStorage and not PlumberStorage.MountXAchievement then
 			PlumberStorage.MountXAchievement = {};
 		end
 
 		self.mountAchvSource = PlumberStorage.MountXAchievement or {};
-
 		for mountID, achievementID in pairs(self.mountAchvSource) do
 			MountXAchievement[mountID] = achievementID;
 		end
@@ -54,10 +64,12 @@ do
 		self.mountAchvSource[mountID] = achievementID;
 	end
 
+
 	addon.CallbackRegistry:Register("DBLoaded", function()
 		Cache:Load()
 	end);
 end
+
 
 local function TrackAchievement(achievementID, state)
 	local _, _, _, completed = GetAchievementInfo(achievementID);
@@ -78,15 +90,14 @@ local function ToggleTrackingAchievement(achievementID)
 	local newState = not C_ContentTracking.IsTracking(Enum.ContentTrackingType.Achievement, achievementID);
 	TrackAchievement(achievementID, newState);
 end
-do
-	local function OnHyperlinkClick(self, link, text, button, fontString, left, bottom, width, height)
 
+
+do  --SharedAchievementLinkScripts
+	local function OnHyperlinkClick(self, link, text, button, fontString, left, bottom, width, height)
 		if button == "RightButton" then
 			local achievementID = match(link, "achievement:(%d+)");
-
 			if achievementID then
 				local closedFrameName;
-
 				if MountJournal and MountJournal:IsVisible() then
 					closedFrameName = COLLECTIONS;
 				elseif HousingDashboardFrame and HousingDashboardFrame:IsVisible() then
@@ -108,10 +119,8 @@ do
 						},
 						{type = "Button", name = OBJECTIVES_VIEW_ACHIEVEMENT.." "..closedFrameName,
 							OnClick = function()
-
 								if not InCombatLockdown() then
 									local OpenToAchievement = ShowAchievementFrameForAchievement or OpenAchievementFrameToAchievement;
-
 									if OpenToAchievement then
 										OpenToAchievement(achievementID);
 									end
@@ -148,27 +157,25 @@ do
 				local menu = addon.API.ShowBlizzardMenu(self, ContextMenu);
 				menu:ClearAllPoints();
 				menu:SetPoint("TOPLEFT", fontString, "TOPLEFT", left + width, bottom);
+
 				GameTooltip:Hide();
 
 				return
 			end
 		end
 
-		local currencyID = match(link, "currency:(%d+)");
 
+		local currencyID = match(link, "currency:(%d+)");
 		if currencyID then
 			link = C_CurrencyInfo.GetCurrencyLink(currencyID);
 			HandleModifiedItemClick(link);
-
 			return
 		end
 
 		if IsModifiedClick("QUESTWATCHTOGGLE") and GetCurrentKeyBoardFocus() == nil then
 			local achievementID = match(link, "achievement:(%d+)");
-
 			if achievementID then
 				ToggleTrackingAchievement(achievementID);
-
 				return
 			end
 		end
@@ -185,54 +192,54 @@ do
 	end
 
 	local function OnHyperlinkLeave(self)
-
 		if self.tooltipFrame then
 			self.tooltipFrame:Hide();
 		end
-
 		GameTooltip:Hide();
 	end
+
 
 	SharedAchievementLinkScripts.OnHyperlinkClick = OnHyperlinkClick;
 	SharedAchievementLinkScripts.OnHyperlinkEnter = OnHyperlinkEnter;
 	SharedAchievementLinkScripts.OnHyperlinkLeave = OnHyperlinkLeave;
 end
 
+
 local function GetAchievementNameFromText(sourceText)
 	local name = match(sourceText, LABEL.."%s*|r([^|]+)");
-
 	if not name then
 		name = match(sourceText, LABEL.."|r ([^|]+)");
 	end
-
 	if name and name ~= "" then
 		name = strtrim(name);
-
 		return name;
 	end
 end
 
+
 local function ModifyMountSourceText()
 	local mountID = MountJournal.selectedMountID;
 	if not mountID then return end;
-	local achievementID = MountXAchievement[mountID];
 
+	local achievementID = MountXAchievement[mountID];
 	if achievementID and achievementID ~= 0 then
 		Cache:StoreMountData(mountID, achievementID);
+
 		local _, name = GetAchievementInfo(achievementID);
 		name = string.gsub(name, "%-", "%%-");
 		name = string.gsub(name, "%!", "%%!");
 		name = string.gsub(name, "%(", "%%(");
 		name = string.gsub(name, "%)", "%%)");
+
 		local fontString = API.GetGlobalObject("MountJournal.MountDisplay.InfoButton.Source");
 		local _, _, text = C_MountJournal.GetMountInfoExtraByID(mountID);
 		local count = 0;
 		local link = GetAchievementLink(achievementID);
+
 		text, count = string.gsub(text, name, link);
 
 		if count == 0 then
 			local overrideName = GetAchievementNameFromText(text);
-
 			if overrideName then
 				text, count = string.gsub(text, overrideName, link);
 			end
@@ -244,15 +251,15 @@ local function ModifyMountSourceText()
 	end
 end
 
+
 local EL = CreateFrame("Frame");
-do
+do  --Achievement Search Event Listener
 	function EL:OnAchievementSearchStart(mountID)
 		self.storedTable = MountXAchievement;
 		self.storedKey = mountID;
 		self.t = 0;
 		self:SetScript("OnUpdate", self.OnUpdate);
 		self:RegisterEvent("ACHIEVEMENT_SEARCH_UPDATED");
-
 		if self.t then
 			self:SetScript("OnEvent", self.OnEvent);
 		end
@@ -260,7 +267,6 @@ do
 
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
-
 		if self.t > 0.2 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -275,6 +281,7 @@ do
 		if n > 0 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
+
 			local achievementID = GetFilteredAchievementID(1);
 
 			if self.storedTable and self.storedKey then
@@ -288,8 +295,9 @@ do
 	end
 end
 
+
 local Blizzard_Collections_OnLoad;
-do
+do  --MountJournal
 	local function Callback_UpdateMountDisplay()
 		local mountID = MountJournal.selectedMountID;
 		if not mountID then return end;
@@ -298,7 +306,6 @@ do
 			MountXAchievement[mountID] = 0;
 			local _, _, sourceText = C_MountJournal.GetMountInfoExtraByID(mountID);
 			local name = GetAchievementNameFromText(sourceText);
-
 			if name then
 				EL:OnAchievementSearchStart(mountID);
 				SetAchievementSearchString(name);
@@ -308,6 +315,7 @@ do
 		ModifyMountSourceText();
 	end
 
+
 	local function ModifyMountJournalSource()
 		local InfoButton = API.GetGlobalObject("MountJournal.MountDisplay.InfoButton");
 
@@ -316,10 +324,13 @@ do
 		end
 
 		hooksecurefunc("MountJournal_UpdateMountDisplay", Callback_UpdateMountDisplay);
+
 		InfoButton:SetScript("OnHyperlinkClick", SharedAchievementLinkScripts.OnHyperlinkClick);
 		InfoButton:SetScript("OnHyperlinkEnter", SharedAchievementLinkScripts.OnHyperlinkEnter);
 		InfoButton:SetScript("OnHyperlinkLeave", SharedAchievementLinkScripts.OnHyperlinkLeave);
+
 		SetAchievementSearchString("");
+
 		C_Timer.After(0.2, function()
 			Callback_UpdateMountDisplay();
 		end);
@@ -330,12 +341,12 @@ do
 	end
 end
 
+
 local Blizzard_HousingDashboard_OnLoad;
-do
+do  --Decor Catalog
 	local TextContainerHooked = false;
 
 	local function MakeSourceInteractable()
-
 		if not TextContainerHooked then
 			TextContainerHooked = true;
 			local TextContainer = GetGlobalObject("HousingDashboardFrame.CatalogContent.PreviewFrame.TextContainer");
@@ -348,28 +359,32 @@ do
 
 	local function ModifySourceInfo(catalogEntryInfo)
 		if not catalogEntryInfo.sourceText then return end;
-		local decorID = catalogEntryInfo.entryID.recordID;
 
+		local decorID = catalogEntryInfo.entryID.recordID;
 		if Database_DecorAchievement[decorID] then
 			local achievementID = Database_DecorAchievement[decorID][2];
 			local _, name = GetAchievementInfo(achievementID);
 			local link = GetAchievementLink(achievementID);
+
 			name = string.gsub(name, "%-", "%%-");
 			name = string.gsub(name, "%!", "%%!");
 			name = string.gsub(name, "%(", "%%(");
 			name = string.gsub(name, "%)", "%%)");
+
 			local sourceText = string.gsub(catalogEntryInfo.sourceText, name, link);
 			local TextContainer = GetGlobalObject("HousingDashboardFrame.CatalogContent.PreviewFrame.TextContainer");
+
 			TextContainer.SourceInfo:SetText(sourceText);
+			--TextContainer:Layout();
 		end
 	end
+
 
 	local function ModifyTextContainer(previewFrame)
 		MakeSourceInteractable();
 
 		if previewFrame.PreviewCatalogEntryInfo then
 			hooksecurefunc(previewFrame, "PreviewCatalogEntryInfo", function(_, catalogEntryInfo)
-
 				if MODULE_ENABLED then
 					ModifySourceInfo(catalogEntryInfo);
 				end
@@ -388,24 +403,23 @@ do
 	end
 end
 
+
 local BlizzardAddOns = {
 	{frameName = "HousingDashboardFrame", callback = Blizzard_HousingDashboard_OnLoad},
 	{frameName = "MountJournal", callback = Blizzard_Collections_OnLoad},
 };
+
 do
 	local function EnableModule(state)
-
 		if state then
 			for _, v in ipairs(BlizzardAddOns) do
 				addon.BlizzardFrameUtil:AddFrameModifier(v.frameName, v.callback);
 			end
-
 			MODULE_ENABLED = true;
 		else
 			for _, v in ipairs(BlizzardAddOns) do
 				addon.BlizzardFrameUtil:RemoveFrameModifier(v.frameName, v.callback);
 			end
-
 			MODULE_ENABLED = false;
 		end
 	end
@@ -425,5 +439,6 @@ do
 			"Housing",
 		},
 	};
+
 	addon.ControlCenter:AddModule(moduleData);
 end
