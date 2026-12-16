@@ -46,7 +46,17 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月13日更新内容][635版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月17日更新内容][636版]：|r
+1.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7.3
+2.Cell团队框架(Cell)升级到333_MiliUI
+3.冷却管理器(Coolinator)升级到198
+4.全职业天赋汇总(MurlokExport) 升级到20261214.122036
+5.大米路线规划(MythicDungeonTools)升级到6.3.37
+6.任务导航线(WaypointUI)升级到1.7.7
+7.老农工具箱(LNui)升级到20261216
+8.库文件(!!!Libs)升级到20261216
+
+|cff19CCF9[2026年12月13日更新内容][635版]：|r
 1.老农工具箱(LNui)升级到20261213
 |cff959697  -- 新增大秘境赛季统计面板(复刻 Exwind 大米面板)；点击头像切换查看其他角色|r
 2.集合石(MeetingStoneFoehn)升级到2.4.0

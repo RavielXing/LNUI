@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.Message(text)
@@ -26,6 +27,7 @@ do
 
   local AddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 
+  -- Necessary because cannot nest EventUtil.ContinueOnAddOnLoaded
   function addonTable.Utilities.OnAddonLoaded(addonName, callback)
     if select(2, AddOnLoaded(addonName)) then
       xpcall(callback, CallErrorHandler)
@@ -183,24 +185,14 @@ else
   addonTable.Utilities.SetCVar = C_CVar.SetCVar
 end
 
-if addonTable.Constants.IsMidnightNext then
-  function addonTable.Utilities.GetSV(key)
-    return addonTable[key]
-  end
+function addonTable.Utilities.GetSV(key)
+  return addonTable[key] or _G[key]
+end
 
-  function addonTable.Utilities.SetSV(key, data)
+function addonTable.Utilities.SetSV(key, data)
+  if addonTable[key] then
     addonTable[key] = data
-  end
-else
-  function addonTable.Utilities.GetSV(key)
-    return addonTable[key] or _G[key]
-  end
-
-  function addonTable.Utilities.SetSV(key, data)
-    if addonTable[key] then
-      addonTable[key] = data
-    else
-      _G[key] = data
-    end
+  else
+    _G[key] = data
   end
 end

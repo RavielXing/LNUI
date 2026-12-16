@@ -7,20 +7,24 @@ local UIAnim = env.modules:Import("packages\\ui-anim")
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonInput = env.modules:New("packages\\uic-common\\input")
+
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
+
 local UIDEF = {
     UIInput          = UICCommonPreload.ATLAS{ inset = 10, scale = 0.7, left = 7 / 1024, right = 100 / 1024, top = 242 / 512, bottom = 283 / 512 },
     UIInput_Disabled = UICCommonPreload.ATLAS{ inset = 10, scale = 0.7, left = 106 / 1024, right = 199 / 1024, top = 242 / 512, bottom = 283 / 512 },
     UIInputCaret     = UIKit.Define.Texture{ path = Path.Root .. "\\Art\\Primitives\\Box" }
 }
-do
+
+do --Input
     local TEXT_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
     local CARET_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
     local PLACEHOLDER_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.5 }
     local HIGHLIGHT_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.375 }
     local INPUT_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 17.5 }
     local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = 0 }
+
     local InputMixin = CreateFromMixins(UICSharedMixin.InputMixin)
 
     function InputMixin:GetInput()
@@ -29,6 +33,7 @@ do
 
     function InputMixin:OnLoad()
         self:InitInput()
+
         self:RegisterMouseEventsWithComponents(self.HitRect, self.Input)
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookEnableChange(self.UpdateAnimation)
@@ -78,6 +83,7 @@ do
                     :size(UIKit.UI.FILL)
                     :_excludeFromCalculations()
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
                 Frame(name .. ".Background")
                     :id("Background", id)
                     :frameLevel(1)
@@ -85,6 +91,7 @@ do
                     :background(UIDEF.UIInput)
                     :_excludeFromCalculations()
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
                 Input(name .. ".Input", {
                     Frame(name .. ".Caret")
                         :id("Caret", id)
@@ -111,10 +118,12 @@ do
             })
             :enableMouse(true)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
         frame.HitRect = UIKit.GetElementById("HitRect", id)
         frame.Background = UIKit.GetElementById("Background", id)
         frame.Input = UIKit.GetElementById("Input", id)
         frame.Caret = UIKit.GetElementById("Caret", id)
+
         Mixin(frame, InputMixin)
         frame:OnLoad()
 

@@ -1,13 +1,24 @@
+--[[-----------------------------------------------------------------------------
+EditBox Widget
+-------------------------------------------------------------------------------]]
 local Type, Version = "EditBox", 30
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
+
+-- Lua APIs
 local tostring, pairs = tostring, pairs
+
+-- WoW APIs
 local PlaySound = PlaySound
 local GetCursorInfo, ClearCursor = GetCursorInfo, ClearCursor
 local CreateFrame, UIParent = CreateFrame, UIParent
 local _G = _G
 
+--[[-----------------------------------------------------------------------------
+Support functions
+-------------------------------------------------------------------------------]]
 if not AceGUIEditBoxInsertLink then
+	-- upgradeable hook
 	if ChatFrameUtil and ChatFrameUtil.InsertLink then
 		hooksecurefunc(ChatFrameUtil, "InsertLink", function(...) return _G.AceGUIEditBoxInsertLink(...) end)
 	elseif ChatEdit_InsertLink then
@@ -16,20 +27,16 @@ if not AceGUIEditBoxInsertLink then
 end
 
 function _G.AceGUIEditBoxInsertLink(text)
-
 	for i = 1, AceGUI:GetWidgetCount(Type) do
 		local editbox = _G["AceGUI-3.0EditBox"..i]
-
 		if editbox and editbox:IsVisible() and editbox:HasFocus() then
 			editbox:Insert(text)
-
 			return true
 		end
 	end
 end
 
 local function ShowButton(self)
-
 	if not self.disablebutton then
 		self.button:Show()
 		self.editbox:SetTextInsets(0, 20, 3, 3)
@@ -41,6 +48,9 @@ local function HideButton(self)
 	self.editbox:SetTextInsets(0, 0, 3, 3)
 end
 
+--[[-----------------------------------------------------------------------------
+Scripts
+-------------------------------------------------------------------------------]]
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
 end
@@ -60,18 +70,14 @@ end
 
 local function EditBox_OnEnterPressed(frame)
 	local self = frame.obj
-
 	if self.readOnly then
 		frame:ClearFocus()
-
 		return
 	end
-
 	local value = frame:GetText()
 	local cancel = self:Fire("OnEnterPressed", value)
-
 	if not cancel then
-		PlaySound(856)
+		PlaySound(856) -- SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
 		HideButton(self)
 	end
 end
@@ -81,7 +87,6 @@ local function EditBox_OnReceiveDrag(frame)
 	if self.readOnly then return end
 	local type, id, info, extra = GetCursorInfo()
 	local name
-
 	if type == "item" then
 		name = info
 	elseif type == "spell" then
@@ -93,7 +98,6 @@ local function EditBox_OnReceiveDrag(frame)
 	elseif type == "macro" then
 		name = GetMacroInfo(id)
 	end
-
 	if name then
 		self:SetText(name)
 		self:Fire("OnEnterPressed", name)
@@ -106,15 +110,12 @@ end
 local function EditBox_OnTextChanged(frame)
 	local self = frame.obj
 	local value = frame:GetText()
-
 	if tostring(value) ~= tostring(self.lasttext) then
 		if self.readOnly then
 			frame:SetText(self.lasttext or "")
 			frame:HighlightText()
-
 			return
 		end
-
 		self:Fire("OnTextChanged", value)
 		self.lasttext = value
 		ShowButton(self)
@@ -123,7 +124,6 @@ end
 
 local function EditBox_OnFocusGained(frame)
 	AceGUI:SetFocus(frame.obj)
-
 	if frame.obj.readOnly then
 		frame:HighlightText()
 	end
@@ -135,8 +135,12 @@ local function Button_OnClick(frame)
 	EditBox_OnEnterPressed(editbox)
 end
 
+--[[-----------------------------------------------------------------------------
+Methods
+-------------------------------------------------------------------------------]]
 local methods = {
 	["OnAcquire"] = function(self)
+		-- height is controlled by SetLabel
 		self.readOnly = nil
 		self:SetWidth(200)
 		self:SetDisabled(false)
@@ -152,7 +156,6 @@ local methods = {
 
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
-
 		if disabled then
 			self.editbox:EnableMouse(false)
 			self.editbox:ClearFocus()
@@ -177,7 +180,6 @@ local methods = {
 	end,
 
 	["SetLabel"] = function(self, text)
-
 		if text and text ~= "" then
 			self.label:SetText(text)
 			self.label:Show()
@@ -195,7 +197,6 @@ local methods = {
 
 	["DisableButton"] = function(self, disabled)
 		self.disablebutton = disabled
-
 		if disabled then
 			HideButton(self)
 		end
@@ -203,7 +204,6 @@ local methods = {
 
 	["SetReadOnly"] = function(self, readOnly)
 		self.readOnly = readOnly and true or nil
-
 		if readOnly then
 			self:DisableButton(true)
 		end
@@ -220,7 +220,6 @@ local methods = {
 
 	["SetFocus"] = function(self)
 		self.editbox:SetFocus()
-
 		if not self.frame:IsShown() then
 			self.frame:SetScript("OnShow", Frame_OnShowFocus)
 		end
@@ -231,10 +230,14 @@ local methods = {
 	end
 }
 
+--[[-----------------------------------------------------------------------------
+Constructor
+-------------------------------------------------------------------------------]]
 local function Constructor()
 	local num  = AceGUI:GetNextWidgetNum(Type)
 	local frame = CreateFrame("Frame", nil, UIParent)
 	frame:Hide()
+
 	local editbox = CreateFrame("EditBox", "AceGUI-3.0EditBox"..num, frame, "InputBoxTemplate")
 	editbox:SetAutoFocus(false)
 	editbox:SetFontObject(ChatFontNormal)
@@ -251,11 +254,13 @@ local function Constructor()
 	editbox:SetPoint("BOTTOMLEFT", 6, 0)
 	editbox:SetPoint("BOTTOMRIGHT")
 	editbox:SetHeight(19)
+
 	local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	label:SetPoint("TOPLEFT", 0, -2)
 	label:SetPoint("TOPRIGHT", 0, -2)
 	label:SetJustifyH("LEFT")
 	label:SetHeight(18)
+
 	local button = CreateFrame("Button", nil, editbox, "UIPanelButtonTemplate")
 	button:SetWidth(40)
 	button:SetHeight(20)
@@ -263,6 +268,7 @@ local function Constructor()
 	button:SetText(OKAY)
 	button:SetScript("OnClick", Button_OnClick)
 	button:Hide()
+
 	local widget = {
 		alignoffset = 30,
 		editbox     = editbox,
@@ -271,11 +277,9 @@ local function Constructor()
 		frame       = frame,
 		type        = Type
 	}
-
 	for method, func in pairs(methods) do
 		widget[method] = func
 	end
-
 	editbox.obj, button.obj = widget, widget
 
 	return AceGUI:RegisterAsWidget(widget)

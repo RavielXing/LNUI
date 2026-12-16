@@ -21,6 +21,7 @@ function BackportedScrollBoxSelectorMixin:Init()
 	end
 
 	local templateType, buttonTemplate = self:GetButtonTemplate();
+	--view:SetElementInitializer(buttonTemplate, InitializeGridSelectorScrollButton); this is the original, this results in CreateFrame("Buttontemplate") which is not what we watned
 	view:SetElementInitializer(templateType, buttonTemplate, InitializeGridSelectorScrollButton);
 
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view);

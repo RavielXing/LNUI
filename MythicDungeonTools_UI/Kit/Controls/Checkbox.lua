@@ -1,6 +1,8 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
+
+-- MethodInternal's checkbox: a square box whose border lights up on hover or when checked, filled with a solid square.
 local BOX = 18
 local FILL = 10
 local DISABLED_ALPHA = 0.5
@@ -14,7 +16,6 @@ end
 
 local function applyLabel(self)
   local props = self.kitProps
-
   if props.userText then
     Fonts.SetUserText(self.kitLabel, props.label or "", "body")
   else
@@ -23,9 +24,16 @@ local function applyLabel(self)
   end
 end
 
+---@class MDT.UI.CheckboxSpec : MDT.UI.CommonSpec
+---@field label string?
+---@field userText boolean? a route name or other user-authored label: swaps to a fallback font when the client font lacks the glyphs
+---@field value boolean?
+---@field disabled boolean?
+---@field onChange fun(value: boolean, self: MDT.UI.Control)?
+---@class MDT.UI.CheckboxMethods : MDT.UI.Control
 local Methods = {}
-
 function Methods:GetValue() return self.kitProps.value end
+
 UI.Define({
   name = "Checkbox", frameType = "Button", mixins = { Methods },
   props = {
@@ -62,12 +70,10 @@ UI.Define({
       button:Emit("onChange", value, button)
     end)
   end,
-
   Measure = function(self, availW)
     local labelLeft = BOX + Theme.Space("sm")
     local labelWidth = math.max(1, math.min(math.ceil(self.kitLabel:GetUnboundedStringWidth()), availW - labelLeft))
     self.kitLabel:SetWidth(labelWidth)
-
     return labelLeft + labelWidth, math.max(Theme.Size("sm"), math.ceil(self.kitLabel:GetStringHeight()))
   end,
 })

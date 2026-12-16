@@ -5,21 +5,23 @@ local Settings_Preload = env.modules:Import("@\\Settings\\Preload")
 local Settings_Constructor = env.modules:Await("@\\Settings\\Constructor")
 local Settings_Schema = env.modules:Await("@\\Settings\\Schema")
 local Setting = env.modules:New("@\\Settings")
+
 local SettingFrame = _G[Settings_Preload.FRAME_NAME]
 local SettingsCanvas = SettingsPanel.Container.SettingsCanvas
 local IsAddonLoaded = C_AddOns.IsAddOnLoaded
+
+
+
 local isElvUILoaded = false
 local selectedTabIndex = nil
 local categoryId = nil
 
 local function GetSelectedTabFrame()
     if not selectedTabIndex then return end
-
     return Settings_Constructor.Tabs[selectedTabIndex]
 end
 
 local function GetFirstVisibleTabIndex()
-
     for i = 1, #Settings_Constructor.TabButtons do
         if Settings_Constructor.TabButtons[i]:IsShown() then
             return i
@@ -29,18 +31,18 @@ end
 
 function Setting:OpenTabByIndex(index)
     local requestedTabButton = Settings_Constructor.TabButtons[index]
-
     if not requestedTabButton or not requestedTabButton:IsShown() then
         index = GetFirstVisibleTabIndex()
     end
-
     if not index then return end
+
     selectedTabIndex = index
 
     for i = 1, #Settings_Constructor.Tabs do
         local tab = Settings_Constructor.Tabs[i]
         local tabButton = Settings_Constructor.TabButtons[i]
         local isSelected = i == index
+
         if isSelected and not tab:IsShown() then tab:PlayIntro() end
         tab:SetShown(isSelected)
         tabButton:SetSelected(isSelected)
@@ -54,6 +56,8 @@ function Setting:OpenTabByIndex(index)
     end
 end
 
+
+
 local SettingFrameAnchor = CreateFrame("Frame", nil, UIParent)
 local SettingFrameInset = 8
 local isInitialized = false
@@ -66,17 +70,21 @@ end
 local function SetupSettingUI()
     Settings_Constructor:SetBuildTargetFrame(SettingFrame.Content.Container)
     Settings_Constructor:Build(Settings_Schema.SCHEMA, Settings_Schema.BINDING_BUTTON_OPTIONS)
+
     SettingFrame:SetParent(SettingFrameAnchor)
     SettingFrame:SetPoint("CENTER", SettingFrameAnchor)
     SettingFrame:SetSize(SettingFrameAnchor:GetSize())
     SettingFrame:_Render()
+
     Setting:OpenTabByIndex(1)
 end
 
+
+
 local function OnShow(self)
     if not isElvUILoaded then isElvUILoaded = IsAddonLoaded("ElvUI") end
-    SettingFrameAnchor:ClearAllPoints()
 
+    SettingFrameAnchor:ClearAllPoints()
     if isElvUILoaded then
         SettingFrameAnchor:SetAllPoints(SettingsCanvas)
     else
@@ -85,7 +93,6 @@ local function OnShow(self)
     end
 
     SettingFrame:Show()
-
     if not isInitialized then
         SetupSettingUI()
         isInitialized = true
@@ -97,7 +104,6 @@ local function OnHide(self)
 end
 
 local function RenderUI()
-
     if SettingFrame:IsShown() and isInitialized then
         SettingFrame:_Render()
 
@@ -106,7 +112,6 @@ local function RenderUI()
         end
 
         local currentTab = GetSelectedTabFrame()
-
         if currentTab then
             currentTab.hasRendered = true
             currentTab:_Render()
@@ -119,12 +124,14 @@ SettingFrameAnchor:HookScript("OnHide", OnHide)
 CallbackRegistry.Add("WoWClient.OnUIScaleChanged", RenderUI)
 SavedVariables.OnChange(Settings_Preload.DB_GLOBAL_NAME, "fontPath", RenderUI, 10)
 
+
+
 local function OnAddonLoaded()
     SettingFrameAnchor:Hide()
     SettingFrame:Hide()
+
     local category = Settings.RegisterCanvasLayoutCategory(SettingFrameAnchor, Settings_Preload.NAME)
     Settings.RegisterAddOnCategory(category)
     categoryId = category:GetID()
 end
-
 CallbackRegistry.Add("Preload.AddonReady", OnAddonLoaded)

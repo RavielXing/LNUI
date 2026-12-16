@@ -1,7 +1,9 @@
 local env = select(2, ...)
 local CallbackRegistry = env.modules:New("packages\\callback-registry")
+
 local tinsert = table.insert
 local floor = math.floor
+
 local db = {}
 
 local function insertCallback(callbacks, entry)
@@ -9,7 +11,6 @@ local function insertCallback(callbacks, entry)
 
     while low <= high do
         local mid = floor((low + high) * 0.5)
-
         if entry.priority < callbacks[mid].priority then
             high = mid - 1
         else
@@ -22,7 +23,6 @@ end
 
 function CallbackRegistry.Add(id, func, priority)
     local callbacks = db[id]
-
     if not callbacks then
         callbacks = {}
         db[id] = callbacks

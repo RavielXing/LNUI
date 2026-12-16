@@ -1653,6 +1653,22 @@ local function IsFrameShown(frame)
 	return shown
 end
 
+-- 关掉对话框的统一出口：复选框挂在 UIParent 上，不会跟着 QuestFrame/GossipFrame 自动隐藏，
+-- 事件、框体 OnHide、轮询三条路径都从这里收，任何一条漏掉都不会把“忽略这个 NPC”留在屏幕上
+local questFrameShown, gossipFrameShown
+
+local function HideIgnoreForFrame(frameKey)
+	AutoTurnIn.allowed = nil
+	AutoTurnIn:HideIgnoreButton(frameKey)
+	AutoTurnIn:HideHintTooltip()
+
+	if frameKey == "quest" then
+		questFrameShown = false
+	else
+		gossipFrameShown = false
+	end
+end
+
 -- 事件驱动：任务详情/对话界面一打开就把复选框贴上去，显隐读成 secret 时也能正常出现
 local ignoreEventWatcher = CreateFrame("Frame")
 ignoreEventWatcher:RegisterEvent("QUEST_GREETING")
@@ -1666,10 +1682,8 @@ ignoreEventWatcher:RegisterEvent("QUEST_FINISHED")
 ignoreEventWatcher:SetScript("OnEvent", function(_, event)
 
 	if event == "GOSSIP_CLOSED" or event == "QUEST_FINISHED" then
-		AutoTurnIn.allowed = nil
-		AutoTurnIn:HideIgnoreButton("quest")
-		AutoTurnIn:HideIgnoreButton("gossip")
-		AutoTurnIn:HideHintTooltip()
+		HideIgnoreForFrame("quest")
+		HideIgnoreForFrame("gossip")
 
 		return
 	end
@@ -1683,24 +1697,64 @@ ignoreEventWatcher:SetScript("OnEvent", function(_, event)
 	AutoTurnIn:ShowIgnoreButton("quest")
 end)
 
--- 轮询只做兜底同步（补漏关框体事件），读不出显隐就跳过，不影响事件那条路径
+-- 框体真隐藏时引擎一定会走 OnHide：哪怕同一刻显隐读成 secret（战斗/受限上下文）或者
+-- GOSSIP_CLOSED/QUEST_FINISHED 没送到，这里也能把复选框收掉；随后框体又显示回来
+-- （详情→进度这类过渡），OnShow 再把复选框贴回去
+local function HookIgnoreFrame(frame, frameKey)
+
+	if not frame then
+		return
+	end
+
+	frame:HookScript("OnHide", function()
+		HideIgnoreForFrame(frameKey)
+	end)
+
+	frame:HookScript("OnShow", function()
+		if frameKey == "quest" then
+			questFrameShown = true
+		else
+			gossipFrameShown = true
+		end
+
+		AutoTurnIn:ShowIgnoreButton(frameKey)
+	end)
+end
+
+HookIgnoreFrame(QuestFrame, "quest")
+HookIgnoreFrame(GossipFrame, "gossip")
+
+-- 轮询只做兜底同步（补漏关框体事件和 OnHide），读不出显隐就改用 NPC 单位判断，不影响事件那条路径
 local frameWatcher = CreateFrame("Frame")
-local questFrameShown, gossipFrameShown
 local watchElapsed = 0
 
 local function SyncFrameState(frame, frameKey, lastShown)
 	local shown = IsFrameShown(frame)
 
-	if shown == nil or shown == lastShown then
+	if shown == nil then
+		-- 显隐读成 secret 时退回看 npc 单位：对话框彻底关了，npc 单位也一起没了，
+		-- 这时候还留着复选框就是“NPC 关了字还在”的那个偶发情况
+		local npcExists = UnitExists("npc")
+
+		if lastShown and not IsSecretValue(npcExists) and not npcExists then
+			HideIgnoreForFrame(frameKey)
+
+			return false
+		end
+
+		return lastShown
+	end
+
+	if shown == lastShown then
 		return lastShown
 	end
 
 	if shown then
 		AutoTurnIn:ShowIgnoreButton(frameKey)
-	else
-		AutoTurnIn.allowed = nil
-		AutoTurnIn:HideIgnoreButton(frameKey)
+		return shown
 	end
+
+	HideIgnoreForFrame(frameKey)
 
 	return shown
 end

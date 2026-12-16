@@ -1,6 +1,7 @@
 local env = select(2, ...)
 local Pool = env.modules:New("packages\\pool")
 
+
 local function Reserve(pool, capacity)
     pool.capacity = capacity or math.huge
 
@@ -8,7 +9,6 @@ local function Reserve(pool, capacity)
         for index = 1, pool.capacity do
             pool:Acquire()
         end
-
         pool:ReleaseAll()
     end
 end
@@ -17,25 +17,37 @@ local function GetObjectIsInvalidMsg(object, poolCollection)
     return string.format("Attempted to release inactive object '%s'", tostring(object))
 end
 
+
 local PoolBaseMixin = {}
 
 function PoolBaseMixin:Acquire()
-
     if self:GetNumActive() == self.capacity then
         return nil, false
     end
 
     local object = self:PopInactiveObject()
     local new = object == nil
-
     if new then
         object = self:CallCreate()
+
+        --[[
+                While pools don't necessarily need to only contain tables, support for other types
+                has not been tested, and therefore isn't allowed until we can justify a use for them.
+            ]]
         assert(type(object) == "table")
+
+        --[[
+                The reset function will error if forbidden actions are attempted insecurely,
+                particularly in scenarios involving forbidden and protected frames. If an error
+                is thrown, it will do so before we make any further modifications to this pool.
+
+                Note this does create a potential for a dangling frame or region, but that is less of a
+                concern than mutating the pool.
+            ]]
         self:CallReset(object, new)
     end
 
     self:AddObject(object)
-
     return object, new
 end
 
@@ -48,6 +60,7 @@ function PoolBaseMixin:Release(object, canFailToFindObject)
 
     if active then
         self:CallReset(object)
+
         self:ReclaimObject(object)
     end
 
@@ -55,11 +68,11 @@ function PoolBaseMixin:Release(object, canFailToFindObject)
 end
 
 function PoolBaseMixin:Dump()
-
     for index, object in self:EnumerateActive() do
         print(tostring(object))
     end
 end
+
 
 local PoolMixin = CreateFromMixins(PoolBaseMixin)
 
@@ -69,6 +82,7 @@ function PoolMixin:Init(createFunc, resetFunc, capacity)
     self.activeObjects = {}
     self.inactiveObjects = {}
     self.activeObjectCount = 0
+
     Reserve(self, capacity)
 end
 
@@ -78,6 +92,7 @@ function PoolMixin:CallReset(object, new)
 end
 
 function PoolMixin:CallCreate()
+    -- The pool argument 'self' is passed only for addons already reliant on it.
     return self.createFunc(self)
 end
 
@@ -98,7 +113,6 @@ function PoolMixin:ReclaimObject(object)
 end
 
 function PoolMixin:ReleaseAll()
-
     for object in pairs(self.activeObjects) do
         self:Release(object)
     end
@@ -120,9 +134,9 @@ function PoolMixin:GetNumActive()
     return self.activeObjectCount
 end
 
+
 function Pool.New(createFunc, resetFunc, capacity)
     local pool = CreateFromMixins(PoolMixin)
     pool:Init(createFunc, resetFunc, capacity)
-
     return pool
 end

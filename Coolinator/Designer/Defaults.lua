@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -125,7 +126,7 @@ local castBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"elapsed", "total"},
+    display = {"elapsed", "total"}, -- elapsed/remaining and total, with total being optional
   }
 }
 
@@ -148,7 +149,7 @@ local spellBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"},
+    display = {"remaining"}, -- elapsed/remaining and total, with total being optional
   }
 }
 
@@ -163,7 +164,7 @@ local auraStacksTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"},
+    display = {"remaining"}, -- elapsed/remaining and total, with total being optional
   }
 }
 
@@ -272,7 +273,7 @@ end
 local function GetAuraStackGroup(fill, empty)
   local pip = {
     kind = "bar",
-    resource = {kind = "auraStackPip", spellID = 0},
+    resource = {kind = "auraStackPip", spellID = 0, exact = false},
     width = 0.3,
     height = 0.8,
     scale = 1.5,
@@ -318,7 +319,7 @@ addonTable.Designer.Defaults = {
   AuraIcon = {
     kind = "icon",
     style = "blizzard",
-    resource = {kind = "aura", spellID = 0},
+    resource = {kind = "aura", spellID = 0, exact = false},
     index = 1,
     height = 1, scale = 1, alpha = 1,
     texts = iconTexts,
@@ -337,7 +338,7 @@ addonTable.Designer.Defaults = {
     kind = "icon",
     preset = "ACTION_BAR",
     style = "actionBarBlizzard",
-    resource = {kind = "aura", spellID = 0},
+    resource = {kind = "aura", spellID = 0, exact = false},
     index = 1,
     height = 1, scale = 1, alpha = 1,
     texts = actionBarTexts,
@@ -355,7 +356,7 @@ addonTable.Designer.Defaults = {
   AuraMissingIcon = {
     kind = "icon",
     style = "blizzard",
-    resource = {kind = "auraMissing", spellID = 0},
+    resource = {kind = "auraMissing", spellID = 0, exact = false},
     index = 1,
     height = 1, scale = 1, alpha = 1,
     swipeColor = GetColor("000000", 0.8),
@@ -427,13 +428,14 @@ addonTable.Designer.Defaults = {
   },
   AuraBar = {
     kind = "bar",
-    resource = {kind = "aura", spellID = 0},
+    resource = {kind = "aura", spellID = 0, exact = false},
     index = 1,
     width = 1,
     height = 1,
     scale = 1.5,
     layout = "horizontal",
     direction = "right",
+    progressStyle = "empty",
     icon = {show = true, position = "left"},
     alpha = 1,
     foreground = {
@@ -459,6 +461,7 @@ addonTable.Designer.Defaults = {
     scale = 1.5,
     layout = "horizontal",
     direction = "right",
+    progressStyle = "empty",
     icon = {show = true, position = "left"},
     alpha = 1,
     foreground = {
@@ -480,7 +483,7 @@ addonTable.Designer.Defaults = {
   AuraStackPips = GetAuraStackGroup(GetColor("00ff77"), GetColor("deffb3", 0.3)),
   AuraStacksBar = {
     kind = "bar",
-    resource = {kind = "auraStacks", spellID = 0},
+    resource = {kind = "auraStacks", spellID = 0, exact = false},
     index = 1,
     width = 1,
     height = 1,
@@ -539,7 +542,7 @@ addonTable.Designer.Defaults = {
     ["stagger"] = {
       kind = "bar",
       resource = {kind = "class", resource = "stagger", options = {multiplier = 1.5}},
-      width = 2,
+      width = 2, --0, -- widest of the entries just above or just below in the layout
       height = 0.65,
       scale = 1.5,
       alpha = 1,
@@ -585,6 +588,7 @@ addonTable.Designer.Defaults = {
     alpha = 1,
     hideDelay = 0.5,
     preset = "DEFAULT",
+    progressStyle = "fill",
     foreground = {
       asset = "MM: Fade Left",
       color = {r = 0, g = 1, b = 0},
@@ -621,6 +625,7 @@ addonTable.Designer.Defaults = {
     scale = 1.5,
     layout = "horizontal",
     direction = "right",
+    progressStyle = "fill",
     alpha = 1,
     foreground = {
       asset = "MM: Fade Bottom",

@@ -9,9 +9,12 @@ local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollContainer
 local UIAnim = env.modules:Import("packages\\ui-anim")
 local Waypoint_Preload = env.modules:Import("@\\Waypoint\\Preload")
 local Waypoint_Templates = env.modules:New("@\\Waypoint\\Templates")
+
 local Mixin = Mixin
-do
+
+do -- Pinpoint Arrow
     local ARROW_SIZE = 15
+
     local PinpointArrowMixin = {}
 
     function PinpointArrowMixin:Play()
@@ -43,12 +46,15 @@ do
             frame.Arrow1Texture:SetAlpha(0)
             frame.Arrow2Texture:SetAlpha(0)
             frame.Arrow3Texture:SetAlpha(0)
+
             Arrow1Intro:Play(frame.Arrow1Texture)
             Arrow1Translate:Play(frame.Arrow1Texture)
             Arrow1Outro:Play(frame.Arrow1Texture)
+
             Arrow2Intro:Play(frame.Arrow2Texture)
             Arrow2Translate:Play(frame.Arrow2Texture)
             Arrow2Outro:Play(frame.Arrow2Texture)
+
             Arrow3Intro:Play(frame.Arrow3Texture)
             Arrow3Translate:Play(frame.Arrow3Texture)
             Arrow3Outro:Play(frame.Arrow3Texture)
@@ -71,6 +77,7 @@ do
                         :id("Arrow1", id)
                         :size(ARROW_SIZE, ARROW_SIZE)
                         :frameLevel(1),
+
                     Frame(name .. "Arrow2", {
                         Frame(name .. "Arrow2Texture")
                             :id("Arrow2Texture", id)
@@ -83,6 +90,7 @@ do
                         :id("Arrow2", id)
                         :size(ARROW_SIZE, ARROW_SIZE)
                         :frameLevel(1),
+
                     Frame(name .. "Arrow3", {
                         Frame(name .. "Arrow3Texture")
                             :id("Arrow3Texture", id)
@@ -100,6 +108,7 @@ do
                     :size(UIKit.UI.FIT, UIKit.UI.FIT)
                     :layoutSpacing(-5)
             })
+
         frame.Arrow1 = UIKit.GetElementById("Arrow1", id)
         frame.Arrow2 = UIKit.GetElementById("Arrow2", id)
         frame.Arrow3 = UIKit.GetElementById("Arrow3", id)
@@ -109,23 +118,26 @@ do
         frame.Arrow1TextureBackground = frame.Arrow1Texture:GetTextureFrame()
         frame.Arrow2TextureBackground = frame.Arrow2Texture:GetTextureFrame()
         frame.Arrow3TextureBackground = frame.Arrow3Texture:GetTextureFrame()
-        Mixin(frame, PinpointArrowMixin)
 
+        Mixin(frame, PinpointArrowMixin)
         return frame
     end)
 end
-do
+
+do -- Context Icon
     local FOREGROUND_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 14 }
     local CONTENT_SIZE = UIKit.Define.Percentage{ value = 28 }
     local APPEARANCE_TEXTURE_MAP = {
         [env.Enum.ContextIconAppearance.Diamond] = Waypoint_Preload.UIDEF.UIContextIcon,
         [env.Enum.ContextIconAppearance.Circle] = Waypoint_Preload.UIDEF.UIContextIconCircle
     }
+
     local ContextIconMixin = {}
 
     function ContextIconMixin:OnLoad()
         self.tintColor = nil
         self:UpdateAppearance()
+
         SavedVariables.OnChange("WaypointDB_Global", "ContextIconAppearance", function() self:UpdateAppearance() end)
         CallbackRegistry.Add("Preload.DatabaseReady", function() self:UpdateAppearance() end)
     end
@@ -163,7 +175,6 @@ do
     end
 
     function ContextIconMixin:SetData(ContextIconTexture)
-
         if ContextIconTexture.type == "ATLAS" then
             self:SetAtlas(ContextIconTexture.path)
         else
@@ -187,12 +198,14 @@ do
                     :frameLevel(3)
                     :size(CONTENT_SIZE, CONTENT_SIZE)
             })
+
         frame.BackgroundFrame = UIKit.GetElementById("BackgroundFrame", id)
         frame.BackgroundTexture = frame.BackgroundFrame:GetTextureFrame()
         frame.ImageTexture = UIKit.GetElementById("Image", id):GetTextureFrame()
+
         Mixin(frame, ContextIconMixin)
         frame:OnLoad()
-
+        
         return frame
     end)
 end

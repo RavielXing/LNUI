@@ -1,33 +1,32 @@
 local env = select(2, ...)
 local Utils_LazyTable = env.modules:New("packages\\utils\\lazy-table")
+
 local rawset = rawset
 local rawget = rawget
 local setmetatable = setmetatable
+
 local prefixCache = setmetatable({}, {
     __index = function(self, name)
         local prefix = "LT_" .. name
         rawset(self, name, prefix)
-
         return prefix
     end
 })
+
 local indexKeyCache = {}
 
 local function GetIndexKey(prefix, index)
     local cache = indexKeyCache[prefix]
-
     if not cache then
         cache = {}
         indexKeyCache[prefix] = cache
     end
 
     local key = cache[index]
-
     if not key then
         key = prefix .. index
         cache[index] = key
     end
-
     return key
 end
 

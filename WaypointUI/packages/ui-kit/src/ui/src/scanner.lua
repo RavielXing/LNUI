@@ -3,11 +3,13 @@ local UIKit_Enum = env.modules:Import("packages\\ui-kit\\enum")
 local UIKit_Renderer = env.modules:Import("packages\\ui-kit\\renderer")
 local UIKit_Renderer_Cleaner = env.modules:Import("packages\\ui-kit\\renderer\\cleaner")
 local UIKit_UI_Scanner = env.modules:New("packages\\ui-kit\\ui\\scanner")
+
 local UpdateMode_None = UIKit_Enum.UpdateMode.None
 local UpdateMode_All = UIKit_Enum.UpdateMode.All
 local UpdateMode_UserUpdate = UIKit_Enum.UpdateMode.UserUpdate
 local UpdateMode_ExcludeVisibilityChanged = UIKit_Enum.UpdateMode.ExcludeVisibilityChanged
 local UpdateMode_ChildrenVisibilityChanged = UIKit_Enum.UpdateMode.ChildrenVisibilityChanged
+
 local BLOCK_VISIBILITY_MODE_LOOKUP = {
     [UpdateMode_None]                     = true,
     [UpdateMode_ExcludeVisibilityChanged] = true
@@ -25,7 +27,6 @@ local function OnVisibilityChanged(frame)
 
         if parentUpdateMode == UpdateMode_ChildrenVisibilityChanged then
             UIKit_UI_Scanner.ScanFrame(parentFrame)
-
             return
         end
 
@@ -72,7 +73,6 @@ function UIKit_UI_Scanner.SetupFrameRecursive(rootFrame)
 
     for i = 1, #childFrames do
         local childFrame = childFrames[i]
-
         if not childFrame.uk_flag_renderBreakpoint then
             SetupFrame(childFrame)
             UIKit_UI_Scanner.SetupFrameRecursive(childFrame)
@@ -80,7 +80,6 @@ function UIKit_UI_Scanner.SetupFrameRecursive(rootFrame)
     end
 
     local aliasRegistry = rootFrame.uk_aliasRegistry
-
     if aliasRegistry then
         for _, aliasFrame in pairs(aliasRegistry) do
             if aliasFrame.GetObjectType and aliasFrame:GetObjectType() == "Frame" then
@@ -92,14 +91,12 @@ function UIKit_UI_Scanner.SetupFrameRecursive(rootFrame)
 end
 
 function UIKit_UI_Scanner.ScanFrame(frame)
-
     if UIKit_Renderer.Cleaner.onCooldown or UIKit_Renderer_Cleaner.IsBatching() then
         return
     end
 
     local ukParent = frame.uk_parent
     local scanRoot = (ukParent and ukParent.uk_parent) or ukParent or frame
-
     if not scanRoot or scanRoot == UIParent then
         scanRoot = frame
     end
@@ -108,14 +105,12 @@ function UIKit_UI_Scanner.ScanFrame(frame)
 end
 
 function UIKit_UI_Scanner.ScanFrameFromEvent(frame)
-
     if frame.uk_flag_updateMode == UpdateMode_All then
         UIKit_UI_Scanner.ScanFrame(frame)
     end
 end
 
 function UIKit_UI_Scanner.ScanFrameFromUserUpdate(frame)
-
     if frame.uk_flag_updateMode == UpdateMode_UserUpdate then
         UIKit_UI_Scanner.ScanFrame(frame)
     end

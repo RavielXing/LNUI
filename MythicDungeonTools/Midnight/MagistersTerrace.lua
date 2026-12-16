@@ -11,16 +11,20 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2424, 2511, 2515, 2516, 2517, 2518, 2519, 2520 },
-  subzoneAreaIDs = { 16814 },
+  subzoneAreaIDs = { 16814 }, -- Magisters' Terrace
 })
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\MagistersTerrace' }
 }
+
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["MagistersTerrace"],
 }
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 585 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -49,6 +53,7 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Arcane Magister",

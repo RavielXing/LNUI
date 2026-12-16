@@ -10,18 +10,23 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Temple of Sethraliss",
   mapID = 250
 };
+
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 864, 1038, 1043 },
-  subzoneAreaIDs = { 8875 },
+  subzoneAreaIDs = { 8875 }, -- Skycallers' Spire
 })
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 687 }
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\TempleOfSethraliss' },
 }
+
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["Temple of Sethraliss"],
 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -32,6 +37,7 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Sandswept Hunter",

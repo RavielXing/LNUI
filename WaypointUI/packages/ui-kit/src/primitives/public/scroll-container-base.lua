@@ -1,22 +1,27 @@
 local env = select(2, ...)
 local UIKit_Primitives_ScrollBase = env.modules:New("packages\\ui-kit\\primitives\\scroll-container-base")
+
 local CreateFrame = CreateFrame
 local abs = math.abs
 local exp = math.exp
 local max = math.max
 local min = math.min
 local IsShiftKeyDown = IsShiftKeyDown
+
+
 local STOP_EPSILON = 0.05
 
 function UIKit_Primitives_ScrollBase.UpdateContentExtentEvents(container)
     local scrollFrame = container.__ScrollFrame
     local contentFrame = container.__ContentFrame
+
     local verticalScroll = scrollFrame:GetVerticalScroll()
     local horizontalScroll = scrollFrame:GetHorizontalScroll()
     local scrollFrameHeight = scrollFrame:GetHeight()
     local scrollFrameWidth = scrollFrame:GetWidth()
     local contentFrameHeight = contentFrame:GetHeight()
     local contentFrameWidth = contentFrame:GetWidth()
+
     local hasContentAbove = verticalScroll > 1
     local hasContentBelow = verticalScroll < contentFrameHeight - scrollFrameHeight - 1
     local hasContentLeft = horizontalScroll > 1
@@ -46,6 +51,7 @@ end
 function UIKit_Primitives_ScrollBase.MouseWheelHandler(scrollFrame, delta)
     local container = scrollFrame:GetParent()
     if not container then return end
+
     local useHorizontal = (IsShiftKeyDown() and container.__isHorizontal) or (not container.__isVertical and container.__isHorizontal)
 
     if useHorizontal then
@@ -56,6 +62,7 @@ function UIKit_Primitives_ScrollBase.MouseWheelHandler(scrollFrame, delta)
         container:SetVerticalScroll(currentScroll - container.__stepSize * delta)
     end
 end
+
 
 local ScrollContainerBaseMixin = {}
 UIKit_Primitives_ScrollBase.Mixin = ScrollContainerBaseMixin
@@ -93,7 +100,6 @@ end
 function ScrollContainerBaseMixin:HasContentBelow()
     local scrollFrame = self.__ScrollFrame
     local contentFrame = self.__ContentFrame
-
     return scrollFrame:GetVerticalScroll() < contentFrame:GetHeight() - scrollFrame:GetHeight() - 1
 end
 
@@ -104,7 +110,6 @@ end
 function ScrollContainerBaseMixin:HasContentRight()
     local scrollFrame = self.__ScrollFrame
     local contentFrame = self.__ContentFrame
-
     return scrollFrame:GetHorizontalScroll() < contentFrame:GetWidth() - scrollFrame:GetWidth() - 1
 end
 
@@ -121,6 +126,7 @@ local function SmoothOnUpdate(smoothFrame, elapsed)
     local container = smoothFrame.__container
     local scrollFrame = container.__ScrollFrame
     local interpolationFactor = 1 - exp(-container.__interpolateRatio * elapsed)
+
     local currentVertical = scrollFrame:GetVerticalScroll()
     local currentHorizontal = scrollFrame:GetHorizontalScroll()
     local targetVertical = container.__targetVertical
@@ -156,13 +162,11 @@ end
 
 local function StartSmoothScrolling(container)
     local smoothFrame = container.uk_smoothFrame
-
     if not smoothFrame then
         smoothFrame = CreateFrame("Frame", nil, container)
         smoothFrame.__container = container
         container.uk_smoothFrame = smoothFrame
     end
-
     if not smoothFrame:GetScript("OnUpdate") then
         smoothFrame:SetScript("OnUpdate", SmoothOnUpdate)
     end
@@ -170,7 +174,6 @@ end
 
 local function StopSmoothScrolling(container)
     local smoothFrame = container.uk_smoothFrame
-
     if smoothFrame then
         smoothFrame:SetScript("OnUpdate", nil)
     end
@@ -182,16 +185,15 @@ function ScrollContainerBaseMixin:SetSmoothScrolling(enabled, ratio)
 
     if not enabled then
         StopSmoothScrolling(self)
-
         return
     end
 
     local scrollFrame = self.__ScrollFrame
     self.__targetVertical = self.__targetVertical or scrollFrame:GetVerticalScroll()
     self.__targetHorizontal = self.__targetHorizontal or scrollFrame:GetHorizontalScroll()
+
     local deltaVertical = abs(self.__targetVertical - scrollFrame:GetVerticalScroll())
     local deltaHorizontal = abs(self.__targetHorizontal - scrollFrame:GetHorizontalScroll())
-
     if deltaVertical >= 1 or deltaHorizontal >= 1 then
         StartSmoothScrolling(self)
     end
@@ -203,7 +205,6 @@ local function ClampScrollValue(container, isVertical, value)
     local contentSize = isVertical and contentFrame:GetHeight() or contentFrame:GetWidth()
     local frameSize = isVertical and scrollFrame:GetHeight() or scrollFrame:GetWidth()
     local maxScrollValue = max(0, contentSize - frameSize)
-
     return min(maxScrollValue, max(0, value))
 end
 
@@ -219,7 +220,6 @@ local function SetScrollInternal(container, isVertical, value, instant)
         end
 
         local currentScroll = isVertical and scrollFrame:GetVerticalScroll() or scrollFrame:GetHorizontalScroll()
-
         if abs(currentScroll - clampedValue) >= STOP_EPSILON then
             StartSmoothScrolling(container)
         else
@@ -228,7 +228,6 @@ local function SetScrollInternal(container, isVertical, value, instant)
             else
                 scrollFrame:SetHorizontalScroll(clampedValue)
             end
-
             StopSmoothScrolling(container)
         end
     else
@@ -259,29 +258,23 @@ function ScrollContainerBaseMixin:SetHorizontalScroll(value, instant)
 end
 
 function ScrollContainerBaseMixin:GetVerticalScroll()
-
     if self.__interpolate then
         return self.__targetVertical
     end
-
     return self.__ScrollFrame:GetVerticalScroll()
 end
 
 function ScrollContainerBaseMixin:GetHorizontalScroll()
-
     if self.__interpolate then
         return self.__targetHorizontal
     end
-
     return self.__ScrollFrame:GetHorizontalScroll()
 end
 
 function ScrollContainerBaseMixin:ScrollToPosition(horizontal, vertical, instant)
-
     if horizontal then
         self:SetHorizontalScroll(horizontal, instant)
     end
-
     if vertical then
         self:SetVerticalScroll(vertical, instant)
     end

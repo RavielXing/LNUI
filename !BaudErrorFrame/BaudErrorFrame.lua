@@ -20,7 +20,7 @@ if IsSecretValue then
 	end
 end
 
-local TAG = "|TInterface/AddOns/LNui/Media/laonong:20|t|cff19CCF9[老农整合包]:|r "
+local TAG = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small:20|t|cff19CCF9[老农整合包]:|r "
 local SECRET_TEXT = "[受保护的错误信息（已被暴雪隐藏）]"
 local MAX_ERRORS = 500
 local ERROR_RATE = 10

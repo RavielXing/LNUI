@@ -1,5 +1,6 @@
 local env = select(2, ...)
 local UIKit_Enum = env.modules:New("packages\\ui-kit\\enum")
+
 UIKit_Enum.FrameStrata = {
     Tooltip          = "TOOLTIP",
     FullscreenDialog = "FULLSCREEN_DIALOG",
@@ -11,6 +12,7 @@ UIKit_Enum.FrameStrata = {
     Background       = "BACKGROUND",
     World            = "WORLD"
 }
+
 UIKit_Enum.Point = {
     Top         = "TOP",
     TopLeft     = "TOPLEFT",
@@ -22,6 +24,7 @@ UIKit_Enum.Point = {
     BottomLeft  = "BOTTOMLEFT",
     BottomRight = "BOTTOMRIGHT"
 }
+
 UIKit_Enum.BlendMode = {
     Disable  = "DISABLE",
     Blend    = "BLEND",
@@ -29,6 +32,7 @@ UIKit_Enum.BlendMode = {
     Add      = "ADD",
     Mod      = "MOD"
 }
+
 UIKit_Enum.Direction = {
     Both       = "BOTH",
     Vertical   = "VERTICAL",
@@ -37,14 +41,17 @@ UIKit_Enum.Direction = {
     Justified  = "JUSTIFIED",
     Trailing   = "TRAILING"
 }
+
 UIKit_Enum.ScrollEdgeDirection = {
     Leading  = "LEADING",
     Trailing = "TRAILING"
 }
+
 UIKit_Enum.Orientation = {
     Horizontal = "HORIZONTAL",
     Vertical   = "VERTICAL"
 }
+
 UIKit_Enum.UpdateMode = {
     None                      = "NONE",
     ChildrenVisibilityChanged = "CHILDREN_VISIBILITY_CHANGED",

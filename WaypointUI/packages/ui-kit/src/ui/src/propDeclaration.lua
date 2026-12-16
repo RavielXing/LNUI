@@ -8,9 +8,11 @@ local UIKit_Primitives_Frame = env.modules:Import("packages\\ui-kit\\primitives\
 local UIKit_UI_Scanner = env.modules:Import("packages\\ui-kit\\ui\\scanner")
 local UIKit_Renderer_Background = env.modules:Import("packages\\ui-kit\\renderer\\background")
 local React = env.modules:Import("packages\\react")
+
 local type = type
 local unpack = unpack
 local FrameProps = UIKit_Primitives_Frame.FrameProps
+
 local reactKeyCache = setmetatable({}, {
     __index = function(self, propName)
         local keys = {
@@ -19,20 +21,17 @@ local reactKeyCache = setmetatable({}, {
             index = "uk_prop_REACT_" .. propName .. "_INDEX"
         }
         self[propName] = keys
-
         return keys
     end
 })
 
 local function ResolveFrameReference(frameOrId)
-
     if type(frameOrId) ~= "string" then
         return frameOrId
     end
 
     if UIKit_TagManager.IsGroupCaptureString(frameOrId) then
         local resolvedId, resolvedGroupId = UIKit_TagManager.ReadGroupCaptureString(frameOrId)
-
         return UIKit_TagManager.GetElementById(resolvedId, resolvedGroupId)
     end
 
@@ -54,14 +53,11 @@ local function HandleReact(frame, value, propName, argumentIndex)
             end
 
             local changeIndex = value:OnChange(function(self)
-
                 if argumentIndex then
                     local args = frame[keyArgs] or {}
-
                     for i = 1, argumentIndex do
                         args[i] = nil
                     end
-
                     args[argumentIndex] = self
                     frame[propName](unpack(args))
                 else
@@ -76,7 +72,6 @@ local function HandleReact(frame, value, propName, argumentIndex)
     end
 
     local existingReactVar = frame[keyProp]
-
     if existingReactVar and frame[keyIndex] then
         existingReactVar:OffChange(frame[keyIndex])
     end
@@ -99,7 +94,8 @@ end
 local function IsScrollContainerExtension(frameType)
     return frameType == "ScrollBar" or frameType == "ScrollContainerEdge"
 end
-do
+
+do -- General
     FrameProps["id"] = function(frame, value, groupID)
         UIKit_TagManager.Id.Add(frame, value, groupID)
     end
@@ -112,10 +108,11 @@ do
     FrameProps["parent"] = function(frame, targetFrame)
         assert(targetFrame, "Invalid variable `parent`: target frame is required")
         targetFrame = ResolveFrameReference(targetFrame)
+
         local currentParent = frame:GetFrameParent()
         if currentParent == targetFrame then return end
-        local actualParent = frame:GetParent()
 
+        local actualParent = frame:GetParent()
         if actualParent and actualParent.uk_type then
             actualParent:RemoveFrameChild(frame)
         end
@@ -126,6 +123,7 @@ do
 
         frame:SetFrameParent(targetFrame)
         frame:SetParent(targetFrame)
+
         if frame.uk_prop_frameStrata then frame:frameStrata(frame.uk_prop_frameStrata) end
         if frame.uk_prop_frameLevel then frame:frameLevel(frame.uk_prop_frameLevel) end
     end
@@ -145,6 +143,7 @@ do
     FrameProps["frameStrata"] = function(frame, strata, level)
         assert(type(strata) == "string", "Invalid variable `frameStrata`: Must be of type `string`")
         if level then assert(type(level) == "number", "Invalid variable `frameLevel`: Must be of type `number`") end
+
         frame.uk_prop_frameStrata = strata
         frame:SetFrameStrata(strata)
         if level then frame:frameLevel(level) end
@@ -156,30 +155,35 @@ do
         frame:SetFrameLevel(level)
     end
 
+    -- React
     FrameProps["topLevel"] = function(frame, topLevel)
         topLevel = HandleReact(frame, topLevel, "topLevel")
         assert(type(topLevel) == "boolean", "Invalid variable `topLevel`: Must be of type `boolean`")
         frame:SetToplevel(topLevel)
     end
 
+    -- React
     FrameProps["alpha"] = function(frame, opacity)
         opacity = HandleReact(frame, opacity, "alpha")
         assert(type(opacity) == "number", "Invalid variable `opacity`: Must be of type `number`")
         frame:SetAlpha(opacity)
     end
 
+    -- React
     FrameProps["scale"] = function(frame, scale)
         scale = HandleReact(frame, scale, "scale")
         assert(type(scale) == "number", "Invalid variable `scale`: Must be of type `number`")
         frame:SetScale(scale)
     end
 
+    -- React
     FrameProps["movable"] = function(frame, movable)
         movable = HandleReact(frame, movable, "movable")
         assert(type(movable) == "boolean", "Invalid variable `movable`: Must be of type `boolean`")
         frame:SetMovable(movable)
     end
 
+    -- React
     FrameProps["resizable"] = function(frame, resizable)
         resizable = HandleReact(frame, resizable, "resizable")
         assert(type(resizable) == "boolean", "Invalid variable `resizable`: Must be of type `boolean`")
@@ -199,12 +203,14 @@ do
         frame:SetDontSavePosition(dontSavePosition)
     end
 
+    -- React
     FrameProps["enableMouse"] = function(frame, enabled)
         enabled = HandleReact(frame, enabled, "enableMouse")
         assert(type(enabled) == "boolean", "Invalid variable `enableMouse`: Must be of type `boolean`")
         frame:EnableMouse(enabled)
     end
 
+    -- React
     FrameProps["enableMouseMotion"] = function(frame, enabled)
         enabled = HandleReact(frame, enabled, "enableMouseMotion")
         assert(type(enabled) == "boolean", "Invalid variable `enableMouseMotion`: Must be of type `boolean`")
@@ -235,6 +241,7 @@ do
         frame:AwaitSetPropagateKeyboardInput(enabled)
     end
 
+    -- React
     FrameProps["clampedToScreen"] = function(frame, clamped)
         clamped = HandleReact(frame, clamped, "clampedToScreen")
         assert(type(clamped) == "boolean", "Invalid variable `clampedToScreen`: Must be of type `boolean`")
@@ -247,17 +254,20 @@ do
         frame:SetClipsChildren(clips)
     end
 
+    -- React
     FrameProps["ignoreParentScale"] = function(frame, ignore)
         ignore = HandleReact(frame, ignore, "ignoreParentScale")
         assert(type(ignore) == "boolean", "Invalid variable `ignoreParentScale`: Must be of type `boolean`")
         frame:SetIgnoreParentScale(ignore)
     end
 
+    -- React
     FrameProps["ignoreParentAlpha"] = function(frame, ignore)
         ignore = HandleReact(frame, ignore, "ignoreParentAlpha")
         assert(type(ignore) == "boolean", "Invalid variable `ignoreParentAlpha`: Must be of type `boolean`")
         frame:SetIgnoreParentAlpha(ignore)
     end
+
     do
         local function EnsureHandleTarget(frame)
             if frame.uk_prop_handleTarget then return end
@@ -313,12 +323,14 @@ do
         frame.uk_prop_anchor = anchorFrame
     end
 
+    -- React
     FrameProps["x"] = function(frame, xPos)
         xPos = HandleReact(frame, xPos, "x")
         assert(type(xPos) == "number" or xPos == UIKit_Define.Percentage, "Invalid variable `x`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_x = xPos
     end
 
+    -- React
     FrameProps["y"] = function(frame, yPos)
         yPos = HandleReact(frame, yPos, "y")
         assert(type(yPos) == "number" or yPos == UIKit_Define.Percentage, "Invalid variable `y`: Must be of type `number` or `UIKit.Define.Percentage`")
@@ -330,22 +342,22 @@ do
         frame:y(yPos)
     end
 
+    -- React
     FrameProps["width"] = function(frame, widthValue)
         widthValue = HandleReact(frame, widthValue, "width")
         assert(type(widthValue) == "number" or widthValue == UIKit_Define.Percentage or widthValue == UIKit_Define.Fit or widthValue == UIKit_Define.Fill, "Invalid variable `width`: Must be of type `number`, `UIKit.Define.Percentage`, `UIKit.Define.Fit` or `UIKit.Define.Fill`")
         frame.uk_prop_width = widthValue
-
         if type(widthValue) == "number" then
             frame:SetWidth(widthValue)
             UIKit_UI_Scanner.ScanFrameFromUserUpdate(frame)
         end
     end
 
+    -- React
     FrameProps["height"] = function(frame, heightValue)
         heightValue = HandleReact(frame, heightValue, "height")
         assert(type(heightValue) == "number" or heightValue == UIKit_Define.Percentage or heightValue == UIKit_Define.Fit or heightValue == UIKit_Define.Fill, "Invalid variable `height`: Must be of type `number`, `UIKit.Define.Percentage`, `UIKit.Define.Fit` or `UIKit.Define.Fill`")
         frame.uk_prop_height = heightValue
-
         if type(heightValue) == "number" then
             frame:SetHeight(heightValue)
             UIKit_UI_Scanner.ScanFrameFromUserUpdate(frame)
@@ -354,52 +366,42 @@ do
 
     FrameProps["minWidth"] = function(frame, minWidthValue)
         minWidthValue = HandleReact(frame, minWidthValue, "minWidth")
-
         if minWidthValue == nil then
             frame.uk_prop_minWidth = nil
-
             return
         end
-
         assert(type(minWidthValue) == "number" or minWidthValue == UIKit_Define.Percentage, "Invalid variable `minWidth`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_minWidth = minWidthValue
     end
 
+    -- React
     FrameProps["minHeight"] = function(frame, minHeightValue)
         minHeightValue = HandleReact(frame, minHeightValue, "minHeight")
-
         if minHeightValue == nil then
             frame.uk_prop_minHeight = nil
-
             return
         end
-
         assert(type(minHeightValue) == "number" or minHeightValue == UIKit_Define.Percentage, "Invalid variable `minHeight`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_minHeight = minHeightValue
     end
 
     FrameProps["maxWidth"] = function(frame, maxWidthValue)
         maxWidthValue = HandleReact(frame, maxWidthValue, "maxWidth")
-
         if maxWidthValue == nil then
             frame.uk_prop_maxWidth = nil
-
             return
         end
-
         assert(type(maxWidthValue) == "number" or maxWidthValue == UIKit_Define.Percentage, "Invalid variable `maxWidth`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_maxWidth = maxWidthValue
     end
 
+    -- React
     FrameProps["maxHeight"] = function(frame, maxHeightValue)
         maxHeightValue = HandleReact(frame, maxHeightValue, "maxHeight")
-
         if maxHeightValue == nil then
             frame.uk_prop_maxHeight = nil
-
             return
         end
-
         assert(type(maxHeightValue) == "number" or maxHeightValue == UIKit_Define.Percentage, "Invalid variable `maxHeight`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_maxHeight = maxHeightValue
     end
@@ -409,19 +411,17 @@ do
         if heightValue ~= nil then frame:minHeight(heightValue) end
     end
 
+    -- React
     FrameProps["maxSize"] = function(frame, widthValue, heightValue)
         if widthValue ~= nil then frame:maxWidth(widthValue) end
         if heightValue ~= nil then frame:maxHeight(heightValue) end
     end
 
     FrameProps["size"] = function(frame, widthValue, heightValue)
-
         if widthValue == UIKit_Define.Fill then
             frame.uk_prop_fill = widthValue
-
             return
         end
-
         frame:width(widthValue)
         frame:height(heightValue)
     end
@@ -492,6 +492,7 @@ do
         UIKit_Renderer_Background.SetMaskTexture(frame, maskFrame)
     end
 
+    -- React
     FrameProps["_updateMode"] = function(frame, mode)
         frame.uk_flag_updateMode = mode
         local isAllMode = mode == UIKit_Enum.UpdateMode.All
@@ -519,115 +520,129 @@ do
     end
 
     FrameProps["_Render"] = function(frame)
-
         if not frame.uk_prop_rendered then
             frame.uk_prop_rendered = true
             UIKit_UI_Scanner.SetupFrame(frame)
             UIKit_UI_Scanner.SetupFrameRecursive(frame)
         end
-
         UIKit_Renderer.Scanner.ScanFrame(frame)
     end
 
     FrameProps["_Rerender"] = function(frame)
-
         if not frame.uk_prop_rendered then
             frame.uk_prop_rendered = true
             UIKit_UI_Scanner.SetupFrame(frame)
         end
-
         UIKit_Renderer.Scanner.ScanFrameOnly(frame)
     end
 end
-do
+
+do -- Layout Group
+    -- React
     FrameProps["layoutGrow"] = function(frame, growValue)
         growValue = HandleReact(frame, growValue, "layoutGrow")
         assert(type(growValue) == "number" and growValue >= 0, "Invalid variable `layoutGrow`: Must be a non-negative number")
         frame.uk_prop_layoutGrow = growValue
     end
 
+    -- React
     FrameProps["layoutPushH"] = function(frame, push)
         push = HandleReact(frame, (push == nil and true) or push, "layoutPushH")
         assert(type(push) == "boolean", "Invalid variable `layoutPushH`: Must be of type `boolean`")
         if frame.uk_prop_layoutPushH == push then return end
         frame.uk_prop_layoutPushH = push
+
         local parent = frame.uk_parent
         if parent and parent.uk_type == "LayoutHorizontal" then parent:_Render() end
     end
 
+    -- React
     FrameProps["layoutPushV"] = function(frame, push)
         push = HandleReact(frame, (push == nil and true) or push, "layoutPushV")
         assert(type(push) == "boolean", "Invalid variable `layoutPushV`: Must be of type `boolean`")
         if frame.uk_prop_layoutPushV == push then return end
         frame.uk_prop_layoutPushV = push
+
         local parent = frame.uk_parent
         if parent and parent.uk_type == "LayoutVertical" then parent:_Render() end
     end
 
+    -- React
     FrameProps["layoutStretchH"] = function(frame, stretch)
         stretch = HandleReact(frame, (stretch == nil and true) or stretch, "layoutStretchH")
         assert(frame.uk_type == "LayoutVertical", "Invalid variable `layoutStretchH`: Must be called on `LayoutVertical`")
         frame:SetStretchH(stretch)
     end
 
+    -- React
     FrameProps["layoutStretchV"] = function(frame, stretch)
         stretch = HandleReact(frame, (stretch == nil and true) or stretch, "layoutStretchV")
         assert(frame.uk_type == "LayoutHorizontal", "Invalid variable `layoutStretchV`: Must be called on `LayoutHorizontal`")
         frame:SetStretchV(stretch)
     end
 
+    -- React
     FrameProps["layoutSpacing"] = function(frame, spacingValue)
         spacingValue = HandleReact(frame, spacingValue, "layoutSpacing")
         assert(type(spacingValue) == "number" or spacingValue == UIKit_Define.Percentage, "Invalid variable `layoutSpacing`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_layoutSpacing = spacingValue
     end
 
+    -- React
     FrameProps["layoutSpacingH"] = function(frame, spacingValue)
         spacingValue = HandleReact(frame, spacingValue, "layoutSpacingH")
         assert(type(spacingValue) == "number" or spacingValue == UIKit_Define.Percentage, "Invalid variable `layoutSpacingH`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_layoutSpacingH = spacingValue
     end
 
+    -- React
     FrameProps["layoutSpacingV"] = function(frame, spacingValue)
         spacingValue = HandleReact(frame, spacingValue, "layoutSpacingV")
         assert(type(spacingValue) == "number" or spacingValue == UIKit_Define.Percentage, "Invalid variable `layoutSpacingV`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_layoutSpacingV = spacingValue
     end
 
+    -- React
     FrameProps["layoutAlignmentH"] = function(frame, alignment)
         alignment = HandleReact(frame, alignment, "layoutAlignmentH")
         assert(alignment == UIKit_Enum.Direction.Justified or alignment == UIKit_Enum.Direction.Leading or alignment == UIKit_Enum.Direction.Trailing, "Invalid variable `alignment`: Must be of type `UIKit.Enum.Direction.Justified`, `UIKit.Enum.Direction.Leading` or `UIKit.Enum.Direction.Trailing`")
         frame.uk_prop_layoutAlignmentH = alignment
     end
 
+    -- React
     FrameProps["layoutAlignmentV"] = function(frame, alignment)
         alignment = HandleReact(frame, alignment, "layoutAlignmentV")
         assert(alignment == UIKit_Enum.Direction.Justified or alignment == UIKit_Enum.Direction.Leading or alignment == UIKit_Enum.Direction.Trailing, "Invalid variable `alignment`: Must be of type `UIKit.Enum.Direction.Justified`, `UIKit.Enum.Direction.Leading` or `UIKit.Enum.Direction.Trailing`")
         frame.uk_prop_layoutAlignmentV = alignment
     end
 
+    -- React
     FrameProps["layoutDirection"] = function(frame, directionValue)
         directionValue = HandleReact(frame, directionValue, "layoutDirection")
         assert(directionValue == UIKit_Enum.Direction.Horizontal or directionValue == UIKit_Enum.Direction.Vertical, "Invalid variable `layoutDirection`: Must be of type `UIKit.Enum.Direction.Horizontal` or `UIKit.Enum.Direction.Vertical`")
         frame.uk_prop_layoutDirection = directionValue
     end
 
+    -- React
     FrameProps["columns"] = function(frame, columnCount)
         columnCount = HandleReact(frame, columnCount, "columns")
         assert(type(columnCount) == "number" and columnCount > 0, "Invalid variable `columns`: Must be a positive number")
         frame.uk_LayoutGridColumns = columnCount
     end
 
+    -- React
     FrameProps["rows"] = function(frame, rowCount)
         rowCount = HandleReact(frame, rowCount, "rows")
         assert(type(rowCount) == "number" and rowCount > 0, "Invalid variable `rows`: Must be a positive number")
         frame.uk_LayoutGridRows = rowCount
     end
 end
-do
+
+do -- Scrolling
     FrameProps["scrollDirection"] = function(frame, scrollDir)
         local frameType = frame.uk_type
         assert(IsScrollContainerExtension(frameType) or IsScrollContainer(frameType), "Invalid variable `scrollDirection`: Must be called on `ScrollBar` or `ScrollContainerEdge` or `ScrollContainer` or `LazyScrollContainer`")
+
         local isVertical = scrollDir == "VERTICAL" or scrollDir == "BOTH"
         local isHorizontal = scrollDir == "HORIZONTAL" or scrollDir == "BOTH"
 
@@ -645,6 +660,7 @@ do
         frame:SetLinkedScrollContainer(targetFrame)
     end
 
+    -- React
     FrameProps["scrollContainerContentWidth"] = function(frame, contentWidth)
         contentWidth = HandleReact(frame, contentWidth, "scrollContainerContentWidth")
         assert(IsScrollContainer(frame.uk_type), "Invalid variable `scrollContainerContentWidth`: Must be called on `ScrollContainer` or `LazyScrollContainer`")
@@ -654,6 +670,7 @@ do
         if type(contentWidth) == "number" then contentFrame:SetWidth(contentWidth) end
     end
 
+    -- React
     FrameProps["scrollContainerContentHeight"] = function(frame, contentHeight)
         contentHeight = HandleReact(frame, contentHeight, "scrollContainerContentHeight")
         assert(IsScrollContainer(frame.uk_type), "Invalid variable `scrollContainerContentHeight`: Must be called on `ScrollContainer` or `LazyScrollContainer`")
@@ -663,6 +680,7 @@ do
         if type(contentHeight) == "number" then contentFrame:SetHeight(contentHeight) end
     end
 
+    -- React
     FrameProps["scrollInterpolation"] = function(frame, interpolationValue)
         interpolationValue = HandleReact(frame, interpolationValue, "scrollInterpolation")
         assert(IsScrollContainer(frame.uk_type), "Invalid variable `scrollInterpolation`: Must be called on `ScrollContainer` or `LazyScrollContainer`")
@@ -671,6 +689,7 @@ do
         frame:SetSmoothScrolling((interpolationValue ~= nil), interpolationValue)
     end
 
+    -- React
     FrameProps["scrollStepSize"] = function(frame, stepSizeValue)
         stepSizeValue = HandleReact(frame, stepSizeValue, "scrollStepSize")
         assert(IsScrollContainer(frame.uk_type), "Invalid variable `scrollStepSize`: Must be called on `ScrollContainer` or `LazyScrollContainer`")
@@ -704,7 +723,9 @@ do
         frame:SetLinkedScrollContainer(targetFrame)
     end
 end
-do
+
+do -- Text
+    -- React
     FrameProps["text"] = function(frame, textValue)
         textValue = HandleReact(frame, textValue, "text")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `text`: Must be called on `Text` or `Input`")
@@ -712,11 +733,11 @@ do
         frame:SetText(textValue)
     end
 
+    -- React
     FrameProps["font"] = function(frame, fontPath)
         fontPath = HandleReact(frame, fontPath, "font")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `font`: Must be called on `Text` or `Input`")
         assert(type(fontPath) == "string", "Invalid variable `font`: Must be a string")
-
         if frame.uk_type == "Input" then
             local _, fontSize, fontFlags = frame:GetFont()
             frame:SetFont(fontPath, fontSize, fontFlags)
@@ -725,6 +746,7 @@ do
         end
     end
 
+    -- React
     FrameProps["fontObject"] = function(frame, fontObj)
         fontObj = HandleReact(frame, fontObj, "fontObject")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `fontObject`: Must be called on `Text` or `Input`")
@@ -732,6 +754,7 @@ do
         frame:SetFontObject(fontObj)
     end
 
+    -- React
     FrameProps["fontSize"] = function(frame, size)
         size = HandleReact(frame, size, "fontSize")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `fontSize`: Must be called on `Text` or `Input`")
@@ -739,6 +762,7 @@ do
         frame:SetFontSize(size)
     end
 
+    -- React
     FrameProps["fontFlags"] = function(frame, flags)
         flags = HandleReact(frame, flags, "fontFlags")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `fontFlags`: Must be called on `Text` or `Input`")
@@ -746,6 +770,7 @@ do
         frame:SetFontFlags(flags)
     end
 
+    -- React
     FrameProps["textJustifyH"] = function(frame, justifyH)
         justifyH = HandleReact(frame, justifyH, "justifyH")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `textJustifyH`: Must be called on `Text` or `Input`")
@@ -753,6 +778,7 @@ do
         frame:SetJustifyH(justifyH)
     end
 
+    -- React
     FrameProps["textJustifyV"] = function(frame, justifyV)
         justifyV = HandleReact(frame, justifyV, "justifyV")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `textJustifyV`: Must be called on `Text` or `Input`")
@@ -766,6 +792,7 @@ do
         if justifyV then frame:textJustifyV(justifyV) end
     end
 
+    -- React
     FrameProps["textVerticalSpacing"] = function(frame, spacingValue)
         spacingValue = HandleReact(frame, spacingValue, "textVerticalSpacing")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `textVerticalSpacing`: Must be called on `Text` or `Input`")
@@ -773,6 +800,7 @@ do
         frame:SetSpacing(spacingValue)
     end
 
+    -- React
     FrameProps["textColor"] = function(frame, color)
         color = HandleReact(frame, color, "textColor")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `textColor`: Must be called on `Text` or `Input`")
@@ -781,6 +809,7 @@ do
         frame:SetTextColor(parsed.r, parsed.g, parsed.b, parsed.a)
     end
 
+    -- React
     FrameProps["wordWrap"] = function(frame, wrapEnabled)
         wrapEnabled = HandleReact(frame, wrapEnabled, "wordWrap")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `wordWrap`: Must be called on `Text` or `Input`")
@@ -788,6 +817,7 @@ do
         frame:SetWordWrap(wrapEnabled)
     end
 
+    -- React
     FrameProps["indentedWordWrap"] = function(frame, wrapEnabled)
         wrapEnabled = HandleReact(frame, wrapEnabled, "indentedWordWrap")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `indentedWordWrap`: Must be called on `Text` or `Input`")
@@ -795,6 +825,7 @@ do
         frame:SetIndentedWordWrap(wrapEnabled)
     end
 
+    -- React
     FrameProps["nonSpaceWordWrap"] = function(frame, wrapEnabled)
         wrapEnabled = HandleReact(frame, wrapEnabled, "nonSpaceWordWrap")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `nonSpaceWordWrap`: Must be called on `Text` or `Input`")
@@ -802,6 +833,7 @@ do
         frame:SetNonSpaceWrap(wrapEnabled)
     end
 
+    -- React
     FrameProps["maxLines"] = function(frame, lineCount)
         lineCount = HandleReact(frame, lineCount, "maxLines")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `maxLines`: Must be called on `Text` or `Input`")
@@ -809,6 +841,7 @@ do
         frame:SetMaxLines(lineCount)
     end
 
+    -- React
     FrameProps["shadowColor"] = function(frame, color)
         color = HandleReact(frame, color, "shadowColor")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `shadowColor`: Must be called on `Text` or `Input`")
@@ -817,6 +850,7 @@ do
         frame:SetShadowColor(parsed.r, parsed.g, parsed.b, parsed.a)
     end
 
+    -- React
     FrameProps["textHeight"] = function(frame, heightValue)
         heightValue = HandleReact(frame, heightValue, "textHeight")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `textHeight`: Must be called on `Text` or `Input`")
@@ -824,6 +858,7 @@ do
         frame:SetTextHeight(heightValue)
     end
 
+    -- React
     FrameProps["textRotation"] = function(frame, radians)
         radians = HandleReact(frame, radians, "textRotation")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `textRotation`: Must be called on `Text` or `Input`")
@@ -845,6 +880,7 @@ do
         frame:SetShadowOffset(offsetX, offsetY)
     end
 
+    -- React
     FrameProps["placeholder"] = function(frame, placeholderText)
         placeholderText = HandleReact(frame, placeholderText, "placeholder")
         assert(frame.uk_type == "Input", "Invalid variable `placeholder`: Must be called on `Input`")
@@ -852,6 +888,7 @@ do
         frame:SetPlaceholder(placeholderText)
     end
 
+    -- React
     FrameProps["inputCaretWidth"] = function(frame, caretWidth)
         caretWidth = HandleReact(frame, caretWidth, "inputCaretWidth")
         assert(frame.uk_type == "Input", "Invalid variable `inputCaretWidth`: Must be called on `Input`")
@@ -859,6 +896,7 @@ do
         frame:SetCaretWidth(caretWidth)
     end
 
+    -- React
     FrameProps["inputCaretOffsetX"] = function(frame, caretOffset)
         caretOffset = HandleReact(frame, caretOffset, "inputCaretOffsetX")
         assert(frame.uk_type == "Input", "Invalid variable `inputCaretOffsetX`: Must be called on `Input`")
@@ -866,6 +904,7 @@ do
         frame:SetCaretOffsetX(caretOffset)
     end
 
+    -- React
     FrameProps["inputMultiLine"] = function(frame, isMultiLine)
         isMultiLine = HandleReact(frame, isMultiLine, "inputMultiLine")
         assert(frame.uk_type == "Input", "Invalid variable `inputMultiLine`: Must be called on `Input`")
@@ -873,6 +912,7 @@ do
         frame:SetMultiLine(isMultiLine)
     end
 
+    -- React
     FrameProps["inputHighlightColor"] = function(frame, color)
         color = HandleReact(frame, color, "inputHighlightColor")
         assert(frame.uk_type == "Input", "Invalid variable `inputHighlightColor`: Must be called on `Input`")
@@ -881,6 +921,7 @@ do
         frame:SetHighlightColor(parsed.r, parsed.g, parsed.b, parsed.a)
     end
 
+    -- React
     FrameProps["inputPlaceholderTextColor"] = function(frame, color)
         color = HandleReact(frame, color, "inputPlaceholderTextColor")
         assert(frame.uk_type == "Input", "Invalid variable `inputPlaceholderTextColor`: Must be called on `Input`")
@@ -889,6 +930,7 @@ do
         frame.__Placeholder:SetTextColor(parsed.r, parsed.g, parsed.b, parsed.a)
     end
 
+    -- React
     FrameProps["inputPlaceholderFont"] = function(frame, fontPath)
         fontPath = HandleReact(frame, fontPath, "inputPlaceholderFont")
         assert(frame.uk_type == "Input", "Invalid variable `inputPlaceholderFont`: Must be called on `Input`")
@@ -896,6 +938,7 @@ do
         frame:SetPlaceholderFont(fontPath)
     end
 
+    -- React
     FrameProps["inputPlaceholderFontSize"] = function(frame, fontSize)
         fontSize = HandleReact(frame, fontSize, "inputPlaceholderFontSize")
         assert(frame.uk_type == "Input", "Invalid variable `inputPlaceholderFontSize`: Must be called on `Input`")
@@ -903,6 +946,7 @@ do
         frame:SetPlaceholderFontSize(fontSize)
     end
 
+    -- React
     FrameProps["inputPlaceholderFontFlags"] = function(frame, fontFlags)
         fontFlags = HandleReact(frame, fontFlags, "inputPlaceholderFontFlags")
         assert(frame.uk_type == "Input", "Invalid variable `inputPlaceholderFontFlags`: Must be called on `Input`")
@@ -910,7 +954,8 @@ do
         frame:SetPlaceholderFontFlags(fontFlags)
     end
 end
-do
+
+do -- Linear Slider
     FrameProps["linearSliderOrientation"] = function(frame, sliderOrientation)
         sliderOrientation = HandleReact(frame, sliderOrientation, "linearSliderOrientation")
         assert(frame.uk_type == "LinearSlider", "Invalid variable `linearSliderOrientation`: Must be called on `LinearSlider`")
@@ -948,7 +993,8 @@ do
         thumb:AwaitSetPropagateMouseMotion(propagate)
     end
 end
-do
+
+do -- HitRect
     FrameProps["onEnter"] = function(frame, callback)
         assert(frame.uk_type == "HitRect", "Invalid variable `onEnter`: Must be called on `HitRect`")
         frame:AddOnEnter(callback)
@@ -969,7 +1015,8 @@ do
         frame:AddOnMouseUp(callback)
     end
 end
-do
+
+do -- Pooling
     local function IsPoolableView(frameType)
         return frameType == "List" or frameType == "LazyScrollContainer"
     end
@@ -1002,7 +1049,6 @@ end
 local function MakeChainable(handler)
     return function(frame, ...)
         handler(frame, ...)
-
         return frame
     end
 end

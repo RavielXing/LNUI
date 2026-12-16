@@ -1,10 +1,25 @@
+--- AceDBOptions-3.0 provides a universal AceConfig options screen for managing AceDB-3.0 profiles.
+-- @class file
+-- @name AceDBOptions-3.0
+-- @release $Id: AceDBOptions-3.0.lua 1408 2026-09-03 15:37:56Z funkehdude $
 local ACEDBO_MAJOR, ACEDBO_MINOR = "AceDBOptions-3.0", 17
 local AceDBOptions = LibStub:NewLibrary(ACEDBO_MAJOR, ACEDBO_MINOR)
-if not AceDBOptions then return end
+
+if not AceDBOptions then return end -- No upgrade needed
+
+-- Lua APIs
 local pairs, next = pairs, next
+
+-- WoW APIs
 local UnitClass = UnitClass
+
 AceDBOptions.optionTables = AceDBOptions.optionTables or {}
 AceDBOptions.handlers = AceDBOptions.handlers or {}
+
+--[[
+	Localization of AceDBOptions-3.0
+]]
+
 local L = {
 	choose = "Existing Profiles",
 	choose_desc = "You can either create a new profile by entering a name in the editbox, or choose one of the already existing profiles.",
@@ -27,8 +42,8 @@ local L = {
 	reset_desc = "Reset the current profile back to its default values, in case your configuration is broken, or you simply want to start over.",
 	reset_sub = "Reset the current profile to the default",
 }
-local LOCALE = GetLocale()
 
+local LOCALE = GetLocale()
 if LOCALE == "deDE" then
 	L["choose"] = "Vorhandene Profile"
 	L["choose_desc"] = "Du kannst ein neues Profil erstellen, indem du einen neuen Namen in der Eingabebox 'Neu' eingibst, oder wähle eines der vorhandenen Profile aus."
@@ -223,16 +238,24 @@ end
 local defaultProfiles
 local tmpprofiles = {}
 
+-- Get a list of available profiles for the specified database.
+-- You can specify which profiles to include/exclude in the list using the two boolean parameters listed below.
+-- @param db The db object to retrieve the profiles from
+-- @param common If true, getProfileList will add the default profiles to the return list, even if they have not been created yet
+-- @param nocurrent If true, then getProfileList will not display the current profile in the list
+-- @return Hashtable of all profiles with the internal name as keys and the display name as value.
 local function getProfileList(db, common, nocurrent)
 	local profiles = {}
-	local currentProfile = db:GetCurrentProfile()
 
+	-- copy existing profiles into the table
+	local currentProfile = db:GetCurrentProfile()
 	for i,v in pairs(db:GetProfiles(tmpprofiles)) do
 		if not (nocurrent and v == currentProfile) then
 			profiles[v] = v
 		end
 	end
 
+	-- add our default profiles to choose from ( or rename existing profiles)
 	for k,v in pairs(defaultProfiles) do
 		if (common or profiles[k]) and not (nocurrent and k == currentProfile) then
 			profiles[k] = v
@@ -242,29 +265,45 @@ local function getProfileList(db, common, nocurrent)
 	return profiles
 end
 
+--[[
+	OptionsHandlerPrototype
+	prototype class for handling the options in a sane way
+]]
 local OptionsHandlerPrototype = {}
 
+--[[ Reset the profile ]]
 function OptionsHandlerPrototype:Reset()
 	self.db:ResetProfile()
 end
 
+--[[ Set the profile to value ]]
 function OptionsHandlerPrototype:SetProfile(info, value)
 	self.db:SetProfile(value)
 end
 
+--[[ returns the currently active profile ]]
 function OptionsHandlerPrototype:GetCurrentProfile()
 	return self.db:GetCurrentProfile()
 end
 
+--[[
+	List all active profiles
+	you can control the output with the .arg variable
+	currently four modes are supported
+
+	(empty) - return all available profiles
+	"nocurrent" - returns all available profiles except the currently active profile
+	"common" - returns all avaialble profiles + some commonly used profiles ("char - realm", "realm", "class", "Default")
+	"both" - common except the active profile
+]]
 function OptionsHandlerPrototype:ListProfiles(info)
 	local arg = info.arg
 	local profiles
-
 	if arg == "common" and not self.noDefaultProfiles then
 		profiles = getProfileList(self.db, true, nil)
 	elseif arg == "nocurrent" then
 		profiles = getProfileList(self.db, nil, true)
-	elseif arg == "both" then 
+	elseif arg == "both" then -- currently not used
 		profiles = getProfileList(self.db, (not self.noDefaultProfiles) and true, true)
 	else
 		profiles = getProfileList(self.db)
@@ -275,18 +314,20 @@ end
 
 function OptionsHandlerPrototype:HasNoProfiles(info)
 	local profiles = self:ListProfiles(info)
-
 	return ((not next(profiles)) and true or false)
 end
 
+--[[ Copy a profile ]]
 function OptionsHandlerPrototype:CopyProfile(info, value)
 	self.db:CopyProfile(value)
 end
 
+--[[ Delete a profile from the db ]]
 function OptionsHandlerPrototype:DeleteProfile(info, value)
 	self.db:DeleteProfile(value)
 end
 
+--[[ fill defaultProfiles with some generic values ]]
 local function generateDefaultProfiles(db)
 	defaultProfiles = {
 		["Default"] = L["default"],
@@ -296,8 +337,8 @@ local function generateDefaultProfiles(db)
 	}
 end
 
+--[[ create and return a handler object for the db, or upgrade it if it already existed ]]
 local function getOptionsHandler(db, noDefaultProfiles)
-
 	if not defaultProfiles then
 		generateDefaultProfiles(db)
 	end
@@ -309,10 +350,12 @@ local function getOptionsHandler(db, noDefaultProfiles)
 	end
 
 	AceDBOptions.handlers[db] = handler
-
 	return handler
 end
 
+--[[
+	the real options table
+]]
 local strlenutf8 = strlenutf8
 local optionsTable = {
 	desc = {
@@ -353,14 +396,11 @@ local optionsTable = {
 		usage = L["name_too_long"],
 		validate = function(_, text)
 			local length = strlenutf8(text)
-
 			if length > 50 or length == 0 or text:find("^ +$") then
 				return false
 			end
-
 			return true
 		end,
-
 		width = 2,
 	},
 	choose = {
@@ -412,19 +452,27 @@ local optionsTable = {
 	},
 }
 
+--- Get/Create a option table that you can use in your addon to control the profiles of AceDB-3.0.
+-- @param db The database object to create the options table for.
+-- @return The options table to be used in AceConfig-3.0
+-- @usage
+-- -- Assuming `options` is your top-level options table and `self.db` is your database:
+-- options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
 function AceDBOptions:GetOptionsTable(db, noDefaultProfiles)
 	local tbl = AceDBOptions.optionTables[db] or {
 			type = "group",
 			name = L["profiles"],
 			desc = L["profiles_sub"],
 		}
+
 	tbl.handler = getOptionsHandler(db, noDefaultProfiles)
 	tbl.args = optionsTable
-	AceDBOptions.optionTables[db] = tbl
 
+	AceDBOptions.optionTables[db] = tbl
 	return tbl
 end
 
+-- upgrade existing tables
 for db,tbl in pairs(AceDBOptions.optionTables) do
 	tbl.handler = getOptionsHandler(db)
 	tbl.args = optionsTable

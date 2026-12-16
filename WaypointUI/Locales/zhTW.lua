@@ -1,11 +1,18 @@
+-- ♡ Contributors: BlueNightSky
+
+
 if GetLocale() ~= "zhTW" then return end
+
 local env = select(2, ...)
 local L = env.L
+
 L["PASTE"] = "貼上"
 L["REPLACE"] = "替換"
 L["CANCEL"] = "取消"
 L["WAY_PASTE_PROMPT"] = "輸入 /way 指令"
 L["WAY_NAME_PLACEHOLDER"] = "<name>"
+
+-- Font
 L["FONT_GAME_DEFAULT"] = "Game Font"
 L["TEXT_ALIGNMENT"] = "文字對齊"
 L["LEADING"] = "在前"
@@ -16,14 +23,26 @@ L["NONE"] = "無"
 L["OUTLINE"] = "描邊"
 L["THICKOUTLINE"] = "粗描邊"
 L["MONOCHROME"] = "單色"
+
+-- Path Providers
 L["FARSTRIDERLIB"] = "FarstriderLib"
 L["MAPZEROTH"] = "Mapzeroth"
+L["PATHLAB"] = "PathLab"
+L["PATHLAB_BOARD_TRANSPORT"] = "Board transport"
+L["PATHLAB_FLY_TO"] = "Fly to %s"
+L["PATHLAB_RIDE_TO"] = "Ride to %s"
+L["PATHLAB_TAKE_THE_PORTAL"] = "Take the portal"
+L["PATHLAB_TAKE_THE_TRAM_TO"] = "Take the tram to %s"
+
+-- Waypoint System
 L["WAYPOINTSYSTEM_PINPOINT_QUEST_COMPLETE"] = "可交付任務"
 L["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "%0.1f, %0.1f"
-L["WAYPOINTSYSTEM_DISTANCE_FORMAT_YARDS"] = "%s yds"
-L["WAYPOINTSYSTEM_DISTANCE_FORMAT_METERS"] = "%d m"
-L["WAYPOINTSYSTEM_DISTANCE_FORMAT_KILOMETERS"] = "%0.2f km"
+L["WAYPOINTSYSTEM_DISTANCE_FORMAT_YARDS"] = "%s 碼"
+L["WAYPOINTSYSTEM_DISTANCE_FORMAT_METERS"] = "%d 米"
+L["WAYPOINTSYSTEM_DISTANCE_FORMAT_KILOMETERS"] = "%0.2f 千米"
 L["MAP_PIN_REMOVE_WITH_RIGHT_CLICK"] = "<Ctrl click or right click to remove pin>"
+
+-- Config
 L["CONFIG_GENERAL"] = "通用"
 L["CONFIG_GENERAL_PREFERENCES"] = "偏好"
 L["CONFIG_GENERAL_PREFERENCES_FONT"] = "字體"
@@ -34,6 +53,7 @@ L["CONFIG_GENERAL_OTHER_RESETBUTTON"] = "重置回預設"
 L["CONFIG_GENERAL_OTHER_RESETPROMPT"] = "你確定要重置所有設定嗎？"
 L["CONFIG_GENERAL_OTHER_RESETPROMPT_YES"] = "確認"
 L["CONFIG_GENERAL_OTHER_RESETPROMPT_NO"] = "取消"
+
 L["CONFIG_WAYPOINTSYSTEM"] = "一般"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_BOTH"] = "所有"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_WAYPOINT"] = "路徑點"
@@ -68,8 +88,11 @@ L["CONFIG_WAYPOINTSYSTEM_PINPOINT_INFO_EXTENDED_DESCRIPTION"] = "包含額外的
 L["CONFIG_WAYPOINTSYSTEM_PINPOINT_SHOWINQUESTBLOB"] = "在任務區域顯示"
 L["CONFIG_WAYPOINTSYSTEM_PINPOINT_SHOWINQUESTAREA_DESCRIPTION"] = "允許在任務區域內顯示標記點。此選項可能會導致定位不准確。"
 L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR"] = "導航器"
-L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_ENABLE"] = "顯示"
-L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_ENABLE_DESCRIPTION"] = "當路徑點或標記點在螢幕外，導航器將指出方位。"
+L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_TARGET"] = "Target"
+L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_TARGET_DESTINATION"] = "Destination"
+L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_TARGET_ROUTE"] = "Route"
+L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_PROVIDER_DESCRIPTION"] = "Supports Polestar and PathLab."
+
 L["CONFIG_MAP"] = "地圖"
 L["CONFIG_MAP_PINS"] = "地圖標記"
 L["CONFIG_MAP_PINS_ENABLE"] = "使用 Waypoint UI 地圖標記"
@@ -80,11 +103,16 @@ L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN"] = "自動追蹤標記"
 L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN_DESCRIPTION"] = "Automatically tracks a pin when placed on the world map or minimap."
 L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN"] = "自動追蹤來自連結的標記"
 L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN_DESCRIPTION"] = "當點擊地圖標記連結時自動追蹤。"
+
 L["CONFIG_NAVIGATION"] = "導航"
 L["CONFIG_NAVIGATION_PATHFINDING"] = "路徑尋找"
 L["CONFIG_NAVIGATION_PATHFINDING_ENABLE"] = "啟用 路徑尋找"
-L["CONFIG_NAVIGATION_PATHFINDING_ENABLE_DESCRIPTION"] = "Uses Mapzeroth or FarstriderLib to calculate a route to your tracked destination. May cause performance and navigation issues."
+L["CONFIG_NAVIGATION_PATHFINDING_ENABLE_DESCRIPTION"] = "Uses the selected provider to calculate a route to your tracked destination. May cause performance and navigation issues."
 L["CONFIG_NAVIGATION_PATHFINDING_PROVIDER"] = "提供者"
+L["CONFIG_NAVIGATION_PATHFINDING_PROVIDER_DESCRIPTION"] = "Supports FarstriderLib, Mapzeroth and PathLab."
+L["CONFIG_NAVIGATION_PATHFINDING_NAVIGATOR_PROMPT"] = "Would you like the navigator to follow the route from %s?"
+L["CONFIG_NAVIGATION_PATHLAB_HIDE_STATUS"] = "Hide PathLab status"
+
 L["CONFIG_APPEARANCE"] = "外觀"
 L["CONFIG_APPEARANCE_CONTEXTICON"] = "Context Icon"
 L["CONFIG_APPEARANCE_CONTEXTICON_APPEARANCE"] = "Appearance"
@@ -130,6 +158,7 @@ L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_COMPLETED_REPEATABLE_QUEST"] = "可重複
 L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_COMPLETED_IMPORTANT_QUEST"] = "重要任務"
 L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_INCOMPLETE_QUEST"] = "未完成任務"
 L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_OTHER"] = "其他"
+
 L["CONFIG_AUDIO"] = "音效"
 L["CONFIG_AUDIO_GENERAL"] = "一般"
 L["CONFIG_AUDIO_GENERAL_ENABLEGLOBALAUDIO"] = "啟用音效"
@@ -149,6 +178,7 @@ L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_RESET"] = "重設"
 L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_WAYPOINTSHOW"] = "顯示路徑點"
 L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_PINPOINTSHOW"] = "顯示標記點"
 L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_NEWUSERNAVIGATION"] = "當開始 /路徑導航時..."
+
 L["CONFIG_EXTENSIONS"] = "擴充功能"
 L["CONFIG_EXTENSIONS_TOMTOMSUPPORT"] = "TomTom"
 L["CONFIG_EXTENSIONS_TOMTOMSUPPORT_ENABLE"] = "追蹤TomTom的路徑點"
@@ -170,6 +200,11 @@ L["CONFIG_EXTENSIONS_ZYGORSUPPORT_ENABLE"] = "Track Zygor Waypoints"
 L["CONFIG_EXTENSIONS_ZYGORSUPPORT_ENABLE_DESCRIPTION"] = "Tracks Zygor's active arrow destination. Requires Zygor's arrow to be enabled."
 L["CONFIG_EXTENSIONS_ZYGORSUPPORT_AUTOREPLACEWAYPOINT"] = "Auto-Replace Waypoint"
 L["CONFIG_EXTENSIONS_ZYGORSUPPORT_AUTOREPLACEWAYPOINT_DESCRIPTION"] = "Automatically replaces the active waypoint with the incoming Zygor waypoint."
+L["CONFIG_EXTENSIONS_POLESTARSUPPORT"] = "Polestar"
+L["CONFIG_EXTENSIONS_POLESTARSUPPORT_ENABLE"] = "Track Polestar Waypoints"
+L["CONFIG_EXTENSIONS_POLESTARSUPPORT_ENABLE_DESCRIPTION"] = "Tracks Polestar's active arrow destination. Requires Polestar's arrow to be enabled."
+L["CONFIG_EXTENSIONS_POLESTARSUPPORT_AUTOREPLACEWAYPOINT"] = "Auto-Replace Waypoint"
+L["CONFIG_EXTENSIONS_POLESTARSUPPORT_AUTOREPLACEWAYPOINT_DESCRIPTION"] = "Automatically replaces the active waypoint with the incoming Polestar waypoint."
 L["CONFIG_EXTENSIONS_DUGISSUPPORT"] = "Dugi Questing Essential"
 L["CONFIG_EXTENSIONS_DUGISSUPPORT_ENABLE"] = "追蹤Dugi的路徑點"
 L["CONFIG_EXTENSIONS_DUGISSUPPORT_ENABLE_DESCRIPTION"] = "自動使用Waypoint介面來追蹤Dugi Questing Essential的路徑點。"
@@ -183,11 +218,14 @@ L["CONFIG_EXTENSIONS_APRSUPPORT_ENABLE"] = "追蹤 APR 路徑點"
 L["CONFIG_EXTENSIONS_APRSUPPORT_ENABLE_DESCRIPTION"] = "啟用 Azeroth Pilot Reloaded 的路徑點追蹤。"
 L["CONFIG_EXTENSIONS_APRSUPPORT_AUTOREPLACEWAYPOINT"] = "自動替換路徑點"
 L["CONFIG_EXTENSIONS_APRSUPPORT_AUTOREPLACEWAYPOINT_DESCRIPTION"] = "自動使用Waypoint介面來追蹤匯入的APR路徑點。"
+
 L["CONFIG_ABOUT"] = "關於"
 L["CONFIG_ABOUT_CONTRIBUTORS"] = "貢獻者"
 L["CONFIG_ABOUT_LIBRARIES"] = "Libraries"
 L["CONFIG_ABOUT_DEVELOPER"] = "開發人員"
 L["CONFIG_ABOUT_DEVELOPER_ADAPTIVEX"] = "AdaptiveX"
+
+-- Contributors
 L["CONTRIBUTORS_ZAMESTOTV"] = "ZamestoTV"
 L["CONTRIBUTORS_ZAMESTOTV_DESCRIPTION"] = "翻譯者 — 俄語"
 L["CONTRIBUTORS_HUCHANG47"] = "huchang47"
@@ -222,14 +260,21 @@ L["CONTRIBUTORS_SYVERGISWOLD"] = "SyverGiswold"
 L["CONTRIBUTORS_SYVERGISWOLD_DESCRIPTION"] = "代碼 — 功能"
 L["CONTRIBUTORS_QIRENZHIFU"] = "骑人知福-正直"
 L["CONTRIBUTORS_QIRENZHIFU_DESCRIPTION"] = "翻譯者 — 簡體中文"
+
+-- Libraries
 L["LIBRARIES_HEREBEDRAGONS"] = "HereBeDragons"
 L["LIBRARIES_HEREBEDRAGONS_DESCRIPTION"] = "nevcairiel - https://www.curseforge.com/wow/addons/herebedragons"
+
+-- Extensions
 L["GUIDE_PIN_ASSISTANT_REPLACEPROMPT"] = "您確定要替換當前的路徑點為 \"%s\"嗎？"
 L["GUIDE_PIN_DEFAULT_NAME"] = "嚮導圖釘"
 L["DUGI_WAYPOINT_DEFAULT_NAME"] = "Dugi 路徑點"
+
+-- Supported Add-ons
 L["TOMTOM_REPLACEPROMPT"] = "您確定要替換當前的路徑點為TomTom路徑點 \"%s\"嗎？"
 L["MAPZEROTH_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Mapzeroth step \"%s\"?"
 L["RESTEDXP_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the RestedXP waypoint \"%s\"?"
 L["ZYGOR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Zygor waypoint \"%s\"?"
+L["POLESTAR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Polestar waypoint \"%s\"?"
 L["DUGISGUIDEVIEWERZ_REPLACEPROMPT"] = "你想要替換你當前的路徑點為Dugi的路徑點\"%s\"嗎？"
 L["APR_REPLACEPROMPT"] = "您確定要替換當前的路徑點為APR路徑點 \"%s\"嗎？"

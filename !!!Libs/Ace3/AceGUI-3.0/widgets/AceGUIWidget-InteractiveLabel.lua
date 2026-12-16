@@ -1,8 +1,16 @@
+--[[-----------------------------------------------------------------------------
+InteractiveLabel Widget
+-------------------------------------------------------------------------------]]
 local Type, Version = "InteractiveLabel", 21
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
+
+-- Lua APIs
 local select, pairs = select, pairs
 
+--[[-----------------------------------------------------------------------------
+Scripts
+-------------------------------------------------------------------------------]]
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
 end
@@ -16,6 +24,9 @@ local function Label_OnClick(frame, button)
 	AceGUI:ClearFocus()
 end
 
+--[[-----------------------------------------------------------------------------
+Methods
+-------------------------------------------------------------------------------]]
 local methods = {
 	["OnAcquire"] = function(self)
 		self:LabelOnAcquire()
@@ -24,13 +35,14 @@ local methods = {
 		self:SetDisabled(false)
 	end,
 
+	-- ["OnRelease"] = nil,
+
 	["SetHighlight"] = function(self, ...)
 		self.highlight:SetTexture(...)
 	end,
 
 	["SetHighlightTexCoord"] = function(self, ...)
 		local c = select("#", ...)
-
 		if c == 4 or c == 8 then
 			self.highlight:SetTexCoord(...)
 		else
@@ -40,7 +52,6 @@ local methods = {
 
 	["SetDisabled"] = function(self,disabled)
 		self.disabled = disabled
-
 		if disabled then
 			self.frame:EnableMouse(false)
 			self.label:SetTextColor(0.5, 0.5, 0.5)
@@ -51,21 +62,27 @@ local methods = {
 	end
 }
 
+--[[-----------------------------------------------------------------------------
+Constructor
+-------------------------------------------------------------------------------]]
 local function Constructor()
+	-- create a Label type that we will hijack
 	local label = AceGUI:Create("Label")
+
 	local frame = label.frame
 	frame:EnableMouse(true)
 	frame:SetScript("OnEnter", Control_OnEnter)
 	frame:SetScript("OnLeave", Control_OnLeave)
 	frame:SetScript("OnMouseDown", Label_OnClick)
+
 	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
 	highlight:SetTexture(nil)
 	highlight:SetAllPoints()
 	highlight:SetBlendMode("ADD")
+
 	label.highlight = highlight
 	label.type = Type
 	label.LabelOnAcquire = label.OnAcquire
-
 	for method, func in pairs(methods) do
 		label[method] = func
 	end
@@ -74,3 +91,4 @@ local function Constructor()
 end
 
 AceGUI:RegisterWidgetType(Type, Constructor, Version)
+

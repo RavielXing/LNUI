@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.BaseLayoutManagerMixin = {}
@@ -239,7 +240,7 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
     wrapper:SetSize(finalWidth, finalHeight)
     wrapper:SetDefaultSize(finalWidth, pixelAccumulator * step - padding)
 
-  else
+  else -- standalone
     for _, child in ipairs(wrapper.children) do
       if child.details.kind == "group" then
         self:ArrangeGroup(child, child.details, true)

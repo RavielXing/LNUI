@@ -3,8 +3,10 @@ local UIKit_TagManager = env.modules:Import("packages\\ui-kit\\tag-manager")
 local UIAnim_Easing = env.modules:Import("packages\\ui-anim\\easing")
 local UIAnim_Enum = env.modules:Import("packages\\ui-anim\\enum")
 local UIAnim_Processor = env.modules:New("packages\\ui-anim\\processor")
+
 local type = type
 local math_pi = math.pi
+
 local PROP_ALPHA = UIAnim_Enum.Property.Alpha
 local PROP_SCALE = UIAnim_Enum.Property.Scale
 local PROP_WIDTH = UIAnim_Enum.Property.Width
@@ -23,7 +25,6 @@ end
 
 function UIAnim_Processor.GetEasing(easingName)
     local func = UIAnim_Easing[easingName]
-
     return type(func) == "function" and func or UIAnim_Easing.Linear
 end
 
@@ -46,8 +47,8 @@ function UIAnim_Processor.Apply(target, property, value)
             relativePoint = relativePoint or point
             offsetX = offsetX or 0
             offsetY = offsetY or 0
+            
             target:ClearAllPoints()
-
             if property == PROP_POSX then
                 target:SetPoint(point, relativeTo, relativePoint, value, offsetY)
             else
@@ -73,7 +74,6 @@ function UIAnim_Processor.Read(target, property)
     elseif property == PROP_POSX or property == PROP_POSY then
         if target.GetPoint then
             local _, _, _, offsetX, offsetY = target:GetPoint()
-
             return property == PROP_POSX and (offsetX or 0) or (offsetY or 0)
         end
     elseif property == PROP_ROTATION then
@@ -88,25 +88,21 @@ function UIAnim_Processor.PrepareApply(target, property)
 
     if property == PROP_ALPHA then
         local setter = target.SetAlpha
-
         if setter then
             return APPLY_METHOD, setter
         end
     elseif property == PROP_SCALE then
         local setter = target.SetScale
-
         if setter then
             return APPLY_METHOD, setter
         end
     elseif property == PROP_WIDTH then
         local setter = target.SetWidth
-
         if setter then
             return APPLY_METHOD, setter
         end
     elseif property == PROP_HEIGHT then
         local setter = target.SetHeight
-
         if setter then
             return APPLY_METHOD, setter
         end
@@ -115,12 +111,10 @@ function UIAnim_Processor.PrepareApply(target, property)
             local point, relativeTo, relativePoint, offsetX, offsetY = target:GetPoint()
             point = point or "CENTER"
             relativePoint = relativePoint or point
-
             return property == PROP_POSX and APPLY_POS_X or APPLY_POS_Y, target.SetPoint, point, relativeTo or target:GetParent(), relativePoint, offsetX or 0, offsetY or 0
         end
     elseif property == PROP_ROTATION then
         local setter = target.SetRotation
-
         if setter then
             return APPLY_ROTATION, setter
         end

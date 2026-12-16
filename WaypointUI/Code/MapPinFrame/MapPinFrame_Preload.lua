@@ -3,6 +3,7 @@ local Path = env.modules:Import("packages\\path")
 local UIKit = env.modules:Import("packages\\ui-kit")
 local Utils_Texture = env.modules:Import("packages\\utils\\texture")
 local MapPinFrame_Preload = env.modules:New("@\\MapPinFrame\\Preload")
+
 MapPinFrame_Preload.Enum = {
     MapPinType   = {
         UserNavigation   = 1,
@@ -14,6 +15,7 @@ MapPinFrame_Preload.Enum = {
         Minimap  = 2
     }
 }
+
 local ATLAS = UIKit.Define.Texture_Atlas{ path = Path.Root .. "\\Art\\MapPinFrame\\MapPinFrame" }
 Utils_Texture.Preload(Path.Root .. "\\Art\\MapPinFrame\\MapPinFrame")
 MapPinFrame_Preload.UIDEF = {

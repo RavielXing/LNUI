@@ -17,6 +17,7 @@ local MapPinFrame = env.modules:New("@\\MapPinFrame")
 local MapPinFrame_Preload = env.modules:Import("@\\MapPinFrame\\Preload")
 local HBD = LibStub("HereBeDragons-2.0")
 local HBDPins = LibStub("HereBeDragons-Pins-2.0")
+
 local SetSuperTrackedUserWaypoint = C_SuperTrack.SetSuperTrackedUserWaypoint
 local IsSuperTrackingUserWaypoint = C_SuperTrack.IsSuperTrackingUserWaypoint
 local GetMapInfo = C_Map.GetMapInfo
@@ -36,19 +37,25 @@ local type = type
 local pairs = pairs
 local max = math.max
 local format = string.format
+
+
+
 MapPinFrame.numPins = 1
 MapPinFrame.StoredPins = {}
+
 local DBGlobal = nil
 local WUIMapPinFrame, WUIMinimapPinFrame = nil, nil
 local WUIPathStepWaypointFrame, WUIPathStepWaypointMinimapFrame = nil, nil
 local HasActivePathfinding = false
 local SuppressedWorldMapCtrlClickTime = nil
+
 local USER_WAYPOINT_PIN_TEMPLATE = "WaypointLocationPinTemplate"
 local WORLD_MAP_CTRL_CLICK_SUPPRESS_SECONDS = 0.25
 
+
+
 local function IsPathfindingEnabled()
     if not DBGlobal or DBGlobal:GetVariable("PathfindingEnabled") ~= true then return false end
-
     return Navigation_DataProvider:IsEnabled()
 end
 
@@ -57,10 +64,8 @@ local function HasWaypointUIPinReplacement()
 end
 
 local function ClearUserNavigationPin()
-
     if MapPin.GetUserNavigation() then
         MapPin.ClearUserNavigation()
-
         return
     end
 
@@ -70,7 +75,6 @@ end
 
 local function ShouldPreserveNativeDestination(options)
     if type(options) == "table" then return options.preserveNativeDestination == true end
-
     return options == true
 end
 
@@ -84,11 +88,13 @@ end
 
 local function StartUserNavigationPath()
     if not IsPathfindingEnabled() then return end
+
     Navigation_DataProvider:SetUserWaypointDestination()
 end
 
 local function SyncUserNavigationAfterPathfindingStop(options)
     if ShouldPreserveNativeDestination(options) then return end
+
     if IsPathfindingEnabled() then return end
 
     if MapPin.GetUserNavigation() and MapPin.GetUserNavigation().superTracked then
@@ -99,28 +105,26 @@ local function SyncUserNavigationAfterPathfindingStop(options)
 end
 
 local function SetUserNavigationTracking(superTracked)
-
     if not MapPin.GetUserNavigation() then
         if IsPathfindingEnabled() and not superTracked then
             ClearActivePathfinding({ preserveNativeDestination = true })
         end
-
         SetSuperTrackedUserWaypoint(superTracked)
-
         return
     end
 
     if IsPathfindingEnabled() then
+        local callbacks = Navigation_DataProvider:GetProviderCallbacks()
         if superTracked then
-            MapPin.SetUserNavigationSuperTracked(true, false)
-            MapPin.SyncUserNavigationToNativeWaypoint()
+            local userNavigation = MapPin.SetUserNavigationSuperTracked(true, false)
+            if not Navigation_DataProvider:ShouldDeferNativeWaypoint(userNavigation) then MapPin.SyncUserNavigationToNativeWaypoint() end
             StartUserNavigationPath()
         else
+            if callbacks.OnUserWaypointUntracked and callbacks.OnUserWaypointUntracked() then return end
             ClearActivePathfinding({ preserveNativeDestination = true })
             MapPin.SetUserNavigationSuperTracked(false, false)
             SetSuperTrackedUserWaypoint(false)
         end
-
         return
     end
 
@@ -144,13 +148,11 @@ end
 local function ShouldShowPinWithCustomMapPinsDisabled(pin, pinInfo)
     if not IsPathfindingEnabled() then return false end
     if pin.isPathStepWaypoint then return true end
-
     return pin.isUserNavigation and IsPathfindingUserNavigationPin(pinInfo)
 end
 
 local function IsMinimapPinRegistered(pin)
     local minimapPins = HBDPins.minimapPins
-
     return minimapPins and minimapPins[pin] ~= nil
 end
 
@@ -183,16 +185,15 @@ end
 
 local function AddWorldMapPin(pin, mapID, x, y)
     local worldX, worldY, instanceID = HBD:GetWorldCoordinatesFromZone(x, y, mapID)
-
     if worldX and worldY and instanceID then
         HBDPins:AddWorldMapIconWorld(env, pin, instanceID, worldX, worldY, HBD_PINS_WORLDMAP_SHOW_WORLD)
-
         return
     end
 
     HBDPins:AddWorldMapIconMap(env, pin, mapID, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD)
 end
-do
+
+do --Map Pin Template
     local FOREGROUND_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 14 }
     local CONTENT_SIZE = UIKit.Define.Percentage{ value = 28 }
     local MINIMAP_CONTENT_SIZE = UIKit.Define.Percentage{ value = 36 }
@@ -213,6 +214,7 @@ do
             Minimap     = MapPinFrame_Preload.UIDEF.UIMinimapPinCircle
         }
     }
+
     local MapPinFrameMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     local function PriorityHitbox_OnEnter(self)
@@ -246,6 +248,7 @@ do
 
     function MapPinFrameMixin:OnLoad(pinType, displayLayer)
         self:InitButton()
+
         self.contextIcon = nil
         self.pinID = nil
         self.pinInfo = nil
@@ -267,6 +270,7 @@ do
         self.attachedY = nil
         self.isAttached = false
         self.priorityHitbox = nil
+
         self:RegisterMouseEvents()
         self:CreatePriorityHitbox()
         self:UpdateHitboxSize()
@@ -304,6 +308,7 @@ do
         hitbox:SetScript("OnLeave", PriorityHitbox_OnLeave)
         hitbox:SetScript("OnMouseDown", PriorityHitbox_OnMouseDown)
         hitbox:SetScript("OnMouseUp", PriorityHitbox_OnMouseUp)
+
         self.priorityHitbox = hitbox
         self:UpdatePriorityHitbox()
     end
@@ -314,7 +319,6 @@ do
         if self.displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap then
             self.priorityHitbox:SetFrameStrata(self:GetFrameStrata())
             self.priorityHitbox:SetFrameLevel(self:GetFrameLevel() + HITBOX_FRAME_LEVEL_OFFSET)
-
             return
         end
 
@@ -330,7 +334,6 @@ do
         if self.displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap then
             self.Background:background(APPEARANCE_TEXTURE_MAP[contextIconAppearance].Minimap)
             self.Glow:background(APPEARANCE_TEXTURE_MAP[contextIconAppearance].Glow)
-
             return
         end
 
@@ -343,6 +346,7 @@ do
     function MapPinFrameMixin:UpdateAnimation()
         local buttonState = self:GetButtonState()
         local pushed = buttonState == "PUSHED"
+
         self.Container:ClearAllPoints()
         self.Container:SetPoint("CENTER", self, "CENTER", pushed and 1 or 0, pushed and -1 or 0)
         self:UpdateAppearance()
@@ -353,18 +357,23 @@ do
         if not IsControlKeyDown() then return end
         if not IsPathfindingEnabled() and not MapPin.IsCustomMapPinsEnabled() then return end
         if self.displayLayer ~= MapPinFrame_Preload.Enum.DisplayLayer.WorldMap then return end
+
         MapPinFrame:SuppressNextWorldMapCtrlClick()
     end
 
     function MapPinFrameMixin:OnClick(button)
-
         if button == "RightButton" then
             self:HandleClick(button)
-
             return
         end
 
         UICSharedMixin.ButtonMixin.OnClick(self, button)
+    end
+
+    function MapPinFrameMixin:GetWaypointHyperlink()
+        local callbacks = Navigation_DataProvider:GetProviderCallbacks()
+        if callbacks.GetWaypointHyperlink then return callbacks.GetWaypointHyperlink(self:GetResolvedPinInfo(), self.pinID) end
+        if self.isUserNavigation or MapPin.NewUserNavigationFromPin(self.pinID, true) then return GetUserWaypointHyperlink() end
     end
 
     function MapPinFrameMixin:HandleClick(button)
@@ -372,28 +381,23 @@ do
         if button ~= "LeftButton" and not rightClickToClear then return end
         if self.displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap and not rightClickToClear and not IsControlKeyDown() then return end
 
-        if self.isUserNavigation then
-            if not rightClickToClear and IsModifiedClick("CHATLINK") then
-                local hyperlink = GetUserWaypointHyperlink()
-
-                if hyperlink then
-                    ChatFrameUtil.InsertLink(hyperlink)
-                    PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CHAT_SHARE)
-                end
-
-                return
+        if not rightClickToClear and IsModifiedClick("CHATLINK") and (self.isUserNavigation or self.pinID) then
+            local hyperlink = self:GetWaypointHyperlink()
+            if hyperlink then
+                ChatFrameUtil.InsertLink(hyperlink)
+                PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CHAT_SHARE)
             end
+            return
+        end
 
+        if self.isUserNavigation then
             if rightClickToClear or IsControlKeyDown() then
                 self:HideTooltip()
                 ClearUserNavigationPin()
-
                 if IsPathfindingEnabled() then
                     ClearActivePathfinding()
                 end
-
                 PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_REMOVE)
-
                 return
             end
 
@@ -405,27 +409,13 @@ do
 
             self:RefreshActive()
             PlaySound(self.active and SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON or SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_OFF)
-
             return
         end
 
         if self.isPathStepWaypoint then
             self:HideTooltip()
-            Navigation_DataProvider:AbortPathfindingFromPathStepWaypoint()
+            Navigation_DataProvider:AbortPathfindingFromPin()
             PlaySound((rightClickToClear or IsControlKeyDown()) and SOUNDKIT.UI_MAP_WAYPOINT_REMOVE or SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_OFF)
-
-            return
-        end
-
-        if not rightClickToClear and IsModifiedClick("CHATLINK") and self.pinID then
-            local userNavigation = MapPin.NewUserNavigationFromPin(self.pinID, true)
-            local hyperlink = userNavigation and GetUserWaypointHyperlink()
-
-            if hyperlink then
-                ChatFrameUtil.InsertLink(hyperlink)
-                PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CHAT_SHARE)
-            end
-
             return
         end
 
@@ -433,7 +423,6 @@ do
             self:HideTooltip()
             MapPin.ClearPin(self.pinID)
             PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_REMOVE)
-
             return
         end
 
@@ -443,7 +432,6 @@ do
                 SetUserNavigationTracking(not (userNavigation and userNavigation.superTracked == true))
                 self:RefreshActive()
                 PlaySound(self.active and SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_ON or SOUNDKIT.UI_MAP_WAYPOINT_SUPER_TRACK_OFF)
-
                 return
             end
 
@@ -459,6 +447,7 @@ do
 
     function MapPinFrameMixin:SetIcon(texture)
         if self.iconType == "TEXTURE" and self.iconPath == texture then return end
+
         self.iconType = "TEXTURE"
         self.iconPath = texture
         self.ImageTexture:SetTexture(texture)
@@ -466,6 +455,7 @@ do
 
     function MapPinFrameMixin:SetAtlas(atlas)
         if self.iconType == "ATLAS" and self.iconPath == atlas then return end
+
         self.iconType = "ATLAS"
         self.iconPath = atlas
         self.ImageTexture:SetAtlas(atlas)
@@ -473,6 +463,7 @@ do
 
     function MapPinFrameMixin:SetOpacity(opacity)
         if self.iconOpacity == opacity then return end
+
         self.iconOpacity = opacity
         self.Content:SetAlpha(opacity)
     end
@@ -480,6 +471,7 @@ do
     function MapPinFrameMixin:SetTint(color)
         if not color then return end
         if self.tintColor.r == color.r and self.tintColor.g == color.g and self.tintColor.b == color.b and self.tintColor.a == color.a then return end
+
         self.tintColor.r = color.r
         self.tintColor.g = color.g
         self.tintColor.b = color.b
@@ -508,6 +500,7 @@ do
     function MapPinFrameMixin:SetIconRecolor(shouldRecolor)
         shouldRecolor = shouldRecolor == true
         if self.iconRecolored == shouldRecolor then return end
+
         self.iconRecolored = shouldRecolor
         self.ImageTexture:SetDesaturated(shouldRecolor)
         self.ImageTexture:SetColor(shouldRecolor and (self.tintColor.r and self.tintColor or GenericEnum.ColorRGB01.WHITE_FONT_COLOR) or GenericEnum.ColorRGB01.WHITE_FONT_COLOR)
@@ -526,7 +519,6 @@ do
             active = MapPin.IsPathStepWaypointTracked()
         elseif self.isUserNavigation then
             local userNavigation = MapPin.GetUserNavigation()
-
             if IsPathfindingEnabled() then
                 active = userNavigation and userNavigation.superTracked == true
             else
@@ -542,7 +534,6 @@ do
     end
 
     function MapPinFrameMixin:GetResolvedPinInfo()
-
         if self.isUserNavigation then
             return self.pinInfo or MapPin.GetUserNavigation()
         elseif self.isPathStepWaypoint then
@@ -553,14 +544,15 @@ do
     end
 
     function MapPinFrameMixin:GetResolvedMapLocation(pinInfo)
-
         if self.isUserNavigation or self.isPathStepWaypoint then
             if pinInfo and pinInfo.mapID and pinInfo.x and pinInfo.y then
                 return pinInfo.mapID, pinInfo.x, pinInfo.y
             end
 
             if self.isPathStepWaypoint then return nil, nil, nil end
+
             if not HasUserWaypoint() then return nil, nil, nil end
+
             local point = GetUserWaypoint()
             if not point or not point.position then return nil, nil, nil end
 
@@ -568,7 +560,6 @@ do
         end
 
         if not pinInfo then return nil, nil, nil end
-
         return pinInfo.mapID, pinInfo.x, pinInfo.y
     end
 
@@ -588,13 +579,11 @@ do
     end
 
     function MapPinFrameMixin:SetAttachmentState(mapID, x, y, isAttached)
-
         if isAttached == true then
             self.attachedMapID = mapID
             self.attachedX = x
             self.attachedY = y
             self.isAttached = true
-
             return
         end
 
@@ -603,25 +592,24 @@ do
 
     function MapPinFrameMixin:ShowTooltip()
         if not self:IsShown() then return end
+
         local isMinimap = self.displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap
         local pinInfo = self:GetResolvedPinInfo()
         local mapID, x, y = self:GetResolvedMapLocation(pinInfo)
         local name = nil
         local coordinates = nil
-
         if type(x) == "number" and type(y) == "number" then
             name = pinInfo and pinInfo.name or (mapID and MapPin.GeneratePinName(mapID) or nil)
             coordinates = format(L["WAYPOINTSYSTEM_COORDINATE_FORMAT"], x * 100, y * 100)
         end
 
         if not name and not coordinates then return end
-        GameTooltip:SetOwner(self, isMinimap and "ANCHOR_CURSOR" or "ANCHOR_RIGHT")
 
+        GameTooltip:SetOwner(self, isMinimap and "ANCHOR_CURSOR" or "ANCHOR_RIGHT")
         if isMinimap then
             if name then
                 GameTooltip:AddLine(name, GenericEnum.ColorRGB01.WHITE_FONT_COLOR.r, GenericEnum.ColorRGB01.WHITE_FONT_COLOR.g, GenericEnum.ColorRGB01.WHITE_FONT_COLOR.b)
             end
-
             if coordinates then
                 GameTooltip:AddLine(coordinates, GenericEnum.ColorRGB01.LIGHTGRAY_FONT_COLOR.r, GenericEnum.ColorRGB01.LIGHTGRAY_FONT_COLOR.g, GenericEnum.ColorRGB01.LIGHTGRAY_FONT_COLOR.b)
             end
@@ -632,9 +620,9 @@ do
         if not isMinimap then
             GameTooltip_AddNormalLine(GameTooltip, MAP_PIN_SHARING_TOOLTIP)
         end
-
         local removeHint = DBGlobal and DBGlobal:GetVariable("RightClickToClear") and L["MAP_PIN_REMOVE_WITH_RIGHT_CLICK"] or MAP_PIN_REMOVE
         GameTooltip_AddColoredLine(GameTooltip, removeHint, GREEN_FONT_COLOR)
+
         GameTooltip:Show()
     end
 
@@ -643,15 +631,14 @@ do
     end
 
     function MapPinFrameMixin:AttachToMap(mapID, x, y)
-
         if type(mapID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
             self:DetachFromMap()
-
             return
         end
-
         if self:IsSameAttachment(mapID, x, y) then return end
+
         self:DetachFromMap()
+
         AddWorldMapPin(self, mapID, x, y)
         self:UpdatePriorityHitbox()
         self:SetAttachmentState(mapID, x, y, true)
@@ -665,26 +652,23 @@ do
 
     function MapPinFrameMixin:CanAttachToMinimap(mapID)
         if IsPathfindingEnabled() and (self.isUserNavigation or self.isPathStepWaypoint) then return true end
-
         return CanShowPinOnMinimap(mapID)
     end
 
     function MapPinFrameMixin:AttachToMinimap(mapID, x, y)
-
         if type(mapID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" or not self:CanAttachToMinimap(mapID) then
             self:DetachFromMinimap(); return
         end
-
         if self:IsSameAttachment(mapID, x, y) then return end
+
         self:DetachFromMinimap()
+
         local minimapFrame = GetMinimapRegistrationFrame(self)
         HBDPins:AddMinimapIconMap(env, minimapFrame, mapID, x, y, true, false)
         self:UpdatePriorityHitbox()
-
         if not IsMinimapPinRegistered(minimapFrame) then
             self:ClearAttachmentState()
             self:Hide()
-
             return
         end
 
@@ -699,7 +683,6 @@ do
     end
 
     function MapPinFrameMixin:AttachToSurface(mapID, x, y)
-
         if self.displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap then
             self:AttachToMinimap(mapID, x, y)
         else
@@ -708,7 +691,6 @@ do
     end
 
     function MapPinFrameMixin:DetachFromSurface()
-
         if self.displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap then
             self:DetachFromMinimap()
         else
@@ -718,14 +700,13 @@ do
 
     function MapPinFrameMixin:GetTintColor()
         if not DBGlobal then return end
-        local pinInfo = self:GetResolvedPinInfo()
 
+        local pinInfo = self:GetResolvedPinInfo()
         if pinInfo and pinInfo.r and pinInfo.g and pinInfo.b then
             self.resolvedTintColor.r = pinInfo.r
             self.resolvedTintColor.g = pinInfo.g
             self.resolvedTintColor.b = pinInfo.b
             self.resolvedTintColor.a = 1
-
             return self.resolvedTintColor, true
         end
 
@@ -742,7 +723,6 @@ do
         local pinInfo = self:GetResolvedPinInfo()
         if pinInfo then return Waypoint_DataProvider.GetContextIconForPin(pinInfo) end
         if self.isUserNavigation or self.isPathStepWaypoint then return Waypoint_DataProvider.GetContextIconForUserNavigation() end
-
         return Waypoint_DataProvider.FallbackPinIcon
     end
 
@@ -767,37 +747,33 @@ do
 
     function MapPinFrameMixin:Refresh()
         self:UpdateAppearance()
-        local pinInfo = self:GetResolvedPinInfo()
 
+        local pinInfo = self:GetResolvedPinInfo()
         if not MapPin.IsCustomMapPinsEnabled() and not ShouldShowPinWithCustomMapPinsDisabled(self, pinInfo) then
             self:HideFromSurface()
-
             return
         end
 
         if self.isUserNavigation and IsUserNavigationDuplicatedByStoredPin(pinInfo) then
             self:HideFromSurface()
-
             return
         end
-
         if not self.isUserNavigation and not self.isPathStepWaypoint and not pinInfo then
             self:HideFromSurface()
-
             return
         end
 
         local mapID, x, y = self:GetResolvedMapLocation(pinInfo)
-
         if type(mapID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
             self:HideFromSurface()
-
             return
         end
 
         self.contextIcon = self:GetContextIcon()
         if not self.contextIcon then return end
+
         local tintColor, recolor = self:GetTintColor()
+
         self:SetData(self.contextIcon)
 
         if tintColor then
@@ -818,6 +794,7 @@ do
                         :size(FOREGROUND_SIZE, FOREGROUND_SIZE)
                         :background(MapPinFrame_Preload.UIDEF.UIMapPinFrame)
                         :frameLevel(2),
+
                     Frame(name .. "Glow")
                         :id("Glow", id)
                         :point(UIKit.Enum.Point.Center)
@@ -827,6 +804,7 @@ do
                         :backgroundBlendMode(UIKit.Enum.BlendMode.Add)
                         :background(MapPinFrame_Preload.UIDEF.UIMapPinFrameGlow)
                         :frameLevel(3),
+
                     Frame(name .. "Image")
                         :id("Image", id)
                         :point(UIKit.Enum.Point.Center)
@@ -840,12 +818,14 @@ do
             })
             :size(46, 46)
             :scale(1)
+
         frame.Container = UIKit.GetElementById("Container", id)
         frame.Glow = UIKit.GetElementById("Glow", id)
         frame.Background = UIKit.GetElementById("Background", id)
         frame.BackgroundTexture = frame.Background:GetTextureFrame()
         frame.ImageTexture = UIKit.GetElementById("Image", id):GetTextureFrame()
         frame.Content = frame.Container
+
         Mixin(frame, MapPinFrameMixin)
 
         return frame
@@ -860,6 +840,7 @@ do
                         :size(FOREGROUND_SIZE, FOREGROUND_SIZE)
                         :background(MapPinFrame_Preload.UIDEF.UIMinimapPin)
                         :frameLevel(2),
+
                     Frame(name .. "Glow")
                         :id("Glow", id)
                         :point(UIKit.Enum.Point.Center)
@@ -869,6 +850,7 @@ do
                         :backgroundBlendMode(UIKit.Enum.BlendMode.Add)
                         :background(MapPinFrame_Preload.UIDEF.UIMapPinFrameGlow)
                         :frameLevel(3),
+
                     Frame(name .. "Image")
                         :id("Image", id)
                         :point(UIKit.Enum.Point.Center)
@@ -882,12 +864,14 @@ do
             })
             :size(60, 60)
             :scale(1)
+
         frame.Container = UIKit.GetElementById("Container", id)
         frame.Glow = UIKit.GetElementById("Glow", id)
         frame.Background = UIKit.GetElementById("Background", id)
         frame.BackgroundTexture = frame.Background:GetTextureFrame()
         frame.ImageTexture = UIKit.GetElementById("Image", id):GetTextureFrame()
         frame.Content = frame.Container
+
         Mixin(frame, MapPinFrameMixin)
 
         return frame
@@ -910,6 +894,7 @@ local function BuildMapPinFrame(name, pinType, displayLayer)
         :parent(anchor or UIParent)
         :point(UIKit.Enum.Point.Center)
         :_Render()
+
     frame.hbdMinimapAnchor = anchor or UIParent
     frame:SetIgnoreParentScale(displayLayer ~= MapPinFrame_Preload.Enum.DisplayLayer.Minimap)
     frame:Hide()
@@ -921,6 +906,7 @@ end
 local function AcquireFrameName(prefix, displayLayer)
     local suffix = displayLayer == MapPinFrame_Preload.Enum.DisplayLayer.Minimap and "Minimap" or "World"
     local name = prefix .. MapPinFrame.numPins .. suffix
+
     MapPinFrame.numPins = MapPinFrame.numPins + 1
 
     return name
@@ -940,6 +926,7 @@ MapPinFrame.MinimapPinPool = Pool.New(function() return BuildStoredPinFrame(MapP
 local function AcquireStoredPinPair(pinID)
     local storedPin = MapPinFrame.StoredPins[pinID]
     if storedPin then return storedPin end
+
     storedPin = {
         world   = MapPinFrame.WorldPinPool:Acquire(),
         minimap = MapPinFrame.MinimapPinPool:Acquire()
@@ -952,8 +939,10 @@ end
 local function GetStoredPinPair(pinID)
     local storedPin = MapPinFrame.StoredPins[pinID]
     if storedPin then return storedPin end
+
     local pinInfo = MapPin.GetPin(pinID)
     if not pinInfo then return nil end
+
     storedPin = AcquireStoredPinPair(pinID)
     storedPin.world:SetPinInfo(pinID, pinInfo)
     storedPin.minimap:SetPinInfo(pinID, pinInfo)
@@ -964,6 +953,7 @@ end
 local function ApplyStoredPin(pinID, method, ...)
     local storedPin = GetStoredPinPair(pinID)
     if not storedPin then return false end
+
     if storedPin.world then storedPin.world[method](storedPin.world, ...) end
     if storedPin.minimap then storedPin.minimap[method](storedPin.minimap, ...) end
 
@@ -976,6 +966,7 @@ end
 
 function MapPinFrame:ConsumeWorldMapPinCtrlClick()
     if not SuppressedWorldMapCtrlClickTime then return false end
+
     local suppressAge = GetTime() - SuppressedWorldMapCtrlClickTime
     SuppressedWorldMapCtrlClickTime = nil
     if suppressAge <= WORLD_MAP_CTRL_CLICK_SUPPRESS_SECONDS then return true end
@@ -990,7 +981,6 @@ local function ApplyUserNavigationPin(method, ...)
         WUIMapPinFrame[method](WUIMapPinFrame, ...)
         applied = true
     end
-
     if WUIMinimapPinFrame then
         WUIMinimapPinFrame[method](WUIMinimapPinFrame, ...)
         applied = true
@@ -1022,7 +1012,6 @@ local function ApplyPathStepWaypointPin(method, ...)
         WUIPathStepWaypointFrame[method](WUIPathStepWaypointFrame, ...)
         applied = true
     end
-
     if WUIPathStepWaypointMinimapFrame then
         WUIPathStepWaypointMinimapFrame[method](WUIPathStepWaypointMinimapFrame, ...)
         applied = true
@@ -1067,18 +1056,21 @@ end
 
 local function RefreshUserNavigationPins(minimapOnly)
     minimapOnly = minimapOnly == true
+
     if not minimapOnly and WUIMapPinFrame then WUIMapPinFrame:Refresh() end
     if WUIMinimapPinFrame then WUIMinimapPinFrame:Refresh() end
 end
 
 local function RefreshPathStepWaypointPins(minimapOnly)
     minimapOnly = minimapOnly == true
+
     if not minimapOnly and WUIPathStepWaypointFrame then WUIPathStepWaypointFrame:Refresh() end
     if WUIPathStepWaypointMinimapFrame then WUIPathStepWaypointMinimapFrame:Refresh() end
 end
 
 local function RefreshVisiblePins(minimapOnly)
     minimapOnly = minimapOnly == true
+
     RefreshStoredPinFrames(minimapOnly)
     RefreshUserNavigationPins(minimapOnly)
     RefreshPathStepWaypointPins(minimapOnly)
@@ -1090,10 +1082,8 @@ local function RefreshMapPinsState()
 end
 
 local function SyncStoredPinPair(pinID, pinInfo)
-
     if not pinInfo then
         ReleaseStoredPinPair(pinID)
-
         return
     end
 
@@ -1103,21 +1093,17 @@ local function SyncStoredPinPair(pinID, pinInfo)
 end
 
 local function RefreshStoredPins(_, pins, pinID, pinInfo)
-
     if pinID ~= nil then
         SyncStoredPinPair(pinID, pinInfo)
-
         return
     end
 
     pins = pins or MapPin.GetAllPins()
-
     if pins then
         for currentPinID, currentPinInfo in pairs(pins) do
             SyncStoredPinPair(currentPinID, currentPinInfo)
         end
     end
-
     for currentPinID in pairs(MapPinFrame.StoredPins) do
         if not pins or not pins[currentPinID] then ReleaseStoredPinPair(currentPinID) end
     end
@@ -1148,7 +1134,6 @@ CallbackRegistry.Add("Navigation_DataProvider.StartPathfinding", function()
     RefreshPathStepWaypointPins()
     UpdateWaypointLocationPinVisibility()
 end)
-
 CallbackRegistry.Add("Navigation_DataProvider.StopPathfinding", function(_, options)
     HasActivePathfinding = false
     SyncUserNavigationAfterPathfindingStop(options)
@@ -1156,7 +1141,6 @@ CallbackRegistry.Add("Navigation_DataProvider.StopPathfinding", function(_, opti
     RefreshPathStepWaypointPins()
     UpdateWaypointLocationPinVisibility()
 end)
-
 CallbackRegistry.Add("Navigation_DataProvider.ClearSessionData", function(_, options)
     HasActivePathfinding = false
     SyncUserNavigationAfterPathfindingStop(options)
@@ -1164,10 +1148,10 @@ CallbackRegistry.Add("Navigation_DataProvider.ClearSessionData", function(_, opt
     RefreshPathStepWaypointPins()
     UpdateWaypointLocationPinVisibility()
 end)
-
 SavedVariables.OnChange("WaypointDB_Global", "ContextIconAppearance", RefreshVisiblePins)
 EventRegistry:RegisterCallback("MapCanvas.MapSet", UpdateWaypointLocationPinVisibility)
 EventRegistry:RegisterCallback("WorldMapOnShow", UpdateWaypointLocationPinVisibility)
+
 local EL = CreateFrame("Frame")
 EL:RegisterEvent("USER_WAYPOINT_UPDATED")
 EL:RegisterEvent("SUPER_TRACKING_CHANGED")
@@ -1176,12 +1160,10 @@ EL:RegisterEvent("ZONE_CHANGED")
 EL:RegisterEvent("ZONE_CHANGED_INDOORS")
 EL:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 EL:SetScript("OnEvent", function(self, event)
-
     if event == "USER_WAYPOINT_UPDATED" or event == "SUPER_TRACKING_CHANGED" then
         if event == "SUPER_TRACKING_CHANGED" then
             MapPin.SyncUserNavigationSuperTracking(HasActivePathfinding)
         end
-
         UpdateWaypointLocationPinVisibility()
         RefreshUserNavigationPins()
         RefreshPathStepWaypointPins()

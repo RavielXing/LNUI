@@ -5,6 +5,7 @@ local canvasDrawLayer = "BORDER"
 local navigationSidebarWidth = 42
 local panelHeight = 30
 local defaultIconTexture = "Interface\\AddOns\\"..MDT.AddonName.."\\Textures\\navigationSidebarIcons"
+
 MDT.navigationSections = {}
 MDT.navigationSectionLookup = {}
 
@@ -17,7 +18,6 @@ function MDT:RegisterNavigationSection(section)
   section.onShow = section.onShow or function() end
   self.navigationSectionLookup[section.key] = section
   table.insert(self.navigationSections, section)
-
   return section
 end
 
@@ -48,15 +48,11 @@ end
 
 function MDT:GetCurrentSection()
   local db = MDT:GetDB()
-
   if db then
     if not self:IsValidNavigationSection(db.currentSection) then db.currentSection = "maps" end
-
     return db.currentSection
   end
-
   if not self:IsValidNavigationSection(self.currentSection) then self.currentSection = "maps" end
-
   return self.currentSection
 end
 
@@ -67,7 +63,6 @@ end
 local function setShown(region, shown)
   local frame = region and (region.frame or region)
   if not frame then return end
-
   if shown then
     frame:Show()
   else
@@ -78,13 +73,11 @@ end
 function MDT:SetCurrentSection(sectionKey)
   if not self:IsValidNavigationSection(sectionKey) then sectionKey = "maps" end
   local db = MDT:GetDB()
-
   if db then
     db.currentSection = sectionKey
   else
     self.currentSection = sectionKey
   end
-
   MDT:UpdateSectionVisibility()
 end
 
@@ -107,7 +100,6 @@ function MDT:UpdateSectionVisibility()
 
   if frame.toolbar then
     setShown(frame.toolbar.toggleButton, showMapControls)
-
     if showMapControls and db and db.toolbarExpanded then
       frame.toolbar:Show()
     else
@@ -117,6 +109,7 @@ function MDT:UpdateSectionVisibility()
 
   MDT:SetSidebarShown(showMapControls)
   MDT:UpdatePullLabelSizeSlider()
+
   if MDT.UpdateDungeonSelectVisibility then MDT:UpdateDungeonSelectVisibility(showMapControls) end
 
   if frame.sectionContentFrames then
@@ -124,7 +117,6 @@ function MDT:UpdateSectionVisibility()
       setShown(sectionFrame, sectionKey == currentSection)
     end
   end
-
   if frame.sectionSidePanelFrames then
     for sectionKey, sectionFrame in pairs(frame.sectionSidePanelFrames) do
       setShown(sectionFrame, sectionKey == currentSection)
@@ -138,7 +130,6 @@ function MDT:UpdateSectionVisibility()
 end
 
 function MDT:MakeNavigationSidebar(frame)
-
   if frame.navigationSidebar == nil then
     frame.navigationSidebar = CreateFrame("Frame", "MDTNavigationSidebar", frame)
     frame.navigationSidebar:SetFrameStrata(mainFrameStrata)
@@ -149,6 +140,7 @@ function MDT:MakeNavigationSidebar(frame)
     frame.navigationSidebar.tex:SetColorTexture(unpack(MDT.BackdropColor))
     frame.navigationSidebar.buttons = {}
     MDT:RegisterMainFrameDragHandle(frame.navigationSidebar)
+
     local sections = MDT:GetNavigationSections()
     local buttonSize = 36
     local iconSize = 31
@@ -163,11 +155,13 @@ function MDT:MakeNavigationSidebar(frame)
       button:SetSize(buttonSize, buttonSize)
       button:SetPoint("TOP", frame.navigationSidebar, "TOP", 0, firstButtonTopOffset - ((idx - 1) * (buttonSize + 6)))
       button:RegisterForClicks("AnyUp")
+
       local active = button:CreateTexture(nil, "BACKGROUND", nil, 1)
       active:SetAllPoints()
       active:SetColorTexture(1, 1, 1, 0.14)
       active:Hide()
       button.activeTexture = active
+
       local icon = button:CreateTexture(nil, "ARTWORK", nil, 0)
       icon:SetTexture(section.texture)
       icon:SetTexCoord(unpack(section.texCoords))
@@ -175,6 +169,7 @@ function MDT:MakeNavigationSidebar(frame)
       icon:SetPoint("CENTER", button, "CENTER", section.iconOffsetX or 0, section.iconOffsetY or 0)
       icon:SetVertexColor(1, 1, 1, 0.9)
       button:SetNormalTexture(icon)
+
       local pushed = button:CreateTexture(nil, "ARTWORK", nil, 0)
       pushed:SetTexture(section.texture)
       pushed:SetTexCoord(unpack(section.texCoords))
@@ -182,10 +177,12 @@ function MDT:MakeNavigationSidebar(frame)
       pushed:SetPoint("CENTER", button, "CENTER", (section.iconOffsetX or 0) + 1, (section.iconOffsetY or 0) - 1)
       pushed:SetVertexColor(0.85, 0.85, 0.85, 0.9)
       button:SetPushedTexture(pushed)
+
       local highlight = button:CreateTexture(nil, "HIGHLIGHT", nil, 0)
       highlight:SetAllPoints()
       highlight:SetColorTexture(1, 1, 1, 0.08)
       button:SetHighlightTexture(highlight)
+
       button:SetScript("OnEnter", function()
         MDTTooltip:SetOwner(button, "ANCHOR_NONE")
         MDTTooltip:ClearAllPoints()
@@ -193,11 +190,9 @@ function MDT:MakeNavigationSidebar(frame)
         MDTTooltip:SetText(button.tooltipText, 1, 1, 1, 1)
         MDTTooltip:Show()
       end)
-
       button:SetScript("OnLeave", function()
         MDT:ToggleToolbarTooltip(false)
       end)
-
       button:SetScript("OnClick", function()
         MDT:SetCurrentSection(section.key)
       end)
@@ -218,7 +213,6 @@ function MDT:MakeSectionFrames(frame)
 
   for _, section in ipairs(MDT:GetNavigationSections()) do
     local sectionKey = section.key
-
     if section.createContentFrame and not frame.sectionContentFrames[sectionKey] then
       local contentFrame = CreateFrame("Frame", "MDT"..sectionKey.."SectionContentFrame", frame)
       contentFrame:SetAllPoints(frame)

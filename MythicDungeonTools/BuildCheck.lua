@@ -1,11 +1,14 @@
 local addonName, MDT = ...
 local API = {}
 _G.MythicDungeonToolsAPI = API
+
 MDT.API = API
 MDT.AddonName = addonName
 MDT.L = setmetatable({
   ["Click to toggle AddOn Window"] = "Click to toggle AddOn Window",
   ["chatNoninteractiveWarning"] = "Chat frame is currently set to noninteractive, you will not be able to click on MDT routes.",
+  ["combatLoggingRequestedOff"] = "%s requested that combat logging be turned off.",
+  ["combatLoggingRequestedOn"] = "%s requested that combat logging be turned on.",
   ["combatLoggingStarted"] = "Started combat logging.",
   ["combatLoggingStopped"] = "Ended combat logging.",
   ["dungeonResetAnnouncement"] = "<Dungeons have been reset!>",
@@ -24,7 +27,6 @@ MDT.L = setmetatable({
 
 function MDT:IsRetail()
   local gameVersion = select(4, GetBuildInfo())
-
   return gameVersion >= 120000
 end
 

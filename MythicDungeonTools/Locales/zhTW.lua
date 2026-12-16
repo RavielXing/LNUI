@@ -1,7 +1,6 @@
 if not ((GAME_LOCALE or GetLocale()) == "zhTW") then
   return
 end
-
 local addonName, MDT = ...
 local L = MDT.L
 L = L or {}
@@ -845,6 +844,8 @@ L["combatLoggingMythicDungeon"] = "傳奇地城"
 L["combatLoggingMythicPlus"] = "傳奇+"
 L["combatLoggingNormal"] = "普通"
 L["combatLoggingOverview"] = "依照所選難度，在團隊副本與地城中自動切換戰鬥紀錄。"
+L["combatLoggingRequestedOff"] = "%s 要求關閉戰鬥紀錄。"
+L["combatLoggingRequestedOn"] = "%s 要求開啟戰鬥紀錄。"
 L["combatLoggingStarted"] = "已開始戰鬥紀錄。"
 L["combatLoggingStopped"] = "已結束戰鬥紀錄。"
 L["conflictPrompt"] = "MDT 偵測到某些已安裝的插件與 MDT 衝突。\n\n請移除或更新下列插件：\n\n"

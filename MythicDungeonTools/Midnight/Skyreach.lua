@@ -11,16 +11,20 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 542, 601, 602 },
-  subzoneAreaIDs = { 6988 },
+  subzoneAreaIDs = { 6988 }, -- Skyreach
 })
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\Skyreach' }
 }
+
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["Skyreach"],
 }
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 431 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -31,6 +35,7 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Soaring Chakram Master",

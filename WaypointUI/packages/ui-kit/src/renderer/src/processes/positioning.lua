@@ -1,6 +1,7 @@
 local env = select(2, ...)
 local UIKit_Utils = env.modules:Import("packages\\ui-kit\\utils")
 local UIKit_Renderer_Positioning = env.modules:New("packages\\ui-kit\\renderer\\positioning")
+
 local type = type
 
 function UIKit_Renderer_Positioning.SetPoint(frame, point, relativePoint)
@@ -38,6 +39,7 @@ function UIKit_Renderer_Positioning.Fill(frame, insets)
     if frame.uk_fillApplied and frame.uk_lastParent == parent then return end
     frame.uk_fillApplied = true
     frame.uk_lastParent = parent
+
     local leftInset, rightInset, topInset, bottomInset = 0, 0, 0, 0
 
     if type(insets) == "table" then

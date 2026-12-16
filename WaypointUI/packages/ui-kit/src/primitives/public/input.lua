@@ -1,10 +1,13 @@
 local env = select(2, ...)
 local UIKit_Primitives_Frame = env.modules:Import("packages\\ui-kit\\primitives\\frame")
 local UIKit_Primitives_Input = env.modules:New("packages\\ui-kit\\primitives\\input")
+
 local Mixin = Mixin
 local select = select
 local assert = assert
 local hooksecurefunc = hooksecurefunc
+
+
 local InputMixin = {}
 
 local function UpdatePlaceholder(inputFrame)
@@ -115,6 +118,7 @@ end
 local function OnCursorChanged(inputFrame, x, y, w, h)
     local caretAnchor = inputFrame.__CaretAnchor
     if not caretAnchor then return end
+
     local caretWidth = inputFrame.__caretWidth or 1
     local height = (h and h > 0) and h or 12
 
@@ -136,7 +140,6 @@ local function OnCursorChanged(inputFrame, x, y, w, h)
 end
 
 local function OnTextChanged(inputFrame, userInput)
-
     if inputFrame.__textPlaceholder then
         if inputFrame:HasText() then
             inputFrame:HidePlaceholder()
@@ -170,7 +173,6 @@ local function OnSetMultiLine(inputFrame, multiLine)
 end
 
 local function OnTextRegionShow(textRegion)
-
     if textRegion.uk_isVisible == false then
         textRegion.uk_isVisible = true
         textRegion:GetParent():SetCursorPosition(0)
@@ -183,26 +185,33 @@ end
 
 function UIKit_Primitives_Input.New(name, parent)
     name = name or "undefined"
+
     local frame = UIKit_Primitives_Frame.New("EditBox", name, parent)
     Mixin(frame, InputMixin)
     frame:OnLoad()
     frame:SetFontObject("GameFontNormal")
     frame:SetAutoFocus(false)
+
     local placeholder = frame:CreateFontString(name .. ".Placeholder", "OVERLAY", "GameFontNormal")
     placeholder:SetAllPoints(frame)
     placeholder:Hide()
+
     frame.__Text = select(1, frame:GetRegions())
     frame.__Placeholder = placeholder
     frame.__Caret = select(2, frame:GetRegions())
+
     frame.__caretWidth = 2.5
     frame.__Caret:HookScript("OnShow", HideDefaultCaret)
+
     local caretAnchor = UIKit_Primitives_Frame.New("Frame", "$parent.CaretAnchor", frame)
     caretAnchor:SetSize(frame.__caretWidth, 12)
     caretAnchor:Hide()
     frame.__CaretAnchor = caretAnchor
+
     frame:AddAlias("INPUT_TEXT", frame.__Text)
     frame:AddAlias("INPUT_PLACEHOLDER", placeholder)
     frame:AddAlias("INPUT_CARET", caretAnchor)
+
     frame:HookScript("OnTextChanged", OnTextChanged)
     frame:HookScript("OnCursorChanged", OnCursorChanged)
     frame:HookScript("OnEditFocusGained", OnFocusGained)
@@ -211,7 +220,7 @@ function UIKit_Primitives_Input.New(name, parent)
     frame.__Text:HookScript("OnShow", OnTextRegionShow)
     frame.__Text:HookScript("OnHide", OnTextRegionHide)
     hooksecurefunc(frame, "SetMultiLine", OnSetMultiLine)
-    _G[name .. ".Placeholder"] = nil
 
+    _G[name .. ".Placeholder"] = nil
     return frame
 end

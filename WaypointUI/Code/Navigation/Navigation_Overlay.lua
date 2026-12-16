@@ -10,14 +10,17 @@ local SharedUtil = env.modules:Import("@\\SharedUtil")
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local Waypoint_DataProvider = env.modules:Import("@\\Waypoint\\DataProvider")
 local Navigation_Preload = env.modules:Import("@\\Navigation\\Preload")
+
 local GetItemInfo = C_Item.GetItemInfo
 local GetItemIconByID = C_Item.GetItemIconByID
 local InCombatLockdown = InCombatLockdown
 local type = type
 local tonumber = tonumber
 
+
 local function GetItemData(itemID)
     if not itemID then return nil, nil end
+
     local itemTexture = GetItemIconByID(itemID)
     local itemInfo, _, itemRarity = GetItemInfo(itemID)
     itemRarity = itemRarity or GenericEnum.ItemRarity.Common
@@ -28,13 +31,16 @@ local function GetItemData(itemID)
 
     return itemTexture, itemRarity
 end
-do
+
+
+do --WUINavigationOverlayFrame
     local NavigationOverlayFrameMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function NavigationOverlayFrameMixin:OnLoad()
         self:InitButton()
         self.overlayVisible = false
         self.overlayFadeId = 0
+
         self:EnableMouse(true)
         self:SetAttribute("useOnKeyDown", false)
         self:RegisterMouseEvents()
@@ -45,6 +51,7 @@ do
         self:HookMouseLeave(self.HideTooltip)
         self:SetItem(nil)
         self:UpdateAnimation()
+
         self:SetAlpha(0)
         self:Hide()
     end
@@ -66,7 +73,6 @@ do
     end
 
     function NavigationOverlayFrameMixin:UpdateAnimation()
-
         if not self:IsEnabled() then
             self.ContentFrame:SetAlpha(1)
         elseif self:GetButtonState() == "PUSHED" then
@@ -80,6 +86,7 @@ do
 
     function NavigationOverlayFrameMixin:ShowTooltip()
         if not self.itemID then return end
+
         GameTooltip:SetOwner(self, "ANCHOR_NONE")
         GameTooltip:SetPoint("TOP", self, "BOTTOM", 0, -5)
         GameTooltip:SetItemByID(self.itemID)
@@ -91,10 +98,8 @@ do
     end
 
     function NavigationOverlayFrameMixin:SetContextIcon(contextIcon)
-
         if not contextIcon then
             self.TitleFrameContextIconTexture:SetTexture(nil)
-
             return
         end
 
@@ -127,7 +132,6 @@ do
         end
 
         local itemTexture, itemRarity = GetItemData(itemID)
-
         if itemTexture then
             self.ContentFrameSpellIcon:SetItem(itemTexture, itemRarity)
             self.ContentFrameSpellIcon:Show()
@@ -140,9 +144,8 @@ do
             self:HideTooltip()
         end
 
-        if not InCombatLockdown() then
-            self:_Render()
-        end
+        if InCombatLockdown() then self.Container:_Render() end
+        UIKit_Utils:AwaitProtectedEvent(self._Render, self)
     end
 
     function NavigationOverlayFrameMixin.ShowFrame(frame)
@@ -162,7 +165,6 @@ do
 
         if InCombatLockdown() then
             UIKit_Utils:AwaitProtectedEvent(NavigationOverlayFrameMixin.ShowFrame, self)
-
             return
         end
 
@@ -175,12 +177,14 @@ do
         self.overlayVisible = false
         self.overlayFadeId = self.overlayFadeId + 1
         local fadeId = self.overlayFadeId
+
         self:SetItem(nil)
         if not self:IsShown() then return end
+
         self.AnimGroup:Stop(self, false)
+
         self.fadeOutPlayback = true
         self.AnimGroup:Play(self, "FADE_OUT"):onFinish(function()
-
             if self.overlayFadeId == fadeId and self.overlayVisible == false then
                 self.fadeOutPlayback = false
 
@@ -196,21 +200,16 @@ do
     end
 
     function NavigationOverlayFrameMixin:ShowStep(step, destinationSnapshot)
-
         if not step or not destinationSnapshot or not destinationSnapshot.name then
             self:FadeOut()
-
             return
         end
 
         self:SetTitle(destinationSnapshot.iconTexture or Waypoint_DataProvider.FallbackPinIcon, destinationSnapshot.name)
         self:SetText(step.name)
         self:SetItem(step.method == Navigation_Preload.Enum.NavigationMethod.Item and step.metadata and tonumber(step.metadata.itemID) or nil)
-        if not self:IsShown() or self.overlayVisible ~= true then self:FadeIn() end
 
-        if not InCombatLockdown() then
-            self:_Render()
-        end
+        if not self:IsShown() or self.overlayVisible ~= true then self:FadeIn() end
     end
 
     NavigationOverlayFrameMixin.AnimGroup = UIAnim.New()
@@ -226,8 +225,10 @@ do
         end)
     end
 
+
     local name = "WUINavigationOverlayFrame"
     local id = "WUINavigationOverlayFrame"
+
     local frame = SecureButton(name, {
             LayoutVertical(name .. ".Container", {
                 LayoutHorizontal(name .. ".TitleFrame", {
@@ -235,6 +236,7 @@ do
                         :id("TitleFrameContextIcon", id)
                         :size(15, 15)
                         :background(UIKit.UI.TEXTURE_NIL),
+
                     Text(name .. ".TitleFrameLabel")
                         :id("TitleFrameLabel", id)
                         :size(UIKit.UI.FIT, UIKit.UI.P_FILL)
@@ -247,10 +249,12 @@ do
                     :layoutSpacing(2)
                     :registerForDrag(true)
                     :alpha(0.5),
+
                 LayoutHorizontal(name .. ".ContentFrame", {
                     UIWidgets.ItemSlot(name .. ".ContentFrameSpellIcon")
                         :id("ContentFrameSpellIcon", id)
                         :size(22, 22),
+
                     Text(name .. ".ContentFrameLabel")
                         :id("ContentFrameLabel", id)
                         :size(UIKit.UI.FIT, UIKit.UI.P_FILL)
@@ -278,6 +282,7 @@ do
         :registerForDrag(true)
         :registerForClicks("LeftButtonUp")
         :_Render()
+
     frame.Container = UIKit.GetElementById("Container", id)
     frame.TitleFrame = UIKit.GetElementById("TitleFrame", id)
     frame.TitleFrameContextIcon = UIKit.GetElementById("TitleFrameContextIcon", id)
@@ -288,6 +293,7 @@ do
     frame.ContentFrameSpellIconTexture = frame.ContentFrameSpellIcon:GetTextureFrame()
     frame.ContentFrameLabel = UIKit.GetElementById("ContentFrameLabel", id)
     WUINavigationOverlayFrame = frame
+
     Mixin(WUINavigationOverlayFrame, NavigationOverlayFrameMixin)
     WUINavigationOverlayFrame:OnLoad()
 end

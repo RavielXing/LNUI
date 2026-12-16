@@ -2,13 +2,16 @@ local _, MDT = ...
 local L = MDT.L
 local MDTcommsObject = MDT.commsObject
 local twipe, tinsert = table.wipe, table.insert
+
 local timer
 local requestTimer
-
+---LiveSession_Enable
 function MDT:LiveSession_Enable()
   if self.liveSessionActive then return end
   self.liveSessionActive = true
+  --check if there is other clients having live mode active
   self:LiveSession_RequestSession()
+  --set id here incase there is no other sessions
   self:SetUniqueID(self:GetCurrentPreset())
   self:EnsurePresetCreatedBy(self:GetCurrentPreset())
   self.livePresetUID = self:GetCurrentPreset().uid
@@ -25,15 +28,14 @@ function MDT:LiveSession_Enable()
       local fullName = name.."+"..realm
       C_ChatInfo.SendChatMessage(prefix..fullName.." - "..dungeon..": "..presetName.."]", distribution)
     end
-
     local cancelCallback = function()
       MDT:LiveSession_Disable()
     end
-
     MDT:CheckPresetSize(callback, cancelCallback)
   end)
 end
 
+---LiveSession_Disable
 function MDT:LiveSession_Disable()
   self.liveSessionActive = false
   self.liveSessionAcceptingPreset = false
@@ -41,7 +43,6 @@ function MDT:LiveSession_Disable()
   if timer then timer:Cancel() end
   self.liveSessionRequested = false
   self.main_frame.SendingStatusBar:Hide()
-
   if self.main_frame.LoadingSpinner then
     self.main_frame.LoadingSpinner:Hide()
     self.main_frame.LoadingSpinner.Anim:Stop()
@@ -50,7 +51,6 @@ end
 
 function MDT:ToggleLiveSession()
   if self:IsInRestrictedEnvironment(true) then return end
-
   if self.liveSessionActive then
     self:LiveSession_Disable()
   else
@@ -58,11 +58,10 @@ function MDT:ToggleLiveSession()
   end
 end
 
+---Notify specific group member that my live session is active
 local lastNotify
-
 function MDT:LiveSession_NotifyEnabled()
   local now = GetTime()
-
   if not lastNotify or lastNotify < now - 0.2 then
     lastNotify = now
     local distribution = self:IsPlayerInGroup()
@@ -70,8 +69,10 @@ function MDT:LiveSession_NotifyEnabled()
     local uid = self.livePresetUID
     MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.enabled, uid, distribution, nil, "ALERT")
   end
+  --self:SendToGroup(self:IsPlayerInGroup(),true,self:GetCurrentLivePreset())
 end
 
+---Send a request to the group to send notify messages for active sessions
 function MDT:LiveSession_RequestSession()
   local distribution = self:IsPlayerInGroup()
   if (not distribution) or (not self.liveSessionActive) then return end
@@ -88,23 +89,23 @@ function MDT:LiveSession_SessionFound(fullName, uid)
   if (not self.liveSessionAcceptingPreset) and fullNamePlayer ~= fullName then
     if timer then timer:Cancel() end
     self.liveSessionAcceptingPreset = true
+    --request the preset from one client only after a short delay
+    --we have to delay a bit to catch all active clients
     requestTimer = C_Timer.NewTimer(0.5, function()
-
       if self.liveSessionActiveSessions[1][1] ~= fullNamePlayer then
         self.main_frame.SendingStatusBar:Show()
         self.main_frame.SendingStatusBar:SetValue(0 / 1)
         self.main_frame.SendingStatusBar.value:SetText(L["Receiving: ..."])
-
         if not self.main_frame.LoadingSpinner then
           self.main_frame.LoadingSpinner = CreateFrame("Button", "MDTLoadingSpinner", self.main_frame,
             "LoadingSpinnerTemplate")
           self.main_frame.LoadingSpinner:SetPoint("CENTER", self.main_frame, "CENTER")
           self.main_frame.LoadingSpinner:SetSize(60, 60)
         end
-
         self.main_frame.LoadingSpinner:Show()
         self.main_frame.LoadingSpinner.Anim:Play()
         self:RefreshSidebar()
+
         self.liveSessionRequested = false
         self:LiveSession_RequestPreset(self.liveSessionActiveSessions[1][1])
         self.livePresetUID = self.liveSessionActiveSessions[1][2]
@@ -114,7 +115,7 @@ function MDT:LiveSession_SessionFound(fullName, uid)
       end
     end)
   end
-
+  --catch clients
   tinsert(self.liveSessionActiveSessions, { fullName, uid })
 end
 
@@ -124,11 +125,11 @@ function MDT:LiveSession_RequestPreset(fullName)
   MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.reqPre, fullName, distribution, nil, "ALERT")
 end
 
+---Sends a map ping
 function MDT:LiveSession_SendPing(x, y, sublevel)
-
+  --only send ping if we are in the livesession preset
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
-
     if distribution then
       local scale = self:GetScale()
       MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.ping, x * (1 / scale)..":"..y * (1 / scale)..
@@ -137,11 +138,10 @@ function MDT:LiveSession_SendPing(x, y, sublevel)
   end
 end
 
+---Sends a preset object, preset defaults to the current preset
 function MDT:LiveSession_SendObject(obj, preset)
-
   if (preset or self:GetCurrentPreset()).uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
-
     if distribution then
       local export = MDT:TableToString(obj)
       local silent = true
@@ -151,11 +151,10 @@ function MDT:LiveSession_SendObject(obj, preset)
   end
 end
 
+---Sends updated object offsets (move object)
 function MDT:LiveSession_SendObjectOffsets(objIdx, x, y)
-
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
-
     if distribution then
       MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.objOff, objIdx..":"..x..":"..y, distribution, nil,
         "ALERT")
@@ -163,11 +162,10 @@ function MDT:LiveSession_SendObjectOffsets(objIdx, x, y)
   end
 end
 
+---Sends updated objects - instead of sending an update every time we erase a part of an object we send one message after mouse up
 function MDT:LiveSession_SendUpdatedObjects(changedObjects, preset)
-
   if (preset or self:GetCurrentPreset()).uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
-
     if distribution then
       local export = MDT:TableToString(changedObjects)
       MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.objChg, export, distribution, nil, "ALERT")
@@ -175,22 +173,20 @@ function MDT:LiveSession_SendUpdatedObjects(changedObjects, preset)
   end
 end
 
+---Sends various commands: delete all drawings, clear preset, undo, redo
 function MDT:LiveSession_SendCommand(cmd)
-
   if self:GetCurrentPreset().uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
-
     if distribution then
       MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.cmd, cmd, distribution, nil, "ALERT")
     end
   end
 end
 
+---Sends a note text update
 function MDT:LiveSession_SendNoteCommand(cmd, noteIdx, text, y, preset)
-
   if (preset or self:GetCurrentPreset()).uid == self.livePresetUID then
     local distribution = self:IsPlayerInGroup()
-
     if distribution then
       text = text..":"..(y or "0")
       MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.note, cmd..":"..noteIdx..":"..text, distribution,
@@ -199,9 +195,9 @@ function MDT:LiveSession_SendNoteCommand(cmd, noteIdx, text, y, preset)
   end
 end
 
+---Sends a new preset to be used as the new live session preset
 function MDT:LiveSession_SendPreset(preset)
   local distribution = self:IsPlayerInGroup()
-
   if distribution then
     local db = self:GetDB()
     self:SetUniqueID(preset)
@@ -214,18 +210,18 @@ function MDT:LiveSession_SendPreset(preset)
   end
 end
 
+---Sends all pulls
 function MDT:LiveSession_SendPulls(pulls)
   local distribution = self:IsPlayerInGroup()
-
   if distribution then
     local msg = MDT:TableToString(pulls)
     MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.pull, msg, distribution, nil, "ALERT")
   end
 end
 
+---Sends current difficulty
 function MDT:LiveSession_SendDifficulty()
   local distribution = self:IsPlayerInGroup()
-
   if distribution then
     local export = self:GetDB().currentDifficulty
     MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.difficulty, export.."", distribution, nil, "ALERT")
@@ -234,7 +230,6 @@ end
 
 function MDT:LiveSession_SendPOIAssignment(sublevel, poiIdx, value)
   local distribution = self:IsPlayerInGroup()
-
   if distribution then
     local export = MDT:TableToString({ sublevel, poiIdx, value })
     MDTcommsObject:SendCommMessage(self.liveSessionPrefixes.poiAssignment, export, distribution, nil, "ALERT")

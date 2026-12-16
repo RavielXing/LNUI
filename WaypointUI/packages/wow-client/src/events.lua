@@ -1,11 +1,14 @@
 local addonName, env = ...
 local CallbackRegistry = env.modules:Import("packages\\callback-registry")
 local WoWClient_Events = env.modules:New("packages\\wow-client\\events")
+
 local CreateFrame = CreateFrame
 local GetTime = GetTime
-do
+
+do -- UI Scale Changed
     local lastChangedTime = 0
     local scaleChangeDebounceTime = 0.25
+
     local awaitScaleEnd = CreateFrame("Frame")
     awaitScaleEnd:SetScript("OnUpdate", function()
         if GetTime() < lastChangedTime + scaleChangeDebounceTime then return end
@@ -20,15 +23,14 @@ do
         awaitScaleEnd:Show()
     end)
 end
-do
+
+do -- Addon Lifecycle
     local f = CreateFrame("Frame")
     f:RegisterEvent("ADDON_LOADED")
     f:RegisterEvent("PLAYER_LOGIN")
     f:SetScript("OnEvent", function(self, event, ...)
-
         if event == "ADDON_LOADED" then
             local name = ...
-
             if name == addonName then
                 CallbackRegistry.Trigger("WoWClient.OnAddonLoaded")
             end
@@ -37,3 +39,4 @@ do
         end
     end)
 end
+

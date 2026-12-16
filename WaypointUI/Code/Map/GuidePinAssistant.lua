@@ -4,12 +4,13 @@ local Config = env.Config
 local CallbackRegistry = env.modules:Import("packages\\callback-registry")
 local SavedVariables = env.modules:Import("packages\\saved-variables")
 local MapPin = env.modules:Import("@\\MapPin")
-
 local function IsModuleEnabled() return Config.DBGlobal:GetVariable("GuidePinAssistantEnabled") == true end
+
 local GetBestMapForUnit = C_Map.GetBestMapForUnit
 local IsSuperTrackingAnything = C_SuperTrack.IsSuperTrackingAnything
 local GetPoiForUiMapID = C_GossipInfo and (C_GossipInfo.GetPoiForUiMapID or C_GossipInfo.GetGossipPoiForUiMapID)
 local GetPoiInfo = C_GossipInfo and (C_GossipInfo.GetPoiInfo or C_GossipInfo.GetGossipPoiInfo)
+
 local cachedGuidePin = nil
 
 local function GetNormalizedCoordinates(poiInfo)
@@ -30,6 +31,7 @@ local function PlaceUserNavigationAtGuidePin()
     if not cachedGuidePin then return end
     local mapID = cachedGuidePin.mapID or GetBestMapForUnit("player")
     if not mapID then return end
+
     MapPin.NewUserNavigation({
         name = cachedGuidePin.name,
         mapID = mapID,
@@ -41,14 +43,19 @@ end
 
 local function LocateGuidePin()
     if not GetPoiForUiMapID or not GetPoiInfo then return nil end
+
     local mapID = GetBestMapForUnit("player")
     if not mapID then return nil end
+
     local gossipPoiID = GetPoiForUiMapID(mapID)
     if not gossipPoiID then return nil end
+
     local poiInfo = GetPoiInfo(mapID, gossipPoiID)
     if not poiInfo then return nil end
+
     local normalizedX, normalizedY = GetNormalizedCoordinates(poiInfo)
     if not normalizedX or not normalizedY then return nil end
+
     cachedGuidePin = {
         name = poiInfo.name or L["GUIDE_PIN_DEFAULT_NAME"],
         mapID = mapID,
@@ -73,6 +80,7 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
+
 local f = CreateFrame("Frame")
 f:RegisterEvent("DYNAMIC_GOSSIP_POI_UPDATED")
 f:SetScript("OnEvent", function(self, event)
@@ -85,9 +93,9 @@ f:SetScript("OnEvent", function(self, event)
         WUISharedPrompt:Open(REPLACE_PROMPT_INFO, cachedGuidePin.name)
     end
 end)
-do
-    local function UpdateToMatchSetting()
 
+do -- Settings
+    local function UpdateToMatchSetting()
         if IsModuleEnabled() then
             f:RegisterEvent("DYNAMIC_GOSSIP_POI_UPDATED")
         else

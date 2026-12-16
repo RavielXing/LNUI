@@ -1,6 +1,8 @@
 local addonName = select(1, ...)
 local env = select(2, ...)
 local UIFont_FontUtil = env.modules:New("packages\\ui-font\\font-util")
+
+
 local FontObjectMixin = {}
 
 function FontObjectMixin:SetFontFile(path)
@@ -18,10 +20,9 @@ function FontObjectMixin:SetFontFlags(flags)
     self:SetFont(path, height, flags)
 end
 
+
 local undefinedFontId = 0
-
 function UIFont_FontUtil:CreateFontObject(name)
-
     if name == nil then
         undefinedFontId = undefinedFontId + 1
         name = addonName .. "Font_" .. undefinedFontId
@@ -29,7 +30,7 @@ function UIFont_FontUtil:CreateFontObject(name)
 
     local fontObject = CreateFont(name)
     Mixin(fontObject, FontObjectMixin)
-    _G[name] = nil
 
+    _G[name] = nil
     return fontObject
 end

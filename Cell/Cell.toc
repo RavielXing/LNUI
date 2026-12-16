@@ -8,7 +8,7 @@
 ## Category: 团队副本
 ## Category-zhCN: 团队副本
 ## Category-zhTW: 團隊副本
-## Version: r327_MiliUI
+## Version: r333_MiliUI
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellDebugLog
@@ -18,7 +18,9 @@
 ## X-Wago-ID: qv63LLKb
 ## X-WoWI-ID: 26244
 
-Locales\LoadLocales.xml
+Locales\enUS.lua
+Locales\zhCN.lua [AllowLoadTextLocale zhCN]
+Locales\zhTW.lua [AllowLoadTextLocale zhTW]
 
 Libs\LoadLibs.xml
 

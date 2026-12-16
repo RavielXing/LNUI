@@ -9,17 +9,21 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Ruby Life Pools",
   mapID = 399
 };
+
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2022, 2094, 2095 },
-  subzoneAreaIDs = { 13728 },
+  subzoneAreaIDs = { 13728 }, -- Ruby Life Pools
 })
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\RubyLifePools' },
 }
+
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["RubyLifePools"],
 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -30,7 +34,9 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 551 }
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Primal Juggernaut",

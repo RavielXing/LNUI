@@ -1,11 +1,15 @@
 local env = select(2, ...)
 local UIkit_Primitives_Frame = env.modules:Import("packages\\ui-kit\\primitives\\frame")
 local UIKit_Primitives_Utils_Texture = env.modules:New("packages\\ui-kit\\primitives\\utils\\texture")
+
 local Mixin = Mixin
 local type = type
+
+
 local TEXTURE_PORT_METHODS = {
     "SetDesaturated"
 }
+
 local TextureMixin = {}
 
 function TextureMixin:GetTextureObject()
@@ -14,7 +18,6 @@ end
 
 function TextureMixin:GetBackdropObject()
     if not self.__Backdrop then return end
-
     return self.__Backdrop
 end
 
@@ -34,14 +37,18 @@ function TextureMixin:SetMaskFromObject(maskTextureObject)
 end
 
 function TextureMixin:SetTexture(texture)
+    -- Texture
     self.__Texture:SetTexture(texture)
+
+    -- Backdrop
     if self.__Backdrop then self.__Backdrop:Hide() end
 end
 
 function TextureMixin:SetNineSlice(texture, inset, scale, sliceMode)
+    -- Texture
     local insetLeft, insetRight, insetTop, insetBottom
-    texture = texture or self.__Texture:GetTexture()
 
+    texture = texture or self.__Texture:GetTexture()
     if type(inset) ~= "table" then
         insetLeft = inset or 50
         insetRight = inset or 50
@@ -50,41 +57,47 @@ function TextureMixin:SetNineSlice(texture, inset, scale, sliceMode)
     else
         insetLeft, insetRight, insetTop, insetBottom = unpack(inset)
     end
-
     scale = scale or 1
     sliceMode = sliceMode or Enum.UITextureSliceMode.Stretched
+
     self.__Texture:SetTexture(texture)
     self.__Texture:SetTextureSliceMargins(insetLeft, insetTop, insetRight, insetBottom)
     self.__Texture:SetTextureSliceMode(sliceMode)
     self.__Texture:SetScale(scale)
+
+    -- Backdrop
     if self.__Backdrop then self.__Backdrop:Hide() end
 end
 
 function TextureMixin:SetBackdrop(info)
+    -- Backdrop not supported on mask textures
     if self.__isMaskTexture then return end
+
+    -- Clear texture
     self.__Texture:SetTexture(nil)
 
+    -- Create Backdrop if needed
     if not self.__Backdrop then
         self.__Backdrop = UIkit_Primitives_Frame("Frame", "$parent.Backdrop", self:GetParent(), "BackdropTemplate")
         self.__Backdrop:SetAllPoints(self)
     end
-
     self.__Backdrop:Show()
     self.__Backdrop:SetBackdrop(info)
 end
 
 function TextureMixin:SetAtlas(info)
-
-    if type(info) == "string" then
+    -- Texture
+    if type(info) == "string" then -- Blizzard atlas path
         self.__Texture:SetAtlas(info)
         self.__Texture:SetTextureSliceMargins(0, 1, 0, 1)
         self.__Texture:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
         self.__Texture:SetTexCoord(0, 1, 0, 1)
-    else
+    else -- Custom texture slicing
         self:SetNineSlice(info.path, info.inset, info.scale)
         self.__Texture:SetTexCoord(info.left, info.right, info.top, info.bottom)
     end
 
+    -- Backdrop
     if self.__Backdrop then self.__Backdrop:Hide() end
 end
 
@@ -118,7 +131,6 @@ function TextureMixin:SetColor(r, g, b, a)
 end
 
 function TextureMixin:SetBackdropColor(background, border)
-
     if self.__Backdrop then
         self.__Backdrop:SetBackdropColor(background.r, background.g, background.b, background.a or 1)
         self.__Backdrop:SetBackdropBorderColor(border.r, border.g, border.b, border.a or 1)
@@ -126,20 +138,16 @@ function TextureMixin:SetBackdropColor(background, border)
 end
 
 function TextureMixin:SetRotation(radians, normalizedRotationPoint)
-
     if self.__Backdrop then
         self.__Backdrop:SetRotation(radians, normalizedRotationPoint)
     end
-
     self.__Texture:SetRotation(radians, normalizedRotationPoint)
 end
 
 function TextureMixin:GetRotation()
-
     if self.__Backdrop then
         return self.__Backdrop:GetRotation()
     end
-
     return self.__Texture:GetRotation()
 end
 
@@ -149,16 +157,19 @@ function UIKit_Primitives_Utils_Texture.New(parent, isMaskTexture)
     frame:SetAllPoints(parent)
     frame:SetFrameStrata(parent:GetFrameStrata())
     frame:SetFrameLevel(parent:GetFrameLevel())
+
     local texture = isMaskTexture
         and frame:CreateMaskTexture("$parent.MaskTextureObject")
         or frame:CreateTexture("$parent.TextureObject")
+
     texture:SetAllPoints(frame)
     texture:SetSnapToPixelGrid(false)
     texture:SetTexelSnappingBias(0)
+
     frame.__Texture = texture
     frame.__isMaskTexture = isMaskTexture
+
     _G[texture:GetName()] = nil
     _G[frame:GetName()] = nil
-
     return frame
 end

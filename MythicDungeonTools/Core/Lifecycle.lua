@@ -1,6 +1,8 @@
 local UIAddonName, MDT = ...
 local L = MDT.L
+
 local pairs, CreateFrame = pairs, CreateFrame
+
 local asyncConfig = {
   type = "everyFrame",
   maxTime = 40,
@@ -20,11 +22,9 @@ function MDT:CancelAsync(name)
 end
 
 local db
-
 function MDT:HandleSlashCommand(cmd, editbox)
   cmd = cmd:lower()
   local rqst, arg = strsplit(' ', cmd)
-
   if rqst == "devmode" then
     if MDT.ToggleDevMode then MDT:ToggleDevMode() end
   elseif rqst == "reset" then
@@ -56,7 +56,6 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 eventFrame:SetScript("OnEvent", function(self, event, ...)
-
   if event == "ADDON_LOADED" then
     local addon = ...
     if addon ~= UIAddonName then return end
@@ -69,10 +68,9 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
 end)
 
 local last = 0
-
 function MDT.GROUP_ROSTER_UPDATE()
+  --check not more than once per second (blizzard event spam)
   local now = GetTime()
-
   if last < now - 1 then
     if not MDT.main_frame then return end
     MDT:RefreshSidebar()
@@ -81,13 +79,13 @@ function MDT.GROUP_ROSTER_UPDATE()
 end
 
 local initStarted
-
 function MDT:StartMainFrameInitialization()
   if initStarted then return end
   initStarted = true
   MDT:RegisterErrorHandledFunctions()
   MDT:CheckSeenDungeonLists()
 
+  -- request spell info for all teleports, so icons are instantly working
   for _, mapInfo in pairs(MDT.mapInfo) do
     if mapInfo.teleportId then
       C_Spell.RequestLoadSpellData(mapInfo.teleportId)

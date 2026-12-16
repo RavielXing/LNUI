@@ -11,16 +11,20 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 118, 184, 823 },
-  subzoneAreaIDs = { 5577 },
+  subzoneAreaIDs = { 5577 }, -- Pit of Saron Entrance
 })
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\PitOfSaron' }
 }
+
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["PitOfSaron"],
 }
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 643 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -123,6 +127,7 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Deathwhisper Necrolyte",

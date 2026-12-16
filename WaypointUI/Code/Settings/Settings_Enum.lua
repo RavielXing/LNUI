@@ -1,5 +1,6 @@
 local env = select(2, ...)
 local Settings_Enum = env.modules:New("@\\Settings\\Enum")
+
 Settings_Enum.WidgetType = {
     Tab           = 1,
     Title         = 2,
@@ -13,6 +14,7 @@ Settings_Enum.WidgetType = {
     Input         = 10,
     BindingButton = 11
 }
+
 Settings_Enum.ImageType = {
     Large = 1,
     Small = 2

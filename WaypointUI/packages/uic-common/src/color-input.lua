@@ -5,8 +5,10 @@ local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollContainer
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonColorInput = env.modules:New("packages\\uic-common\\color-input")
+
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
+
 local UIDEF = {
     UIColorInput              = UICCommonPreload.ATLAS{ inset = 10, scale = 0.7, left = 7/1024, right = 100/1024, top = 242/512, bottom = 283/512 },
     UIColorInput_Disabled     = UICCommonPreload.ATLAS{ inset = 10, scale = 0.7, left = 106/1024, right = 199/1024, top = 242/512, bottom = 283/512 },
@@ -14,11 +16,13 @@ local UIDEF = {
     UIColorInputFill_Pushed   = UICCommonPreload.ATLAS{ left = 292/1024, right = 382/1024, top = 243/512, bottom = 282/512 },
     UIColorInputFill_Disabled = UICCommonPreload.ATLAS{ left = 382/1024, right = 472/1024, top = 243/512, bottom = 282/512 }
 }
-do
+
+do --Color Input
     local ColorInputMixin = CreateFromMixins(UICSharedMixin.ColorInputMixin)
 
     function ColorInputMixin:OnLoad()
         self:InitColorInput()
+
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookEnableChange(self.UpdateAnimation)
@@ -35,11 +39,10 @@ do
     function ColorInputMixin:UpdateAnimation()
         local buttonState = self:GetButtonState()
         local isEnabled = self:IsEnabled()
-        self:background(isEnabled and UIDEF.UIColorInput or UIDEF.UIColorInput_Disabled)
 
+        self:background(isEnabled and UIDEF.UIColorInput or UIDEF.UIColorInput_Disabled)
         if not isEnabled then
             self.Fill:background(UIDEF.UIColorInputFill_Disabled)
-
             return
         end
 
@@ -68,9 +71,11 @@ do
             })
             :background(UIDEF.UIColorInput)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
         frame.Texture = frame:GetTextureFrame()
         frame.Fill = UIKit.GetElementById("Fill", id)
         frame.FillTexture = frame.Fill:GetTextureFrame()
+
         Mixin(frame, ColorInputMixin)
         frame:OnLoad(true)
 

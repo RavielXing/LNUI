@@ -1,11 +1,13 @@
 local env = select(2, ...)
 local Path = env.modules:Import("packages\\path")
 local Waypoint_ContextIcon = env.modules:New("@\\Waypoint\\ContextIcon")
+
 local IsOnQuest = C_QuestLog.IsOnQuest
 local IsReadyForTurnIn = C_QuestLog.ReadyForTurnIn
 local IsQuestRepeatable = C_QuestLog.IsRepeatableQuest
 local GetQuestClassification = C_QuestInfoSystem.GetQuestClassification
 local GetQuestType = C_QuestLog.GetQuestType
+
 local PATH = Path.Root .. "\\Art\\Icons\\"
 local ICON_TYPE_LOOKUP = {
     Default    = nil,
@@ -25,8 +27,8 @@ local function GetQuestIconName(questID)
     local isCompleted = IsReadyForTurnIn(questID)
     local isActive = IsOnQuest(questID)
     local statusPrefix = isCompleted and "Complete" or (isActive and "Incomplete" or "Available")
-    local typeKey
 
+    local typeKey
     if classification == Enum.QuestClassification.Normal then
         typeKey = "Default"
     elseif classification == Enum.QuestClassification.Important then
@@ -46,15 +48,15 @@ local function GetQuestIconName(questID)
     elseif IsQuestRepeatable(questID) then
         typeKey = "Repeatable"
     end
-
     if not typeKey then return nil end
-    local typeName = ICON_TYPE_LOOKUP[typeKey]
 
+    local typeName = ICON_TYPE_LOOKUP[typeKey]
     return ("%s%sQuest"):format(statusPrefix, typeName or "")
 end
 
 function Waypoint_ContextIcon.GetContextIcon(questID)
     assert(questID, "Invalid variable `questID`")
+
     local iconName = GetQuestIconName(questID)
     if not iconName then return nil, nil end
 

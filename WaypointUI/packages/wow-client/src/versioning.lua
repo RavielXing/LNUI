@@ -1,5 +1,6 @@
 local env = select(2, ...)
 local WoWClient_Versioning = env.modules:New("packages\\wow-client\\versioning")
+
 local BUILD_NUMBER = select(4, GetBuildInfo())
 WoWClient_Versioning.IS_RETAIL = BUILD_NUMBER >= 120000
 WoWClient_Versioning.IS_FOREVER = BUILD_NUMBER >= 16000 and BUILD_NUMBER < 20000

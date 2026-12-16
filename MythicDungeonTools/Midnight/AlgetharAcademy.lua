@@ -9,10 +9,12 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Algethar Academy",
   mapID = 402
 }
+
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2025, 2097, 2098, 2099 },
-  subzoneAreaIDs = { 13795 },
+  subzoneAreaIDs = { 13795 }, -- Algeth'ar Academy
 })
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\AlgetharAcademy' }
@@ -20,7 +22,9 @@ MDT.dungeonMaps[dungeonIndex] = {
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["AlgetharAcademy"],
 }
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 460 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -81,6 +85,8 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Corrupted Manafiend",

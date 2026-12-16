@@ -365,7 +365,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         local icon = foldBtn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         icon:SetPoint("CENTER")
         local fontFile, _, fontFlags = icon:GetFont()
-        icon:SetFont(fontFile, 22, fontFlags)
+        icon:SetFont(fontFile, 22, "OUTLINE")
         foldBtn.icon = icon
 
         if closeBtn then
@@ -839,6 +839,110 @@ do
 	local MILESTONES = { "50%", "25%", "10%", "1%", "0.1%" }
 	local EMPTY_STAT = { s_tot = 0, s_tim = 0, s_ovr = 0, w_tot = 0, w_tim = 0, w_ovr = 0 }
 
+	-- 底部纹章栏：五档迷雾纹章（神话 / 英雄 / 勇士 / 老兵 / 冒险者）+ 毒疫法力涌流
+	local CREST_TIERS = {
+		{ label = "神话",   ids = { 3446 }, kind = "纹章" },
+		{ label = "英雄",   ids = { 3445 }, kind = "纹章" },
+		{ label = "勇士",   ids = { 3444 }, kind = "纹章" },
+		{ label = "老兵",   ids = { 3443 }, kind = "纹章" },
+		{ label = "冒险者", ids = { 3442 }, kind = "纹章" },
+		{ label = "毒疫法力涌流", ids = { 3465 }, iconID = 4622293 },
+	}
+
+	-- 纹章货币 ID：先验证预置 ID 的名字，失败再按名字搜货币列表
+	local function ResolveCrestID(tier)
+		if tier.id and tier.id > 0 then return tier.id end
+		if not (C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo) then return 0 end
+		local function Matches(name)
+			if not name or not name:find(tier.label, 1, true) then return false end
+			return (tier.kind == nil) or name:find(tier.kind, 1, true)
+		end
+		for _, id in ipairs(tier.ids or {}) do
+			local ok, info = pcall(C_CurrencyInfo.GetCurrencyInfo, id)
+			if ok and info and (tonumber(info.iconFileID) or 0) > 0 and Matches(info.name) then
+				tier.id = id
+				return id
+			end
+		end
+		if C_CurrencyInfo.GetCurrencyListSize and C_CurrencyInfo.GetCurrencyListInfo then
+			local ok, size = pcall(C_CurrencyInfo.GetCurrencyListSize)
+			if ok and size then
+				for i = 1, size do
+					local ok2, info = pcall(C_CurrencyInfo.GetCurrencyListInfo, i)
+					if ok2 and info and not info.isHeader and Matches(info.name) then
+						tier.id = info.currencyID
+						return tier.id
+					end
+				end
+			end
+		end
+		return 0
+	end
+
+	-- 不是货币的话，按名字到背包里找物品（返回 图标, 数量, itemID）
+	local function FindBagItemByName(namePattern)
+		local icon, count, itemID
+		pcall(function()
+			if not (C_Container and C_Container.GetContainerNumSlots and C_Item and C_Item.GetItemNameByID) then return end
+			local total = 0
+			for bag = 0, (NUM_BAG_SLOTS or 4) do
+				for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+					local info = C_Container.GetContainerItemInfo(bag, slot)
+					if info and info.itemID then
+						local name = C_Item.GetItemNameByID(info.itemID)
+						if name and name:find(namePattern, 1, true) then
+							itemID = info.itemID
+							icon = C_Item.GetItemIconByID and C_Item.GetItemIconByID(info.itemID) or info.iconFileID
+							total = total + (info.stackSize or 1)
+						end
+					end
+				end
+			end
+			if itemID then count = total end
+		end)
+		return icon, count, itemID
+	end
+
+	-- 钥石图标（优先取背包里的钥石物品图标）
+	local KEYSTONE_ICON = "Interface\\Icons\\INV_Misc_Key_15"
+	local keystoneIconCache
+	local function GetKeystoneIcon()
+		if keystoneIconCache then return keystoneIconCache end
+		local found
+		pcall(function()
+			if not (C_Container and C_Container.GetContainerNumSlots and C_Item and C_Item.GetItemIconByID) then return end
+			-- 优先「史诗钥石」，其次其它钥石（排除任务用的开裂钥石）
+			for _, want in ipairs({ "史诗钥石", "钥石" }) do
+				for bag = 0, (NUM_BAG_SLOTS or 4) do
+					for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+						local info = C_Container.GetContainerItemInfo(bag, slot)
+						if info and info.itemID then
+							local name = C_Item.GetItemNameByID(info.itemID)
+							if name and name:find(want, 1, true) and not name:find("开裂", 1, true) then
+								local icon = C_Item.GetItemIconByID(info.itemID)
+								if icon then
+									found = icon
+									return
+								end
+							end
+						end
+					end
+				end
+			end
+		end)
+		-- 找不到时不缓存兜底图标，下次进包了还能读对
+		if found then keystoneIconCache = found end
+		return found or KEYSTONE_ICON
+	end
+
+	-- 钥石层数颜色（兼容返回 r,g,b 或 color 表两种形式）
+	local function KeystoneColor(level)
+		local a, b, c = C_ChallengeMode.GetKeystoneLevelRarityColor(level or 0)
+		if type(a) == "table" then return a.r, a.g, a.b end
+		if type(a) == "number" then return a, b, c end
+		return 1, 1, 1
+	end
+
 	-- 圆角底框（Exwind 同款）
 	local BACKDROP_ROUNDED = {
 		bgFile = "Interface\\Buttons\\WHITE8X8",
@@ -867,6 +971,7 @@ do
 	local panel
 	local W = {}
 	local UpdatePanel
+	local RefreshCrestBar
 	local ToggleDetail
 	local ToggleCharMenu
 	local viewingKey
@@ -875,7 +980,8 @@ do
 	local SaveSnapshot
 
 	local function Font(fs, size, flags)
-		fs:SetFont(MAIN_FONT, size, flags or "OUTLINE")
+		-- 面板内所有文字统一加细轮廓
+		fs:SetFont(MAIN_FONT, size, "OUTLINE")
 	end
 
 	local function MakeFS(parent, size, flags)
@@ -1231,36 +1337,35 @@ do
 		W.titleLine:SetTextColor(1, 0.92, 0.22)
 		W.titleLine:SetText("当前称号线 (0.1%): " .. RANK_TABLE[1].score)
 
-		-- 纹章
-		local function CreateCrestFrame(id, xOfs)
-			local cF = CreateFrame("Frame", nil, barGroup, "BackdropTemplate")
-			cF:SetSize(130, 30)
-			cF:SetPoint("TOPLEFT", W.titleLine, "BOTTOMLEFT", xOfs, -5)
-			cF:SetBackdrop(BACKDROP_ROUNDED)
-			cF:SetBackdropColor(0, 0, 0, 0.5)
-			cF:SetBackdropBorderColor(C_BORDER[1], C_BORDER[2], C_BORDER[3], C_BORDER[4])
-			cF:EnableMouse(true)
+		-- 当前角色钥石（原纹章位置，同纹章样式的黑底框）
+		local ksGroup = CreateFrame("Frame", nil, barGroup, "BackdropTemplate")
+		ksGroup:SetSize(240, 38)
+		ksGroup:SetPoint("TOPLEFT", W.titleLine, "BOTTOMLEFT", 0, -4)
+		ksGroup:SetBackdrop(BACKDROP_ROUNDED)
+		ksGroup:SetBackdropColor(0, 0, 0, 0.5)
+		ksGroup:SetBackdropBorderColor(C_BORDER[1], C_BORDER[2], C_BORDER[3], C_BORDER[4])
+		ksGroup:EnableMouse(true)
+		W.keystoneGroup = ksGroup
 
-			local ic = cF:CreateTexture(nil, "OVERLAY")
-			ic:SetSize(25, 25)
-			ic:SetPoint("LEFT", 5, 0)
-			ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+		local ksIcon = ksGroup:CreateTexture(nil, "OVERLAY")
+		ksIcon:SetSize(28, 28)
+		ksIcon:SetPoint("LEFT", 4, 0)
+		ksIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+		ksIcon:SetTexture(KEYSTONE_ICON)
+		W.keystoneIcon = ksIcon
 
-			local tx = MakeFS(cF, FS_LABEL, "THINOUTLINE")
-			tx:SetPoint("CENTER", cF, "CENTER", 5, 0)
+		local ksText = MakeFS(ksGroup, FS_COLUMN, "OUTLINE")
+		ksText:SetPoint("LEFT", ksIcon, "RIGHT", 8, 0)
+		W.keystoneText = ksText
 
-			cF:SetScript("OnEnter", function(self)
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:SetCurrencyByID(id)
-				GameTooltip:Show()
-			end)
-			cF:SetScript("OnLeave", function() GameTooltip_Hide() end)
-
-			return ic, tx
-		end
-
-		W.C1I, W.C1T = CreateCrestFrame(3446, 0)
-		W.C2I, W.C2T = CreateCrestFrame(3445, 140)
+		ksGroup:SetScript("OnEnter", function(self)
+			if not self.ksName then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText(format("史诗钥石：%s（+%d）", self.ksName, self.ksLevel or 0), 1, 1, 1)
+			GameTooltip:AddLine("插入对应地下城的能量之泉后可开启大秘境", 0.8, 0.8, 0.8)
+			GameTooltip:Show()
+		end)
+		ksGroup:SetScript("OnLeave", function() GameTooltip_Hide() end)
 
 		-- 最右侧图标卡
 		local function CreateIconCard(iconPath, titleText)
@@ -1548,10 +1653,68 @@ do
 		detailBtn:SetText("本赛季 详细记录")
 		detailBtn:SetScript("OnClick", function() ToggleDetail() end)
 
+		-- 底栏纹章 / 货币格（数量随 CREST_TIERS 变化）
+		local SLOT_W, SLOT_GAP = 140, 10
+		local barW = #CREST_TIERS * SLOT_W + (#CREST_TIERS - 1) * SLOT_GAP
+		local crestBar = CreateFrame("Frame", nil, footer)
+		crestBar:SetSize(barW, 30)
+		crestBar:SetPoint("LEFT", 8, 0)
+
+		W.crestFrames, W.crestIcons, W.crestTexts = {}, {}, {}
+		for i, tier in ipairs(CREST_TIERS) do
+			local cF = CreateFrame("Frame", nil, crestBar, "BackdropTemplate")
+			cF:SetSize(SLOT_W, 30)
+			if i == 1 then
+				cF:SetPoint("LEFT", 0, 0)
+			else
+				cF:SetPoint("LEFT", W.crestFrames[i - 1], "RIGHT", SLOT_GAP, 0)
+			end
+			cF:SetBackdrop(BACKDROP_ROUNDED)
+			cF:SetBackdropColor(0, 0, 0, 0.5)
+			cF:SetBackdropBorderColor(C_BORDER[1], C_BORDER[2], C_BORDER[3], C_BORDER[4])
+			cF:EnableMouse(true)
+
+			local ic = cF:CreateTexture(nil, "OVERLAY")
+			ic:SetSize(25, 25)
+			ic:SetPoint("LEFT", 5, 0)
+			ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+			ic:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+
+			local tx = MakeFS(cF, FS_LABEL, "THINOUTLINE")
+			tx:SetPoint("CENTER", cF, "CENTER", 5, 0)
+			tx:SetText("0")
+
+			cF.tierLabel = (tier.kind == "纹章") and (tier.label .. "迷雾纹章") or tier.label
+			cF:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				local id = self.currencyID or 0
+				if id > 0 then
+					GameTooltip:SetCurrencyByID(id)
+				elseif (self.itemID or 0) > 0 then
+					GameTooltip:SetItemByID(self.itemID)
+				else
+					GameTooltip:SetText(self.tierLabel, 1, 1, 1)
+					GameTooltip:AddLine("尚未获取到该货币", 0.8, 0.8, 0.8)
+				end
+				GameTooltip:Show()
+			end)
+			cF:SetScript("OnLeave", function() GameTooltip_Hide() end)
+
+			W.crestFrames[i], W.crestIcons[i], W.crestTexts[i] = cF, ic, tx
+		end
+
 		panel:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 		panel:RegisterEvent("CHALLENGE_MODE_MAPS_UPDATE")
 		panel:RegisterEvent("PLAYER_ENTERING_WORLD")
+		-- 底栏物品类格子：背包/物品信息/货币变化时刷新，避免要重开面板才显示
+		panel:RegisterEvent("BAG_UPDATE_DELAYED")
+		panel:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+		panel:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
 		panel:SetScript("OnEvent", function(self, event)
+			if event == "BAG_UPDATE_DELAYED" or event == "GET_ITEM_INFO_RECEIVED" or event == "CURRENCY_DISPLAY_UPDATE" then
+				if panel:IsShown() and RefreshCrestBar then RefreshCrestBar() end
+				return
+			end
 			local delay = (event == "CHALLENGE_MODE_COMPLETED") and 1 or 0.2
 			C_Timer.After(delay, function()
 				UpdatePanel()
@@ -1636,22 +1799,79 @@ do
 			return slots
 		end
 
-		-- 实时读取神话/英雄迷雾纹章
+		-- 实时读取底栏各格（货币优先，取不到按名字找背包物品）
 		local function BuildCrestSlots()
 			local list = {}
-			for i, id in ipairs({ 3446, 3445 }) do
-				local icon, text
-				pcall(function()
-					local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(id)
-					if info then
-						icon = info.iconFileID
-						local maxW = info.maxWeeklyQuantity or 0
-						text = maxW > 0 and format("%d/%d", info.quantity or 0, maxW) or tostring(info.quantity or 0)
+			for i, tier in ipairs(CREST_TIERS) do
+				local id = ResolveCrestID(tier)
+				local icon, qty, itemID
+				if id and id > 0 then
+					pcall(function()
+						local info = C_CurrencyInfo.GetCurrencyInfo(id)
+						if info then
+							icon = info.iconFileID
+							qty = info.quantity or 0
+						end
+					end)
+				elseif tier.item then
+					-- 已知物品 ID（如毒疫法力涌流）
+					itemID = tier.item
+					pcall(function() qty = GetItemCount(itemID) or 0 end)
+					if (qty or 0) == 0 and C_Item and C_Item.GetItemCount then
+						pcall(function() qty = C_Item.GetItemCount(itemID) or 0 end)
 					end
-				end)
-				list[i] = { icon = icon, text = text or "0" }
+					pcall(function() icon = GetItemIconByID(itemID) end)
+					-- 物品信息还没缓存时先触发加载，等 GET_ITEM_INFO_RECEIVED 再刷新
+					if not icon and C_Item and C_Item.RequestLoadItemDataByID then
+						pcall(C_Item.RequestLoadItemDataByID, itemID)
+					end
+				else
+					icon, qty, itemID = FindBagItemByName(tier.label)
+				end
+				-- 兜底图标（直接用文件 ID，不走物品缓存，避免显示问号）
+				if not icon and tier.iconID then icon = tier.iconID end
+				list[i] = {
+					label = tier.label,
+					id = id,
+					itemID = itemID,
+					icon = icon,
+					text = tostring(qty or 0),
+				}
 			end
 			return list
+		end
+
+		-- 实时读取当前角色钥石
+		local function BuildKeystoneInfo()
+			local mapID, level = 0, 0
+			pcall(function()
+				if C_MythicPlus.GetOwnedKeystoneLevel then level = C_MythicPlus.GetOwnedKeystoneLevel() or 0 end
+				if C_MythicPlus.GetOwnedKeystoneChallengeMapID then mapID = C_MythicPlus.GetOwnedKeystoneChallengeMapID() or 0 end
+			end)
+			-- 图标一并存快照，换号查看时才能和本角色看到的一样
+			if level > 0 and mapID > 0 then
+				return { mapID = mapID, level = level, icon = GetKeystoneIcon() }
+			end
+			return { mapID = mapID, level = level }
+		end
+
+		-- 只重画底栏那 6 格，给背包/物品信息变化时用
+		RefreshCrestBar = function()
+			if not (W.crestFrames and W.crestFrames[1]) then return end
+			local crests = W.viewIsLive and BuildCrestSlots() or ((W.viewData and W.viewData.crests) or {})
+			for i = 1, #CREST_TIERS do
+				local c = crests[i]
+				local frame, icon, text = W.crestFrames[i], W.crestIcons[i], W.crestTexts[i]
+				if c then
+					frame.currencyID = (c.id and c.id > 0) and c.id or nil
+					frame.itemID = (c.itemID and c.itemID > 0) and c.itemID or nil
+					icon:SetTexture(c.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+					text:SetText(c.text or "0")
+				else
+					icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+					text:SetText("-")
+				end
+			end
 		end
 
 	function CollectCharacterData()
@@ -1746,19 +1966,8 @@ do
 		end
 		data.maxKey = maxKey
 
-		data.crests = {}
-		for i, id in ipairs({ 3446, 3445 }) do
-			local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(id)
-			if info then
-				local maxW = info.maxWeeklyQuantity or 0
-				data.crests[i] = {
-					icon = info.iconFileID,
-					text = maxW > 0 and format("%d/%d", info.quantity or 0, maxW) or tostring(info.quantity or 0),
-				}
-			else
-				data.crests[i] = { text = "0" }
-			end
-		end
+		data.crests = BuildCrestSlots()
+		data.keystone = BuildKeystoneInfo()
 
 		table.sort(wRuns, function(a, b) return (a.level or 0) > (b.level or 0) end)
 
@@ -2013,22 +2222,43 @@ do
 		end
 		if not allDone or resilientLv == 99 then resilientLv = 0 end
 
-		W.maxKey:SetText(resilientLv)
-		local keyColor = C_ChallengeMode.GetKeystoneLevelRarityColor(resilientLv)
-		if keyColor then W.maxKey:SetTextColor(keyColor.r, keyColor.g, keyColor.b) end
+		-- 坚韧等级最低从 12 层起，11 层及以下不算坚韧
+		if resilientLv >= 12 then
+			W.maxKey:SetText(resilientLv)
+			local keyColor = C_ChallengeMode.GetKeystoneLevelRarityColor(resilientLv)
+			if keyColor then W.maxKey:SetTextColor(keyColor.r, keyColor.g, keyColor.b) end
+		else
+			W.maxKey:SetText("无")
+			W.maxKey:SetTextColor(0.55, 0.55, 0.55)
+		end
 
 		W.seasonRuns:SetText(sum.s_tot or 0)
 
-		-- 当前角色纹章也读实时值
-		local crests = isLive and BuildCrestSlots() or (data.crests or {})
-		if crests[1] then
-			if crests[1].icon then W.C1I:SetTexture(crests[1].icon) end
-			W.C1T:SetText(crests[1].text or "0")
+		-- 钥石：当前角色实时读，存档角色读快照
+		local ks = isLive and BuildKeystoneInfo() or (data.keystone or {})
+		W.keystoneIcon:Show()
+		W.keystoneText:ClearAllPoints()
+		W.keystoneText:SetPoint("LEFT", W.keystoneIcon, "RIGHT", 8, 0)
+		if ks and (ks.level or 0) > 0 and (ks.mapID or 0) > 0 then
+			local mapName = select(1, C_ChallengeMode.GetMapUIInfo(ks.mapID))
+			local r, g, b = KeystoneColor(ks.level)
+			W.keystoneIcon:SetTexture(ks.icon or GetKeystoneIcon())
+			W.keystoneText:SetText(format("[钥石：%s（%d）]", mapName or "未知副本", ks.level))
+			W.keystoneText:SetTextColor(r, g, b)
+			W.keystoneGroup.ksName, W.keystoneGroup.ksLevel = mapName, ks.level
+		else
+			W.keystoneIcon:SetTexture(KEYSTONE_ICON)
+			W.keystoneText:SetText(isLive and "[钥石：本周暂无]" or "[钥石：无记录]")
+			W.keystoneText:SetTextColor(0.62, 0.62, 0.62)
+			W.keystoneGroup.ksName, W.keystoneGroup.ksLevel = nil, nil
 		end
-		if crests[2] then
-			if crests[2].icon then W.C2I:SetTexture(crests[2].icon) end
-			W.C2T:SetText(crests[2].text or "0")
-		end
+		-- 底框宽度跟着文字走，避免框比内容长
+		local ksW = (W.keystoneText:GetStringWidth() or 200) + 28 + 4 + 8 + 12
+		W.keystoneGroup:SetWidth(math.max(180, math.min(340, ksW)))
+
+		-- 底栏纹章 / 货币：当前角色实时读，存档角色读快照
+		W.viewIsLive, W.viewData = isLive, data
+		RefreshCrestBar()
 
 		for i = 1, 3 do
 			local slot = data.slots and data.slots[i]

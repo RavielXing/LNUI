@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local visibilityCriteria = {
@@ -27,6 +28,7 @@ local visibilityCriteria = {
   {key = "no-target-assist", label = addonTable.Locales.NO_TARGET_ASSIST},
 }
 
+local seenForms = {}
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:SetScript("OnEvent", function(_, event, isLogin)
@@ -37,7 +39,6 @@ frame:SetScript("OnEvent", function(_, event, isLogin)
   frame:UnregisterEvent("UNIT_AURA")
   frame:UnregisterEvent("PLAYER_ENTERING_WORLD")
   table.insert(visibilityCriteria, { title = addonTable.Locales.SHAPESHIFT })
-  local seenForms = {}
   if GetNumShapeshiftForms() > 0 then
     for i = 1, GetNumShapeshiftForms() do
       local spellID = select(4, GetShapeshiftFormInfo(i))
@@ -362,7 +363,7 @@ local function GetCustomOptions(parent)
     actionLabel:SetPoint("RIGHT", frame.actionDropdown, "LEFT", -10, 0)
 
     function frame:SetState(index)
-      frame.index = index
+      frame.index = index -- index used cause presets rewrite visibility states breaking table ref
       local visibility = container.details.visibility
       frame.shiftUp:SetShown(index > 1)
       frame.shiftDown:SetShown(index < #visibility)

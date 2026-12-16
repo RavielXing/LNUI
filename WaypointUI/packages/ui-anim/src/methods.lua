@@ -1,21 +1,22 @@
 local env = select(2, ...)
 local UIAnim_Easing = env.modules:Import("packages\\ui-anim\\easing")
 local UIAnim_Methods = env.modules:New("packages\\ui-anim\\methods")
+
 local type = type
 local CreateFrame = CreateFrame
 local LINEAR_EASING = UIAnim_Easing.Linear
+
 local activeInstances = {}
 local activeInstanceCount = 0
 local instancePool = {}
 local instancePoolCount = 0
 local updateFrame = CreateFrame("Frame")
 local isRunning = false
-local noopHandle = {}
 
+local noopHandle = {}
 function noopHandle:Stop() end
 
 local function StopAnimation(instance)
-
     if instance then
         instance.stopped = true
     end
@@ -28,7 +29,6 @@ local function RemoveAnimation(instanceIndex)
     if instanceIndex ~= lastIndex then
         local movedInstance = activeInstances[lastIndex]
         activeInstances[instanceIndex] = movedInstance
-
         if movedInstance then
             movedInstance.index = instanceIndex
         end
@@ -39,7 +39,6 @@ local function RemoveAnimation(instanceIndex)
 
     if instance then
         instance.index = nil
-
         if instancePoolCount < 100 then
             instancePoolCount = instancePoolCount + 1
             instancePool[instancePoolCount] = instance
@@ -54,7 +53,6 @@ end
 
 local function ProcessAnimations(_, deltaTime)
     local instanceIndex = 1
-
     while instanceIndex <= activeInstanceCount do
         local instance = activeInstances[instanceIndex]
 
@@ -63,24 +61,24 @@ local function ProcessAnimations(_, deltaTime)
         else
             local elapsedTime = instance.elapsedTime + deltaTime
             instance.elapsedTime = elapsedTime
+
             local progress = elapsedTime * instance.inverseDuration
             if progress > 1 then progress = 1 end
+
             local easingFunction = instance.easingFunction
             local easedProgress = easingFunction == LINEAR_EASING and progress or easingFunction(progress)
             local interpolatedValue = instance.startValue + instance.valueDelta * easedProgress
-            local updateCallback = instance.updateCallback
 
+            local updateCallback = instance.updateCallback
             if updateCallback then
                 updateCallback(interpolatedValue)
             end
 
             if progress >= 1 then
                 local finishCallback = instance.finishCallback
-
                 if finishCallback then
                     finishCallback()
                 end
-
                 instance.stopped = true
             else
                 instanceIndex = instanceIndex + 1
@@ -95,12 +93,10 @@ function UIAnim_Methods.AnimateNumber(startValue, endValue, duration, easing, on
     if duration <= 0 then
         if onUpdate then onUpdate(endValue) end
         if onFinish then onFinish() end
-
         return noopHandle
     end
 
     local instance
-
     if instancePoolCount > 0 then
         instance = instancePool[instancePoolCount]
         instancePool[instancePoolCount] = nil
@@ -117,6 +113,7 @@ function UIAnim_Methods.AnimateNumber(startValue, endValue, duration, easing, on
     instance.updateCallback = onUpdate
     instance.finishCallback = onFinish
     instance.stopped = false
+
     activeInstanceCount = activeInstanceCount + 1
     instance.index = activeInstanceCount
     activeInstances[activeInstanceCount] = instance

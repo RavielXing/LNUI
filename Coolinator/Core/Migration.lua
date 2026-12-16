@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -168,7 +169,7 @@ local function BarTextsv13(group)
       color = GetColor("cfcfcf"),
       visible = true,
       widthLimit = 0.6,
-      display = {"elapsed", "duration"},
+      display = {"elapsed", "duration"}, -- elapsed/remaining and duration, with duration being optional
     },
     duration = {
       anchor = {"RIGHT", -8, 0},
@@ -647,6 +648,35 @@ local function KeepAbilityBarv41(group)
   end
 end
 
+local function ProgressStylev42(group)
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "bar" and (entry.resource.kind == "ability" or entry.resource.kind == "aura") then
+      entry.progressStyle = "empty"
+    elseif entry.kind == "bar" and (entry.resource.kind == "swing" or entry.resource.kind == "cast") then
+      entry.progressStyle = "fill"
+    end
+    if entry.kind == "group" or entry.kind == "stack" then
+      ProgressStylev42(entry)
+    end
+  end
+end
+
+local function ExactAurav43(group)
+  for i = #group.entries, 1, -1 do
+    local entry = group.entries[i]
+    if entry.kind == "icon" and (entry.kind == "aura" or entry.kind == "auraMissing") then
+      entry.resource.exact = false
+    end
+    if entry.kind == "bar" and (entry.kind == "aura" or entry.kind == "auraStacks" or entry.kind == "auraStackPip") then
+      entry.resource.exact = false
+    end
+    if entry.kind == "group" or entry.kind == "stack" then
+      ExactAurav43(entry)
+    end
+  end
+end
+
 local steps = {
   AddAlignment,
   addonTable.Core.RemoveDeadGroups,
@@ -701,6 +731,8 @@ local steps = {
   GroupFadeAlphav40,
   ClassThresholdsMorev36,
   KeepAbilityBarv41,
+  ProgressStylev42,
+  ExactAurav43,
 }
 addonTable.Constants.CurrentLayoutVersion = #steps
 

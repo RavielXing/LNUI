@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.AuraInvertedIconMixin = {}
@@ -117,10 +118,12 @@ function addonTable.Display.AuraInvertedIconMixin:Setup(details)
     isFromPlayerOrPlayerPet = true,
   }
 
-  local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
-  if linked then
-    for _, spellID in ipairs(linked) do
-      self.include.includeSpellIDs[spellID] = true
+  if not details.resource.exact then
+    local linked = addonTable.Utilities.GetAltAuras(details.resource.spellID)
+    if linked then
+      for _, spellID in ipairs(linked) do
+        self.include.includeSpellIDs[spellID] = true
+      end
     end
   end
 

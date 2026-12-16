@@ -9,13 +9,17 @@ local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonButton = env.modules:Import("packages\\uic-common\\button")
 local UICCommonInput = env.modules:Import("packages\\uic-common\\input")
 local UICCommonPrompt = env.modules:New("packages\\uic-common\\prompt")
+
 local Mixin = Mixin
+
 local UIDEF = {
     UIPrompt = UICCommonPreload.ATLAS{ inset = 11, scale = 1, left = 4 / 1024, right = 46 / 1024, top = 330 / 512, bottom = 372 / 512 }
 }
-do
+
+do --Prompt Button
     local WIDTH = 125
     local HEIGHT = 25
+
     UICCommonPrompt.Button = UIKit.Template(function(id, name, children, ...)
         local frame =
             UICCommonButton.RedTextButton(name)
@@ -24,7 +28,8 @@ do
         return frame
     end)
 end
-do
+
+do --Prompt
     local PROMPT_BACKGROUND_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.875 }
     local PROMPT_WIDTH = UIKit.Define.Fit{ delta = 36 }
     local PROMPT_HEIGHT = UIKit.Define.Fit{ delta = 36 }
@@ -32,28 +37,28 @@ do
     local PROMPT_CONTENT_SIZE = UIKit.Define.Fit{}
     local PROMPT_BUTTON_SPACING = 5
     local PROMPT_BUTTON_SIZE = UIKit.Define.Fit{}
+
     local PromptMixin = {}
 
     local function OnElementClick(self)
-
         if self.value.callback then
             self.value.callback()
         end
-
         self:GetFrameParent().__parentRef:HidePrompt()
     end
 
     local function OnElementUpdate(element, index, value)
         element.index = index
         element.value = value
+
         element:HookMouseUp(OnElementClick, true)
         element:SetText(value.text)
     end
 
     function PromptMixin:OnLoad()
         self.hideOnEscape = false
-        CallbackRegistry.Add("InputHandler.OnEscapePressed", function()
 
+        CallbackRegistry.Add("InputHandler.OnEscapePressed", function()
             if self.hideOnEscape and self:IsShown() then
                 InputHandler.BlockKeyEvent()
                 self:OnEscape()
@@ -69,6 +74,7 @@ do
     function PromptMixin:HidePrompt()
         if self.AnimGroup:IsPlaying(self, "OUTRO") then return end
         if self.timeoutTimer then self.timeoutTimer:Cancel() end
+
         self.AnimGroup:Play(self, "OUTRO"):onFinish(function()
             self:Hide()
         end)
@@ -84,17 +90,33 @@ do
 
     function PromptMixin:SetTimeout(seconds)
         if self.timeoutTimer then self.timeoutTimer:Cancel() end
+
         self.timeoutTimer = C_Timer.NewTimer(seconds, function()
             self:OnTimeout()
         end)
     end
 
     function PromptMixin:HandleOpen(info, ...)
+        --[[
+            Expected table:
+                options = {
+                    {
+                        text (string),
+                        callback (function)
+                    }
+                },
+                hideOnEscape? (boolean),
+                timeout? (number)
+        ]]
+
         assert(info, "Invalid variable `info`")
         assert(info.options, "Invalid variable `info`: Missing required fields")
+
         self.hideOnEscape = info.hideOnEscape or false
         if info.timeout then self:SetTimeout(info.timeout) end
+
         self.Content.ButtonContainer.List:SetData(info.options)
+
         self:_Render()
         self:ShowPrompt()
     end
@@ -126,6 +148,7 @@ do
                         :id("DetailsFrame", id)
                         :size(UIKit.UI.P_FILL, UIKit.UI.FIT)
                         :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
                     LayoutHorizontal(name .. ".Content.ButtonContainer", {
                         List()
                             :id("Content.ButtonContainer.List", id)
@@ -150,10 +173,12 @@ do
             :background(UIDEF.UIPrompt)
             :backgroundColor(PROMPT_BACKGROUND_COLOR)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
+
         frame.Content = UIKit.GetElementById("Content", id)
         frame.DetailsFrame = UIKit.GetElementById("DetailsFrame", id)
         frame.Content.ButtonContainer = UIKit.GetElementById("Content.ButtonContainer", id)
         frame.Content.ButtonContainer.List = UIKit.GetElementById("Content.ButtonContainer.List", id)
+
         Mixin(frame, PromptMixin)
         frame:OnLoad()
         frame.Content.ButtonContainer.__parentRef = frame
@@ -161,19 +186,19 @@ do
         return frame
     end)
 end
-do
+
+do --Prompt (Text)
     local PromptTextMixin = {}
 
     function PromptTextMixin:Open(info, ...)
         local textToDisplay = ""
-
         if ... then
             textToDisplay = string.format(info.text, ...)
         else
             textToDisplay = info.text
         end
-
         self.Text:SetText(textToDisplay)
+
         self:HandleOpen(info, ...)
     end
 
@@ -187,28 +212,32 @@ do
                     :fontObject(UIFont.UIFontObjectNormal12)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
+
         frame.Text = UIKit.GetElementById("Text", id)
+
         Mixin(frame, PromptTextMixin)
 
         return frame
     end)
 end
-do
+
+do --Prompt (Input)
     local CONTENT_SPACING = 9
+
     local PromptInputMixin = {}
 
     function PromptInputMixin:Open(info, ...)
         local inputText = info.inputText or ""
         self.Input:GetInput():SetText(inputText)
-        local textToDisplay = ""
 
+        local textToDisplay = ""
         if ... then
             textToDisplay = string.format(info.text, ...)
         else
             textToDisplay = info.text
         end
-
         self.Text:SetText(textToDisplay)
+
         self:HandleOpen(info, ...)
 
         if info.autoFocus then
@@ -225,6 +254,7 @@ do
                         :size(UIKit.UI.P_FILL, UIKit.UI.FIT)
                         :fontObject(UIFont.UIFontObjectNormal12)
                         :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
+
                     UICCommonInput.New(name .. ".Input")
                         :id("Input", id)
                         :size(UIKit.UI.P_FILL, 25)
@@ -237,10 +267,12 @@ do
                     :layoutAlignmentH(UIKit.Enum.Direction.Justified)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
+
         frame.InputContentFrame = UIKit.GetElementById("InputContentFrame", id)
         frame.Text = UIKit.GetElementById("Text", id)
         frame.Input = UIKit.GetElementById("Input", id)
         frame.Input:SetMultiline(false)
+
         Mixin(frame, PromptInputMixin)
 
         return frame

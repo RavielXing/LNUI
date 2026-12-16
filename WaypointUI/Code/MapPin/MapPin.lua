@@ -7,6 +7,7 @@ local SavedVariables = env.modules:Import("packages\\saved-variables")
 local Navigation_DataProvider = env.modules:Await("@\\Navigation\\DataProvider")
 local MapPin = env.modules:New("@\\MapPin")
 local HBD = LibStub("HereBeDragons-2.0")
+
 local SetSuperTrackedUserWaypoint = C_SuperTrack.SetSuperTrackedUserWaypoint
 local IsSuperTrackingAnything = C_SuperTrack.IsSuperTrackingAnything
 local ClearAllSuperTracked = C_SuperTrack.ClearAllSuperTracked
@@ -29,10 +30,14 @@ local type = type
 local pairs = pairs
 local abs = math.abs
 local format = string.format
+
+
+
 local MapPinUtil = {}
 do
     MapPinUtil.USER_WAYPOINT_TOLERANCE = 0.0005
     MapPinUtil.USER_NAVIGATION_VALIDATION_DELAY = 0.15
+
     MapPinUtil.SessionData = {
         userNavigation   = nil,
         pathStepWaypoint = nil,
@@ -46,6 +51,7 @@ do
         sourcePinID = nil
     }
     MapPinUtil.SuppressNextUserNavigationClear = false
+
     MapPinUtil.UserNavigationValidationTimer = LazyTimer.New()
     MapPinUtil.UserNavigationValidationTimer:SetAction(function()
         MapPinUtil.ClearPendingUserNavigationValidation()
@@ -59,8 +65,10 @@ do
     local ParseCommands = {}
     local WayCommandPattern = "/way%s+"
 
+
     function MapPinUtil.NormalizePinData(pinData)
         if not pinData then return nil end
+
         if type(pinData.x) == "number" and pinData.x > 1 and pinData.x <= 100 then pinData.x = pinData.x / 100 end
         if type(pinData.y) == "number" and pinData.y > 1 and pinData.y <= 100 then pinData.y = pinData.y / 100 end
         if pinData.iconType == nil and pinData.iconTexture then pinData.iconType = "TEXTURE" end
@@ -78,7 +86,6 @@ do
         if not sessionData.userNavigation and sessionData.temporaryWaypoint then
             sessionData.userNavigation = MapPinUtil.NormalizePinData(sessionData.temporaryWaypoint)
         end
-
         sessionData.temporaryWaypoint = nil
 
         if sessionData.pins then
@@ -125,13 +132,11 @@ do
     function MapPinUtil.GetNextPinSequence()
         local sessionData = MapPinUtil.GetSessionData()
         sessionData.pinSequence = (sessionData.pinSequence or 0) + 1
-
         return sessionData.pinSequence
     end
 
     function MapPinUtil.GeneratePinID()
         local nextSequence = (MapPinUtil.GetSessionData().pinSequence or 0) + 1
-
         return format("%d", nextSequence)
     end
 
@@ -160,6 +165,7 @@ do
     function MapPinUtil.MergePinOptions(target, source)
         target = target or {}
         source = source or {}
+
         local optionKeys = {
             "name",
             "mapID",
@@ -187,7 +193,6 @@ do
 
         for _, key in ipairs(optionKeys) do
             local value = source[key]
-
             if value ~= nil then
                 target[key] = value
             end
@@ -259,14 +264,12 @@ do
     end
 
     function MapPinUtil.CreateFallbackPinChoice(fallbackID, fallbackPin, pinID, pinInfo)
-
         if fallbackPin == nil then
             return pinID, pinInfo
         end
 
         local fallbackSequence = fallbackPin.sequence or math.huge
         local pinSequence = pinInfo.sequence or math.huge
-
         if pinSequence < fallbackSequence then
             return pinID, pinInfo
         end
@@ -287,10 +290,8 @@ do
     end
 
     function MapPinUtil.ResolveMapPosition(mapID, x, y)
-
         if x > 100 or y > 100 or x < 0 or y < 0 then
             local mapInfo = GetMapInfo(mapID)
-
             if mapInfo and mapInfo.parentMapID and mapInfo.parentMapID ~= 0 then
                 local parentMapID = mapInfo.parentMapID
                 if not CanSetUserWaypointOnMap(parentMapID) then return end
@@ -300,7 +301,6 @@ do
                 local _, parentOrigin = GetWorldPosFromMapPos(parentMapID, CreateVector2D(0, 0))
                 local _, parentRightEdge = GetWorldPosFromMapPos(parentMapID, CreateVector2D(1, 0))
                 local _, parentBottomEdge = GetWorldPosFromMapPos(parentMapID, CreateVector2D(0, 1))
-
                 if childOrigin and childRightEdge and childBottomEdge and parentOrigin and parentRightEdge and parentBottomEdge then
                     local normalizedX, normalizedY = x / 100, y / 100
                     local worldX = childOrigin.x + normalizedX * (childRightEdge.x - childOrigin.x) + normalizedY * (childBottomEdge.x - childOrigin.x)
@@ -309,16 +309,13 @@ do
                     local parentBasisXx, parentBasisYx = parentRightEdge.x - parentOrigin.x, parentBottomEdge.x - parentOrigin.x
                     local parentBasisXy, parentBasisYy = parentRightEdge.y - parentOrigin.y, parentBottomEdge.y - parentOrigin.y
                     local determinant = parentBasisXx * parentBasisYy - parentBasisYx * parentBasisXy
-
                     if determinant ~= 0 then
                         local parentNormalizedX = (offsetX * parentBasisYy - offsetY * parentBasisYx) / determinant * 100
                         local parentNormalizedY = (offsetY * parentBasisXx - offsetX * parentBasisXy) / determinant * 100
-
                         return parentMapID, parentNormalizedX, parentNormalizedY
                     end
                 end
             end
-
             return
         end
 
@@ -328,16 +325,16 @@ do
     function MapPinUtil.CreateMapPoint(mapID, x, y)
         local pos = CreateVector2D(x / 100, y / 100)
         local mapPoint = UiMapPoint.CreateFromVector2D(mapID, pos)
-
         return pos, mapPoint
     end
 
     function MapPinUtil.CreateResolvedMapPoint(mapID, x, y)
         if not mapID or not x or not y then return end
+
         mapID, x, y = MapPinUtil.ResolveMapPosition(mapID, x, y)
         if not mapID or not CanSetUserWaypointOnMap(mapID) then return end
-        local pos, mapPoint = MapPinUtil.CreateMapPoint(mapID, x, y)
 
+        local pos, mapPoint = MapPinUtil.CreateMapPoint(mapID, x, y)
         return mapID, pos, mapPoint
     end
 
@@ -350,6 +347,7 @@ do
 
     function MapPinUtil.GetCurrentWaypointState()
         if not HasUserWaypoint() then return nil end
+
         local waypoint = GetUserWaypoint()
         if not waypoint or not waypoint.position then return nil end
 
@@ -358,7 +356,6 @@ do
 
     function MapPinUtil.IsCurrentWaypoint(mapID, x, y)
         local _, currentMapID, currentX, currentY = MapPinUtil.GetCurrentWaypointState()
-
         return MapPinUtil.DoesWaypointMatch(currentMapID, currentX, currentY, mapID, x, y)
     end
 
@@ -372,6 +369,7 @@ do
 
     function MapPinUtil.SchedulePendingUserNavigationValidation()
         if MapPinUtil.PendingUserNavigationValidation.mapID == nil then return false end
+
         MapPinUtil.UserNavigationValidationTimer:Stop()
         MapPinUtil.UserNavigationValidationTimer:Start(MapPinUtil.USER_NAVIGATION_VALIDATION_DELAY)
 
@@ -379,10 +377,8 @@ do
     end
 
     function MapPinUtil.SetPendingUserNavigationValidation(userNavigation)
-
         if not userNavigation or userNavigation.mapID == nil or userNavigation.x == nil or userNavigation.y == nil then
             MapPinUtil.ClearPendingUserNavigationValidation()
-
             return
         end
 
@@ -390,60 +386,56 @@ do
         MapPinUtil.PendingUserNavigationValidation.x = userNavigation.x
         MapPinUtil.PendingUserNavigationValidation.y = userNavigation.y
         MapPinUtil.PendingUserNavigationValidation.sourcePinID = userNavigation.sourcePinID
+
         MapPinUtil.SchedulePendingUserNavigationValidation()
     end
 
     function MapPinUtil.NormalizeWaypointInput(x, y, coordinatesAreNormalized)
         if coordinatesAreNormalized == true and abs(x) <= 1 and abs(y) <= 1 then return x * 100, y * 100 end
-
         return x, y
     end
 
     function MapPinUtil.IsPathfindingEnabled()
         if not Config.DBGlobal or Config.DBGlobal:GetVariable("PathfindingEnabled") ~= true then return false end
-
         return Navigation_DataProvider:IsEnabled() == true
     end
 
-    function MapPinUtil.ShouldSyncNativeWaypoint(options, defaultSyncWhenPathfindingInactive)
+    function MapPinUtil.ShouldSyncNativeWaypoint(userNavigation, options)
+        if Navigation_DataProvider:ShouldDeferNativeWaypoint(userNavigation) then return false end
         if options.syncNativeWaypoint ~= nil then return options.syncNativeWaypoint == true end
-
-        return defaultSyncWhenPathfindingInactive ~= false and not MapPinUtil.IsPathfindingEnabled()
+        return not MapPinUtil.IsPathfindingEnabled()
     end
 
     function MapPinUtil.SetNativeUserWaypoint(mapPoint, superTracked)
         if not mapPoint then return false end
+
         CallbackRegistry.Trigger("Map.AutoTrackPlacedPin.SuppressNextUpdate")
         SetUserWaypoint(mapPoint)
         SetSuperTrackedUserWaypoint(superTracked == true)
-
         return true
     end
 
     function MapPinUtil.ClearNativeUserWaypoint(preserveUserNavigation)
         CallbackRegistry.Trigger("Map.AutoTrackPlacedPin.SuppressNextUpdate")
-
         if IsSuperTrackingUserWaypoint() then
             SetSuperTrackedUserWaypoint(false)
         end
-
         if HasUserWaypoint() then
             if preserveUserNavigation == true then
                 MapPinUtil.SuppressNextUserNavigationClear = true
             end
-
             ClearUserWaypoint()
         end
     end
 
     function MapPinUtil.IsCurrentPinWaypoint(pinInfo)
         if not pinInfo then return false end
-
         return MapPinUtil.IsCurrentWaypoint(pinInfo.mapID, pinInfo.x, pinInfo.y)
     end
 
     function MapPinUtil.SetPathStepWaypoint(options)
         if not options.mapID or not options.x or not options.y then return end
+
         local sessionData = MapPinUtil.GetSessionData()
         sessionData.pathStepWaypoint = MapPinUtil.CreatePinData(MapPinUtil.MergePinOptions({
             name             = options.name or MapPin.GeneratePinName(options.mapID),
@@ -455,22 +447,23 @@ do
             superTracked     = options.superTracked == true
         }, MapPinUtil.CreateVisualPinOptions(options)))
         MapPinUtil.SaveSessionData()
-        CallbackRegistry.Trigger("MapPin.PathStepWaypointChanged", sessionData.pathStepWaypoint)
 
+        CallbackRegistry.Trigger("MapPin.PathStepWaypointChanged", sessionData.pathStepWaypoint)
         return sessionData.pathStepWaypoint
     end
 
     function MapPinUtil.ValidateTrackedUserWaypoint(allowDelay)
         if MapPin.IsUserNavigationTracked() then return end
         if allowDelay and MapPinUtil.SchedulePendingUserNavigationValidation() then return end
+
         MapPinUtil.ClearPendingUserNavigationValidation()
         MapPin.ClearUserNavigation(true)
     end
 
     function MapPinUtil.ValidateUserNavigationState(allowDelay)
         if MapPinUtil.IsPathfindingEnabled() then return end
-        local trackType = GetHighestPrioritySuperTrackingType()
 
+        local trackType = GetHighestPrioritySuperTrackingType()
         if trackType == Enum.SuperTrackingType.UserWaypoint then
             MapPinUtil.ValidateTrackedUserWaypoint(allowDelay)
         elseif trackType ~= Enum.SuperTrackingType.UserWaypoint and not HasUserWaypoint() then
@@ -485,13 +478,14 @@ do
 
     function MapPinUtil.IsCustomMapPinsEnabledInSettings()
         if not Config.DBGlobal then return true end
-
         return Config.DBGlobal:GetVariable("CustomMapPinsEnabled")
     end
 end
 
+
 function MapPin.GeneratePinName(mapID)
     if not mapID then return end
+
     local mapInfo = GetMapInfo(mapID)
     if mapInfo then return mapInfo.name end
 
@@ -507,7 +501,6 @@ function MapPin.IsCustomMapPinsEnabled()
 end
 
 function MapPin.ClearDestination()
-
     if MapPin.GetUserNavigation() then
         MapPin.ClearUserNavigation(nil, true)
     end
@@ -530,7 +523,6 @@ function MapPin.ParseWayCommand(inputMessage, defaultMapID)
     end
 
     local cmd = tokens[1]:lower()
-
     if cmd == "reset" or cmd == "clear" then
         return { command = "clear" }
     end
@@ -538,27 +530,24 @@ function MapPin.ParseWayCommand(inputMessage, defaultMapID)
     local first = tokens[1]
     local count = #tokens
     local zoneMapID, coordX, coordY, labelName
+
     defaultMapID = defaultMapID or GetBestMapForUnit("player")
 
     if first:sub(1, 1) == "#" then
         zoneMapID = tonumber(first:sub(2))
         coordX, coordY = ParseNum(2), ParseNum(3)
-
         if count > 3 then
             labelName = table.concat(tokens, " ", 4)
         end
     elseif tonumber(first) then
         coordX, coordY = ParseNum(2), ParseNum(3)
-
         if coordY then
             zoneMapID, coordX, coordY = ParseNum(1), coordX, coordY
-
             if count > 3 then
                 labelName = table.concat(tokens, " ", 4)
             end
         else
             zoneMapID, coordX, coordY = defaultMapID, ParseNum(1), coordX
-
             if count > 2 then
                 labelName = table.concat(tokens, " ", 3)
             end
@@ -591,17 +580,19 @@ end
 function MapPin.SetUserNavigation(options)
     if not options.mapID or not options.x or not options.y then return end
     if options.superTracked == nil then options.superTracked = true end
+
     local sessionData = MapPinUtil.GetSessionData()
     sessionData.userNavigation = MapPinUtil.CreatePinData(options)
     MapPinUtil.SaveSessionData()
+
     CallbackRegistry.Trigger("MapPin.SetUserNavigation", sessionData.userNavigation)
     CallbackRegistry.Trigger("MapPin.UserNavigationChanged", sessionData.userNavigation)
-
     return sessionData.userNavigation
 end
 
 function MapPin.ClearUserNavigation(preserveWaypoint, suppressAdvance)
     MapPinUtil.ClearPendingUserNavigationValidation()
+
     local sessionData = MapPinUtil.GetSessionData()
     local clearedUserNavigation = sessionData.userNavigation
 
@@ -622,7 +613,6 @@ function MapPin.GetUserNavigation()
 end
 
 function MapPin.IsCustomUserNavigation(userNavigation)
-
     if userNavigation == nil then
         userNavigation = MapPin.GetUserNavigation()
     end
@@ -636,15 +626,15 @@ end
 
 function MapPin.GetUserNavigationSourcePinID()
     if not MapPin.IsMultiPinEnabled() then return nil end
-    local userNavigation = MapPin.GetUserNavigation()
 
+    local userNavigation = MapPin.GetUserNavigation()
     return userNavigation and userNavigation.sourcePinID or nil
 end
 
 function MapPin.CreateUserWaypointPoint(mapID, x, y, coordinatesAreNormalized)
     if not mapID or type(x) ~= "number" or type(y) ~= "number" then return end
-    x, y = MapPinUtil.NormalizeWaypointInput(x, y, coordinatesAreNormalized)
 
+    x, y = MapPinUtil.NormalizeWaypointInput(x, y, coordinatesAreNormalized)
     return MapPinUtil.CreateResolvedMapPoint(mapID, x, y)
 end
 
@@ -653,7 +643,6 @@ function MapPin.SuppressNextUserNavigationValidation(userNavigation)
 end
 
 function MapPin.NewTemporaryWaypoint(mapID, x, y, options)
-
     if type(mapID) == "table" then
         options = mapID
         mapID = options.mapID
@@ -667,9 +656,11 @@ function MapPin.NewTemporaryWaypoint(mapID, x, y, options)
     end
 
     mapID, x, y = options.mapID, options.x, options.y
+
     local pos, mapPoint
     mapID, pos, mapPoint = MapPin.CreateUserWaypointPoint(mapID, x, y, options.coordinatesAreNormalized)
     if not mapID or not pos or not mapPoint then return end
+
     local userNavigation = MapPin.SetUserNavigation(MapPinUtil.MergePinOptions({
         name         = options.name or MAP_PIN,
         mapID        = mapID,
@@ -678,27 +669,26 @@ function MapPin.NewTemporaryWaypoint(mapID, x, y, options)
         fromWUI      = options.fromWUI,
         superTracked = options.superTracked ~= false
     }, MapPinUtil.CreateVisualPinOptions(options)))
+
     MapPin.SuppressNextUserNavigationValidation(userNavigation)
 
-    if MapPinUtil.ShouldSyncNativeWaypoint(options) then
+    if MapPinUtil.ShouldSyncNativeWaypoint(userNavigation, options) then
         MapPinUtil.SetNativeUserWaypoint(mapPoint, userNavigation.superTracked)
     end
 
     CallbackRegistry.Trigger("MapPin.NewTemporaryWaypoint", userNavigation)
-
     return userNavigation
 end
 
 function MapPin.SetUserNavigationSuperTracked(superTracked, syncNativeWaypoint)
     local userNavigation = MapPin.GetUserNavigation()
     if not userNavigation then return end
-    superTracked = superTracked == true
 
+    superTracked = superTracked == true
     if userNavigation.superTracked == superTracked then
         if syncNativeWaypoint == true and MapPinUtil.IsCurrentWaypoint(userNavigation.mapID, userNavigation.x, userNavigation.y) then
             SetSuperTrackedUserWaypoint(superTracked)
         end
-
         return userNavigation
     end
 
@@ -710,12 +700,12 @@ function MapPin.SetUserNavigationSuperTracked(superTracked, syncNativeWaypoint)
     end
 
     CallbackRegistry.Trigger("MapPin.UserNavigationChanged", userNavigation)
-
     return userNavigation
 end
 
 function MapPin.SyncUserNavigationSuperTracking(activePathfinding)
     if activePathfinding == true then return end
+
     local userNavigation = MapPin.GetUserNavigation()
     if not userNavigation then return end
     if not MapPinUtil.IsCurrentWaypoint(userNavigation.mapID, userNavigation.x, userNavigation.y) then return end
@@ -726,8 +716,8 @@ end
 function MapPin.SyncUserNavigationToNativeWaypoint()
     local userNavigation = MapPin.GetUserNavigation()
     if not userNavigation then return end
-    local _, mapPoint = MapPinUtil.CreateMapPoint(userNavigation.mapID, userNavigation.x * 100, userNavigation.y * 100)
 
+    local _, mapPoint = MapPinUtil.CreateMapPoint(userNavigation.mapID, userNavigation.x * 100, userNavigation.y * 100)
     return MapPinUtil.SetNativeUserWaypoint(mapPoint, userNavigation.superTracked == true)
 end
 
@@ -736,6 +726,7 @@ function MapPin.NewPathStepWaypoint(options)
     local mapID = options.mapID
     mapID, pos, mapPoint = MapPin.CreateUserWaypointPoint(mapID, options.x, options.y, options.coordinatesAreNormalized)
     if not mapID or not pos or not mapPoint then return end
+
     local pathStepWaypoint = MapPinUtil.SetPathStepWaypoint(MapPinUtil.MergePinOptions({
         name             = options.name or MapPin.GeneratePinName(mapID),
         mapID            = mapID,
@@ -745,8 +736,11 @@ function MapPin.NewPathStepWaypoint(options)
         superTracked     = options.superTracked ~= false,
         pathStepWaypoint = true
     }, MapPinUtil.CreateVisualPinOptions(options)))
+
     if not pathStepWaypoint then return end
+
     MapPinUtil.SetNativeUserWaypoint(mapPoint, pathStepWaypoint.superTracked == true)
+
     CallbackRegistry.Trigger("MapPin.NewPathStepWaypoint", pathStepWaypoint)
 
     return pathStepWaypoint
@@ -756,7 +750,9 @@ function MapPin.ClearPathStepWaypoint(preserveNativeDestination)
     local sessionData = MapPinUtil.GetSessionData()
     local clearedPathStepWaypoint = sessionData.pathStepWaypoint
     if not clearedPathStepWaypoint then return end
+
     local shouldRestoreNativeWaypoint = MapPinUtil.IsCurrentPinWaypoint(clearedPathStepWaypoint)
+
     sessionData.pathStepWaypoint = nil
     MapPinUtil.SaveSessionData()
 
@@ -768,7 +764,6 @@ function MapPin.ClearPathStepWaypoint(preserveNativeDestination)
 
     CallbackRegistry.Trigger("MapPin.PathStepWaypointCleared", clearedPathStepWaypoint)
     CallbackRegistry.Trigger("MapPin.PathStepWaypointChanged", nil)
-
     return clearedPathStepWaypoint
 end
 
@@ -777,9 +772,18 @@ function MapPin.GetPathStepWaypoint()
 end
 
 function MapPin.IsPathStepWaypointTracked()
-    local pathStepWaypoint = MapPin.GetPathStepWaypoint()
+    return GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.UserWaypoint and MapPin.IsCurrentPathStepWaypoint()
+end
 
-    return GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.UserWaypoint and MapPinUtil.IsCurrentPinWaypoint(pathStepWaypoint)
+function MapPin.IsCurrentPathStepWaypoint()
+    return MapPinUtil.IsCurrentPinWaypoint(MapPin.GetPathStepWaypoint())
+end
+
+function MapPin.ClearNativeUserNavigation()
+    if not MapPinUtil.IsCurrentPinWaypoint(MapPin.GetUserNavigation()) then return false end
+
+    MapPinUtil.ClearNativeUserWaypoint(true)
+    return true
 end
 
 function MapPin.NewUserNavigation(options)
@@ -787,6 +791,7 @@ function MapPin.NewUserNavigation(options)
     local mapID = options.mapID
     mapID, pos, mapPoint = MapPin.CreateUserWaypointPoint(mapID, options.x, options.y)
     if not mapID or not pos or not mapPoint then return end
+
     local userNavigation = MapPin.SetUserNavigation(MapPinUtil.MergePinOptions({
         name         = options.name or MapPin.GeneratePinName(mapID),
         mapID        = mapID,
@@ -796,9 +801,13 @@ function MapPin.NewUserNavigation(options)
         sourcePinID  = options.sourcePinID,
         superTracked = options.superTracked ~= false
     }, MapPinUtil.CreateVisualPinOptions(options)))
+
     MapPin.SuppressNextUserNavigationValidation(userNavigation)
-    local syncNativeWaypoint = options.syncNativeWaypoint
-    if syncNativeWaypoint == nil then syncNativeWaypoint = true end
+
+    local syncNativeWaypoint = options.syncNativeWaypoint ~= false
+    if options.suppressPathfinding ~= true and Navigation_DataProvider:ShouldDeferNativeWaypoint(userNavigation) then
+        syncNativeWaypoint = false
+    end
 
     if syncNativeWaypoint and not MapPinUtil.IsCurrentWaypoint(mapID, pos.x, pos.y) then
         CallbackRegistry.Trigger("Map.AutoTrackPlacedPin.SuppressNextUpdate")
@@ -808,13 +817,11 @@ function MapPin.NewUserNavigation(options)
     if syncNativeWaypoint then
         SetSuperTrackedUserWaypoint(userNavigation.superTracked == true)
     end
-
     if options.suppressAudio ~= true then
         MapPinUtil.PlayUserNavigationAudio()
     end
 
     CallbackRegistry.Trigger("MapPin.NewUserNavigation", userNavigation, options)
-
     return userNavigation
 end
 
@@ -844,7 +851,6 @@ function MapPin.IsUserNavigationTracked()
     local _, waypointMapID, waypointX, waypointY = MapPinUtil.GetCurrentWaypointState()
     local pinTracked = GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.UserWaypoint
     local userNavigationInfo = MapPin.GetUserNavigation()
-
     if pinTracked and userNavigationInfo and MapPinUtil.DoesWaypointMatch(waypointMapID, waypointX, waypointY, userNavigationInfo.mapID, userNavigationInfo.x, userNavigationInfo.y) then
         if MapPinUtil.DoesWaypointMatch(waypointMapID, waypointX, waypointY,
                 MapPinUtil.PendingUserNavigationValidation.mapID, MapPinUtil.PendingUserNavigationValidation.x, MapPinUtil.PendingUserNavigationValidation.y) then
@@ -859,11 +865,9 @@ end
 
 function MapPin.IsUserNavigationFlagged(flag)
     local currentUserNavigationInfo = MapPin.GetUserNavigation()
-
     if currentUserNavigationInfo and currentUserNavigationInfo.flags == flag then
         return true
     end
-
     return false
 end
 
@@ -876,7 +880,6 @@ function MapPin.ValidateSuperTrackedPinDisplay(_, event)
         elseif not HasUserWaypoint() then
             MapPinUtil.ClearPendingUserNavigationValidation()
         end
-
         return
     end
 
@@ -886,20 +889,23 @@ end
 function MapPin.SetPin(options)
     if not options.id then return end
     if not MapPin.IsMultiPinEnabled() then return end
+
     local sessionData = MapPinUtil.GetSessionData()
     local existingPin = sessionData.pins and sessionData.pins[options.id] or nil
     local sequence = existingPin and existingPin.sequence or MapPinUtil.GetNextPinSequence()
+
     sessionData.pins = sessionData.pins or {}
     sessionData.pins[options.id] = MapPinUtil.CreatePinData(MapPinUtil.MergePinOptions({ sequence = sequence }, options))
     MapPinUtil.SaveSessionData()
-    CallbackRegistry.Trigger("MapPin.PinsChanged", sessionData.pins, options.id, sessionData.pins[options.id])
 
+    CallbackRegistry.Trigger("MapPin.PinsChanged", sessionData.pins, options.id, sessionData.pins[options.id])
     return sessionData.pins[options.id]
 end
 
 function MapPin.ClearPin(id)
     local sessionData = MapPinUtil.GetSessionData()
     local removedPin = sessionData.pins and sessionData.pins[id] or nil
+
     sessionData.pins = sessionData.pins or {}
     sessionData.pins[id] = nil
     MapPinUtil.SaveSessionData()
@@ -913,28 +919,32 @@ end
 function MapPin.ClearAllPins()
     local sessionData = MapPinUtil.GetSessionData()
     if not sessionData.pins then return end
+
     sessionData.pins = nil
     MapPinUtil.SaveSessionData()
+
     CallbackRegistry.Trigger("MapPin.PinsClearedAll")
     CallbackRegistry.Trigger("MapPin.PinsChanged", nil)
 end
 
 function MapPin.GetPin(id)
     if not MapPin.IsMultiPinEnabled() then return end
+
     local pins = MapPinUtil.GetSessionData().pins
     if pins then return pins[id] end
 end
 
 function MapPin.GetAllPins()
     if not MapPin.IsMultiPinEnabled() then return nil end
-
     return MapPinUtil.GetSessionData().pins
 end
 
 function MapPin.GetClosestPin(excludedPinID)
     if not MapPin.IsMultiPinEnabled() then return end
+
     local pins = MapPinUtil.GetSessionData().pins
     if not pins then return end
+
     local playerX, playerY, playerMapID = HBD:GetPlayerZonePosition()
     local closestID, closestPin, closestDistance = nil, nil, nil
     local fallbackID, fallbackPin = nil, nil
@@ -962,6 +972,7 @@ end
 
 function MapPin.NewClosestUserNavigation(excludedPinID, suppressAudio)
     if not MapPin.IsMultiPinEnabled() then return nil end
+
     local pinID = MapPin.GetClosestPin(excludedPinID)
     if not pinID then return nil end
 
@@ -970,6 +981,7 @@ end
 
 function MapPin.NewGeneratedPin(options)
     if not MapPin.IsMultiPinEnabled() then return end
+
     local pinID = MapPinUtil.GeneratePinID()
     local pinInfo = MapPin.NewPin(MapPinUtil.MergePinOptions({ id = pinID }, options))
 
@@ -979,6 +991,7 @@ end
 function MapPin.PasteWayCommands(text, options)
     if type(text) ~= "string" then return {}, {} end
     if type(options) ~= "table" then options = {} end
+
     local createdPins = {}
     local invalidCommands = {}
     local commands = MapPinUtil.ExtractWayCommands(text)
@@ -994,7 +1007,6 @@ function MapPin.PasteWayCommands(text, options)
     for commandIndex, commandText in ipairs(commands) do
         if commandText:match("%S") then
             local parsedCommand = MapPin.ParseWayCommand(commandText, defaultMapID)
-
             if parsedCommand and parsedCommand.command == "clear" then
                 MapPin.ClearAllPins()
                 MapPin.ClearUserNavigation(nil, true)
@@ -1007,7 +1019,6 @@ function MapPin.PasteWayCommands(text, options)
                         y     = parsedCommand.y,
                         flags = options.flags
                     }, options))
-
                     if pinInfo then
                         createdPins[#createdPins + 1] = { id = pinID, pin = pinInfo, index = commandIndex, line = commandIndex }
                     else
@@ -1015,7 +1026,6 @@ function MapPin.PasteWayCommands(text, options)
                     end
                 else
                     validCommandCount = validCommandCount + 1
-
                     if directNavigationCommand == nil then
                         directNavigationCommand = parsedCommand
                     end
@@ -1047,10 +1057,12 @@ end
 function MapPin.NewPin(options)
     if not options.id then return end
     if not MapPin.IsMultiPinEnabled() then return end
+
     local pos = nil
     local mapID = options.mapID
     mapID, pos = MapPinUtil.CreateResolvedMapPoint(mapID, options.x, options.y)
     if not mapID or not pos then return end
+
     local pinInfo = MapPin.SetPin(MapPinUtil.MergePinOptions({
         id    = options.id,
         name  = options.name or MapPin.GeneratePinName(mapID),
@@ -1058,26 +1070,31 @@ function MapPin.NewPin(options)
         x     = pos.x,
         y     = pos.y
     }, MapPinUtil.CreateVisualPinOptions(options)))
+
     CallbackRegistry.Trigger("MapPin.NewPin", pinInfo, options.id)
 
     return pinInfo
 end
+
+
 do
     local ignoredRemovedPinID = nil
     local ignoredClearedSourcePinID = nil
 
     local function SetClosestUserNavigation(excludedPinID)
         if not MapPin.IsMultiPinEnabled() then return false end
+
         local _, nextPinID = MapPin.NewClosestUserNavigation(excludedPinID, true)
         if nextPinID then return true end
+
         ignoredClearedSourcePinID = excludedPinID
         MapPin.ClearUserNavigation(nil, true)
-
         return false
     end
 
     local function AdvanceFromPin(pinID)
         if not MapPin.IsMultiPinEnabled() or not pinID then return end
+
         ignoredRemovedPinID = pinID
         MapPin.ClearPin(pinID)
         SetClosestUserNavigation(pinID)
@@ -1089,10 +1106,8 @@ do
 
     CallbackRegistry.Add("MapPin.PinRemoved", function(_, pinID)
         if not MapPin.IsMultiPinEnabled() then return end
-
         if ignoredRemovedPinID == pinID then
             ignoredRemovedPinID = nil
-
             return
         end
 
@@ -1103,27 +1118,30 @@ do
 
     CallbackRegistry.Add("MapPin.PinsClearedAll", function()
         if not MapPin.IsMultiPinEnabled() then return end
+
         local activePinID = MapPin.GetUserNavigationSourcePinID()
         if not activePinID then return end
+
         ignoredClearedSourcePinID = activePinID
         MapPin.ClearUserNavigation(nil, true)
     end)
 
     CallbackRegistry.Add("MapPin.UserNavigationCleared", function(_, clearedUserNavigation, preserveWaypoint, suppressAdvance)
         if not MapPin.IsMultiPinEnabled() or suppressAdvance == true then return end
+
         local sourcePinID = clearedUserNavigation and clearedUserNavigation.sourcePinID or nil
         if not sourcePinID then return end
 
         if ignoredClearedSourcePinID == sourcePinID then
             ignoredClearedSourcePinID = nil
-
             return
         end
 
         AdvanceFromPin(sourcePinID)
     end)
 end
-do
+
+do --Automatically clear supertracking and navigation data when the user waypoint is removed
     local f = CreateFrame("Frame")
     f:RegisterEvent("USER_WAYPOINT_UPDATED")
     f:SetScript("OnEvent", function()
@@ -1134,16 +1152,16 @@ do
             if IsSuperTrackingUserWaypoint() then ClearAllSuperTracked() end
             if suppressUserNavigationClear then return end
             if MapPin.GetPathStepWaypoint() and MapPinUtil.IsPathfindingEnabled() then return end
+
             MapPin.ClearUserNavigation(true)
         end
     end)
 end
 
-local function OnEvent(self, event, ...)
 
+local function OnEvent(self, event, ...)
     if event == "ADDON_LOADED" then
         local addonName = ...
-
         if addonName == "MapPinEnhanced" then
             CallbackRegistry.Trigger("MapPin.PinsChanged")
             CallbackRegistry.Trigger("MapPin.MapPinsStateChanged")
@@ -1161,12 +1179,6 @@ EL:RegisterEvent("ADDON_LOADED")
 EL:SetScript("OnEvent", OnEvent)
 CallbackRegistry.Add("MapPin.NewUserNavigation", MapPin.ValidateSuperTrackedPinDisplay)
 SavedVariables.OnChange("WaypointDB_Global", "CustomMapPinsEnabled", function() CallbackRegistry.Trigger("MapPin.MapPinsStateChanged") end)
-SavedVariables.OnChange("WaypointDB_Global", "PathfindingEnabled", function(enabled)
-
-    if enabled == false and MapPin.GetUserNavigation() then
-        MapPin.SyncUserNavigationToNativeWaypoint()
-    end
-end)
 
 local function OnAddonLoad()
     MapPinUtil.GetSessionData()

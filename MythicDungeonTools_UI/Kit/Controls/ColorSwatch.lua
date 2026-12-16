@@ -1,9 +1,11 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-local INSET = 4
-local Methods = {}
 
+local INSET = 4
+
+local Methods = {}
+---@return MDT.UI.RGBA
 function Methods:GetColor() return self.kitProps.color end
 
 local function paintSwatch(self)
@@ -18,6 +20,7 @@ local function arrange(self)
   self:InvalidateLayout()
 end
 
+---The token of the swatch that opened the shared picker last. Callbacks from an older open, or after release, are ignored.
 local pickerToken
 
 local function openPicker(self)
@@ -27,29 +30,31 @@ local function openPicker(self)
   local hasAlpha = self.kitProps.hasAlpha
   local token = {}
   self.kitPickerToken, pickerToken = token, token
-
   local function apply(r, g, b, a)
     if self.kitPickerToken ~= token then return end
     self:SetColor({ r, g, b, a })
     self:Emit("onChange", r, g, b, a, self)
   end
-
   ColorPickerFrame:SetupColorPickerAndShow({
     r = color[1], g = color[2], b = color[3], opacity = color[4] or 1, hasOpacity = hasAlpha,
     swatchFunc = function()
       local r, g, b = ColorPickerFrame:GetColorRGB()
       apply(r, g, b, hasAlpha and ColorPickerFrame:GetColorAlpha() or 1)
     end,
-
     opacityFunc = function()
       local r, g, b = ColorPickerFrame:GetColorRGB()
       apply(r, g, b, ColorPickerFrame:GetColorAlpha())
     end,
-
     cancelFunc = function() apply(previous[1], previous[2], previous[3], previous[4]) end,
   })
 end
 
+---@class MDT.UI.ColorSwatchSpec : MDT.UI.CommonSpec
+---@field color MDT.UI.RGBA
+---@field hasAlpha boolean?
+---@field label string?
+---@field disabled boolean?
+---@field onChange fun(r: number, g: number, b: number, a: number, self: MDT.UI.Control)?
 UI.Define({
   name = "ColorSwatch", frameType = "Button", mixins = { UI.Mixins.Skinned, Methods },
   props = {
@@ -80,17 +85,14 @@ UI.Define({
     self.kitOnRepaint = function(swatch, row) swatch.kitWellBorder:SetToken(row.border or (swatch.kitHovered and "accent" or "border.strong")) end
     UI.Script(self, "OnClick", openPicker)
   end,
-
   OnRelease = function(self)
     local owned = self.kitPickerToken ~= nil and self.kitPickerToken == pickerToken
     self.kitPickerToken = nil
     if owned and ColorPickerFrame:IsShown() then ColorPickerFrame:Hide() end
   end,
-
   Measure = function(self)
     local size = Theme.Size("md")
     if self.kitProps.label then return size + Theme.Space("sm") + math.ceil(self.kitLabel:GetUnboundedStringWidth()), size end
-
     return size, size
   end,
 })

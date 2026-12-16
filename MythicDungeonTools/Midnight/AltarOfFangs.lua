@@ -9,18 +9,23 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Altar of Fangs",
   mapID = 588
 };
+
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2512, 2588, 2589, 2590 },
-  subzoneAreaIDs = { 16365 },
+  subzoneAreaIDs = { 16365 }, -- The Coiled Isle
 })
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\AltarOfFangs' },
 }
+
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["AltarOfFangs"],
 }
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 817 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -46,6 +51,7 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Ritual Chieftain",

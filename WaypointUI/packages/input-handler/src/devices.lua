@@ -1,6 +1,7 @@
 local env = select(2, ...)
 local CallbackRegistry = env.modules:Import("packages\\callback-registry")
 local InputHandler_Devices = env.modules:New("packages\\input-handler\\devices")
+
 InputHandler_Devices.Enum = {
     InputDevices = {
         KBM     = 1,
@@ -12,6 +13,7 @@ InputHandler_Devices.Enum = {
         PS   = 3
     }
 }
+
 local activeInputDevice = InputHandler_Devices.Enum.InputDevices.KBM
 local activeDisplayInputDevice = InputHandler_Devices.Enum.DisplayInputDevices.KBM
 

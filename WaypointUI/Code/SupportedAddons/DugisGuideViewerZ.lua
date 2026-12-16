@@ -4,9 +4,10 @@ local Config = env.Config
 local MapPin = env.modules:Import("@\\MapPin")
 local SupportedAddons = env.modules:Import("@\\SupportedAddons")
 local SupportedAddons_DugisGuideViewerZ = env.modules:New("@\\SupportedAddons\\DugisGuideViewerZ")
-
 local function IsModuleEnabled() return Config.DBGlobal:GetVariable("DugisSupportEnabled") == true end
+
 local DugisWaypointInfo = { name = nil, mapID = nil, x = nil, y = nil }
+
 
 local function HandleAccept()
     SupportedAddons_DugisGuideViewerZ.PlaceWaypointAtSession()
@@ -28,6 +29,7 @@ local REPLACE_PROMPT_INFO = {
     timeout      = 10
 }
 
+
 function SupportedAddons_DugisGuideViewerZ.PlaceWaypointAtSession()
     MapPin.NewUserNavigation({
         name = DugisWaypointInfo.name,
@@ -40,13 +42,12 @@ end
 
 local function OnWaypointsChanged()
     if not IsModuleEnabled() then return end
-    local activePoint = DugisArrowGlobal and DugisArrowGlobal.GetActivePoint and DugisArrowGlobal:GetActivePoint()
 
+    local activePoint = DugisArrowGlobal and DugisArrowGlobal.GetActivePoint and DugisArrowGlobal:GetActivePoint()
     if not activePoint or not activePoint.m then
         if MapPin.IsUserNavigationFlagged("Dugis_Waypoint") then
             MapPin.ClearUserNavigation()
         end
-
         return
     end
 
@@ -66,7 +67,6 @@ end
 local function OnAddonLoad()
     local scanner = nil
     scanner = C_Timer.NewTicker(0.1, function()
-
         if DugisArrowGlobal and DugisArrowGlobal.WaypointsChanged and type(DugisArrowGlobal.WaypointsChanged) == "function" then
             hooksecurefunc(DugisArrowGlobal, "WaypointsChanged", OnWaypointsChanged)
             scanner:Cancel()
@@ -77,7 +77,6 @@ local function OnAddonLoad()
     local f = CreateFrame("Frame")
     f:RegisterEvent("ADDONS_UNLOADING")
     f:SetScript("OnEvent", function()
-
         if MapPin.IsUserNavigationFlagged("Dugis_Waypoint") then
             MapPin.ClearUserNavigation()
         end

@@ -1,6 +1,8 @@
 local env   = select(2, ...)
 local Sound = env.modules:New("packages\\sound")
+
 local PlaySoundWithOptions = C_Sound.PlaySoundWithOptions
+
 local layers = {}
 
 local function InitLayer(layer)
@@ -9,7 +11,6 @@ end
 
 local function IsLayerEnabled(layer)
     if layers[layer] == nil then InitLayer(layer) end
-
     return layers[layer]
 end
 
@@ -37,7 +38,6 @@ end
 
 function Sound.PlaySoundWithFileMap(layer, soundID, map, force)
     local soundFile = map[soundID]
-
     if soundFile ~= nil then
         Sound.PlaySoundFile(layer, soundFile, force)
     else
@@ -54,7 +54,6 @@ function Sound.Disable(layer)
 end
 
 function Sound.SetEnabled(layer, enabled)
-
     if enabled == true then
         Sound.Enable(layer)
     elseif enabled == false then
@@ -64,6 +63,5 @@ end
 
 function Sound.GetEnabled(layer)
     if not layers[layer] then return nil end
-
     return layers[layer]
 end

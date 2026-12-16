@@ -9,10 +9,14 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Seat of the Triumvirate",
   mapID = 239
 };
+
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 882, 903 },
-  subzoneAreaIDs = { 8703 },
+  subzoneAreaIDs = { 8703 }, -- The Seat of the Triumvirate
 })
+
+
+
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\SeatOfTheTriumvirate' }
@@ -20,7 +24,9 @@ MDT.dungeonMaps[dungeonIndex] = {
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["Seat of the Triumvirate Sublevel"],
 }
+
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 568 }
+
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -42,6 +48,7 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
+
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Merciless Subjugator",

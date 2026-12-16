@@ -1,6 +1,9 @@
+
 local AddonName, Data = ...
 
+
 Data.Templates = Data.Templates or {}
+
 
 Data.Templates.ApplyToButton = function(button)
 	if not button.isFullyCreated then
@@ -12,12 +15,14 @@ Data.Templates.ApplyToButton = function(button)
 		button.BackgroundTexture:SetTexture("Interface\\Buttons\\UI-EmptySlot-Disabled")
 		button.BackgroundTexture:SetTexCoord(0.140625, 0.84375, 0.140625, 0.84375)
 	
+
 		button.SelectedTexture = button:CreateTexture(nil, "OVERLAY")
 		button.SelectedTexture:SetAllPoints()
 		button.SelectedTexture:SetBlendMode("ADD")
 		button.SelectedTexture:SetTexture("Interface\\Buttons\\CheckButtonHilight")
 		button.SelectedTexture:Hide()
 	
+
 		button:SetScript("OnClick", button.OnClick)
 		button.Icon = button:GetNormalTexture()
 		if not button.Icon then
@@ -41,4 +46,12 @@ Data.Templates.ApplyToButton = function(button)
 
 	return button
 end
+
+
+
+-- Data.Templates.SelectorButtonTemplate = function(parent)
+-- 	local button =  CreateFrame("button", nil, parent)
+-- 	button = Data.Templates.ApplyToButton(button)
+-- 	return button
+-- end
 

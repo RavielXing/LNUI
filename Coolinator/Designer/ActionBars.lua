@@ -1,3 +1,4 @@
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -26,6 +27,7 @@ addonTable.Designer.ActionBarsMixin = {}
 
 function addonTable.Designer.ActionBarsMixin:OnLoad()
   self:SetScript("OnEvent", self.OnEvent)
+  self.seenDetails = {}
 
   self.pools = {
     icon = addonTable.Display.GeneratePool(addonTable.Designer.IconMixin, ""),
@@ -41,6 +43,16 @@ function addonTable.Designer.ActionBarsMixin:OnLoad()
   }
 
   self.auraFrame = addonTable.Designer.GetAuraDialog()
+  self.auraFrame:HookScript("OnHide", function()
+    self.selectedMarkerOnEdit:Hide()
+  end)
+  addonTable.CallbackRegistry:RegisterCallback("Designer.Options.Hide", function()
+    self.selectedMarkerOnEdit:Hide()
+  end)
+  self.selectedMarkerContext = addonTable.Designer.GetSelectorMarker(CreateFrame("Frame", nil, UIParent), false)
+  self.selectedMarkerContext:SetFrameLevel(9999)
+  self.selectedMarkerOnEdit = addonTable.Designer.GetSelectorMarker(CreateFrame("Frame", nil, UIParent), false)
+  self.selectedMarkerOnEdit:SetFrameLevel(9999)
   self.hoverMarker = addonTable.Designer.GetSelectorMarker(CreateFrame("Frame", nil, UIParent), false)
   self.hoverMarker:SetFrameLevel(9999)
 
@@ -60,6 +72,11 @@ function addonTable.Designer.ActionBarsMixin:OnLoad()
     self:Delayout()
     self:UnregisterEvent("UPDATE_BONUS_ACTIONBAR")
     self.open = false
+  end)
+  addonTable.CallbackRegistry:RegisterCallback("Designer.Options", function(_, selected)
+    if not self.seenDetails[selected[1]] then
+      self.selectedMarkerOnEdit:Hide()
+    end
   end)
 end
 
@@ -87,6 +104,8 @@ function addonTable.Designer.ActionBarsMixin:Layout()
     end
   end
 
+  self.seenDetails = {}
+
   for _, info in pairs(actionButtons) do
     for index = 1, info.count do
       local buttonWidget = info.widgetPrefix and _G[(mapping[info.widgetPrefix] or info.widgetPrefix) .. (index + (useActionsAsIndex and info.start - 1 or 0))]
@@ -105,6 +124,7 @@ function addonTable.Designer.ActionBarsMixin:Layout()
         local width = buttonWidget:GetWidth()
         local scale = width * buttonWidget:GetEffectiveScale() / UIParent:GetEffectiveScale() / (addonTable.Constants.nativeSize - 4)
         if details then
+          self.seenDetails[details] = true
           if details.kind == "icon" then
             widget = self:GetIcon(details)
           elseif details.kind == "stack" then
@@ -150,8 +170,22 @@ function addonTable.Designer.ActionBarsMixin:Layout()
             self.hoverMarker:Hide()
           end)
           target:SetScript("OnMouseDown", function()
+            self.auraFrame:Hide()
+            addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {})
+
+            self.selectedMarkerOnEdit:Hide()
+            self.selectedMarkerOnEdit:SetAllPoints(target)
+            self.selectedMarkerContext:Show()
+            self.selectedMarkerContext:SetAllPoints(target)
+            EventRegistry:UnregisterCallback("MenuProxy.OnClose", self)
+            EventRegistry:RegisterCallback("MenuProxy.OnClose", function()
+              if not Menu.GetManager():IsAnyMenuOpen() then
+                self.selectedMarkerContext:Hide()
+                EventRegistry:UnregisterCallback("MenuProxy.OnClose", self)
+              end
+            end, self)
             MenuUtil.CreateContextMenu(widget, function(_, rootDescription)
-              self:AddEntryToInsert(rootDescription, details, function(new)
+              self:GenerateMenu(rootDescription, details, function(new)
                 assignments = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS_ASSIGNMENTS)
                 specID = addonTable.Utilities.GetSpecID()
                 associations = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)[specID][assignments[specID]]
@@ -180,29 +214,49 @@ function addonTable.Designer.ActionBarsMixin:Delayout()
 end
 
 function addonTable.Designer.ActionBarsMixin:AddEntryToInsert(rootDescription, origin, inserter, noGroups)
-  local insertDescriptor = rootDescription
-  if origin then
-    if origin.kind == "stack" then
-      local options = rootDescription:CreateButton(addonTable.Locales.OPTIONS)
-      for _, e in ipairs(origin.entries) do
-        options:CreateButton(addonTable.Designer.GetLabel(e), function()
-          addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {e})
-        end)
-      end
-    else
-      rootDescription:CreateButton(addonTable.Locales.OPTIONS, function()
-        addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {origin})
-      end)
-    end
-    insertDescriptor = rootDescription:CreateButton(addonTable.Locales.REPLACE)
-  end
-  insertDescriptor:CreateButton(addonTable.Locales.AURA, function()
+  rootDescription:CreateButton(addonTable.Locales.AURA, function()
+    self.selectedMarkerOnEdit:Show()
     self.auraFrame:Update(function(data)
+      self.selectedMarkerOnEdit:Hide()
       local new = CopyTable(addonTable.Designer.Defaults.AuraIconActionBar)
       new.resource.spellID = data
       inserter(new)
     end)
   end)
+end
+
+function addonTable.Designer.ActionBarsMixin:GenerateMenu(rootDescription, origin, inserter, noGroups)
+  if origin then
+    if origin.kind == "stack" then
+      local options = rootDescription:CreateButton(addonTable.Locales.OPTIONS)
+      for _, e in ipairs(origin.entries) do
+        options:CreateButton(addonTable.Designer.GetLabel(e), function()
+          self.selectedMarkerOnEdit:Show()
+          addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {e})
+        end)
+      end
+    else
+      rootDescription:CreateButton(addonTable.Locales.OPTIONS, function()
+        self.selectedMarkerOnEdit:Show()
+        addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {origin})
+      end)
+    end
+    local replace = rootDescription:CreateButton(addonTable.Locales.REPLACE)
+    self:AddEntryToInsert(replace, origin, inserter, noGroups)
+    local stack = rootDescription:CreateButton(addonTable.Locales.STACK)
+    self:AddEntryToInsert(stack, origin, function(new)
+      if origin.kind == "stack" then
+        table.insert(origin.entries, new)
+        inserter(origin)
+      else
+        local newStack = CopyTable(addonTable.Designer.Defaults.Stack)
+        newStack.entries = {origin, new}
+        inserter(newStack)
+      end
+    end, noGroups)
+  else
+    self:AddEntryToInsert(rootDescription, origin, inserter, noGroups)
+  end
   if origin then
     rootDescription:CreateDivider()
     rootDescription:CreateButton(addonTable.Locales.DELETE, function()
