@@ -1,3 +1,8 @@
+--[[
+    Housing Codex - CollectionHistory.lua
+    Daily collection snapshots for the Progress sidebar sparkline.
+]]
+
 local _, addon = ...
 
 local SECONDS_PER_DAY = 86400
@@ -60,6 +65,7 @@ local function NormalizeHistoryDB(liveDay, liveCount, rebaseLiveDayLegacy)
                         existing.gain = gain
                         existing.metric = metric
                     elseif existing.metric == HISTORY_METRIC and metric ~= HISTORY_METRIC then
+                        -- Ignore legacy room-inclusive duplicate rows once a decor-only row exists.
                     else
                         if shouldRebaseLegacy and existing.metric ~= HISTORY_METRIC then
                             local clampedCount = math.max(0, math.floor(liveCount))
@@ -131,6 +137,10 @@ local function NormalizeHistoryDB(liveDay, liveCount, rebaseLiveDayLegacy)
     return normalized, normalizedChanged
 end
 
+-- The live decor collected count, or nil while it cannot be trusted (HasIncompleteCatalog): a
+-- catalog missing decor records whose lookup raised, or a decor record whose ownership is
+-- unresolved since a refresh lookup raised, can read low, and storing or normalizing to that count
+-- would let the next trusted count record the difference as a false gain.
 local function GetTrustedLiveCount()
     if not addon.indexesBuilt or addon:HasIncompleteCatalog() then return nil end
     local count = addon:GetDecorCollectedCount()
@@ -207,6 +217,8 @@ end
 
 local historyTimer
 local function SnapshotDebounced(recordID, collectionStateChanged)
+    -- A record catching up after a failed ownership lookup was collected earlier, perhaps on a
+    -- day history was paused for: counting it as learned would credit today with that gain.
     if recordID ~= nil and collectionStateChanged and IsCollectedDecor(recordID)
         and not (addon.IsOwnershipResync and addon:IsOwnershipResync(recordID)) then
         pendingSnapshotRecords[recordID] = true

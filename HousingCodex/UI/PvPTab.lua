@@ -1,3 +1,14 @@
+--[[
+    Housing Codex - PvPTab.lua
+    PvP sources tab aggregating achievements, vendors, and drops.
+    Left panel: source categories (Achievements, Vendors, Drops)
+    Right panel: source entries with decor items
+
+    Shared framework lives in TabBaseMixin (TabBase.lua).
+    This file provides config and per-tab overrides for source row display,
+    search matching (vendor NPC names, zones), and progress calculation.
+]]
+
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
@@ -12,6 +23,27 @@ local PvPTab = addon.PvPTab
 Mixin(PvPTab, addon.TabBaseMixin)
 PvPTab.tabName = "PvPTab"
 
+-- A single bounded retry chain while visible. Subsequent list builds also
+-- retry any unresolved names, including after a hide or catalog rebuild.
+local nameRetryPending = false
+local function RefreshVendorOrder(attempt)
+    local pending, changed = addon:RefreshPvPVendorNames()
+    if pending and attempt < #CONSTS.TIMER.PVP_NAME_RETRIES then
+        nameRetryPending = true
+        C_Timer.After(CONSTS.TIMER.PVP_NAME_RETRIES[attempt + 1], function()
+            nameRetryPending = false
+            if PvPTab:IsShown() and addon.pvpIndexBuilt then
+                RefreshVendorOrder(attempt + 1)
+            end
+        end)
+    end
+    if changed and attempt > 0 then
+        nameRetryPending = true
+        PvPTab:RefreshDisplay()
+        nameRetryPending = pending and attempt < #CONSTS.TIMER.PVP_NAME_RETRIES
+    end
+end
+
 PvPTab.cfg = {
     dbKey                 = "pvp",
     indexBuiltFlag        = "pvpIndexBuilt",
@@ -22,7 +54,10 @@ PvPTab.cfg = {
     filterPrefix          = "PVP",
 
     getSortedCategories   = function() return addon:GetSortedPvPCategories() end,
-    getSourcesForCategory = function(cat) return addon:GetPvPSourcesForCategory(cat) end,
+    getSourcesForCategory = function(cat)
+        if cat == "vendors" and not nameRetryPending then RefreshVendorOrder(0) end
+        return addon:GetPvPSourcesForCategory(cat)
+    end,
     getCategoryInfo       = function(cat) return addon:GetPvPSourceCategoryInfo(cat) end,
     getCategoryProgress   = function(cat) return addon:GetPvPCategoryCollectionProgress(cat) end,
     getSourceCount        = function() return addon:GetPvPSourceCount() end,
@@ -33,6 +68,7 @@ PvPTab.cfg = {
     emptyNoResultsKey     = "PVP_EMPTY_NO_RESULTS",
 }
 
+-- Instance state (must be per-tab, not on mixin)
 PvPTab.frame = nil
 PvPTab.toolbar = nil
 PvPTab.categoryPanel = nil
@@ -52,6 +88,12 @@ PvPTab.selectedDecorId = nil
 PvPTab.toolbarLayout = nil
 PvPTab.filterContainer = nil
 
+--------------------------------------------------------------------------------
+-- SetupSourceRow (per-tab override — complex PvP source display)
+-- Handles vendor NPC names, zone suffixes, achievement completion checkmarks,
+-- and manual progress counting.
+--------------------------------------------------------------------------------
+
 function PvPTab:SetupSourceRow(frame, elementData)
     local L = addon.L
     local decorIds = elementData.decorIds or {}
@@ -68,12 +110,7 @@ function PvPTab:SetupSourceRow(frame, elementData)
     frame.decorContainer:Show()
     frame.decorContainer:SetHeight(decorCount * DECOR_ROW_HEIGHT)
 
-    local displayName
-    if elementData.sourceCategory == "vendors" and elementData.npcId then
-        displayName = addon:GetLocalizedNPCName(elementData.npcId, elementData.sourceName) or L["UNKNOWN"]
-    else
-        displayName = addon:GetLocalizedSourceName(elementData.sourceName) or L["UNKNOWN"]
-    end
+    local displayName = addon:GetPvPSourceDisplayName(elementData)
     local tooltipHint = displayName
 
     if elementData.sourceCategory == "achievements" and elementData.achievementID then
@@ -88,7 +125,7 @@ function PvPTab:SetupSourceRow(frame, elementData)
     end
 
     frame.sourceTooltipHint = tooltipHint
-    frame.sourceName:SetText(displayName)
+    frame.sourceName:SetText(self:GroupSourceLabel(elementData.sourceCategory, displayName))
     frame.sourceName:SetTextColor(unpack(COLORS.SOURCE_NAME_GOLD))
     addon:SetFontSize(frame.sourceName, 14, "")
 
@@ -105,6 +142,10 @@ function PvPTab:SetupSourceRow(frame, elementData)
     self:UpdateSourceSelectionVisual(frame, isSourceSelected)
 end
 
+--------------------------------------------------------------------------------
+-- SourceMatchesSearch (per-tab override — adds vendor NPC name + zone matching)
+--------------------------------------------------------------------------------
+
 function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
     if searchText == "" then return true end
 
@@ -112,16 +153,12 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
         return true
     end
 
-    local localizedName
-    if sourceData.sourceCategory == "vendors" and sourceData.npcId then
-        localizedName = addon:GetLocalizedNPCName(sourceData.npcId, sourceData.sourceName)
-    else
-        localizedName = addon:GetLocalizedSourceName(sourceData.sourceName)
-    end
+    local localizedName = addon:GetPvPSourceDisplayName(sourceData)
     if localizedName and localizedName ~= sourceData.sourceName and addon:NormalizeSearchText(localizedName):find(searchText, 1, true) then
         return true
     end
 
+    -- Zone name for vendors (raw + localized)
     if sourceData.zoneName then
         if addon:NormalizeSearchText(sourceData.zoneName):find(searchText, 1, true) then
             return true
@@ -132,6 +169,7 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
         end
     end
 
+    -- Category label
     local catInfo = self.cfg.getCategoryInfo(category)
     if catInfo then
         local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
@@ -147,6 +185,10 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
 
     return false
 end
+
+--------------------------------------------------------------------------------
+-- Event Handlers
+--------------------------------------------------------------------------------
 
 PvPTab:RegisterTabVisibility("PVP")
 

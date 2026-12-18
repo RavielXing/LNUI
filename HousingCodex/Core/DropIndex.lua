@@ -1,8 +1,16 @@
+--[[
+    Housing Codex - DropIndex.lua
+    Drop-to-decor index building and hierarchy management.
+    Data is flat: category → list of sources (no zone/expansion hierarchy).
+    WowDB provides source names (boss names, event names) but not NPC IDs or zones.
+]]
+
 local _, addon = ...
 local L = addon.L
 local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
 
+-- Source category display info
 local SOURCE_CATEGORY_INFO = {
     ["drop"] = {
         icon = "Interface\\Icons\\INV_Misc_Bag_10_Blue",
@@ -29,17 +37,26 @@ local SOURCE_CATEGORY_INFO = {
         labelKey = "DROPS_CATEGORY_SHOP",
         order = 5,
     },
+    ["talebound"] = {
+        icon = "Interface\\Icons\\INV_Misc_Coin_17",
+        labelKey = "DROPS_CATEGORY_TALEBOUND",
+        order = 6,
+    },
 }
 
 local SOURCE_TEXT_PRIORITY = {
     ["encounter"] = 1,
     ["treasure"] = 2,
     ["endeavor"] = 3,
-    ["drop"] = 4,
-    ["shop"] = 5,
+    ["talebound"] = 4,
+    ["drop"] = 5,
+    ["shop"] = 6,
 }
 
+-- Runtime data structures
+-- dropHierarchy[category] = { sources = { { sourceName, sourceCategory, decorIds } } }
 addon.dropHierarchy = {}
+addon.dropPriceSources = {}
 addon.dropIndexBuilt = false
 addon.dropSourceLookupBuilt = false
 addon.dropCategoryProgressCache = {}
@@ -52,6 +69,7 @@ end
 local function FormatDropSourceText(category, sourceName)
     local displayName = addon:GetLocalizedSourceName(sourceName) or sourceName
     if not displayName then return nil end
+    if category == "talebound" then return displayName end
 
     local categoryInfo = SOURCE_CATEGORY_INFO[category]
     local label = categoryInfo and categoryInfo.labelKey and L[categoryInfo.labelKey]
@@ -62,11 +80,15 @@ local function FormatDropSourceText(category, sourceName)
     return displayName
 end
 
+-- Build a flat decorId → localized source-name reverse lookup from DropSourceData.
+-- Runs eagerly on DATA_LOADED so ResolveRecord can backfill sourceText on hidden items
+-- even before the DropsTab/ProgressTab hierarchy is ever built.
 function addon:BuildDropSourceLookup()
     if not self.DropSourceData then return end
     if self.dropSourceLookupBuilt then return end
     self.decorDropSourceText = self.decorDropSourceText or {}
     wipe(self.decorDropSourceText)
+    wipe(self.dropPriceSources)
     local sourceTextPriority = {}
     for category, sources in pairs(self.DropSourceData) do
         for _, sourceData in ipairs(sources) do
@@ -74,6 +96,9 @@ function addon:BuildDropSourceLookup()
             if sourceText then
                 local priority = SOURCE_TEXT_PRIORITY[category] or 99
                 for _, decorId in ipairs(sourceData.decorIds or {}) do
+                    if sourceData.itemCosts and sourceData.itemCosts[decorId] then
+                        self.dropPriceSources[decorId] = sourceData
+                    end
                     if not sourceTextPriority[decorId] or priority < sourceTextPriority[decorId] then
                         self.decorDropSourceText[decorId] = sourceText
                         sourceTextPriority[decorId] = priority
@@ -87,6 +112,25 @@ end
 
 function addon:GetDropSourceText(decorId)
     return self.decorDropSourceText and self.decorDropSourceText[decorId]
+end
+
+-- Resolve the currency at display time. Keep native links and the search index intact.
+function addon:WithDropPrice(decorId, sourceText)
+    local source = self.dropPriceSources[decorId]
+    if not source then return sourceText end
+    if not sourceText or sourceText == "" then
+        sourceText = self:GetLocalizedSourceName(source.sourceName)
+    end
+    local price = source.itemCosts[decorId] .. " " .. self:GetLocalizedCurrencyName(source.currencyName)
+    if sourceText:find(price, 1, true) then return sourceText end
+    return sourceText .. "\n" .. price
+end
+
+local function ResolvePricedDrops()
+    if not addon.dataLoaded then return end
+    for decorId in pairs(addon.dropPriceSources) do
+        addon:ResolveRecord(decorId)
+    end
 end
 
 function addon:ResolveDropShopRecords()
@@ -149,6 +193,8 @@ function addon:BuildDropIndex()
                 sourceName = sourceData.sourceName or L["UNKNOWN"],
                 sourceCategory = category,
                 decorIds = sourceData.decorIds or {},
+                currencyName = sourceData.currencyName,
+                itemCosts = sourceData.itemCosts,
             }
 
             table.insert(self.dropHierarchy[category].sources, entry)
@@ -156,10 +202,12 @@ function addon:BuildDropIndex()
             decorCount = decorCount + #entry.decorIds
         end
 
+        -- Sort sources alphabetically within each category
         table.sort(self.dropHierarchy[category].sources, function(a, b)
             return (addon:GetLocalizedSourceName(a.sourceName) or "") < (addon:GetLocalizedSourceName(b.sourceName) or "")
         end)
 
+        -- Remove empty categories after filtering
         if #self.dropHierarchy[category].sources == 0 then
             self.dropHierarchy[category] = nil
         end
@@ -246,17 +294,29 @@ function addon:GetDropCount()
     return count
 end
 
-addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
+--------------------------------------------------------------------------------
+-- Event Handlers
+--------------------------------------------------------------------------------
+
+addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(_, _, updateKind)
     wipe(addon.dropCategoryProgressCache)
     addon.dropUniqueProgressCache = nil
+    -- A storage refresh clears hidden records from the search pool.
+    if updateKind == "bulk" then ResolvePricedDrops() end
 end)
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:BuildDropSourceLookup()
     addon:ResolveDropShopRecords()
+    ResolvePricedDrops()
     addon:EnrichDropSourceText()
 end)
 
+-- Build reverse lookup at module parse time so ResolveRecord can backfill hidden-item
+-- sourceText from the very first tab render — including races where the saved tab is
+-- PvP/Vendors and the user opens /hc within the PLAYER_ENTERING_WORLD 0.5s window
+-- before LoadData fires. DropSourceData is static and loaded by DropData.lua, which
+-- precedes DropIndex.lua in the .toc.
 if addon.DropSourceData then
     addon:BuildDropSourceLookup()
 end

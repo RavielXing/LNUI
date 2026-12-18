@@ -3,7 +3,9 @@ ShadowUF:RegisterModule(Shaman, "shamanBar", ShadowUF.L["Shaman mana bar"], true
 
 function Shaman:OnEnable(frame)
 	frame.shamanBar = frame.shamanBar or ShadowUF.Units:CreateBar(frame)
+
 	frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", self, "PowerChanged")
+
 	frame:RegisterUpdateFunc(self, "PowerChanged")
 	frame:RegisterUpdateFunc(self, "Update")
 end
@@ -14,6 +16,7 @@ end
 
 function Shaman:OnLayoutApplied(frame)
 	if( not frame.visibility.shamanBar ) then return end
+
 	local color = ShadowUF.db.profile.powerColors.MANA
 	frame:SetBarColor("shamanBar", color.r, color.g, color.b)
 end
@@ -21,9 +24,11 @@ end
 function Shaman:PowerChanged(frame)
 	local visible = UnitPowerType(frame.unitSUF) ~= Enum.PowerType.Mana and not frame.inVehicle
 	local type = visible and "RegisterUnitEvent" or "UnregisterSingleEvent"
+
 	frame[type](frame, "UNIT_POWER_FREQUENT", self, "Update")
 	frame[type](frame, "UNIT_MAXPOWER", self, "Update")
 	ShadowUF.Layout:SetBarVisibility(frame, "shamanBar", visible)
+
 	if( visible ) then self:Update(frame) end
 end
 

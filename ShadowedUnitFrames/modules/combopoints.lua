@@ -1,4 +1,5 @@
 if( not ShadowUF.ComboPoints ) then return end
+
 local Combo = setmetatable({}, {__index = ShadowUF.ComboPoints})
 ShadowUF:RegisterModule(Combo, "comboPoints", ShadowUF.L["Combo points"])
 local cpConfig = {max = MAX_COMBO_POINTS, key = "comboPoints", colorKey = "COMBOPOINTS", powerType = 4, eventType = "COMBO_POINTS", icon = "Interface\\AddOns\\ShadowedUnitFrames\\media\\textures\\combo"}
@@ -7,10 +8,10 @@ function Combo:OnEnable(frame)
 	frame.comboPoints = frame.comboPoints or CreateFrame("Frame", nil, frame)
 	frame.comboPoints.cpConfig = cpConfig
 	cpConfig.max = UnitPowerMax("player", cpConfig.powerType)
+
 	frame:RegisterNormalEvent("UNIT_POWER_UPDATE", self, "Update", "player")
 	frame:RegisterNormalEvent("UNIT_POWER_FREQUENT", self, "Update", "player")
 	frame:RegisterNormalEvent("UNIT_MAXPOWER", self, "UpdateBarBlocks", "player")
-
 	if( ShadowUF.isForever ) then
 		frame:RegisterNormalEvent("PLAYER_TARGET_CHANGED", self, "Update")
 	end
@@ -24,11 +25,12 @@ function Combo:GetComboPointType()
 end
 
 function Combo:GetPoints(unit)
+	-- Forever binds combo points to the target, UnitPower keeps the last value across a target swap
 	if( ShadowUF.isForever ) then return GetComboPoints("player", "target") end
 
+	-- For Malygos dragons, they also self cast their CP on themselves, which is why we check CP on ourself
 	if( UnitHasVehicleUI("player") and UnitHasVehiclePlayerFrameUI("player") ) then
 		local points = GetComboPoints("vehicle", "target")
-
 		if( points == 0 ) then
 			points = GetComboPoints("vehicle", "vehicle")
 		end
@@ -40,7 +42,6 @@ function Combo:GetPoints(unit)
 end
 
 function Combo:Update(frame, event, unit, powerType)
-
 	if( event == "PLAYER_TARGET_CHANGED" ) then
 		ShadowUF.ComboPoints.Update(self, frame)
 	elseif( not event or ( unit == frame.unitSUF or unit == frame.vehicleUnit or unit == "player" or unit == "vehicle" ) ) then

@@ -1,16 +1,23 @@
+--[[
+    Housing Codex - Categories.lua
+    Sidebar category navigation with Blizzard-style drill-down
+]]
+
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
 local BUTTON_HEIGHT = CONSTS.CATEGORY_BUTTON_HEIGHT
 local PADDING = CONSTS.CATEGORY_PADDING
-local ICON_SIZE = 30
+local ICON_SIZE = 30  -- Override for sidebar (larger than CONSTS.CATEGORY_ICON_SIZE)
 
+-- Button colors (darker to match sidebar)
 local COLOR_BG_NORMAL = COLORS.ROW_BG_SOLID
 local COLOR_BG_HOVER = { 0.12, 0.12, 0.15, 1 }
 local COLOR_BG_SELECTED = { 0.10, 0.10, 0.13, 1 }
 local COLOR_GOLD_BORDER = COLORS.GOLD
 
+-- Button vertical spacing
 local BUTTON_SPACING = BUTTON_HEIGHT + 2
 
 addon.Categories = {}
@@ -20,8 +27,8 @@ Categories.container = nil
 Categories.resultCountText = nil
 Categories.resultOverlay = nil
 Categories.buttonPool = nil
-Categories.categories = {}
-Categories.subcategories = {}
+Categories.categories = {}       -- Cached category info
+Categories.subcategories = {}    -- Cached subcategory info
 Categories.focusedCategoryID = nil
 Categories.focusedSubcategoryID = nil
 Categories.selectedCategoryID = nil
@@ -29,11 +36,13 @@ Categories.selectedCategoryID = nil
 function Categories:Initialize(sidebar)
     if self.container then return end
 
+    -- Create scroll container for buttons
     local container = CreateFrame("Frame", nil, sidebar)
     container:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 0, 0)
     container:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", 0, 24)
     self.container = container
 
+    -- Create button pool
     self.buttonPool = CreateFramePool("Button", container, nil, function(pool, button)
         button:Hide()
         button:ClearAllPoints()
@@ -42,6 +51,7 @@ function Categories:Initialize(sidebar)
         button.isSelected = false
     end)
 
+    -- Create result count text at bottom of sidebar
     local resultText = addon:CreateFontString(sidebar, "OVERLAY", "GameFontHighlight")
     resultText:SetPoint("BOTTOMLEFT", sidebar, "BOTTOMLEFT", PADDING, 6)
     resultText:SetPoint("BOTTOMRIGHT", sidebar, "BOTTOMRIGHT", -PADDING, 6)
@@ -49,6 +59,7 @@ function Categories:Initialize(sidebar)
     resultText:SetJustifyH("LEFT")
     self.resultCountText = resultText
 
+    -- Invisible overlay for collection stats tooltip
     local resultOverlay = CreateFrame("Frame", nil, sidebar)
     resultOverlay:SetAllPoints(resultText)
     resultOverlay:EnableMouse(true)
@@ -74,15 +85,20 @@ function Categories:Initialize(sidebar)
     end)
     self.resultOverlay = resultOverlay
 
+    -- Load categories from API (defer if data not ready)
     if addon.dataLoaded then
         self:LoadCategories()
     end
+    -- Otherwise, DATA_LOADED handler will call LoadCategories
 
+    -- Always start at "All" (no category focus) on initialization
     self.focusedCategoryID = nil
     self.focusedSubcategoryID = nil
 
+    -- Build initial display (will show "All" selected)
     self:BuildDisplay()
 
+    -- Check current tab visibility (TAB_CHANGED may have fired before we registered)
     local currentTab = addon.Tabs and addon.Tabs:GetCurrentTab()
     if currentTab and currentTab ~= "DECOR" then
         self:Hide()
@@ -95,10 +111,12 @@ function Categories:LoadCategories()
     self.categories = {}
     self.subcategories = {}
 
+    -- Guard: API may not be available yet
     if not C_HousingCatalog or not C_HousingCatalog.SearchCatalogCategories then
         return
     end
 
+    -- Get all categories (no editor mode filter, matches searcher scope)
     local categoryIDs = C_HousingCatalog.SearchCatalogCategories({
         withStoredEntriesOnly = false,
     })
@@ -109,6 +127,7 @@ function Categories:LoadCategories()
         if info then
             self.categories[categoryID] = info
 
+            -- Cache subcategories for this category
             if info.subcategoryIDs then
                 for _, subcatID in ipairs(info.subcategoryIDs) do
                     local subInfo = C_HousingCatalog.GetCatalogSubcategoryInfo(subcatID)
@@ -123,6 +142,7 @@ function Categories:LoadCategories()
     addon:Debug("Loaded " .. #categoryIDs .. " categories")
 end
 
+-- Clear search text (Blizzard pattern: search and category are mutually exclusive)
 local function ClearSearchText()
     if addon.SearchBox and addon.SearchBox.Clear then
         addon.SearchBox:Clear()
@@ -135,8 +155,9 @@ end
 function Categories:SetFocus(categoryID, subcategoryID)
     self.focusedCategoryID = categoryID
     self.focusedSubcategoryID = subcategoryID
-    self.selectedCategoryID = nil
+    self.selectedCategoryID = nil  -- Clear direct selection when using drill-down navigation
 
+    -- Clear search when focusing a category
     if categoryID ~= nil then
         ClearSearchText()
     end
@@ -145,6 +166,7 @@ function Categories:SetFocus(categoryID, subcategoryID)
     self:BuildDisplay()
 end
 
+-- Clear category state and UI without triggering a search (used by SearchBox)
 function Categories:ClearFocusOnly()
     if not self.focusedCategoryID and not self.focusedSubcategoryID and not self.selectedCategoryID then
         return
@@ -160,6 +182,9 @@ end
 function Categories:ApplyFilter()
     if not addon.catalogSearcher then return end
 
+    -- Prefer drill-down focus; fall back to single-click direct selection.
+    -- The cache-invalidation handlers rely on this fallback so they can reconcile
+    -- searcher state without forcibly routing through SetFocus (which clears search text).
     local effectiveCat = self.focusedCategoryID or self.selectedCategoryID
     addon.catalogSearcher:SetFilteredCategoryID(effectiveCat)
     addon.catalogSearcher:SetFilteredSubcategoryID(self.focusedSubcategoryID)
@@ -169,6 +194,7 @@ end
 function Categories:BuildDisplay()
     if not self.container or not self.buttonPool then return end
 
+    -- Land any in-flight selection-bar animation before the rows change
     addon:CancelSelectionBarStretch(self.container)
     self.buttonPool:ReleaseAll()
 
@@ -179,16 +205,18 @@ function Categories:BuildDisplay()
     end
 end
 
+-- Position a button in the container at the given yOffset
 function Categories:PositionButton(btn, yOffset)
     btn:SetPoint("TOPLEFT", self.container, "TOPLEFT", PADDING, yOffset)
     btn:SetPoint("TOPRIGHT", self.container, "TOPRIGHT", -PADDING, yOffset)
-    btn.layoutTop = -yOffset
+    btn.layoutTop = -yOffset  -- distance from container top (layout math for the selection-bar animation)
 end
 
 function Categories:BuildCategoryView()
     local L = addon.L
     local yOffset = -PADDING
 
+    -- "All" button at top
     local allBtn = self:CreateCategoryButton(L["CATEGORY_ALL"], nil)
     self:PositionButton(allBtn, yOffset)
     allBtn:SetScript("OnClick", function()
@@ -201,6 +229,7 @@ function Categories:BuildCategoryView()
 
     yOffset = yOffset - BUTTON_SPACING
 
+    -- Get sorted category list (excluding built-in "All" category)
     local sortedCategories = {}
     local builtinAllID = CONSTS.BUILTIN_ALL_CATEGORY_ID
     for _, info in pairs(self.categories) do
@@ -210,6 +239,7 @@ function Categories:BuildCategoryView()
     end
     table.sort(sortedCategories, function(a, b) return a.orderIndex < b.orderIndex end)
 
+    -- Category buttons
     for _, info in ipairs(sortedCategories) do
         local btn = self:CreateCategoryButton(info.name, info.icon)
         self:PositionButton(btn, yOffset)
@@ -219,6 +249,7 @@ function Categories:BuildCategoryView()
             self:OnCategoryClick(info)
         end)
 
+        -- Highlight if this category is directly selected (no drill-down)
         if self.selectedCategoryID == info.ID then
             self:SetButtonSelected(btn, true)
         end
@@ -237,6 +268,7 @@ function Categories:BuildSubcategoryView()
         return
     end
 
+    -- Back button
     local backBtn = self:CreateCategoryButton("< " .. L["CATEGORY_BACK"], nil)
     self:PositionButton(backBtn, yOffset)
     backBtn:SetScript("OnClick", function()
@@ -245,6 +277,7 @@ function Categories:BuildSubcategoryView()
 
     yOffset = yOffset - BUTTON_SPACING
 
+    -- "All [Category]" button
     local allLabel = string.format(L["CATEGORY_ALL_IN"], categoryInfo.name or "")
     local allBtn = self:CreateCategoryButton(allLabel, categoryInfo.icon)
     self:PositionButton(allBtn, yOffset)
@@ -259,6 +292,7 @@ function Categories:BuildSubcategoryView()
 
     yOffset = yOffset - BUTTON_SPACING
 
+    -- Get sorted subcategories
     local sortedSubcats = {}
     if categoryInfo.subcategoryIDs then
         for _, subcatID in ipairs(categoryInfo.subcategoryIDs) do
@@ -270,6 +304,7 @@ function Categories:BuildSubcategoryView()
     end
     table.sort(sortedSubcats, function(a, b) return a.orderIndex < b.orderIndex end)
 
+    -- Subcategory buttons
     for _, subInfo in ipairs(sortedSubcats) do
         local btn = self:CreateCategoryButton(subInfo.name, subInfo.icon)
         self:PositionButton(btn, yOffset)
@@ -290,11 +325,13 @@ end
 function Categories:OnCategoryClick(categoryInfo)
     local subcatCount = categoryInfo.subcategoryIDs and #categoryInfo.subcategoryIDs or 0
     if subcatCount > 1 then
+        -- Drill down to show subcategories
         self:SetFocus(categoryInfo.ID, nil)
         return
     end
 
-    self.selectedCategoryID = categoryInfo.ID
+    -- Apply filter directly, stay in category view
+    self.selectedCategoryID = categoryInfo.ID  -- Track for highlight
     ClearSearchText()
 
     if addon.catalogSearcher then
@@ -302,13 +339,14 @@ function Categories:OnCategoryClick(categoryInfo)
         addon.catalogSearcher:SetFilteredSubcategoryID(nil)
         addon:RequestSearch()
     end
-    self:BuildDisplay()
+    self:BuildDisplay()  -- Refresh selection highlight
 end
 
 function Categories:CreateCategoryButton(label, iconAtlas)
     local btn = self.buttonPool:Acquire()
     btn:SetHeight(BUTTON_HEIGHT)
 
+    -- Background
     if not btn.bg then
         local bg = btn:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
@@ -318,6 +356,7 @@ function Categories:CreateCategoryButton(label, iconAtlas)
         btn.bg:SetColorTexture(unpack(COLOR_BG_NORMAL))
     end
 
+    -- Gold left border (for selection, hidden by default)
     if not btn.selectionBorder then
         local border = btn:CreateTexture(nil, "ARTWORK")
         border:SetWidth(CONSTS.SELECTION_BORDER_WIDTH)
@@ -330,6 +369,7 @@ function Categories:CreateCategoryButton(label, iconAtlas)
         btn.selectionBorder:Hide()
     end
 
+    -- Icon (use larger size for better visibility)
     local iconOffset = PADDING
     if iconAtlas then
         if not btn.icon then
@@ -347,17 +387,20 @@ function Categories:CreateCategoryButton(label, iconAtlas)
         btn.icon:Hide()
     end
 
+    -- Label (default to grayed out, selected buttons get white text)
     if not btn.label then
         local text = addon:CreateFontString(btn, "OVERLAY", "GameFontNormal")
         text:SetJustifyH("LEFT")
         btn.label = text
     end
+    -- Clear and reset anchors on each reuse (Blizzard pattern for pooled frames)
     btn.label:ClearAllPoints()
     btn.label:SetPoint("LEFT", iconOffset, 0)
     btn.label:SetPoint("RIGHT", -PADDING, 0)
     btn.label:SetText(label or "")
-    btn.label:SetTextColor(0.6, 0.6, 0.6, 1)
+    btn.label:SetTextColor(0.6, 0.6, 0.6, 1)  -- Grayed out by default
 
+    -- Hover handlers
     btn:SetScript("OnEnter", function(b)
         if not b.isSelected then
             b.bg:SetColorTexture(unpack(COLOR_BG_HOVER))
@@ -379,15 +422,19 @@ function Categories:SetButtonSelected(btn, selected)
     if selected then
         btn.bg:SetColorTexture(unpack(COLOR_BG_SELECTED))
         btn.selectionBorder:Show()
-        btn.label:SetTextColor(1, 1, 1, 1)
+        btn.label:SetTextColor(1, 1, 1, 1)  -- White for selected
         self:AnimateSelectionBar(btn)
     else
         btn.bg:SetColorTexture(unpack(COLOR_BG_NORMAL))
         btn.selectionBorder:Hide()
-        btn.label:SetTextColor(0.6, 0.6, 0.6, 1)
+        btn.label:SetTextColor(0.6, 0.6, 0.6, 1)  -- Grayed out for non-selected
     end
 end
 
+-- Gold-bar "stretch & settle" between the previously and newly selected button.
+-- Buttons are pooled and rebuilt on every BuildDisplay, so positions come from
+-- the deterministic layout offsets rather than (possibly released) frames.
+-- Snaps without animating when the view changed (drill-down/back).
 function Categories:AnimateSelectionBar(btn)
     local newTop = btn.layoutTop
     if not newTop then return end
@@ -398,10 +445,12 @@ function Categories:AnimateSelectionBar(btn)
 
     if not prev or prev.viewKey ~= viewKey or prev.top == newTop then return end
 
+    -- The static gold border stays hidden while the transient bar travels
     btn.selectionBorder:Hide()
     addon:PlaySelectionBarStretch(self.container, PADDING,
         prev.top, prev.height, newTop, BUTTON_HEIGHT,
         function()
+            -- Reveal whichever button is selected once the bar lands
             for activeBtn in self.buttonPool:EnumerateActive() do
                 if activeBtn.isSelected then
                     activeBtn.selectionBorder:Show()
@@ -436,6 +485,7 @@ function Categories:Hide()
     if self.resultOverlay then self.resultOverlay:Hide() end
 end
 
+-- Hook into tab changes - only show categories for DECOR tab
 addon:RegisterInternalEvent("TAB_CHANGED", function(tabKey)
     if tabKey == "DECOR" then
         Categories:Show()
@@ -444,6 +494,7 @@ addon:RegisterInternalEvent("TAB_CHANGED", function(tabKey)
     end
 end)
 
+-- Load categories when data becomes available (deferred initialization)
 addon:RegisterInternalEvent("DATA_LOADED", function()
     if not Categories.container then return end
 
@@ -459,6 +510,11 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
     end
 end)
 
+-- Cache invalidation for categories (fired by Init.lua from WoW events).
+-- Mirrors Blizzard's Blizzard_HousingCatalogCategories.lua:403-460 pattern: refresh the
+-- cache, reconcile stale focus/selection, then re-apply the searcher filter and rebuild
+-- the sidebar. Uses ApplyFilter + BuildDisplay directly instead of SetFocus — SetFocus
+-- would call ClearSearchText() (wiping user's search) and destroy selectedCategoryID.
 addon:RegisterInternalEvent("CATEGORY_CACHE_INVALIDATED", function(categoryID)
     if not Categories.categories or not categoryID then return end
 
@@ -466,6 +522,11 @@ addon:RegisterInternalEvent("CATEGORY_CACHE_INVALIDATED", function(categoryID)
     local info = C_HousingCatalog.GetCatalogCategoryInfo(categoryID)
     if info then
         Categories.categories[categoryID] = info
+        -- Refresh child subcategory cache entries (Blizzard's AddCategoryInfo pattern).
+        -- Guard against transient nil returns — the subID is still a child of the
+        -- refreshed category (it's in info.subcategoryIDs), so nil is transient;
+        -- overwriting with nil would make it indistinguishable from a genuine deletion
+        -- in the reconciliation block below, wrongly clearing focus.
         if info.subcategoryIDs then
             for _, subID in ipairs(info.subcategoryIDs) do
                 local subInfo = C_HousingCatalog.GetCatalogSubcategoryInfo(subID)
@@ -476,6 +537,7 @@ addon:RegisterInternalEvent("CATEGORY_CACHE_INVALIDATED", function(categoryID)
         end
     end
 
+    -- Reconcile stale focus/selection — drop only what's gone
     if Categories.focusedCategoryID and not Categories.categories[Categories.focusedCategoryID] then
         Categories.focusedCategoryID = nil
         Categories.focusedSubcategoryID = nil
@@ -483,6 +545,13 @@ addon:RegisterInternalEvent("CATEGORY_CACHE_INVALIDATED", function(categoryID)
     if Categories.selectedCategoryID and not Categories.categories[Categories.selectedCategoryID] then
         Categories.selectedCategoryID = nil
     end
+    -- Subcategory reconciliation — clear focusedSubcategoryID if either:
+    --   (a) the subcategory cache entry is gone (global deletion), OR
+    --   (b) the focused category was just invalidated AND the focused subcategory
+    --       is no longer in that category's refreshed subcategoryIDs list.
+    --       BuildSubcategoryView renders from info.subcategoryIDs,
+    --       so a subcategory removed from the parent but still in the flat cache would
+    --       render-absent but filter-active — causing empty grid state.
     if Categories.focusedSubcategoryID then
         local invalid = false
         if not Categories.subcategories[Categories.focusedSubcategoryID] then
@@ -514,6 +583,12 @@ addon:RegisterInternalEvent("SUBCATEGORY_CACHE_INVALIDATED", function(subcategor
         Categories.subcategories[subcategoryID] = info
     end
 
+    -- Subcategory reconciliation:
+    --   (a) cache entry gone → subcategory was globally deleted, OR
+    --   (b) invalidated subcategory IS the focused one AND its parentCategoryID
+    --       changed — catches cross-parent reparenting when only SUBCATEGORY_UPDATED
+    --       fires (no CATEGORY_UPDATED for the old parent).
+    --       parentCategoryID field: HousingCatalogUIDocumentation.lua:529
     if Categories.focusedSubcategoryID then
         if not Categories.subcategories[Categories.focusedSubcategoryID] then
             Categories.focusedSubcategoryID = nil

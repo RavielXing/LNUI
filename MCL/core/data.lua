@@ -1742,7 +1742,7 @@ local whatsNew = {
 	{ toc = 120007, name = "12.0.7 - What's New?", list = 23 },
 	{ toc = 120100, name = "12.1 - What's New?", list = 24 },
 	{ toc = 120105, name = "12.1.5 - What's New?", list = 25 },
-	{ toc = 120107, name = "12.1.7 - What's New?", list = 26 },
+	{ toc = 120107, name = "12.1.7 - 有什么新坐骑？", list = 26 },
 }
 local current
 

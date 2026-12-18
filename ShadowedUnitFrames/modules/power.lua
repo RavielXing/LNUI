@@ -4,6 +4,7 @@ ShadowUF:RegisterModule(Power, "powerBar", ShadowUF.L["Power bar"], true)
 
 function Power:OnEnable(frame)
 	frame.powerBar = frame.powerBar or ShadowUF.Units:CreateBar(frame)
+
 	frame:RegisterUnitEvent("UNIT_POWER_FREQUENT", self, "Update")
 	frame:RegisterUnitEvent("UNIT_MAXPOWER", self, "Update")
 	frame:RegisterUnitEvent("UNIT_CONNECTION", self, "Update")
@@ -12,11 +13,14 @@ function Power:OnEnable(frame)
 	frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", self, "UpdateColor")
 	frame:RegisterUnitEvent("UNIT_CLASSIFICATION_CHANGED", self, "UpdateClassification")
 
+	-- run an update after returning to life
 	if ( frame.unitSUF == "player" ) then
 		frame:RegisterNormalEvent("PLAYER_UNGHOST", self, "Update")
 	end
 
+	-- UNIT_MANA fires after repopping at a spirit healer, make sure to update powers then
 	frame:RegisterUnitEvent("UNIT_MANA", self, "Update")
+
 	frame:RegisterUpdateFunc(self, "UpdateClassification")
 	frame:RegisterUpdateFunc(self, "UpdateColor")
 	frame:RegisterUpdateFunc(self, "Update")
@@ -27,11 +31,12 @@ function Power:OnDisable(frame)
 end
 
 local altColor = {}
-
 function Power:UpdateColor(frame)
 	local powerID, currentType, altR, altG, altB = UnitPowerType(frame.unitSUF)
 	frame.powerBar.currentType = currentType
 
+	-- Overridden power types like Warlock pets, or Ulduar vehicles use "POWER_TYPE_#####" but triggers power events with "ENERGY", so this fixes that
+	-- by using the powerID to figure out the event type
 	if( not powerMap[currentType] ) then
 		frame.powerBar.currentType = powerMap[powerID] or "ENERGY"
 	end
@@ -41,8 +46,8 @@ function Power:UpdateColor(frame)
 		if( currentType ~= "MANA" ) then return end
 	end
 
-	local color
 
+	local color
 	if( frame.powerBar.minusMob ) then
 		color = ShadowUF.db.profile.healthColors.offline
 	elseif( ShadowUF.db.profile.units[frame.unitType].powerBar.colorType == "class" and UnitIsPlayer(frame.unitSUF) ) then
@@ -52,7 +57,6 @@ function Power:UpdateColor(frame)
 
 	if( not color ) then
 		color = ShadowUF.db.profile.powerColors[frame.powerBar.currentType]
-
 		if( not color ) then
 			if( altR ) then
 				altColor.r, altColor.g, altColor.b = altR, altG, altB
@@ -64,15 +68,16 @@ function Power:UpdateColor(frame)
 	end
 
 	frame:SetBarColor("powerBar", color.r, color.g, color.b)
+
 	self:Update(frame)
 end
 
 function Power:UpdateClassification(frame, event, unit)
 	local classif = UnitClassification(frame.unitSUF)
 	local minus = nil
-
 	if( classif == "minus" ) then
 		minus = true
+
 		frame.powerBar:SetMinMaxValues(0, 1)
 		frame.powerBar:SetValue(0)
 	end
@@ -80,6 +85,7 @@ function Power:UpdateClassification(frame, event, unit)
 	if( minus ~= frame.powerBar.minusMob ) then
 		frame.powerBar.minusMob = minus
 
+		-- Only need to force an update if it was event driven, otherwise the update func will hit color/etc next
 		if( event ) then
 			self:UpdateColor(frame)
 		end
@@ -89,11 +95,14 @@ end
 function Power:Update(frame, event, unit, powerType)
 	if( event and powerType and powerType ~= frame.powerBar.currentType ) then return end
 	if( frame.powerBar.minusMob ) then return end
+
 	local currentPower = UnitPower(frame.unitSUF)
 	local maxPower = UnitPowerMax(frame.unitSUF)
 	frame.powerBar.currentPower = currentPower
 	local interpolation = ShadowUF.Units:GetBarInterpolation(frame, event)
+	
 	frame.powerBar:SetMinMaxValues(0, maxPower, interpolation)
+
 	local val = UnitIsDeadOrGhost(frame.unitSUF) and 0 or not UnitIsConnected(frame.unitSUF) and 0 or frame.powerBar.currentPower
 	frame.powerBar:SetValue(val, interpolation)
 end

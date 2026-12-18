@@ -1,30 +1,40 @@
+--[[
+    Housing Codex - AchievementIndex.lua
+    Achievement-to-decor index building and hierarchy management
+    Parses AchievementSourceData for achievement-decor relationships
+]]
+
 local _, addon = ...
 local PVP_ACHIEVEMENT_CATEGORY_ID = addon.CONSTANTS.PVP_ACHIEVEMENT_CATEGORY_ID
 
+-- WoW achievement root category IDs (stable across locales)
+-- Intentional ordering (diverges from Blizzard's ACHIEVEMENTUI_SUMMARYCATEGORIES; 81 not in Blizzard list)
 local CATEGORY_ORDER = {
-    [92] = 1,
-    [96] = 2,
-    [97] = 3,
-    [PVP_ACHIEVEMENT_CATEGORY_ID] = 4,
-    [168] = 5,
-    [169] = 6,
-    [201] = 7,
-    [155] = 8,
-    [15117] = 9,
-    [15246] = 10,
-    [15522] = 11,
-    [81] = 12,
+    [92] = 1,      -- General
+    [96] = 2,      -- Quests
+    [97] = 3,      -- Exploration
+    [PVP_ACHIEVEMENT_CATEGORY_ID] = 4, -- Player vs. Player
+    [168] = 5,     -- Dungeons & Raids
+    [169] = 6,     -- Professions
+    [201] = 7,     -- Reputation
+    [155] = 8,     -- World Events
+    [15117] = 9,   -- Pet Battles
+    [15246] = 10,  -- Collections
+    [15522] = 11,  -- Expansion Features
+    [81] = 12,     -- Feats of Strength
 }
 
-local EMPTY = {}
+local EMPTY = {}  -- Shared empty table for cache misses (never mutate)
 
-addon.achievementIndex = {}
-addon.achievementSortedRecords = {}
-addon.achievementHierarchy = {}
-addon.achievementCompletionCache = {}
+-- Runtime data structures
+addon.achievementIndex = {}           -- achievementId -> { [recordID] = true, ... }
+addon.achievementSortedRecords = {}   -- achievementId -> sorted { recordID, ... } (cached at build time)
+addon.achievementHierarchy = {}       -- categoryId -> { achievements[] }
+addon.achievementCompletionCache = {} -- achievementId -> boolean
 addon.achievementIndexBuilt = false
 addon.achievementHierarchyBuilt = false
 
+-- Build achievement index from scraped AchievementSourceData
 function addon:BuildAchievementIndex()
     if self.achievementIndexBuilt then return end
     if not self.dataLoaded then
@@ -34,6 +44,7 @@ function addon:BuildAchievementIndex()
 
     local startTime = debugprofilestop()
 
+    -- Clear existing data
     wipe(self.achievementIndex)
     wipe(self.achievementSortedRecords)
     wipe(self.achievementCompletionCache)
@@ -43,27 +54,35 @@ function addon:BuildAchievementIndex()
     local achievementCount = 0
     local decorCount = 0
 
+    -- Parse AchievementSourceData and build reverse lookup
     if self.AchievementSourceData then
         for achievementId, achievementData in pairs(self.AchievementSourceData) do
             local validDecors = {}
 
+            -- Only index decors that resolve (matches CraftingIndex/QuestIndex pattern)
             if achievementData.decorIds then
                 for _, decorId in ipairs(achievementData.decorIds) do
                     if self:ResolveRecord(decorId) then
                         validDecors[decorId] = true
                         decorCount = decorCount + 1
                     end
+                    -- Reverse lookup is consumed by vendor-lock inference (VendorMapIndex).
+                    -- Gate on isVendorGate so only achievements that actually gate a vendor
+                    -- contribute — an achievement merely *related* to a decor (e.g., a drop
+                    -- commemoration) must not mark that decor's vendor entry as locked.
                     if achievementData.isVendorGate then
                         self.DecorToAchievementLookup[decorId] = achievementId
                     end
                 end
             end
+            -- Gated decor the achievement itself awards: the vendor only sells extra copies.
             if achievementData.isVendorGate and achievementData.rewardDecorIds then
                 for _, decorId in ipairs(achievementData.rewardDecorIds) do
                     self.DecorVendorGateRewards[decorId] = true
                 end
             end
 
+            -- Only add achievement if it has valid decors
             if next(validDecors) then
                 self.achievementIndex[achievementId] = validDecors
                 achievementCount = achievementCount + 1
@@ -71,6 +90,7 @@ function addon:BuildAchievementIndex()
         end
     end
 
+    -- Pre-build sorted record lists (all call sites are read-only ipairs)
     for achievementId, records in pairs(self.achievementIndex) do
         local sorted = {}
         for recordID in pairs(records) do
@@ -87,6 +107,8 @@ function addon:BuildAchievementIndex()
         achievementCount, decorCount, elapsedMs))
 end
 
+-- Get top-level category ID from WoW API
+-- Walks up the category hierarchy to find the root category ID
 function addon:GetWoWAchievementCategory(achievementId)
     if not achievementId
         or type(GetAchievementCategory) ~= "function"
@@ -98,6 +120,8 @@ function addon:GetWoWAchievementCategory(achievementId)
     local ok, categoryId = pcall(GetAchievementCategory, achievementId)
     if not ok or type(categoryId) ~= "number" then return nil end
 
+    -- Follow Blizzard_AchievementUI's parent walk, with nil/cycle guards for
+    -- login-time API states where category data is not ready yet.
     local visited = {}
     while categoryId and not visited[categoryId] do
         visited[categoryId] = true
@@ -110,12 +134,14 @@ function addon:GetWoWAchievementCategory(achievementId)
     return nil
 end
 
+-- Get localized category name from category ID
 function addon:GetCategoryName(categoryId)
     if not categoryId or type(GetCategoryInfo) ~= "function" then return nil end
     local ok, name = pcall(GetCategoryInfo, categoryId)
     return ok and name or nil
 end
 
+-- Build achievement hierarchy (categoryId -> achievements)
 function addon:BuildAchievementHierarchy()
     if self.achievementHierarchyBuilt then return end
     if not self.achievementIndexBuilt then
@@ -125,8 +151,10 @@ function addon:BuildAchievementHierarchy()
 
     local startTime = debugprofilestop()
 
+    -- Clear existing hierarchy
     wipe(self.achievementHierarchy)
 
+    -- Group achievements by category ID using WoW API
     for achievementId in pairs(self.achievementIndex) do
         local categoryId = self:GetWoWAchievementCategory(achievementId)
 
@@ -139,6 +167,7 @@ function addon:BuildAchievementHierarchy()
         end
     end
 
+    -- Precompute sort keys once (O(n) API calls instead of O(n log n) in comparator)
     local nameCache = {}
     for _, achievements in pairs(self.achievementHierarchy) do
         for _, achievementId in ipairs(achievements) do
@@ -146,6 +175,7 @@ function addon:BuildAchievementHierarchy()
         end
     end
 
+    -- Sort achievements within each category alphabetically by name
     for _, achievements in pairs(self.achievementHierarchy) do
         table.sort(achievements, function(a, b)
             return nameCache[a] < nameCache[b]
@@ -159,6 +189,7 @@ function addon:BuildAchievementHierarchy()
     self:Debug(string.format("Built achievement hierarchy in %d ms", elapsedMs))
 end
 
+-- Get sorted list of achievement category IDs (by predefined order)
 function addon:GetSortedAchievementCategories()
     local categoryIds = {}
     for categoryId in pairs(self.achievementHierarchy) do
@@ -177,20 +208,25 @@ function addon:GetSortedAchievementCategories()
     return categoryIds
 end
 
+-- Get achievements for a specific category (by ID)
 function addon:GetAchievementsForCategory(categoryId)
     return self.achievementHierarchy[categoryId] or {}
 end
 
+-- Get record IDs for a specific achievement (returns cached sorted array)
 function addon:GetRecordsForAchievement(achievementId)
     return self.achievementSortedRecords[achievementId] or EMPTY
 end
 
+-- Get achievement name (prefers localized API name)
 function addon:GetAchievementName(achievementId)
+    -- Prefer localized API name
     if type(GetAchievementInfo) == "function" then
         local ok, _, name = pcall(GetAchievementInfo, achievementId)
         if ok and name then return name end
     end
 
+    -- Fallback to scraped data if API unavailable
     local achievementData = self.AchievementSourceData and self.AchievementSourceData[achievementId]
     if achievementData and achievementData.achievementName then
         return achievementData.achievementName
@@ -199,6 +235,8 @@ function addon:GetAchievementName(achievementId)
     return string.format(self.L["ACHIEVEMENTS_UNKNOWN"], achievementId)
 end
 
+-- Ask WoW to track or untrack an achievement and print the result
+-- (shift-click on an Achievements-tab row, click on a preview achievement link)
 function addon:ToggleAchievementTracking(achievementId)
     local trackingType = self.CONSTANTS.TRACKING_TYPE_ACHIEVEMENT
     if not achievementId or not C_ContentTracking or not trackingType then return end
@@ -207,6 +245,7 @@ function addon:ToggleAchievementTracking(achievementId)
         C_ContentTracking.StopTracking(trackingType, achievementId, self.CONSTANTS.TRACKING_STOP_MANUAL)
         self:Print(self.L["ACHIEVEMENTS_TRACKING_STOPPED"])
     elseif C_ContentTracking.StartTracking then
+        -- An earned achievement cannot be tracked; say so as Blizzard's achievement UI does.
         if type(GetAchievementInfo) == "function" and type(ERR_ACHIEVEMENT_WATCH_COMPLETED) == "string" then
             local ok, _, _, _, completed, _, _, _, _, _, _, _, isGuild, wasEarnedByMe = pcall(GetAchievementInfo, achievementId)
             if ok and ((completed and isGuild) or wasEarnedByMe) then
@@ -219,22 +258,27 @@ function addon:ToggleAchievementTracking(achievementId)
     end
 end
 
+-- Check if achievement is completed (uses WoW API, cached)
+-- Returns: true (complete), false (incomplete), or nil (invalid achievement)
 function addon:IsAchievementCompleted(achievementId)
     if not achievementId then return nil end
 
+    -- Check cache first
     local cached = self.achievementCompletionCache[achievementId]
     if cached ~= nil then return cached end
 
+    -- Validate achievement exists before querying
     if not C_AchievementInfo
         or not C_AchievementInfo.IsValidAchievement
         or not C_AchievementInfo.IsValidAchievement(achievementId)
     then
-        return nil
+        return nil  -- Don't cache invalid - may become valid in future patch
     end
 
+    -- Query WoW API: GetAchievementInfo returns: id, name, points, completed, ...
     if type(GetAchievementInfo) ~= "function" then return nil end
     local ok, _, _, _, completed = pcall(GetAchievementInfo, achievementId)
-    if not ok or completed == nil then return nil end
+    if not ok or completed == nil then return nil end -- Info is not ready; do not cache.
 
     local isComplete = completed == true
 
@@ -242,6 +286,7 @@ function addon:IsAchievementCompleted(achievementId)
     return isComplete
 end
 
+-- Get collection progress for an achievement (owned/total decor items)
 function addon:GetAchievementCollectionProgress(achievementId)
     local records = self.achievementIndex[achievementId]
     if not records then return 0, 0 end
@@ -252,6 +297,7 @@ function addon:GetAchievementUniqueCollectionProgress()
     return self:CountOwnedInRecordIndex(self.achievementIndex)
 end
 
+-- Get collection progress for a category (by ID)
 function addon:GetCategoryCollectionProgress(categoryId)
     local achievements = self:GetAchievementsForCategory(categoryId)
     local owned, total = 0, 0
@@ -271,10 +317,13 @@ function addon:GetAchievementCount()
     return count
 end
 
+-- Handle achievement completion event
 addon:RegisterWoWEvent("ACHIEVEMENT_EARNED", function(achievementID, alreadyEarned)
     if addon.achievementIndex[achievementID] then
+        -- Always update cache (even for alts completing account-wide achievements)
         addon.achievementCompletionCache[achievementID] = true
 
+        -- Always fire UI notification (alreadyEarned=true fires for account-wide sync on alts)
         addon:FireEvent("ACHIEVEMENT_COMPLETION_CHANGED", achievementID, true)
     end
 end)

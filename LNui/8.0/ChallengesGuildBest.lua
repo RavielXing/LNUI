@@ -114,6 +114,49 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay.lowerDisplay:SetSpacing(2)
     end
 
+    --lnui 侧栏跟随史诗钥石地下城界面的层级，且不低于 HIGH，避免被集合石这类普通窗口盖住
+    local STRATA_RANK = {
+        BACKGROUND = 0, LOW = 1, MEDIUM = 2, HIGH = 3, DIALOG = 4,
+        FULLSCREEN = 5, FULLSCREEN_DIALOG = 6, TOOLTIP = 7,
+    }
+    local PANEL_MIN_LEVEL = 20
+
+    local function SyncPanelStrata()
+        local host = _G.PVEFrame or ChallengesFrame
+        if not host or not MPDisplay then return end
+
+        local strata = host:GetFrameStrata()
+        local level = host:GetFrameLevel()
+
+        if ChallengesFrame and ChallengesFrame ~= host and ChallengesFrame.GetFrameStrata then
+            local cStrata, cLevel = ChallengesFrame:GetFrameStrata(), ChallengesFrame:GetFrameLevel()
+
+            if (STRATA_RANK[cStrata] or 0) > (STRATA_RANK[strata] or 0) then
+                strata, level = cStrata, cLevel
+            elseif cStrata == strata then
+                level = math.max(level, cLevel)
+            end
+        end
+
+        if (STRATA_RANK[strata] or 0) < STRATA_RANK.HIGH then
+            strata = "HIGH"
+            level = math.max(level, PANEL_MIN_LEVEL)
+        end
+
+        if MPDisplay:GetFrameStrata() ~= strata then
+            MPDisplay:SetFrameStrata(strata)
+        end
+
+        if MPDisplay:GetFrameLevel() ~= level then
+            MPDisplay:SetFrameLevel(level)
+        end
+
+        local button = _G.LNuiMPStatsButton
+        if button and button:GetParent() == MPDisplay and button:GetFrameLevel() ~= level + 5 then
+            button:SetFrameLevel(level + 5)
+        end
+    end
+
     local SHORT_NAMES = {
         [588] = "毒牙", [399] = "红玉", [250] = "神庙", [249] = "诸王",
         [584] = "夺目", [585] = "虚空", [586] = "洞穴", [587] = "密谋",
@@ -257,6 +300,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             MPDisplay:Show()
         end
 
+        SyncPanelStrata()
         MPDisplay:ClearAllPoints()
         MPDisplay:SetPoint("TOPLEFT", ChallengesFrame, "TOPRIGHT", 3, 0)
         UpdatePanelDisplay()
@@ -270,6 +314,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             updateTimer = nil
 
             if MPDisplay:IsShown() then
+                SyncPanelStrata()
                 UpdatePanelDisplay()
             end
         end)

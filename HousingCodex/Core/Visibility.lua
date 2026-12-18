@@ -1,3 +1,8 @@
+--[[
+    Housing Codex - Visibility.lua
+    Shared item visibility state for user-hidden decor and shop filtering.
+]]
+
 local _, addon = ...
 
 local IsRoomRecord = addon.IsRoomRecord
@@ -28,6 +33,7 @@ local function MarkDropShopSources(target)
     for category, sources in pairs(dropData) do
         local isShopCategory = strlower(tostring(category or "")) == "shop"
         for _, sourceData in ipairs(sources or {}) do
+            -- Only curated Shop membership counts. Talebound uses earned currency.
             if isShopCategory then
                 MarkDecorSet(target, sourceData.decorIds)
             end
@@ -35,6 +41,8 @@ local function MarkDropShopSources(target)
     end
 end
 
+-- Vendor rows carry real cost metadata, so currency-based shop classification
+-- remains valid here even though the equivalent drop-source branch was removed.
 local function IsShopCurrency(currencyName)
     if type(currencyName) ~= "string" then return false end
     return SHOP_CURRENCY_TOKENS[strlower(strtrim(currencyName))] == true
@@ -188,6 +196,8 @@ function addon:FilterVisibleDecorIds(decorIds)
     return visible
 end
 
+-- Owned/total over one { [recordID] = ... } set, counting only displayable decor.
+-- `seen` (optional) skips and marks recordIDs so several sets can be counted without duplicates.
 function addon:CountOwnedInRecordSet(records, seen)
     local owned, total = 0, 0
     for recordID in pairs(records) do
@@ -203,6 +213,7 @@ function addon:CountOwnedInRecordSet(records, seen)
     return owned, total
 end
 
+-- Owned/total across every record set of a source index, each recordID counted once.
 function addon:CountOwnedInRecordIndex(index)
     local owned, total = 0, 0
     local seen = {}

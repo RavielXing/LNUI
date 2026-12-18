@@ -9,6 +9,78 @@ local region = GetCVar('portal')
 MCLcore.itemToMountCache = MCLcore.itemToMountCache or {}
 MCLcore.unresolvedMounts = MCLcore.unresolvedMounts or {}
 
+--lnui 物品到坐骑的映射持久化，避免每次登录重新解析上千个物品
+local cacheLoaded = false
+local savedCacheCount = -1
+local cacheWasCold = true
+local currentBuild = select(2, GetBuildInfo())
+
+local function LoadPersistentCache()
+    if cacheLoaded then return end
+    cacheLoaded = true
+
+    if type(MCL_CACHE) ~= "table" then
+        MCL_CACHE = {}
+    end
+
+    --lnui 客户端版本变了就丢弃旧映射，避免物品与坐骑对应关系过期
+    if MCL_CACHE.build ~= currentBuild then
+        MCL_CACHE.itemToMount = {}
+        MCL_CACHE.build = currentBuild
+        savedCacheCount = -1
+
+        return
+    end
+
+    if type(MCL_CACHE.itemToMount) ~= "table" then
+        MCL_CACHE.itemToMount = {}
+    end
+
+    local stored = MCL_CACHE.itemToMount
+    local loaded = 0
+
+    for itemID, mountID in pairs(stored) do
+        if type(itemID) == "number" and type(mountID) == "number" then
+            if MCLcore.itemToMountCache[itemID] == nil then
+                MCLcore.itemToMountCache[itemID] = mountID
+                loaded = loaded + 1
+            end
+        end
+    end
+
+    if loaded > 0 then
+        cacheWasCold = false
+        savedCacheCount = -1
+    end
+end
+
+local function SavePersistentCache(force)
+    if type(MCL_CACHE) ~= "table" then
+        MCL_CACHE = {}
+    end
+
+    if type(MCL_CACHE.itemToMount) ~= "table" then
+        MCL_CACHE.itemToMount = {}
+    end
+
+    local count = 0
+
+    for _ in pairs(MCLcore.itemToMountCache) do
+        count = count + 1
+    end
+
+    if not force and count == savedCacheCount then return end
+
+    local stored = MCL_CACHE.itemToMount
+
+    for itemID, mountID in pairs(MCLcore.itemToMountCache) do
+        stored[itemID] = mountID
+    end
+
+    MCL_CACHE.build = currentBuild
+    savedCacheCount = count
+end
+
 local function CollectAllItemIDs()
     local ids = {}
 
@@ -40,7 +112,9 @@ local function PreWarmAllItems()
     allItemIDs = CollectAllItemIDs()
 
     for itemID in pairs(allItemIDs) do
-        C_Item.RequestLoadItemDataByID(itemID)
+        if MCLcore.itemToMountCache[itemID] == nil then
+            C_Item.RequestLoadItemDataByID(itemID)
+        end
     end
 end
 
@@ -118,8 +192,10 @@ local function PollMountJournalReadiness(callback)
 
         if mountInit.stableChecks >= mountInit.requiredStableChecks then
             local resolved, pending = ResolveItemCache()
+            --lnui 缓存命中时立即放行，只有首次冷启动才多等一会儿
+            local pendingGate = cacheWasCold and 10 or 3
 
-            if pending == 0 or mountInit.attempts >= 15 then
+            if pending == 0 or mountInit.attempts >= pendingGate then
                 mountInit.initialized = true
                 if callback then callback(true) end
 
@@ -257,18 +333,24 @@ local function InitMounts()
 end
 
 MCLcore.dataLoaded = false
+local scanDone = false
 
+--lnui 只做一遍扫描，未解析的物品交给 deferred resolver 后台补齐，不再阻塞界面
 function MCL_Load:PreLoad()
-
-    if load_check >= totalMountCount then
-        MCLcore.dataLoaded = true
-
+    if MCLcore.dataLoaded then
         return true
-    else
-        InitMounts()
-
-        return false
     end
+
+    LoadPersistentCache()
+
+    if not scanDone then
+        scanDone = true
+        InitMounts()
+    end
+
+    MCLcore.dataLoaded = true
+
+    return true
 end
 
 local MAX_INIT_RETRIES = 3
@@ -443,6 +525,7 @@ function MCL_Load:Init(force, showOnComplete)
 
         if force then
             load_check = 0
+            scanDone = false
             MCLcore.dataLoaded = false
         end
 
@@ -472,6 +555,7 @@ function MCL_Load:Toggle()
 
     if MCLcore.MCL_MF == nil then
         MCL_Load:ShowLoadingIndicator()
+        MCL_Load:Init(false, true)
 
         return
     else
@@ -537,6 +621,7 @@ local function ClearMountFilters()
 end
 
 local started = false
+local cacheSaveTicker
 
 local function startMCL()
     if started then return end
@@ -553,8 +638,15 @@ local function startMCL()
 
         EnsureCollectionsLoaded()
         ClearMountFilters()
+        LoadPersistentCache()
         PreWarmAllItems()
         MCL_Load:Init()
+
+        if not cacheSaveTicker then
+            cacheSaveTicker = C_Timer.NewTicker(60, function()
+                SavePersistentCache(false)
+            end)
+        end
 
         if MCLcore.InitializeSearch then
             MCLcore.InitializeSearch()
@@ -578,6 +670,8 @@ local function onevent(self, event, arg1, ...)
         f:UnregisterEvent("PLAYER_LOGIN")
         login = nil
         startMCL()
+    elseif event == "PLAYER_LOGOUT" then
+        SavePersistentCache(true)
     end
 end
 
@@ -585,11 +679,30 @@ local deferredResolver = CreateFrame("Frame")
 local deferredTicks = 0
 local MAX_DEFERRED_TICKS = 40
 local deferredRunning = false
+local deferredIdleTicks = 0
+local MAX_IDLE_TICKS = 4
+
+local function CountUnresolved()
+    local pending = 0
+
+    if MCLcore.unresolvedMounts then
+        for _ in pairs(MCLcore.unresolvedMounts) do
+            pending = pending + 1
+        end
+    end
+
+    return pending
+end
 
 local function RunDeferredResolver()
     if deferredRunning then return end
+
+    --lnui 没有待解析物品就完全不动界面，避免每次打开都整表重建
+    if CountUnresolved() == 0 then return end
+
     deferredRunning = true
     deferredTicks = 0
+    deferredIdleTicks = 0
 
     local function tick()
         deferredTicks = deferredTicks + 1
@@ -626,6 +739,8 @@ local function RunDeferredResolver()
         end
 
         if newlyResolved > 0 then
+            deferredIdleTicks = 0
+
             if MCLcore.Function and MCLcore.Function.initSections and MCLcore.MCL_MF then
                 local currentTabName = nil
 
@@ -654,6 +769,14 @@ local function RunDeferredResolver()
                 end
             end
         elseif MCLcore.Function and MCLcore.Function.UpdateCollection then
+            deferredIdleTicks = deferredIdleTicks + 1
+
+            if deferredIdleTicks >= MAX_IDLE_TICKS then
+                deferredRunning = false
+
+                return
+            end
+
             pcall(MCLcore.Function.UpdateCollection, MCLcore.Function)
         end
 
@@ -703,6 +826,7 @@ end)
 
 f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("PLAYER_LOGOUT")
 f:SetScript("OnEvent", onevent)
 hooksecurefunc(MCL_Load, "Init", function()
     C_Timer.After(8, function()

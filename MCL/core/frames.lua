@@ -648,6 +648,10 @@ end
 function MCL_frames:OpenMainFrame()
     local frame = MCLcore.MCL_MF or MCL_mainFrame
     if not frame then return end
+    --lnui 面板一打开就确保加载框不再残留
+    if MCLcore.Main and MCLcore.Main.HideLoadingIndicator then
+        MCLcore.Main:HideLoadingIndicator()
+    end
     frame:Show()
 end
 

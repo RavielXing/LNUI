@@ -235,10 +235,9 @@ local TT_DefaultConfig = {
 	aurasAtBottom = false,
 	auraOffset = 0,
 	enableIcons = true,
-	showFactionIcon = true,--lnui 玩家阵营图标
 	iconUnitIsSecretValue = false,--lnui
 	iconRaid = true,
-	iconFaction = false,
+	iconFaction = true,--lnui 提示框右上角阵营图标
 	iconCombat = false,
 	iconClass = false,
 	iconSize = 24,
@@ -1471,6 +1470,12 @@ function tt:SetupConfig()
 	TT_DefaultConfig.barFontSize = Round(TT_DefaultConfig.barFontSize);
 	TT_DefaultConfig.barFontFlags = TT_DefaultConfig.barFontFlags:match("^[^,]*");
 	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TT_DefaultConfig);
+
+	if (not cfg.LNuiFactionIconOptionReplaced) then
+		cfg.iconFaction = true;
+		cfg.LNuiFactionIconOptionReplaced = true;
+	end
+
 	self:SetCustomClassColorsConfig();
 	self:SetTipBackdropConfig();
 end

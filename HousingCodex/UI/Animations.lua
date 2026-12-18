@@ -1,6 +1,17 @@
+--[[
+    Housing Codex - Animations.lua
+    Shared UI animation helpers: tile icon hover zoom, wishlist star twinkle,
+    selection-bar stretch & settle, and the idle gold title shimmer.
+    All effects run exclusively on addon-owned frames/textures.
+]]
+
 local _, addon = ...
 
 local COLORS = addon.CONSTANTS.COLORS
+
+--------------------------------------------------------------------------------
+-- Shared helpers
+--------------------------------------------------------------------------------
 
 local function EaseOutQuad(t)
     return 1 - (1 - t) * (1 - t)
@@ -15,16 +26,26 @@ local function IsUsableNumber(value)
     return type(value) == "number" and not (issecretvalue and issecretvalue(value))
 end
 
+-- Shared guard for frame dimension reads (secret-value safe)
 function addon:IsUsableUINumber(value)
     return IsUsableNumber(value)
 end
 
+--------------------------------------------------------------------------------
+-- Tile Icon Hover Zoom ("Gentle Zoom")
+-- Grows the 2D icon toward 1.08x around its center by shrinking the anchor
+-- insets; the tile frame itself stays put. ModelScene tiles are skipped —
+-- live-resizing a ModelScene has no safe Blizzard precedent.
+--------------------------------------------------------------------------------
+
 local ZOOM_SCALE = 1.10
-local ZOOM_HALF_GROW = (ZOOM_SCALE - 1) / 2
-local ZOOM_MAX_GROW_PX = 6
+local ZOOM_HALF_GROW = (ZOOM_SCALE - 1) / 2  -- growth per side, fraction of icon size
+local ZOOM_MAX_GROW_PX = 6                   -- cap = icon side inset, so the icon never crosses the tile border
 local ZOOM_IN_DURATION = 0.20
 local ZOOM_OUT_DURATION = 0.15
 
+-- Both SetPoint calls must run unconditionally in the same tick: the icon is a
+-- two-anchor region and a half-updated pair leaves it distorted for a frame
 local function ApplyTileIconZoom(tile, progress)
     local icon = tile.icon
     if not icon then return end
@@ -62,6 +83,7 @@ end
 
 function addon:StartTileIconZoom(tile)
     if not tile.icon then return end
+    -- Model-only tiles render via ModelScene; the 2D icon is hidden
     if tile.modelScene and tile.modelScene:IsShown() then return end
 
     tile.zoomTarget = 1
@@ -77,6 +99,7 @@ function addon:StopTileIconZoom(tile)
     tile:SetScript("OnUpdate", TileZoomOnUpdate)
 end
 
+-- Hard reset for ScrollBox element resetters (recycled tiles must start clean)
 function addon:ResetTileIconZoom(tile)
     tile:SetScript("OnUpdate", nil)
     tile.zoomTarget = nil
@@ -85,6 +108,12 @@ function addon:ResetTileIconZoom(tile)
         ApplyTileIconZoom(tile, 0)
     end
 end
+
+--------------------------------------------------------------------------------
+-- Wishlist Star Twinkle
+-- Star and spark effects are driven manually with OnUpdate so they do not rely
+-- on restricted SimpleAnimGroup creation APIs.
+--------------------------------------------------------------------------------
 
 local SPARK_TEXTURE = "Interface\\Cooldown\\star4"
 local SPARK_COLOR = { 1, 0.9, 0.4 }
@@ -158,6 +187,8 @@ local function StarTwinkleOnUpdate(driver, dt)
     end
 end
 
+-- @param star: the star texture to pop (must be a region of host or a child's)
+-- @param host: frame that owns the effect (sparks are created on it once)
 function addon:PlayStarTwinkle(star, host)
     if not star or not host then return end
 
@@ -187,6 +218,7 @@ function addon:PlayStarTwinkle(star, host)
     twinkle.driver:SetScript("OnUpdate", StarTwinkleOnUpdate)
 end
 
+-- Cleanup for ScrollBox element resetters (recycled tiles must not keep playing)
 function addon:StopStarTwinkle(host)
     local twinkle = host and host.hcStarTwinkle
     if not twinkle then return end
@@ -196,6 +228,14 @@ function addon:StopStarTwinkle(host)
     end
     ResetStarTwinkleState(twinkle)
 end
+--------------------------------------------------------------------------------
+-- Selection Bar Stretch & Settle (vertical)
+-- Animates a gold bar between two row positions in a left-column panel:
+-- phase 1 stretches the bar to span both rows, phase 2 contracts it onto the
+-- target row. Coordinates are y-offsets measured downward from anchorParent's
+-- top edge; anchorParent is the rows' shared parent (scroll target or list
+-- container) so the bar moves with scrolled content.
+--------------------------------------------------------------------------------
 
 local SELBAR_WIDTH = 3
 local SELBAR_STRETCH_DURATION = 0.13
@@ -205,6 +245,7 @@ local function GetSelectionBar(anchorParent)
     local bar = anchorParent.hcSelectionBar
     if bar then return bar end
 
+    -- Own frame so the bar renders above sibling row frames
     local overlay = CreateFrame("Frame", nil, anchorParent)
     overlay:SetAllPoints()
     overlay:SetFrameLevel(anchorParent:GetFrameLevel() + 10)
@@ -225,9 +266,15 @@ local function ApplySelectionBarRect(bar, xOffset, top, height)
     bar.tex:SetHeight(math.max(height, 1))
 end
 
+-- @param onFinish: called once the bar lands (also when a newer animation
+--   replaces this one — the callback must re-derive current selection state)
 function addon:PlaySelectionBarStretch(anchorParent, xOffset, fromTop, fromHeight, toTop, toHeight, onFinish)
     local bar = GetSelectionBar(anchorParent)
 
+    -- Restart from the currently displayed rect if an animation is in flight.
+    -- The pending onFinish is dropped, not fired: the caller has already
+    -- re-applied static selection state, and this animation's own onFinish
+    -- will do the final border reveal.
     if bar.animating and bar.curTop then
         bar.onFinish = nil
         fromTop, fromHeight = bar.curTop, bar.curHeight
@@ -269,6 +316,7 @@ function addon:PlaySelectionBarStretch(anchorParent, xOffset, fromTop, fromHeigh
     end)
 end
 
+-- Cancel without landing (e.g., the panel's list was rebuilt mid-animation)
 function addon:CancelSelectionBarStretch(anchorParent)
     local bar = anchorParent and anchorParent.hcSelectionBar
     if not bar or not bar.animating then return end
@@ -281,12 +329,22 @@ function addon:CancelSelectionBarStretch(anchorParent)
     if finish then finish() end
 end
 
-local SHIMMER_INTERVAL = 3
-local SHIMMER_DURATION = 1.4
-local SHIMMER_BAND_WIDTH = 0.35
-local SHIMMER_TICK = 0.06
+--------------------------------------------------------------------------------
+-- Idle Gold Shimmer
+-- Every 3 seconds while the owning frame is shown, a soft highlight band
+-- sweeps across the FontString letter by letter via per-character color
+-- escape codes, alternating direction each sweep (left-to-right first).
+-- Base color and font are untouched; the plain text is restored after every
+-- sweep (escape codes do not affect GetStringWidth).
+--------------------------------------------------------------------------------
+
+local SHIMMER_INTERVAL = 3       -- seconds between sweeps (first sweep = 3s after show)
+local SHIMMER_DURATION = 1.4     -- seconds per sweep
+local SHIMMER_BAND_WIDTH = 0.35  -- highlight band half-width, fraction of text length
+local SHIMMER_TICK = 0.06        -- rebuild throttle (~17fps)
 local SHIMMER_HIGHLIGHT = { 1, 0.98, 0.8 }
 
+-- UTF-8 safe character splitter (pure Lua 5.1, no client helpers required)
 local function SplitIntoChars(text)
     local chars = {}
     local i = 1
@@ -304,6 +362,7 @@ addon.SplitUTF8Chars = SplitIntoChars
 local function BuildShimmerText(state, sweepProgress)
     local base = state.baseColor
     local n = #state.chars
+    -- Band center travels from just left of the text to just right of it
     local center = -SHIMMER_BAND_WIDTH + sweepProgress * (1 + 2 * SHIMMER_BAND_WIDTH)
 
     local parts = state.parts
@@ -311,7 +370,7 @@ local function BuildShimmerText(state, sweepProgress)
         local pos = (i - 0.5) / n
         local intensity = 1 - math.abs(pos - center) / SHIMMER_BAND_WIDTH
         if intensity < 0 then intensity = 0 end
-        intensity = intensity ^ 1.5
+        intensity = intensity ^ 1.5  -- softer falloff = slightly wider, brighter band
 
         local r = base[1] + (SHIMMER_HIGHLIGHT[1] - base[1]) * intensity
         local g = base[2] + (SHIMMER_HIGHLIGHT[2] - base[2]) * intensity
@@ -324,6 +383,10 @@ local function BuildShimmerText(state, sweepProgress)
     return table.concat(parts, "", 1, n + 1)
 end
 
+-- Attaches an idle shimmer to a FontString. visibilityFrame drives the
+-- lifecycle: the sweep ticker starts on show and stops (with the plain text
+-- restored) on hide.
+-- @param baseColor: {r, g, b} the FontString's resting text color
 function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
     if fontString.hcShimmer then return end
 
@@ -362,13 +425,13 @@ function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
     end
 
     local function StartSweep()
-        state.reverse = not state.reverse
+        state.reverse = not state.reverse  -- alternate direction each sweep
         sweepElapsed, tickAccum = 0, 0
         driver:SetScript("OnUpdate", SweepOnUpdate)
     end
 
     visibilityFrame:HookScript("OnShow", function()
-        state.reverse = true
+        state.reverse = true  -- flipped by StartSweep: first sweep runs left-to-right
         if state.ticker then state.ticker:Cancel() end
         state.ticker = C_Timer.NewTicker(SHIMMER_INTERVAL, StartSweep)
     end)

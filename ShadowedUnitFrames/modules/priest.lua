@@ -3,7 +3,9 @@ ShadowUF:RegisterModule(Priest, "priestBar", ShadowUF.L["Priest mana bar"], true
 
 function Priest:OnEnable(frame)
 	frame.priestBar = frame.priestBar or ShadowUF.Units:CreateBar(frame)
+
 	frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", self, "PowerChanged")
+
 	frame:RegisterUpdateFunc(self, "PowerChanged")
 	frame:RegisterUpdateFunc(self, "Update")
 end
@@ -14,6 +16,7 @@ end
 
 function Priest:OnLayoutApplied(frame)
 	if( not frame.visibility.priestBar ) then return end
+
 	local color = ShadowUF.db.profile.powerColors.MANA
 	frame:SetBarColor("priestBar", color.r, color.g, color.b)
 end
@@ -21,9 +24,11 @@ end
 function Priest:PowerChanged(frame)
 	local visible = UnitPowerType(frame.unitSUF) ~= Enum.PowerType.Mana and not frame.inVehicle
 	local type = visible and "RegisterUnitEvent" or "UnregisterSingleEvent"
+
 	frame[type](frame, "UNIT_POWER_FREQUENT", self, "Update")
 	frame[type](frame, "UNIT_MAXPOWER", self, "Update")
 	ShadowUF.Layout:SetBarVisibility(frame, "priestBar", visible)
+
 	if( visible ) then self:Update(frame) end
 end
 

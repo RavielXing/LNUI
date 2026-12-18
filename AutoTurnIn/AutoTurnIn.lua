@@ -1517,9 +1517,11 @@ end
 local IGNORE_BUTTON_STRATA = "DIALOG"
 local IGNORE_BUTTON_LEVEL = 500
 
-local function CreateIgnoreButton(frame)
-	local name = "NPCIgnoreButton" .. frame
-	local button = CreateFrame("CheckButton", name, UIParent,
+local function CreateIgnoreButton(frameKey, parentFrame)
+	local name = "NPCIgnoreButton" .. frameKey
+	-- 直接挂在对应的对话框下面：框体一消失，复选框随父框体自动隐藏，
+	-- 不再依赖 GOSSIP_CLOSED/QUEST_FINISHED 或 IsShown 这些可能读成 secret 的信号
+	local button = CreateFrame("CheckButton", name, parentFrame or UIParent,
 							  ptable.interface10 and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
 	local text = _G[name .. "Text"]
 
@@ -1532,8 +1534,7 @@ local function CreateIgnoreButton(frame)
 
 	text:SetText(((GetLocale() == "zhCN" and "自动交接: ") or "自動交接: ") .. L["ignorenpc"])
 
-	-- 父框体是 UIParent，层序不能再跟着 QuestFrame/GossipFrame 算：直接压到 DIALOG 最上层，
-	-- 否则新版任务框体的底图和子框体层级更高，复选框会被埋在里面看不见
+	-- 层序仍要单独抬高：新版任务框体的底图和子框体层级更高，不抬会被埋在底下看不见
 	button:SetFrameStrata(IGNORE_BUTTON_STRATA)
 	button:SetFrameLevel(IGNORE_BUTTON_LEVEL)
 	button:SetClampedToScreen(true)
@@ -1591,8 +1592,13 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 	local IgnoreButton = self.IgnoreButton[frame]
 
 	if (not IgnoreButton) then
-		IgnoreButton = CreateIgnoreButton(frame)
+		IgnoreButton = CreateIgnoreButton(frame, GlobalFrame)
 		self.IgnoreButton[frame] = IgnoreButton
+	end
+
+	-- 父框体跟随对话框：万一早期版本建的按钮还挂在 UIParent 上，这里纠正一次
+	if IgnoreButton:GetParent() ~= GlobalFrame then
+		IgnoreButton:SetParent(GlobalFrame)
 	end
 
 	IgnoreButton:ClearAllPoints()

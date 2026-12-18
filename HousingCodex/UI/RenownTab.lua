@@ -1,3 +1,10 @@
+--[[
+    Housing Codex - RenownTab.lua
+    Reputation sources tab for housing decor.
+    Left panel: expansion list with completion %
+    Right panel: faction cards with standing, progress bar, and decor item rows
+]]
+
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
@@ -39,6 +46,7 @@ RenownTab.noExpansionState = nil
 RenownTab.noResultsState = nil
 
 RenownTab.selectedExpansion = nil
+RenownTab.selectedFactionID = nil
 RenownTab.selectedDecorId = nil
 
 RenownTab.toolbarLayout = nil
@@ -63,6 +71,10 @@ end
 local function OnMajorFactionChanged(majorFactionID)
     HandleStandingUpdate(majorFactionID)
 end
+
+--------------------------------------------------------------------------------
+-- Main Frame
+--------------------------------------------------------------------------------
 
 function RenownTab:Create(parent)
     if self.frame then return end
@@ -92,7 +104,9 @@ function RenownTab:Show()
 
     self.frame:Show()
 
+    -- Skip saved-state restore when navigating from Progress (NavigateFromProgress sets its own state)
     if not self.pendingNavigation then
+        -- Wipe standing cache so reopening after hidden-period rep changes shows fresh data
         wipe(addon.renownStandingCache)
 
         local saved = GetRenownDB()
@@ -133,6 +147,10 @@ function RenownTab:NavigateFromProgress(expansionKey, filter)
     end
 end
 
+--------------------------------------------------------------------------------
+-- Standing Event Registration (Show/Hide pattern per Blizzard)
+--------------------------------------------------------------------------------
+
 function RenownTab:RegisterStandingEvents()
     if standingEventsRegistered then return end
     standingEventsRegistered = true
@@ -148,6 +166,10 @@ function RenownTab:UnregisterStandingEvents()
     addon:UnregisterWoWEvent("MAJOR_FACTION_UNLOCKED", OnMajorFactionChanged)
     standingEventsRegistered = false
 end
+
+--------------------------------------------------------------------------------
+-- Toolbar
+--------------------------------------------------------------------------------
 
 function RenownTab:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
@@ -177,6 +199,10 @@ function RenownTab:OnSearchTextChanged(_)
     self:RefreshDisplay()
 end
 
+--------------------------------------------------------------------------------
+-- Expansion Panel (Left Column)
+--------------------------------------------------------------------------------
+
 function RenownTab:CreateExpansionPanel(parent)
     self:CreateHierarchyPanel(parent, {
         panelKey        = "expansionPanel",
@@ -189,6 +215,7 @@ function RenownTab:CreateExpansionPanel(parent)
     })
 end
 
+-- Named handlers for expansion buttons
 local function ExpansionButtonOnClick(frame)
     RenownTab:SelectExpansion(frame.expansionKey)
 end
@@ -252,7 +279,7 @@ function RenownTab:SetupExpansionButton(frame, elementData)
     addon:SetFontSize(frame.percentLabel, 11, "")
 end
 
-function RenownTab:SelectExpansion(expKey)
+function RenownTab:CommitExpansion(expKey)
     local prevSelected = self.selectedExpansion
     self.selectedExpansion = expKey
 
@@ -261,16 +288,28 @@ function RenownTab:SelectExpansion(expKey)
 
     self:UpdateHierarchySelection(self.expansionScrollBox, "expansionKey", prevSelected, expKey,
         function() return self.selectedExpansion end)
+end
 
-    self:BuildFactionDisplay()
-
-    if prevSelected ~= expKey then
+function RenownTab:SelectExpansion(expKey)
+    if self.searchGroups then
+        local first = self:JumpToSearchGroup(self.factionScrollBox, expKey)
+        if first then
+            self:SelectDecor(expKey, first.factionID, first.matchingDecorID or first.visibleEntries[1].decorId)
+        end
+        return
+    end
+    if self.selectedExpansion ~= expKey then
+        self.selectedFactionID = nil
         self.selectedDecorId = nil
         addon:FireEvent("RECORD_SELECTED", nil)
     end
-
-    self:UpdateEmptyStates()
+    self:CommitExpansion(expKey)
+    self:BuildFactionDisplay()
 end
+
+--------------------------------------------------------------------------------
+-- Faction Panel (Right Side)
+--------------------------------------------------------------------------------
 
 function RenownTab:CreateFactionPanel(parent)
     local panel = CreateFrame("Frame", nil, parent)
@@ -312,6 +351,10 @@ function RenownTab:CreateFactionPanel(parent)
     scrollBox:SetDataProvider(self.factionDataProvider)
 end
 
+--------------------------------------------------------------------------------
+-- Faction Card Setup
+--------------------------------------------------------------------------------
+
 local function FactionCardOnEnter(frame)
     if not frame.factionID then return end
     frame.bg:SetColorTexture(0.12, 0.12, 0.14, 1)
@@ -327,6 +370,7 @@ local function FactionCardOnClick(frame, button)
     end
 end
 
+-- Named handlers for decor rows
 local function DecorRowOnClick(row, button)
     local decorId = row.decorId
     if not decorId then return end
@@ -338,14 +382,28 @@ local function DecorRowOnClick(row, button)
         addon:ToggleTracking(decorId)
         return
     end
-    RenownTab:HandleDecorSelection(row)
+    RenownTab:SelectDecor(row.expansionKey, row.factionID, decorId, true)
+end
+
+-- A shared decor reward can appear under multiple factions at the same time.
+local function IsDecorSelected(row)
+    return RenownTab.selectedFactionID == row.factionID and RenownTab.selectedDecorId == row.decorId
+end
+
+local function ApplyDecorSelection(row)
+    local selected = IsDecorSelected(row)
+    row.selectionHighlight:SetShown(selected)
+    if selected then
+        row.name:SetTextColor(unpack(COLORS.GOLD))
+    else
+        row.name:SetTextColor(row.textBrightness, row.textBrightness, row.textBrightness, 1)
+    end
 end
 
 local function DecorRowOnEnter(row)
     if not row.decorId then return end
 
-    local isSelected = RenownTab.selectedDecorId == row.decorId
-    if not isSelected then
+    if not IsDecorSelected(row) then
         row.name:SetTextColor(1, 1, 1, 1)
     end
     addon:FireEvent("RECORD_SELECTED", row.decorId)
@@ -373,61 +431,52 @@ end
 
 local function DecorRowOnLeave(row)
     if not row.decorId then return end
-    local isSelected = RenownTab.selectedDecorId == row.decorId
-    if not isSelected then
+    if not IsDecorSelected(row) then
         row.name:SetTextColor(row.textBrightness, row.textBrightness, row.textBrightness, 1)
     end
     GameTooltip:Hide()
     RenownTab:RestoreSelectionOnLeave()
 end
 
-function RenownTab:HandleDecorSelection(row)
-    local decorId = row.decorId
-    if self.selectedDecorId == decorId then
-        row.name:SetTextColor(row.textBrightness, row.textBrightness, row.textBrightness, 1)
-        if row.selectionHighlight then row.selectionHighlight:Hide() end
-        self.selectedDecorId = nil
-        addon:FireEvent("RECORD_SELECTED", nil)
-    else
-        if self.selectedDecorId then
-            self.factionScrollBox:ForEachFrame(function(f)
-                if f.decorRows then
-                    for _, r in ipairs(f.decorRows) do
-                        if r.decorId == self.selectedDecorId then
-                            r.name:SetTextColor(r.textBrightness, r.textBrightness, r.textBrightness, 1)
-                            if r.selectionHighlight then r.selectionHighlight:Hide() end
-                        end
-                    end
-                end
-            end)
-        end
-        self.selectedDecorId = decorId
-        row.name:SetTextColor(unpack(COLORS.GOLD))
-        if row.selectionHighlight then row.selectionHighlight:Show() end
-        addon:FireEvent("RECORD_SELECTED", decorId)
+function RenownTab:SelectDecor(expKey, factionID, decorId, toggle)
+    if toggle and self.selectedFactionID == factionID and self.selectedDecorId == decorId then
+        factionID, decorId = nil, nil
     end
+    self:CommitExpansion(expKey)
+    self.selectedFactionID, self.selectedDecorId = factionID, decorId
+    self.factionScrollBox:ForEachFrame(function(frame)
+        for _, row in ipairs(frame.decorRows) do
+            if row.decorId then ApplyDecorSelection(row) end
+        end
+    end)
+    addon:FireEvent("RECORD_SELECTED", decorId)
 end
 
 function RenownTab:RestoreSelectionOnLeave()
+    if self.selectionPreviewSuppressed then return end
     addon:FireEvent("RECORD_SELECTED", self.selectedDecorId)
 end
 
 function RenownTab:SetupFactionCard(frame, elementData)
     local L = addon.L
 
+    -- One-time frame setup
     if not frame.initialized then
         self:InitializeFactionFrame(frame)
         frame.initialized = true
     end
 
+    -- Reset state
     self:ResetFactionFrame(frame)
 
     local factionID = elementData.factionID
     local factionData = elementData.factionData
     local sourceData = addon.RenownSourceData[factionID]
     frame.factionID = factionID
+    frame.expansionKey = elementData.searchGroupKey or self.selectedExpansion
     frame.vendors = factionData.vendors
 
+    -- Standing info
     local standing = addon:GetFactionStandingInfo(factionID)
     local isUnlocked = standing and standing.isUnlocked
     local hasMet = addon:HasMetStandingRequirement(factionID)
@@ -435,6 +484,9 @@ function RenownTab:SetupFactionCard(frame, elementData)
 
     local nameText = addon:GetRenownFactionDisplayName(factionData, standing)
         or string.format(L["RENOWN_FACTION_UNKNOWN_FORMAT"], factionID)
+    if elementData.searchGroupKey then
+        nameText = self:SearchResultLabel(L[frame.expansionKey] or frame.expansionKey, nameText)
+    end
     if factionData.factionSide == "Alliance" then
         nameText = nameText .. "  |TInterface\\PVPFrame\\PVP-Currency-Alliance:14:14:0:0|t"
     elseif factionData.factionSide == "Horde" then
@@ -444,16 +496,19 @@ function RenownTab:SetupFactionCard(frame, elementData)
     frame.nameLabel:SetTextColor(unpack(COLORS.SOURCE_NAME_GOLD))
     addon:SetFontSize(frame.nameLabel, 14, "")
 
+    -- Progress count (right side)
     local owned, total = addon:GetFactionRewardProgress(factionID)
     frame.progressCount:SetText(string.format(L["RENOWN_PROGRESS_FORMAT"], owned, total))
     local isAllComplete = total > 0 and owned == total
     frame.progressCount:SetTextColor(unpack(isAllComplete and COLORS.PROGRESS_COMPLETE or COLORS.TEXT_TERTIARY))
     addon:SetFontSize(frame.progressCount, 11, "")
 
+    -- Check if this is an opposing-faction faction the player can never progress
     local playerFaction = UnitFactionGroup("player")
     local isOpposingFaction = factionData.factionSide
         and factionData.factionSide ~= playerFaction
 
+    -- Standing line
     if isOpposingFaction then
         local key = factionData.factionSide == "Horde" and "RENOWN_NEEDS_HORDE" or "RENOWN_NEEDS_ALLIANCE"
         frame.standingLabel:SetText(L[key])
@@ -483,13 +538,14 @@ function RenownTab:SetupFactionCard(frame, elementData)
     end
     addon:SetFontSize(frame.standingLabel, 12, "")
 
+    -- Decor rows (from resolved entries)
     local entries = elementData.visibleEntries or {}
     local decorCount = #entries
     frame:SetHeight(FACTION_ROW_BASE_HEIGHT + (decorCount * DECOR_ROW_HEIGHT))
     frame.decorContainer:SetHeight(decorCount * DECOR_ROW_HEIGHT)
     frame.decorContainer:Show()
 
-    self:SetupDecorRows(frame, entries, factionID, factionData.vendors, elementData.searchText)
+    self:SetupDecorRows(frame, entries, factionID, factionData.vendorsByDecorID, elementData.searchText)
 end
 
 function RenownTab:InitializeFactionFrame(frame)
@@ -499,12 +555,14 @@ function RenownTab:InitializeFactionFrame(frame)
     bg:SetColorTexture(unpack(COLORS.ROW_BG))
     frame.bg = bg
 
+    -- Header area
     local headerContainer = CreateFrame("Frame", nil, frame)
     headerContainer:SetPoint("TOPLEFT", 8, 0)
     headerContainer:SetPoint("TOPRIGHT", -8, 0)
     headerContainer:SetHeight(FACTION_ROW_BASE_HEIGHT)
     frame.headerContainer = headerContainer
 
+    -- Row 1: faction name + progress count
     local nameLabel = addon:CreateFontString(headerContainer, "OVERLAY", "GameFontNormal")
     nameLabel:SetPoint("TOPLEFT", 4, -6)
     nameLabel:SetPoint("RIGHT", -60, 0)
@@ -517,6 +575,7 @@ function RenownTab:InitializeFactionFrame(frame)
     progressCount:SetJustifyH("RIGHT")
     frame.progressCount = progressCount
 
+    -- Row 2: standing requirement + current standing (+2px gap below name)
     local standingLabel = addon:CreateFontString(headerContainer, "OVERLAY", "GameFontNormal")
     standingLabel:SetPoint("TOPLEFT", 4, -24)
     standingLabel:SetPoint("RIGHT", -60, 0)
@@ -524,6 +583,7 @@ function RenownTab:InitializeFactionFrame(frame)
     standingLabel:SetWordWrap(false)
     frame.standingLabel = standingLabel
 
+    -- Decor sub-rows container
     local decorContainer = CreateFrame("Frame", nil, frame)
     decorContainer:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -FACTION_ROW_BASE_HEIGHT)
     decorContainer:SetPoint("TOPRIGHT", headerContainer, "BOTTOMRIGHT", 0, 0)
@@ -545,6 +605,7 @@ function RenownTab:ResetFactionFrame(frame)
 
     for _, row in ipairs(frame.decorRows) do
         row:Hide()
+        row.decorId = nil
         row.searchMatchIndicator:Hide()
         if row.selectionHighlight then
             row.selectionHighlight:Hide()
@@ -556,7 +617,7 @@ local function DecorNameMatchesSearch(name, searchText)
     return searchText and searchText ~= "" and name and addon:NormalizeSearchText(name):find(searchText, 1, true) ~= nil
 end
 
-function RenownTab:SetupDecorRows(frame, entries, factionID, vendors, searchText)
+function RenownTab:SetupDecorRows(frame, entries, factionID, vendorsByDecorID, searchText)
     for i, entry in ipairs(entries) do
         local decorId = entry.decorId
         local itemReqStanding = entry.requiredStanding
@@ -587,6 +648,7 @@ function RenownTab:SetupDecorRows(frame, entries, factionID, vendors, searchText
             name:SetWordWrap(false)
             row.name = name
 
+            -- Selection highlight
             local selHighlight = row:CreateTexture(nil, "BACKGROUND")
             selHighlight:SetWidth(2)
             selHighlight:SetPoint("TOPLEFT", 0, 0)
@@ -610,10 +672,13 @@ function RenownTab:SetupDecorRows(frame, entries, factionID, vendors, searchText
 
         local record = addon:ResolveRecord(decorId)
 
+        -- Store per-row data for named handlers
         row.decorId = decorId
+        row.factionID = factionID
+        row.expansionKey = frame.expansionKey
         row.record = record
         row.isCollected = record and record.isCollected
-        row.vendors = vendors
+        row.vendors = vendorsByDecorID[decorId]
 
         if record and record.icon then
             if record.iconType == "atlas" then
@@ -635,6 +700,7 @@ function RenownTab:SetupDecorRows(frame, entries, factionID, vendors, searchText
 
         row.checkIcon:SetShown(row.isCollected)
 
+        -- Show each item's exact standing requirement and whether it is met.
         local requirementText = itemReqStanding and addon:LocalizeRequiredStanding(
             itemReqStanding,
             addon.RenownSourceData[factionID] and addon.RenownSourceData[factionID].kind,
@@ -658,28 +724,30 @@ function RenownTab:SetupDecorRows(frame, entries, factionID, vendors, searchText
         row.name:SetText(displayName)
         addon:SetFontSize(row.name, 13, "")
 
-        local isItemSelected = self.selectedDecorId == decorId
-        if isItemSelected then
-            row.name:SetTextColor(unpack(COLORS.GOLD))
-            if row.selectionHighlight then row.selectionHighlight:Show() end
-        else
-            row.name:SetTextColor(textBrightness, textBrightness, textBrightness, 1)
-        end
+        ApplyDecorSelection(row)
     end
 end
+
+--------------------------------------------------------------------------------
+-- Search/Filter Logic
+--------------------------------------------------------------------------------
 
 local function FactionMatchesSearch(factionData, searchText)
     if searchText == "" then return true end
 
+    -- English label (scraped)
     if factionData.label and addon:NormalizeSearchText(factionData.label):find(searchText, 1, true) then
         return true
     end
 
+    -- Cached localized label (from BuildRenownIndex — covers factions with no
+    -- live standing data, e.g. Midnight factions the player hasn't unlocked).
     if factionData.localizedLabel and factionData.localizedLabel ~= factionData.label
         and addon:NormalizeSearchText(factionData.localizedLabel):find(searchText, 1, true) then
         return true
     end
 
+    -- Localized faction name from standing cache
     local standing = addon.renownStandingCache[factionData.factionID]
     if standing and standing.factionName
         and standing.factionName ~= factionData.label
@@ -694,29 +762,22 @@ local function FactionMatchesSearch(factionData, searchText)
 
     if factionData.vendors then
         for _, vendor in ipairs(factionData.vendors) do
+            -- English vendor name
             if vendor.name and addon:NormalizeSearchText(vendor.name):find(searchText, 1, true) then
                 return true
             end
+            -- Localized vendor name
             local localizedName = addon:GetLocalizedNPCName(vendor.npcId, vendor.name)
             if localizedName ~= vendor.name and addon:NormalizeSearchText(localizedName):find(searchText, 1, true) then
                 return true
             end
+            -- English zone
             if vendor.zone and addon:NormalizeSearchText(vendor.zone):find(searchText, 1, true) then
                 return true
             end
+            -- Localized zone
             local localizedZone = addon:GetLocalizedZoneName(vendor.zone)
             if localizedZone and localizedZone ~= vendor.zone and addon:NormalizeSearchText(localizedZone):find(searchText, 1, true) then
-                return true
-            end
-        end
-    end
-
-    if factionData.resolvedDecorIds then
-        for _, decorId in ipairs(factionData.resolvedDecorIds) do
-            local record = addon:GetRecord(decorId)
-            local name = addon:ResolveDecorName(decorId, record)
-            if addon:ShouldDisplayDecor(decorId, record)
-                and DecorNameMatchesSearch(name, searchText) then
                 return true
             end
         end
@@ -736,16 +797,22 @@ local function FactionPassesCompletionFilter(factionID, filter)
     return true
 end
 
-local function GetVisibleDecorEntries(resolvedDecorEntries, filter)
+local function GetVisibleDecorEntries(resolvedDecorEntries, filter, searchText)
     if not resolvedDecorEntries or #resolvedDecorEntries == 0 then return {} end
 
-    local visible = {}
+    local visible, matchingDecorID = {}
     for _, entry in ipairs(resolvedDecorEntries) do
         local decorId = entry.decorId
 
-        if addon:ShouldDisplayDecor(decorId) and addon:ResolveRecord(decorId) then
+        -- Skip items that can't be resolved by the housing catalog (? icon, no preview)
+        local record = addon:ShouldDisplayDecor(decorId) and addon:ResolveRecord(decorId)
+        if record then
             local isCollected = addon:IsDecorCollected(decorId)
             if not (filter == "incomplete" and isCollected) then
+                if searchText ~= "" and not matchingDecorID
+                    and DecorNameMatchesSearch(addon:ResolveDecorName(decorId, record), searchText) then
+                    matchingDecorID = decorId
+                end
                 table.insert(visible, {
                     decorId = decorId,
                     requiredStanding = entry.requiredStanding,
@@ -754,27 +821,39 @@ local function GetVisibleDecorEntries(resolvedDecorEntries, filter)
             end
         end
     end
-    return visible
+    return visible, matchingDecorID
 end
+
+--------------------------------------------------------------------------------
+-- Visibility Cache
+--------------------------------------------------------------------------------
 
 local function BuildFactionVisibilityCache(filter, searchText)
     local cache = {}
     for _, expKey in ipairs(addon:GetSortedRenownExpansions()) do
         for _, faction in ipairs(addon:GetFactionsForExpansion(expKey)) do
-            local visibleEntries = GetVisibleDecorEntries(faction.resolvedDecorEntries, filter)
-            if #visibleEntries > 0
-                and FactionPassesCompletionFilter(faction.factionID, filter)
-                and FactionMatchesSearch(faction, searchText) then
-                cache[expKey .. "\0" .. faction.factionID] = true
+            if FactionPassesCompletionFilter(faction.factionID, filter) then
+                local entries, matchingDecorID = GetVisibleDecorEntries(faction.resolvedDecorEntries, filter, searchText)
+                if #entries > 0 and (matchingDecorID or FactionMatchesSearch(faction, searchText)) then
+                    cache[faction.factionID] = {
+                        factionID = faction.factionID,
+                        factionData = faction,
+                        visibleEntries = entries,
+                        visibleDecorCount = #entries,
+                        matchingDecorID = matchingDecorID,
+                        searchText = searchText,
+                        searchGroupKey = searchText ~= "" and expKey or nil,
+                    }
+                end
             end
         end
     end
     return cache
 end
 
-local function IsFactionVisible(factionID, expKey, visCache)
-    return visCache[expKey .. "\0" .. factionID] or false
-end
+--------------------------------------------------------------------------------
+-- Display Building
+--------------------------------------------------------------------------------
 
 local function FindExpansionInList(elements, expKey)
     for _, elem in ipairs(elements) do
@@ -786,18 +865,15 @@ end
 function RenownTab:BuildExpansionDisplay(visCache)
     if not self.expansionScrollBox or not self.expansionDataProvider then return false end
 
-    if not visCache then
-        local filter = self:GetCompletionFilter()
-        local searchText = self:GetActiveSearchText()
-        visCache = BuildFactionVisibilityCache(filter, searchText)
-    end
+    local searchText = self:GetActiveSearchText()
+    visCache = visCache or BuildFactionVisibilityCache(self:GetCompletionFilter(), searchText)
 
     local elements = {}
 
     for _, expKey in ipairs(addon:GetSortedRenownExpansions()) do
         local hasVisibleContent = false
         for _, faction in ipairs(addon:GetFactionsForExpansion(expKey)) do
-            if IsFactionVisible(faction.factionID, expKey, visCache) then
+            if visCache[faction.factionID] then
                 hasVisibleContent = true
                 break
             end
@@ -807,22 +883,15 @@ function RenownTab:BuildExpansionDisplay(visCache)
         end
     end
 
+    self:SetSearchGroups(searchText, elements, "expansionKey")
     self.expansionDataProvider:Flush()
     if #elements > 0 then
         self.expansionDataProvider:InsertTable(elements)
     end
 
-    local selectionLost = self.selectedExpansion and not FindExpansionInList(elements, self.selectedExpansion)
-    if #elements > 0 and (not self.selectedExpansion or selectionLost) then
+    if self.searchGroups or #elements == 0 then return false end
+    if not FindExpansionInList(elements, self.selectedExpansion) then
         self:SelectExpansion(elements[1].expansionKey)
-        return true
-    end
-    if selectionLost then
-        self.selectedExpansion = nil
-        self.selectedDecorId = nil
-        local db = GetRenownDB()
-        if db then db.selectedExpansion = nil end
-        self:BuildFactionDisplay()
         return true
     end
     return false
@@ -831,29 +900,13 @@ end
 function RenownTab:BuildFactionDisplay(visCache)
     if not self.factionScrollBox or not self.factionDataProvider then return end
 
-    local searchText = self:GetActiveSearchText()
-    local filter = self:GetCompletionFilter()
-    if not visCache then
-        visCache = BuildFactionVisibilityCache(filter, searchText)
-    end
+    visCache = visCache or BuildFactionVisibilityCache(self:GetCompletionFilter(), self:GetActiveSearchText())
 
     local elements = {}
-    local expKey = self.selectedExpansion
-
-    if expKey then
+    for _, expKey in ipairs(self.searchGroups or { self.selectedExpansion }) do
         for _, faction in ipairs(addon:GetFactionsForExpansion(expKey)) do
-            if IsFactionVisible(faction.factionID, expKey, visCache) then
-                local visibleEntries = GetVisibleDecorEntries(faction.resolvedDecorEntries, filter)
-                if #visibleEntries > 0 then
-                    table.insert(elements, {
-                        factionID = faction.factionID,
-                        factionData = faction,
-                        visibleEntries = visibleEntries,
-                        visibleDecorCount = #visibleEntries,
-                        searchText = searchText,
-                    })
-                end
-            end
+            local element = visCache[faction.factionID]
+            if element then elements[#elements + 1] = element end
         end
     end
 
@@ -862,6 +915,7 @@ function RenownTab:BuildFactionDisplay(visCache)
         self.factionDataProvider:InsertTable(elements)
     end
 
+    self:RestoreSuppressedPreview(#elements > 0, self.selectedDecorId)
     self:UpdateEmptyStates()
 end
 
@@ -876,6 +930,10 @@ function RenownTab:RefreshDisplay()
     if not rebuilt then self:BuildFactionDisplay(visCache) end
 end
 
+--------------------------------------------------------------------------------
+-- Empty States
+--------------------------------------------------------------------------------
+
 function RenownTab:CreateEmptyStates()
     self.emptyState = addon:CreateEmptyStateFrame(
         self.expansionPanel,
@@ -889,12 +947,15 @@ end
 
 function RenownTab:UpdateEmptyStates()
     local hasFactions = addon:GetRenownFactionCount() > 0
-    local hasSelection = self.selectedExpansion ~= nil
+    local hasSelection = self.selectedExpansion ~= nil or self.searchGroups ~= nil
     local hasExpansions = self.expansionDataProvider and self.expansionDataProvider:GetSize() > 0
     local dataProvider = self.factionScrollBox and self.factionScrollBox:GetDataProvider()
     local hasResults = dataProvider and dataProvider:GetSize() > 0
     local showFactionList = hasFactions and hasSelection and hasResults
 
+    if not hasResults then
+        self:SuppressPreviewWhileEmpty(self.selectedDecorId ~= nil)
+    end
     if self.emptyState then self.emptyState:SetShown(not hasFactions) end
     if self.noExpansionState then self.noExpansionState:SetShown(hasFactions and not hasSelection and hasExpansions) end
     if self.noResultsState then self.noResultsState:SetShown(hasFactions and ((hasSelection and not hasResults) or not hasExpansions)) end
@@ -903,10 +964,15 @@ function RenownTab:UpdateEmptyStates()
     if self.factionScrollBar then self.factionScrollBar:SetShown(showFactionList) end
 end
 
+--------------------------------------------------------------------------------
+-- Event Handlers
+--------------------------------------------------------------------------------
+
 RenownTab:RegisterTabVisibility("RENOWN")
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
     if RenownTab:IsShown() then
+        -- /hc retry invalidates index flags through ResetAllIndexFlags().
         if not addon.renownIndexBuilt then
             addon:BuildRenownIndex()
         end

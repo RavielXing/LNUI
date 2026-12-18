@@ -1,7 +1,15 @@
+--[[
+    Housing Codex - enUS.lua
+    English (US) localization - base language
+]]
+
 local _, addon = ...
 
 local L = addon.L
 
+--------------------------------------------------------------------------------
+-- General
+--------------------------------------------------------------------------------
 L["ADDON_NAME"] = "Housing Codex"
 L["KEYBIND_HEADER"] = "|cffffd100Housing|r |cffff8000Codex|r"
 L["KEYBIND_TOGGLE"] = "|cffff8000Housing Codex|r Toggle Window"
@@ -9,6 +17,9 @@ L["LOADING_DATA"] = "Loading decor data..."
 L["LOADED_MESSAGE"] = "|cFF88EE88%.1f%%|r decor collected. Type |cFF88BBFF/hc|r to open."
 L["COMBAT_LOCKDOWN_MESSAGE"] = "Cannot open during combat"
 
+--------------------------------------------------------------------------------
+-- Tabs
+--------------------------------------------------------------------------------
 L["TAB_DECOR"] = "DECOR"
 L["TAB_QUESTS"] = "QUESTS"
 L["TAB_ACHIEVEMENTS"] = "ACHIEVEMENTS"
@@ -21,6 +32,9 @@ L["TAB_ACHIEVEMENTS_DESC"] = "Achievement sources for housing items"
 L["TAB_VENDORS_DESC"] = "Vendor locations for housing items"
 L["TAB_DROPS_DESC"] = "Drop sources for housing items"
 L["TAB_PROFESSIONS_DESC"] = "Crafted housing items"
+--------------------------------------------------------------------------------
+-- Search & Filters
+--------------------------------------------------------------------------------
 L["SEARCH_PLACEHOLDER"] = "Search..."
 L["FILTER_COLLECTED"] = "Collected"
 L["FILTER_NOT_COLLECTED"] = "Not Collected"
@@ -44,9 +58,15 @@ L["FILTERS"] = "Filters"
 L["CHECK_ALL"] = "Check All"
 L["UNCHECK_ALL"] = "Uncheck All"
 
+--------------------------------------------------------------------------------
+-- Toolbar
+--------------------------------------------------------------------------------
 L["SIZE_LABEL"] = "Size:"
 L["SORT_BY_LABEL"] = "Sort"
 
+--------------------------------------------------------------------------------
+-- Sort
+--------------------------------------------------------------------------------
 L["SORT_NEWEST"] = "Newest"
 L["SORT_ALPHABETICAL"] = "A-Z"
 L["SORT_SIZE"] = "Size"
@@ -58,8 +78,11 @@ L["SORT_SIZE_TIP"] = "Largest decor first (Huge to Tiny)"
 L["SORT_QUANTITY_TIP"] = "Most owned copies first"
 L["SORT_PLACED_TIP"] = "Most placed in your house first"
 
-L["RESULT_COUNT_ALL"] = "Showing %d items"
-L["RESULT_COUNT_FILTERED"] = "Showing %d of %d items"
+--------------------------------------------------------------------------------
+-- Result Count & Empty State
+--------------------------------------------------------------------------------
+L["RESULT_COUNT_ALL"] = "Showing %d"
+L["RESULT_COUNT_FILTERED"] = "Showing %d of %d"
 L["RESULT_COUNT_TOOLTIP_UNIQUE"] = "Unique Decor Collected: %d / %d (%.1f%%)"
 L["RESULT_COUNT_TOOLTIP_ROOMS"] = "Rooms Unlocked: %d / %d"
 L["RESULT_COUNT_TOOLTIP_OWNED"] = "Total Decor Owned: %d"
@@ -67,10 +90,16 @@ L["RESULT_COUNT_TOOLTIP_TOTAL"] = "Total Items: %d (%d decor, %d rooms)"
 L["EMPTY_STATE_MESSAGE"] = "No items match your filters"
 L["RESET_FILTERS"] = "Reset Filters"
 
+--------------------------------------------------------------------------------
+-- Category Navigation
+--------------------------------------------------------------------------------
 L["CATEGORY_ALL"] = "All"
 L["CATEGORY_BACK"] = "Back"
 L["CATEGORY_ALL_IN"] = "All %s"
 
+--------------------------------------------------------------------------------
+-- Details Panel
+--------------------------------------------------------------------------------
 L["DETAILS_NO_SELECTION"] = "Select an item"
 L["DETAILS_OWNED"] = "Owned: %d"
 L["DETAILS_PLACED"] = "Placed: %d"
@@ -85,23 +114,28 @@ L["DETAILS_SOURCE_CATEGORY"] = "Category"
 L["DETAILS_SOURCE_VENDOR"] = "Vendor"
 L["DETAILS_SOURCE_ZONE"] = "Zone"
 L["DETAILS_SOURCE_COST"] = "Cost"
-L["VENDOR_GATE_REWARD_LINE"] = "Earning the achievement %s gives you the first copy; this vendor sells more after that."
-L["VENDOR_GATE_REQUIRED_LINE"] = "Before this vendor sells it, you must earn the achievement %s."
-L["VENDOR_GATE_CLICK_HINT"] = "Click to track or untrack this achievement. Shift-click to link it."
+L["VENDOR_GATE_REWARD_LINE"] = "Earn the achievement %s for your first copy. You can then buy more from this vendor."
+L["VENDOR_GATE_REQUIRED_LINE"] = "Earn the achievement %s to buy this item from this vendor."
+L["VENDOR_GATE_CLICK_HINT"] = "Click to track or untrack this achievement. Shift-click to insert a link in chat."
 L["SOURCE_PROMOTIONAL"] = "Promotional"
 L["TOOLTIP_PROMO_DECOR"] = "Promotional decor item"
 L["TILE_BADGE_PROMO"] = "PROMO"
 L["UNKNOWN"] = "Unknown"
 
+-- Size names
 L["SIZE_TINY"] = "Tiny"
 L["SIZE_SMALL"] = "Small"
 L["SIZE_MEDIUM"] = "Medium"
 L["SIZE_LARGE"] = "Large"
 L["SIZE_HUGE"] = "Huge"
 
+-- Placement types
 L["PLACEMENT_IN"] = "In"
 L["PLACEMENT_OUT"] = "Out"
 
+--------------------------------------------------------------------------------
+-- Wishlist
+--------------------------------------------------------------------------------
 L["WISHLIST_ADD"] = "Add to Wishlist"
 L["WISHLIST_REMOVE"] = "Remove from Wishlist"
 L["WISHLIST_ADDED"] = "Added to wishlist: %s"
@@ -113,8 +147,11 @@ L["CODEX_BUTTON_TOOLTIP"] = "Back to main UI"
 L["WISHLIST_TITLE"] = "Wishlist"
 L["WISHLIST_EMPTY"] = "Your wishlist is empty"
 L["WISHLIST_EMPTY_DESC"] = "Add items by clicking the star icon in Decor or Quests tabs"
-L["WISHLIST_SHIFT_CLICK"] = "Shift+Click to add/remove from wishlist"
+L["WISHLIST_SHIFT_CLICK"] = "Shift-click to remove from your wishlist"
 
+--------------------------------------------------------------------------------
+-- Actions
+--------------------------------------------------------------------------------
 L["ACTION_TRACK"] = "Track"
 L["ACTION_UNTRACK"] = "Untrack"
 L["ACTION_LINK"] = "Link"
@@ -133,11 +170,17 @@ L["TRACKING_ERROR_GENERIC"] = "Tracking failed"
 L["LINK_ERROR"] = "Unable to create item link"
 L["LINK_INSERTED"] = "Link inserted into chat"
 
+--------------------------------------------------------------------------------
+-- Preview
+--------------------------------------------------------------------------------
 L["PREVIEW_NO_MODEL"] = "No 3D model available"
 L["PREVIEW_NO_SELECTION"] = "Select an item to preview"
 L["PREVIEW_ERROR"] = "Error loading model"
 L["PREVIEW_NOT_IN_CATALOG"] = "Not yet in housing catalog"
 
+--------------------------------------------------------------------------------
+-- Settings (WoW Native Settings UI)
+--------------------------------------------------------------------------------
 L["OPTIONS_SECTION_DISPLAY"] = "Display"
 L["OPTIONS_SECTION_MAP_NAV"]  = "Map & Navigation"
 L["OPTIONS_SECTION_VENDOR"] = "Vendor"
@@ -189,6 +232,9 @@ L["OPTIONS_UNBIND_TOOLTIP"] = "Right-click to unbind"
 L["OPTIONS_KEYBIND_HINT"] = "Click to set keybind. Right-click to clear. ESC to cancel."
 L["OPTIONS_KEYBIND_CONFLICT"] = "\"%s\" is already bound to \"%s\".\n\nDo you want to reassign it to Housing Codex?"
 
+--------------------------------------------------------------------------------
+-- Slash Command Help
+--------------------------------------------------------------------------------
 L["HELP_TITLE"] = "Housing Codex Commands:"
 L["HELP_ALIASES"] = "Aliases: /hcodex, /housingcodex"
 L["HELP_TOGGLE"] = "/hc - Toggle main window"
@@ -200,6 +246,9 @@ L["HELP_FONT"] = "/hc font - Toggle the Housing Codex custom font"
 L["HELP_VERSION"] = "/hc version - Show the addon version"
 L["VERSION_FORMAT"] = "Version %s"
 
+--------------------------------------------------------------------------------
+-- Slash Commands
+--------------------------------------------------------------------------------
 L["SETTINGS_NOT_AVAILABLE"] = "Settings not yet available"
 L["RETRYING_DATA_LOAD"] = "Retrying data load..."
 L["EVENT_TRACE_LOG_CLEARED"] = "Event trace log cleared"
@@ -213,6 +262,9 @@ L["INSPECT_NOT_FOUND"] = "No item found matching: %s"
 L["MAIN_WINDOW_NOT_AVAILABLE"] = "Main window not yet available"
 L["POSITION_RESET"] = "Window position reset to center"
 
+--------------------------------------------------------------------------------
+-- Errors
+--------------------------------------------------------------------------------
 L["ERROR_API_UNAVAILABLE"] = "Housing APIs not available"
 L["ERROR_LOAD_FAILED"] = "Failed to load housing data after multiple attempts. Use /hc retry to try again."
 L["ERROR_LOAD_FAILED_SHORT"] = "Failed to load data. Use /hc retry"
@@ -225,6 +277,9 @@ L["LOAD_REASON_SEARCH_TIMEOUT"] = "The housing catalog did not respond in time"
 L["LOAD_REASON_NO_ENTRIES"] = "The housing catalog returned no items"
 L["LOAD_REASON_BUILD_ERROR"] = "A Lua error interrupted loading"
 
+--------------------------------------------------------------------------------
+-- LDB (LibDataBroker)
+--------------------------------------------------------------------------------
 L["LDB_TOOLTIP_LEFT"] = "|cffffffffLeft-click|r to toggle main window"
 L["LDB_TOOLTIP_RIGHT"] = "|cffffffffRight-click|r to open options"
 L["LDB_TOOLTIP_ALT"] = "|cffffffffAlt-click|r to configure broker display"
@@ -236,9 +291,12 @@ L["LDB_POPUP_TOTAL_OWNED"] = "Total Owned (incl. dupes)"
 L["LDB_POPUP_TOTAL_ITEMS"] = "Total Items"
 L["LDB_POPUP_PERCENT"] = "Collection %"
 L["LDB_TOOLTIP_WISHLIST"] = "Wishlist"
-L["LDB_TOOLTIP_WISHLIST_COUNT"] = "%d items"
+L["LDB_TOOLTIP_WISHLIST_COUNT"] = "%d"
 L["LDB_TOOLTIP_SHIFT_RIGHT"] = "|cffffffffShift-Right|r to view collection progress"
 
+--------------------------------------------------------------------------------
+-- Quests Tab
+--------------------------------------------------------------------------------
 L["QUESTS_SEARCH_PLACEHOLDER"] = "Search quests, zones, or rewards..."
 L["QUESTS_FILTER_ALL"] = "All"
 L["QUESTS_FILTER_INCOMPLETE"] = "Incomplete"
@@ -246,13 +304,15 @@ L["QUESTS_FILTER_COMPLETE"] = "Complete"
 L["QUESTS_EMPTY_NO_SOURCES"] = "No quest sources found"
 L["QUESTS_EMPTY_NO_SOURCES_DESC"] = "Quest data may not be exposed by the WoW API"
 L["QUESTS_SELECT_EXPANSION"] = "Select an expansion"
-L["QUESTS_EMPTY_NO_RESULTS"] = "No quests match your search"
+L["QUESTS_EMPTY_NO_RESULTS"] = "No matching quests"
 L["QUESTS_UNKNOWN_QUEST"] = "Quest #%d"
 L["QUESTS_UNKNOWN_ZONE"] = "Unknown Zone"
 L["QUESTS_UNKNOWN_EXPANSION"] = "Other"
 
+-- Quest tracking messages
 L["QUESTS_TRACKING_FAILED"] = "Cannot track this item"
 
+-- Expansion names
 L["EXPANSION_CLASSIC"] = "Classic"
 L["EXPANSION_TBC"] = "The Burning Crusade"
 L["EXPANSION_WRATH"] = "Wrath of the Lich King"
@@ -266,22 +326,29 @@ L["EXPANSION_DF"] = "Dragonflight"
 L["EXPANSION_TWW"] = "The War Within"
 L["EXPANSION_MIDNIGHT"] = "Midnight"
 
-L["ACHIEVEMENTS_SEARCH_PLACEHOLDER"] = "Search achievements, rewards, or categories..."
+--------------------------------------------------------------------------------
+-- Achievements Tab
+--------------------------------------------------------------------------------
+L["ACHIEVEMENTS_SEARCH_PLACEHOLDER"] = "Achievements, rewards, or categories..."
 L["ACHIEVEMENTS_FILTER_ALL"] = "All"
 L["ACHIEVEMENTS_FILTER_INCOMPLETE"] = "Incomplete"
 L["ACHIEVEMENTS_FILTER_COMPLETE"] = "Complete"
 L["ACHIEVEMENTS_EMPTY_NO_SOURCES"] = "No achievement sources found"
 L["ACHIEVEMENTS_EMPTY_NO_SOURCES_DESC"] = "Achievement data may not be available"
 L["ACHIEVEMENTS_SELECT_CATEGORY"] = "Select a category"
-L["ACHIEVEMENTS_EMPTY_NO_RESULTS"] = "No achievements match your search"
+L["ACHIEVEMENTS_EMPTY_NO_RESULTS"] = "No matching achievements"
 L["ACHIEVEMENTS_UNKNOWN"] = "Achievement #%d"
 
+-- Achievement tracking messages
 L["ACHIEVEMENTS_TRACKING_STARTED_ACHIEVEMENT"] = "Now tracking achievement"
 L["ACHIEVEMENTS_TRACKING_STOPPED"] = "Stopped tracking achievement"
-L["ACHIEVEMENTS_TRACKING_MAX_REACHED"] = "Cannot track - maximum achievements reached (10)"
-L["ACHIEVEMENTS_TRACKING_ALREADY"] = "Already tracking this item"
+L["ACHIEVEMENTS_TRACKING_MAX_REACHED"] = "You can track up to 10 achievements at a time."
+L["ACHIEVEMENTS_TRACKING_ALREADY"] = "Already tracking this achievement"
 L["ACHIEVEMENTS_TRACKING_FAILED"] = "Cannot track this achievement"
 
+--------------------------------------------------------------------------------
+-- Context Menu
+--------------------------------------------------------------------------------
 L["CONTEXT_MENU_LINK_TO_CHAT"] = "Link to Chat"
 L["CONTEXT_MENU_COPY_WOWHEAD"] = "Copy Wowhead Link"
 L["CONTEXT_MENU_HIDE_ITEM"] = "Hide this item"
@@ -290,13 +357,19 @@ L["HIDDEN_ITEMS_TITLE"] = "Hidden Items"
 L["HIDDEN_ITEMS_EMPTY"] = "No hidden items"
 L["HIDDEN_ITEMS_EMPTY_DESC"] = "Right-click an item in Housing Codex and choose Hide this item to add it here."
 L["HIDDEN_ITEMS_UNHIDE"] = "Unhide"
-L["HIDDEN_ITEMS_CLEAR_ALL"] = "Clear All"
-L["HIDDEN_ITEMS_CLEAR_ALL_TOOLTIP"] = "Restore every item hidden with Hide this item"
-L["HIDDEN_ITEMS_CLEAR_ALL_CONFIRM"] = "Unhide all %d hidden items?"
+L["HIDDEN_ITEMS_CLEAR_ALL"] = "Restore All Hidden Items"
+L["HIDDEN_ITEMS_CLEAR_ALL_TOOLTIP"] = "Show all hidden items in Housing Codex lists again."
+L["HIDDEN_ITEMS_CLEAR_ALL_CONFIRM"] = "Restore all hidden items (%d)?"
 L["HIDDEN_ITEMS_HIDE_CONFIRM"] = "Hide \"%s\"?"
 L["HIDDEN_ITEMS_COUNT"] = "%d hidden"
 
-L["VENDORS_SEARCH_PLACEHOLDER"] = "Search vendors, zones, currencies, or items..."
+-- Note: Achievement category names come from WoW's GetCategoryInfo() API
+-- which returns already-localized strings, so no L[] entries needed
+
+--------------------------------------------------------------------------------
+-- Vendors Tab
+--------------------------------------------------------------------------------
+L["VENDORS_SEARCH_PLACEHOLDER"] = "Vendors, zones, currencies, or items..."
 L["VENDORS_FILTER_ALL"] = "All"
 L["VENDORS_FILTER_INCOMPLETE"] = "Incomplete"
 L["VENDORS_FILTER_COMPLETE"] = "Complete"
@@ -311,14 +384,17 @@ L["VENDORS_EMPTY_NO_RESULTS"] = "No vendors match your filters"
 L["VENDORS_UNKNOWN_EXPANSION"] = "Other"
 L["VENDORS_UNKNOWN_ZONE"] = "Unknown Zone"
 
+-- Vendor waypoint messages
 L["VENDOR_SET_WAYPOINT"] = "Set Waypoint"
 L["VENDOR_NO_LOCATION"] = "Location unknown"
 L["VENDOR_WAYPOINT_SET"] = "Waypoint set for %s"
 L["VENDOR_MAP_RESTRICTED"] = "Cannot set waypoint on this map"
 
+-- Vendor fallback names
 L["VENDOR_UNKNOWN"] = "Unknown Vendor"
 L["VENDOR_FALLBACK_NAME"] = "vendor"
 
+-- Vendor world map pins
 L["VENDOR_PIN_COLLECTED"] = "Collected: %d/%d"
 L["VENDOR_PIN_PROMO"] = "Promo: %d/%d"
 L["VENDOR_PIN_UNCOLLECTED_HEADER"] = "Decor uncollected:"
@@ -329,23 +405,28 @@ L["VENDOR_PIN_MORE"] = "+%d more"
 L["VENDOR_PIN_CLICK_WAYPOINT"] = "Click to set waypoint"
 L["VENDOR_PIN_FACTION_ALLIANCE"] = "Alliance Only"
 L["VENDOR_PIN_FACTION_HORDE"] = "Horde Only"
-L["VENDOR_PIN_VENDOR_COUNT"] = "%dx Vendors"
+L["VENDOR_PIN_VENDOR_COUNT"] = "Vendors: %d"
 L["VENDOR_PIN_VENDOR_LIST_HEADER"] = "Vendor list:"
 L["VENDOR_PIN_VENDOR_ENTRY"] = "%s (%d/%d)"
+-- Cluster tooltip entry for promo-only vendors (total == 0, only rotating stock)
 L["VENDOR_PIN_VENDOR_ENTRY_PROMO_ONLY"] = "%s (promo: %d/%d)"
-L["VENDOR_PIN_VENDORS_MORE"] = "+%d more vendors"
+L["VENDOR_PIN_VENDORS_MORE"] = "Other vendors: %d"
 
-L["VENDORS_TRACKING_STARTED"] = "Added a map pin to %s in %s"
-L["VENDORS_TRACKING_STOPPED"] = "Removed map pin for %s in %s"
+-- Vendor tracking messages
+L["VENDORS_TRACKING_STARTED"] = "Waypoint set for %s (%s)"
+L["VENDORS_TRACKING_STOPPED"] = "Waypoint removed for %s (%s)"
 L["VENDORS_ACTION_TRACK"] = "Waypoint"
 L["VENDORS_ACTION_UNTRACK"] = "Remove Waypoint"
 L["VENDORS_ACTION_TRACK_TOOLTIP"] = "Set a map waypoint to this vendor's location"
 L["VENDORS_ACTION_UNTRACK_TOOLTIP"] = "Remove the vendor waypoint"
 L["VENDORS_ACTION_TRACK_DISABLED_TOOLTIP"] = "This vendor has no valid waypoint location"
 
+-- Vendor cost display
+L["CURRENCY_BOUND_SILVER"] = "Bound Silver"
 L["CURRENCY_GOLD"] = "gold"
 L["CURRENCY_GOLD_FORMAT"] = "%s gold"
 L["CURRENCY_ITEM_PENDING_FORMAT"] = "Item %d (loading...)"
+-- Vendor decor fallback
 L["VENDOR_CAT_ACCENTS"] = "Accents"
 L["VENDOR_CAT_FUNCTIONAL"] = "Functional"
 L["VENDOR_CAT_FURNISHINGS"] = "Furnishings"
@@ -355,13 +436,18 @@ L["VENDOR_CAT_NATURE"] = "Nature"
 L["VENDOR_CAT_STRUCTURAL"] = "Structural"
 L["VENDOR_CAT_UNCATEGORIZED"] = "Uncategorized"
 
+-- Vendor zone annotations
 L["VENDOR_CLASS_HALL_SUFFIX"] = "%s class hall"
 L["VENDOR_HOUSING_ZONE_SUFFIX"] = "%s housing zone"
 L["VENDOR_CLASS_ONLY_SUFFIX"] = "%s Only"
 
+-- Vendor tooltip overlay
 L["OPTIONS_VENDOR_TOOLTIPS"] = "Show vendor decor in tooltips"
 L["OPTIONS_VENDOR_TOOLTIPS_TOOLTIP"] = "Display Housing Codex collection progress when mousing over decor vendor NPCs"
 
+--------------------------------------------------------------------------------
+-- Drops Tab
+--------------------------------------------------------------------------------
 L["DROPS_SEARCH_PLACEHOLDER"] = "Search sources or items..."
 L["DROPS_FILTER_ALL"] = "All"
 L["DROPS_FILTER_INCOMPLETE"] = "Incomplete"
@@ -371,14 +457,20 @@ L["DROPS_EMPTY_NO_SOURCES_DESC"] = "Drop data may not be available"
 L["DROPS_SELECT_CATEGORY"] = "Select a category"
 L["DROPS_EMPTY_NO_RESULTS"] = "No drop sources match your current filters"
 
+-- Drop source category labels
 L["DROPS_CATEGORY_DROP"] = "Drops"
 L["DROPS_CATEGORY_ENCOUNTER"] = "Bosses"
 L["DROPS_CATEGORY_TREASURE"] = "Treasure"
 L["DROPS_CATEGORY_ENDEAVOR"] = "Endeavors"
 L["DROPS_CATEGORY_SHOP"] = "Shop"
+L["DROPS_CATEGORY_TALEBOUND"] = "Talebound"
 
+-- Drop source display
 L["DROPS_DECOR_ID"] = "Decor #%d"
 
+--------------------------------------------------------------------------------
+-- Professions Tab
+--------------------------------------------------------------------------------
 L["PROFESSIONS_SEARCH_PLACEHOLDER"] = "Search professions or items..."
 L["PROFESSIONS_FILTER_ALL"] = "All"
 L["PROFESSIONS_FILTER_INCOMPLETE"] = "Incomplete"
@@ -389,9 +481,15 @@ L["PROFESSIONS_SELECT_PROFESSION"] = "Select a Profession"
 L["PROFESSIONS_EMPTY_NO_RESULTS"] = "No Results"
 L["PROFESSIONS_RECIPE_SOURCE"] = "Recipe source: %s"
 
+--------------------------------------------------------------------------------
+-- Treasure Hunt Waypoints
+--------------------------------------------------------------------------------
 L["TREASURE_HUNT_WAYPOINT_TITLE"] = "Decor Treasure"
 L["TREASURE_HUNT_WAYPOINT_SET"] = "Marked treasure at"
 
+--------------------------------------------------------------------------------
+-- Progress Tab
+--------------------------------------------------------------------------------
 L["TAB_PROGRESS"] = "PROGRESS"
 L["TAB_PROGRESS_DESC"] = "Collection progress overview"
 L["PROGRESS_COLLECTED"] = "Collected"
@@ -443,19 +541,22 @@ L["PROGRESS_TIME_HOUR"] = "%d hour"
 L["PROGRESS_TIME_HOURS"] = "%d hours"
 L["PROGRESS_TIME_DAY"] = "%d day"
 L["PROGRESS_TIME_DAYS"] = "%d days"
-L["PROGRESS_HISTORY_HEADER"] = "DECOR IN LAST %d DAYS"
+L["PROGRESS_HISTORY_HEADER"] = "NEW DECOR (LAST %d DAYS)"
 L["PROGRESS_HISTORY_SUMMARY"] = "+%d in the last %d days"
 L["PROGRESS_HISTORY_TOOLTIP_TODAY"] = "Today"
 L["PROGRESS_HISTORY_TOOLTIP_DAY_AGO"] = "%d day ago"
 L["PROGRESS_HISTORY_TOOLTIP_DAYS_AGO"] = "%d days ago"
-L["PROGRESS_HISTORY_TOOLTIP_GAIN"] = "+%d decor learned"
+L["PROGRESS_HISTORY_TOOLTIP_GAIN"] = "New decor collected: +%d"
 L["PROGRESS_HISTORY_TOOLTIP_EMPTY"] = "No new decor recorded"
-L["PROGRESS_HISTORY_TOOLTIP_START"] = "Started day: %s"
+L["PROGRESS_HISTORY_TOOLTIP_START"] = "Total at start of day: %s"
 L["PROGRESS_HISTORY_TOOLTIP_TOTAL"] = "Recorded total: %s"
-L["PROGRESS_HISTORY_TOOLTIP_NO_SNAPSHOT"] = "No snapshot saved for this day"
+L["PROGRESS_HISTORY_TOOLTIP_NO_SNAPSHOT"] = "No collection data for this day"
 L["PROGRESS_HISTORY_TOOLTIP_HINT"] = "Updates when your collected decor count changes."
 L["PROGRESS_ACHIEVEMENT_CATEGORIES"] = "Achievement Categories"
 L["PROGRESS_DROP_CATEGORIES"] = "Drop Categories"
+--------------------------------------------------------------------------------
+-- Zone Overlay (World Map)
+--------------------------------------------------------------------------------
 L["ZONE_OVERLAY_VENDORS"] = "Vendors"
 L["ZONE_OVERLAY_QUESTS"] = "Quests"
 L["ZONE_OVERLAY_TREASURE"] = "Treasure Hunts"
@@ -466,17 +567,17 @@ L["ZONE_OVERLAY_PINS"] = "Show Vendor Map Pins"
 L["ZONE_OVERLAY_POSITION"] = "Panel Position"
 L["ZONE_OVERLAY_POS_TOPLEFT"] = "Top-Left"
 L["ZONE_OVERLAY_POS_BOTTOMRIGHT"] = "Bottom-Right"
-L["ZONE_OVERLAY_TRANSPARENCY"] = "Transparency"
-L["ZONE_OVERLAY_INCLUDE_COLLECTED_VENDORS"] = "Include already unlocked decor"
+L["ZONE_OVERLAY_TRANSPARENCY"] = "Background Opacity"
+L["ZONE_OVERLAY_INCLUDE_COLLECTED_VENDORS"] = "Include Collected Vendor Decor"
 L["ZONE_OVERLAY_SOURCE_VENDOR"] = "(Vendor)"
 L["ZONE_OVERLAY_SOURCE_VENDOR_CITY"] = "(Vendor in |cFFFF8C00%s|r)"
-L["ZONE_OVERLAY_CLICK_WAYPOINT"] = "Left-click to set a map pin"
+L["ZONE_OVERLAY_CLICK_WAYPOINT"] = "Left-click to set a waypoint"
 L["ZONE_OVERLAY_CLICK_OPEN_HC"] = "Right-click to open in Housing Codex"
 L["ZONE_OVERLAY_PREVIEW_SIZE"] = "Preview Size"
 L["ZONE_OVERLAY_SECTION_HEADER"] = "Zone Overlay"
 L["ZONE_OVERLAY_COLLAPSED_TOOLTIP"] = "Click to see decor items in this zone"
 L["VENDOR_PINS_SECTION_HEADER"] = "Vendor Map Pins"
-L["VENDOR_PINS_TRANSPARENCY"] = "Pin Transparency"
+L["VENDOR_PINS_TRANSPARENCY"] = "Pin Opacity"
 L["VENDOR_PINS_SCALE"] = "Pin Size"
 L["VENDOR_PINS_SHOW_COMPLETED"] = "Show Fully Collected Vendors"
 L["VENDOR_PINS_HIDE_OFF_WEEK_TIMEWALKING"] = "Hide Timewalking Vendors Outside Their Week"
@@ -484,13 +585,20 @@ L["VENDOR_PINS_SHOW_OTHER_FACTION"] = "Show Other Faction's Vendors"
 L["VENDOR_PIN_OTHER_FACTION_ALLIANCE"] = "Alliance only: use an Alliance character"
 L["VENDOR_PIN_OTHER_FACTION_HORDE"] = "Horde only: use a Horde character"
 L["VENDOR_TIMEWALKING_WEEK_ONLY"] = "Timewalking Week Only"
+-- VENDOR_PINS_LAYER removed: custom frame levels tainted WorldMapFrame (WoWUIBugs #811)
 L["OPTIONS_ZONE_OVERLAY"] = "Show Zone Overlay on World Map"
 L["OPTIONS_ZONE_OVERLAY_TOOLTIP"] = "Display a panel on the world map showing available decor items for the current zone"
 
+--------------------------------------------------------------------------------
+-- What's New Popup
+--------------------------------------------------------------------------------
 L["WHATSNEW_TITLE"] = "What's New in Housing Codex"
 L["WHATSNEW_DONT_SHOW"] = "Don't show this again for v%s"
 L["WHATSNEW_EXPLORE"] = "Explore Housing Codex"
 
+--------------------------------------------------------------------------------
+-- Welcome Popup
+--------------------------------------------------------------------------------
 L["WELCOME_TITLE"] = "Welcome to Housing Codex"
 L["WELCOME_SUBTITLE"] = "Your companion for decor discovery and all things housing"
 L["WELCOME_START"] = "Start Exploring"
@@ -498,6 +606,9 @@ L["WELCOME_QUICK_SETUP"] = "Good to Know"
 L["WELCOME_OPEN_INSTRUCTION"] = "You can open the addon at any time with %s, or set your own keybind in %s."
 L["WELCOME_KEYBIND_LABEL"] = "Options"
 
+--------------------------------------------------------------------------------
+-- What's New: v1.5.0 feature highlights
+--------------------------------------------------------------------------------
 L["WHATSNEW_V150_F1_TITLE"] = "Collection Dashboard"
 L["WHATSNEW_V150_F1_DESC"] = "See your decor collection progress at a glance -- overall stats, by source type, and most progressed categories."
 L["WHATSNEW_V150_F2_TITLE"] = "Profession Tracking"
@@ -507,19 +618,25 @@ L["WHATSNEW_V150_F3_DESC"] = "Click any progress row to jump directly to that so
 L["WHATSNEW_V150_F4_TITLE"] = "Clickable Wishlist Links"
 L["WHATSNEW_V150_F4_DESC"] = "Share wishlisted items in chat as clickable links that others can preview."
 
+--------------------------------------------------------------------------------
+-- Welcome feature highlights
+--------------------------------------------------------------------------------
 L["WELCOME_F1_TITLE"] = "Interactive 3D Preview"
 L["WELCOME_F1_DESC"] = "Preview any decor in 3D: rotate, zoom, and resize the viewer."
 L["WELCOME_F2_TITLE"] = "Decor Catalog & Grid"
 L["WELCOME_F2_DESC"] = "Browse the full catalog in a customizable grid with fast search and filters."
 L["WELCOME_F3_TITLE"] = "Sources & Discovery"
 L["WELCOME_F3_DESC"] = "See where to get missing decor: quests, achievements, vendors, drops, professions, renown, and PvP."
-L["WELCOME_F4_TITLE"] = "Vendor Indicators"
-L["WELCOME_F4_DESC"] = "Vendor UI shows decor icons, so collectibles stand out instantly. Also marks decor in your bags and bank."
+L["WELCOME_F4_TITLE"] = "Decor Markers"
+L["WELCOME_F4_DESC"] = "Spot decor by the Housing Codex icon at vendors, in your bags, and in the bank."
 L["WELCOME_F5_TITLE"] = "Map Integration"
 L["WELCOME_F5_DESC"] = "Map pins show decor vendor locations, and a zone overlay points you to missing decor."
 L["WELCOME_F6_TITLE"] = "Collection Progress"
-L["WELCOME_F6_DESC"] = "The Progress tab shows your collection status by source and expansion at a glance."
+L["WELCOME_F6_DESC"] = "See your collection by source and expansion on the Progress tab."
 
+--------------------------------------------------------------------------------
+-- Endeavors Panel
+--------------------------------------------------------------------------------
 L["ENDEAVORS_TITLE"] = "Endeavors"
 L["ENDEAVORS_BAR_ABBREV"] = "E"
 L["ENDEAVORS_OPTIONS"] = "Endeavor Options"
@@ -554,9 +671,9 @@ L["ENDEAVORS_TOOLTIP_CLICK"] = "Click to open Endeavors"
 L["ENDEAVORS_PCT_DONE"] = "DONE"
 L["OPTIONS_SECTION_ENDEAVORS"] = "Endeavors"
 L["OPTIONS_ENDEAVORS_ENABLED"] = "Enable Endeavors Panel"
-L["OPTIONS_ENDEAVORS_ENABLED_TOOLTIP"] = "Show the Endeavors mini-panel when in a neighborhood with a house"
+L["OPTIONS_ENDEAVORS_ENABLED_TOOLTIP"] = "Show the panel in neighborhoods where you own a house or an Endeavor is active."
 L["ENDEAVORS_OPT_ENABLED"] = "Enable Endeavors Panel"
-L["ENDEAVORS_OPT_ENABLED_TIP"] = "Show the Endeavors panel when in a neighborhood with a house"
+L["ENDEAVORS_OPT_ENABLED_TIP"] = "Show the panel in neighborhoods where you own a house or an Endeavor is active."
 L["ENDEAVORS_COMPLETED_TIMES"] = "Completed %d |4time:times;"
 L["ENDEAVORS_TIME_DAYS_LEFT"] = "%d |4day:days; left"
 L["ENDEAVORS_TIME_HOURS_LEFT"] = "%d |4hour:hours; left"
@@ -568,6 +685,9 @@ L["ENDEAVORS_OPT_SCALE_BIG"] = "Big"
 L["ENDEAVORS_MILESTONE_COMPLETED"] = "completed"
 L["ENDEAVORS_MILESTONE_INCOMPLETE"] = "[-]"
 
+--------------------------------------------------------------------------------
+-- PvP Tab
+--------------------------------------------------------------------------------
 L["TAB_PVP"] = "PVP"
 L["TAB_PVP_DESC"] = "PvP sources for housing items"
 L["PVP_SEARCH_PLACEHOLDER"] = "Search PvP sources or items..."
@@ -583,21 +703,25 @@ L["PVP_SELECT_CATEGORY"] = "Select a category"
 L["PVP_EMPTY_NO_RESULTS"] = "No PvP sources match your current filters"
 L["SETTINGS_CATEGORY_NAME"] = "Housing |cffFB7104Codex|r"
 
+--------------------------------------------------------------------------------
+-- Renown Tab
+--------------------------------------------------------------------------------
 L["TAB_RENOWN"] = "RENOWN"
 L["TAB_RENOWN_DESC"] = "Reputation sources for housing decor"
-L["RENOWN_SEARCH_PLACEHOLDER"] = "Search factions..."
+L["RENOWN_SEARCH_PLACEHOLDER"] = "Factions, vendors, zones, or items..."
 L["RENOWN_FILTER_ALL"] = "All"
 L["RENOWN_FILTER_INCOMPLETE"] = "Incomplete"
 L["RENOWN_FILTER_COMPLETE"] = "Complete"
 L["RENOWN_LOCKED"] = "Not yet unlocked"
 L["RENOWN_REQUIRED"] = "Requires %s"
-L["RENOWN_REP_MET"] = "Reputation met"
+L["RENOWN_REP_MET"] = "Reputation requirement met"
 L["RENOWN_CURRENTLY_AT"] = "currently at: "
 L["RENOWN_NEEDS_ALLIANCE"] = "Requires an Alliance character"
 L["RENOWN_NEEDS_HORDE"] = "Requires a Horde character"
 L["RENOWN_WAYPOINT_VENDOR"] = "%s (%s)"
 L["RENOWN_PROGRESS_FORMAT"] = "%d/%d"
 L["RENOWN_RANK_FORMAT"] = "Rank %d"
+L["RENOWN_STANDING_ALLY"] = "Ally"
 L["RENOWN_STANDING_FRIEND"] = "Friend"
 L["RENOWN_STANDING_GOOD_FRIEND"] = "Good Friend"
 L["RENOWN_FACTION_UNKNOWN_FORMAT"] = "Faction #%d"
@@ -605,8 +729,14 @@ L["RENOWN_SELECT_EXPANSION"] = "Select an expansion"
 L["RENOWN_EMPTY_NO_RESULTS"] = "No factions match your filters"
 L["RENOWN_EMPTY_NO_DATA"] = "Reputation data is loading..."
 
+--------------------------------------------------------------------------------
+-- Game Entity Names (drop sources, encounter names, treasure locations)
+-- Translators: copy this block to your locale file, change the values.
+-- These names appear in the Drops tab and PvP tab source lists.
+--------------------------------------------------------------------------------
 local SN = addon.sourceNameLocale
 
+-- Drops
 SN["Home: Grift the Griftah"] = "Home: Grift the Griftah"
 SN["Knock-off Amani"] = "Knock-off Amani"
 SN["Arcanostorage Sphere"] = "Arcanostorage Sphere"
@@ -614,6 +744,8 @@ SN["BlizzCon 2026 Twitch / YouTube reward (4 hours; claim to unlock extra copies
 SN["BlizzCon 2026 in-game goodies"] = "BlizzCon 2026 in-game goodies"
 SN["Brewfest (seasonal event)"] = "Brewfest (seasonal event)"
 SN["Hallow's End (seasonal event)"] = "Hallow's End (seasonal event)"
+SN["Feast of Winter Veil (seasonal event)"] = "Feast of Winter Veil (seasonal event)"
+SN["Click Greatfeather Pepe on the cart (Ironforge or Orgrimmar)"] = "Greatfeather Pepe (Winter Veil)\nClick Pepe on the cart in Ironforge or Orgrimmar."
 SN["Hallow's End vendors"] = "Hallow's End vendors"
 SN["Darkshore Rares"] = "Darkshore Rares"
 SN["Delve Treasure Chests"] = "Delve Treasure Chests"
@@ -643,17 +775,21 @@ SN["Spring Blossom Decor Pack"] = "Spring Blossom Decor Pack"
 SN["Spring Blossom Decor Pack 2"] = "Spring Blossom Decor Pack 2"
 SN["Strange Recycling Requisition (Mechagon)"] = "Strange Recycling Requisition (Mechagon)"
 SN["Theater Troupe event chest (Isle of Dorn)"] = "Theater Troupe event chest (Isle of Dorn)"
+SN["timewalking.blizzard.com (Dec 8, 2026 – Jan 5, 2027)"] = "timewalking.blizzard.com (Dec 8, 2026 – Jan 5, 2027)"
+SN["Talebound store"] = "Talebound store"
 SN["Twitch Drop"] = "Twitch Drop"
 SN["Undermine Jobs"] = "Undermine Jobs"
 SN["Victorious Stormarion Cache"] = "Victorious Stormarion Cache"
 SN["Zillow & Warcraft collab"] = "Zillow & Warcraft collab"
 SN["Zillow for Warcraft Promotion"] = "Zillow for Warcraft Promotion"
 
+-- Encounters (bosses)
 SN["Advisor Melandrus (Court of Stars)"] = "Advisor Melandrus (Court of Stars)"
 SN["Avatar of Sethraliss (Temple of Sethraliss)"] = "Avatar of Sethraliss (Temple of Sethraliss)"
 SN["Belo'ren, Child of Al'ar"] = "Belo'ren, Child of Al'ar"
 SN["Charonus (Voidscar Arena)"] = "Charonus (Voidscar Arena)"
 SN["Chimaerus the Undreamt God"] = "Chimaerus the Undreamt God"
+SN["Cordana Felsong (Vault of the Wardens)"] = "Cordana Felsong (Vault of the Wardens)"
 SN["Crown of the Cosmos (The Voidspire)"] = "Crown of the Cosmos (The Voidspire)"
 SN["Dargrul the Underking"] = "Dargrul the Underking"
 SN["Dazar, The First King (Kings' Rest)"] = "Dazar, The First King (Kings' Rest)"
@@ -667,6 +803,7 @@ SN["Goldie Baronbottom (Cinderbrew Meadery)"] = "Goldie Baronbottom (Cinderbrew 
 SN["Harlan Sweete (Freehold)"] = "Harlan Sweete (Freehold)"
 SN["High Sage Viryx (Skyreach)"] = "High Sage Viryx (Skyreach)"
 SN["Imperator Averzian (The Voidspire)"] = "Imperator Averzian (The Voidspire)"
+SN["Keristrasza (The Nexus)"] = "Keristrasza (The Nexus)"
 SN["King Mechagon"] = "King Mechagon"
 SN["Kyrakka and Erkhart Stormvein"] = "Kyrakka and Erkhart Stormvein"
 SN["L'ura (The Seat of the Triumvirate)"] = "L'ura (The Seat of the Triumvirate)"
@@ -696,7 +833,7 @@ SN["The Restless Heart"] = "The Restless Heart"
 SN["The Twin Fangs (The Venomous Abyss)"] = "The Twin Fangs (The Venomous Abyss)"
 SN["The Unbinding of Kith'ix"] = "The Unbinding of Kith'ix"
 SN["The Labyrinth of Kindo'jan"] = "The Labyrinth of Kindo'jan"
-SN["Krokuun, Eredath, Antoran Wastes"] = "Krokuun, Eredath, Antoran Wastes"
+SN["Argus treasure chests (Krokuun, Eredath, Antoran Wastes)"] = "Argus treasure chests\nKrokuun (Eredar War Supplies)\nEredath (Ancient Eredar Cache)\nAntoran Wastes (Legion War Supplies)"
 SN["Ula'tek (Heroic, The Venomous Abyss)"] = "Ula'tek (Heroic, The Venomous Abyss)"
 SN["Ula'tek (Mythic, The Venomous Abyss)"] = "Ula'tek (Mythic, The Venomous Abyss)"
 SN["Ula'tek (Raid Finder/Normal, The Venomous Abyss)"] = "Ula'tek (Raid Finder/Normal, The Venomous Abyss)"
@@ -711,6 +848,7 @@ SN["Warlord Sargha (Neltharus)"] = "Warlord Sargha (Neltharus)"
 SN["Warlord Zaela"] = "Warlord Zaela"
 SN["Ziekket (The Blinding Vale)"] = "Ziekket (The Blinding Vale)"
 
+-- Treasures
 SN["Crumbling Urn (The Coiled Isle)"] = "Crumbling Urn (The Coiled Isle)"
 SN["Forgotten Treasure (The Coiled Isle)"] = "Forgotten Treasure (The Coiled Isle)"
 SN["Glimmering Treasure Chest"] = "Glimmering Treasure Chest"
@@ -723,6 +861,7 @@ SN["Undermine"] = "Undermine"
 SN["Venomjade Necklace (The Coiled Isle)"] = "Venomjade Necklace (The Coiled Isle)"
 SN["Zul'jan's Strongbox (Altar of Fangs)"] = "Zul'jan's Strongbox (Altar of Fangs)"
 
+-- Recipe sources (Professions tab)
 SN["Construct V'anore"] = "Construct V'anore"
 SN["Jan'sari the Watchful"] = "Jan'sari the Watchful"
 SN["Lillistrasza"] = "Lillistrasza"
@@ -731,9 +870,11 @@ SN["Navigator Otoola"] = "Navigator Otoola"
 SN["Second Mate Sluggs"] = "Second Mate Sluggs"
 SN["Thalassian Recipe in a Bottle"] = "Thalassian Recipe in a Bottle"
 
+-- Keybinding globals (deferred from Init.lua — WoW resolves these lazily when Keybindings UI opens)
 BINDING_HEADER_HCODEX = L["KEYBIND_HEADER"]
 BINDING_NAME_HOUSINGCODEX_TOGGLE = L["KEYBIND_TOGGLE"]
 
+-- World of Warcraft: Forever purchase sources
 SN["BlizzCon 2026 login reward"] = "BlizzCon 2026 login reward"
 SN["World of Warcraft: Forever - Skyborne packs"] = "World of Warcraft: Forever - Skyborne packs"
 SN["Warcraft Forever Collection / Collector's Edition"] = "Warcraft Forever Collection / Collector's Edition"

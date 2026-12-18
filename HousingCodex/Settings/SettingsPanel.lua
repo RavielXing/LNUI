@@ -1,22 +1,31 @@
+--[[
+    Housing Codex - SettingsPanel.lua
+    WoW native Settings UI integration (Settings > AddOns > Housing Codex)
+]]
+
 local _, addon = ...
 
 addon.Settings = {}
 
+-- Shared keybind helpers (defined in Init.lua)
 local BINDING_ACTION = addon.BINDING_ACTION
 local GetKeybindDisplayText = addon.GetKeybindDisplayText
 local L = addon.L
 
+-- Replace the toggle binding with fullKey, keeping any secondary binding
 local function SetToggleBinding(fullKey)
     local key1, key2 = GetBindingKey(BINDING_ACTION)
     if key1 then SetBinding(key1, nil) end
     if key2 then SetBinding(key2, nil) end
     SetBinding(fullKey, BINDING_ACTION)
+    -- Preserve secondary binding (Blizzard RebindKeysInOrder pattern)
     if key2 and key2 ~= fullKey then
         SetBinding(key2, BINDING_ACTION)
     end
     SaveBindings(GetCurrentBindingSet())
 end
 
+-- Keybind conflict confirmation dialog
 StaticPopupDialogs["HOUSINGCODEX_KEYBIND_CONFLICT"] = {
     text = "%s",
     button1 = YES,
@@ -46,6 +55,9 @@ StaticPopupDialogs["HOUSINGCODEX_CUSTOM_FONT_CONFIRM"] = {
     preferredIndex = 3,
 }
 
+--------------------------------------------------------------------------------
+-- Helper: Create checkbox with tooltip
+--------------------------------------------------------------------------------
 local checkboxRefreshers = {}
 
 local function CreateCheckbox(parent, label, tooltip, getValue, setValue)
@@ -93,7 +105,10 @@ local function RefreshVendorVisibility()
     RefreshVisibleVendorMapPins()
 end
 
-local SECTION_GAP = 20
+--------------------------------------------------------------------------------
+-- Helper: Create section divider line
+--------------------------------------------------------------------------------
+local SECTION_GAP = 20  -- vertical gap before each section header
 
 local function CreateSectionHeader(parent, text, yOffset)
     local label = addon:CreateFontString(parent, "ARTWORK", "GameFontNormal")
@@ -162,18 +177,24 @@ local function AnchorButtonAfter(button, previousButton)
     button:SetPoint("LEFT", previousButton, "RIGHT", addon.CONSTANTS.ACTION_BUTTON.SPACING + 6, 0)
 end
 
+--------------------------------------------------------------------------------
+-- Settings Panel Initialization
+--------------------------------------------------------------------------------
 function addon.Settings:Initialize()
     if self.panel then return end
 
+    -- Create the settings panel frame
     local panel = CreateFrame("Frame", "HousingCodexSettingsPanel", UIParent)
     panel.name = L["ADDON_NAME"]
     self.panel = panel
 
+    -- Title icon
     local titleIcon = panel:CreateTexture(nil, "ARTWORK")
     titleIcon:SetSize(24, 24)
     titleIcon:SetPoint("TOPLEFT", 16, -16)
     titleIcon:SetTexture("Interface\\AddOns\\HousingCodex\\HC64")
 
+    -- Title text
     local title = addon:CreateFontString(panel, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("LEFT", titleIcon, "RIGHT", 6, 0)
     title:SetText(L["ADDON_NAME"])
@@ -184,9 +205,13 @@ function addon.Settings:Initialize()
     local COL1_X = 16
     local COL2_X = 300
 
+    --------------------------------------------------------------------------------
+    -- DISPLAY SECTION
+    --------------------------------------------------------------------------------
     CreateSectionHeader(panel, L["OPTIONS_SECTION_DISPLAY"], yOffset)
     yOffset = yOffset - 20
 
+    -- Show Collected Indicator checkbox
     local collectedCheck = CreateCheckbox(
         panel,
         L["OPTIONS_SHOW_COLLECTED"],
@@ -204,6 +229,7 @@ function addon.Settings:Initialize()
     collectedCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.collectedCheck = collectedCheck
 
+    -- Auto-rotate 3D preview checkbox
     local autoRotateCheck = CreateCheckbox(
         panel,
         L["OPTIONS_AUTO_ROTATE_PREVIEW"],
@@ -219,6 +245,7 @@ function addon.Settings:Initialize()
     self.autoRotateCheck = autoRotateCheck
     yOffset = yOffset - 26
 
+    -- Show Minimap Button checkbox
     local minimapCheck = CreateCheckbox(
         panel,
         L["OPTIONS_SHOW_MINIMAP"],
@@ -237,32 +264,40 @@ function addon.Settings:Initialize()
     self.minimapCheck = minimapCheck
     yOffset = yOffset - 26
 
+    --------------------------------------------------------------------------------
+    -- KEYBIND SECTION
+    --------------------------------------------------------------------------------
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_KEYBIND"], yOffset)
     yOffset = yOffset - 20
 
+    -- Keybind label
     local keybindLabel = addon:CreateFontString(panel, "ARTWORK", "GameFontNormal")
     keybindLabel:SetPoint("TOPLEFT", 16, yOffset)
     keybindLabel:SetText(L["OPTIONS_TOGGLE_KEYBIND"])
     keybindLabel:SetTextColor(1, 0.82, 0)
 
+    -- Keybind button
     local keybindBtn = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     keybindBtn:SetPoint("LEFT", keybindLabel, "RIGHT", 10, 0)
     keybindBtn:SetSize(140, 28)
     addon:RegisterButtonFont(keybindBtn, "GameFontNormal")
     keybindBtn:RegisterForClicks("AnyUp")
 
+    -- Hint text (inline, right of keybind button)
     local hintText = addon:CreateFontString(panel, "ARTWORK", "GameFontNormalSmall")
     hintText:SetPoint("LEFT", keybindBtn, "RIGHT", 12, 0)
     hintText:SetText(L["OPTIONS_KEYBIND_HINT"])
     hintText:SetTextColor(0.6, 0.6, 0.6)
 
+    -- Update button text based on current keybind from standard WoW system
     local function UpdateKeybindButtonText()
         local displayText = GetKeybindDisplayText()
         keybindBtn:SetText(displayText or L["OPTIONS_NOT_BOUND"])
     end
     UpdateKeybindButtonText()
 
+    -- Listen for binding changes from the standard Keybindings UI
     panel:RegisterEvent("UPDATE_BINDINGS")
     panel:SetScript("OnEvent", function(_, event)
         if event == "UPDATE_BINDINGS" then
@@ -270,18 +305,21 @@ function addon.Settings:Initialize()
         end
     end)
 
+    -- Stop listening for key input
     local function StopKeyCapture(btn)
         btn:EnableKeyboard(false)
         btn:SetScript("OnKeyDown", nil)
         UpdateKeybindButtonText()
     end
 
+    -- Apply a keybind (no conflict check)
     local function ApplyKeybind(fullKey)
         SetToggleBinding(fullKey)
         UpdateKeybindButtonText()
         addon:Debug("Keybind set via standard system: " .. fullKey)
     end
 
+    -- Handle key press during capture
     local function OnKeyCaptured(btn, key)
         if addon.MODIFIER_KEYS[key] then return end
 
@@ -290,6 +328,7 @@ function addon.Settings:Initialize()
             return
         end
 
+        -- Build full key with modifiers
         local modifiers = {}
         if IsAltKeyDown() then modifiers[#modifiers + 1] = "ALT" end
         if IsControlKeyDown() then modifiers[#modifiers + 1] = "CTRL" end
@@ -300,6 +339,7 @@ function addon.Settings:Initialize()
 
         StopKeyCapture(btn)
 
+        -- Check for conflict with existing binding
         local existingAction = GetBindingAction(fullKey)
         if existingAction and existingAction ~= "" and existingAction ~= BINDING_ACTION then
             local existingName = GetBindingName(existingAction)
@@ -329,6 +369,7 @@ function addon.Settings:Initialize()
     keybindBtn:SetScript("OnClick", function(btn, button)
         if button == "RightButton" then
             if InCombatLockdown() then return end
+            -- Unbind both primary and secondary from standard WoW system
             local key1, key2 = GetBindingKey(BINDING_ACTION)
             if key1 then SetBinding(key1, nil) end
             if key2 then SetBinding(key2, nil) end
@@ -346,16 +387,21 @@ function addon.Settings:Initialize()
         end
     end)
 
+    -- Clean up keybind capture mode when Settings panel closes
     panel:SetScript("OnHide", function()
         StopKeyCapture(keybindBtn)
     end)
 
     yOffset = yOffset - 26
 
+    --------------------------------------------------------------------------------
+    -- MAP & NAVIGATION SECTION
+    --------------------------------------------------------------------------------
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_MAP_NAV"], yOffset)
     yOffset = yOffset - 20
 
+    -- Show Vendor Map Pins checkbox
     local vendorMapPinsCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_MAP_PINS"],
@@ -371,6 +417,7 @@ function addon.Settings:Initialize()
     vendorMapPinsCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.vendorMapPinsCheck = vendorMapPinsCheck
 
+    -- Show Zone Overlay checkbox
     local zoneOverlayCheck = CreateCheckbox(
         panel,
         L["OPTIONS_ZONE_OVERLAY"],
@@ -389,6 +436,7 @@ function addon.Settings:Initialize()
     self.zoneOverlayCheck = zoneOverlayCheck
     yOffset = yOffset - 26
 
+    -- Treasure Hunt Waypoints checkbox
     local treasureHuntCheck = CreateCheckbox(
         panel,
         L["OPTIONS_TREASURE_HUNT_WAYPOINTS"],
@@ -406,6 +454,7 @@ function addon.Settings:Initialize()
     treasureHuntCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.treasureHuntCheck = treasureHuntCheck
 
+    -- TomTom Waypoints checkbox (state updates dynamically — TomTom detection runs after Settings init)
     local tomtomCheck = CreateCheckbox(
         panel,
         L["OPTIONS_USE_TOMTOM_NOT_INSTALLED"],
@@ -435,10 +484,14 @@ function addon.Settings:Initialize()
     UpdateTomTomState()
     yOffset = yOffset - 26
 
+    --------------------------------------------------------------------------------
+    -- VENDOR SECTION
+    --------------------------------------------------------------------------------
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_VENDOR"], yOffset)
     yOffset = yOffset - 20
 
+    -- Show Vendor Decor Indicators checkbox
     local vendorCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_INDICATORS"],
@@ -460,6 +513,7 @@ function addon.Settings:Initialize()
     vendorCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.vendorCheck = vendorCheck
 
+    -- Show Vendor Owned Checkmark checkbox
     local vendorOwnedCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_OWNED_CHECKMARK"],
@@ -481,6 +535,7 @@ function addon.Settings:Initialize()
     self.vendorOwnedCheck = vendorOwnedCheck
     yOffset = yOffset - 26
 
+    -- Show Vendor Tooltips checkbox
     local vendorTooltipsCheck = CreateCheckbox(
         panel,
         L["OPTIONS_VENDOR_TOOLTIPS"],
@@ -495,6 +550,7 @@ function addon.Settings:Initialize()
     vendorTooltipsCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.vendorTooltipsCheck = vendorTooltipsCheck
 
+    -- Silvermoon profession vendor filter checkbox
     local silvermoonProfessionVendorsCheck = CreateCheckbox(
         panel,
         L["OPTIONS_SILVERMOON_PROFESSION_VENDOR_FILTER"],
@@ -511,10 +567,14 @@ function addon.Settings:Initialize()
     self.silvermoonProfessionVendorsCheck = silvermoonProfessionVendorsCheck
     yOffset = yOffset - 26
 
+    --------------------------------------------------------------------------------
+    -- BAGS & BANK SECTION
+    --------------------------------------------------------------------------------
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_CONTAINERS"], yOffset)
     yOffset = yOffset - 20
 
+    -- Show Container Decor Indicators checkbox
     local containerCheck = CreateCheckbox(
         panel,
         L["OPTIONS_CONTAINER_INDICATORS"],
@@ -537,6 +597,7 @@ function addon.Settings:Initialize()
     containerCheck:SetPoint("TOPLEFT", COL1_X, yOffset)
     self.containerCheck = containerCheck
 
+    -- Show Container Owned Checkmark checkbox
     local containerOwnedCheck = CreateCheckbox(
         panel,
         L["OPTIONS_CONTAINER_OWNED_CHECKMARK"],
@@ -556,6 +617,9 @@ function addon.Settings:Initialize()
     self.containerOwnedCheck = containerOwnedCheck
     yOffset = yOffset - 26
 
+    --------------------------------------------------------------------------------
+    -- ENDEAVORS SECTION
+    --------------------------------------------------------------------------------
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_ENDEAVORS"], yOffset)
     yOffset = yOffset - 20
@@ -590,10 +654,14 @@ function addon.Settings:Initialize()
     endeavorsBtn:SetPoint("LEFT", endeavorsEnabledCheck, "RIGHT", 140, 0)
     yOffset = yOffset - 26
 
+    --------------------------------------------------------------------------------
+    -- TROUBLESHOOTING & DEBUGGING SECTION
+    --------------------------------------------------------------------------------
     yOffset = yOffset - SECTION_GAP
     CreateSectionHeader(panel, L["OPTIONS_SECTION_TROUBLESHOOTING"], yOffset)
     yOffset = yOffset - 20
 
+    -- Reset Window button
     local resetWindowBtn = CreateSettingsActionButton(panel, L["OPTIONS_RESET_WINDOW"], L["OPTIONS_RESET_WINDOW_TOOLTIP"], function()
         if addon.MainFrame then
             addon.MainFrame:ResetPosition()
@@ -602,9 +670,11 @@ function addon.Settings:Initialize()
     end)
     resetWindowBtn:SetPoint("TOPLEFT", COL1_X, yOffset)
 
+    -- Command Help button
     local commandHelpBtn = CreateCommandHelpButton(panel)
     AnchorButtonAfter(commandHelpBtn, resetWindowBtn)
 
+    -- Welcome Screen button
     local welcomeBtn = CreateSettingsActionButton(panel, L["OPTIONS_SHOW_WELCOME"], L["OPTIONS_SHOW_WELCOME_TOOLTIP"], function()
         if addon.WhatsNew then
             addon.WhatsNew:ForceShow("welcome")
@@ -612,6 +682,7 @@ function addon.Settings:Initialize()
     end)
     AnchorButtonAfter(welcomeBtn, commandHelpBtn)
 
+    -- Hidden Items manager button
     local hiddenItemsBtn = CreateSettingsActionButton(panel, L["OPTIONS_SEE_HIDDEN_ITEMS"], L["OPTIONS_SEE_HIDDEN_ITEMS_TOOLTIP"], function()
         if addon.HiddenItemsFrame then
             addon.HiddenItemsFrame:ShowFrame()
@@ -619,11 +690,13 @@ function addon.Settings:Initialize()
     end)
     hiddenItemsBtn:SetPoint("TOPLEFT", COL1_X, yOffset - 28)
 
+    -- Addon version, right-aligned on the Hidden Items row
     local versionText = addon:CreateFontString(panel, "ARTWORK", "GameFontNormalSmall")
     versionText:SetPoint("RIGHT", panel, "TOPRIGHT", -16, yOffset - 28 - addon.CONSTANTS.ACTION_BUTTON.HEIGHT / 2)
     versionText:SetText(string.format(L["VERSION_FORMAT"], addon.version))
     versionText:SetTextColor(unpack(addon.CONSTANTS.COLORS.TEXT_DISABLED))
 
+    -- Custom Font toggle button
     local customFontBtn
     local function UpdateCustomFontButtonText()
         if not customFontBtn then return end
@@ -651,10 +724,15 @@ function addon.Settings:Initialize()
     self.UpdateCustomFontButtonText = UpdateCustomFontButtonText
     UpdateCustomFontButtonText()
 
+    --------------------------------------------------------------------------------
+    -- Register with WoW Settings system
+    --------------------------------------------------------------------------------
     local category = Settings.RegisterCanvasLayoutCategory(panel, L["SETTINGS_CATEGORY_NAME"])
     Settings.RegisterAddOnCategory(category)
     self.category = category
 
+    -- Resync all checkbox states when the settings panel is shown
+    -- (Blizzard calls panel.OnRefresh via securecallfunction each time the category is displayed)
     local settings = self
     panel.OnRefresh = function()
         local db = addon.db
@@ -668,11 +746,15 @@ function addon.Settings:Initialize()
         UpdateKeybindButtonText()
     end
 
+    -- Update TomTom state once detection has run (DATA_LOADED fires after ADDON_LOADED)
     addon:RegisterInternalEvent("DATA_LOADED", UpdateTomTomState)
 
     addon:Debug("Settings panel initialized")
 end
 
+--------------------------------------------------------------------------------
+-- Open the settings panel
+--------------------------------------------------------------------------------
 function addon.Settings:Open()
     if self.category then
         Settings.OpenToCategory(self.category:GetID())

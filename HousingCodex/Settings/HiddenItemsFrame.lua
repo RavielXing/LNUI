@@ -1,3 +1,8 @@
+--[[
+    Housing Codex - HiddenItemsFrame.lua
+    Settings-accessible manager for user-hidden decor.
+]]
+
 local _, addon = ...
 local L = addon.L
 local CONSTS = addon.CONSTANTS

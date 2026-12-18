@@ -3087,22 +3087,35 @@ if TargetFrame and TargetFrame.TargetFrameContent and TargetFrame.TargetFrameCon
     end
 end
 
+--lnui 宠物框体血量文字：钩子只装一次并改用透明，避免重复叠加钩子导致 C stack overflow
+local function SuppressPetFrameText()
+    local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
+
+    for i = 1, #texts do
+        local text = texts[i]
+
+        if text and text:IsObjectType("FontString") then
+            if not text._txTextSuppressed then
+                text._txTextSuppressed = true
+
+                hooksecurefunc(text, "Show", function(self)
+                    if self._txTextSuppressing then return end
+                    self._txTextSuppressing = true
+                    self:SetAlpha(0)
+                    self._txTextSuppressing = false
+                end)
+            end
+
+            text:SetAlpha(0)
+            text:Hide()
+        end
+    end
+end
+
 local petFrame = CreateFrame("Frame")
 petFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 petFrame:RegisterEvent("CVAR_UPDATE")
 petFrame:SetScript("OnEvent", function()
-    C_Timer.After(0.1, function()
-        local texts = {PetFrameHealthBarTextRight, PetFrameHealthBarText}
-
-        for _, text in ipairs(texts) do
-            if text and text:IsObjectType("FontString") then
-                text:Hide()
-                hooksecurefunc(text, "Show", function() text:Hide() end)
-                hooksecurefunc(text, "SetShown", function(self, shown)
-                    if shown then self:Hide() end
-                end)
-            end
-        end
-    end)
+    C_Timer.After(0.1, SuppressPetFrameText)
 end)
 end

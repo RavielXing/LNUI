@@ -1,3 +1,8 @@
+--[[
+    Housing Codex - WishlistFrame.lua
+    Standalone wishlist popup window with grid and preview panel
+]]
+
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
@@ -8,27 +13,32 @@ local DEFAULT_TILE_SIZE = CONSTS.DEFAULT_TILE_SIZE
 local MIN_TILE_SIZE = CONSTS.MIN_TILE_SIZE
 local MAX_TILE_SIZE = CONSTS.MAX_TILE_SIZE
 
+-- Frame dimensions
 local MIN_WIDTH = 600
 local MIN_HEIGHT = 400
 local DEFAULT_WIDTH = 1200
 local DEFAULT_HEIGHT = 940
 
-local MODEL_VIEWPORT_WIDTH = 364
-local MODEL_VIEWPORT_HEIGHT = 450
+-- Model scene viewport (fixed size to prevent scaling with window height)
+local MODEL_VIEWPORT_WIDTH = 364   -- PREVIEW_WIDTH - padding
+local MODEL_VIEWPORT_HEIGHT = 450  -- Fixed height for consistent model scale
 
+-- Layout constants
 local HEADER_HEIGHT = 32
 local TOOLBAR_HEIGHT = 32
-local PREVIEW_WIDTH = 380
-local DETAILS_MIN_HEIGHT = 60
+local PREVIEW_WIDTH = 380  -- Embedded preview panel width
+local DETAILS_MIN_HEIGHT = 60  -- Minimum details area height
 local DETAILS_PADDING = 8
 local DETAILS_SPACING = 4
 local GROUP_HEADER_BOTTOM_PAD = 3
 
+-- Tile color values
 local COLOR_BG_NORMAL = { 0.06, 0.06, 0.08, 1 }
 local COLOR_BG_HOVER = { 0.1, 0.1, 0.12, 1 }
 local COLOR_BORDER_NORMAL = COLORS.BORDER
 local COLOR_COLLECTED = { 0.2, 0.8, 0.2 }
 
+-- Camera constants (from centralized CONSTANTS)
 local CAMERA_IMMEDIATE = CONSTS.CAMERA.TRANSITION_IMMEDIATE
 local CAMERA_DISCARD = CONSTS.CAMERA.MODIFICATION_DISCARD
 local SCENE_PRESETS = CONSTS.SCENE_PRESETS
@@ -46,6 +56,7 @@ local MAIN_BACKDROP = {
 addon.WishlistFrame = {}
 local WishlistFrame = addon.WishlistFrame
 
+-- UI elements
 WishlistFrame.frame = nil
 WishlistFrame.titleBar = nil
 WishlistFrame.toolbar = nil
@@ -57,17 +68,24 @@ WishlistFrame.emptyState = nil
 WishlistFrame.emptyStateMsg = nil
 WishlistFrame.emptyStateDesc = nil
 
+-- State
 WishlistFrame.tileSize = DEFAULT_TILE_SIZE
 WishlistFrame.selectedRecordID = nil
 WishlistFrame.searchText = nil
 
+-- Helper to get wishlist UI db
 local function GetWishlistDB()
     return addon.db and addon.db.wishlistUI
 end
 
+--------------------------------------------------------------------------------
+-- Main Frame
+--------------------------------------------------------------------------------
+
 function WishlistFrame:Create()
     if self.frame then return self.frame end
 
+    -- Main frame (initial size clamped to screen bounds)
     local screenWidth, screenHeight = GetScreenWidth(), GetScreenHeight()
     local initialWidth = math.min(DEFAULT_WIDTH, screenWidth)
     local initialHeight = math.min(DEFAULT_HEIGHT, screenHeight)
@@ -85,10 +103,12 @@ function WishlistFrame:Create()
 
     self.frame = frame
 
+    -- Apply backdrop
     frame:SetBackdrop(MAIN_BACKDROP)
     frame:SetBackdropColor(0, 0, 0, 0.95)
     frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
 
+    -- Create layout
     self:CreateTitleBar()
     self:CreateToolbar()
     self:CreatePreviewPanel()
@@ -97,8 +117,10 @@ function WishlistFrame:Create()
     self:CreateResizeHandle()
     self:SetupESCHandling()
 
+    -- Restore saved layout
     self:RestoreLayout()
 
+    -- Add to special frames for ESC handling
     tinsert(UISpecialFrames, "HousingCodexWishlistFrame")
 
     addon:Debug("WishlistFrame created")
@@ -109,28 +131,33 @@ function WishlistFrame:CreateTitleBar()
     local frame = self.frame
     local L = addon.L
 
+    -- Title bar
     local titleBar = CreateFrame("Frame", nil, frame)
     titleBar:SetPoint("TOPLEFT", 3, -3)
     titleBar:SetPoint("TOPRIGHT", -3, -3)
     titleBar:SetHeight(HEADER_HEIGHT)
     self.titleBar = titleBar
 
+    -- Title bar background
     local titleBg = titleBar:CreateTexture(nil, "BACKGROUND")
     titleBg:SetAllPoints()
     titleBg:SetColorTexture(0.08, 0.08, 0.1, 0.95)
 
+    -- Star icon
     local starIcon = titleBar:CreateTexture(nil, "ARTWORK")
     starIcon:SetSize(20, 20)
     starIcon:SetPoint("LEFT", titleBar, "LEFT", 12, 0)
     starIcon:SetAtlas("PetJournal-FavoritesIcon")
     starIcon:SetVertexColor(unpack(COLORS.GOLD))
 
+    -- Title text
     local title = addon:CreateFontString(titleBar, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("LEFT", starIcon, "RIGHT", 8, 0)
     title:SetText(L["WISHLIST_TITLE"])
     title:SetTextColor(unpack(COLORS.TITLE))
     self.titleText = title
 
+    -- Close button
     local closeBtn = CreateFrame("Button", nil, titleBar, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", titleBar, "TOPRIGHT", 0, 0)
     closeBtn:SetScript("OnClick", function()
@@ -138,8 +165,10 @@ function WishlistFrame:CreateTitleBar()
     end)
     self.closeButton = closeBtn
 
+    -- Codex button (return to main UI)
     self:CreateCodexButton(titleBar)
 
+    -- Make title bar draggable
     titleBar:EnableMouse(true)
     titleBar:RegisterForDrag("LeftButton")
     titleBar:SetScript("OnDragStart", function()
@@ -160,19 +189,23 @@ function WishlistFrame:CreateCodexButton(titleBar)
     btn:SetBackdropColor(unpack(AB.COLOR_NORMAL))
     btn:SetBackdropBorderColor(unpack(AB.COLOR_BORDER_NORMAL))
 
+    -- Codex icon
     local icon = btn:CreateTexture(nil, "ARTWORK")
     icon:SetSize(19, 19)
     icon:SetPoint("LEFT", 8, 0)
     icon:SetTexture("Interface\\AddOns\\HousingCodex\\HC64")
 
+    -- Text label
     local label = addon:CreateFontString(btn, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", icon, "RIGHT", 4, 0)
     label:SetText(L["CODEX_BUTTON"])
     label:SetTextColor(unpack(COLORS.GOLD))
 
+    -- Calculate button width based on content
     local btnWidth = 8 + 19 + 4 + label:GetStringWidth() + 8
     btn:SetSize(btnWidth, 24)
 
+    -- Position before close button
     btn:SetPoint("RIGHT", self.closeButton, "LEFT", -8, -3)
 
     btn:SetScript("OnEnter", function(b)
@@ -212,20 +245,24 @@ function WishlistFrame:CreateToolbar()
     toolbar:SetHeight(TOOLBAR_HEIGHT)
     self.toolbar = toolbar
 
+    -- Background
     local bg = toolbar:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.05, 0.05, 0.07, 0.9)
 
+    -- Size label
     local label = addon:CreateFontString(toolbar, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", toolbar, "LEFT", GRID_OUTER_PAD, 0)
     label:SetText(L["SIZE_LABEL"])
     label:SetTextColor(0.8, 0.8, 0.8, 1)
 
+    -- Size value display
     local valueText = addon:CreateFontString(toolbar, "OVERLAY", "GameFontNormal")
     valueText:SetPoint("LEFT", label, "RIGHT", 6, 0)
     valueText:SetTextColor(unpack(COLORS.GOLD))
     self.tileSizeValueText = valueText
 
+    -- Size slider
     local slider = CreateFrame("Slider", nil, toolbar, "MinimalSliderTemplate")
     slider:SetPoint("LEFT", valueText, "RIGHT", 12, 0)
     slider:SetSize(100, 16)
@@ -236,6 +273,7 @@ function WishlistFrame:CreateToolbar()
 
     addon:AttachTileSizeSlider(slider, valueText, WishlistFrame)
 
+    -- Wishlist-local search box (does not touch the catalog searcher)
     local searchBox = CreateFrame("EditBox", nil, toolbar, "SearchBoxTemplate")
     searchBox:SetPoint("LEFT", slider, "RIGHT", 16, 0)
     searchBox:SetSize(150, 22)
@@ -289,6 +327,7 @@ function WishlistFrame:CreateToolbar()
         if self.searchBox then self.searchBox:ClearFocus() end
     end)
 
+    -- Item count (right side)
     local countText = addon:CreateFontString(toolbar, "OVERLAY", "GameFontNormal")
     countText:SetPoint("RIGHT", toolbar, "RIGHT", -GRID_OUTER_PAD, 0)
     countText:SetTextColor(0.7, 0.7, 0.7, 1)
@@ -344,6 +383,7 @@ function WishlistFrame:CreateGrid()
     local isValidSize = savedSize and savedSize >= MIN_TILE_SIZE and savedSize <= MAX_TILE_SIZE
     self.tileSize = isValidSize and savedSize or DEFAULT_TILE_SIZE
 
+    -- Update controls to match saved state
     if self.tileSizeSlider then
         self.tileSizeSlider:SetValue(self.tileSize)
         self.tileSizeValueText:SetText(tostring(self.tileSize))
@@ -352,6 +392,7 @@ function WishlistFrame:CreateGrid()
         self.groupBySourceCheck:SetChecked(db and db.groupBySource == true)
     end
 
+    -- Grid container (between toolbar and bottom, leaves room for preview on right)
     local container = CreateFrame("Frame", nil, self.frame)
     container:SetPoint("TOPLEFT", self.toolbar, "BOTTOMLEFT", GRID_OUTER_PAD, 0)
     container:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -3 - PREVIEW_WIDTH - GRID_OUTER_PAD, 3 + GRID_OUTER_PAD)
@@ -526,8 +567,9 @@ function WishlistFrame:BindTile(tile, recordID)
 
         GameTooltip:SetOwner(t, "ANCHOR_RIGHT")
         GameTooltip:SetText(rec.name or addon.L["UNKNOWN"], 1, 1, 1)
-        if rec.sourceText and rec.sourceText ~= "" then
-            GameTooltip:AddLine(rec.sourceText, 0.8, 0.8, 0.8, true)
+        local sourceText = addon:WithDropPrice(rec.recordID, rec.sourceText)
+        if sourceText and sourceText ~= "" then
+            GameTooltip:AddLine(sourceText, 0.8, 0.8, 0.8, true)
         end
         if rec.totalOwned and rec.totalOwned > 0 then
             GameTooltip:AddLine(string.format(addon.L["DETAILS_OWNED"], rec.totalOwned), unpack(COLOR_COLLECTED))
@@ -539,11 +581,13 @@ function WishlistFrame:BindTile(tile, recordID)
         GameTooltip:Show()
     end)
 end
+-- WishlistFrame uses shared SetupTileFrame with custom OnLeave (restores preview)
 function WishlistFrame:SetupTileFrame(tile, tileSize)
     addon:SetupTileFrame(tile, tileSize, function(t)
         t:SetBackdropColor(unpack(COLOR_BG_NORMAL))
         GameTooltip:Hide()
 
+        -- Restore selected item's preview (if any), otherwise clear
         if WishlistFrame.selectedRecordID then
             WishlistFrame:ShowPreview(WishlistFrame.selectedRecordID)
         else
@@ -555,28 +599,33 @@ end
 function WishlistFrame:CreatePreviewPanel()
     local L = addon.L
 
+    -- Preview panel (right side)
     local panel = CreateFrame("Frame", nil, self.frame)
     panel:SetPoint("TOPRIGHT", self.frame, "TOPRIGHT", -3, -3 - HEADER_HEIGHT - TOOLBAR_HEIGHT)
     panel:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -3, 3)
     panel:SetWidth(PREVIEW_WIDTH)
     self.previewPanel = panel
 
+    -- Background
     local bg = panel:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.03, 0.03, 0.05, 1)
 
+    -- Left border divider
     local divider = panel:CreateTexture(nil, "ARTWORK")
     divider:SetWidth(1)
     divider:SetPoint("TOPLEFT", 0, 0)
     divider:SetPoint("BOTTOMLEFT", 0, 0)
     divider:SetColorTexture(0.2, 0.2, 0.25, 1)
 
+    -- Details area (top portion, with room for source text and action buttons)
     local detailsArea = CreateFrame("Frame", nil, panel)
     detailsArea:SetPoint("TOPLEFT", panel, "TOPLEFT", 8, -8)
     detailsArea:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -8, -8)
-    detailsArea:SetHeight(DETAILS_MIN_HEIGHT)
+    detailsArea:SetHeight(DETAILS_MIN_HEIGHT)  -- Initial minimum, recalculated on content update
     self.detailsArea = detailsArea
 
+    -- Item name
     local name = addon:CreateFontString(detailsArea, "OVERLAY", "GameFontNormalLarge")
     name:SetPoint("TOPLEFT", 0, 0)
     name:SetPoint("RIGHT", 0, 0)
@@ -586,16 +635,19 @@ function WishlistFrame:CreatePreviewPanel()
     name:SetTextColor(1, 1, 1)
     self.detailsName = name
 
+    -- Owned count
     local owned = addon:CreateFontString(detailsArea, "OVERLAY", "GameFontHighlight")
     owned:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -4)
     owned:SetTextColor(0.7, 0.7, 0.7)
     self.detailsOwned = owned
 
+    -- Placed count
     local placed = addon:CreateFontString(detailsArea, "OVERLAY", "GameFontHighlight")
     placed:SetPoint("LEFT", owned, "RIGHT", 8, 0)
     placed:SetTextColor(0.4, 0.8, 0.4)
     self.detailsPlaced = placed
 
+    -- Source text (no MaxLines limit - sourceText can contain multiple lines with formatting)
     local source = addon:CreateFontString(detailsArea, "OVERLAY", "GameFontHighlight")
     source:SetPoint("TOPLEFT", owned, "BOTTOMLEFT", 0, -8)
     source:SetPoint("RIGHT", detailsArea, "RIGHT", 0, 0)
@@ -604,29 +656,36 @@ function WishlistFrame:CreatePreviewPanel()
     source:SetTextColor(0.8, 0.8, 0.8)
     self.detailsSource = source
 
+    -- Actions row (Wishlist, Track, Link buttons)
     self:CreateActionsRow(detailsArea, source)
 
+    -- Placeholder for no selection
     local placeholder = addon:CreateFontString(detailsArea, "OVERLAY", "GameFontNormal")
     placeholder:SetPoint("CENTER", detailsArea, "CENTER", 0, 0)
     placeholder:SetText(L["DETAILS_NO_SELECTION"])
     placeholder:SetTextColor(0.5, 0.5, 0.5)
     self.detailsPlaceholder = placeholder
 
+    -- Model area (below details)
     local modelArea = CreateFrame("Frame", nil, panel)
     modelArea:SetPoint("TOPLEFT", detailsArea, "BOTTOMLEFT", 0, -8)
     modelArea:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -8, 8)
     self.modelArea = modelArea
 
+    -- Model background
     local modelBg = modelArea:CreateTexture(nil, "BACKGROUND")
     modelBg:SetAllPoints()
     modelBg:SetColorTexture(0, 0, 0, 1)
 
+    -- ModelScene (capped size viewport - scales down if area is smaller, but won't exceed max)
     local modelScene = CreateFrame("ModelScene", nil, modelArea, "ModelSceneMixinTemplate")
     modelScene:SetPoint("TOP", modelArea, "TOP", 0, 0)
-    modelScene:SetSize(MODEL_VIEWPORT_WIDTH, MODEL_VIEWPORT_HEIGHT)
+    modelScene:SetSize(MODEL_VIEWPORT_WIDTH, MODEL_VIEWPORT_HEIGHT)  -- Initial size before OnSizeChanged fires; camera setup requires a valid viewport
     modelScene:TransitionToModelSceneID(DEFAULT_SCENE_ID, CAMERA_IMMEDIATE, CAMERA_DISCARD, true)
     self.modelScene = modelScene
 
+    -- Dynamically size the ModelScene: use available space but cap at max viewport size
+    -- OnSizeChanged fires when frame is shown, handling initial sizing automatically
     modelArea:SetScript("OnSizeChanged", function(_, areaWidth, areaHeight)
         modelScene:SetSize(
             math.min(areaWidth, MODEL_VIEWPORT_WIDTH),
@@ -634,6 +693,7 @@ function WishlistFrame:CreatePreviewPanel()
         )
     end)
 
+    -- Enable mouse interaction (drag rotation + zoom)
     modelScene:EnableMouse(true)
     modelScene:EnableMouseWheel(true)
     modelScene:SetScript("OnMouseWheel", function(_, delta)
@@ -642,8 +702,10 @@ function WishlistFrame:CreatePreviewPanel()
         camera:ZoomByPercent(delta * ZOOM_STEP)
     end)
 
+    -- Per-frame: inverted vertical drag + auto-rotation (delegated to shared Preview method).
     addon.Preview:CreateCameraUpdateDriver(modelScene)
 
+    -- Fallback UI (icon + message)
     local fallback = CreateFrame("Frame", nil, modelArea)
     fallback:SetAllPoints()
     fallback:Hide()
@@ -659,6 +721,7 @@ function WishlistFrame:CreatePreviewPanel()
     fallbackMsg:SetTextColor(0.5, 0.5, 0.5)
     self.fallbackMessage = fallbackMsg
 
+    -- Initialize with no selection
     self:ClearPreview()
 end
 
@@ -671,16 +734,19 @@ function WishlistFrame:CreateEmptyState()
     frame:Hide()
     self.emptyState = frame
 
+    -- Background
     local bg = frame:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.03, 0.03, 0.05, 0.95)
 
+    -- Message
     local msg = addon:CreateFontString(frame, "OVERLAY", "GameFontNormalLarge")
     msg:SetPoint("CENTER", 0, 20)
     msg:SetText(L["WISHLIST_EMPTY"])
     msg:SetTextColor(0.6, 0.6, 0.6, 1)
     self.emptyStateMsg = msg
 
+    -- Description
     local desc = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
     desc:SetPoint("TOP", msg, "BOTTOM", 0, -12)
     desc:SetText(L["WISHLIST_EMPTY_DESC"])
@@ -738,6 +804,10 @@ function WishlistFrame:SetupESCHandling()
     frame:EnableKeyboard(true)
 end
 
+--------------------------------------------------------------------------------
+-- Actions Row
+--------------------------------------------------------------------------------
+
 function WishlistFrame:CreateActionsRow(detailsArea, anchorElement)
     addon:CreateActionsRow(self, detailsArea, anchorElement, 8, 8)
 end
@@ -762,6 +832,7 @@ function WishlistFrame:OnTrackButtonClick()
     local recordID = self.currentRecordID
     addon:ToggleTracking(recordID)
 
+    -- Update preview button state
     local record = recordID and addon:GetRecord(recordID)
     if record then
         self:UpdateActionButtons(record)
@@ -793,6 +864,10 @@ end
 function WishlistFrame:ShowLinkButtonTooltip(btn)
     addon:ShowActionLinkTooltip(btn)
 end
+
+--------------------------------------------------------------------------------
+-- Data Management
+--------------------------------------------------------------------------------
 
 local function AppendRows(elements, ids, columns)
     for i = 1, #ids, columns do
@@ -911,6 +986,7 @@ function WishlistFrame:SetTileSize(newSize)
 
     self.tileSize = newSize
 
+    -- Save to db
     local db = GetWishlistDB()
     if db then
         db.tileSize = newSize
@@ -930,8 +1006,9 @@ end
 function WishlistFrame:SelectRecord(recordID)
     local prevSelected = self.selectedRecordID
     self.selectedRecordID = recordID
-    self.currentRecordID = recordID
+    self.currentRecordID = recordID  -- For action buttons context
 
+    -- Update selection visuals
     if self.scrollBox and self.view then
         self.scrollBox:ForEachFrame(function(row)
             if not row.tiles then return end
@@ -946,36 +1023,47 @@ function WishlistFrame:SelectRecord(recordID)
         end)
     end
 
+    -- Update preview
     self:ShowPreview(recordID)
 end
+
+--------------------------------------------------------------------------------
+-- Preview
+--------------------------------------------------------------------------------
 
 function WishlistFrame:RecalculateDetailsHeight()
     if not self.detailsArea then return end
 
     local AB = CONSTS.ACTION_BUTTON
-    local height = DETAILS_PADDING
+    local height = DETAILS_PADDING  -- Top padding
 
+    -- Name (word wrapped, up to 2 lines)
     if self.detailsName:IsShown() then
         height = height + self.detailsName:GetStringHeight() + DETAILS_SPACING
     end
 
+    -- Owned row (may include placed count inline)
     if self.detailsOwned:IsShown() then
         height = height + self.detailsOwned:GetStringHeight() + DETAILS_PADDING
     end
 
+    -- Source text (word wrapped, variable lines)
     local sourceText = self.detailsSource:GetText()
     if self.detailsSource:IsShown() and sourceText and sourceText ~= "" then
         height = height + self.detailsSource:GetStringHeight() + DETAILS_PADDING
     end
 
+    -- Actions row
     height = height + AB.HEIGHT + 4 + DETAILS_PADDING
 
     self.detailsArea:SetHeight(math.max(DETAILS_MIN_HEIGHT, height))
 end
 
+-- Lightweight ownership-only refresh (no model rebuild, no name/source update)
 function WishlistFrame:ApplyOwnedPlacedCounts(record)
     local L = addon.L
 
+    -- Owned count
     if record.totalOwned and record.totalOwned > 0 then
         self.detailsOwned:SetText(string.format(L["DETAILS_OWNED"], record.totalOwned))
         self.detailsOwned:SetTextColor(0.2, 0.8, 0.2)
@@ -985,6 +1073,7 @@ function WishlistFrame:ApplyOwnedPlacedCounts(record)
     end
     self.detailsOwned:Show()
 
+    -- Placed count
     if record.numPlaced and record.numPlaced > 0 then
         self.detailsPlaced:SetText(string.format(L["DETAILS_PLACED"], record.numPlaced))
         self.detailsPlaced:Show()
@@ -996,11 +1085,15 @@ end
 function WishlistFrame:UpdateOwnershipDetails(record)
     self:ApplyOwnedPlacedCounts(record)
 
+    -- Action buttons (track/wishlist state may depend on ownership)
     self:UpdateActionButtons(record)
 
+    -- Recalculate details height (owned/placed visibility may have changed)
     self:RecalculateDetailsHeight()
 end
 
+-- One stable callback, so repeated previews while an item name loads queue it only once.
+-- Refreshes only when the record now shown is the one waiting for that item's name.
 local function RefreshPreviewForNativeSourceItem(itemID)
     if WishlistFrame.pendingNativeSourceItemID ~= itemID then return end
     local currentRecordID = WishlistFrame.currentRecordID
@@ -1009,11 +1102,13 @@ local function RefreshPreviewForNativeSourceItem(itemID)
     if WishlistFrame.frame and WishlistFrame.frame:IsShown() then
         WishlistFrame:ShowPreview(currentRecordID)
     else
+        -- ShowPreview does nothing while hidden; Show() refreshes the kept preview instead
         WishlistFrame.previewNameArrivedWhileHidden = true
     end
 end
 
 function WishlistFrame:ShowPreview(recordID)
+    -- Guard against preview updates when frame is hidden (edge case from hover transitions)
     if not self.frame or not self.frame:IsShown() then return end
 
     local L = addon.L
@@ -1024,18 +1119,22 @@ function WishlistFrame:ShowPreview(recordID)
         return
     end
 
+    -- Store current record ID for action buttons
     self.currentRecordID = recordID
 
+    -- Hide placeholder
     self.detailsPlaceholder:Hide()
 
+    -- Name
     self.detailsName:SetText(record.name or L["UNKNOWN"])
     self.detailsName:Show()
 
     self:ApplyOwnedPlacedCounts(record)
 
+    -- Source
     self.pendingNativeSourceItemID = nil
-    if record.sourceText and record.sourceText ~= "" then
-        local sourceText, pendingItemID = addon:FormatNativeSourceText(record)
+    local sourceText, pendingItemID = addon:FormatNativeSourceText(record)
+    if sourceText and sourceText ~= "" then
         self.detailsSource:SetText(sourceText)
         self.pendingNativeSourceItemID = pendingItemID
         if pendingItemID then
@@ -1046,18 +1145,23 @@ function WishlistFrame:ShowPreview(recordID)
     end
     self.detailsSource:Show()
 
+    -- Update action buttons
     self:UpdateActionButtons(record)
 
+    -- Recalculate details area height based on content
     self:RecalculateDetailsHeight()
 
+    -- Model
     if not record.modelAsset then
         self:ShowFallback(L["PREVIEW_NO_MODEL"], record.icon, record.iconType)
         return
     end
 
+    -- Transition to appropriate scene
     local sceneID = record.modelSceneID or SCENE_PRESETS[record.size] or DEFAULT_SCENE_ID
     self.modelScene:TransitionToModelSceneID(sceneID, CAMERA_IMMEDIATE, CAMERA_DISCARD, true)
 
+    -- Configure orbit camera controls (re-apply after each CAMERA_DISCARD transition)
     local camera = self.modelScene:GetActiveCamera()
     if camera then
         addon.Preview:ConfigureOrbitCameraControls(camera)
@@ -1089,18 +1193,22 @@ function WishlistFrame:ShowFallback(message, icon, iconType)
 end
 
 function WishlistFrame:ClearPreview()
+    -- Clear current record
     self.currentRecordID = nil
 
+    -- Show placeholder, hide details
     self.detailsPlaceholder:Show()
     self.detailsName:Hide()
     self.detailsOwned:Hide()
     self.detailsPlaced:Hide()
     self.detailsSource:Hide()
 
+    -- Reset action buttons to disabled state
     self:UpdateWishlistButton()
     addon:ApplyTrackButtonState(self.trackButton, false, false, false)
     self.linkButton:SetEnabled(false)
 
+    -- Clear model
     if self.modelScene then
         local actor = self.modelScene:GetActorByTag("decor") or self.modelScene:GetActorByTag("item")
         if actor then actor:ClearModel() end
@@ -1108,8 +1216,13 @@ function WishlistFrame:ClearPreview()
     end
     self.fallbackContainer:Hide()
 
+    -- Reset details area to minimum height
     self.detailsArea:SetHeight(DETAILS_MIN_HEIGHT)
 end
+
+--------------------------------------------------------------------------------
+-- Visibility & Layout
+--------------------------------------------------------------------------------
 
 function WishlistFrame:Show()
     if InCombatLockdown() then
@@ -1123,6 +1236,7 @@ function WishlistFrame:Show()
 
     self:RefreshData()
 
+    -- Validate selection still exists in wishlist
     if self.selectedRecordID and not addon:IsWishlisted(self.selectedRecordID) then
         self.selectedRecordID = nil
         self:ClearPreview()
@@ -1131,6 +1245,7 @@ function WishlistFrame:Show()
     self.frame:Show()
     self.frame:Raise()
 
+    -- An item name that loaded while the window was closed could not refresh the kept preview
     if self.previewNameArrivedWhileHidden then
         self.previewNameArrivedWhileHidden = nil
         if self.currentRecordID then
@@ -1144,6 +1259,7 @@ end
 function WishlistFrame:Hide()
     if not self.frame then return end
 
+    -- Cancel pending timers before hiding
     self:CancelTimers()
     self.frame:Hide()
 end
@@ -1176,8 +1292,10 @@ function WishlistFrame:SaveLayout()
     local db = GetWishlistDB()
     if not db or not self.frame then return end
 
+    -- Save position
     addon:SaveFramePosition(self.frame, "wishlistUI")
 
+    -- Save size
     local width, height = self.frame:GetSize()
     if width and height then
         db.size = { width = width, height = height }
@@ -1190,12 +1308,14 @@ function WishlistFrame:RestoreLayout()
 
     local screenWidth, screenHeight = GetScreenWidth(), GetScreenHeight()
 
+    -- Restore position
     if db.position then
         local pos = db.position
         self.frame:ClearAllPoints()
         self.frame:SetPoint(pos.point, UIParent, pos.relativePoint or "CENTER", pos.xOfs or 0, pos.yOfs or 0)
     end
 
+    -- Restore size (clamped to screen bounds)
     local size = db.size or {}
     local w = math.min(math.max(size.width or DEFAULT_WIDTH, MIN_WIDTH), screenWidth)
     local h = math.min(math.max(size.height or DEFAULT_HEIGHT, MIN_HEIGHT), screenHeight)
@@ -1203,6 +1323,11 @@ function WishlistFrame:RestoreLayout()
     self.frame:SetResizeBounds(MIN_WIDTH, MIN_HEIGHT, screenWidth, screenHeight)
 end
 
+--------------------------------------------------------------------------------
+-- Event Handlers
+--------------------------------------------------------------------------------
+
+-- Helper: Refresh action buttons for current preview item
 local function RefreshCurrentActionButtons()
     if not WishlistFrame:IsShown() or not WishlistFrame.currentRecordID then return end
     local record = addon:GetRecord(WishlistFrame.currentRecordID)
@@ -1211,6 +1336,7 @@ local function RefreshCurrentActionButtons()
     end
 end
 
+-- Refresh when wishlist changes
 addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
     if WishlistFrame:IsShown() then
         WishlistFrame:RefreshData()
@@ -1222,6 +1348,7 @@ addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
             WishlistFrame.selectedRecordID = nil
             WishlistFrame:ClearPreview()
         elseif WishlistFrame.currentRecordID == recordID then
+            -- Update wishlist button state
             WishlistFrame:UpdateWishlistButton()
         end
     end
@@ -1238,9 +1365,11 @@ addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function(reco
     end
 end)
 
+-- Refresh when record ownership changes
 addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID)
     if not WishlistFrame:IsShown() then return end
 
+    -- Group headers cache owned counts in element data, so grouped mode needs a rebuild.
     local db = GetWishlistDB()
     if db and db.groupBySource == true then
         WishlistFrame:RefreshData()
@@ -1248,6 +1377,7 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID)
         WishlistFrame.scrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
     end
 
+    -- Only update preview details if this record matches (or bulk refresh)
     if WishlistFrame.currentRecordID then
         if recordID ~= nil and recordID ~= WishlistFrame.currentRecordID then return end
         local record = addon:GetRecord(WishlistFrame.currentRecordID)
@@ -1257,6 +1387,7 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID)
     end
 end)
 
+-- Update track button when tracking state changes externally
 addon:RegisterInternalEvent("TRACKING_CHANGED", function(recordID)
     if WishlistFrame.currentRecordID == recordID then
         RefreshCurrentActionButtons()

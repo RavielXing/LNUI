@@ -1,13 +1,23 @@
+--[[
+    Housing Codex - MerchantOverlay.lua
+    Vendor decor indicators - shows HC icon on vendor items that are housing decor,
+    with green checkmark for items already owned
+]]
+
 local _, addon = ...
 local MerchantOverlay = {}
 addon.MerchantOverlay = MerchantOverlay
 
+-- Constants
 local DEFAULT_MERCHANT_PAGE_SIZE = 10
 local MAX_MERCHANT_OVERLAY_SCAN = 200
+-- Storage for button overlays
 local trackedButtons = setmetatable({}, { __mode = "k" })
 
+-- Session cache for catalog lookups (cleared on storage updates and merchant close)
 local sessionCache = {}
 
+-- State tracking for market data refresh
 local waitingForMarketData = false
 local initialized = false
 local updateScheduled = false
@@ -102,6 +112,7 @@ local function GetLookupKey(button, displayIndex, numItems)
     return nil
 end
 
+-- Get or create addon-owned overlay textures for a Blizzard item button
 function MerchantOverlay:GetOverlay(button)
     local overlay = trackedButtons[button]
     if overlay then
@@ -110,8 +121,10 @@ function MerchantOverlay:GetOverlay(button)
 
     local frame = addon.CreateItemButtonOverlayFrame("HousingCodexMerchantItemButtonOverlayTemplate")
 
+    -- HC icon with shadow (sizes and anchors are defined in XML)
     local hcIcon, hcShadow = addon.SetupIconWithShadow(frame.HCIcon, frame.HCShadow)
 
+    -- Owned checkmark with shadow (sizes are defined in XML; the shadow is anchored in SetupOwnedCheckmark)
     local checkmark, checkShadow = addon.SetupOwnedCheckmark(frame.Checkmark, frame.CheckShadow)
 
     overlay = {
@@ -138,6 +151,7 @@ function MerchantOverlay:ScheduleUpdateMerchantButtons()
     end)
 end
 
+-- Update merchant buttons with decor indicators
 function MerchantOverlay:UpdateMerchantButtons()
     if not addon.IsFrameShown(MerchantFrame) then
         self:HideAllOverlays()
@@ -162,6 +176,7 @@ function MerchantOverlay:UpdateMerchantButtons()
     local showDecorIcon = addon.db.settings.showVendorDecorIndicators
     local showOwnedCheckmark = addon.db.settings.showVendorOwnedCheckmark
 
+    -- Early exit if both settings are off
     if not showDecorIcon and not showOwnedCheckmark then
         self:HideAllOverlays()
         return
@@ -170,6 +185,8 @@ function MerchantOverlay:UpdateMerchantButtons()
     self:HideAllOverlays()
 
     local pageSize = GetMerchantPageSize()
+    -- Assign before guarding: folding the call into an `and`/`or` chain would
+    -- evaluate the raw return's truthiness before the secrecy check runs.
     local numItems = 0
     if type(GetMerchantNumItems) == "function" then
         numItems = GetMerchantNumItems()
@@ -200,6 +217,7 @@ function MerchantOverlay:UpdateMerchantButtons()
 
             local lookupKey = GetLookupKey(button, displayIndex, numItems)
 
+            -- Session cache: table = decor info, false = queried but not decor, nil = not yet queried
             local catalogInfo
             if lookupKey then
                 local cached = sessionCache[lookupKey]
@@ -232,12 +250,14 @@ function MerchantOverlay:UpdateMerchantButtons()
     end
 end
 
+-- Hide all overlays
 function MerchantOverlay:HideAllOverlays()
     for button in pairs(trackedButtons) do
         HideButtonOverlay(button)
     end
 end
 
+-- Hook merchant frame
 function MerchantOverlay:HookMerchantFrame()
     if type(MerchantFrame_UpdateMerchantInfo) == "function" then
         hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function()
@@ -247,12 +267,14 @@ function MerchantOverlay:HookMerchantFrame()
     addon:Debug("MerchantOverlay: Hooked MerchantFrame_UpdateMerchantInfo")
 end
 
+-- Initialize
 function MerchantOverlay:Initialize()
     if initialized then return end
     initialized = true
 
     self:HookMerchantFrame()
 
+    -- Listen for merchant events and market data
     self.eventFrame = CreateFrame("Frame")
     self.eventFrame:RegisterEvent("MERCHANT_CLOSED")
     self.eventFrame:RegisterEvent("MERCHANT_SHOW")
@@ -260,10 +282,12 @@ function MerchantOverlay:Initialize()
     self.eventFrame:SetScript("OnEvent", function(_, event)
         if event == "MERCHANT_SHOW" then
             CancelMarketFallbackTimer()
+            -- Request housing market data refresh when merchant opens
             if C_HousingCatalog and C_HousingCatalog.RequestHousingMarketInfoRefresh then
                 C_HousingCatalog.RequestHousingMarketInfoRefresh()
             end
             waitingForMarketData = true
+            -- Fallback timer in case event doesn't fire
             marketFallbackTimer = C_Timer.NewTimer(0.5, function()
                 marketFallbackTimer = nil
                 if waitingForMarketData and addon.IsFrameShown(MerchantFrame) then
@@ -273,6 +297,7 @@ function MerchantOverlay:Initialize()
                 end
             end)
         elseif event == "HOUSING_MARKET_AVAILABILITY_UPDATED" then
+            -- Market data is now ready - always clear flag, refresh if merchant open
             waitingForMarketData = false
             CancelMarketFallbackTimer()
             if addon.IsFrameShown(MerchantFrame) then
@@ -287,9 +312,11 @@ function MerchantOverlay:Initialize()
         end
     end)
 
+    -- Listen for internal ownership updates
     addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID, collectionStateChanged)
         if not collectionStateChanged then return end
         if not addon.IsFrameShown(MerchantFrame) then return end
+        -- Clear session cache to force fresh ownership checks
         ClearSessionCache()
         self:ScheduleUpdateMerchantButtons()
     end)
@@ -297,8 +324,11 @@ function MerchantOverlay:Initialize()
     addon:Debug("MerchantOverlay initialized")
 end
 
+-- Register for DATA_LOADED
 addon:RegisterInternalEvent("DATA_LOADED", function()
     MerchantOverlay:Initialize()
+    -- A vendor opened before the catalog loaded was never drawn: the hook was not
+    -- installed yet. Outside Initialize()'s guard so /hc retry refreshes too.
     ClearSessionCache()
     MerchantOverlay:ScheduleUpdateMerchantButtons()
 end)

@@ -3,7 +3,6 @@ local L = ShadowUF.L
 ShadowUF:RegisterModule(XP, "xpBar", L["XP/Rep bar"], true)
 
 local function OnEnter(self)
-
 	if( self.tooltip ) then
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
 		GameTooltip:SetText(self.tooltip)
@@ -15,12 +14,12 @@ local function OnLeave(self)
 end
 
 function XP:OnEnable(frame)
-
 	if( not frame.xpBar ) then
 		frame.xpBar = CreateFrame("Frame", nil, frame)
 		frame.xpBar:SetScript("OnEnter", OnEnter)
 		frame.xpBar:SetScript("OnLeave", OnLeave)
 		frame.xpBar:EnableMouse(true)
+
 		frame.xpBar.xp = ShadowUF.Units:CreateBar(frame.xpBar)
 		frame.xpBar.xp:SetPoint("BOTTOMLEFT", frame.xpBar)
 		frame.xpBar.xp:SetPoint("BOTTOMRIGHT", frame.xpBar)
@@ -57,12 +56,13 @@ function XP:OnDisable(frame)
 end
 
 function XP:OnLayoutApplied(frame)
-
 	if( frame.visibility.xpBar ) then
 		frame.xpBar.xp:SetStatusBarTexture(ShadowUF.Layout.mediaPath.statusbar)
 		frame.xpBar.xp:SetStatusBarColor(ShadowUF.db.profile.xpColors.normal.r, ShadowUF.db.profile.xpColors.normal.g, ShadowUF.db.profile.xpColors.normal.b, ShadowUF.db.profile.bars.alpha)
+
 		frame.xpBar.xp.background:SetVertexColor(ShadowUF.db.profile.xpColors.normal.r, ShadowUF.db.profile.xpColors.normal.g, ShadowUF.db.profile.xpColors.normal.b, ShadowUF.db.profile.bars.backgroundAlpha)
 		frame.xpBar.xp.background:SetTexture(ShadowUF.Layout.mediaPath.statusbar)
+
 		frame.xpBar.rested:SetStatusBarTexture(ShadowUF.Layout.mediaPath.statusbar)
 		frame.xpBar.rested:SetStatusBarColor(ShadowUF.db.profile.xpColors.rested.r, ShadowUF.db.profile.xpColors.rested.g, ShadowUF.db.profile.xpColors.rested.b, ShadowUF.db.profile.bars.alpha)
 
@@ -73,9 +73,9 @@ function XP:OnLayoutApplied(frame)
 	end
 end
 
+-- Format 5000 into 5,000
 local function formatNumber(number)
 	local found
-
 	while( true ) do
 		number, found = string.gsub(number, "^(-?%d+)(%d%d%d)", "%1,%2")
 		if( found == 0 ) then break end
@@ -87,16 +87,16 @@ end
 function XP:UpdateRep(frame)
 	if( not frame.xpBar.rep ) then return end
 	local factionData = C_Reputation.GetWatchedFactionData()
-
 	if( not factionData ) then
 		frame.xpBar.rep:Hide()
-
 		return
 	end
 
+	-- Blizzard stores faction info related to Exalted, not your current level, so get more mathier to find the current reputation using the current standing tier
 	local min, max, current = factionData.currentReactionThreshold, factionData.nextReactionThreshold, factionData.currentStanding
 	current = math.abs(min - current)
 	max = math.abs(min - max)
+
 	local color = FACTION_BAR_COLORS[factionData.reaction]
 	frame.xpBar.rep:SetMinMaxValues(0, max)
 	frame.xpBar.rep:SetValue(current)
@@ -107,15 +107,13 @@ function XP:UpdateRep(frame)
 end
 
 function XP:UpdateXP(frame)
-
+	-- At the level cap or XP is disabled, or the pet is actually a vehicle right now, swap to reputation bar (or hide it)
 	if( UnitLevel(frame.unitOwner) == GetMaxLevelForPlayerExpansion() or IsXPUserDisabled() or ( frame.unitOwner == "pet" and UnitExists("vehicle") ) ) then
 		frame.xpBar.xp:Hide()
-
 		return
 	end
 
 	local current, max
-
 	if( frame.unitOwner == "player" ) then
 		current, max = UnitXP(frame.unitOwner), UnitXPMax(frame.unitOwner)
 	else
@@ -144,19 +142,19 @@ function XP:Update(frame)
 
 	if( ( not frame.xpBar.rep or not frame.xpBar.rep:IsShown() ) and not frame.xpBar.xp:IsShown() ) then
 		ShadowUF.Layout:SetBarVisibility(frame, "xpBar", false)
-
 		return
 	end
 
 	ShadowUF.Layout:SetBarVisibility(frame, "xpBar", true)
-
 	if( frame.xpBar.rep and frame.xpBar.rep:IsVisible() and frame.xpBar.xp:IsVisible() ) then
 		frame.xpBar.rep:SetHeight(frame.xpBar:GetHeight() * 0.48)
 		frame.xpBar.xp:SetHeight(frame.xpBar:GetHeight() * 0.48)
 		frame.xpBar.tooltip = frame.xpBar.rep.tooltip .. "\n" .. frame.xpBar.xp.tooltip
+
 	elseif( frame.xpBar.rep and frame.xpBar.rep:IsVisible() ) then
 		frame.xpBar.rep:SetHeight(frame.xpBar:GetHeight())
 		frame.xpBar.tooltip = frame.xpBar.rep.tooltip
+
 	elseif( frame.xpBar.xp:IsVisible() ) then
 		frame.xpBar.xp:SetHeight(frame.xpBar:GetHeight())
 		frame.xpBar.tooltip = frame.xpBar.xp.tooltip

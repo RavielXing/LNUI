@@ -8,7 +8,7 @@
 ## Category: 战斗界面
 ## Category-zhCN: 战斗界面
 ## Category-zhTW: 戰鬥介面
-## Version: 198
+## Version: 200
 ## Author: plusmouse
 ## OptionalDeps: Masque
 ## PrivateSavedVariables: 1
@@ -17,8 +17,6 @@
 ## AddonCompartmentFunc: Coolinator_AddonCompartmentCallback
 
 Libs/LibEditModeOverride/LibEditModeOverride.xml
-
-MouseMedia/embed.xml
 
 Locales.lua
 

@@ -73,11 +73,6 @@ function ttIcons:SetupTipsIcon(tip)
 		currentIconCount = currentIconCount + iconCount;
 	end
 
-	if (cfg.iconFaction) and (currentIconCount < cfg.iconMaxIcons) then
-		iconCount = self:DisplayTipsIcon(tip, currentDisplayParams, "FACTION", currentIconCount + 1);
-		currentIconCount = currentIconCount + iconCount;
-	end
-
 	if (cfg.iconCombat) and (currentIconCount < cfg.iconMaxIcons) then
 		iconCount = self:DisplayTipsIcon(tip, currentDisplayParams, "COMBAT", currentIconCount + 1);
 		currentIconCount = currentIconCount + iconCount;
@@ -119,30 +114,6 @@ function ttIcons:DisplayTipsIcon(tip, currentDisplayParams, iconType, startingIc
 				icon:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 				icon.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons");
 				SetRaidTargetIconTexture(icon.icon, raidIconIndex);
-			end
-		elseif (iconType == "FACTION") then
-			if (UnitIsPVPFreeForAll(unitRecord.id)) then
-				iconFrameIndex = iconFrameIndex + 1;
-				icon = self.iconPool:Acquire();
-				icon:SetParent(tip);
-				icon:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-				icon.icon:SetTexture("Interface\\TargetingFrame\\UI-PVP-FFA");
-				icon.icon:SetTexCoord(0, 0.62, 0, 0.62);
-			else
-				local unitIsPVP = UnitIsPVP(unitRecord.id);
-
-				if (not LibFroznFunctions:IsSecretValue(unitIsPVP)) and (unitIsPVP) then
-					local englishFaction = UnitFactionGroup(unitRecord.id);
-
-					if (englishFaction) and (englishFaction ~= "Neutral") then
-						iconFrameIndex = iconFrameIndex + 1;
-						icon = self.iconPool:Acquire();
-						icon:SetParent(tip);
-						icon:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-						icon.icon:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. englishFaction);
-						icon.icon:SetTexCoord(0, 0.62, 0, 0.62);
-					end
-				end
 			end
 		elseif (iconType == "COMBAT") then
 			if (UnitAffectingCombat(unitRecord.id)) then

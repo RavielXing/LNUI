@@ -1,9 +1,23 @@
+--[[
+    Housing Codex - ProgressIndex.lua
+    Aggregation layer for collection progress across all source types.
+    Pure data — no WoW API calls, no UI code.
+]]
+
 local _, addon = ...
 
 local EXPANSION_ORDER = addon.CONSTANTS.EXPANSION_ORDER
 
 addon.progressCache = {}
 
+--------------------------------------------------------------------------------
+-- Cache Invalidation
+--------------------------------------------------------------------------------
+
+-- Public helper: source-index builders (BuildVendorIndex, BuildAchievementHierarchy,
+-- BuildDropIndex, BuildCraftingIndex, BuildPvPIndex, BuildRenownIndex, BuildQuestHierarchy)
+-- must call this AFTER they repopulate their hierarchy. Otherwise `progressCache.bySource`
+-- and `progressCache.byExpansion_*` can keep returning results built from empty hierarchies.
 function addon:InvalidateProgressCache()
     wipe(self.progressCache)
 end
@@ -20,6 +34,11 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
     wipe(addon.progressCache)
 end)
 
+--------------------------------------------------------------------------------
+-- Public: Overall Progress
+--------------------------------------------------------------------------------
+
+-- Returns { collected, total, percent, remaining }
 function addon:GetProgressOverview()
     if self.progressCache.overview then
         return self.progressCache.overview
@@ -40,6 +59,11 @@ function addon:GetProgressOverview()
     return result
 end
 
+--------------------------------------------------------------------------------
+-- Public: Progress By Source Type
+--------------------------------------------------------------------------------
+
+-- Returns ordered array of { key, labelKey, owned, total, percent, targetTabKey }
 function addon:GetProgressBySourceType()
     if self.progressCache.bySource then
         return self.progressCache.bySource
@@ -47,6 +71,7 @@ function addon:GetProgressBySourceType()
 
     local result = {}
 
+    -- All Decor (global counts)
     local overview = self:GetProgressOverview()
     table.insert(result, {
         key = "ALL_DECOR",
@@ -57,6 +82,7 @@ function addon:GetProgressBySourceType()
         targetTabKey = "DECOR",
     })
 
+    -- Vendors
     local vOwned, vTotal = self:GetVendorUniqueCollectionProgress()
     table.insert(result, {
         key = "VENDORS",
@@ -67,6 +93,7 @@ function addon:GetProgressBySourceType()
         targetTabKey = "VENDORS",
     })
 
+    -- Promotional (rotating / event-gated vendor stock)
     if self.PromotionalDecorIds and next(self.PromotionalDecorIds) then
         local pOwned, pTotal = 0, 0
         for recordID in pairs(self.PromotionalDecorIds) do
@@ -88,6 +115,7 @@ function addon:GetProgressBySourceType()
         end
     end
 
+    -- Quests
     local qOwned, qTotal = self:GetQuestUniqueCollectionProgress()
     table.insert(result, {
         key = "QUESTS",
@@ -98,6 +126,7 @@ function addon:GetProgressBySourceType()
         targetTabKey = "QUESTS",
     })
 
+    -- Renown
     local rOwned, rTotal = 0, 0
     for _, expKey in ipairs(self:GetSortedRenownExpansions()) do
         local eOwned, eTotal = self:GetRenownExpansionProgress(expKey)
@@ -115,6 +144,7 @@ function addon:GetProgressBySourceType()
         })
     end
 
+    -- Achievements
     local aOwned, aTotal = self:GetAchievementUniqueCollectionProgress()
     table.insert(result, {
         key = "ACHIEVEMENTS",
@@ -125,6 +155,7 @@ function addon:GetProgressBySourceType()
         targetTabKey = "ACHIEVEMENTS",
     })
 
+    -- Drops (deduped aggregate; category detail has its own section)
     local dOwned, dTotal = self:GetDropUniqueCollectionProgress()
     if dTotal > 0 then
         table.insert(result, {
@@ -137,6 +168,7 @@ function addon:GetProgressBySourceType()
         })
     end
 
+    -- Professions (sum per-profession rows already computed by GetProgressByProfession)
     local pOwned, pTotal = 0, 0
     for _, row in ipairs(self:GetProgressByProfession()) do
         pOwned = pOwned + row.owned
@@ -151,6 +183,7 @@ function addon:GetProgressBySourceType()
         targetTabKey = "PROFESSIONS",
     })
 
+    -- PvP
     local pvpOwned, pvpTotal = self:GetPvPUniqueCollectionProgress()
     if pvpTotal > 0 then
         table.insert(result, {
@@ -167,6 +200,12 @@ function addon:GetProgressBySourceType()
     return result
 end
 
+--------------------------------------------------------------------------------
+-- Public: Progress By Expansion
+--------------------------------------------------------------------------------
+
+-- sourceKind: "QUESTS", "VENDORS", or "RENOWN"
+-- Returns ordered array of { expansionKey, labelKey, owned, total, percent, sourceKind }
 function addon:GetProgressByExpansion(sourceKind)
     local cacheKey = "byExpansion_" .. (sourceKind or "")
     if self.progressCache[cacheKey] then
@@ -202,6 +241,7 @@ function addon:GetProgressByExpansion(sourceKind)
         })
     end
 
+    -- Sort newest first (highest EXPANSION_ORDER), unknown last
     table.sort(result, function(a, b)
         local orderA = EXPANSION_ORDER[a.expansionKey] or 0
         local orderB = EXPANSION_ORDER[b.expansionKey] or 0
@@ -212,6 +252,13 @@ function addon:GetProgressByExpansion(sourceKind)
     return result
 end
 
+--------------------------------------------------------------------------------
+-- Public: Progress By PvP Subcategory
+--------------------------------------------------------------------------------
+
+-- Returns ordered array of { pvpCategory, labelKey, owned, total, percent, sourceKind = "PVP" }
+-- Used by the Progress tab's dedicated PvP Categories section (one row per subcategory:
+-- achievements, vendors, drops). Subcategories with no tracked decor are omitted.
 function addon:GetProgressByPvPCategory()
     if self.progressCache.byPvPCategory then
         return self.progressCache.byPvPCategory
@@ -236,6 +283,10 @@ function addon:GetProgressByPvPCategory()
     self.progressCache.byPvPCategory = result
     return result
 end
+
+--------------------------------------------------------------------------------
+-- Public: Progress By Achievement / Drop Category
+--------------------------------------------------------------------------------
 
 function addon:GetProgressByAchievementCategory()
     if self.progressCache.byAchievementCategory then
@@ -285,6 +336,11 @@ function addon:GetProgressByDropCategory()
     return result
 end
 
+--------------------------------------------------------------------------------
+-- Public: Progress By Profession
+--------------------------------------------------------------------------------
+
+-- Returns ordered array of { professionName, labelKey, owned, total, percent }
 function addon:GetProgressByProfession()
     if self.progressCache.byProfession then
         return self.progressCache.byProfession
@@ -308,6 +364,12 @@ function addon:GetProgressByProfession()
     return result
 end
 
+--------------------------------------------------------------------------------
+-- Public: Almost There (closest to completion)
+--------------------------------------------------------------------------------
+
+-- Returns array of { expansionKey, labelKey, owned, total, percent, remaining, sourceKind }
+-- Combines quest + vendor + renown expansion rows, sorted by highest % then smallest remaining
 function addon:GetAlmostThereRows(limit)
     limit = limit or 5
 
@@ -334,12 +396,16 @@ function addon:GetAlmostThereRows(limit)
     addIncomplete(self:GetProgressByExpansion("VENDORS"), "VENDORS")
     addIncomplete(self:GetProgressByExpansion("RENOWN"), "RENOWN")
 
+    -- Category rows already carry the same fields and ordering used here.
+    -- Reuse the cached aggregations instead of recalculating each hierarchy.
     addIncomplete(self:GetProgressByAchievementCategory(), "ACHIEVEMENTS")
     addIncomplete(self:GetProgressByDropCategory(), "DROPS")
     addIncomplete(self:GetProgressByPvPCategory(), "PVP")
 
+    -- Professions
     addIncomplete(self:GetProgressByProfession(), "PROFESSIONS")
 
+    -- Sort: highest % first, then smallest remaining as tiebreaker
     table.sort(candidates, function(a, b)
         if a.percent ~= b.percent then
             return a.percent > b.percent

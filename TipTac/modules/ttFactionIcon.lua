@@ -54,7 +54,7 @@ function ttFactionIcon:HideFactionIcon(tip)
 end
 
 function ttFactionIcon:UpdateFactionIcon(tip, unitRecord)
-	if (not cfg.showFactionIcon) or (not cfg.showUnitTip) or (not unitRecord) or (unitRecord == LFF_UNIT_RECORD.SecretValue) or (not unitRecord.isPlayer) then
+	if (not cfg.iconFaction) or (not unitRecord) or (unitRecord == LFF_UNIT_RECORD.SecretValue) or (not unitRecord.isPlayer) then
 		self:HideFactionIcon(tip);
 
 		return;
