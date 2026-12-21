@@ -5,8 +5,6 @@ local Theme, Fonts = UI.Theme, UI.Fonts
 
 local ROW_HEIGHT = 22
 
----A row of the route list: a grip to reorder it, class-colored author / name, and a LIVE tag on the live route.
----Actions live in the right-click menu.
 local RouteRow = {}
 
 function RouteRow:OnCreate()
@@ -39,7 +37,6 @@ function RouteRow:OnCreate()
   self.kitName:SetWordWrap(false)
 end
 
----@param item MDT.SidebarRouteItem
 function RouteRow:Bind(item)
   local hasAuthor = item.author ~= nil and item.author ~= ""
   self.kitAuthor:SetShown(hasAuthor)
@@ -66,9 +63,8 @@ function RouteRow:Bind(item)
   self.kitMarker:SetShown(item.isCurrent)
 end
 
----@type table<string, MDT.UI.ListKind>
 MDT.RouteListKinds = {
   route = { height = ROW_HEIGHT, mixin = RouteRow, handle = { tooltip = L["Drag to reorder"] } },
 }
 
-MDT.RouteListRowHeight = ROW_HEIGHT
+MDT.RouteListRowHeight = ROW_HEIGHT

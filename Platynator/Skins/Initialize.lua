@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.Skins.availableSkins = {}
@@ -54,4 +53,4 @@ function addonTable.Skins.RegisterSkin(label, key, initializer, skinner, constan
     options = options or {},
     autoEnablePriority = autoEnablePriority,
   }
-end
+end

@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin)
 
@@ -37,7 +36,7 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ApplySearch(tex
 end
 
 function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:AllocateBankBags(character)
-  -- Copied from SingleViews/BagView.lua
+
   local newDetails = addonTable.SingleViews.GetCollapsingBagDetails(character, "characterBank", Syndicator.Constants.AllBankIndexes, #Syndicator.Constants.AllBankIndexes, 0)
   if self.bagDetailsForComparison.characterBank == nil or not tCompare(self.bagDetailsForComparison.characterBank, newDetails, 15) then
     self.bagDetailsForComparison.characterBank = CopyTable(newDetails)
@@ -67,7 +66,6 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:NotifyBagUpdate
     bagGroup.live:MarkBagsPending("bank", updatedBags)
   end
 
-  -- Update cached views with current items when bank closed or on login
   if self.isLive == nil or self.isLive == true then
     for _, bagGroup in ipairs(self.CollapsingBankBags) do
       bagGroup.cached:MarkBagsPending("bank", updatedBags)
@@ -139,7 +137,6 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(charact
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     self.bankHeight = activeBank:GetHeight()
 
-    -- Copied from SingleViews/BagView.lua
     self.bankHeight = self.bankHeight + addonTable.SingleViews.ArrangeCollapsibles(activeBankBagCollapsibles, activeBank, self.CollapsingBankBags)
 
     self.buttonsWidth = 0

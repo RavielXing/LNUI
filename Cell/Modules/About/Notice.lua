@@ -1,35 +1,5 @@
 local _, Cell = ...
 
--- ============================================================
--- MAINTAINER NOTICES  (MiliUI)
---
--- Announcements shown in Cell's About > Changelogs window, which now shows nothing else.
--- Every translation of every notice lives
--- here, in one fork-owned file, and NOT in Locales/*.lua. Three reasons:
---
---   * Locales/*.lua is a translation TABLE -- durable UI strings referenced by key.
---     A release announcement is content with a lifespan, not a UI string.
---   * Those eleven files are upstream's. Injecting fork content into all of them
---     maximises the merge conflict surface for every future upstream pull, for text
---     upstream will never have.
---   * Adding a notice means editing one file instead of eleven, and the eleven
---     translations of the same paragraph sit next to each other where they can
---     actually be compared.
---
--- TO ADD A NOTICE: insert a new entry at the TOP of Cell.notices. The list is ordered
--- newest first and `id` is what gets remembered as "seen" -- any string works as long
--- as it changes, so a date is the obvious choice. Nothing else needs touching; the
--- window pops once for the new id and the previous notices stay readable via the
--- "past notices" link.
---
--- ⚠ The popup is keyed to the notice id, NOT to Cell.version. That version number is
--- bumped for every Revise migration gate, and throwing this window at players over a
--- data migration they cannot see is exactly why the automatic changelog popup was
--- turned off in this fork to begin with.
--- ============================================================
-
--- SimpleHTML understands <h1>/<h2>/<p>/<br/>/<a href="..."> only, and source line
--- breaks are NOT preserved -- every paragraph needs its own <p>.
 Cell.notices = {
 {
     id = "2026-08-12",
@@ -159,13 +129,10 @@ Cell.notices = {
 },
 }
 
--- esMX shares the Spanish text of every notice.
 for _, notice in ipairs(Cell.notices) do
     notice.text["esMX"] = notice.text["esMX"] or notice.text["esES"]
 end
 
--- The two navigation links, here rather than in Locales/*.lua so that everything a notice
--- needs lives in one file.
 local LINKS = {
     ["enUS"] = { past = "Click to view past notices",     notice = "Back to the latest notice" },
     ["zhTW"] = { past = "點此查看過去的公告",             notice = "回到最新公告" },
@@ -189,7 +156,6 @@ local function Links()
     return LINKS[GetLocale()] or LINKS["enUS"]
 end
 
--- Empty string, never nil: callers concatenate these straight into the HTML body.
 function Cell.GetLatestNotice()
     local newest = Cell.notices[1]
     if not newest then return "" end
@@ -201,7 +167,6 @@ function Cell.GetLatestNotice()
     return html
 end
 
--- Every notice, newest first, each datelined by its id.
 function Cell.GetAllNotices()
     local parts = {}
     for _, notice in ipairs(Cell.notices) do
@@ -215,8 +180,6 @@ function Cell.HasNotice()
     return Cell.notices[1] ~= nil
 end
 
--- ⚠ Compares ids, so a CellDB carrying the old numeric revision simply fails to match
--- and the newest notice shows once more before being replaced by its id. No migration.
 function Cell.HasUnreadNotice()
     local newest = Cell.notices[1]
     return newest ~= nil and CellDB["noticeViewed"] ~= newest.id

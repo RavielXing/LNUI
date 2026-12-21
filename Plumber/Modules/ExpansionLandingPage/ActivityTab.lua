@@ -2,21 +2,18 @@ local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
+local LandingPageUtil = addon.LandingPageUtil;
 local ActivityUtil = addon.ActivityUtil;
 local TooltipUpdator = LandingPageUtil.TooltipUpdator;
-
 
 local ipairs = ipairs;
 local ReadyForTurnIn = API.IsQuestReadyForTurnIn;
 
-
 local ActivityTab;
 local SortedActivityData;
 
-
 local CreateChecklistButton;
-do  --Checklist Button
+do
 	local ChecklistButtonMixin = {};
 
 	function ChecklistButtonMixin:OnEnter()
@@ -41,15 +38,7 @@ do  --Checklist Button
 		else
 			local data = self:GetData();
 			if data then
-				--[[    --Disabled because the API cause errors
-				if data.openMap then
-					local questID = data.questID or (self.type == "Quest" and self.id);
-					local mapID = questID and GetQuestUiMapID(questID);
-					if mapID and not InCombatLockdown() then
-						C_Map.OpenWorldMap(mapID);
-					end
-				end
-				--]]
+
 			end
 		end
 	end
@@ -82,7 +71,7 @@ do  --Checklist Button
 				self.Icon:SetAtlas(data.atlas);
 			else
 				if not self.isHeader then
-					self.Icon:SetAtlas("questlog-questtypeicon-quest"); --debug
+					self.Icon:SetAtlas("questlog-questtypeicon-quest"); 
 				end
 			end
 
@@ -148,7 +137,7 @@ do  --Checklist Button
 		elseif self.type == "Currency" then
 			local earned, max = API.GetCurrencyEarnedAndCap(self.id);
 			if earned and max and earned < max then
-				--self.Text1:SetText(string.format("%s/%s", earned, max));
+
 				self.Text1:SetText(math.floor(100 * earned / max).."%");
 				self.completed = false;
 			else
@@ -167,7 +156,7 @@ do  --Checklist Button
 	end
 
 	if addon.IS_MISTS then
-		--Classic
+
 		local DailyUtil = addon.DailyUtil;
 
 		function ChecklistButtonMixin:SetQuest(questID)
@@ -192,7 +181,7 @@ do  --Checklist Button
 			end
 		end
 	else
-		--Retail
+
 		function ChecklistButtonMixin:SetQuest(questID)
 			self.type = "Quest";
 			self.id = questID;
@@ -380,7 +369,6 @@ do  --Checklist Button
 	end
 end
 
-
 local ActivityTabMixin = {};
 do
 	local DynamicEvents = {
@@ -388,13 +376,13 @@ do
 		"QUEST_REMOVED",
 		"QUEST_ACCEPTED",
 		"QUEST_TURNED_IN",
-		--"LOOT_CLOSED",       --Looting some items triggers hidden quest flag, but the quest events don't fire
+
 		"ZONE_CHANGED_NEW_AREA",
 		"BAG_UPDATE_DELAYED",
 	};
 
 	local OptionalEvents = {
-		--For Classic
+
 		"QUESTLINE_UPDATE",
 	};
 
@@ -511,7 +499,6 @@ do
 	function ActivityTabMixin:InitChecklist()
 		local headerWidgetOffsetY = -10;
 
-
 		local Checkbox_HideCompleted = LandingPageUtil.CreateCheckboxButton(self);
 		self.Checkbox_HideCompleted = Checkbox_HideCompleted;
 		Checkbox_HideCompleted:SetPoint("TOPRIGHT", self, "TOPRIGHT", -52, headerWidgetOffsetY);
@@ -522,8 +509,7 @@ do
 		Checkbox_HideCompleted:UpdateChecked();
 		addon.CallbackRegistry:RegisterSettingCallback("LandingPage_Activity_HideCompleted", self.SetHideCompleted, self);
 
-
-		local ManageSwitch; -- ManageButton
+		local ManageSwitch;
 
 		if ActivityUtil.IsManageModeSupported() then
 			ManageSwitch = LandingPageUtil.CreateBasicIconTextButton(self);
@@ -556,7 +542,6 @@ do
 			end);
 		end
 
-
 		local WeeklyResetTimer = LandingPageUtil.CreateTimerFrame(self);
 		self.WeeklyResetTimer = WeeklyResetTimer;
 		if ManageSwitch then
@@ -578,7 +563,6 @@ do
 		WeeklyResetTimer:SetShownThreshold(86400);
 		WeeklyResetTimer:OnShow();
 
-
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(self, -32);
 		ScrollView:SetScrollBarOffsetY(-4);
 
@@ -597,10 +581,8 @@ do
 
 		ScrollView:AddTemplate("ChecklistButton", ChecklistButton_Create, ChecklistButton_OnAcquired, ChecklistButton_OnRemoved);
 
-
 		CallbackRegistry:Register("Classic.QuestLogged", self.RequestFullUpdateIfShown, self);
 		CallbackRegistry:Register("activeAugustCelestial", self.RequestFullUpdateIfShown, self);
-
 
 		CallbackRegistry:Register("LandingPage.ActivityManageMode", function(inManageMode)
 			if not ManageSwitch then return; end
@@ -685,7 +667,6 @@ do
 	end
 end
 
-
 local function CreateActivityTab(f)
 	ActivityTab = f;
 	API.Mixin(f, ActivityTabMixin);
@@ -712,8 +693,7 @@ CallbackRegistry:Register("LandingPage.ExpansionChanged", function(expansionID)
 	end
 end);
 
-
-do  --Debug
+do
 	local function Plumber_PrintWorldQuestsForMap(uiMapID)
 		if not uiMapID and WorldMapFrame:IsShown() then
 			uiMapID = WorldMapFrame:GetMapID();
@@ -727,4 +707,4 @@ do  --Debug
 			print(v.questID, name);
 		end
 	end
-end
+end

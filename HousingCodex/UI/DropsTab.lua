@@ -1,13 +1,3 @@
---[[
-    Housing Codex - DropsTab.lua
-    Drop sources tab with Category > Source hierarchy.
-    Left panel: source categories (Drops, Bosses, Treasure)
-    Right panel: source entries with decor items
-
-    Shared framework lives in TabBaseMixin (TabBase.lua).
-    This file provides config and the per-tab SetupSourceRow override.
-]]
-
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
@@ -42,7 +32,6 @@ DropsTab.cfg = {
     emptyNoResultsKey     = "DROPS_EMPTY_NO_RESULTS",
 }
 
--- Instance state (must be per-tab, not on mixin)
 DropsTab.frame = nil
 DropsTab.toolbar = nil
 DropsTab.categoryPanel = nil
@@ -61,10 +50,6 @@ DropsTab.selectedSourceName = nil
 DropsTab.selectedDecorId = nil
 DropsTab.toolbarLayout = nil
 DropsTab.filterContainer = nil
-
---------------------------------------------------------------------------------
--- SetupSourceRow (per-tab override — simple drop source display)
---------------------------------------------------------------------------------
 
 local function CopySourceDataWithDecorIds(sourceData, decorIds)
     local copy = {}
@@ -95,7 +80,7 @@ local function SourceHeaderMatchesSearch(sourceData, searchText, category)
 end
 
 local function SetDropRowPrice(row, decorId, cost)
-    -- SetupDecorRows resets the tooltip hint, but pooled rows retain their price label.
+
     if not cost then
         if row.dropPrice then row.dropPrice:SetText("") end
         return
@@ -128,7 +113,7 @@ function DropsTab:SetupSourceRow(frame, elementData)
     frame.decorContainer:SetHeight(decorCount * DECOR_ROW_HEIGHT)
 
     local displayName = addon:GetLocalizedSourceName(elementData.sourceName) or L["UNKNOWN"]
-    -- Multiline sources keep their full searchable description in the item tooltip.
+
     frame.sourceTooltipHint = displayName
     if elementData.currencyName then
         displayName = displayName .. " · " .. addon:GetLocalizedCurrencyName(elementData.currencyName)
@@ -137,7 +122,6 @@ function DropsTab:SetupSourceRow(frame, elementData)
     frame.sourceName:SetTextColor(unpack(COLORS.SOURCE_NAME_GOLD))
     addon:SetFontSize(frame.sourceName, 14, "")
 
-    -- Progress
     local owned = self:GetVisibleSourceCollectionProgress(elementData)
     frame.sourceProgress:SetText(string.format("%d/%d", owned, decorCount))
     local progressComplete = owned == decorCount and decorCount > 0
@@ -183,10 +167,6 @@ function DropsTab:GetVisibleSourceElement(sourceData, category, filter, searchTe
     return nil
 end
 
---------------------------------------------------------------------------------
--- Event Handlers
---------------------------------------------------------------------------------
-
 DropsTab:RegisterTabVisibility("DROPS")
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
@@ -200,4 +180,4 @@ DropsTab:RegisterOwnershipRefresh(function() DropsTab:RefreshDisplay() end)
 
 addon.MainFrame:RegisterContentAreaInitializer("DropsTab", "DROPS", function(contentArea)
     DropsTab:Create(contentArea)
-end)
+end)

@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -1586,7 +1585,7 @@ addonTable.Designer.WidgetsConfig = {
           {
             label = addonTable.Locales.LIMIT_TO,
             kind = "slider",
-            min = 1, max = 30,
+            min = 1, max = 10,
             valuePattern = addonTable.Locales.X_AURAS,
             setter = function(details, value)
               details.limit = value
@@ -2416,4 +2415,4 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       end,
     },
   }
-}
+}

@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 637
+    local version = 639
     local minVersion = 1.0
 
     local function InitDB()
@@ -275,18 +275,17 @@
         content:SetEnabled(false)
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
-        content:SetText([[|cff19CCF9[2026年12月18日更新内容][637版]：|r
-1.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7.3
-2.Cell团队框架(Cell)升级到335_MiliUI
-3.冷却管理器(Coolinator)升级到200
-4.全职业天赋汇总(MurlokExport) 升级到20261218.035208
-5.大米路线规划(MythicDungeonTools)升级到6.3.38
-6.任务导航线(WaypointUI)升级到1.7.7
-7.老农工具箱(LNui)升级到20261216
-8.库文件(!!!Libs)升级到20261216
-9.背包增强插件(Baganator)升级到875
-10.家宅装饰清单(HousingCodex)升级到3.9.0
-11.SUF头像增强(ShadowedUnitFrames)升级到4.6.18
+        content:SetText([[|cff19CCF9[2026年12月20日更新内容][639版]：|r
+1.背包增强插件(Baganator)升级到876
+2.Cell团队框架(Cell)升级到337_MiliUI
+3.家宅装饰清单(HousingCodex)升级到3.9.1
+4.技能栏保存(Myslot)升级到6.3.4
+5.姓名板助手(Platynator)升级到557
+6.背包物品同步(Syndicator)升级到296
+7.SUF头像增强(ShadowedUnitFrames)升级到4.6.18
+8.全职业天赋汇总(MurlokExport) 升级到20261220.033511
+9.智能快捷按钮(LiteBuff)升级到20261220
+10.进一步对部分插件进行优化
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
         -- lnui: 原来正文高度直接取滚动区高度，滚动条没有余量，第 8 条以后的更新内容滚不出来；这里按真实文字高度重算

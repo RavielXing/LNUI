@@ -12,7 +12,6 @@ local ScrollContainerBaseMixin = UIKit_Primitives_ScrollBase.Mixin
 local MouseWheelHandler = UIKit_Primitives_ScrollBase.MouseWheelHandler
 local UpdateContentExtentEvents = UIKit_Primitives_ScrollBase.UpdateContentExtentEvents
 
-
 local LazyScrollContainerPoolingMixin = {}
 
 function LazyScrollContainerPoolingMixin:InitLazyScrollContainerPooling()
@@ -302,7 +301,6 @@ function LazyScrollContainerPoolingMixin:UpdateScrolling()
     UpdateContentExtentEvents(self)
 end
 
-
 local LazyScrollContainerMixin = {}
 
 function LazyScrollContainerMixin:CustomFitContent()
@@ -313,7 +311,6 @@ end
 function LazyScrollContainerMixin:OnSmoothScrollUpdate()
     self:UpdateScrolling()
 end
-
 
 local LazyScrollContainerContentMixin = {}
 
@@ -329,7 +326,6 @@ function LazyScrollContainerContentMixin:CustomFitContent()
         self:SetWidth(parent:GetPoolingContentWidth())
     end
 end
-
 
 function UIKit_Primitives_LazyScrollContainer.New(name, parent)
     name = name or "undefined"

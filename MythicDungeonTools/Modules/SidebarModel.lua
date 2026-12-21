@@ -1,87 +1,16 @@
 local _, MDT = ...
 local UI = MDT.UI
 
----Pure sidebar state. No frames, no db reads; scripts/test_kit.lua loads it with a stub MDT.
----@class MDT.SidebarModel
 local Model = {}
 MDT.SidebarModel = Model
 
 local MAX_PORTRAITS = 7
 
----Everything Build needs, gathered by MDT:SidebarContext() in Sidebar.lua, the impure edge.
----@class MDT.SidebarContext
----@field enemies table<integer, table> enemies of the current dungeon
----@field totalForces integer
----@field level integer
----@field useForcesCount boolean
----@field preciseForcesPercent boolean percentages with two decimal places instead of one
----@field showHealth boolean
----@field healthOf fun(enemy: table): number enemy health at the current level
----@field formatHealth fun(health: number): string
----@field pullColor fun(index: integer): number, number, number
----@field authorColor fun(createdBy: table?): MDT.UI.RGBA? class color of a route author
----@field player {name: string, realm: string}?
----@field presets table[] every preset of the current dungeon, including the <New Preset> entry
----@field presetIdx integer
----@field customRouteOrder boolean routes were reordered by hand, so the list keeps the saved order
----@field liveActive boolean
----@field livePresetUID string?
----@field inGroup boolean
----@field busy boolean a transmission is in progress
-
----@class MDT.SidebarPortrait
----@field enemyIdx integer
----@field cloneIdx integer the lowest of its clones in the pull, which the enemy card shows
----@field npcId integer
----@field displayId integer?
----@field quantity integer
----@field count integer forces per clone
----@field name string
----@field level integer?
----@field creatureType string?
----@field baseHealth number?
----@field ignoreFortified boolean?
----@field isBoss boolean
-
----@class MDT.SidebarPullItem : MDT.UI.ListItem
----@field index integer
----@field color MDT.UI.RGBA
----@field portraits MDT.SidebarPortrait[]
----@field isBoss boolean
----@field forces integer
----@field cumulative integer
----@field pullText string "+8.8%" or "+64", empty for a pull with no forces
----@field cumulativeText string "45.2%" or "329"
----@field healthText string? only with Show pull health on
----@field health number health of every enemy in the pull at the current level
----@field baseHealth number health of every enemy in the pull before level scaling, as efficiency scores use it
----@field completes boolean? the pull where the running total first reaches 100% (only when more pulls follow)
-
----@class MDT.SidebarHeader
----@field author string?
----@field authorColor MDT.UI.RGBA?
----@field route string
----@field isLiveRoute boolean
----@field level integer
----@field forces {current: integer, max: integer, text: string, tone: MDT.UI.ColorToken}
----@field actions {canDelete: boolean, canShare: boolean, canLive: boolean, shareBlocked: MDT.SidebarBlock?, liveBlocked: MDT.SidebarBlock?, liveActive: boolean, livePresetIdx: integer?, canSetLive: boolean, canReturnToLive: boolean}
-
----Why Share or Live is disabled: not in a group, a route is still being sent, or a live session already syncs changes.
----@alias MDT.SidebarBlock "noGroup"|"busy"|"live"
-
----@param value number
----@param total number
----@param precise boolean? two decimal places instead of one
----@return string
 function Model.FormatPercent(value, total, precise)
   local percent = total > 0 and value / total * 100 or 0
   return string.format(precise and "%.2f%%" or "%.1f%%", percent)
 end
 
----The progress bar's old coloring rule: red only when over by more than 8 forces at 102% or more.
----@param current number
----@param max number
----@return MDT.UI.ColorToken
 function Model.ForcesTone(current, max)
   local percent = max > 0 and current / max * 100 or 0
   if percent >= 102 and current - max > 8 then return "warn" end
@@ -89,18 +18,11 @@ function Model.ForcesTone(current, max)
   return "text.normal"
 end
 
----@param current number
----@param max number
----@return string
 function Model.FormatForcesTotal(current, max)
   local percent = max > 0 and current / max * 100 or 0
   return string.format("%d/%d (%.2f%%)", current, max, percent)
 end
 
----Groups the clones of one pull by (enemy, forces per clone), the way the old pull button did.
----@param pull table
----@param ctx MDT.SidebarContext
----@return integer forces, MDT.SidebarPortrait[] portraits, boolean isBoss, number health, number baseHealth
 function Model.SummarizePull(pull, ctx)
   local forces, health, baseHealth, isBoss = 0, 0, 0, false
   local portraits, byKey = {}, {}
@@ -140,24 +62,6 @@ function Model.SummarizePull(pull, ctx)
   return forces, portraits, isBoss, health, baseHealth
 end
 
----@class MDT.PullInterrupt
----@field spellId integer
----@field casters integer how many of the pull's enemies cast it
-
----@class MDT.PullCaster
----@field enemyIdx integer
----@field name string
----@field displayId integer?
----@field iconTexture (string|number)? a portrait some enemies have in place of a creature display
----@field count integer how many of the pull's enemies the entry stands for
----@field cloneIdx integer? the enemy's number, when the entry stands for one enemy that is not a boss
----@field spellIds integer[] its interruptible spells
-
----The pull's enemies that cast interruptible spells, as the pull card lists them: enemies of a kind with one such spell
----share an entry, an enemy with several gets an entry of its own. Entries standing for the most enemies come first.
----@param pull table
----@param enemies table<integer, table> enemies of the current dungeon
----@return MDT.PullCaster[]
 function Model.PullCasters(pull, enemies)
   local casters = {}
   for enemyIdx, clones in pairs(pull) do
@@ -195,10 +99,6 @@ function Model.PullCasters(pull, enemies)
   return casters
 end
 
----The interruptible spells a pull's enemies cast, each with how many of them cast it; the most cast first.
----@param pull table
----@param enemies table<integer, table> enemies of the current dungeon
----@return MDT.PullInterrupt[]
 function Model.PullInterrupts(pull, enemies)
   local casters = {}
   for _, caster in ipairs(Model.PullCasters(pull, enemies)) do
@@ -213,9 +113,6 @@ function Model.PullInterrupts(pull, enemies)
   return list
 end
 
----Index of the live route in the current dungeon, or nil without a live session there.
----@param ctx MDT.SidebarContext
----@return integer?
 function Model.LivePresetIdx(ctx)
   if not ctx.liveActive or not ctx.livePresetUID then return nil end
   for idx, preset in ipairs(ctx.presets) do
@@ -223,11 +120,6 @@ function Model.LivePresetIdx(ctx)
   end
 end
 
----One item per pull with its forces, running total, health and portraits. The pull rows and the map's pull labels
----both show these.
----@param pulls table[]
----@param ctx MDT.SidebarContext
----@return MDT.SidebarPullItem[] items, integer cumulative forces of every pull
 function Model.PullItems(pulls, ctx)
   local total = ctx.totalForces
   local items = {}
@@ -257,13 +149,10 @@ function Model.PullItems(pulls, ctx)
   return items, cumulative
 end
 
----@param preset table
----@param ctx MDT.SidebarContext
----@return {header: MDT.SidebarHeader, items: MDT.UI.ListItem[]}
 function Model.Build(preset, ctx)
   local total = ctx.totalForces
   local pullItems, cumulative = Model.PullItems(preset.value.pulls, ctx)
-  local items = pullItems --[[@as MDT.UI.ListItem[] ]]
+  local items = pullItems
   items[#items + 1] = { kind = "newPull", key = "new" }
 
   local isLiveRoute = ctx.liveActive and preset.uid ~= nil and preset.uid == ctx.livePresetUID
@@ -295,12 +184,6 @@ function Model.Build(preset, ctx)
   return { header = header, items = items }
 end
 
----Moves the pulls with the given indices, in their current order, so the block starts at `slot` (insert-before, 1..n+1).
----Same result as the old pull button's drop for a single row and for a sorted multi-selection.
----@param pulls table[]
----@param indices integer[]
----@param slot integer
----@return table[] newPulls, integer[] newSelection, boolean changed
 function Model.MovePulls(pulls, indices, slot)
   local order = {}
   for i = 1, #pulls do order[i] = i end
@@ -322,12 +205,6 @@ local function contains(list, value)
   return false
 end
 
----Removes the selected pulls in ascending order and never the last remaining pull.
----Returns the index to select afterwards: the nearest unselected pull at or above the anchor, else below, else 1.
----@param pulls table[]
----@param selection integer[]
----@param anchor integer
----@return table[] remaining, integer nextPull
 function Model.DeletePulls(pulls, selection, anchor)
   local keep
   for index = anchor, 1, -1 do
@@ -351,28 +228,6 @@ function Model.DeletePulls(pulls, selection, anchor)
   return remaining, math.max(1, math.min(nextPull, #remaining))
 end
 
----@class MDT.PullMenuContext
----@field index integer right-clicked pull
----@field maxPulls integer
----@field selection integer[]
-
----@class MDT.PullActions
----@field moveUp fun(index: integer)
----@field moveDown fun(index: integer)
----@field insertBefore fun(index: integer)
----@field insertAfter fun(index: integer)
----@field mergeUp fun(index: integer)
----@field mergeDown fun(index: integer)
----@field merge fun(selection: integer[], into: integer)
----@field clear fun(indices: integer[])
----@field resetPreset fun()
----@field delete fun(indices: integer[], anchor: integer)
-
----The single and multi pull context menus of the old pull button, as data. Items that do not apply are false, which MenuModel drops.
----@param ctx MDT.PullMenuContext
----@param actions MDT.PullActions
----@param L table
----@return MDT.UI.MenuItem[]
 function Model.PullMenuItems(ctx, actions, L)
   local index, maxPulls = ctx.index, ctx.maxPulls
   local selection = ctx.selection
@@ -402,39 +257,10 @@ function Model.PullMenuItems(ctx, actions, L)
   }
 end
 
----@class MDT.RouteActions
----@field new fun()
----@field duplicate fun()
----@field rename fun()
----@field import fun()
----@field export fun()
----@field share fun()
----@field toggleLive fun()
----@field setLive fun()
----@field returnToLive fun()
----@field delete fun()
-
----@class MDT.RouteEntry
----@field idx integer
----@field name string
----@field author string?
----@field authorColor MDT.UI.RGBA?
----@field level integer
----@field isCurrent boolean
----@field isLive boolean
-
----Whether `createdBy` names the player. Routes without an author are not anyone's.
----@param createdBy table?
----@param player {name: string, realm: string}?
----@return boolean
 function Model.IsAuthoredBy(createdBy, player)
   return type(createdBy) == "table" and player ~= nil and createdBy.name == player.name and createdBy.realm == player.realm
 end
 
----Routes of the current dungeon: the live route, and the rest. The rest are yours, then everyone else's, until they
----are reordered by hand; then they keep their saved order. The <New Preset> entry (value == 0) never appears.
----@param ctx MDT.SidebarContext
----@return {live: MDT.RouteEntry[], routes: MDT.RouteEntry[]}
 function Model.RouteGroups(ctx)
   local groups = { live = {}, routes = {} }
   local others = {}
@@ -447,7 +273,7 @@ function Model.RouteGroups(ctx)
         isCurrent = idx == ctx.presetIdx,
         isLive = ctx.liveActive and preset.uid ~= nil and preset.uid == ctx.livePresetUID,
       }
-      -- The default route counts as yours, so it stays first.
+
       local mine = ctx.customRouteOrder or idx == 1 or not createdBy or Model.IsAuthoredBy(createdBy, ctx.player)
       local group = entry.isLive and groups.live or mine and groups.routes or others
       group[#group + 1] = entry
@@ -457,24 +283,8 @@ function Model.RouteGroups(ctx)
   return groups
 end
 
----@class MDT.SidebarRouteItem : MDT.UI.ListItem
----@field idx integer
----@field name string
----@field author string?
----@field authorColor MDT.UI.RGBA?
----@field isCurrent boolean
----@field isLive boolean
----@field dragGroup "routes"?
-
----The default route stays first; it is the one route that can't be deleted.
----@param entry MDT.RouteEntry
 local function canMove(entry) return entry.idx ~= 1 end
 
----One flat list: the live route, then the rest. `query` matches name or author, case-insensitive. Unfiltered, every
----route but the live and the default one can be dragged anywhere among the others.
----@param groups {live: MDT.RouteEntry[], routes: MDT.RouteEntry[]}
----@param query string?
----@return MDT.SidebarRouteItem[]
 function Model.RouteListItems(groups, query)
   local needle = query and query:lower() or ""
   local items = {}
@@ -499,4 +309,4 @@ function Model.RouteListItems(groups, query)
     end
   end
   return items
-end
+end

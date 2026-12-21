@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.ItemViewCommon.LinkGamepadGrid(grid, maxRows, maxCols, upButton, bottomLeftButtons, bottomRightCallback)

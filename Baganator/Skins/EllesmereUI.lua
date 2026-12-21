@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local addonName = ...
 
@@ -21,7 +20,7 @@ local skinners = {
     frame.QuestMarker:SetAtlas("Crosshair_Quest_64")
     frame.QuestMarker:SetPoint("BOTTOMLEFT", -3, 2)
     frame.QuestMarker:Hide()
-    S.Button(frame, {"icon", "IconBorder", "ProfessionQualityOverlay", "IconOverlay", "searchOverlay", "ItemContextOverlay", "QuestMarker"})
+    S.Button(frame, {"icon", "IconBorder", "ProfessionQualityOverlay", "IconOverlay", "searchOverlay", "ItemContextOverlay", "QuestMarker", "SlotLock"})
     if frame.icon:GetMaskTexture(1) then
       frame.icon:RemoveMaskTexture(frame.icon:GetMaskTexture(1))
     end
@@ -43,7 +42,7 @@ local skinners = {
         frame.QuestMarker:Hide()
         if questTexture:IsShown() then
           local textureID = questTexture:GetTexture()
-          if textureID == 368362 then -- quest border only
+          if textureID == 368362 then
             frame.QuestMarker:Show()
           end
           frame.IconBorder:SetVertexColor(1, 0.82, 0)
@@ -159,4 +158,4 @@ end
 
 if addonTable.Skins.IsAddOnLoading("EllesmereUI") then
   addonTable.Skins.RegisterSkin("Ellesmere UI", "ellesmereui", LoadSkin, SkinFrame, SetConstants, {}, true)
-end
+end

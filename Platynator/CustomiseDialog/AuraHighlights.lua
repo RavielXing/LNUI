@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb)
@@ -332,4 +331,4 @@ function addonTable.CustomiseDialog.GetAuraHighlights(parent)
   end)
 
   return container
-end
+end

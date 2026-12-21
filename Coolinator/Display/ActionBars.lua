@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -168,7 +167,7 @@ function addonTable.Display.ActionBarsMixin:UpdateSlots()
   end
   local associations = specAssociations[assignments[specID]]
 
-  if not associations then -- spec change
+  if not associations then
     return
   end
 

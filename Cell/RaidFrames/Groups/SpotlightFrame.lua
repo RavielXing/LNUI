@@ -14,9 +14,7 @@ local UpdateTanks, UpdateHealers, UpdateNames
 local tankUpdateRequired, nameUpdateRequired
 local tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY
 local NONE = strlower(_G.NONE)
--------------------------------------------------
--- spotlightFrame
--------------------------------------------------
+
 local spotlightFrame = CreateFrame("Frame", "CellSpotlightFrame", Cell.frames.mainFrame, "SecureFrameTemplate")
 Cell.frames.spotlightFrame = spotlightFrame
 
@@ -31,7 +29,6 @@ hoverFrame:SetPoint("TOP", anchorFrame, 0, 1)
 hoverFrame:SetPoint("BOTTOM", anchorFrame, 0, -1)
 hoverFrame:SetPoint("LEFT", anchorFrame, -1, 0)
 hoverFrame:SetPoint("RIGHT", anchorFrame, 1, 0)
--- Cell.StylizeFrame(hoverFrame, {1,0,0,0.3}, {0,0,0,0})
 
 A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
 
@@ -82,9 +79,6 @@ config:HookScript("OnLeave", function()
     CellTooltip:Hide()
 end)
 
--------------------------------------------------
--- target frame: drag and set
--------------------------------------------------
 local targetFrame = Cell.CreateFrame(nil, spotlightFrame, 50, 20)
 targetFrame.label = targetFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 targetFrame.label:SetPoint("CENTER")
@@ -105,9 +99,6 @@ function targetFrame:StopMoving()
     targetFrame:ClearAllPoints()
 end
 
--------------------------------------------------
--- assignment buttons
--------------------------------------------------
 local function CreateAssignmentButton(index)
     local b = Cell.CreateButton(spotlightFrame, "|cffababab"..NONE, "accent-hover", {20, 20}, false, false, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
     b:GetFontString():SetNonSpaceWrap(true)
@@ -155,14 +146,13 @@ local function CreateAssignmentButton(index)
         end
     end)
 
-    --! drag and set
     b:RegisterForDrag("LeftButton", "RightButton")
     b:SetScript("OnDragStart", function(self, button)
         if InCombatLockdown() then return end
 
         menu:Hide()
         targetFrame:StartMoving()
-        -- color, N, frequency, length, thickness
+
         LCG.PixelGlow_Start(b, Cell.GetAccentColorTable(), 9, 0.25, 8, 2)
 
         if button == "LeftButton" then
@@ -191,10 +181,10 @@ local function CreateAssignmentButton(index)
             f = F.GetUnitButtonByGUID(UnitGUID("mouseover") or "")
         end
 
-        if not f then return end -- cursor outside wow window
+        if not f then return end
 
         local unitId
-        if f.states and f.states.displayedUnit then -- Cell
+        if f.states and f.states.displayedUnit then
             unitId = f.states.displayedUnit
         elseif f.unit then
             unitId = f.unit
@@ -214,9 +204,6 @@ local function CreateAssignmentButton(index)
     return b
 end
 
--------------------------------------------------
--- placeholders
--------------------------------------------------
 local function CreatePlaceHolder(index)
     local placeholder = CreateFrame("Frame", "CellSpotlightFramePlaceholder"..index, spotlightFrame, "BackdropTemplate")
     placeholder:Hide()
@@ -231,28 +218,21 @@ local function CreatePlaceHolder(index)
     return placeholder
 end
 
--------------------------------------------------
--- unitbuttons
--------------------------------------------------
 local wrapFrame = CreateFrame("Frame", "CellSpotlightWrapFrame", nil, "SecureHandlerBaseTemplate")
 
 for i = 1, 15 do
-    -- placeholder
+
     placeholders[i] = CreatePlaceHolder(i)
 
-    -- assignment button
     assignmentButtons[i] = CreateAssignmentButton(i)
     assignmentButtons[i]:SetAllPoints(placeholders[i])
     SecureHandlerSetFrameRef(config, "assignment"..i, assignmentButtons[i])
 
-    -- unit button
     local b = CreateFrame("Button", "CellSpotlightFrameUnitButton"..i, spotlightFrame, "CellUnitButtonTemplate")
     Cell.unitButtons.spotlight[i] = b
-    -- b.type = "spotlight" -- layout setup
-    -- b:SetAttribute("unit", "player")
-    -- RegisterUnitWatch(b)
+
     b:SetAllPoints(placeholders[i])
-    b.isSpotlight = true --! NOTE: prevent overwrite Cell.vars.guids and Cell.vars.names
+    b.isSpotlight = true
 
     --! 天杀的 Secure Codes
     SecureHandlerSetFrameRef(b, "placeholder", placeholders[i])
@@ -281,35 +261,24 @@ for i = 1, 15 do
     end)
 end
 
--------------------------------------------------
--- menu
--------------------------------------------------
 menu = CreateFrame("Frame", "CellSpotlightAssignmentMenu", spotlightFrame, "BackdropTemplate,SecureHandlerAttributeTemplate,SecureHandlerShowHideTemplate")
 menu:SetFrameStrata("FULLSCREEN_DIALOG")
 menu:SetToplevel(true)
 menu:SetClampedToScreen(true)
 menu:Hide()
 
---! assignmentBtn -> spotlightButton
 for i = 1, 15 do
-    -- assignmentBtn -> menu
+
     SecureHandlerSetFrameRef(assignmentButtons[i], "menu", menu)
-    -- menu -> spotlightButton
+
     SecureHandlerSetFrameRef(menu, "spotlight"..i, Cell.unitButtons.spotlight[i])
-    -- menu -> assignmentBtn
+
     SecureHandlerSetFrameRef(menu, "assignment"..i, assignmentButtons[i])
 end
 
--- hide
 SecureHandlerSetFrameRef(menu, "config", config)
 SecureHandlerSetFrameRef(config, "menu", menu)
--- menu:SetAttribute("_onhide", [[
---     for i = 1, 15 do
---         self:GetFrameRef("assignment"..i):Hide()
---     end
--- ]])
 
--- menu items
 target = Cell.CreateButton(menu, L["Target"], "transparent-accent", {20, 20}, true, false, nil, nil, "SecureHandlerAttributeTemplate,SecureHandlerClickTemplate")
 P.Point(target, "TOPLEFT", menu, "TOPLEFT", 1, -1)
 P.Point(target, "RIGHT", menu, "RIGHT", -1, 0)
@@ -427,7 +396,7 @@ function unitname:SetUnit(index, target)
         local previous = names[name]
         names[name] = index
 
-        if previous and previous ~= index then -- exists, remove previous
+        if previous and previous ~= index then
             Cell.unitButtons.spotlight[previous]:SetAttribute("unit", nil)
             assignmentButtons[previous]:SetText("|cffababab"..NONE)
             menu:Save(previous, nil)
@@ -569,13 +538,9 @@ clear:SetAttribute("_onclick", [[
     menu:CallMethod("Save", index, nil)
 ]])
 
--------------------------------------------------
--- functions
--------------------------------------------------
 UpdateTanks = function()
     if not tankUpdateRequired then return end
 
-    -- search for tanks
     local units = {}
     for unit in F.IterateGroupMembers() do
         if UnitGroupRolesAssigned(unit) == "TANK" then
@@ -583,7 +548,6 @@ UpdateTanks = function()
         end
     end
 
-    -- assign
     local n = 1
     for index = 1, 15 do
         if InCombatLockdown() then
@@ -607,7 +571,6 @@ end
 UpdateHealers = function()
     if not healerUpdateRequired then return end
 
-    -- search for healers
     local units = {}
     for unit in F.IterateGroupMembers() do
         if UnitGroupRolesAssigned(unit) == "HEALER" then
@@ -615,7 +578,6 @@ UpdateHealers = function()
         end
     end
 
-    -- assign
     local n = 1
     for index = 1, 15 do
         if InCombatLockdown() then
@@ -639,7 +601,6 @@ end
 UpdateNames = function()
     if not nameUpdateRequired then return end
 
-    -- search for names
     local found = {}
     for unit in F.IterateGroupMembers() do
         if InCombatLockdown() then
@@ -653,7 +614,6 @@ UpdateNames = function()
         end
     end
 
-    -- hide not found
     for name, index in pairs(names) do
         if InCombatLockdown() then
             nameUpdateRequired = true
@@ -710,7 +670,6 @@ end)
 function menu:Save(index, unit)
     Cell.vars.currentLayoutTable["spotlight"]["units"][index] = unit
 
-    -- clear
     if unit ~= "tank" then
         tanks[index] = nil
     end
@@ -724,7 +683,6 @@ function menu:Save(index, unit)
     end
 end
 
--- update width to show full text
 local dumbFS1 = menu:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 dumbFS1:SetText(L["Target of Target"])
 local dumbFS2 = menu:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -742,9 +700,6 @@ function menu:UpdatePixelPerfect()
     clear:UpdatePixelPerfect()
 end
 
--------------------------------------------------
--- callbacks
--------------------------------------------------
 local function UpdatePosition()
     local layout = Cell.vars.currentLayoutTable
 
@@ -756,7 +711,7 @@ local function UpdatePosition()
     end
 
     spotlightFrame:ClearAllPoints()
-    -- NOTE: detach from spotlightPreviewAnchor
+
     P.LoadPosition(anchorFrame, layout["spotlight"]["position"])
 
     if CellDB["general"]["menuPosition"] == "top_bottom" then
@@ -775,7 +730,7 @@ local function UpdatePosition()
             spotlightFrame:SetPoint("TOPRIGHT", anchorFrame, "BOTTOMRIGHT", 0, -4)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "TOPRIGHT", 0, 3
         end
-    else -- left_right
+    else
         P.Size(anchorFrame, 10, 20)
 
         if anchor == "BOTTOMLEFT" then
@@ -818,14 +773,13 @@ end
 Cell.RegisterCallback("UpdateMenu", "SpotlightFrame_UpdateMenu", UpdateMenu)
 
 local function UpdateLayout(layout, which)
-    -- visibility
+
     if Cell.vars.isHidden then
         spotlightFrame:Hide()
         menu:Hide()
         return
     end
 
-    -- update
     layout = Cell.vars.currentLayoutTable
 
     if not which or strfind(which, "size$") then
@@ -857,7 +811,6 @@ local function UpdateLayout(layout, which)
             spacingY = layout["spotlight"]["spacingY"]
         end
 
-        -- anchors
         local point, anchorPoint, groupPoint, unitSpacingX, unitSpacingY
         local menuAnchorPoint, menuX, menuY
 
@@ -955,7 +908,6 @@ local function UpdateLayout(layout, which)
         UpdatePosition()
     end
 
-    -- NOTE: SetOrientation BEFORE SetPowerSize
     if not which or which == "barOrientation" then
         for _, b in pairs(Cell.unitButtons.spotlight) do
             B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
@@ -986,16 +938,16 @@ local function UpdateLayout(layout, which)
                 Cell.unitButtons.spotlight[i]:SetAttribute("updateOnTargetChanged", nil)
                 Cell.unitButtons.spotlight[i]:SetAttribute("specialUnit", nil)
 
-                if unit == "tank" then -- tank
+                if unit == "tank" then 
                     tanks[i] = true
                     Cell.unitButtons.spotlight[i]:SetAttribute("specialUnit", "tank")
-                elseif unit == "healer" then -- healer
+                elseif unit == "healer" then 
                     healers[i] = true
                     Cell.unitButtons.spotlight[i]:SetAttribute("specialUnit", "healer")
-                elseif unit and strfind(unit, "^:") then -- name
+                elseif unit and strfind(unit, "^:") then 
                     unit = strsub(unit, 2)
                     names[unit] = i
-                else -- unitid
+                else
                     Cell.unitButtons.spotlight[i]:SetAttribute("unit", unit)
                     if unit and strfind(unit, "^.+target$") then
                         Cell.unitButtons.spotlight[i]:SetAttribute("refreshOnUpdate", true)
@@ -1027,10 +979,9 @@ local function UpdateLayout(layout, which)
         end
     end
 
-    -- load position
     if not P.LoadPosition(anchorFrame, layout["spotlight"]["position"]) then
         P.ClearPoints(anchorFrame)
-        -- no position, use default
+
         anchorFrame:SetPoint("TOPLEFT", CellParent, "CENTER")
     end
 end

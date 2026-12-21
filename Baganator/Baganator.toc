@@ -7,12 +7,12 @@
 ## Category: 物品装备
 ## Category-zhCN: 物品装备
 ## Category-zhTW: 物品裝備
-## Version: 875
+## Version: 876
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## PrivateSavedVariables: 1
 ## SavedVariables: BAGANATOR_CONFIG
-## SavedVariablesPerCharacter: BAGANATOR_CURRENT_PROFILE
+## SavedVariablesPerCharacter: BAGANATOR_CURRENT_PROFILE, BAGANATOR_LOCKED_SLOTS
 ## AddonCompartmentFunc: Baganator_AddonCompartmentCallback
 
 Locales.lua
@@ -94,6 +94,7 @@ ItemViewCommon\AnchorSetter.lua
 ItemViewCommon\ShowBlizzardBagPreferences.lua
 ItemViewCommon\LinkGamepadGrid.lua
 ItemViewCommon\GamepadMenu.lua
+ItemViewCommon\LockItems.lua
 ItemViewCommon\Initialize.lua
 
 SingleViews\Pools.lua
@@ -179,3 +180,4 @@ Compatibility\ItemLevels.lua
 Compatibility\AuctionValue.lua
 Compatibility\BankType.lua
 Compatibility\Unusable.lua
+Compatibility\ItemLocking.lua

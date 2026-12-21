@@ -15,9 +15,7 @@ local clickCastingTable
 local loaded
 local LoadProfile
 local alwaysTargeting, smartResurrection
--------------------------------------------------
--- changes
--------------------------------------------------
+
 local saveBtn, cancelBtn
 local deleted, changed = {}, {}
 local function CheckChanges()
@@ -36,10 +34,6 @@ local function CheckChanges()
     end
 end
 
--------------------------------------------------
--- db
--------------------------------------------------
--- https://wow.gamepedia.com/SecureActionButtonTemplate
 -- {"shift-type1", "macro", "shift-macrotext1", "/cast [@mouseover] 回春术"}
 
 local slotNames = {
@@ -62,46 +56,24 @@ local slotNames = {
     [17] = _G.INVTYPE_WEAPONOFFHAND,
 }
 
--- ============================================================
--- 12.0.7 Click Gate Workaround (target / menu via ungated proxy)
--- In 12.0.7, Blizzard gates "target", "menu", "togglemenu" actions
--- on unit buttons when not on default interaction buttons (plain
--- left/right). Modifier+click (Ctrl+Left, Shift+Right, etc.) and
--- non-default buttons (Middle, Button4, Button5, Scroll) silently fail.
--- Workaround: route gated actions through a secure proxy button using
--- the "click" action type (not gated). Credit: EllesmereUI, DandersFrames.
--- ============================================================
-
--- Lazily create the per-frame proxy button (out of combat only).
--- useparent-unit makes the proxy inherit the frame's real unit token.
--- Register for both AnyDown and AnyUp to match frame's click direction
--- (frames use AnyDown when click casting is enabled, proxy needs both).
 local function EnsureClickProxy(frame)
     if frame.cellClickProxy then return frame.cellClickProxy end
     if InCombatLockdown() then return nil end
     local proxy = CreateFrame("Button", nil, frame, "SecureActionButtonTemplate")
-    -- The proxy becomes the unit menu's ownerFrame. In gamepad UI mode Blizzard
-    -- anchors the menu to ownerFrame instead of the cursor (Blizzard_Menu
-    -- OpenContextMenu -> FrameUtil.GetScreenQuadrant). Without anchors GetCenter()
-    -- is nil, that errors, and the menu never shows.
+
     proxy:SetAllPoints(frame)
-    proxy:RegisterForClicks("AnyDown", "AnyUp")    -- match frame's click direction
-    proxy:EnableMouse(false)                       -- only clicked programmatically (it covers the whole frame)
+    proxy:RegisterForClicks("AnyDown", "AnyUp")    
+    proxy:EnableMouse(false)
     proxy:SetAttribute("useparent-unit", true)
     proxy:SetAttribute("useOnKeyDown", false)
     frame.cellClickProxy = proxy
     return proxy
 end
 
--- Route a gated action (target / togglemenu) through the proxy.
--- typeAttr is the action attribute on the frame (e.g. "shift-type2").
--- clickbuttonAttr is its matching clickbutton attribute.
--- The proxy carries the real action under the SAME suffix.
 local function RouteProxyAction(frame, typeAttr, clickbuttonAttr, realAction)
     local proxy = EnsureClickProxy(frame)
     if not proxy then
-        -- In combat the proxy can't be created. Fall back to direct action;
-        -- the whole binding set is reapplied after combat which installs proxy.
+
         frame:SetAttribute(typeAttr, realAction)
         return
     end
@@ -112,8 +84,6 @@ local function RouteProxyAction(frame, typeAttr, clickbuttonAttr, realAction)
     frame.cellProxyRoutes[#frame.cellProxyRoutes + 1] = { typeAttr = typeAttr, clickbuttonAttr = clickbuttonAttr }
 end
 
--- Clear proxy routes from a frame: wipe frame's click/clickbutton attrs
--- and the proxy's action attrs.
 local function ClearProxyRoutes(frame)
     if frame.cellProxyRoutes then
         for _, r in ipairs(frame.cellProxyRoutes) do
@@ -127,48 +97,27 @@ local function ClearProxyRoutes(frame)
     end
 end
 
--- Parse a mouse bind key ("type2", "shift-type2") into modifier + button number.
--- Returns nil for keyboard bindings, which never reach SecureUnitButton_OnClick
--- and so are never gated.
 local function ParseMouseBind(bindKey)
     local modifier, _, key = strmatch(bindKey, "^(.*)type(-*)(.+)$")
     if not modifier then return nil end
     return modifier, tonumber(key)
 end
 
--- Check if a bindKey represents a gated action for target/menu.
 local function IsGatedAction(bindKey, actionType)
     if actionType ~= "target" and actionType ~= "togglemenu" and actionType ~= "menu" then
         return false
     end
     local modifier, buttonNum = ParseMouseBind(bindKey)
-    if not modifier then return false end -- keyboard binding, not gated
+    if not modifier then return false end
 
     if actionType == "target" then
-        -- target keeps the plain-left-click exemption. Routing type1 through the
-        -- proxy would change targeting for every player, and the stock left-click
-        -- interaction binding is the one nobody removes.
+
         return modifier ~= "" or (buttonNum and buttonNum ~= 1)
     end
 
-    -- togglemenu / menu is ALWAYS routed. There is no button-number exemption in
-    -- the gate: Blizzard_FrameXML/SecureTemplates.lua SecureUnitButton_OnClick reads
-    --
-    --     local expectBinding = type == "target" or type == "menu" or type == "togglemenu"
-    --     if expectBinding and bindingType == Enum.ClickBindingType.None then return end
-    --
-    -- where bindingType is C_ClickBindings.GetBindingType(button, modifiers). What
-    -- normally saves plain right-click is that the account still carries the stock
-    -- "open menu" interaction binding on button 2 -- not the button number. Once a
-    -- player edits their Click Bindings and that interaction is gone, plain
-    -- right-click stops opening the unit menu with no error and no clue why.
-    -- SecureActionButton_OnClick (the proxy) has no such gate.
     return true
 end
 
--- local modifiers = {"", "shift-", "ctrl-", "alt-", "ctrl-shift-", "alt-shift-", "alt-ctrl-", "alt-ctrl-shift-"}
--- local modifiersDisplay = {"", "Shift|cff777777+|r", "Ctrl|cff777777+|r", "Alt|cff777777+|r", "Ctrl|cff777777+|rShift|cff777777+|r", "Alt|cff777777+|rShift|cff777777+|r", "Alt|cff777777+|rCtrl|cff777777+|r", "Alt|cff777777+|rCtrl|cff777777+|rShift|cff777777+|r"}
--- local keys = {"Left", "Right", "Middle", "Button4", "Button5", "ScrollUp", "ScrollDown"}
 local mouseKeyIDs = {
     ["Left"] = 1,
     ["Right"] = 2,
@@ -221,8 +170,6 @@ local function GetBindingDisplay(modifier, key)
     return modifier..key
 end
 
--- Normalize modifier string to canonical WoW order: ALT-CTRL-SHIFT
--- Ensures attribute names like "alt-ctrl-clickbutton1" match WoW's expected format
 local function NormalizeModifier(modifier)
     if not modifier or modifier == "" then return "" end
     local parts = {}
@@ -237,14 +184,13 @@ local function NormalizeModifier(modifier)
     return result
 end
 
--- shift-Left -> shift-type1
 local function GetAttributeKey(modifier, bindKey)
     modifier = NormalizeModifier(modifier)
-    if mouseKeyIDs[bindKey] then -- normal mouse button
+    if mouseKeyIDs[bindKey] then
         return modifier.."type"..mouseKeyIDs[bindKey]
-    elseif bindKey == "ScrollUp" or bindKey == "ScrollDown" then -- mouse wheel
+    elseif bindKey == "ScrollUp" or bindKey == "ScrollDown" then 
         return modifier.."type-"..strupper(bindKey)
-    else -- keyboard
+    else
         modifier = string.gsub(modifier, "alt%-", "alt")
         modifier = string.gsub(modifier, "ctrl%-", "ctrl")
         modifier = string.gsub(modifier, "shift%-", "shift")
@@ -266,9 +212,9 @@ local function EncodeDB(modifier, bindKey, bindType, bindAction)
     elseif bindType == "item" then
         attrType = "item"
         attrAction = bindAction
-    else -- general
+    else
         attrType = bindAction
-        -- attrAction = nil
+
     end
 
     if bindKey == "notBound" then
@@ -283,7 +229,7 @@ local function DecodeKeyboard(fullKey)
     fullKey = string.gsub(fullKey, "ctrl", "ctrl-")
     fullKey = string.gsub(fullKey, "shift", "shift-")
     local modifier, key = strmatch(fullKey, "^(.*-)(.+)$")
-    if not modifier then -- no modifier
+    if not modifier then
         modifier = ""
         key = fullKey
     end
@@ -305,7 +251,7 @@ local function DecodeDB(t)
             else
                 modifier, bindKey = DecodeKeyboard(key)
             end
-        else -- normal mouse button
+        else
             bindKey = F.GetIndex(mouseKeyIDs, tonumber(key))
         end
     else
@@ -323,9 +269,6 @@ local function DecodeDB(t)
     return modifier, bindKey, bindType, bindAction
 end
 
--------------------------------------------------
--- mouse wheel & keyboard
--------------------------------------------------
 local wrapFrame = CreateFrame("Frame", "CellWrapFrame", nil, "SecureHandlerStateTemplate")
 wrapFrame:SetAttribute("_onstate-mouseoverstate", [[
     -- print("mouseoverstate", newstate)
@@ -336,10 +279,9 @@ wrapFrame:SetAttribute("_onstate-mouseoverstate", [[
         end
     end
 ]])
---! NOTE: not available for unit far away (different map)
+
 RegisterStateDriver(wrapFrame, "mouseoverstate", "[@mouseover, exists] true; false")
 
---! update togglemenu_nocombat
 wrapFrame:SetAttribute("_onstate-combatstate", [[
     -- print("combatstate", newstate)
     if mouseoverbutton then
@@ -397,7 +339,6 @@ if Cell.isRetail then
             mouseoverbutton = self
         ]])
 
-        --! NOTE: if another frame shows in front of b, _onleave will NOT trigger. Use WrapScript to solve this issue.
         b:SetAttribute("_onleave", [[
             -- print("_onleave")
             self:ClearBindings()
@@ -409,11 +350,6 @@ if Cell.isRetail then
             self:ClearBindings()
             self:Run(self:GetAttribute("snippet"))
         ]])
-
-        -- wrapFrame:WrapScript(b, "OnLeave", [[
-        --     -- print("OnLeave")
-        --     mouseoverbutton = nil
-        -- ]])
 
         b:SetAttribute("_onhide", [[
             self:ClearBindings()
@@ -486,7 +422,6 @@ else
             mouseoverbutton = self
         ]])
 
-        --! NOTE: if another frame shows in front of b, _onleave will NOT trigger. Use WrapScript to solve this issue.
         b:SetAttribute("_onleave", [[
             -- print("_onleave")
             self:ClearBindings()
@@ -498,11 +433,6 @@ else
             self:ClearBindings()
             self:Run(self:GetAttribute("snippet"))
         ]])
-
-        -- wrapFrame:WrapScript(b, "OnLeave", [[
-        --     -- print("OnLeave")
-        --     mouseoverbutton = nil
-        -- ]])
 
         b:SetAttribute("_onhide", [[
             self:ClearBindings()
@@ -518,7 +448,6 @@ else
     end
 end
 
--- FIXME: hope BLZ fix this bug
 local function GetMouseWheelBindKey(fullKey, noTypePrefix)
     local modifier, key = strmatch(fullKey, "^(.*)type%-(.+)$")
     modifier = string.gsub(modifier, "-", "")
@@ -526,7 +455,7 @@ local function GetMouseWheelBindKey(fullKey, noTypePrefix)
     if noTypePrefix then
         return modifier..key
     else
-        return "type-"..modifier..key -- type-ctrlSCROLLUP
+        return "type-"..modifier..key 
     end
 end
 
@@ -536,12 +465,9 @@ function F.GetBindingSnippet()
         if t[1] ~= "notBound" then
             local modifier, key = strmatch(t[1], "^(.*)type%-(.+)$")
             if key then
-                -- if key == "SCROLLUP" then
-                --     bindingClicks[key] = [[self:SetBindingClick(true, "MOUSEWHEELUP", self, "SCROLLUP")]]
-                -- elseif key == "SCROLLDOWN" then
-                --     bindingClicks[key] = [[self:SetBindingClick(true, "MOUSEWHEELDOWN", self, "SCROLLDOWN")]]
+
                 if key == "SCROLLUP" or key == "SCROLLDOWN" then
-                    key = GetMouseWheelBindKey(t[1], true) -- ctrlSCROLLUP
+                    key = GetMouseWheelBindKey(t[1], true)
                     if not bindingClicks[key] then
                         local m, k = DecodeKeyboard(key)
                         k = k == "SCROLLUP" and "MOUSEWHEELUP" or "MOUSEWHEELDOWN"
@@ -549,7 +475,7 @@ function F.GetBindingSnippet()
                     end
                 elseif not bindingClicks[key] then
                     local m, k = DecodeKeyboard(key)
-                    -- override keyboard to click
+
                     if k == [[\]] then
                         key = key:gsub([[\]], [[\\]])
                         bindingClicks[key] = [[self:SetBindingClick(true, "]]..strupper(m)..[[\\", self, "]]..key..[[")]]
@@ -571,13 +497,10 @@ function F.GetBindingSnippet()
     return snippet
 end
 
--------------------------------------------------
--- update click-castings
--------------------------------------------------
 local previousClickCastings
 local function ClearClickCastings(b)
     if not previousClickCastings then return end
-    -- Clear proxy routes first (for 12.0.7 click gate workaround)
+
     ClearProxyRoutes(b)
     b:SetAttribute("cell", nil)
     b:SetAttribute("menu", nil)
@@ -597,22 +520,13 @@ local function ClearClickCastings(b)
         b:SetAttribute(attr, nil)
         attr = string.gsub(bindKey, "type", "item")
         b:SetAttribute(attr, nil)
-        -- Also clear clickbutton attributes (for proxy routes)
+
         local clickbuttonAttr = string.gsub(bindKey, "type", "clickbutton")
         b:SetAttribute(clickbuttonAttr, nil)
-        -- attr = string.gsub(bindKey, "type", "click")
-        -- b:SetAttribute(attr, nil)
-        -- if t[2] == "spell" then
-        --     local attr = string.gsub(bindKey, "type", "spell")
-        --     b:SetAttribute(attr, nil)
-        -- elseif t[2] == "macro" then
-        --     local attr = string.gsub(bindKey, "type", "macrotext")
-        --     b:SetAttribute(attr, nil)
-        -- end
+
     end
 end
 
---! store attribute keys, update them in _onenter
 --! NOTE: 尝试用于修复距离过远目标的点击施法问题，但没有卵用，确认是游戏问题。
 --! NOTE: 当目标为敌对时，@范围内/距离稍微超出一点儿的 > 自动自我施法的优先级 > @距离过远的
 local function UpdatePlaceholder(b, attr)
@@ -623,21 +537,6 @@ local function UpdatePlaceholder(b, attr)
     end
 end
 
--- do
---     print(C_SpellBook.GetSpellBookItemName(FindSpellBookSlotBySpellID(428332), Enum.SpellBookSpellBank.Player))
---     local f = CreateFrame("Frame")
---     f:RegisterEvent("SPELLS_CHANGED")
---     f:SetScript("OnEvent", function()
---         f:UnregisterAllEvents()
---         local pw = Spell:CreateFromSpellID(428332)
---         pw:ContinueOnSpellLoad(function()
---               local name = pw:GetSpellName()
---               local sub = pw:GetSpellSubtext()
---               print(name, sub)
---         end)
---     end)
--- end
-
 local function ApplyClickCastings(b)
     for i, t in pairs(clickCastingTable) do
         local bindKey = t[1]
@@ -645,54 +544,37 @@ local function ApplyClickCastings(b)
             bindKey = GetMouseWheelBindKey(t[1])
         end
 
-        -- Helper to set attribute via proxy if gated, otherwise direct
         local function SetActionAttr(bindKey, actionType, actionValue)
-            -- "menu" is an alias for togglemenu in SecureActionButtonTemplate
+
             local realAction = actionType
             if actionType == "menu" then realAction = "togglemenu" end
 
-            -- Check if this action is gated for this bindKey
             if IsGatedAction(bindKey, realAction) then
-                -- Gated: route through proxy
+
                 local typeAttr = bindKey
                 local clickbuttonAttr = string.gsub(bindKey, "type", "clickbutton")
                 RouteProxyAction(b, typeAttr, clickbuttonAttr, realAction)
             else
-                -- Not gated: set directly
+
                 b:SetAttribute(bindKey, realAction)
             end
         end
 
         if t[2] == "togglemenu_nocombat" then
-            -- togglemenu_nocombat sets the "menu" attribute to the bindKey; the
-            -- "not in combat" half comes from the secure snippets above, which write
-            -- that attribute at runtime as combat starts/ends: nil in combat, and
-            -- "menuaction" (or a raw togglemenu) out of it.
-            -- fix from MiliUI: every mouse bind now takes the proxy route, plain
-            -- right-click included. The snippets restore "click" (-> the proxy, which
-            -- has no click-binding gate) instead of a raw togglemenu, so the option
-            -- keeps its "not in combat" meaning AND survives a player whose Click
-            -- Bindings lost the stock "open menu" interaction (see IsGatedAction).
-            -- Modified binds used to be routed as a plain menu that also opened in
-            -- combat; they now share the same gate.
+
             local proxy = ParseMouseBind(bindKey) and EnsureClickProxy(b)
             if proxy then
                 local clickbuttonAttr = string.gsub(bindKey, "type", "clickbutton")
                 RouteProxyAction(b, bindKey, clickbuttonAttr, "togglemenu")
                 b:SetAttribute("menuaction", "click")
             else
-                -- keyboard bind (never gated), or no proxy yet: the old direct action
+
                 b:SetAttribute("menuaction", nil)
             end
             b:SetAttribute("menu", bindKey)
-        ------------------------------------------------------------------
+
         --* 已修复：实际上载具（宠物按钮）无法选中的原因是没有 SetAttribute("toggleForVehicle", false)
-        -- elseif Cell.isCata and t[2] == "target" then
-        --     b:SetAttribute(bindKey, "macro")
-        --     local attr = string.gsub(bindKey, "type", "macrotext")
-        --     b:SetAttribute(attr, "/tar [@cell]")
-        --     UpdatePlaceholder(b, attr)
-        ------------------------------------------------------------------
+
         else
             SetActionAttr(bindKey, t[2])
         end
@@ -705,9 +587,6 @@ local function ApplyClickCastings(b)
                 spellName = spellName .. F.GetRankSuffix(rank)
             end
 
-            --! NOTE: fix Primordial Wave
-            -- NOTE: only Necrolord shamans have this issue
-            -- https://www.wowhead.com/spell=375982/primordial-wave#comments:id=5484251
             if t[3] == 428332 then
                 local subtext = C_Spell.GetSpellSubtext(428332)
                 spellName = spellName .. "(" .. (subtext or EXPANSION_NAME8) .. ")"
@@ -720,13 +599,12 @@ local function ApplyClickCastings(b)
 
             local unit = Cell.isRetail and "@mouseover" or "@cell"
 
-            -- "sMaRt" resurrection
             local sMaRt = ""
             if smartResurrection ~= "disabled" and not (F.IsResurrectionForDead(spellName) or F.IsSoulstone(spellName)) then
                 if strfind(smartResurrection, "^normal") then
                     local normalResurrection = F.GetNormalResurrection(Cell.vars.playerClass)
                     if normalResurrection then
-                        if Cell.isRetail then -- mass resurrections
+                        if Cell.isRetail then
                             for cond, spell in pairs(normalResurrection) do
                                 sMaRt = sMaRt .. ";["..unit..",dead,nocombat,"..cond.."] "..spell
                             end
@@ -742,7 +620,6 @@ local function ApplyClickCastings(b)
                 end
             end
 
-            --! NOTE: cancels the "blue glowing hand" cursor (cancel the target selection)
             local fix = t[3] == 370665 and "" or "\n/stopspelltarget"
 
             if (alwaysTargeting == "left" and bindKey == "type1") or alwaysTargeting == "any" then
@@ -752,8 +629,7 @@ local function ApplyClickCastings(b)
                 if not Cell.isRetail then UpdatePlaceholder(b, attr) end
             else
                 -- NOTE: "spell" is not ideal, 在无效/过远的目标上会处于“等待选中目标”的状态，即鼠标指针有一圈灰/蓝色材质
-                -- local attr = string.gsub(bindKey, "type", "spell")
-                -- b:SetAttribute(attr, spellName)
+
                 b:SetAttribute(bindKey, "macro")
                 local attr = string.gsub(bindKey, "type", "macrotext")
                 if F.IsSoulstone(spellName) then
@@ -765,15 +641,14 @@ local function ApplyClickCastings(b)
             end
         elseif t[2] == "macro" then
             local attr = string.gsub(bindKey, "type", "macro")
-            -- b:SetAttribute(attr, GetMacroIndexByName(t[3]))
+
             b:SetAttribute(attr, t[3])
         elseif t[2] == "custom" then
             b:SetAttribute(bindKey, "macro")
             local attr = string.gsub(bindKey, "type", "macrotext")
             b:SetAttribute(attr, t[3])
         else
-            -- Handle target, togglemenu, focus, assist, item, etc.
-            -- These are set as attributes like "spell", "macro", "item", etc.
+
             local attr = string.gsub(bindKey, "type", t[2])
             b:SetAttribute(attr, t[3])
         end
@@ -783,10 +658,10 @@ end
 function F.UpdateClickCastOnFrame(frame, snippet)
     if frame then
         ClearClickCastings(frame)
-        -- update bindingClicks
+
         frame:SetAttribute("snippet", snippet)
         SetBindingClicks(frame)
-        -- load db and set attribute
+
         ApplyClickCastings(frame)
     end
 end
@@ -795,7 +670,6 @@ function F.UpdateClickCastings(noReload, onlyqueued)
     F.Debug("|cff77ff77UpdateClickCastings:|r useCommon:", Cell.vars.clickCastings["useCommon"])
     clickCastingTable = Cell.vars.clickCastings["useCommon"] and Cell.vars.clickCastings["common"] or Cell.vars.clickCastings[Cell.vars.playerSpecID]
 
-    -- FIXME: remove this determine statement
     if Cell.vars.clickCastings["alwaysTargeting"] then
         alwaysTargeting = Cell.vars.clickCastings["alwaysTargeting"][Cell.vars.clickCastings["useCommon"] and "common" or Cell.vars.playerSpecID]
     else
@@ -814,26 +688,6 @@ function F.UpdateClickCastings(noReload, onlyqueued)
 
     local snippet = F.GetBindingSnippet()
     -- fix from MiliUI: 整段 secure snippet 塞進除錯主控台只會被截斷、又把別的記錄擠掉，不記
-    -- F.Debug(snippet)
-
-    -- REVIEW:
-    -- local clickFrames = Cell.clickCastFrames
-    -- if onlyqueued then
-    --     clickFrames = Cell.clickCastFrameQueue
-    -- end
-    -- for b, val in pairs(clickFrames) do
-    --     Cell.clickCastFrameQueue[b] = nil
-    --     -- clear if attribute already set
-    --     ClearClickCastings(b)
-    --     if val then
-    --         -- update bindingClicks
-    --         b:SetAttribute("snippet", snippet)
-    --         SetBindingClicks(b)
-
-    --         -- load db and set attribute
-    --         ApplyClickCastings(b)
-    --     end
-    -- end
 
     F.IterateAllUnitButtons(function(b)
         F.UpdateClickCastOnFrame(b, snippet)
@@ -843,12 +697,6 @@ function F.UpdateClickCastings(noReload, onlyqueued)
 end
 Cell.RegisterCallback("UpdateClickCastings", "UpdateClickCastings", F.UpdateClickCastings)
 
--- fix from MiliUI: expose the bindings so the Click-Casting Hints tool reads the
--- same profile this file does instead of decoding CellDB a second time.
--- Resolved the same way F.UpdateClickCastings resolves clickCastingTable rather
--- than handing out that upvalue: callbacks fire in no particular order, so on a
--- profile or spec switch the upvalue can still point at the outgoing table when
--- another UpdateClickCastings listener runs.
 function F.GetActiveClickCastings()
     local cc = Cell.vars.clickCastings
     if type(cc) ~= "table" then return clickCastingTable end
@@ -862,25 +710,17 @@ local function UpdateQueuedClickCastings()
 end
 Cell.RegisterCallback("UpdateQueuedClickCastings", "UpdateQueuedClickCastings", UpdateQueuedClickCastings)
 
--------------------------------------------------
--- profiles dropdown
--------------------------------------------------
 local profileDropdown
 
 local function CreateProfilePane()
     local profilePane = Cell.CreateTitledPane(clickCastingsTab, L["Profiles"], 422, 50)
     profilePane:SetPoint("TOPLEFT", 5, -5)
 
-    -- fix from MiliUI: the hint bar that displays these bindings is configured two tabs away,
-    -- under Utilities, and nothing on this page ever said so -- people set their click-casts up
-    -- and never found the thing that shows them. Sits in the gap under the two dropdown panes
-    -- (they are fixed-offset from the top, so -124 is stable) and above the profile list, which
-    -- is anchored to the BOTTOM -- nothing has to move for it.
     local hintsBtn = Cell.CreateButton(clickCastingsTab, L["Click-Casting Hints"],
         "accent-hover", {100, 17}, nil, nil, nil, nil, nil,
         L["Click-Casting Hints"], L["CLICK_CASTING_HINTS_JUMP_TIPS"])
     hintsBtn:SetPoint("TOPLEFT", clickCastingsTab, "TOPLEFT", 5, -124)
-    -- the label is much wider in English than in Chinese, so take the width from the string
+
     P.Width(hintsBtn, math.ceil(hintsBtn:GetFontString():GetStringWidth()) + 14)
     hintsBtn:SetScript("OnClick", function()
         F.ShowUtilitiesTab()
@@ -910,10 +750,6 @@ local function CreateProfilePane()
     })
 end
 
-
--------------------------------------------------
--- always targeting
--------------------------------------------------
 local targetingDropdown
 
 local function CreateTargetingPane()
@@ -960,9 +796,6 @@ local function CreateTargetingPane()
     Cell.SetTooltips(targetingDropdown, "ANCHOR_TOPLEFT", 0, 2, L["Always Targeting"], L["Only available for Spells"])
 end
 
--------------------------------------------------
--- sMaRt resurrection
--------------------------------------------------
 local smartResDropdown
 
 local function CreateSmartResPane()
@@ -1003,14 +836,11 @@ local function CreateSmartResPane()
     Cell.SetTooltips(smartResDropdown, "ANCHOR_TOPLEFT", 0, 2, L["Smart Resurrection"], L["Replace click-castings of Spell type with resurrection spells on dead units"])
 end
 
--------------------------------------------------
--- menu
--------------------------------------------------
 local menu = Cell.menu
 local bindingButton
 
 local function CheckChanged(index, b)
-    if F.Getn(changed[index]) == 1 then -- nothing changed
+    if F.Getn(changed[index]) == 1 then
         changed[index] = nil
         b:SetChanged(false)
     else
@@ -1019,7 +849,7 @@ local function CheckChanged(index, b)
 end
 
 local function ShowBindingMenu(index, b)
-    -- if already in deleted, do nothing
+
     if deleted[index] then return end
 
     P.ClearPoints(bindingButton)
@@ -1032,13 +862,13 @@ local function ShowBindingMenu(index, b)
         b.keyGrid:SetText(GetBindingDisplay(modifier, key))
 
         changed[index] = changed[index] or {b}
-        -- check modifier
+
         if modifier ~= b.modifier then
             changed[index]["modifier"] = modifier
         else
             changed[index]["modifier"] = nil
         end
-        -- check bindKey
+
         if key ~= b.bindKey then
             changed[index]["bindKey"] = key
         else
@@ -1057,7 +887,6 @@ local function ShowTypesMenu(index, b)
         return
     end
 
-    -- if already in deleted, do nothing
     if deleted[index] then return end
 
     local items = {
@@ -1068,7 +897,7 @@ local function ShowTypesMenu(index, b)
                 if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
 
                 changed[index] = changed[index] or {b}
-                -- check type
+
                 if b.bindType ~= "general" then
                     changed[index]["bindType"] = "general"
                     changed[index]["bindAction"] = "target"
@@ -1089,7 +918,7 @@ local function ShowTypesMenu(index, b)
                 if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
 
                 changed[index] = changed[index] or {b}
-                -- check type
+
                 if b.bindType ~= "spell" then
                     changed[index]["bindType"] = "spell"
                     changed[index]["bindAction"] = ""
@@ -1111,7 +940,7 @@ local function ShowTypesMenu(index, b)
                 if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
 
                 changed[index] = changed[index] or {b}
-                -- check type
+
                 if b.bindType ~= "macro" then
                     changed[index]["bindType"] = "macro"
                     changed[index]["bindAction"] = ""
@@ -1138,7 +967,7 @@ local function ShowTypesMenu(index, b)
                 if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
 
                 changed[index] = changed[index] or {b}
-                -- check type
+
                 if b.bindType ~= "custom" then
                     changed[index]["bindType"] = "custom"
                     changed[index]["bindAction"] = ""
@@ -1160,7 +989,7 @@ local function ShowTypesMenu(index, b)
                 if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
 
                 changed[index] = changed[index] or {b}
-                -- check type
+
                 if b.bindType ~= "item" then
                     changed[index]["bindType"] = "item"
                     changed[index]["bindAction"] = ""
@@ -1176,29 +1005,7 @@ local function ShowTypesMenu(index, b)
                 CheckChanges()
             end,
         },
-        -- {
-        --     ["text"] = L["Click"],
-        --     ["onClick"] = function()
-        --         b.typeGrid:SetText(L["Click"])
-        --         if clickCastingsTab.popupEditBox then clickCastingsTab.popupEditBox:Hide() end
 
-        --         changed[index] = changed[index] or {b}
-        --         -- check type
-        --         if b.bindType ~= "click" then
-        --             changed[index]["bindType"] = "click"
-        --             changed[index]["bindAction"] = ""
-        --             b.actionGrid:SetText("")
-        --             b:HideIcon()
-        --         else
-        --             changed[index]["bindType"] = nil
-        --             changed[index]["bindAction"] = nil
-        --             b.actionGrid:SetText(b.bindActionDisplay)
-        --             b:ShowSpellIcon(b.bindAction)
-        --         end
-        --         CheckChanged(index, b)
-        --         CheckChanges()
-        --     end,
-        -- }
     }
 
     menu:SetItems(items)
@@ -1216,15 +1023,14 @@ local function ShowActionsMenu(index, b)
         return
     end
 
-    -- if already in deleted, do nothing
     if deleted[index] then return end
 
     local items
 
     local bindType
-    if changed[index] and changed[index]["bindType"] then -- changed
+    if changed[index] and changed[index]["bindType"] then 
         bindType = changed[index]["bindType"]
-    else -- use original
+    else
         bindType = b.bindType
     end
 
@@ -1327,7 +1133,7 @@ local function ShowActionsMenu(index, b)
                 peb:SetPoint("TOPLEFT", b.actionGrid)
                 peb:SetPoint("TOPRIGHT", b.actionGrid)
                 P.Height(peb, 20)
-                -- peb:SetPoint("BOTTOMRIGHT", b.actionGrid)
+
                 peb:SetTips("|cffababab"..L["Shift+Enter: add a new line"].."\n"..L["Enter: apply\nESC: discard"])
                 if b.bindType == "custom" then
                     if changed[index] and changed[index]["bindAction"] then
@@ -1370,7 +1176,7 @@ local function ShowActionsMenu(index, b)
                 soulstoneID = 16896
             elseif Cell.isTBC then
                 soulstoneID = 22116
-            else -- wrath & cata
+            else
                 soulstoneID = 36895
             end
 
@@ -1462,24 +1268,7 @@ local function ShowActionsMenu(index, b)
             end
         end
 
-    -- elseif bindType == "click" then
-    --     items = {{
-    --             ["text"] = "ExtraActionButton1",
-    --             ["onClick"] = function()
-    --                 changed[index] = changed[index] or {b}
-    --                 if b.bindAction ~= "ExtraActionButton1" then
-    --                     changed[index]["bindAction"] = "ExtraActionButton1"
-    --                     b.actionGrid:SetText("ExtraActionButton1")
-    --                 else
-    --                     changed[index]["bindAction"] = nil
-    --                     b.actionGrid:SetText(b.bindAction)
-    --                 end
-    --                 CheckChanged(index, b)
-    --                 CheckChanges()
-    --             end,
-    --     }}
-
-    else -- spell
+    else
         items = {
             {
                 ["text"] = L["Edit"],
@@ -1542,15 +1331,11 @@ local function ShowActionsMenu(index, b)
             },
         }
 
-        -- default spells
         local spells = F.GetClickCastingSpellList(Cell.vars.playerClass, Cell.vars.playerSpecID)
-        -- texplore(spells)
-        -- {icon, name, type(C/S/P), id}
 
         for _, t in ipairs(spells) do
             local spellItem = {
-                --! CANNOT use "|T****|t", if too many items (over 10?), it will cause game stuck!! I don't know why!
-                -- ["text"] = "|T"..t[1]..":12:12:0:0:12:12:1:11:1:11|t "..t[2]..(t[3] and (" |cff777777("..t[3]..")") or ""),
+
                 ["text"] = t[2]..(t[3] and (" |cff777777("..t[3]..")") or ""),
                 ["icon"] = t[1],
                 ["onClick"] = function()
@@ -1604,9 +1389,6 @@ local function ShowActionsMenu(index, b)
     bindingButton:Hide()
 end
 
--------------------------------------------------
--- list pane
--------------------------------------------------
 local CreateBindingListButton
 local last
 
@@ -1624,10 +1406,7 @@ local function UpdateCurrentText(isCommon)
 end
 
 local function CreateListPane()
-    -- ⚠ height, not a top offset: this pane is anchored to the BOTTOM, so its height is what
-    -- decides where its title line lands. The tab is 592 tall (OptionsFrame.lua), the hints
-    -- button above ends at -141, so 592 - 5 - 442 = 145 leaves the title 4px of clearance.
-    -- Shrinking the pane only costs rows in a list that scrolls anyway.
+
     listPane = Cell.CreateTitledPane(clickCastingsTab, L["Current Profile"], 422, 442)
     listPane:SetPoint("BOTTOMLEFT", clickCastingsTab, 5, 5)
 
@@ -1658,7 +1437,6 @@ local function CreateListPane()
 
     bindingButton = Cell.CreateBindingButton(listPane, 130)
 
-    -- bindings frame
     bindingsFrame = Cell.CreateFrame("ClickCastingsTab_BindingsFrame", listPane)
     bindingsFrame:SetPoint("TOPLEFT", 0, -27)
     bindingsFrame:SetPoint("BOTTOMRIGHT", 0, 19)
@@ -1667,7 +1445,6 @@ local function CreateListPane()
     Cell.CreateScrollFrame(bindingsFrame, -5, 5)
     bindingsFrame.scrollFrame:SetScrollStep(25)
 
-    -- new & save & cancel
     local newBtn = Cell.CreateButton(listPane, L["New"], "blue-hover", {141, 20})
     newBtn:SetPoint("TOPLEFT", bindingsFrame, "BOTTOMLEFT", 0, P.Scale(1))
     newBtn:SetScript("OnClick", function()
@@ -1680,7 +1457,6 @@ local function CreateListPane()
         menu:Hide()
         bindingButton:Hide()
 
-        -- scroll
         bindingsFrame.scrollFrame:SetContentHeight(P.Scale(20), #clickCastingTable, P.Scale(5))
         bindingsFrame.scrollFrame:ScrollToBottom()
     end)
@@ -1689,15 +1465,14 @@ local function CreateListPane()
     saveBtn:SetPoint("TOPLEFT", newBtn, "TOPRIGHT", P.Scale(-1), 0)
     saveBtn:SetEnabled(false)
     saveBtn:SetScript("OnClick", function()
-        -- deleted
+
         local deletedIndices = {}
         for index, b in pairs(deleted) do
-            if changed[index] then changed[index] = nil end -- if duplicated in changed, remove it
-            -- clickCastingTable[index] = nil -- update db
+            if changed[index] then changed[index] = nil end
+
             tinsert(deletedIndices, index)
         end
 
-        -- changed
         for index, t in pairs(changed) do
             local b = t[1]
             local modifier = t["modifier"] or b.modifier
@@ -1705,16 +1480,14 @@ local function CreateListPane()
             local bindType = t["bindType"] or b.bindType
             local bindAction = t["bindAction"] or b.bindAction
             clickCastingTable[index] = EncodeDB(modifier, bindKey, bindType, bindAction)
-            -- texplore(clickCastingTable[index])
+
         end
 
-        -- delete!
         table.sort(deletedIndices)
         for i, index in pairs(deletedIndices) do
-            tremove(clickCastingTable, index-i+1) -- continuous table index
+            tremove(clickCastingTable, index-i+1)
         end
 
-        -- reload
         Cell.Fire("UpdateClickCastings")
         wipe(deleted)
         wipe(changed)
@@ -1727,19 +1500,19 @@ local function CreateListPane()
     cancelBtn:SetPoint("TOPLEFT", saveBtn, "TOPRIGHT", P.Scale(-1), 0)
     cancelBtn:SetEnabled(false)
     cancelBtn:SetScript("OnClick", function()
-        -- deleted
+
         for index, b in pairs(deleted) do
             b:SetAlpha(1)
             b:SetChanged(false)
         end
-        -- changed
+
         for index, t in pairs(changed) do
             t[1]:SetChanged(false)
 
             t[1].keyGrid:SetText(GetBindingDisplay(t[1].modifier, t[1].bindKey))
             t[1].typeGrid:SetText(L[F.UpperFirst(t[1].bindType)])
             t[1].actionGrid:SetText(t[1].bindActionDisplay)
-            -- restore icon
+
             if t[1].bindType == "spell" then
                 t[1]:ShowSpellIcon(t[1].bindAction)
             elseif t[1].bindType == "item" then
@@ -1758,9 +1531,6 @@ local function CreateListPane()
     end)
 end
 
--------------------------------------------------
--- bindings frame
--------------------------------------------------
 CreateBindingListButton = function(modifier, bindKey, bindType, bindAction, i)
     if not listButtons[i] then
         listButtons[i] = Cell.CreateBindingListButton(bindingsFrame.scrollFrame.content, "", "", "", "")
@@ -1805,15 +1575,15 @@ CreateBindingListButton = function(modifier, bindKey, bindType, bindAction, i)
             b:HideIcon()
         end
     elseif bindType == "macro" then
-        -- NOTE: GetMacroInfo("name") seems no returns
+
         local name, icon = GetMacroInfo(GetMacroIndexByName(bindAction))
         if name then
             b.bindActionDisplay = name
             b:ShowIcon(icon)
-        elseif bindAction ~= "" then -- maybe deleted
+        elseif bindAction ~= "" then 
             b.bindActionDisplay = bindAction
             b:ShowIcon()
-        else -- not bound
+        else
             b.bindActionDisplay = ""
             b:HideIcon()
         end
@@ -1879,19 +1649,19 @@ LoadProfile = function(isCommon)
 
     last = nil
     bindingsFrame.scrollFrame:Reset()
-    -- F.Debug("-- Load clickCastings start --------------")
+
     for i, t in pairs(clickCastingTable) do
-        -- F.Debug(table.concat(t, ","))
+
         local modifier, bindKey, bindType, bindAction = DecodeDB(t)
         local b = CreateBindingListButton(modifier, bindKey, bindType, bindAction, i)
 
         b:SetPoint("TOP", 0, P.Scale(-20)*(i-1)+P.Scale(-5)*(i-1))
     end
-    -- hide unused
+
     for i = #clickCastingTable+1, #listButtons do
         listButtons[i]:Hide()
     end
-    -- F.Debug("-- Load clickCastings end ----------------")
+
     bindingsFrame.scrollFrame:SetContentHeight(P.Scale(20), #clickCastingTable, P.Scale(5))
     menu:Hide()
     wipe(deleted)
@@ -1908,20 +1678,13 @@ function F.MoveClickCastings(from, to)
     LoadProfile(Cell.vars.clickCastings["useCommon"])
 end
 
--------------------------------------------------
--- check conflicts
--------------------------------------------------
 function CheckConflicts()
     local selfCast = GetModifiedClick("SELFCAST")
-    -- local focusCast = GetModifiedClick("FOCUSCAST")
 
     local selfCastMsg, focusCastMsg
     if selfCast ~= "NONE" then
         selfCastMsg = AUTO_SELF_CAST_KEY_TEXT..": |cFFFFD100"..selfCast.."|r\n"
     end
-    -- if focusCast ~= "NONE" then
-    --     focusCastMsg = FOCUS_CAST_KEY_TEXT..": |cFFFFD100"..focusCast.."|r\n"
-    -- end
 
     if selfCastMsg or focusCastMsg then
         local msg = "|cFFFF3030"..L["Conflicts Detected!"].."|r\n"..(selfCastMsg or "")..(focusCastMsg or "")..
@@ -1929,15 +1692,13 @@ function CheckConflicts()
 
         local popup = Cell.CreateConfirmPopup(clickCastingsTab, 200, msg, function(self)
             if Cell.isRetail then
-                --! NOTE: show-set-hide or commit
-                -- ShowUIPanel(SettingsPanel)
-                -- Settings.OpenToCategory(8)
+
                 Settings.SetValue("SELFCAST", "NONE", true)
-                -- HideUIPanel(SettingsPanel)
+
                 SettingsPanel:Commit()
             else
                 SetModifiedClick("SELFCAST", "NONE")
-                -- SetModifiedClick("FOCUSCAST", "NONE")
+
                 SaveBindings(GetCurrentBindingSet())
             end
         end, nil, true)
@@ -1945,9 +1706,6 @@ function CheckConflicts()
     end
 end
 
--------------------------------------------------
--- functions
--------------------------------------------------
 local init
 local function ShowTab(tab)
     if tab == "clickCastings" then
@@ -1975,13 +1733,13 @@ clickCastingsTab:SetScript("OnShow", function()
 
     local isCommon = Cell.vars.clickCastings["useCommon"]
     profileDropdown:SetSelectedItem(isCommon and 1 or 2)
-    -- UpdateCurrentText(isCommon)
+
     LoadProfile(isCommon)
 
     smartResDropdown:SetSelectedValue(Cell.vars.clickCastings["smartResurrection"])
 
     menu:SetMenuParent(clickCastingsTab)
-    -- texplore(changed)
+
 end)
 
 function F.UpdateClickCastingProfileLabel()

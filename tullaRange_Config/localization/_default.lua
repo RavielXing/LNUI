@@ -1,9 +1,7 @@
--- tullaRange localization strings
 local AddonName, Addon = ...
 
 local L = {}
 
--- define defaults
 L.Blue = 'Blue'
 L.ColorSettings = 'Colors'
 L.ColorSettingsTitle = ('%s color configuration settings'):format(AddonName)
@@ -15,5 +13,4 @@ L.Opacity = OPACITY
 L.Red = 'Red'
 L.unusable = 'Unusable'
 
--- fallback to the key if a value is not present
-Addon.L = setmetatable(L, { __index = function(_, k) return k end })
+Addon.L = setmetatable(L, { __index = function(_, k) return k end })

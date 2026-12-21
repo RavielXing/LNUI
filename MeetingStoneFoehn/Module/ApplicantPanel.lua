@@ -350,7 +350,6 @@ function ApplicantPanel:OnInitialize()
         end)
     end
 
-
     self.ApplicantList = ApplicantList
 
     -- 粉丝那一行套浏览页同款金色跑马灯。表格每画一行都发OnItemFormatted（滚动、换页、名单变动都会画），

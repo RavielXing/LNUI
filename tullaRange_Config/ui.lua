@@ -99,13 +99,11 @@ local function createColorSelector(state, parent)
     colorsPanel:SetPoint('TOPLEFT', previewPanel, 'TOPRIGHT', 16, 0)
     colorsPanel:SetPoint('BOTTOMRIGHT')
 
-    -- add title
     local title = previewPanel:CreateFontString(nil, 'BACKGROUND', 'GameFontHighlightLarge')
     title:SetJustifyH('CENTER')
     title:SetPoint('TOP')
     title:SetText(L[state])
 
-    -- add preview image
     local previewButton = CreateFrame('Button', nil, previewPanel)
     previewButton:SetPoint('CENTER')
     previewButton:SetSize(96, 96)
@@ -117,7 +115,6 @@ local function createColorSelector(state, parent)
     previewButtonIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     previewButton.Icon = previewButtonIcon
 
-    -- add desaturate toggle
     local desaturate = createCheckButton(previewPanel, L.Desaturate)
 
     desaturate:SetScript("OnShow", function(checkbox)
@@ -138,7 +135,6 @@ local function createColorSelector(state, parent)
 
     desaturate:SetPoint('BOTTOM', -desaturate.Text:GetStringWidth() / 2, 0)
 
-    -- add color channel siders
     local sliders = {}
     for i = 1, #ColorChannels do
         local color = ColorChannels[i]
@@ -190,7 +186,6 @@ local headerDivider = header:CreateTexture(nil, "ARTWORK")
 headerDivider:SetAtlas("Options_HorizontalDivider", true)
 headerDivider:SetPoint("TOP", 0, -50)
 
--- add color optons
 for i, type in ipairs { 'oor', 'oom', 'unusable' } do
     local selector = createColorSelector(type, AddonSettingsFrame)
 
@@ -203,7 +198,6 @@ for i, type in ipairs { 'oor', 'oom', 'unusable' } do
     selector:SetPoint("TOPRIGHT", -21, y)
 end
 
--- meow
 do
     local cat = Settings.RegisterCanvasLayoutCategory(AddonSettingsFrame, "tullaRange")
 
@@ -212,4 +206,4 @@ do
     function tullaRange:OpenOptionsMenu()
         Settings.OpenToCategory(cat:GetID())
     end
-end
+end

@@ -5,7 +5,6 @@ local UIKit_Primitives_Utils_Texture = env.modules:New("packages\\ui-kit\\primit
 local Mixin = Mixin
 local type = type
 
-
 local TEXTURE_PORT_METHODS = {
     "SetDesaturated"
 }
@@ -37,15 +36,14 @@ function TextureMixin:SetMaskFromObject(maskTextureObject)
 end
 
 function TextureMixin:SetTexture(texture)
-    -- Texture
+
     self.__Texture:SetTexture(texture)
 
-    -- Backdrop
     if self.__Backdrop then self.__Backdrop:Hide() end
 end
 
 function TextureMixin:SetNineSlice(texture, inset, scale, sliceMode)
-    -- Texture
+
     local insetLeft, insetRight, insetTop, insetBottom
 
     texture = texture or self.__Texture:GetTexture()
@@ -65,18 +63,15 @@ function TextureMixin:SetNineSlice(texture, inset, scale, sliceMode)
     self.__Texture:SetTextureSliceMode(sliceMode)
     self.__Texture:SetScale(scale)
 
-    -- Backdrop
     if self.__Backdrop then self.__Backdrop:Hide() end
 end
 
 function TextureMixin:SetBackdrop(info)
-    -- Backdrop not supported on mask textures
+
     if self.__isMaskTexture then return end
 
-    -- Clear texture
     self.__Texture:SetTexture(nil)
 
-    -- Create Backdrop if needed
     if not self.__Backdrop then
         self.__Backdrop = UIkit_Primitives_Frame("Frame", "$parent.Backdrop", self:GetParent(), "BackdropTemplate")
         self.__Backdrop:SetAllPoints(self)
@@ -86,18 +81,17 @@ function TextureMixin:SetBackdrop(info)
 end
 
 function TextureMixin:SetAtlas(info)
-    -- Texture
-    if type(info) == "string" then -- Blizzard atlas path
+
+    if type(info) == "string" then 
         self.__Texture:SetAtlas(info)
         self.__Texture:SetTextureSliceMargins(0, 1, 0, 1)
         self.__Texture:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
         self.__Texture:SetTexCoord(0, 1, 0, 1)
-    else -- Custom texture slicing
+    else
         self:SetNineSlice(info.path, info.inset, info.scale)
         self.__Texture:SetTexCoord(info.left, info.right, info.top, info.bottom)
     end
 
-    -- Backdrop
     if self.__Backdrop then self.__Backdrop:Hide() end
 end
 
@@ -172,4 +166,4 @@ function UIKit_Primitives_Utils_Texture.New(parent, isMaskTexture)
     _G[texture:GetName()] = nil
     _G[frame:GetName()] = nil
     return frame
-end
+end

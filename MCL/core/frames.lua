@@ -3442,7 +3442,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
         ddArrow:SetPoint("RIGHT", ddBtn, "RIGHT", -8, 0)
         ddArrow:SetText("\226\150\188")  
         ddArrow:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-        local curTex = MCL_SETTINGS.statusBarTexture or "Blizzard"
+        local curTex = MCL_SETTINGS.statusBarTexture or C.TEXTURES.STATUS_BAR_DEFAULT
         ddText:SetText(curTex)
         ddShadow:SetText(curTex)
         local curFile = MCLcore.media:Fetch("statusbar", curTex)
@@ -3506,6 +3506,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
                 ddText:SetText(tName); ddShadow:SetText(tName)
                 if tFile then ddPreview:SetTexture(tFile) end
                 ddList:Hide()
+                MCLcore.Function:updateFromSettings("texture")
 
                 for _, b in ipairs(texBtns) do
                     b:SetBackdropColor(b.texName == tName and 0.15 or 0.08, b.texName == tName and 0.3 or 0.08, b.texName == tName and 0.5 or 0.1, b.texName == tName and 0.5 or 0.3)
@@ -4554,7 +4555,7 @@ function MCL_frames:createSettingsFrame(relativeFrame)
             MCL_SETTINGS.hideCollectedMounts = false
             MCL_SETTINGS.unobtainable = false
             MCL_SETTINGS.mountsPerRow = 12
-            MCL_SETTINGS.statusBarTexture = "Blizzard"
+            MCL_SETTINGS.statusBarTexture = C.TEXTURES.STATUS_BAR_DEFAULT
             MCL_SETTINGS.opacity = 0.94
             MCL_SETTINGS.enableMountCardHover = true
             MCL_SETTINGS.enableCollectedToast = true

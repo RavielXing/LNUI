@@ -33,7 +33,6 @@ local GetTitleForQuestID = C_QuestLog.GetTitleForQuestID
 local PlaySound = PlaySound
 local wipe = wipe
 
-
 local SUPER_TRACK_WAYPOINT_PIN_TEMPLATE = "SuperTrackWaypointPinTemplate"
 local USER_WAYPOINT_PIN_TEMPLATE = "WaypointLocationPinTemplate"
 local QUEST_PIN_TEMPLATE = "QuestPinTemplate"
@@ -52,7 +51,6 @@ BlockPathfindingTimer:SetAction(function()
         BlockPathfindingOwner = nil
     end
 end)
-
 
 local WorldMapUtil = {}
 do
@@ -156,7 +154,6 @@ do
         end
     end
 end
-
 
 function Navigation_WorldMap:GetSuperTrackedMetadata()
     local metadata = {}
@@ -731,7 +728,6 @@ end
 function Navigation_WorldMap.ClearPathStepWaypoint(preserveNativeDestination)
     MapPin.ClearPathStepWaypoint(preserveNativeDestination)
 end
-
 
 local function OnCanvasClick(mapCanvas, button, cursorX, cursorY)
     if button == "LeftButton" and IsControlKeyDown() then

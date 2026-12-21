@@ -1,14 +1,5 @@
---[[
-    Housing Codex - WorldMapButton.lua
-    HC icon button on the world map (via Krowi_WorldMapButtons library)
-    Left-click opens a dropdown with overlay settings
-]]
-
 local _, addon = ...
 
---------------------------------------------------------------------------------
--- Button Mixin (mixed in via WorldMapButton.xml template)
---------------------------------------------------------------------------------
 HousingCodexWorldMapButtonMixin = {}
 
 local function RefreshVisibleVendorPins()
@@ -31,9 +22,6 @@ function HousingCodexWorldMapButtonMixin:Refresh()
     self:SetupMenu(function(dropdown, rootDescription)
         rootDescription:SetTag("MENU_WORLD_MAP_HOUSINGCODEX")
 
-        ----------------------------------------------------------------
-        -- Zone Overlay section
-        ----------------------------------------------------------------
         rootDescription:CreateTitle(L["ZONE_OVERLAY_SECTION_HEADER"])
 
         rootDescription:CreateCheckbox(
@@ -99,9 +87,6 @@ function HousingCodexWorldMapButtonMixin:Refresh()
             )
         end
 
-        ----------------------------------------------------------------
-        -- Vendor Map Pins section
-        ----------------------------------------------------------------
         rootDescription:CreateDivider()
         rootDescription:CreateTitle(L["VENDOR_PINS_SECTION_HEADER"])
 
@@ -193,9 +178,6 @@ function HousingCodexWorldMapButtonMixin:OnLeave()
     end
 end
 
---------------------------------------------------------------------------------
--- Deferred initialization (WorldMapFrame may not be loaded yet)
---------------------------------------------------------------------------------
 local buttonCreated = false
 local waitingForWorldMap = false
 local hooksInstalled = false
@@ -266,4 +248,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
         end
         addon:RegisterWoWEvent("ADDON_LOADED", onAddonLoaded)
     end
-end)
+end)

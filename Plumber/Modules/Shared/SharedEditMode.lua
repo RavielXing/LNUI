@@ -4,8 +4,7 @@ local API = addon.API;
 
 local GetMouseFocus = API.GetMouseFocus;
 
-
-do  --EditModeSelection
+do
 	local EditModeSelectionMixin = {};
 
 	function EditModeSelectionMixin:OnDragStart()
@@ -17,7 +16,7 @@ do  --EditModeSelection
 	end
 
 	function EditModeSelectionMixin:ShowHighlighted()
-		--Blue
+
 		if not self.parent:IsShown() then return end;
 		self.isSelected = false;
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeHighlighted");
@@ -26,7 +25,7 @@ do  --EditModeSelection
 	end
 
 	function EditModeSelectionMixin:ShowSelected()
-		--Yellow
+
 		if not self.parent:IsShown() then return end;
 		self.isSelected = true;
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeSelected");
@@ -39,7 +38,7 @@ do  --EditModeSelection
 	end
 
 	function EditModeSelectionMixin:OnShow()
-		local offset = 8; --API.GetPixelForWidget(self, 6);
+		local offset = 8;
 		self.Background:SetPoint("TOPLEFT", self, "TOPLEFT", -offset, offset);
 		self.Background:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", offset, -offset);
 		self:RegisterEvent("GLOBAL_MOUSE_DOWN");
@@ -102,7 +101,6 @@ do  --EditModeSelection
 		end
 	end
 
-
 	local function CreateEditModeSelection(parent, uiName, hideLabel)
 		local f = CreateFrame("Frame", nil, parent);
 		f:Hide();
@@ -160,7 +158,7 @@ do  --EditModeSelection
 	addon.CreateEditModeSelection = CreateEditModeSelection;
 end
 
-do  --EditModeSettingsDialog
+do
 	local EditModeSettingsDialog;
 
 	local Def = {
@@ -212,7 +210,7 @@ do  --EditModeSettingsDialog
 
 	function EditModeSettingsDialogMixin:Layout()
 		local leftPadding = Def.PaddingH;
-		local OPTION_GAP_Y = 8;  --consistent with ControlCenter
+		local OPTION_GAP_Y = 8;
 		local subOptionOffset = 20;
 		local height = Def.PaddingTop;
 		local widgetHeight;
@@ -294,7 +292,7 @@ do  --EditModeSettingsDialog
 		local checkbox = self:AcquireWidgetByType("Checkbox");
 
 		checkbox.Label:SetWidth(Def.CheckboxLabelMaxWidth);
-		checkbox.Label:SetFontObject("GameFontHighlightMedium");    --Fonts in EditMode and Options are different
+		checkbox.Label:SetFontObject("GameFontHighlightMedium");    
 		checkbox.Label:SetTextColor(1, 1, 1);
 		checkbox.useWhiteLabel = true;
 
@@ -521,8 +519,7 @@ do  --EditModeSettingsDialog
 	end
 
 	function EditModeSettingsDialogMixin:ConvertAnchor()
-		--Convert any anchor to the top left
-		--so that changing frame height don't affect the positions of most buttons
+
 		local left = self:GetLeft();
 		local top = self:GetTop();
 		self:ClearAllPoints();
@@ -703,7 +700,7 @@ do  --EditModeSettingsDialog
 	addon.CloseSettingsDialogByModuleDBKey = CloseSettingsDialogByModuleDBKey;
 end
 
-do  --ControlNode
+do
 	local NodeButtonMixin = {};
 
 	function NodeButtonMixin:OnClick()
@@ -778,4 +775,4 @@ do  --ControlNode
 		return pool
 	end
 	addon.CreateEditModeNodePool = CreateEditModeNodePool;
-end
+end

@@ -1,10 +1,9 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local pickupSoundIDs = {567542, 567543, 567544, 567545, 567546, 567547, 567548, 567549, 567550, 567551, 567552, 567553, 567554, 567555, 567556, 567557, 567558, 567559, 567560, 567561, 567562, 567563, 567564, 567565, 567566, 567567, 567568, 567569, 567570, 567571, 567572, 567573, 567574, 567575, 567576, 567577, 2308876, 2308881, 2308889, 2308894, 2308901, 2308907, 2308914, 2308920, 2308925, 2308930, 2308935, 2308942, 2308948, 2308956, 2308962, 2308968, 2308974, 2308985, 2308992, 2309001, 2309006, 2309013, 2309025, 2309036, 2309051, 2309057, 2309070, 2309078, 2309089, 2309100, 2309109, 2309120, 2309126, 2309132, 2309137, 2309141}
 
 local function ConvertToOneList(bags, indexesToUse)
-  -- Get one long list of the items involved
+
   local newBags = CopyTable(bags)
   local list = {}
   for bagIndex, bagContents in ipairs(newBags) do
@@ -45,8 +44,17 @@ local function RemoveIgnoredSlotsFromOneList(list, bagIDs, bagChecks, isEnd, lef
   end
 end
 
--- We keep an index so that the order is consistent after sort application and
--- resorting of the bag items.
+local function RemoveLockedSlotsFromOneList(list, bagIDs)
+  local locked = addonTable.LockItemsManager.slots
+  for i = #list, 1, -1 do
+    local item = list[i]
+    local bag = bagIDs[item.from.bagIndex]
+    if locked[bag] and locked[bag][item.from.slot] then
+      table.remove(list, i)
+    end
+  end
+end
+
 local function SetIndexes(list, bagIDs)
   for index, item in ipairs(list) do
     if item.itemLink then
@@ -58,7 +66,7 @@ end
 
 local function GetUsableBags(bagIDs, indexesToUse, bagChecks, isReverse)
   local sortedBagIndexes = {}
-  -- Arrange bag ids order so the sort applies in the right order
+
   for i = 1, #bagIDs do
     table.insert(sortedBagIndexes, i)
   end
@@ -95,9 +103,18 @@ local function GetUsableBags(bagIDs, indexesToUse, bagChecks, isReverse)
 end
 
 local function GetPositionStores(bagIDsAvailable, bagSizes)
+  local locked = addonTable.LockItemsManager.slots
   local stores = {}
   for _, bagID in ipairs(bagIDsAvailable) do
-    stores[bagID] = {first = 1, last = bagSizes[bagID]}
+    stores[bagID] = table.create(bagSizes[bagID])
+    for i = 1, bagSizes[bagID] do
+      if not locked[bagID] or not locked[bagID][i] then
+        table.insert(stores[bagID], i)
+      end
+    end
+    if #stores[bagID] == 0 then
+      stores[bagID] = nil
+    end
   end
 
   return stores
@@ -110,7 +127,12 @@ local function RemoveIgnoredSlotsFromStores(bagStores, bagSizes, bagChecks, bagI
     for index = #regularBags, 1, -1 do
       local bagID = regularBags[index]
       if bagSizes[bagID] > left then
-        bagStores[bagID].last = bagStores[bagID].last - left
+        local max = bagSizes[bagID] - left
+        for i = #bagStores[bagID], 1, -1 do
+          if bagStores[bagID][i] > max then
+            table.remove(bagStores[bagID], i)
+          end
+        end
         left = 0
         break
       elseif bagSizes[bagID] == left then
@@ -125,7 +147,12 @@ local function RemoveIgnoredSlotsFromStores(bagStores, bagSizes, bagChecks, bagI
   else
     for _, bagID in ipairs(regularBags) do
       if bagSizes[bagID] > left then
-        bagStores[bagID].first = bagStores[bagID].first + left
+        local min = left + 1
+        for i = #bagStores[bagID], 1 do
+          if bagStores[bagID][i] < min then
+            table.remove(bagStores[bagID], i)
+          end
+        end
         left = 0
         break
       elseif bagSizes[bagID] == left then
@@ -155,19 +182,8 @@ local function QueueSwap(item, bagID, slotID, bagIDs, moveQueue0, moveQueue1)
   end
 end
 
--- Runs one step of the sort into order operation. Returns a value indicating if
--- this needs to be run again on a later frame.
--- bags: Scanned bag contents
--- bagIDs: Corresponding bag IDs for the bag contents
--- indexesToUse: Select specific bags
--- bagChecks: Any special bag requirements for placing items in a specific bag
--- isReverse: Should the item order be reversed
--- ignoreAtEnd: Should the slots (if any) that are skipped for sorting be at the
--- end of the regular bags.
--- ignoreCount: Number of slots to ignore in the regular bag (start or end
--- depending on ignoreAtEnd)
 function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChecks, isReverse, ignoreAtEnd, ignoreCount)
-  if InCombatLockdown() or UnitIsDead("player") then -- Sorting breaks during combat due to Blizzard restrictions
+  if InCombatLockdown() or UnitIsDead("player") then 
     return addonTable.Constants.SortStatus.Complete
   end
 
@@ -201,10 +217,12 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     RemoveIgnoredSlotsFromOneList(oneList, bagIDs, bagChecks, ignoreAtEnd, ignoreCount)
   end
 
+  if next(addonTable.LockItemsManager.slots) then
+    RemoveLockedSlotsFromOneList(oneList, bagIDs)
+  end
+
   addonTable.Sorting.AddSortKeys(oneList)
 
-   -- Change the indexes as sorting into all the different bag types affects the
-   -- final order
   SetIndexes(oneList, bagIDs)
 
   local sortedItems, incomplete = addonTable.Sorting.OrderOneListOffline(oneList, addonTable.Config.Get("sort_method"))
@@ -231,9 +249,6 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     start = debugprofilestop()
   end
 
-  -- Detect how few (if any) specialised bags an item can fit in. This is used
-  -- to prioritise putting the item in the bags it can fit in over other items
-  -- that can also fit, but that fit in other specialised bags too.
   for _, item in ipairs(sortedItems) do
     item.specialisedBags = 0
     for bagID, check in pairs(bagChecks.checks) do
@@ -243,8 +258,6 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     end
   end
 
-  -- Split junk items for placing them at the opposite end of the bags compared
-  -- to the other items
   local junkPlugin = addonTable.API.JunkPlugins[addonTable.Config.Get("junk_plugin")]
   local groupA, groupB
   if junkPlugin then
@@ -272,16 +285,16 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     start = debugprofilestop()
   end
 
-  -- For processing groupB
   local function SweepBackwards(group, specialsOnly)
     for index, item in ipairs(group) do
       for bagIndex, bagID in ipairs(bagIDsInverted) do
         if (not specialsOnly and not bagChecks.checks[bagID]) or (bagChecks.checks[bagID] and bagChecks.checks[bagID](item)) then
           item.processed = true
-          local slot = bagStores[bagID].last
+          local allSlots = bagStores[bagID]
+          local slot = allSlots[#allSlots]
           QueueSwap(item, bagID, slot, bagIDs, moveQueue0, moveQueue1)
-          bagStores[bagID].last = slot - 1
-          if bagStores[bagID].first == slot then
+          table.remove(allSlots)
+          if #bagStores[bagID] == 0 then
             table.remove(bagIDsInverted, bagIndex)
           end
           break
@@ -290,16 +303,16 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     end
   end
 
-  -- For processing groupA
   local function SweepForwards(group, specialsOnly)
     for index, item in ipairs(group) do
       for bagIndex, bagID in ipairs(bagIDsAvailable) do
         if (not specialsOnly and not bagChecks.checks[bagID]) or (bagChecks.checks[bagID] and bagChecks.checks[bagID](item)) then
           item.processed = true
-          local slot = bagStores[bagID].first
+          local allSlots = bagStores[bagID]
+          local slot = allSlots[1]
           QueueSwap(item, bagID, slot, bagIDs, moveQueue0, moveQueue1)
-          bagStores[bagID].first = slot + 1
-          if bagStores[bagID].last == slot then
+          table.remove(allSlots, 1)
+          if #bagStores[bagID] == 0 then
             table.remove(bagIDsAvailable, bagIndex)
           end
           break
@@ -308,8 +321,6 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     end
   end
 
-  -- Prioritise special bags for items that can fit in them, placing items that
-  -- fit in more specialised specialised bags in the most specialised location.
   for i = 1, numBagsAffected do
     local group = tFilter(groupB, function(item) return item.specialisedBags == i end, true)
     SweepBackwards(group, true)
@@ -319,7 +330,6 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
 
   bagIDsAvailable = tFilter(bagIDsAvailable, function(bagID) return tIndexOf(bagIDsInverted, bagID) ~= nil end, true)
 
-  -- See comment above
   for i = 1, numBagsAffected do
     local group = tFilter(groupA, function(item) return item.specialisedBags == i end, true)
     SweepForwards(group, true)
@@ -334,7 +344,6 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
 
   local locked, moved = false, false
 
-  -- Move items that have a blank slot as the target
   for _, move in ipairs(moveQueue0) do
     if not C_Item.IsLocked(move[1]) then
       C_Container.PickupContainerItem(move[1]:GetBagAndSlot())
@@ -346,7 +355,6 @@ function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChec
     end
   end
 
-  -- Move items that will replace existing items
   for _, move in ipairs(moveQueue1) do
     if not C_Item.IsLocked(move[1]) and not C_Item.IsLocked(move[2]) then
       C_Container.PickupContainerItem(move[1]:GetBagAndSlot())

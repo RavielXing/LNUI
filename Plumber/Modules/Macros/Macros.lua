@@ -1,25 +1,14 @@
--- Conditionally modify macros
--- Make a Plumber Macro by adding #plumber:[command] to the top of the macro body
--- Implementations:
--- 1. plumber:drawer        Create a custom SpellFlyout by adding # to your regular macro. E.g. #/use:Dalaran Hearthsone
--- 2. plumber:drive         Added to your regular mount macro. Summon G-99 Breakneck in Undermine. Change the icon.
-
-
 local _, addon = ...
---if addon.IS_RETAIL then return end;     --DEBUG Functioning again in 64228, praise the Absolute!
 
-
--- User Settings
-local HIDE_UNUSABLE = false;        --Hide unusable spells
-local UPDATE_FREQUENTLY = false;    --Update drawers when BAG_UPDATE_DELAYED, SPELLS_CHANGED
-------------------
+local HIDE_UNUSABLE = false;
+local UPDATE_FREQUENTLY = false;
 
 local L = addon.L;
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
---local SpellFlyout = addon.SpellFlyout;  --Unused, Insecure
+
 local SecureSpellFlyout = addon.SecureSpellFlyout;
-local MacroModifier = addon.MacroModifier; ---@type PlumberMacroModifier
+local MacroModifier = addon.MacroModifier;
 local GetDBValue = addon.GetDBValue;
 
 local find = string.find;
@@ -57,19 +46,16 @@ local GetSpellInfo = C_Spell.GetSpellInfo;
 local CanPlayerPerformAction = API.CanPlayerPerformAction;
 local GetItemCraftingQuality = API.GetItemCraftingQuality;
 
-
-local MacroInterpreter = {};    --Add info to tooltip
-local EditorUI = {};            --Attach to MacroFrame once it loaded
-local EditorSetup = {};         --Setup the editor when viewing supported Plumber Macro
-local DrawerUpdator = CreateFrame("Frame");     --Optional. Update button states when bag, spell change. (Flagged dirty after certain events, update all drawers unpon mouse over Action Button or entering combat)
-
+local MacroInterpreter = {};
+local EditorUI = {};
+local EditorSetup = {};
+local DrawerUpdator = CreateFrame("Frame");     
 
 local ModifyType = {
 	None = 0,
 	Add = 1,
 	Overwrite = 2,
 };
-
 
 local GetSpellFullName;
 
@@ -82,7 +68,7 @@ else
 		local name = GetSpellName(id);
 		if name then
 			local fullName;
-			local subtext = GetSpellSubtext(id); -- Can be Rank X, Racial...
+			local subtext = GetSpellSubtext(id);
 			if subtext and subtext ~= "" then
 				fullName = name.."("..subtext..")";
 			else
@@ -93,7 +79,6 @@ else
 		end
 	end
 end
-
 
 local function AddExtraLineToMacroBody(extraLine, body)
 	extraLine = "\n\n"..extraLine;
@@ -145,10 +130,9 @@ do
 
 		addFunc = function()
 			local spellName = (GetSpellFullName(PlumberMacros["drive"].spellID)) or "G-99 Breakneck";
-			--return "/cast spell:460013\n/cast [noswimming] "..spellName
+
 			return "/cast "..spellName
-			--The first /cast doesn't get executed but it's necessary to make GetActionInfo() return the macroIndex instead of spellID
-			--when applying [noswimming], the game will think the ZoneAbility isn't on the ActionBar and display the ZoneAbilityFrame
+
 		end,
 
 		trueReturn = {
@@ -168,7 +152,6 @@ do
 	PlumberMacros["drawer"] = {
 		name = L["PlumberMacro Drawer"],
 		type = ModifyType.None,
-		--alwaysUpdate = true,
 
 		conditionFunc = function ()
 			return true
@@ -178,7 +161,6 @@ end
 
 local IsMacroSpell = {};
 
-
 local EL = CreateFrame("Frame");
 EL.macroIndexMin1 = 1;
 EL.macroIndexMax1 = MAX_ACCOUNT_MACROS or 120;
@@ -187,7 +169,6 @@ EL.maxCharacterMacros = MAX_CHARACTER_MACROS or 30;
 EL.macroIndexMax2 = EL.macroIndexMin2 + EL.maxCharacterMacros;
 EL.macroEvents = {};
 EL.macroIndexCommandInfo = {};
-
 
 function EL:CheckSupportedMacros()
 	self:UnregisterAllEvents();
@@ -202,7 +183,7 @@ function EL:CheckSupportedMacros()
 
 	self.macroEvents = {};
 	self.activeCommands = {};
-	self.macroIndexCommandInfo = {}; -- [macroIndex] = commandInfo
+	self.macroIndexCommandInfo = {};
 
 	MacroInterpreter.macroCommand = {};
 
@@ -268,7 +249,7 @@ function EL:CheckSupportedMacros()
 	self.anySupported = n > 0;
 
 	if self.anySupported then
-		--print("Plumber Macro Found:", n);
+
 		MacroInterpreter:Init();
 		for event in pairs(self.macroEvents) do
 			if event == "UNIT_AURA" then
@@ -398,7 +379,7 @@ function EL:UpdateMacros(commands)
 
 							if (commandInfo.writeFunc) and ( (not commandInfo.shouldUseDrawer) or (not commandInfo.shouldUseDrawer()) ) then
 								local _body, _icon = commandInfo.writeFunc(body);
-								--print(math.random(100), _body)    --debug
+
 								if _body then
 									body = _body;
 								end
@@ -416,8 +397,7 @@ function EL:UpdateMacros(commands)
 								end
 							end
 						else
-							--This is when the body doesn't match our last cache
-							--Possibly due to macros update without using MacroFrame (using other macro addons)
+
 							updateList = true;
 						end
 					end
@@ -436,7 +416,6 @@ function EL:UpdateMacros(commands)
 		end
 	end
 end
-
 
 local DrawerUpdateFlag = {
 	Combat = 0,
@@ -490,7 +469,7 @@ function EL:UpdateDrawers()
 			end
 
 			if drawerInfo then
-				--print(name, #drawerInfo)
+
 				handlerName = SecureSpellFlyout:AddActionsAndGetHandler(drawerInfo);
 				if handlerName then
 					body, anyChange = SecureSpellFlyout:RemoveClickHandlerFromMacro(body);
@@ -576,8 +555,7 @@ function EL:LoadSpellAndItem()
 	end
 end
 
-
-do  --EditorUI  --MacroForge
+do
 	function EditorUI:OnLoad()
 		self.OnLoad = nil;
 
@@ -699,11 +677,11 @@ do  --EditorUI  --MacroForge
 			self.HighlightFrame:Show();
 			self.HighlightFrame:SetFrameLevel(iconButton:GetFrameLevel() + 1);
 
-			if colorIndex == 1 then --Green
+			if colorIndex == 1 then
 				self.HighlightFrame.Texture:SetTexCoord(416/512, 488/512, 0, 72/512);
-			elseif colorIndex == 2 then --Red
+			elseif colorIndex == 2 then
 				self.HighlightFrame.Texture:SetTexCoord(416/512, 488/512, 72/512, 144/512);
-			else --Yellow
+			else
 				self.HighlightFrame.Texture:SetTexCoord(344/512, 416/512, 0, 72/512);
 			end
 		end
@@ -760,7 +738,7 @@ do  --EditorUI  --MacroForge
 	function EditorUI:SaveMacroBody(body)
 		if not InCombatLockdown() then
 			EditorUI.SourceEditBox:SetText(body);
-			--MacroFrame:SaveMacro();
+
 			EditMacro(self:GetCurrentMacroIndex(), nil, nil, body);
 			EL:RequestUpdateMacros(0.0);
 		end
@@ -777,7 +755,6 @@ do  --EditorUI  --MacroForge
 		return self.SourceEditBox and self.SourceEditBox.HasFocus and self.SourceEditBox:HasFocus()
 	end
 end
-
 
 local function CreateEditorUI(parent)
 	if not parent then return end;
@@ -847,16 +824,8 @@ local function CreateEditorUI_Blizzard()
 	if frame then
 		CreateEditorUI(frame);
 
-		--We can't use this because of securecall("MacroFrame_SaveMacro") in SECURE_ACTIONS.action
-		--Interface/AddOns/Blizzard_FrameXML/Mainline/SecureTemplates.lua
-		--[[
-			if frame.SaveMacro then
-				hooksecurefunc(frame, "SaveMacro", RequestUpdateMacros);
-			end
-		--]]
-
 		if frame.SelectMacro then
-			--SelectMacro triggered by "UPDATE_MACROS"
+
 			hooksecurefunc(frame, "SelectMacro", function()
 				EL:RequestCheckMacros();
 			end);
@@ -865,7 +834,6 @@ local function CreateEditorUI_Blizzard()
 end
 
 local function CreateEditorUI_MacroToolkit()
-	--Note: MacroToolkit causes a breif fps drop when formatting our drawer commands with or without Plumber enabled.
 
 	local SaveButton = MacroToolkitSave;
 	if SaveButton then
@@ -922,9 +890,8 @@ local function CreateEditorUI_MacroToolkit()
 	end
 end
 
-
 if MacroFrame_LoadUI then
-	--UPDATE_MACROS fires when selecting any macro, without changing its content, so we update our macro after MarcoFrame is closed
+
 	hooksecurefunc("MacroFrame_LoadUI", function()
 		if not EditorUI.macroFrameHooked then
 			if MacroFrame then
@@ -935,9 +902,8 @@ if MacroFrame_LoadUI then
 	end);
 end
 
-
 function EL:OnEvent(event, ...)
-	--print(event, GetTimePreciseSec())
+
 	if event == "PLAYER_ENTERING_WORLD" then
 		self.isInitialized = true;
 		self:UnregisterEvent(event);
@@ -951,7 +917,7 @@ function EL:OnEvent(event, ...)
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		self:UpdateMacrosAndDrawers();
 	elseif event == "UPDATE_MACROS" then
-		--UPDATE_MACROS usually fires twice before PLAYER_ENTERING_WORLD
+
 		self:UnregisterEvent(event);
 		self:InitializeDrawerInfo();
 	elseif self.macroEvents and self.macroEvents[event] then
@@ -962,9 +928,7 @@ EL:SetScript("OnEvent", EL.OnEvent);
 EL:RegisterEvent("UPDATE_MACROS");
 EL:RegisterEvent("PLAYER_ENTERING_WORLD");
 
-
-
-do  --MacroInterpreter
+do
 	MacroInterpreter.macroCommand = {};
 
 	local MacroHandlers = {
@@ -989,7 +953,7 @@ do  --MacroInterpreter
 					local action = tooltip.infoList[1].getterArgs[1];
 					if action then
 						local actionType, id, subType = GetActionInfo(action);
-						--print(actionType, id, subType)
+
 						if actionType == "macro" then
 							if subType == "" then
 
@@ -1137,9 +1101,9 @@ do  --MacroInterpreter
 					local h = addon.Housing;
 					if h then
 						if h.DoesPlayerHaveMultipleHomes() and not forEditor then
-							-- Avoid showing two teleportHome buttons if it's the editor that requires the drawerInfo
+
 							processed = true;
-							actionType = nil; -- so the action won't be duplicated by the end
+							actionType = nil;
 
 							if not tbl then
 								tbl = {};
@@ -1160,14 +1124,14 @@ do  --MacroInterpreter
 				end
 			end
 
-			if not processed then   --generic macro command match
+			if not processed then
 				local arg;
 				for pattern, handler in pairs(MacroHandlers) do
 					arg = match(line, pattern);
 					if arg then
 						id = arg;
 						actionType = handler;
-						icon = 136243;  --trade_engineering
+						icon = 136243;
 						processed = true;
 						break
 					end
@@ -1204,13 +1168,11 @@ do  --MacroInterpreter
 						craftingQuality = GetItemCraftingQuality(id);
 						if name and craftingQuality then
 							name = format("%s T%s", name, craftingQuality);
-							--name = format("%s|A:Professions-ChatIcon-Quality-Tier%s:0:0|a", name, craftingQuality);
-							--local markup = CreateAtlasMarkupWithAtlasSize("Professions-ChatIcon-Quality-Tier"..craftingQuality, 0, 0, nil, nil, nil, 0.5)
-							--name = name..markup
+
 						end
 					end
 				elseif actionType == "mount" then
-					if id == 0 then --RandomFavoriteMount
+					if id == 0 then
 						local _spellID = 150544;
 						name = L["Random Favorite Mount"];
 						icon = GetSpellTexture(_spellID);
@@ -1226,7 +1188,7 @@ do  --MacroInterpreter
 						id = _spellID;
 					end
 				elseif actionType == "profession" then
-					--Action will be set in SpellFlyout_Secure.lua
+
 				elseif actionType == "macro" then
 					local macroIndex = id and GetMacroIndexByName(id);
 					usable = macroIndex and macroIndex ~= 0;
@@ -1316,8 +1278,7 @@ do  --MacroInterpreter
 	end
 end
 
-
-do  --Editor Setup
+do
 	EditorSetup.itemButtonSize = 32;
 	EditorSetup.itemButtonGap = 4;
 	EditorSetup.iconButtonContainerHeight = 72;
@@ -1537,7 +1498,7 @@ do  --Editor Setup
 			command = "/use",
 			argGetter = function(mountID, mountIndex)
 				if mountID > 9999 then
-					--the exact id for RandomFavoriteMount is (2^28 - 1)
+
 					local name = GetSpellFullName(150544);
 					return name, "mount:0"
 				end
@@ -1566,23 +1527,6 @@ do  --Editor Setup
 			end,
 		},
 
-
-		--Classic
-		--GetCompanionInfo seems to be broken
-		--[[
-		companion = {
-			command = "/use",
-			argGetter = function(index, companionType)
-				if companionType == "MOUNT" then
-					local name, spellID, icon, isActive, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index);
-					return name, (mountID and "mount:"..mountID) or nil
-				elseif companionType == "CRITTER" then
-					local petID, speciesID, owned, customName, level, favorite, isRevoked, speciesName = C_PetJournal.GetPetInfoByIndex(index);
-					return speciesName, (speciesID and "pet:"..speciesID) or nil
-				end
-			end,
-		},
-		--]]
 	};
 
 	function EditorSetup.DrawerOnEvent(self, event, ...)
@@ -1791,7 +1735,7 @@ do  --Editor Setup
 				local container = EditorSetup.IconButtonFrame;
 				local size = EditorSetup.itemButtonSize;
 				local gap = EditorSetup.itemButtonGap;
-				local frameWidth = 338; --parent:GetWidth()
+				local frameWidth = 338;
 				local span = #drawerInfo * (size + gap) - gap;
 				local requiredWidth = span + 48;
 				if requiredWidth > frameWidth then
@@ -1873,8 +1817,7 @@ do  --Editor Setup
 	PlumberMacros["drawer"].editorSetupFunc = EditorSetup.Drawer;
 end
 
-
-do  --DrawerUpdator
+do
 	local UpdateEvents_Constant = {
 		["ACTIVE_TALENT_GROUP_CHANGED"] = true,
 		["NEW_TOY_ADDED"] = true,
@@ -1980,14 +1923,13 @@ do  --DrawerUpdator
 		self.drawerDirty = false;
 		EL:UpdateDrawers();
 		SecureSpellFlyout:TryClose();
-		--print("DRAWER UPDATED")
+
 	end
 
 	CallbackRegistry:Register("Macro.UpdateDrawers", DrawerUpdator.RequestUpdate, DrawerUpdator);
 end
 
-
-do  --Settings Registry
+do
 	local function UpdateAfterSettingsChanged()
 		EL:RequestUpdateMacros(0.0);
 	end
@@ -2022,8 +1964,7 @@ do  --Settings Registry
 	CallbackRegistry:Register("Macro.UpdateMacros", UpdateAfterSettingsChanged);
 end
 
-
-do  --For other modules like Legion Remix
+do
 	local function AddPlumberMacro(commandInfo)
 		local command = commandInfo.command;
 		local type = commandInfo.modifyType and ModifyType[commandInfo.modifyType];
@@ -2038,7 +1979,6 @@ do  --For other modules like Legion Remix
 	end
 	addon.AddPlumberMacro = AddPlumberMacro;
 
-
 	local function IsCharacterMarcoFull()
 		local _, numCharacterMacros = GetNumMacros();
 		if numCharacterMacros >= EL.maxCharacterMacros then
@@ -2046,7 +1986,6 @@ do  --For other modules like Legion Remix
 		end
 	end
 	API.IsCharacterMarcoFull = IsCharacterMarcoFull;
-
 
 	local function CreateCharacterMacro(name, icon, body)
 		local success, reason;
@@ -2058,7 +1997,7 @@ do  --For other modules like Legion Remix
 			if numCharacterMacros < EL.maxCharacterMacros then
 				local perCharacter = true;
 				local macroID = CreateMacro(name, icon, body, perCharacter);
-				-- Other macroIndexes may have changed at this point
+
 				EL:CheckSupportedMacros();
 				success = true;
 				reason = macroID;
@@ -2069,7 +2008,6 @@ do  --For other modules like Legion Remix
 		end
 		return success, reason
 	end
-
 
 	local function CanPickupOrCreateCommand(command)
 		if not command then return end;
@@ -2095,7 +2033,6 @@ do  --For other modules like Legion Remix
 		return not IsCharacterMarcoFull()
 	end
 	addon.CanPickupOrCreateCommand = CanPickupOrCreateCommand;
-
 
 	local function AcquireCharacterMacro(command, generatorFunc)
 		if not command then return end;
@@ -2131,8 +2068,7 @@ do  --For other modules like Legion Remix
 	addon.AcquireCharacterMacro = AcquireCharacterMacro;
 end
 
-
-do  --Module Registry
+do
 	local moduleData = {
 		name = L["ModuleName DrawerMacro"],
 		dbKey = "DrawerMacro",
@@ -2149,4 +2085,4 @@ do  --Module Registry
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

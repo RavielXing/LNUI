@@ -8,9 +8,6 @@ local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 local LibTranslit = LibStub("LibTranslit-1.0")
 
--- ----------------------------------------------------------------------- --
---                                quick cast                               --
--- ----------------------------------------------------------------------- --
 local quickCastTable
 local previewButtons = {}
 local UpdatePreview, CreateQuickCastButton
@@ -36,9 +33,6 @@ local defaultQuickCastTable = {
     ["position"] = {},
 }
 
--- ----------------------------------------------------------------------- --
---                              option widgets                             --
--- ----------------------------------------------------------------------- --
 local qcPane, qcAddEB
 local qcEnabledCB, qcNameDD, qcNameText, qcButtonsSlider, qcSizeSlider, qcOrientationDD, qcOrientationText, qcSpacingXSlider, qcSpacingYSlider, qcLinesSlider
 local qcOuterCP, qcOuterBtn
@@ -63,9 +57,6 @@ local function UpdateWidgets()
     end
 end
 
--- ----------------------------------------------------------------------- --
---                                main pane                                --
--- ----------------------------------------------------------------------- --
 local function CreateQCPane()
     qcPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Quick Cast"].." |cFF777777"..L["only in group"], 422, 250)
     qcPane:SetPoint("TOPLEFT", 5, -5)
@@ -78,7 +69,6 @@ local function CreateQCPane()
     qcTips:SetSpacing(5)
     qcTips:SetText(L["Create several buttons for quick casting and buff monitoring"].."\n"..L["These settings are spec-specific"])
 
-    -- enabled ----------------------------------------------------------------------
     qcEnabledCB = Cell.CreateCheckButton(qcPane, L["Enabled"], function(checked, self)
         if not CellDB["quickCast"][Cell.vars.playerClass] then
             CellDB["quickCast"][Cell.vars.playerClass] = {}
@@ -96,7 +86,6 @@ local function CreateQCPane()
     end)
     qcEnabledCB:SetPoint("TOPLEFT", qcPane, 5, -75)
 
-    -- name -------------------------------------------------------------------------
     qcNameDD = Cell.CreateDropdown(qcPane, 120)
     qcNameDD:SetPoint("TOPLEFT", qcPane, 297, -75)
 
@@ -128,7 +117,6 @@ local function CreateQCPane()
     qcNameText:SetText(L["Name Text"])
     qcNameText:SetPoint("BOTTOMLEFT", qcNameDD, "TOPLEFT", 0, 1)
 
-    -- buttons ----------------------------------------------------------------------
     qcButtonsSlider = Cell.CreateSlider(L["Max Buttons"], qcPane, 1, 6, 120, 1, function(value)
         quickCastTable["num"] = value
         UpdatePreview()
@@ -136,7 +124,6 @@ local function CreateQCPane()
     end)
     qcButtonsSlider:SetPoint("TOPLEFT", qcEnabledCB, 0, -55)
 
-    -- orientation ------------------------------------------------------------------
     qcOrientationDD = Cell.CreateDropdown(qcPane, 120)
     qcOrientationDD:SetPoint("TOPLEFT", qcButtonsSlider, 146, 0)
     qcOrientationDD:SetItems({
@@ -182,14 +169,12 @@ local function CreateQCPane()
     qcOrientationText:SetText(L["Orientation"])
     qcOrientationText:SetPoint("BOTTOMLEFT", qcOrientationDD, "TOPLEFT", 0, 1)
 
-    -- row/column -------------------------------------------------------------------
     qcLinesSlider = Cell.CreateSlider(L["Columns"], qcPane, 1, 6, 120, 1, function(value)
         quickCastTable["lines"] = value
         Cell.Fire("UpdateQuickCast")
     end)
     qcLinesSlider:SetPoint("TOPLEFT", qcOrientationDD, 146, 0)
 
-    -- size -------------------------------------------------------------------------
     qcSizeSlider = Cell.CreateSlider(L["Size"], qcPane, 16, 64, 120, 1, function(value)
         quickCastTable["size"] = value
         UpdatePreview()
@@ -197,21 +182,18 @@ local function CreateQCPane()
     end)
     qcSizeSlider:SetPoint("TOPLEFT", qcButtonsSlider, 0, -55)
 
-    -- spacingX ---------------------------------------------------------------------
     qcSpacingXSlider = Cell.CreateSlider(L["Spacing"].." X", qcPane, 0, 64, 120, 1, function(value)
         quickCastTable["spacingX"] = value
         Cell.Fire("UpdateQuickCast")
     end)
     qcSpacingXSlider:SetPoint("TOPLEFT", qcSizeSlider, 146, 0)
 
-    -- spacingY ---------------------------------------------------------------------
     qcSpacingYSlider = Cell.CreateSlider(L["Spacing"].." Y", qcPane, 0, 64, 120, 1, function(value)
         quickCastTable["spacingY"] = value
         Cell.Fire("UpdateQuickCast")
     end)
     qcSpacingYSlider:SetPoint("TOPLEFT", qcSpacingXSlider, 146, 0)
 
-    -- input ------------------------------------------------------------------------
     qcAddEB = Cell.CreatePopupEditBox(qcPane)
     qcAddEB:SetNumeric(true)
     qcAddEB:SetFrameStrata("DIALOG")
@@ -243,15 +225,11 @@ local function CreateQCPane()
         CellSpellTooltip:Hide()
     end)
 
-    -- tips -------------------------------------------------------------------------
     local tips = qcPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     tips:SetText("|cffababab"..L["Tip: right-click to delete"])
     tips:SetPoint("BOTTOMLEFT")
 end
 
--- ----------------------------------------------------------------------- --
---                                 preview                                 --
--- ----------------------------------------------------------------------- --
 local previewFrame, previewPane, previewButton
 UpdatePreview = function()
     if not previewButton then
@@ -264,7 +242,7 @@ UpdatePreview = function()
 
         local name = Cell.vars.playerNameShort
         name = Cell.vars.nicknameCustoms[name] or Cell.vars.nicknames[name] or name
-        if string.len(name) == string.utf8len(name) then -- en
+        if string.len(name) == string.utf8len(name) then
             previewButton.nameText:SetText(string.utf8sub(name, 1, 3))
         else
             previewButton.nameText:SetText(string.utf8sub(name, 1, 1))
@@ -341,7 +319,6 @@ local function CreatePreviewFrame()
     previewPane:SetPoint("TOPLEFT", 5, -5)
     previewPane:SetPoint("BOTTOMRIGHT", -5, 5)
 
-    -- tips
     local tips = Cell.CreateTipsButton(previewPane, 17, {"TOPLEFT", previewPane, "TOPRIGHT", 10, 0},
         L["Quick Cast"],
         {"|cffffb5c5"..L["Left-Click"]..":", L["cast Outer spell"]},
@@ -352,9 +329,6 @@ local function CreatePreviewFrame()
     )
 end
 
--- ----------------------------------------------------------------------- --
---                        outer / inner spell button                       --
--- ----------------------------------------------------------------------- --
 local function CreateSpellButton(parent, func)
     local b = Cell.CreateButton(parent, " ", "accent-hover", {195, 20})
     b:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create", {16, 16}, {"LEFT", 2, 0})
@@ -408,9 +382,6 @@ local function CreateSpellButton(parent, func)
     return b
 end
 
--- ----------------------------------------------------------------------- --
---                                  outer                                  --
--- ----------------------------------------------------------------------- --
 local function CreateOuterPane()
     local qcOuterPane = Cell.CreateTitledPane(qcPane, L["Outer Buff"], 205, 80)
     qcOuterPane:SetPoint("TOPLEFT", 0, -250)
@@ -429,16 +400,12 @@ local function CreateOuterPane()
     end)
     qcOuterCP:SetPoint("TOPLEFT", 5, -27)
 
-    -- spell ------------------------------------------------------------------------
     qcOuterBtn = CreateSpellButton(qcOuterPane, function(spellId)
         quickCastTable["outerBuff"] = spellId
     end)
     qcOuterBtn:SetPoint("TOPLEFT", qcOuterCP, "BOTTOMLEFT", 0, -10)
 end
 
--- ----------------------------------------------------------------------- --
---                                  inner                                  --
--- ----------------------------------------------------------------------- --
 local function CreateInnerPane()
     local qcInnerPane = Cell.CreateTitledPane(qcPane, L["Inner Buff"], 205, 80)
     qcInnerPane:SetPoint("TOPLEFT", 217, -250)
@@ -457,16 +424,12 @@ local function CreateInnerPane()
     end)
     qcInnerCP:SetPoint("TOPLEFT", 5, -27)
 
-    -- spell ------------------------------------------------------------------------
     qcInnerBtn = CreateSpellButton(qcInnerPane, function(spellId)
         quickCastTable["innerBuff"] = spellId
     end)
     qcInnerBtn:SetPoint("TOPLEFT", qcInnerCP, "BOTTOMLEFT", 0, -10)
 end
 
--- ----------------------------------------------------------------------- --
---                             glow list shared                            --
--- ----------------------------------------------------------------------- --
 local BUTTONS_PER_ROW = 9
 local BUTTONS_SPACING = 2
 local BUTTONS_MAX = 27
@@ -536,13 +499,11 @@ local function LoadGlowList(parent, buttons, addBtn, anchorTo, t, separator)
 
     local n = #t
 
-    -- hide
     for i = n+1, #buttons do
         buttons[i]:Hide()
     end
 
-    -- update add button
-    if n == BUTTONS_MAX then --max
+    if n == BUTTONS_MAX then
         addBtn:Hide()
     else
         addBtn:ClearAllPoints()
@@ -557,16 +518,12 @@ local function LoadGlowList(parent, buttons, addBtn, anchorTo, t, separator)
     end
 end
 
--- ----------------------------------------------------------------------- --
---                                glow buffs                               --
--- ----------------------------------------------------------------------- --
 local function CreateGlowBuffsPane()
     qcGlowBuffsPane = Cell.CreateTitledPane(qcPane, L["Glow Buffs"], 205, 130)
     qcGlowBuffsPane:SetPoint("TOPLEFT", 0, -355)
 
     Cell.CreateTipsButton(qcGlowBuffsPane, 17, "BOTTOMRIGHT", "UNIT_AURA")
 
-    -- color ------------------------------------------------------------------------
     qcGlowBuffsCP = Cell.CreateColorPicker(qcGlowBuffsPane, L["Color"], false, nil, function(r, g, b)
         quickCastTable["glowBuffsColor"][1] = r
         quickCastTable["glowBuffsColor"][2] = g
@@ -576,7 +533,6 @@ local function CreateGlowBuffsPane()
     end)
     qcGlowBuffsCP:SetPoint("TOPLEFT", 5, -27)
 
-    -- buffs ------------------------------------------------------------------------
     qcGlowBuffsAddBtn = Cell.CreateButton(qcGlowBuffsPane, nil, "accent-hover", {20, 20})
     qcGlowBuffsAddBtn:SetPoint("TOPLEFT", qcGlowBuffsCP, "BOTTOMLEFT", 0, -10)
     qcGlowBuffsAddBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create", {16, 16}, {"CENTER", 0, 0})
@@ -600,16 +556,12 @@ local function CreateGlowBuffsPane()
     end)
 end
 
--- ----------------------------------------------------------------------- --
---                                glow casts                               --
--- ----------------------------------------------------------------------- --
 local function CreateGlowCastsPane()
     qcGlowCastsPane = Cell.CreateTitledPane(qcPane, L["Glow Casts"], 205, 130)
     qcGlowCastsPane:SetPoint("TOPLEFT", 217, -355)
 
     Cell.CreateTipsButton(qcGlowCastsPane, 17, "BOTTOMRIGHT", "UNIT_SPELLCAST_SUCCEEDED")
 
-    -- color ------------------------------------------------------------------------
     qcGlowCastsCP = Cell.CreateColorPicker(qcGlowCastsPane, L["Color"], false, nil, function(r, g, b)
         quickCastTable["glowCastsColor"][1] = r
         quickCastTable["glowCastsColor"][2] = g
@@ -619,7 +571,6 @@ local function CreateGlowCastsPane()
     end)
     qcGlowCastsCP:SetPoint("TOPLEFT", 5, -27)
 
-    -- editbox
     local popup = Cell.CreateDualPopupEditBox(qcGlowCastsPane, "ID", L["Duration"], true)
     popup.left:HookScript("OnTextChanged", function(self)
         local spellId = tonumber(self:GetText())
@@ -643,7 +594,6 @@ local function CreateGlowCastsPane()
         CellSpellTooltip:Hide()
     end)
 
-    -- casts ------------------------------------------------------------------------
     qcGlowCastsAddBtn = Cell.CreateButton(qcGlowCastsPane, nil, "accent-hover", {20, 20})
     qcGlowCastsAddBtn:SetPoint("TOPLEFT", qcGlowCastsCP, "BOTTOMLEFT", 0, -10)
     qcGlowCastsAddBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create", {16, 16}, {"CENTER", 0, 0})
@@ -666,9 +616,6 @@ local function CreateGlowCastsPane()
     end)
 end
 
--- ----------------------------------------------------------------------- --
---                                   load                                  --
--- ----------------------------------------------------------------------- --
 local function LoadSpellButton(b, value)
     b.id = nil
     b.icon = nil
@@ -708,26 +655,20 @@ local function LoadDB()
 
     UpdatePreview()
 
-    -- glow
     qcGlowBuffsCP:SetColor(unpack(quickCastTable["glowBuffsColor"]))
     LoadGlowList(qcGlowBuffsPane, qcGlowBuffsButtons, qcGlowBuffsAddBtn, qcGlowBuffsCP, quickCastTable["glowBuffs"])
     qcGlowCastsCP:SetColor(unpack(quickCastTable["glowCastsColor"]))
     LoadGlowList(qcGlowCastsPane, qcGlowCastsButtons, qcGlowCastsAddBtn, qcGlowCastsCP, quickCastTable["glowCasts"], ":")
 
-    -- outer
     qcOuterCP:SetColor(unpack(quickCastTable["outerColor"]))
     LoadSpellButton(qcOuterBtn, quickCastTable["outerBuff"])
 
-    -- inner
     qcInnerCP:SetColor(unpack(quickCastTable["innerColor"]))
     LoadSpellButton(qcInnerBtn, quickCastTable["innerBuff"])
 
     UpdateWidgets()
 end
 
--- ----------------------------------------------------------------------- --
---                                   show                                  --
--- ----------------------------------------------------------------------- --
 local init
 local function ShowUtilitySettings(which)
     if which == "quickCast" then
@@ -772,28 +713,6 @@ local function ShowUtilitySettings(which)
 end
 Cell.RegisterCallback("ShowUtilitySettings", "QuickCast_ShowUtilitySettings", ShowUtilitySettings)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- ----------------------------------------------------------------------- --
---                             quick cast frame                            --
--- ----------------------------------------------------------------------- --
 local quickCastButtons
 local glowBuffs, glowCasts = {}, {}
 local outerBuff, innerBuff
@@ -806,26 +725,6 @@ quickCastFrame:SetClampedToScreen(true)
 quickCastFrame:SetMovable(true)
 quickCastFrame:Hide()
 
--- quickCastFrame:SetScript("OnEvent", function(self, event, ...)
---     self[event](self, ...)
--- end)
-
--- function quickCastFrame:PLAYER_ENTERING_WORLD()
---     quickCastFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
---     quickCastFrame:GROUP_ROSTER_UPDATE()
--- end
-
--- function quickCastFrame:GROUP_ROSTER_UPDATE()
---     if IsInGroup() then
---         quickCastFrame:Show()
---     else
---         quickCastFrame:Hide()
---     end
--- end
-
--- ----------------------------------------------------------------------- --
---                        target frame: drag and set                       --
--- ----------------------------------------------------------------------- --
 local targetFrame = Cell.CreateFrame(nil, quickCastFrame, 50, 20)
 targetFrame.label = targetFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 targetFrame.label:SetPoint("CENTER")
@@ -851,14 +750,14 @@ local function RegisterDrag(frame)
     frame:RegisterForDrag("LeftButton")
 
     frame:SetScript("OnDragStart", function()
-        if IsShiftKeyDown() then --! set unit
+        if IsShiftKeyDown() then
             targetFrame.isMoving = true
             targetFrame:StartMoving()
-            LCG.PixelGlow_Start(b, Cell.GetAccentColorTable(), 9, 0.25, 8, 2) -- color, N, frequency, length, thickness
+            LCG.PixelGlow_Start(b, Cell.GetAccentColorTable(), 9, 0.25, 8, 2)
 
             targetFrame.label:SetText(L["Unit"])
 
-        elseif IsAltKeyDown() then --! move
+        elseif IsAltKeyDown() then
             F.StartAnchorMoving(quickCastFrame, function()
                 if not InCombatLockdown() then P.PixelPerfectPoint(quickCastFrame) end
                 P.SavePosition(quickCastFrame, quickCastTable["position"])
@@ -869,7 +768,6 @@ local function RegisterDrag(frame)
     frame:SetScript("OnDragStop", function()
         F.StopAnchorMoving()
 
-        --! target
         if targetFrame.isMoving then
             targetFrame.isMoving = false
             targetFrame:StopMoving()
@@ -888,17 +786,13 @@ local function RegisterDrag(frame)
     end)
 end
 
--- ----------------------------------------------------------------------- --
---                            quick cast events                            --
--- ----------------------------------------------------------------------- --
--- ----------------------------------------------------------------------- --
 --! fix from MiliUI: 12.1 外圈／內圈／增益發光改由暴雪的 AuraContainer 來畫
---
+
 -- 戰鬥中（以及首領戰、M+、PvP）隊友身上的光環整組是秘密值，手動掃描只能整個跳過，
 -- 所以倒數在最需要它的時候消失。剩餘時間插件永遠讀不到，但可以宣告一個 AddAuraSlot、
 -- 把 Cooldown 交給引擎（SetDurationCooldown）：有沒有這個光環、剩多久都由引擎決定，
 -- 我們這邊什麼都不讀。
---
+
 -- 三個限制：
 --   * includeSpellIDs 比對的是「光環」的法術 ID，而設定裡存的是「施放」的法術 ID，兩者
 --     不一定相同（先見：施放 409311、光環 410089）。舊寫法用名字比對所以沒差；容器沒有
@@ -906,7 +800,7 @@ end
 --     名字學到的 ID。
 --   * 內圈不再因為「外圈沒亮」而放大填滿——外圈在不在是秘密。
 --   * 增益發光不再隨剩餘時間變淡——那是用剩餘秒數算的。
--- ----------------------------------------------------------------------- --
+
 local function QC_UseContainer()
     local ACC = Cell.AuraContainerCore
     return ACC and ACC.IsSupported() and true or false
@@ -921,7 +815,6 @@ local function QC_CollectAuraIds(spellId, into)
     end
 end
 
--- returns true when the id is new (the containers have to be rebuilt to see it)
 local function QC_LearnAuraId(castId, auraId)
     if type(castId) ~= "number" or castId <= 0 or type(auraId) ~= "number" then return end
     if castId == auraId then return end
@@ -941,7 +834,6 @@ local function QC_IdList(ids)
     return table.concat(list, ",")
 end
 
--- everything the container is built from; a change in any of it = rebuild
 local function QC_AuraSpec()
     local spec = {outer = {}, inner = {}, glow = {}}
     QC_CollectAuraIds(quickCastTable["outerBuff"], spec.outer)
@@ -950,7 +842,7 @@ local function QC_AuraSpec()
         QC_CollectAuraIds(id, spec.glow)
     end
     spec.sig = table.concat({
-        "v2", -- bump when the build itself changes
+        "v2", 
         quickCastTable["size"],
         QC_IdList(spec.outer), table.concat(quickCastTable["outerColor"], ","),
         QC_IdList(spec.inner), table.concat(quickCastTable["innerColor"], ","),
@@ -969,14 +861,10 @@ local function QC_NewSwipe(auraButton, color, level)
     cd:SetDrawEdge(true)
     cd:SetDrawBling(false)
     cd:SetHideCountdownNumbers(true)
-    cd.noCooldownCount = true -- disable omnicc
+    cd.noCooldownCount = true
     auraButton:SetDurationCooldown(cd)
 end
 
--- Countdown number for the last QC_COUNTDOWN_UNDER seconds. The remaining time is secret, so
--- the "only under N" part is the formatter's blank band (ACC.GetDurationFormatter): the
--- engine picks the band, we never see the value. The font string sits on a holder of our
--- own, above both swipes; `point` keeps outer and inner apart when both are configured.
 local QC_COUNTDOWN_UNDER = 3
 
 local function QC_NewCountdown(auraButton, b, level, fontSize, point)
@@ -995,8 +883,6 @@ local function QC_NewCountdown(auraButton, b, level, fontSize, point)
     auraButton:SetDurationText(fs, {textFormatter = fmt})
 end
 
--- ⚠ Everything on an AuraButton is styled HERE, inside initializeFrame, and never touched
--- or read again -- afterwards the subtree is forbidden. A setting change is a rebuild.
 local function QC_InitAuraButton(auraButton)
     if auraButton.SetMouseClickEnabled then auraButton:SetMouseClickEnabled(false) end
     if auraButton.SetMouseMotionEnabled then auraButton:SetMouseMotionEnabled(false) end
@@ -1006,12 +892,10 @@ local function QC_BuildAuraContainer(b, spec)
     local size = quickCastTable["size"]
     local border = floor(size / 8)
     local base = b:GetFrameLevel()
-    -- one number: centred. Both configured: outer on top, inner below, smaller.
+
     local both = next(spec.outer) and next(spec.inner) and true or false
     local cdFont = max(9, floor(size * (both and 0.42 or 0.55)))
 
-    -- a plain frame of our own between the button and the container: Hide/Show on IT is
-    -- never refused, and that bounce is what makes the container re-parse
     local host = CreateFrame("Frame", nil, b)
     host:SetAllPoints(b)
     host:SetFrameLevel(base + 1)
@@ -1025,7 +909,7 @@ local function QC_BuildAuraContainer(b, spec)
     pcall(function()
         c:SetAllPoints(host)
         c:SetFrameLevel(base + 1)
-        c:SetUnit(b.unit) -- before the slots
+        c:SetUnit(b.unit)
     end)
 
     if next(spec.outer) then
@@ -1078,7 +962,7 @@ local function QC_BuildAuraContainer(b, spec)
                     QC_InitAuraButton(auraButton)
                     auraButton:SetPoint("TOPLEFT", c, "TOPLEFT", -outset, outset)
                     auraButton:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", outset, -outset)
-                    -- the lib draws this glow 1.4x its host (see ButtonGlow_Start)
+
                     local f = CreateFrame("Frame", nil, auraButton)
                     f:SetPoint("TOPLEFT", auraButton, "TOPLEFT", -w * 0.2, w * 0.2)
                     f:SetPoint("BOTTOMRIGHT", auraButton, "BOTTOMRIGHT", w * 0.2, -w * 0.2)
@@ -1093,12 +977,11 @@ local function QC_BuildAuraContainer(b, spec)
         })
     end
 
-    pcall(function() c:SetEnabled(true) end) -- LAST: it gates the aura-event registration
+    pcall(function() c:SetEnabled(true) end)
 
     b.auraHost, b.auraContainer = host, c
 end
 
--- container work is out-of-combat only; whatever lands in combat is replayed on regen
 local qcAuraPending = {}
 local qcAuraRegen = CreateFrame("Frame")
 qcAuraRegen:SetScript("OnEvent", function(self)
@@ -1113,7 +996,7 @@ local function QC_RefreshAuraContainer(b)
     if not b.useContainer then return end
 
     if InCombatLockdown() then
-        -- same token, maybe a new occupant: ask for a re-parse now, do the real bounce later
+
         local c = b.auraContainer
         if c then pcall(function() c:UpdateAllAuras() end) end
         qcAuraPending[b] = true
@@ -1121,7 +1004,6 @@ local function QC_RefreshAuraContainer(b)
         return
     end
 
-    -- asked out of combat only: a cold capability probe in combat answers "no" (a /reload mid-fight)
     if not QC_UseContainer() then return end
 
     local unit = b.unit
@@ -1129,8 +1011,7 @@ local function QC_RefreshAuraContainer(b)
 
     local spec = want and QC_AuraSpec()
     if spec and b.auraSig ~= spec.sig then
-        -- topology / styling changed: a container is add-only and its buttons cannot be
-        -- restyled, so drop the old one (hide + orphan our host) and build a fresh one
+
         if b.auraHost then
             local c = b.auraContainer
             if c then pcall(function() c:SetEnabled(false) end) end
@@ -1154,8 +1035,7 @@ local function QC_RefreshAuraContainer(b)
         c:SetUnit(unit)
         c:SetEnabled(true)
     end)
-    -- the container does not re-parse by itself when the unit behind it changes;
-    -- its intrinsic OnShow does
+
     host:Hide()
     host:Show()
 end
@@ -1164,8 +1044,7 @@ local function QuickCast_UpdateAuras(self)
     if not self.unit then return end
 
     if self.useContainer then
-        -- The container draws. This scan only LEARNS aura spell ids by name, and only while
-        -- auras are readable -- restricted, every field is secret and the slot API errors.
+
         if InCombatLockdown() or F.IsAuraRestricted() then return end
 
         local learned
@@ -1193,7 +1072,7 @@ local function QuickCast_UpdateAuras(self)
     local glowBuffFound, outerBuffFound, innerBuffFound
 
     AuraUtil.ForEachAura(self.unit, "HELPFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
-        -- Midnight 12.0.0+: skip auras whose fields are secret; non-secret auras (e.g. raid buffs) are safe to read
+
         if not F.IsValueNonSecret(spellId) then return end
 
         if glowBuffs[name] then
@@ -1220,7 +1099,7 @@ local function QuickCast_UpdateAuras(self)
 end
 
 local function QuickCast_UpdateCasts(self, spellId)
-    -- Midnight 12.0.0+: spellId from UNIT_SPELLCAST_SUCCEEDED is secret during restricted contexts
+
     if not F.IsValueNonSecret(spellId) then return end
     if glowCasts[spellId] then
         self:SetGlowCastCooldown(GetTime(), glowCasts[spellId])
@@ -1230,10 +1109,6 @@ end
 local function QuickCast_UpdateInRange(self, ir)
     if not self.unit then return end
 
-    --! fix from MiliUI: 12.1 -- UnitInRange / the event payload can be a SECRET boolean
-    --! (restricted content). Testing it throws, and from CheckUnit at login that aborted the
-    --! whole Cell login pass (Blizzard's raid frames were never hidden). Let the engine pick
-    --! the alpha without us reading it; no animated fade, that needs a readable answer.
     if not F.IsValueNonSecret(ir) then
         A.FrameFadeStop(self)
         if self.SetAlphaFromBoolean then self:SetAlphaFromBoolean(ir, 1, 0.25) end
@@ -1258,7 +1133,6 @@ end
 local function QuickCast_UpdateName(self)
     if not self.unit then return end
 
-    --! fix from MiliUI: 12.1 -- a secret name can only be handed to the font string as is
     local rawName = UnitName(self.unit)
     if not F.IsValueNonSecret(rawName) then
         self.nameText:SetText(rawName)
@@ -1271,14 +1145,13 @@ local function QuickCast_UpdateName(self)
         name = LibTranslit:Transliterate(name)
     end
 
-    if string.len(name) == string.utf8len(name) then -- en
+    if string.len(name) == string.utf8len(name) then
         self.nameText:SetText(string.utf8sub(name, 1, 3))
     else
         self.nameText:SetText(string.utf8sub(name, 1, 1))
     end
 end
 
--- FIXME: sync others name
 Cell.RegisterCallback("UpdateNicknames", "QuickCast_UpdateNicknames", function()
     if quickCastButtons then
         C_Timer.After(1, function()
@@ -1319,8 +1192,7 @@ end
 
 local function QuickCast_OnShow(self)
     self:RegisterEvent("GROUP_ROSTER_UPDATE")
-    -- self:RegisterEvent("PLAYER_ENTERING_WORLD")
-    -- update all now
+
     self:CheckUnit()
 end
 
@@ -1328,9 +1200,6 @@ local function QuickCast_OnHide(self)
     self:UnregisterAllEvents()
 end
 
--- ----------------------------------------------------------------------- --
---                            create quick cast                            --
--- ----------------------------------------------------------------------- --
 local function CreatePreviewButton(b)
     local p = CreateFrame("Frame", nil, CellMainFrame, "BackdropTemplate")
     p:SetBackdrop({bgFile = Cell.vars.whiteTexture})
@@ -1374,25 +1243,20 @@ CreateQuickCastButton = function(parent, name, isPreview)
     b:Hide()
     b._r, b._g, b._b = 0, 0, 0
 
-    --! fix from MiliUI: 12.1 -- the engine draws outer / inner / buff glow (see QC_BuildAuraContainer);
-    --! the preview button keeps the manual cooldowns, it only ever shows fake timers
     b.useContainer = not isPreview
     b.RefreshAuraContainer = QC_RefreshAuraContainer
 
-    -- name -------------------------------------------------------------------------
     local nameText = b:CreateFontString(nil, "OVERLAY")
     b.nameText = nameText
     nameText:Hide()
     nameText:SetFont(GameFontNormal:GetFont(), 13, "Outline")
 
-    -- invalid ----------------------------------------------------------------------
     local invalidTex = b:CreateTexture(nil, "ARTWORK")
     b.invalidTex = invalidTex
     invalidTex:Hide()
     invalidTex:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\close")
     invalidTex:SetVertexColor(0.7, 0.7, 0.7, 1)
 
-    -- glow buff --------------------------------------------------------------------
     local glowBuffCD = CreateFrame("Frame", name.."GlowBuffCD", b)
     b.glowBuffCD = glowBuffCD
     glowBuffCD:Hide()
@@ -1403,7 +1267,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
         LCG.ButtonGlow_Stop(glowBuffCD)
     end)
 
-    -- glow cast --------------------------------------------------------------------
     local glowCastCD = CreateFrame("Frame", name.."GlowCastCD", b)
     b.glowCastCD = glowCastCD
     glowCastCD:Hide()
@@ -1414,15 +1277,13 @@ CreateQuickCastButton = function(parent, name, isPreview)
         LCG.ButtonGlow_Stop(glowCastCD)
     end)
 
-    -- outer ------------------------------------------------------------------------
     local outerCD = CreateFrame("Cooldown", name.."OuterCD", b, "BackdropTemplate,CooldownFrameTemplate")
     b.outerCD = outerCD
     outerCD:SetFrameLevel(b:GetFrameLevel() + 1)
     outerCD:SetSwipeTexture(Cell.vars.whiteTexture)
     outerCD:SetDrawEdge(true)
-    -- outerCD:SetBackdrop({bgFile = Cell.vars.whiteTexture})
-    -- outerCD:SetBackdropColor(0, 0, 0, 0.5)
-    outerCD.noCooldownCount = true -- disable omnicc
+
+    outerCD.noCooldownCount = true
     outerCD:SetHideCountdownNumbers(true)
     outerCD:Hide()
     outerCD:SetScript("OnCooldownDone", function()
@@ -1435,7 +1296,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
         b:Update()
     end)
 
-    -- inner ------------------------------------------------------------------------
     local innerCD = CreateFrame("Cooldown", name.."InnerCD", b, "BackdropTemplate,CooldownFrameTemplate")
     b.innerCD = innerCD
     innerCD:SetFrameLevel(b:GetFrameLevel() + 2)
@@ -1443,14 +1303,13 @@ CreateQuickCastButton = function(parent, name, isPreview)
     innerCD:SetDrawEdge(true)
     innerCD:SetBackdrop({bgFile = Cell.vars.whiteTexture})
     innerCD:SetBackdropColor(0, 0, 0, 0.4)
-    innerCD.noCooldownCount = true -- disable omnicc
+    innerCD.noCooldownCount = true
     innerCD:SetHideCountdownNumbers(true)
     innerCD:Hide()
     innerCD:SetScript("OnCooldownDone", function()
         innerCD:Hide()
     end)
 
-    -- cooldowns --------------------------------------------------------------------
     function b:SetGlowBuffCooldown(start, duration)
         if start and duration then
             glowBuffCD:SetScript("OnUpdate", function(self, elapsed)
@@ -1528,7 +1387,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
         end
     end
 
-    -- setup ------------------------------------------------------------------------
     b._SetSize = b.SetSize
     function b:SetSize(size)
         b:_SetSize(P.Scale(size), P.Scale(size))
@@ -1590,20 +1448,11 @@ CreateQuickCastButton = function(parent, name, isPreview)
         innerCD:SetSwipeColor(unpack(_innerColor))
     end
 
-    --! NOTE: GROUP_ROSTER_UPDATE or PLAYER_LOGIN or MANUALLY CALLED
     function b:CheckUnit()
         local unit = b.unit
 
         if unit and UnitExists(unit) then
             b:SetAlpha(1)
-
-            -- local _r, _g, _b
-            -- if UnitIsConnected(unit) then
-            --     local class = UnitClassBase(unit)
-            --     _r, _g, _b = F.GetClassColor(class)
-            -- else
-            --     _r, _g, _b = 0.4, 0.4, 0.4
-            -- end
 
             local class = UnitClassBase(unit)
             local _r, _g, _b = F.GetClassColor(class)
@@ -1612,31 +1461,18 @@ CreateQuickCastButton = function(parent, name, isPreview)
             b:SetBackdropBorderColor(_r, _g, _b, 0.9)
             nameText:SetTextColor(_r, _g, _b)
 
-            -- ⚠ RegisterUnitEvent, not RegisterEvent. QuickCast_OnEvent handles all five of
-            -- these ONLY inside its `self.unit == unit` branch, so the engine can do that
-            -- filtering in C -- otherwise every cast, every aura change and every health flag
-            -- of every unit in the world enters every QuickCast button's handler to be thrown
-            -- away by a string compare. UNIT_SPELLCAST_SUCCEEDED is the worst of them.
-            -- (Re-pointed here on every CheckUnit, which is where `unit` is resolved, so the
-            -- registrations can never lag behind the button's occupant.)
-
-            --! update name
             b:RegisterUnitEvent("UNIT_NAME_UPDATE", unit)
             QuickCast_UpdateName(b)
 
-            --! check range now
             b:RegisterUnitEvent("UNIT_IN_RANGE_UPDATE", unit)
             QuickCast_UpdateInRange(b, UnitInRange(unit))
 
-            --! check buffs now
             b:RegisterUnitEvent("UNIT_AURA", unit)
             QuickCast_UpdateAuras(b)
 
-            --! casts glow
             b:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", unit)
             b:SetGlowCastCooldown()
 
-            --! check dead / offline
             b:RegisterUnitEvent("UNIT_FLAGS", unit)
             QuickCast_UpdateStatus(b)
         else
@@ -1658,7 +1494,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
         F.UpdateOmniCDPosition("Cell-QuickCast")
     end
 
-    --! NOTE: PLAYER_LOGIN or MANUALLY CALLED
     function b:SetUnit(unit, leftCast, rightCast)
         F.Debug("[QuickCast] SetUnit:", unit, leftCast, rightCast)
 
@@ -1675,7 +1510,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
                 b:SetAttribute("macrotext2", "/cast [@"..unit..",nodead] "..rightCast)
             end
 
-            -- RegisterAttributeDriver(b, "state-visibility", "[@"..unit..",exists] show; hide")
         else
             b:SetAttribute("unit", nil)
             b:SetAttribute("type1", nil)
@@ -1683,33 +1517,10 @@ CreateQuickCastButton = function(parent, name, isPreview)
             b:SetAttribute("type2", nil)
             b:SetAttribute("macrotext2", nil)
 
-            -- UnregisterAttributeDriver(b, "state-visibility")
-            -- b:Hide()
         end
 
         b:CheckUnit()
     end
-
-    --! shift right-click to clear unit
-    -- NOTE: if unit and unit ~= "none" and not UnitExists(unit) then THESE CODE WILL NOT RUN
-    -- b:SetAttribute("shift-type2", "clearunit")
-    -- b:SetAttribute("_clearunit", function()
-    --     if InCombatLockdown() then
-    --         F.Print(L["You can't do that while in combat."])
-    --         return
-    --     end
-
-    --     b.unit = nil
-    --     b:CheckUnit()
-
-    --     b:SetAttribute("unit", nil)
-    --     b:SetAttribute("type1", nil)
-    --     b:SetAttribute("spell1", nil)
-    --     b:SetAttribute("type2", nil)
-    --     b:SetAttribute("spell2", nil)
-
-    --     quickCastTable["units"][b.index] = nil
-    -- end)
 
     b:SetScript("PostClick", function(self, button, down)
         if button == "RightButton" and IsShiftKeyDown() then
@@ -1738,9 +1549,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
     return b
 end
 
--- ----------------------------------------------------------------------- --
---                                callbacks                                --
--- ----------------------------------------------------------------------- --
 local function UpdateQuickCast()
     if CellDB["quickCast"][Cell.vars.playerClass] and CellDB["quickCast"][Cell.vars.playerClass][Cell.vars.playerSpecID] then
         quickCastTable = CellDB["quickCast"][Cell.vars.playerClass][Cell.vars.playerSpecID]
@@ -1748,7 +1556,6 @@ local function UpdateQuickCast()
         quickCastTable = defaultQuickCastTable
     end
 
-    -- prepare others
     borderSize = floor(quickCastTable["size"]/8)
     glowBuffsColor = quickCastTable["glowBuffsColor"]
     glowCastsColor = quickCastTable["glowCastsColor"]
@@ -1756,37 +1563,25 @@ local function UpdateQuickCast()
     if quickCastTable["enabled"] then
         RegisterAttributeDriver(quickCastFrame, "state-visibility", "[@raid1,exists] show;[@party1,exists] show;hide")
         targetFrame:UpdatePixelPerfect()
-        -- quickCastFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-        -- quickCastFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 
-        -- update parent size
         P.Size(quickCastFrame, quickCastTable["size"], quickCastTable["size"])
-        -- if strfind(quickCastTable["orientation"], "top") then
-        --     P.Size(quickCastFrame, quickCastTable["size"], quickCastTable["size"] * quickCastTable["num"] + quickCastTable["spacing"] * (quickCastTable["num"] - 1))
-        -- else
-        --     P.Size(quickCastFrame, quickCastTable["size"] * quickCastTable["num"] + quickCastTable["spacing"] * (quickCastTable["num"] - 1), quickCastTable["size"])
-        -- end
 
-        -- position
         P.LoadPosition(quickCastFrame, quickCastTable["position"])
 
-        -- prepare buffs
         glowBuffs = F.ConvertSpellTable(quickCastTable["glowBuffs"], true)
         glowCasts = F.ConvertSpellDurationTable(quickCastTable["glowCasts"])
         outerBuff = F.GetSpellInfo(quickCastTable["outerBuff"])
         innerBuff = F.GetSpellInfo(quickCastTable["innerBuff"])
 
-        -- create
         if not quickCastButtons then
             quickCastButtons = {}
             for i = 1, 6 do
                 quickCastButtons[i] = CreateQuickCastButton(quickCastFrame, "CellQuickCastButton"..i)
-                quickCastButtons[i].index = i -- for save
+                quickCastButtons[i].index = i
                 RegisterDrag(quickCastButtons[i])
             end
         end
 
-        -- show
         for i = 1, quickCastTable["num"] do
             quickCastButtons[i]:SetSize(quickCastTable["size"])
             quickCastButtons[i]:SetNamePosition(quickCastTable["namePosition"])
@@ -1854,7 +1649,6 @@ local function UpdateQuickCast()
             end
         end
 
-        -- hide
         for i = quickCastTable["num"] + 1, 6 do
             quickCastButtons[i]:Hide()
         end

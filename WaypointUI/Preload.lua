@@ -13,7 +13,6 @@ local MapPin = env.modules:Await("@\\MapPin")
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
-
 env.NAME = "Waypoint UI"
 env.LOGO = Path.Root .. "\\Art\\Icons\\Logo"
 env.LOGO_ALT = Path.Root .. "\\Art\\Icons\\Logo-White"
@@ -21,9 +20,7 @@ env.VERSION_STRING = "1.7.7"
 env.VERSION_NUMBER = 010707
 env.DEBUG_MODE = false
 
-
 local L = {}; env.L = L
-
 
 local Enum = {}; env.Enum = Enum
 do
@@ -80,7 +77,6 @@ do
     }
 end
 
-
 local Config = {}; env.Config = Config
 do
     Config.DBGlobal = nil
@@ -93,7 +89,6 @@ do
     local NAME_LOCAL = "WaypointDB_Local"
     local NAME_LOCAL_PERSISTENT = "WaypointDB_Local_Persistent"
 
-    ---@format enable
     local DB_GLOBAL_DEFAULTS = {
         lastLoadedVersion                          = nil,
         fontPath                                   = nil,
@@ -117,7 +112,7 @@ do
         WaypointAlpha                              = 1,
         WaypointBeam                               = true,
         WaypointBeamAlpha                          = 1,
-        WaypointDistanceTextFontFlags              = 1, --UIFont.Enum.FontFlags
+        WaypointDistanceTextFontFlags              = 1,
         WaypointDistanceText                       = true,
         WaypointShowDestinationName                = true,
         WaypointShowDistance                       = true,
@@ -125,7 +120,7 @@ do
         WaypointDistanceTextScale                  = 1,
         WaypointDistanceTextAlpha                  = 0.7,
         WaypointDistanceSubtextAlpha               = 0.7,
-        PinpointFontFlags                          = 1, --UIFont.Enum.FontFlags
+        PinpointFontFlags                          = 1,
         PinpointTextAlignment                      = 1,
         PinpointAllowInQuestArea                   = false,
         PinpointScale                              = 1,
@@ -207,10 +202,9 @@ do
         mapPinSessionData = nil
     }
     local DB_LOCAL_PERSISTENT_DEFAULTS = {}
-    ---@format disable
 
     local DB_GLOBAL_MIGRATION            = {
-        -- < 1.3.9
+
         {
             migrationType = "execute",
             script = function(db)
@@ -224,7 +218,6 @@ do
             end
         },
 
-        -- < 1.0.0
         {
             migrationType = "variable",
             from          = { "profiles", "Default", "WS_TYPE" },
@@ -423,11 +416,11 @@ do
 
     function Config.LoadDB()
         if WaypointDB_Global and WaypointDB_Global.lastLoadedVersion == env.VERSION_NUMBER then
-            -- Same version, skip migration
+
             SavedVariables.RegisterDatabase(NAME_GLOBAL).defaults(DB_GLOBAL_DEFAULTS)
             SavedVariables.RegisterDatabase(NAME_GLOBAL_PERSISTENT).defaults(DB_GLOBAL_PERSISTENT_DEFAULTS)
         else
-            -- Migrate if new version
+
             SavedVariables.RegisterDatabase(NAME_GLOBAL).defaults(DB_GLOBAL_DEFAULTS).migrationPlan(DB_GLOBAL_MIGRATION)
             SavedVariables.RegisterDatabase(NAME_GLOBAL_PERSISTENT).defaults(DB_GLOBAL_PERSISTENT_DEFAULTS).migrationPlan(DB_GLOBAL_PERSISTENT_MIGRATION)
         end
@@ -444,11 +437,10 @@ do
     end
 end
 
-
 local SlashCmdRegister = {}
 do
     local Handlers = {}
-    do -- /way
+    do
         local GetBestMapForUnit = C_Map.GetBestMapForUnit
 
         local INLINE_ADDON_ICON = Utils_InlineIcon.New(env.LOGO_ALT, 16, 16)
@@ -556,7 +548,7 @@ do
             MapPin.NewUserNavigationFromPin(pinID)
         end
     end
-    do -- /waypoint /wp
+    do
         function Handlers.HandleSlashCmd_Waypoint(_, tokens)
             if #tokens >= 1 then
                 local firstToken = tokens[1]:lower()
@@ -569,14 +561,14 @@ do
     end
 
     local Schema = {
-        -- /way
+
         {
             name     = "WAYPOINT_UI_WAY",
             hook     = "TOMTOM_WAY",
             command  = "way",
             callback = Handlers.HandleSlashCmd_Way
         },
-        -- /waypoint /wp
+
         {
             name     = "WAYPOINT_UI",
             hook     = nil,
@@ -589,7 +581,6 @@ do
         SlashCommand.AddFromSchema(Schema)
     end
 end
-
 
 local SoundHandler = {}
 do
@@ -609,7 +600,6 @@ do
         UpdateMainSoundLayer()
     end
 end
-
 
 local FontHandler = {}
 do
@@ -639,7 +629,6 @@ do
     end
 end
 
-
 local function LoadAddon()
     Config.LoadDB()
     SlashCmdRegister.LoadSchema()
@@ -651,4 +640,4 @@ local function LoadAddon()
 end
 
 CallbackRegistry.Add("WoWClient.OnAddonLoaded", LoadAddon)
-CallbackRegistry.Add("WoWClient.OnPlayerLogin", FontHandler.Load)
+CallbackRegistry.Add("WoWClient.OnPlayerLogin", FontHandler.Load)

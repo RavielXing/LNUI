@@ -1,19 +1,11 @@
---[[-----------------------------------------------------------------------------
-Icon Widget
--------------------------------------------------------------------------------]]
 local Type, Version = "Icon", 22
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
--- Lua APIs
 local select, pairs, print = select, pairs, print
 
--- WoW APIs
 local CreateFrame, UIParent = CreateFrame, UIParent
 
---[[-----------------------------------------------------------------------------
-Scripts
--------------------------------------------------------------------------------]]
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
 end
@@ -27,9 +19,6 @@ local function Button_OnClick(frame, button)
 	AceGUI:ClearFocus()
 end
 
---[[-----------------------------------------------------------------------------
-Methods
--------------------------------------------------------------------------------]]
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetHeight(110)
@@ -39,8 +28,6 @@ local methods = {
 		self:SetImageSize(64, 64)
 		self:SetDisabled(false)
 	end,
-
-	-- ["OnRelease"] = nil,
 
 	["SetLabel"] = function(self, text)
 		if text and text ~= "" then
@@ -75,7 +62,7 @@ local methods = {
 	["SetImageSize"] = function(self, width, height)
 		self.image:SetWidth(width)
 		self.image:SetHeight(height)
-		--self.frame:SetWidth(width + 30)
+
 		if self.label:IsShown() then
 			self:SetHeight(height + 25)
 		else
@@ -97,9 +84,6 @@ local methods = {
 	end
 }
 
---[[-----------------------------------------------------------------------------
-Constructor
--------------------------------------------------------------------------------]]
 local function Constructor()
 	local frame = CreateFrame("Button", nil, UIParent)
 	frame:Hide()
@@ -123,7 +107,7 @@ local function Constructor()
 
 	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
 	highlight:SetAllPoints(image)
-	highlight:SetTexture(136580) -- Interface\\PaperDollInfoFrame\\UI-Character-Tab-Highlight
+	highlight:SetTexture(136580)
 	highlight:SetTexCoord(0, 1, 0.23, 0.77)
 	highlight:SetBlendMode("ADD")
 

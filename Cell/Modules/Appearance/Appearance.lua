@@ -12,25 +12,18 @@ Cell.frames.appearanceTab = appearanceTab
 appearanceTab:SetAllPoints(Cell.frames.optionsFrame)
 appearanceTab:Hide()
 
--- fix from MiliUI: the three panes stack from these heights (tab height = their sum + gaps,
--- kept in step in Modules/OptionsFrame.lua). The Cell pane loses its last row on zh/ko,
--- where "Use Game Font" is hidden -- that used to leave a blank band above Unit Button Style.
 local CELL_PANE_HEIGHT = Cell.isAsian and 115 or 140
 local UNIT_BUTTON_PANE_HEIGHT = 415
 local PANE_GAP = 15
 local UNIT_BUTTON_PANE_Y = -(5 + CELL_PANE_HEIGHT + PANE_GAP)
 local DEBUFF_TYPE_PANE_Y = UNIT_BUTTON_PANE_Y - UNIT_BUTTON_PANE_HEIGHT - 20
 
--------------------------------------------------
--- cell
--------------------------------------------------
 local scaleSlider, strataDropdown, accentColorDropdown, accentColorPicker, optionsFontSizeOffset, useGameFontCB
 
 local function CreateCellPane()
     local cellPane = Cell.CreateTitledPane(appearanceTab, "Cell", 422, CELL_PANE_HEIGHT)
     cellPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, -5)
 
-    -- global scale
     scaleSlider = Cell.CreateSlider(L["Scale"], cellPane, 0.5, 2, 141, 0.01, nil, nil, nil, L["Scale"])
     scaleSlider:SetPoint("TOPLEFT", cellPane, "TOPLEFT", 5, -40)
     scaleSlider.afterValueChangedFn = function(value)
@@ -46,7 +39,6 @@ local function CreateCellPane()
     Cell.RegisterForCloseDropdown(scaleSlider)
     F.ApplyCombatProtectionToWidget(scaleSlider)
 
-    -- recommended scale
     local recScaleBtn = Cell.CreateButton(cellPane, nil, "accent-hover", {17, 17}, nil, nil, nil, nil, nil, L["Apply Recommended Scale"])
     recScaleBtn:SetPoint("BOTTOMRIGHT", scaleSlider, "TOPRIGHT", 0, 2)
     recScaleBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\resize", {15, 15}, {"CENTER", 0, 0})
@@ -57,7 +49,6 @@ local function CreateCellPane()
     end)
     F.ApplyCombatProtectionToWidget(recScaleBtn)
 
-    -- options ui font size
     optionsFontSizeOffset = Cell.CreateSlider(L["Options UI Font Size"], cellPane, -5, 5, 141, 1)
     optionsFontSizeOffset:SetPoint("TOPLEFT", 222, -40)
 
@@ -67,7 +58,6 @@ local function CreateCellPane()
         Cell.UpdateAboutFont(value)
     end
 
-    -- raid frame strata
     strataDropdown = Cell.CreateDropdown(cellPane, 141)
     strataDropdown:SetPoint("TOPLEFT", scaleSlider, 0, -50)
     strataDropdown:SetItems({
@@ -106,7 +96,6 @@ local function CreateCellPane()
         end
     end)
 
-    -- accent color
     accentColorDropdown = Cell.CreateDropdown(cellPane, 141)
     accentColorDropdown:SetPoint("TOPLEFT", optionsFontSizeOffset, 0, -50)
     accentColorDropdown:SetItems({
@@ -159,7 +148,6 @@ local function CreateCellPane()
     accentColorPicker:SetPoint("LEFT", accentColorDropdown, "RIGHT", 5, 0)
     Cell.RegisterForCloseDropdown(accentColorPicker)
 
-    -- use game font
     useGameFontCB = Cell.CreateCheckButton(cellPane, L["Use Game Font"], function(checked)
         CellDB["appearance"]["useGameFont"] = checked
         Cell.UpdateOptionsFont(CellDB["appearance"]["optionsFontSizeOffset"], checked)
@@ -170,9 +158,6 @@ local function CreateCellPane()
     end
 end
 
--------------------------------------------------
--- preview icons
--------------------------------------------------
 local previewIconsBG, borderIcon1, borderIcon2, barIcon1, barIcon2
 
 local function SetOnUpdate(indicator, type, icon, stack)
@@ -189,33 +174,6 @@ local function SetOnUpdate(indicator, type, icon, stack)
         indicator:SetCooldown(GetTime(), 13, type, icon, stack)
     end)
 end
-
--- local function SetOnUpdate_Refresh(indicator, type, icon, stack)
---     indicator.preview = indicator.preview or CreateFrame("Frame", nil, indicator)
---     indicator.preview:SetScript("OnUpdate", function(self, elapsed)
---         self.elapsedTime = (self.elapsedTime or 0) + elapsed
---         if self.elapsedTime >= 5 then
---             self.elapsedTime = 0
---             indicator:SetCooldown(GetTime(), 13, type, icon, stack, true)
---         end
---     end)
---     indicator:SetScript("OnShow", function()
---         indicator.preview.elapsedTime = 0
---         indicator:SetCooldown(GetTime(), 13, type, icon, stack)
---     end)
--- end
-
---[=[ update font
-local function UpdatePreviewIcons(layout, indicatorName, setting, value, value2)
-    if not indicatorName or indicatorName == "raidDebuffs" then
-        borderIcon1:SetFont(unpack(Cell.vars.currentLayoutTable.indicators[Cell.defaults.indicatorIndices["raidDebuffs"]].font))
-        borderIcon2:SetFont(unpack(Cell.vars.currentLayoutTable.indicators[Cell.defaults.indicatorIndices["raidDebuffs"]].font))
-    end
-    if not indicatorName or indicatorName == "debuffs" then
-        barIcon1:SetFont(unpack(Cell.vars.currentLayoutTable.indicators[Cell.defaults.indicatorIndices["debuffs"]].font))
-        barIcon2:SetFont(unpack(Cell.vars.currentLayoutTable.indicators[Cell.defaults.indicatorIndices["debuffs"]].font))
-    end
-end]=]
 
 local previewIconsFont = {
     {"Cell ".._G.DEFAULT, 11, "Outline", false, "TOPRIGHT", 2, 1},
@@ -288,43 +246,14 @@ local function CreatePreviewIcons()
     SetOnUpdate(barIcon1, "", 132155, 5)
     barIcon1:Show()
 
-    -- display debuff type colors
-    -- curse_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconCurse1", previewIconsBG, 2)
-    -- P.Size(curse_border, 22 ,22)
-    -- curse_border:SetPoint("TOPLEFT", borderIcon1, "BOTTOMLEFT", 0, P.Scale(-1))
-    -- curse_border:SetCooldown(0, 0, "Curse", 136139, 0)
-    -- curse_border:Show()
-
-    -- disease_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconDisease1", previewIconsBG, 2)
-    -- P.Size(disease_border, 22 ,22)
-    -- disease_border:SetPoint("TOPLEFT", curse_border, "TOPRIGHT", P.Scale(1), 0)
-    -- disease_border:SetCooldown(0, 0, "Disease", 136128, 0)
-    -- disease_border:Show()
-
-    -- magic_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconMagic1", previewIconsBG, 2)
-    -- P.Size(magic_border, 22 ,22)
-    -- magic_border:SetPoint("TOPLEFT", disease_border, "TOPRIGHT", P.Scale(1), 0)
-    -- magic_border:SetCooldown(0, 0, "Magic", 240443, 0)
-    -- magic_border:Show()
-
-    -- poison_border = I.CreateAura_BorderIcon("CellAppearancePreviewIconPoison1", previewIconsBG, 2)
-    -- P.Size(poison_border, 22 ,22)
-    -- poison_border:SetPoint("TOPLEFT", magic_border, "TOPRIGHT", P.Scale(1), 0)
-    -- poison_border:SetCooldown(0, 0, "Poison", 136182, 0)
-    -- poison_border:Show()
-
-    -- UpdatePreviewIcons()
 end
 
--------------------------------------------------
--- preview button
--------------------------------------------------
 local previewButton, previewButton2
 
 local function CreatePreviewButtons()
     previewButton = CreateFrame("Button", "CellAppearancePreviewButton", appearanceTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton)
-    -- previewButton.type = "main" -- layout setup
+
     previewButton:SetPoint("TOPLEFT", previewIconsBG, "BOTTOMLEFT", 0, -50)
     previewButton:UnregisterAllEvents()
     previewButton:SetScript("OnEnter", nil)
@@ -353,7 +282,7 @@ local function CreatePreviewButtons()
 
     previewButton2 = CreateFrame("Button", "CellAppearancePreviewButton2", appearanceTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton2)
-    -- previewButton2.type = "main" -- layout setup
+
     previewButton2:SetPoint("TOPLEFT", previewButton, "BOTTOMLEFT", 0, -50)
     previewButton2:UnregisterAllEvents()
     previewButton2:SetScript("OnEnter", nil)
@@ -378,13 +307,12 @@ local function CreatePreviewButtons()
     previewText2:SetPoint("TOP", 0, -3)
     previewText2:SetText(Cell.GetAccentColorString()..L["Preview"].." 3")
 
-    -- animation
     local states = {-20, -30, -40, 50, -60, 0, 100, 0}
     local ticker
     previewButton:SetScript("OnShow", function()
         previewButton.perc = 1
         previewButton.widgets.healthBar:SetValue(100)
-        -- previewButton.widgets.healthBar:SetSmoothedValue(100)
+
         previewButton.previewHealthText:SetText("100%")
 
         local health, healthPercent, healthPercentOld, currentState = 100, 1, 1, 1
@@ -400,16 +328,14 @@ local function CreatePreviewButtons()
                 previewButton.widgets.healthBar:SetValue(health)
             end
 
-            -- update text
             if health == 0 then
                 previewButton.previewHealthText:SetText(L["DEAD"])
             else
                 previewButton.previewHealthText:SetText(health.."%")
             end
 
-            -- update color
             local r, g, b, lossR, lossG, lossB = F.GetHealthBarColor(healthPercent, health == 0, F.GetClassColor(Cell.vars.playerClass))
-            F.PaintBarFill(previewButton.widgets.healthBar, true, r, g, b, CellDB["appearance"]["barAlpha"]) -- MiliUI (2026-11-13): ombre-aware
+            F.PaintBarFill(previewButton.widgets.healthBar, true, r, g, b, CellDB["appearance"]["barAlpha"]) 
             previewButton.widgets.healthBarLoss:SetVertexColor(lossR, lossG, lossB, CellDB["appearance"]["lossAlpha"])
 
             healthPercentOld = healthPercent
@@ -429,13 +355,10 @@ local function CreatePreviewButtons()
 end
 
 local function UpdatePreviewShields(r, g, b)
-    -- Preview 3 shows heal prediction, heal absorb, shield, and overshield.
-    -- On Midnight, these widgets are StatusBars (not Textures), so use StatusBar API.
 
-    -- Heal prediction
     if CellDB["appearance"]["healPrediction"][1] then
         if Cell.isMidnight then
-            -- StatusBar: set range to match health bar, show 20% incoming heal
+
             previewButton2.widgets.incomingHeal:SetMinMaxValues(0, 100)
             previewButton2.widgets.incomingHeal:SetValue(20)
             previewButton2.widgets.incomingHeal:Show()
@@ -451,7 +374,6 @@ local function UpdatePreviewShields(r, g, b)
         previewButton2.widgets.incomingHeal:Hide()
     end
 
-    -- Heal absorb
     if Cell.isRetail or Cell.isMists then
         if CellDB["appearance"]["healAbsorb"][1] then
             if Cell.isMidnight then
@@ -474,13 +396,12 @@ local function UpdatePreviewShields(r, g, b)
         end
     end
 
-    -- Shield texture
     if Cell.isRetail or Cell.isMists or Cell.isWrath or Cell.isCata then
         local reverseFilling = CellDB["appearance"]["shield"][1] and CellDB["appearance"]["overshieldReverseFill"]
 
         if CellDB["appearance"]["shield"][1] then
             if reverseFilling then
-                -- Reverse fill: only show shieldBarR, hide shieldBar
+
                 previewButton2.widgets.shieldBar:Hide()
                 if Cell.isMidnight then
                     previewButton2.widgets.shieldBarR:SetMinMaxValues(0, 100)
@@ -489,7 +410,7 @@ local function UpdatePreviewShields(r, g, b)
                 previewButton2.widgets.shieldBarR:SetVertexColor(unpack(CellDB["appearance"]["shield"][2]))
                 previewButton2.widgets.shieldBarR:Show()
             else
-                -- Normal fill: show shieldBar, hide shieldBarR
+
                 if Cell.isMidnight then
                     previewButton2.widgets.shieldBar:SetMinMaxValues(0, 100)
                     previewButton2.widgets.shieldBar:SetValue(30)
@@ -505,7 +426,6 @@ local function UpdatePreviewShields(r, g, b)
             previewButton2.widgets.shieldBarR:Hide()
         end
 
-        -- Overshield glow: its own reverse toggle, independent of the shield bar's fill direction.
         local overshieldOn = CellDB["appearance"]["overshield"][1]
         local glowReverse = CellDB["appearance"]["overshieldGlowReverse"]
         if overshieldOn and not glowReverse then
@@ -540,10 +460,10 @@ local function UpdatePreviewButton(which)
         previewButton.widgets.damageFlashTex:SetTexture(Cell.vars.texture)
 
         previewButton2.widgets.healthBar:SetStatusBarTexture(Cell.vars.texture)
-        previewButton2.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) --! VERY IMPORTANT
+        previewButton2.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
         previewButton2.widgets.healthBarLoss:SetTexture(Cell.vars.texture)
         previewButton2.widgets.powerBar:SetStatusBarTexture(Cell.vars.texture)
-        previewButton2.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) --! VERY IMPORTANT
+        previewButton2.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
         previewButton2.widgets.powerBarLoss:SetTexture(Cell.vars.texture)
         if Cell.isMidnight then
             previewButton2.widgets.incomingHeal:SetStatusBarTexture(Cell.vars.texture)
@@ -554,26 +474,22 @@ local function UpdatePreviewButton(which)
     end
 
     if not which or which == "layout" then
-        -- barOrientation
+
         B.SetOrientation(previewButton, Cell.vars.currentLayoutTable["barOrientation"][1], Cell.vars.currentLayoutTable["barOrientation"][2])
         B.SetOrientation(previewButton2, Cell.vars.currentLayoutTable["barOrientation"][1], Cell.vars.currentLayoutTable["barOrientation"][2])
 
-        -- size
         P.Size(previewButton, Cell.vars.currentLayoutTable["main"]["size"][1], Cell.vars.currentLayoutTable["main"]["size"][2])
         B.SetPowerSize(previewButton, Cell.vars.currentLayoutTable["main"]["powerSize"])
         P.Size(previewButton2, Cell.vars.currentLayoutTable["main"]["size"][1], Cell.vars.currentLayoutTable["main"]["size"][2])
         B.SetPowerSize(previewButton2, Cell.vars.currentLayoutTable["main"]["powerSize"])
     end
 
-    -- MiliUI (2026-11-13): "texture" repaints too -- switching to / away from "MiliUI Ombre" changes how the
-    -- fills are coloured (F.PaintBarFill: two-colour gradient on that texture, SetStatusBarColor otherwise)
     if not which or which == "texture" or which == "color" or which == "alpha" or which == "shields" or which == "maxHealthLoss" or which == "reset" then
-        -- power color
+
         local r, g, b = F.GetPowerBarColor("player", Cell.vars.playerClass)
         F.PaintBarFill(previewButton.widgets.powerBar, false, r, g, b)
         F.PaintBarFill(previewButton2.widgets.powerBar, false, r, g, b)
 
-        -- health color
         local lossR, lossG, lossB
         r, g, b, lossR, lossG, lossB = F.GetHealthBarColor(previewButton.perc or 1, previewButton.perc == 0, F.GetClassColor(Cell.vars.playerClass))
         F.PaintBarFill(previewButton.widgets.healthBar, true, r, g, b, CellDB["appearance"]["barAlpha"])
@@ -583,16 +499,11 @@ local function UpdatePreviewButton(which)
         F.PaintBarFill(previewButton2.widgets.healthBar, true, r, g, b, CellDB["appearance"]["barAlpha"])
         previewButton2.widgets.healthBarLoss:SetVertexColor(lossR, lossG, lossB, CellDB["appearance"]["lossAlpha"])
 
-        -- bg alpha
         previewButton:SetBackdropColor(0, 0, 0, CellDB["appearance"]["bgAlpha"])
         previewButton2:SetBackdropColor(0, 0, 0, CellDB["appearance"]["bgAlpha"])
 
-        -- shields
         UpdatePreviewShields(r, g, b)
 
-        -- max health reduction (fix from MiliUI): a fixed 15% sample on preview 3, like the
-        -- 20% / 30% overlays above. B.UpdateMaxHealthLoss first so the colour is current even
-        -- when no live button has been through this pass yet (it skips the read on a preview).
         B.UpdateMaxHealthLoss(previewButton2)
         local maxLossOn = CellDB["appearance"]["maxHealthLoss"][1] and GetUnitTotalModifiedMaxHealthPercent ~= nil
         B.SetMaxHealthLoss(previewButton2, maxLossOn and 0.15 or 0)
@@ -603,15 +514,12 @@ local function UpdatePreviewButton(which)
     Cell.Fire("UpdatePreview", previewButton, previewButton2)
 end
 
--------------------------------------------------
--- unitbutton
--------------------------------------------------
 local textureDropdown, barColorDropdown, barColorPicker, fullColorCB, fullColorPicker, lossColorDropdown, lossColorPicker, deathColorCB, deathColorPicker, powerColorDropdown, powerColorPicker, barAnimationDropdown, targetColorPicker, mouseoverColorPicker, highlightSize
 local gradientCB, thresholdCP1, thresholdCP2, thresholdCP3, thresholdDropdown, colorThresholdDropdown2
 local gradientLossCB, thresholdLossCP1, thresholdLossCP2, thresholdLossCP3, thresholdLossDropdown1, thresholdLossDropdown2
 local barAlpha, lossAlpha, bgAlpha, oorAlpha, predCB, absorbCB, invertColorCB, shieldCB, oversCB, reverseCB, oversReverseCB
 local predCustomCB, predColorPicker, absorbColorPicker, shieldColorPicker, oversColorPicker
-local maxHealthLossCB, maxHealthLossColorPicker  -- fix from MiliUI
+local maxHealthLossCB, maxHealthLossColorPicker
 local iconOptionsBtn, iconOptionsFrame, iconAnimationDropdown, durationTimeFormatDropdown, durationRoundUpCB, durationDecimalText1, durationDecimalText2, durationDecimalDropdown, durationColorCB, durationNormalCP, durationPercentCP, durationSecondCP, durationPercentDD, durationSecondEB, durationSecondText
 
 local LSM = LibStub("LibSharedMedia-3.0", true)
@@ -620,13 +528,11 @@ local function CheckTextures()
     local textures, textureNames
     local defaultTexture, defaultTextureName = "Interface\\AddOns\\Cell\\Media\\statusbar.tga", "Cell ".._G.DEFAULT
 
-    -- if LSM then
         textures, textureNames = F.Copy(LSM:HashTable("statusbar")), F.Copy(LSM:List("statusbar"))
 
-        -- make default texture first
         F.TRemove(textureNames, defaultTextureName)
         tinsert(textureNames, 1, defaultTextureName)
-        -- MiliUI: the pack's own textures go above it, with localized names (F.SortBarTextureNames in Utils.lua)
+
         textureNames = F.SortBarTextureNames(textureNames)
 
         for _, name in pairs(textureNames) do
@@ -635,28 +541,14 @@ local function CheckTextures()
                 ["texture"] = textures[name],
                 ["onClick"] = function()
                     CellDB["appearance"]["texture"] = name
-                    F.GetBarTexture() -- update Cell.vars.texture NOW
+                    F.GetBarTexture()
                     Cell.Fire("UpdateAppearance", "texture")
                 end,
             })
         end
-    -- else
-    --     textureNames = {defaultTextureName}
-    --     textures = {[defaultTextureName] = defaultTexture}
 
-    --     tinsert(items, {
-    --         ["text"] = defaultTextureName,
-    --         ["texture"] = defaultTexture,
-    --         ["onClick"] = function()
-    --             CellDB["appearance"]["texture"] = defaultTextureName
-    --             F.GetBarTexture() -- update Cell.vars.texture NOW
-    --             Cell.Fire("UpdateAppearance", "texture")
-    --         end,
-    --     })
-    -- end
     textureDropdown:SetItems(items)
 
-    -- validation
     if textures[CellDB["appearance"]["texture"]] then
         textureDropdown:SetSelected(F.GetBarTextureLabel(CellDB["appearance"]["texture"]), textures[CellDB["appearance"]["texture"]])
     else
@@ -670,7 +562,7 @@ local function CreateIconOptionsFrame()
         appearanceTab.mask:Hide()
     end
 
-    iconOptionsFrame = Cell.CreateFrame("CellOptionsFrame_IconOptions", appearanceTab, 230, 282) -- fix from MiliUI: +47 for the time format row
+    iconOptionsFrame = Cell.CreateFrame("CellOptionsFrame_IconOptions", appearanceTab, 230, 282) 
     iconOptionsFrame:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
     iconOptionsFrame:SetPoint("TOP", iconOptionsBtn, "BOTTOM", 0, -5)
     iconOptionsFrame:SetPoint("RIGHT", -5, 0)
@@ -686,7 +578,6 @@ local function CreateIconOptionsFrame()
         iconOptionsBtn:SetFrameLevel(appearanceTab:GetFrameLevel() + 1)
     end)
 
-    -- icon animation
     iconAnimationDropdown = Cell.CreateDropdown(iconOptionsFrame, 180)
     iconAnimationDropdown:SetPoint("TOPLEFT", iconOptionsFrame, 10, -25)
     iconAnimationDropdown:SetItems({
@@ -720,8 +611,6 @@ local function CreateIconOptionsFrame()
     iconAnimationText:SetPoint("BOTTOMLEFT", iconAnimationDropdown, "TOPLEFT", 0, 1)
     iconAnimationText:SetText(L["Play Icon Animation When"])
 
-    -- fix from MiliUI: duration time format (RaidFrames/AuraContainerCore.lua). The examples print
-    -- Cell's own literal "m", the same as the countdown itself.
     durationTimeFormatDropdown = Cell.CreateDropdown(iconOptionsFrame, 180)
     durationTimeFormatDropdown:SetPoint("TOPLEFT", iconAnimationDropdown, "BOTTOMLEFT", 0, -27)
     local function SetTimeFormat(value)
@@ -745,7 +634,6 @@ local function CreateIconOptionsFrame()
     durationTimeFormatText:SetPoint("BOTTOMLEFT", durationTimeFormatDropdown, "TOPLEFT", 0, 1)
     durationTimeFormatText:SetText(L["Duration Text Format"])
 
-    -- duration round up
     durationRoundUpCB = Cell.CreateCheckButton(iconOptionsFrame, L["Round Up Duration Text"], function(checked, self)
         CellDropdownList:Hide()
 
@@ -756,7 +644,6 @@ local function CreateIconOptionsFrame()
     end)
     durationRoundUpCB:SetPoint("TOPLEFT", durationTimeFormatDropdown, "BOTTOMLEFT", 0, -22)
 
-    -- duration decimal
     durationDecimalText1 = iconOptionsFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     durationDecimalText1:SetPoint("TOPLEFT", durationRoundUpCB, "BOTTOMLEFT", 0, -10)
     durationDecimalText1:SetText(L["Display One Decimal Place When"])
@@ -781,11 +668,9 @@ local function CreateIconOptionsFrame()
     end
     durationDecimalDropdown:SetItems(items)
 
-    -- duration text color
     durationColorCB = Cell.CreateCheckButton(iconOptionsFrame, L["Color Duration Text"], function(checked, self)
         CellDropdownList:Hide()
 
-        -- restore sec
         durationSecondEB:SetText(CellDB["appearance"]["auraIconOptions"]["durationColors"][3][4])
         durationSecondEB.confirmBtn:Hide()
 
@@ -922,7 +807,7 @@ local function UpdateCheckButtons()
 end
 
 local function UpdateColorPickers()
-    -- full color
+
     if CellDB["appearance"]["barColor"][1] == "custom" then
         fullColorCB:ClearAllPoints()
         fullColorCB:SetPoint("TOPLEFT", barColorPicker, "TOPRIGHT", 2, 0)
@@ -933,7 +818,6 @@ local function UpdateColorPickers()
         barColorPicker:Hide()
     end
 
-    -- death color
     if CellDB["appearance"]["lossColor"][1] == "custom" then
         deathColorCB:ClearAllPoints()
         deathColorCB:SetPoint("TOPLEFT", lossColorPicker, "TOPRIGHT", 2, 0)
@@ -944,7 +828,6 @@ local function UpdateColorPickers()
         lossColorPicker:Hide()
     end
 
-    -- color threshold
     if CellDB["appearance"]["barColor"][1]:find("^threshold") then
         gradientCB:Show()
         thresholdCP1:Show()
@@ -987,7 +870,6 @@ local function UpdateColorPickers()
         powerColorDropdown:SetPoint("TOPLEFT", lossColorDropdown, "BOTTOMLEFT", 0, -30)
     end
 
-    -- power color
     if CellDB["appearance"]["powerColor"][1] == "custom" then
         powerColorPicker:Show()
     else
@@ -995,20 +877,15 @@ local function UpdateColorPickers()
     end
 end
 
--- fix from MiliUI: split out of CreateUnitButtonStylePane, which had reached 56 of WoW's 60
--- upvalues (Lua 5.1: past 60 the whole file fails to load, and a desktop luac 5.4/5.5 does not
--- flag it -- its limit is 255). The heal prediction / heal absorb / shield / overshield / max
--- health reduction rows are one self-contained block that only chains to oorAlpha above it.
 local function CreateHealPredictionOptions(unitButtonPane, anchor)
-    -- heal prediction
+
     predCB = Cell.CreateCheckButton(unitButtonPane, L["Heal Prediction"], function(checked, self)
         CellDB["appearance"]["healPrediction"][1] = checked
         UpdateCheckButtons()
         Cell.Fire("UpdateAppearance", "shields")
     end)
-    predCB:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -25)  -- fix from MiliUI: 10px under the value box, like slider to slider
+    predCB:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -25)  
 
-    -- heal prediction custom color
     predCustomCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["healPrediction"][2] = checked
         UpdateCheckButtons()
@@ -1025,15 +902,6 @@ local function CreateHealPredictionOptions(unitButtonPane, anchor)
     end)
     predColorPicker:SetPoint("TOPLEFT", predCustomCB, "TOPRIGHT", 5, 0)
 
-    -- heal prediction use LibHealComm
-    -- useLibCB = Cell.CreateCheckButton(unitButtonPane, _G.USE.." LibHealComm", function(checked, self)
-    --     CellDB["appearance"]["useLibHealComm"] = checked
-    --     F.EnableLibHealComm(checked)
-    -- end, L["LibHealComm needs to be installed"])
-    -- useLibCB:SetPoint("TOPLEFT", predCustomCB, "BOTTOMLEFT", 0, -7)
-    -- useLibCB:SetEnabled(Cell.isVanilla or Cell.isCata)
-
-    -- heal absorb
     absorbCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["healAbsorb"][1] = checked
         UpdateCheckButtons()
@@ -1051,7 +919,6 @@ local function CreateHealPredictionOptions(unitButtonPane, anchor)
     end)
     absorbColorPicker:SetPoint("TOPLEFT", absorbCB, "TOPRIGHT", 5, 0)
 
-    -- heal absorb invert color
     invertColorCB = Cell.CreateCheckButton(unitButtonPane, L["Invert Color"], function(checked, self)
         CellDB["appearance"]["healAbsorbInvertColor"] = checked
         UpdateCheckButtons()
@@ -1059,7 +926,6 @@ local function CreateHealPredictionOptions(unitButtonPane, anchor)
     end)
     invertColorCB:SetPoint("TOPLEFT", absorbCB, "BOTTOMRIGHT", 0, -7)
 
-    -- shield
     shieldCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["shield"][1] = checked
         UpdateCheckButtons()
@@ -1077,16 +943,12 @@ local function CreateHealPredictionOptions(unitButtonPane, anchor)
     end)
     shieldColorPicker:SetPoint("TOPLEFT", shieldCB, "TOPRIGHT", 5, 0)
 
-    -- shield reverse fill (a NORMAL shield display option: fills from the front so the shield
-    -- reads as extra HP and stays visible at full health). Kept.
     reverseCB = Cell.CreateCheckButton(unitButtonPane, L["Reverse Fill"], function(checked, self)
         CellDB["appearance"]["overshieldReverseFill"] = checked
         Cell.Fire("UpdateAppearance", "shields")
     end)
     reverseCB:SetPoint("TOPLEFT", shieldCB, "BOTTOMRIGHT", 0, -7)
 
-    -- overshield (glow shown at full health when the absorb overflows past max HP; detected via
-    -- the secret isClamped bool from GetDamageAbsorbs -- see B.UpdateShields / B.SetOvershieldGlow)
     oversCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["overshield"][1] = checked
         UpdateCheckButtons()
@@ -1104,15 +966,12 @@ local function CreateHealPredictionOptions(unitButtonPane, anchor)
     end)
     oversColorPicker:SetPoint("TOPLEFT", oversCB, "TOPRIGHT", 5, 0)
 
-    -- overshield reverse fill: its OWN toggle (default off), separate from the shield's reverse
-    -- fill -- flips which edge the overshield glow sits on without touching the shield bar.
     oversReverseCB = Cell.CreateCheckButton(unitButtonPane, L["Reverse Fill"], function(checked, self)
         CellDB["appearance"]["overshieldGlowReverse"] = checked
         Cell.Fire("UpdateAppearance", "shields")
     end)
     oversReverseCB:SetPoint("TOPLEFT", oversCB, "BOTTOMRIGHT", 0, -7)
 
-    -- fix from MiliUI: max health reduction (RaidFrames/UnitButton.lua, B.MHL)
     maxHealthLossCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["maxHealthLoss"][1] = checked
         UpdateCheckButtons()
@@ -1135,7 +994,6 @@ local function CreateUnitButtonStylePane()
     local unitButtonPane = Cell.CreateTitledPane(appearanceTab, L["Unit Button Style"], 422, UNIT_BUTTON_PANE_HEIGHT)
     unitButtonPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, UNIT_BUTTON_PANE_Y)
 
-    -- texture
     textureDropdown = Cell.CreateDropdown(unitButtonPane, 160, "texture")
     textureDropdown:SetPoint("TOPLEFT", unitButtonPane, "TOPLEFT", 5, -42)
 
@@ -1143,7 +1001,6 @@ local function CreateUnitButtonStylePane()
     textureText:SetPoint("BOTTOMLEFT", textureDropdown, "TOPLEFT", 0, 1)
     textureText:SetText(L["Texture"])
 
-    -- bar color
     barColorDropdown = Cell.CreateDropdown(unitButtonPane, 141)
     barColorDropdown:SetPoint("TOPLEFT", textureDropdown, "BOTTOMLEFT", 0, -30)
     barColorDropdown:SetItems({
@@ -1229,13 +1086,11 @@ local function CreateUnitButtonStylePane()
     end)
     barColorPicker:SetPoint("LEFT", barColorDropdown, "RIGHT", 5, 0)
 
-    -- full hp color
     fullColorCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["fullColor"][1] = checked
         fullColorPicker:SetEnabled(checked)
         Cell.Fire("UpdateAppearance", "fullColor")
     end, L["Enable Full Health Color"])
-    -- fullColorCB:SetPoint("TOPLEFT", barColorPicker, "TOPRIGHT", 2, 0)
 
     fullColorPicker = Cell.CreateColorPicker(unitButtonPane, "", false, function(r, g, b)
         CellDB["appearance"]["fullColor"][2][1] = r
@@ -1247,14 +1102,12 @@ local function CreateUnitButtonStylePane()
     end)
     fullColorPicker:SetPoint("TOPLEFT", fullColorCB, "TOPRIGHT", 2, 0)
 
-    -- use gradient color
     gradientCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["colorThresholds"][6] = checked
         Cell.Fire("UpdateAppearance", "color")
     end, L["Enable Color Gradient"])
     gradientCB:SetPoint("TOPLEFT", barColorDropdown, "BOTTOMLEFT", 0, -5)
 
-    -- color thresholds
     thresholdCP1 = Cell.CreateColorPicker(unitButtonPane, nil, false, function(r, g, b)
         CellDB["appearance"]["colorThresholds"][1][1] = r
         CellDB["appearance"]["colorThresholds"][1][2] = g
@@ -1315,9 +1168,8 @@ local function CreateUnitButtonStylePane()
         colorThresholdDropdown2:SetItems(items)
     end
 
-    -- loss color
     lossColorDropdown = Cell.CreateDropdown(unitButtonPane, 141)
-    -- lossColorDropdown:SetPoint("TOPLEFT", thresholdCP1, "BOTTOMLEFT", 0, -30)
+
     lossColorDropdown:SetItems({
         {
             ["text"] = L["Class Color"],
@@ -1401,14 +1253,12 @@ local function CreateUnitButtonStylePane()
     end)
     lossColorPicker:SetPoint("LEFT", lossColorDropdown, "RIGHT", 5, 0)
 
-    -- use gradient loss color
     gradientLossCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["colorThresholdsLoss"][6] = checked
         Cell.Fire("UpdateAppearance", "color")
     end, L["Enable Color Gradient"])
     gradientLossCB:SetPoint("TOPLEFT", lossColorDropdown, "BOTTOMLEFT", 0, -5)
 
-    -- loss color thresholds
     thresholdLossCP1 = Cell.CreateColorPicker(unitButtonPane, nil, false, function(r, g, b)
         CellDB["appearance"]["colorThresholdsLoss"][1][1] = r
         CellDB["appearance"]["colorThresholdsLoss"][1][2] = g
@@ -1469,13 +1319,11 @@ local function CreateUnitButtonStylePane()
         thresholdLossDropdown2:SetItems(items)
     end
 
-    -- death color
     deathColorCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["deathColor"][1] = checked
         deathColorPicker:SetEnabled(checked)
         Cell.Fire("UpdateAppearance", "deathColor")
     end, L["Enable Death Color"])
-    -- deathColorCB:SetPoint("TOPLEFT", lossColorPicker, "TOPRIGHT", 2, 0)
 
     deathColorPicker = Cell.CreateColorPicker(unitButtonPane, "", false, function(r, g, b)
         CellDB["appearance"]["deathColor"][2][1] = r
@@ -1487,9 +1335,8 @@ local function CreateUnitButtonStylePane()
     end)
     deathColorPicker:SetPoint("TOPLEFT", deathColorCB, "TOPRIGHT", 2, 0)
 
-    -- power color
     powerColorDropdown = Cell.CreateDropdown(unitButtonPane, 141)
-    -- powerColorDropdown:SetPoint("TOPLEFT", lossColorDropdown, "BOTTOMLEFT", 0, -30)
+
     powerColorDropdown:SetItems({
         {
             ["text"] = L["Power Color"],
@@ -1543,7 +1390,6 @@ local function CreateUnitButtonStylePane()
     end)
     powerColorPicker:SetPoint("LEFT", powerColorDropdown, "RIGHT", 5, 0)
 
-    -- bar animation
     barAnimationDropdown = Cell.CreateDropdown(unitButtonPane, 141)
     barAnimationDropdown:SetPoint("TOPLEFT", powerColorDropdown, "BOTTOMLEFT", 0, -30)
     barAnimationDropdown:SetItems({
@@ -1567,7 +1413,6 @@ local function CreateUnitButtonStylePane()
     barAnimationText:SetPoint("BOTTOMLEFT", barAnimationDropdown, "TOPLEFT", 0, 1)
     barAnimationText:SetText(L["Bar Animation"])
 
-    -- target highlight
     targetColorPicker = Cell.CreateColorPicker(unitButtonPane, L["Target Highlight Color"], true, function(r, g, b, a)
         CellDB["appearance"]["targetColor"][1] = r
         CellDB["appearance"]["targetColor"][2] = g
@@ -1577,7 +1422,6 @@ local function CreateUnitButtonStylePane()
     end)
     targetColorPicker:SetPoint("TOPLEFT", barAnimationDropdown, "BOTTOMLEFT", 0, -15)
 
-    -- mouseover highlight
     mouseoverColorPicker = Cell.CreateColorPicker(unitButtonPane, L["Mouseover Highlight Color"], true, function(r, g, b, a)
         CellDB["appearance"]["mouseoverColor"][1] = r
         CellDB["appearance"]["mouseoverColor"][2] = g
@@ -1587,7 +1431,6 @@ local function CreateUnitButtonStylePane()
     end)
     mouseoverColorPicker:SetPoint("TOPLEFT", targetColorPicker, "BOTTOMLEFT", 0, -10)
 
-    -- highlight size
     highlightSize = Cell.CreateSlider(L["Highlight Size"], unitButtonPane, -5, 5, 141, 1)
     highlightSize:SetPoint("TOPLEFT", mouseoverColorPicker, "BOTTOMLEFT", 0, -25)
     highlightSize.afterValueChangedFn = function(value)
@@ -1595,10 +1438,6 @@ local function CreateUnitButtonStylePane()
         Cell.Fire("UpdateAppearance", "highlightSize")
     end
 
-    -- icon options
-    -- fix from MiliUI: in the title row next to Reset All (anchored there at the end of this
-    -- function). It opens a separate panel, so it is a pane-level action like Reset, and the
-    -- 50px it used to take at the top of the right column is what that column was short of.
     iconOptionsBtn = Cell.CreateButton(unitButtonPane, L["Aura Icon Options"], "accent-hover", {160, 17})
     iconOptionsBtn:SetScript("OnClick", function()
         if iconOptionsFrame:IsShown() then
@@ -1608,101 +1447,85 @@ local function CreateUnitButtonStylePane()
         end
     end)
 
-    -- bar alpha
     barAlpha = Cell.CreateSlider(L["Health Bar Alpha"], unitButtonPane, 0, 100, 141, 1, function(value)
         CellDB["appearance"]["barAlpha"] = value/100
         Cell.Fire("UpdateAppearance", "alpha")
     end, nil, true)
-    -- fix from MiliUI: -43 puts each slider's label on the same line as the dropdown label
-    -- beside it (a dropdown label sits 1px above its box, a slider label 2px)
+
     barAlpha:SetPoint("TOPLEFT", unitButtonPane, "TOPLEFT", 222, -43)
 
-    -- loss alpha
     lossAlpha = Cell.CreateSlider(L["Health Loss Alpha"], unitButtonPane, 0, 100, 141, 1, function(value)
         CellDB["appearance"]["lossAlpha"] = value/100
         Cell.Fire("UpdateAppearance", "alpha")
     end, nil, true)
     lossAlpha:SetPoint("TOPLEFT", barAlpha, "BOTTOMLEFT", 0, -40)
 
-    -- bg alpha
     bgAlpha = Cell.CreateSlider(L["Background Alpha"], unitButtonPane, 0, 100, 141, 1, function(value)
         CellDB["appearance"]["bgAlpha"] = value/100
         Cell.Fire("UpdateAppearance", "alpha")
     end, nil, true)
     bgAlpha:SetPoint("TOPLEFT", lossAlpha, "BOTTOMLEFT", 0, -40)
 
-    -- out of range alpha
     oorAlpha = Cell.CreateSlider(L["Out of Range Alpha"], unitButtonPane, 0, 100, 141, 1, function(value)
         CellDB["appearance"]["outOfRangeAlpha"] = value/100
         Cell.Fire("UpdateAppearance", "outOfRangeAlpha")
     end, nil, true)
     oorAlpha:SetPoint("TOPLEFT", bgAlpha, "BOTTOMLEFT", 0, -40)
 
-    CreateHealPredictionOptions(unitButtonPane, oorAlpha) -- fix from MiliUI, see there
+    CreateHealPredictionOptions(unitButtonPane, oorAlpha)
 
-    -- reset
     local resetBtn = Cell.CreateButton(unitButtonPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("TOPRIGHT")
-    iconOptionsBtn:SetPoint("TOPRIGHT", resetBtn, "TOPLEFT", -5, 0)  -- fix from MiliUI, see above
+    iconOptionsBtn:SetPoint("TOPRIGHT", resetBtn, "TOPLEFT", -5, 0)  
     resetBtn:SetScript("OnClick", function()
         if IsControlKeyDown() then
             F.ResetButtonStyle()
 
-            -- load data
             textureDropdown:SetSelected("Cell ".._G.DEFAULT, "Interface\\AddOns\\Cell\\Media\\statusbar.tga")
             LoadButtonStyle()
 
             Cell.Fire("UpdateAppearance", "reset")
         end
     end)
-    Cell.RegisterForCloseDropdown(resetBtn) -- close dropdown
+    Cell.RegisterForCloseDropdown(resetBtn)
 end
 
--------------------------------------------------
--- debuff type color
--------------------------------------------------
 local curseCP, diseaseCP, magicCP, poisonCP, bleedCP
 
 local function CreateDebuffTypeColorPane()
     local dtcPane = Cell.CreateTitledPane(appearanceTab, L["Debuff Type Color"], 422, 60)
     dtcPane:SetPoint("TOPLEFT", appearanceTab, "TOPLEFT", 5, DEBUFF_TYPE_PANE_Y)
 
-    -- curse
     curseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Curse:0|t"..L["Curse"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Curse", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
     curseCP:SetPoint("TOPLEFT", 5, -27)
 
-    -- disease
     diseaseCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Disease:0|t"..L["Disease"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Disease", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
     diseaseCP:SetPoint("TOPLEFT", curseCP, "TOPRIGHT", 95, 0)
 
-    -- magic
     magicCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Magic:0|t"..L["Magic"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Magic", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
     magicCP:SetPoint("TOPLEFT", diseaseCP, "TOPRIGHT", 95, 0)
 
-    -- poison
     poisonCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Poison:0|t"..L["Poison"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Poison", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
     poisonCP:SetPoint("TOPLEFT", magicCP, "TOPRIGHT", 95, 0)
 
-    -- bleed
     bleedCP = Cell.CreateColorPicker(dtcPane, "|TInterface\\AddOns\\Cell\\Media\\Debuffs\\Bleed:0|t"..L["Bleed"], false, nil, function(r, g, b)
         I.SetDebuffTypeColor("Bleed", r, g, b)
         Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
     end)
     bleedCP:SetPoint("TOPLEFT", curseCP, "BOTTOMLEFT", 0, -7)
 
-    -- reset
     local resetBtn = Cell.CreateButton(dtcPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("TOPRIGHT")
     resetBtn:SetScript("OnClick", function()
@@ -1712,16 +1535,9 @@ local function CreateDebuffTypeColorPane()
             Cell.Fire("UpdateIndicators", F.GetNotifiedLayoutName(Cell.vars.currentLayout), "dispels", "debuffTypeColor")
         end
     end)
-    Cell.RegisterForCloseDropdown(resetBtn) -- close dropdown
+    Cell.RegisterForCloseDropdown(resetBtn)
 end
 
--------------------------------------------------
--- functions
--------------------------------------------------
--- fix from MiliUI: split out of LoadButtonStyle, which sat at EXACTLY WoW's 60-upvalue limit
--- (Lua 5.1: "function at line N has more than 60 upvalues", and the whole file fails to load).
--- These twelve widgets are one self-contained block; moving them frees eleven upvalues there.
--- ⚠ A desktop luac (5.4/5.5) does not flag this -- its limit is 255.
 local function LoadColorThresholds()
     local c = CellDB["appearance"]["colorThresholds"]
     gradientCB:SetChecked(c[6])
@@ -1777,7 +1593,7 @@ LoadButtonStyle = function()
     bgAlpha:SetValue(CellDB["appearance"]["bgAlpha"]*100)
 
     predCB:SetChecked(CellDB["appearance"]["healPrediction"][1])
-    -- useLibCB:SetChecked(CellDB["appearance"]["useLibHealComm"])
+
     absorbCB:SetChecked(CellDB["appearance"]["healAbsorb"][1])
     invertColorCB:SetChecked(CellDB["appearance"]["healAbsorbInvertColor"])
     shieldCB:SetChecked(CellDB["appearance"]["shield"][1])
@@ -1793,7 +1609,6 @@ LoadButtonStyle = function()
     shieldColorPicker:SetColor(unpack(CellDB["appearance"]["shield"][2]))
     oversColorPicker:SetColor(unpack(CellDB["appearance"]["overshield"][2]))
 
-    -- icon options
     iconAnimationDropdown:SetSelectedValue(CellDB["appearance"]["auraIconOptions"]["animation"])
     durationTimeFormatDropdown:SetSelectedValue(CellDB["appearance"]["auraIconOptions"]["durationTimeFormat"] == "minutes" and "minutes" or "mmss")
     durationRoundUpCB:SetChecked(CellDB["appearance"]["auraIconOptions"]["durationRoundUp"])
@@ -1853,9 +1668,6 @@ local function ShowTab(tab)
 end
 Cell.RegisterCallback("ShowOptionsTab", "AppearanceTab_ShowTab", ShowTab)
 
--------------------------------------------------
--- update preivew
--------------------------------------------------
 local function UpdateLayout()
     if init and previewButton.loaded then
         UpdatePreviewButton("layout")
@@ -1863,18 +1675,6 @@ local function UpdateLayout()
 end
 Cell.RegisterCallback("UpdateLayout", "AppearanceTab_UpdateLayout", UpdateLayout)
 
---[[
-local function UpdateIndicators(...)
-    if init then
-        UpdatePreviewIcons(...)
-    end
-end
-Cell.RegisterCallback("UpdateIndicators", "AppearanceTab_UpdateIndicators", UpdateIndicators)
-]]
-
--------------------------------------------------
--- update appearance
--------------------------------------------------
 local function UpdateAppearance(which)
     F.Log("layout", "|cff7f7fffUpdateAppearance:|r", which)
 
@@ -1899,55 +1699,49 @@ local function UpdateAppearance(which)
         end
 
         F.IterateAllUnitButtons(function(b)
-            -- texture
+
             if not which or which == "texture" or which == "reset" then
                 B.SetTexture(b, tex)
             end
-            -- color (MiliUI 2026-11-13: also on "texture" -- the "MiliUI Ombre" texture colours the fills differently)
+
             if not which or which == "texture" or which == "color" or which == "fullColor" or which == "deathColor" or which == "alpha" or which == "shields" or which == "reset" then
                 B.UpdateColor(b)
             end
-            -- outOfRangeAlpha
+
             if which == "outOfRangeAlpha" or which == "reset" then
                 b.states.wasInRange = false
             end
-            -- shields
+
             if not which or which == "shields" or which == "reset" then
                 B.UpdateShields(b)
             end
-            -- max health reduction (fix from MiliUI)
+
             if not which or which == "maxHealthLoss" or which == "reset" then
                 B.UpdateMaxHealthLoss(b)
             end
-            -- animation
+
             if not which or which == "animation" or which == "reset" then
                 B.UpdateAnimation(b)
             end
-            -- highlightColor
+
             if not which or which == "highlightColor" or which == "reset" then
                 B.UpdateHighlightColor(b)
             end
-            -- highlightColor
+
             if not which or which == "highlightSize" or which == "reset" then
                 B.UpdateHighlightSize(b)
             end
         end)
     end
 
-    -- icon options
     if not which or which == "icon" or which == "reset" then
-        -- animation
+
         Cell.vars.iconAnimation = CellDB["appearance"]["auraIconOptions"]["animation"]
 
-        -- round up
         Cell.vars.iconDurationRoundUp = CellDB["appearance"]["auraIconOptions"]["durationRoundUp"]
 
-        -- decimal
         Cell.vars.iconDurationDecimal = CellDB["appearance"]["auraIconOptions"]["durationDecimal"]
 
-        -- fix from MiliUI: time format. The aura containers bind their formatter once per button, so
-        -- only a real change (not the load-time pass, not the other icon options) rebuilds them;
-        -- the CooldownFrame countdowns pick it up on their next SetCooldown.
         local timeFormat = CellDB["appearance"]["auraIconOptions"]["durationTimeFormat"] == "minutes" and "minutes" or "mmss"
         local prevTimeFormat = Cell.vars.iconDurationTimeFormat
         Cell.vars.iconDurationTimeFormat = timeFormat
@@ -1955,7 +1749,6 @@ local function UpdateAppearance(which)
             Cell.AuraDisplay.RefreshDurationFormat()
         end
 
-        -- color
         if CellDB["appearance"]["auraIconOptions"]["durationColorEnabled"] then
             Cell.vars.iconDurationColors = CellDB["appearance"]["auraIconOptions"]["durationColors"]
         else
@@ -1963,7 +1756,6 @@ local function UpdateAppearance(which)
         end
     end
 
-    -- scale
     if not which or which == "scale" then
         CellParent:SetScale(CellDB["appearance"]["scale"])
 
@@ -1984,14 +1776,12 @@ local function UpdateAppearance(which)
         end
     end
 
-    -- strata
     if not which or which == "strata" then
         Cell.frames.mainFrame:SetFrameStrata(CellDB["appearance"]["strata"])
         Cell.frames.optionsFrame:SetFrameStrata("DIALOG")
         Cell.frames.raidRosterFrame:SetFrameStrata("DIALOG")
     end
 
-    -- preview
     if which ~= "highlightColor" and which ~= "highlightSize" and init and previewButton:IsVisible() then
         UpdatePreviewButton(which)
     end

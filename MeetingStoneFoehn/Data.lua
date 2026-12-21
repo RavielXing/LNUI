@@ -62,12 +62,9 @@ CURRENT_SEASON_RAIDS = {
     429, -- 潮缚石窟
 }
 
--- App
-
 ACTIVITY_FILTER_BROWSE = 1
 ACTIVITY_FILTER_CREATE = 2
 ACTIVITY_FILTER_OTHER = 3
-
 
 INVITE_STATUS_NAMES = {
     failed = LFG_LIST_APP_CANCELLED,
@@ -295,7 +292,7 @@ CATEGORY = {
         activities = {
             [723] = true, -- 世界首领
         }
-    },	
+    },
     [9] = {
         groups = {
 			-- 巨龙时代：302,303,304,305,306,307,308,309
@@ -342,21 +339,21 @@ CATEGORY = {
             [381] = true, -- 生态原顶
 
             [331] = true,
-            [332] = true, 
-            [333] = true, 
-            [334] = true, 
-            [335] = true, 
-            [336] = true, 
-            [337] = true, 
-            [338] = true, 
-            [339] = true, 
-            [340] = true, 
-            [341] = true, 
-            [342] = true, 
-            [343] = true, 
-            [373] = true, 
-            [374] = true, 
-            [375] = true, 
+            [332] = true,
+            [333] = true,
+            [334] = true,
+            [335] = true,
+            [336] = true,
+            [337] = true,
+            [338] = true,
+            [339] = true,
+            [340] = true,
+            [341] = true,
+            [342] = true,
+            [343] = true,
+            [373] = true,
+            [374] = true,
+            [375] = true,
             [394] = true, -- 档案馆突袭
             [395] = true, -- 虚空之锋庇护所
         },
@@ -408,11 +405,6 @@ CATEGORY = {
         },
     },
 }
---/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivityGroups(a.selectedCategory, bit.bor(a.baseFilters, a.selectedFilters)))
---/dump C_LFGList.GetActivityGroupInfo(251)
---/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivities(a.selectedCategory, 0, bit.bor(a.baseFilters, a.selectedFilters)))
---/dump C_LFGList.GetActivityInfo(657)
---/dump C_LFGList.GetAvailableActivityGroups(302)
 
 RAID_CLASS_COLORS = {}
 CLASS_ICON_TCOORDS = {}

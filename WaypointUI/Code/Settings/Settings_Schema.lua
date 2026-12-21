@@ -1,53 +1,3 @@
---[[
-    widgetName:                         string
-    widgetDecsription:                  Settings_Define.Descriptor
-    widgetType:                         Settings_Enum.WidgetType
-    widgetTransparent:                  boolean
-
-    Shared:
-        key:                            string
-        set:                            function
-
-    Tab:
-        widgetTab_isFooter:             boolean
-
-    Title:
-        widgetTitle_info:               Settings_Define.TitleInfo
-
-    Container:
-        widgetContainer_isNested:       boolean
-
-    Text:
-
-    Range:
-        widgetRange_min:                number|function
-        widgetRange_max:                number|function
-        widgetRange_step:               number|function
-        widgetRange_textFormatting      string (%s: value)
-        widgetRange_textFormattingFunc: function
-
-    Button:
-        widgetButton_text:              string
-        widgetButton_refreshOnClick:    boolean
-
-    CheckButton:
-
-    SelectionMenu:
-        widgetSelectionMenu_data:       table|function
-        widgetSelectionMenu_get:        function
-        widgetSelectionMenu_set:        function
-
-    Color Input:
-
-    Input:
-        widgetInput_placeholder:        string|function
-
-    disableWhen:                        function
-    showWhen:                           function
-    indent:                             number
-    children:                           table
-]]
-
 local env = select(2, ...)
 local Config = env.Config
 local L = env.L
@@ -90,7 +40,7 @@ local RESET_PROMPT = {
     timeout      = 10
 }
 
-do -- Schema
+do
     local function CalculateDistance(yds) return function() return SharedUtil:CalculateDistance(yds) end end
     local function FormatDistance(value) return SharedUtil:FormatDistance(value) end
     local function FormatPercentage(value) return string.format("%0.0f", value * 100) .. "%" end
@@ -1569,4 +1519,4 @@ do -- Schema
             }
         }
     }
-end
+end

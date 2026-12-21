@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -846,7 +845,6 @@ L["WORLD"] = "世界"
 L["WORLD_BOSS"] = "世界首領"
 L["X_AURAS"] = "%d 光環"
 
-
 local L = Locales.zhCN
 L["ABBREVIATE_LARGE_VALUES"] = "缩写大数值"
 L["ABSOLUTE"] = "绝对数值"
@@ -1251,4 +1249,4 @@ L["WIDTH"] = "宽度"
 L["WIDTH_RESTRICTION"] = "宽度限制"
 L["WORLD"] = "世界"
 L["WORLD_BOSS"] = "世界首领"
-L["X_AURAS"] = "%d 个光环"
+L["X_AURAS"] = "%d 个光环"

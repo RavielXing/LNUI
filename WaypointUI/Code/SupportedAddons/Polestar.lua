@@ -15,7 +15,6 @@ local PolestarNav = nil
 local PolestarArrow = nil
 local PolestarWaypointInfo = {}
 
-
 local function IsRouteAvailable()
     local nav = Polestar and Polestar.Nav
     return nav ~= nil and type(nav.Sample) == "function" and type(nav.TargetOffset) == "function"
@@ -37,7 +36,6 @@ Waypoint_DataProvider.RouteProviders[env.Enum.RouteProvider.Polestar] = {
     GetDirection = GetRouteDirection
 }
 
-
 local function HandleAccept()
     SupportedAddons_Polestar.PlaceWaypointAtSession()
 end
@@ -57,7 +55,6 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 
 local function ResetWaypointInfo()
     wipe(PolestarWaypointInfo)

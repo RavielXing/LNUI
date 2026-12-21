@@ -7,7 +7,6 @@ local Mixin = Mixin
 local ScrollContainerBaseMixin = UIKit_Primitives_ScrollBase.Mixin
 local MouseWheelHandler = UIKit_Primitives_ScrollBase.MouseWheelHandler
 
-
 local ScrollContainerMixin = {}
 
 function ScrollContainerMixin:CustomFitContent()
@@ -15,14 +14,12 @@ function ScrollContainerMixin:CustomFitContent()
     self:FitContent(shouldFitWidth, shouldFitHeight, { self.__ContentFrame })
 end
 
-
 local ScrollContainerContentMixin = {}
 
 function ScrollContainerContentMixin:CustomFitContent()
     local shouldFitWidth, shouldFitHeight = self:GetFitContent()
     self:FitContent(shouldFitWidth, shouldFitHeight, self.uk_layoutParent:GetFrameChildren())
 end
-
 
 function UIKit_Primitives_ScrollContainer.New(name, parent)
     name = name or "undefined"

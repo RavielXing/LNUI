@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2512, 2588, 2589, 2590 },
-  subzoneAreaIDs = { 16365 }, -- The Coiled Isle
+  subzoneAreaIDs = { 16365 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {
@@ -1482,4 +1482,4 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
   },
-};
+};

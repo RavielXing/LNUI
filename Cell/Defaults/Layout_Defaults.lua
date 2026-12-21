@@ -1,22 +1,11 @@
 local addonName, Cell = ...
 
--- number of built-in indicators
--- ⚠ This is the built-in/custom SPLIT POINT, not just a count: everything at a HIGHER index in
--- layout["indicators"] is treated as a user-created indicator (I.ResetCustomIndicatorTables,
--- Copy, Import). Adding a built-in without bumping this makes the new entry get parsed as a
--- custom one, and it dies on the missing ["auras"] field. Keep it == the number of built-in
--- entries in Cell.defaults.layout.indicators (the template carries ONE custom entry after them,
--- the Healers row -- see the tinsert at the bottom of this file).
 Cell.defaults.builtIns = 30
 
--- Important Debuffs duration options: the value used when the layout has none saved.
--- Read by the container config, the debuff row and the options widget -- one table, so
--- "absent" cannot mean three different numbers.
 Cell.defaults.importantDebuffSeconds = { short = 8, limit = 60 }
 
 -- the pack's pink for the Pandemic (無損刷新) fill on buff rects / blocks. NewPandemicColor()
--- hands out a FRESH {enabled, {r,g,b,a}} each time: the colour picker writes into the table it
--- is given, so a shared default would bleed from one indicator into the next.
+
 Cell.defaults.pandemicColor = { 1, 0.425, 0.916, 1 }
 function Cell.defaults.NewPandemicColor()
     local c = Cell.defaults.pandemicColor
@@ -53,15 +42,12 @@ Cell.defaults.indicatorIndices = {
     ["crowdControls"] = 27,
     ["actions"] = 28,
     ["missingBuffs"] = 29,
-    -- ⚠ These indices ARE the positions in layout["indicators"]. A new built-in only ever goes
-    -- on the END -- inserting in the middle renumbers every saved layout out from under itself.
-    -- Removing one (AoE Healing, 2026-08-24) is only safe because the validation pass in
-    -- Revise.lua re-indexes saved layouts BY NAME, plus a one-shot strip for the stale slot.
+
     ["offensiveCooldowns"] = 30,
 }
 
 Cell.defaults.layout = {
-    -- ["syncWith"] = "layoutName",
+
     ["main"] = {
         ["combineGroups"] = false,
         ["sortByRole"] = false,
@@ -83,7 +69,7 @@ Cell.defaults.layout = {
         ["partyEnabled"] = true,
         ["partyDetached"] = false,
         ["raidEnabled"] = false,
-        ["compact"] = true, -- fix from MiliUI: small chips docked to the group (PetFrame.lua)
+        ["compact"] = true, 
         ["sameSizeAsMain"] = true,
         ["sameArrangementAsMain"] = true,
         ["size"] = {100, 50},
@@ -121,9 +107,7 @@ Cell.defaults.layout = {
         ["spacingX"] = 3,
         ["spacingY"] = 3,
     },
-    -- ["npc"] = {true, false, {}, false, {66, 46}}, -- npcEnabled, separateNpc, position, sizeEnabled, size
-    -- ["pet"] = {true, false, {}, false, {66, 46}}, -- partyPetsEnabled, raidPetsEnabled, raidPetsPosition, sizeEnabled, size
-    -- ["spotlight"] = {false, {}, {}, false, {66, 46}}, -- enabled, units, position, sizeEnabled, size
+
     ["barOrientation"] = {"horizontal", false},
     ["groupFilter"] = {true, true, true, true, true, true, true, true},
     ["powerFilters"] = {
@@ -157,7 +141,7 @@ Cell.defaults.layout = {
             ["vehicleNamePosition"] = {"TOP", 0},
             ["textWidth"] = {"percentage", 1},
             ["showGroupNumber"] = false,
-        }, -- 1
+        },
         {
             ["name"] = "Status Text",
             ["indicatorName"] = "statusText",
@@ -179,7 +163,7 @@ Cell.defaults.layout = {
                 ["ACCEPTED"] = {0.12, 1, 0.12, 1},
                 ["DECLINED"] = {1, 0.19, 0.19, 1},
             },
-        }, -- 2
+        },
         {
             ["name"] = "Health Text",
             ["indicatorName"] = "healthText",
@@ -211,7 +195,7 @@ Cell.defaults.layout = {
                     ["delimiter"] = "-",
                 },
             },
-        }, -- 3
+        },
         {
             ["name"] = "Power Text",
             ["indicatorName"] = "powerText",
@@ -241,7 +225,7 @@ Cell.defaults.layout = {
                 ["VEHICLE"] = true,
                 ["NPC"] = true,
             },
-        }, -- 4
+        },
         {
             ["name"] = "Health Thresholds",
             ["indicatorName"] = "healthThresholds",
@@ -251,7 +235,7 @@ Cell.defaults.layout = {
             ["thresholds"] = {
                 {0.35, {1, 0, 0, 1}},
             },
-        }, -- 5
+        },
         {
             ["name"] = "Status Icon",
             ["indicatorName"] = "statusIcon",
@@ -260,7 +244,7 @@ Cell.defaults.layout = {
             ["position"] = {"TOP", "button", "TOP", 0, -3},
             ["frameLevel"] = 10,
             ["size"] = {18, 18},
-        }, -- 6
+        },
         {
             ["name"] = "Role Icon",
             ["indicatorName"] = "roleIcon",
@@ -271,7 +255,7 @@ Cell.defaults.layout = {
             ["size"] = {11, 11},
             ["roleTexture"] = {"default", "Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Tank.tga", "Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\Healer.tga", "Interface\\AddOns\\ElvUI\\Core\\Media\\Textures\\DPS.tga"},
             ["frameLevel"] = 5,
-        }, -- 7
+        },
         {
             ["name"] = "Leader Icon",
             ["indicatorName"] = "leaderIcon",
@@ -280,7 +264,7 @@ Cell.defaults.layout = {
             ["hideInCombat"] = true,
             ["position"] = {"TOPLEFT", "button", "TOPLEFT", 1, -10},
             ["size"] = {11, 11},
-        }, -- 8
+        },
         {
             ["name"] = "Combat Icon",
             ["indicatorName"] = "combatIcon",
@@ -290,7 +274,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {16, 16},
             ["onlyEnableNotInCombat"] = true,
-        }, -- 9
+        },
         {
             ["name"] = "Ready Check Icon",
             ["indicatorName"] = "readyCheckIcon",
@@ -299,7 +283,7 @@ Cell.defaults.layout = {
             ["position"] = {"CENTER", "button", "CENTER", 0, 0},
             ["frameLevel"] = 100,
             ["size"] = {16, 16},
-        }, -- 10
+        },
         {
             ["name"] = "Raid Icon (player)",
             ["indicatorName"] = "playerRaidIcon",
@@ -309,7 +293,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {14, 14},
             ["alpha"] = 0.77,
-        }, -- 11
+        },
         {
             ["name"] = "Raid Icon (target)",
             ["indicatorName"] = "targetRaidIcon",
@@ -319,7 +303,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {14, 14},
             ["alpha"] = 0.77,
-        }, -- 12
+        },
         {
             ["name"] = "Aggro (blink)",
             ["indicatorName"] = "aggroBlink",
@@ -328,7 +312,7 @@ Cell.defaults.layout = {
             ["position"] = {"TOPLEFT", "button", "TOPLEFT", 0, 0},
             ["frameLevel"] = 7,
             ["size"] = {11, 11},
-        }, -- 13
+        },
         {
             ["name"] = "Aggro (bar)",
             ["indicatorName"] = "aggroBar",
@@ -337,7 +321,7 @@ Cell.defaults.layout = {
             ["position"] = {"BOTTOMLEFT", "button", "TOPLEFT", 0, -1},
             ["frameLevel"] = 1,
             ["size"] = {20, 4},
-        }, -- 14
+        },
         {
             ["name"] = "Aggro (border)",
             ["indicatorName"] = "aggroBorder",
@@ -345,7 +329,7 @@ Cell.defaults.layout = {
             ["enabled"] = false,
             ["frameLevel"] = 3,
             ["thickness"] = 2,
-        }, -- 15
+        },
         {
             ["name"] = "Shield Bar",
             ["indicatorName"] = "shieldBar",
@@ -356,7 +340,7 @@ Cell.defaults.layout = {
             ["height"] = 4,
             ["color"] = {1, 1, 0, 1},
             ["onlyShowOvershields"] = false,
-        }, -- 16
+        },
         {
             ["name"] = "External Cooldowns",
             ["indicatorName"] = "externalCooldowns",
@@ -365,7 +349,7 @@ Cell.defaults.layout = {
             ["position"] = {"RIGHT", "button", "RIGHT", 2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
-            ["showDuration"] = 60, -- only under 60s
+            ["showDuration"] = 60, 
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "right-to-left",
@@ -374,24 +358,20 @@ Cell.defaults.layout = {
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             -- 發光 section: off is timing "none", the type starts on a real one (same on the
-            -- other three cooldown rows)
+
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, -- 17
+        },
         {
             ["name"] = "Defensive Cooldowns",
             ["indicatorName"] = "defensiveCooldowns",
             ["type"] = "built-in",
             ["enabled"] = true,
-            -- ⚠ This row sits INSIDE the frame, mirroring External Cooldowns on the right: its
-            -- left edge pokes 2px past the button's left edge and it grows rightward, inward.
-            -- LEFT-to-LEFT is already the edge that faces the frame, so the row doesn't move
-            -- when the icon count changes. Do not re-pin it RIGHT-to-LEFT: that throws the whole
-            -- row outside the frame, on top of the neighbouring cell (see Revise.lua).
+
             ["position"] = {"LEFT", "button", "LEFT", -2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
-            ["showDuration"] = 60, -- only under 60s
+            ["showDuration"] = 60, 
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "left-to-right",
@@ -401,13 +381,13 @@ Cell.defaults.layout = {
             },
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, -- 18
+        },
         {
             ["name"] = "Externals + Defensives",
             ["indicatorName"] = "allCooldowns",
             ["type"] = "built-in",
             ["enabled"] = false,
-            -- same place, same reasoning as Defensive Cooldowns above
+
             ["position"] = {"LEFT", "button", "LEFT", -2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
@@ -421,7 +401,7 @@ Cell.defaults.layout = {
             },
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, -- 19
+        },
         {
             ["name"] = "Tank Active Mitigation",
             ["indicatorName"] = "tankActiveMitigation",
@@ -431,7 +411,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 5,
             ["size"] = {20, 6},
             ["color"] = {"class_color", {0.25, 1, 0}},
-        }, -- 20
+        },
         {
             ["name"] = "Dispels",
             ["indicatorName"] = "dispels",
@@ -451,7 +431,7 @@ Cell.defaults.layout = {
             ["highlightType"] = "gradient-half",
             ["iconStyle"] = "blizzard",
             ["orientation"] = "right-to-left",
-        }, -- 21
+        },
         {
             ["name"] = "Debuffs",
             ["indicatorName"] = "debuffs",
@@ -460,24 +440,22 @@ Cell.defaults.layout = {
             ["position"] = {"BOTTOMLEFT", "button", "BOTTOMLEFT", 1, 4},
             ["frameLevel"] = 5,
             ["size"] = {15, 15},
-            ["showDuration"] = 60, -- only under 60s
+            ["showDuration"] = 60, 
             ["showAnimation"] = true,
             ["showTooltip"] = false,
             ["enableBlacklistShortcut"] = false,
             ["num"] = 4,
             ["font"] = {
-                -- stack: size 8, anchored TOP (+0, +4)
+
                 {"Cell ".._G.DEFAULT, 8, "Outline", false, "TOP", 0, 4, {1, 1, 1}},
-                -- duration: size 11
+
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             ["dispellableByMe"] = false,
-            -- subtract whatever the Important Debuffs display is claiming, so the same
-            -- aura is never drawn in both places. Reads that indicator's five category
-            -- toggles live; does nothing while it is disabled.
+
             ["excludeImportant"] = true,
             ["orientation"] = "left-to-right",
-        }, -- 22
+        },
         {
             ["name"] = "Important Debuffs",
             ["indicatorName"] = "raidDebuffs",
@@ -488,37 +466,34 @@ Cell.defaults.layout = {
             ["size"] = {22, 22},
             ["border"] = 2,
             ["num"] = 3,
-            ["showDuration"] = 60, -- only under 60s
-            -- 12.1: each toggle adds or drops one Blizzard-side AuraGroup. All five on by
-            -- default -- the point of the indicator is "one debuff that matters, whichever
-            -- kind it is". See BuildRecords in RaidFrames/AuraDisplay.lua.
+            ["showDuration"] = 60, 
+
             ["filters"] = {
-                ["bossRole"] = true,     -- candidateFilters.isBossOrRoleAura
-                ["priority"] = true,     -- candidateFilters.isPriorityAura
-                ["crowdControl"] = true, -- HARMFUL|CROWD_CONTROL
-                ["raid"] = true,         -- HARMFUL|RAID
-                ["dispellable"] = true,  -- HARMFUL|RAID_PLAYER_DISPELLABLE
-                -- The two duration options are OFF, and absent = off (unlike the five above):
-                -- unflagged NPC debuffs up to shortSeconds long (bombs and the like)
+                ["bossRole"] = true,     
+                ["priority"] = true,     
+                ["crowdControl"] = true, 
+                ["raid"] = true,         
+                ["dispellable"] = true,  
+
                 ["short"] = false,
-                -- drop boss/role + priority debuffs longer than limitSeconds
+
                 ["limit"] = false,
-                -- shortSeconds / limitSeconds: absent = Cell.defaults.importantDebuffSeconds
+
             },
-            -- yellow "!" (1px black outline) in the top-left corner of every boss/role debuff icon
+
             ["bossBadge"] = true,
-            -- white "+" (1px black outline) in the top-right corner of every debuff this spec can dispel
+
             ["dispelBadge"] = true,
             ["font"] = {
-                -- stack: size 9, anchored TOP (+0, +5)
+
                 {"Cell ".._G.DEFAULT, 9, "Outline", false, "TOP", 0, 5, {1, 1, 1}},
-                -- duration: size 12 (Midnight renders the countdown centered on the icon)
+
                 {"Cell ".._G.DEFAULT, 12, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             ["onlyShowTopGlow"] = false,
             ["orientation"] = "left-to-right",
             ["showTooltip"] = false,
-        }, -- 23
+        },
         {
             ["name"] = "Private Auras",
             ["indicatorName"] = "privateAuras",
@@ -528,7 +503,7 @@ Cell.defaults.layout = {
             ["frameLevel"] = 25,
             ["size"] = {18, 18},
             ["privateAuraOptions"] = {true, false},
-        }, -- 24
+        },
         {
             ["name"] = "Targeted Spells",
             ["indicatorName"] = "targetedSpells",
@@ -543,7 +518,7 @@ Cell.defaults.layout = {
             ["num"] = 1,
             ["font"] = {"Cell ".._G.DEFAULT, 12, "Outline", false, "TOPRIGHT", 2, 1, {1, 1, 1}},
             ["orientation"] = "left-to-right",
-        }, -- 25
+        },
         {
             ["name"] = "Target Counter",
             ["indicatorName"] = "targetCounter",
@@ -558,7 +533,7 @@ Cell.defaults.layout = {
                 ["pve"] = false,
                 ["pvp"] = true,
             },
-        }, -- 26
+        },
         {
             ["name"] = "Crowd Controls",
             ["indicatorName"] = "crowdControls",
@@ -576,14 +551,14 @@ Cell.defaults.layout = {
             },
             ["dispellableByMe"] = false,
             ["orientation"] = "left-to-right",
-        }, -- 27
+        },
         {
             ["name"] = "Actions",
             ["indicatorName"] = "actions",
             ["type"] = "built-in",
             ["enabled"] = true,
             ["speed"] = 1,
-        }, -- 28
+        },
         {
             ["name"] = "Missing Buffs",
             ["indicatorName"] = "missingBuffs",
@@ -593,21 +568,18 @@ Cell.defaults.layout = {
             ["frameLevel"] = 10,
             ["size"] = {13, 13},
             ["orientation"] = "right-to-left",
-        }, -- 29
+        },
         {
-            -- Off by default: it is a raid-lead / analysis tool, not something every healer
-            -- wants competing with the defensive row for space on the frame.
+
             ["name"] = "Offensive Cooldowns",
             ["indicatorName"] = "offensiveCooldowns",
             ["type"] = "built-in",
             ["enabled"] = false,
-            -- Geometry tuned in-game rather than guessed: a wide, short pair of icons
-            -- hanging just under the top edge, centred, so it reads as its own row instead
-            -- of crowding the defensive column down the left side.
+
             ["position"] = {"CENTER", "button", "TOP", 0, -7},
             ["frameLevel"] = 10,
             ["size"] = {22, 12},
-            ["showDuration"] = 60, -- only under 60s
+            ["showDuration"] = 60, 
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "left-to-right",
@@ -617,15 +589,10 @@ Cell.defaults.layout = {
             },
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-        }, -- 30
+        },
     },
 }
 
--- fix from MiliUI: the Healers row ships IN the template (slot builtIns + 1, a custom indicator
--- like any the player makes), instead of being offered by a first-run popup that only ever
--- added it to the layout current at that moment. That popup left every layout created later
--- from "Default layout" without the row "default" had -- the raid layout silently lost the
--- healer's own HoTs/shields. Built by the same function `/cell healers` uses.
 tinsert(Cell.defaults.layout.indicators, Cell.iFuncs.NewHealersIndicator("indicator1"))
 
 Cell.defaults.layoutAutoSwitch = {

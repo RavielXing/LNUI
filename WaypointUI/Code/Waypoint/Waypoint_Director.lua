@@ -71,19 +71,6 @@ function Waypoint_Director.IsNewSuperTrackedTarget()
     return different
 end
 
---[[
-    Callback Events:
-        Waypoint.SlowUpdate
-        Waypoint.SecondUpdate
-
-        Waypoint.ContextUpdate
-        Waypoint.SuperTrackingChanged
-        Waypoint.ActiveChanged
-        Waypoint.UpdateActive
-        Waypoint.NavigationModeChanged
-        Waypoint.DistanceReady
-]]
-
 local EventListener = CreateFrame("Frame")
 do
     local EVENTS_TO_REGISTER = {
@@ -102,8 +89,6 @@ do
         "PLAYER_IS_GLIDING_CHANGED"
     }
     local isMoving = false
-
-
 
     local slowUpdateTimer = nil
     local clampUpdateTimer = nil
@@ -142,8 +127,6 @@ do
         if secondUpdateTimer then secondUpdateTimer:Cancel() end
     end
 
-
-
     local moveUpdater = CreateFrame("Frame")
     moveUpdater:SetScript("OnUpdate", function()
         Waypoint_DataProvider.CacheRealtime()
@@ -160,8 +143,6 @@ do
     end
 
     moveUpdater:Disable()
-
-
 
     local function OnPlayerMove(isMoveStart)
         if isMoveStart then
@@ -190,11 +171,9 @@ do
 
     CallbackRegistry.Add("MapPin.NewUserNavigation", OnSuperTrackingChange)
 
-
-
     local distanceAwait = CreateFrame("Frame")
     distanceAwait:Hide()
-    distanceAwait.runtimeDelay = 0.075 -- Short delay to allow C_Navigation.GetDistance to update after context changes
+    distanceAwait.runtimeDelay = 0.075
     distanceAwait.timeoutDelay = 3
     distanceAwait.timeWhenShown = nil
     distanceAwait:SetScript("OnShow", function(self)
@@ -211,11 +190,9 @@ do
             return
         end
 
-        -- Check if distance information is available
         local distance = C_Navigation.GetDistance()
         if distance == nil or distance <= 0 then return end
 
-        -- Refresh cache information
         OnContextChange()
 
         self:Hide()
@@ -239,12 +216,9 @@ do
         distanceAwait:Hide()
     end
 
-
-
     local function HandleEvent(event)
         if not Waypoint_Director.isActive then return end
 
-        -- Context
         if event == "QUEST_POI_UPDATE" or
             event == "QUEST_LOG_UPDATE" or
             event == "ZONE_CHANGED_NEW_AREA" or
@@ -256,7 +230,6 @@ do
             Waypoint_Director.AwaitDistance()
         end
 
-        -- Super Tracking
         if event == "SUPER_TRACKING_CHANGED" or (event == "USER_WAYPOINT_UPDATED" and IsSuperTrackingUserWaypoint()) then
             if Waypoint_Director.IsNewSuperTrackedTarget() then
                 OnSuperTrackingChange()
@@ -264,7 +237,6 @@ do
             end
         end
 
-        -- Movement
         if event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" or event == "PLAYER_IS_GLIDING_CHANGED" then
             OnPlayerMove(IsPlayerMoving())
         end
@@ -278,14 +250,11 @@ do
         CallbackRegistry.Trigger(event, ...)
     end)
 
-
-
     function EventListener:Enable()
         for _, event in ipairs(EVENTS_TO_REGISTER) do
             EventListener:RegisterEvent(event)
         end
 
-        -- Sync movement state with player
         if IsPlayerMoving() then
             moveUpdater:Enable()
         end
@@ -300,8 +269,6 @@ do
 
         StopTimers()
     end
-
-
 
     local lastNavigationMode = nil
     local valueChecklistBeforeUpdating = { hasDistanceInfo = false, hasClampInfo = false }
@@ -354,7 +321,7 @@ do
 
     local function HasNavigationModeChanged(mode)
         local hasChanged = mode ~= lastNavigationMode
-        local isHidden = mode == Waypoint_Enum.NavigationMode.Hidden -- Force update when hidden to prevent visibility issues during target changes
+        local isHidden = mode == Waypoint_Enum.NavigationMode.Hidden
 
         return hasChanged or isHidden
     end
@@ -404,8 +371,8 @@ do
 end
 
 local INSTANCE_ALLOW_LIST = {
-    [2352] = true, -- Founder's Point
-    [2351] = true -- Razorwind Shores
+    [2352] = true,
+    [2351] = true
 }
 
 function Waypoint_Director.ShouldShowInCurrentLocation()
@@ -521,4 +488,4 @@ local function OnAddonLoad()
     f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 end
 
-CallbackRegistry.Add("Preload.AddonReady", OnAddonLoad)
+CallbackRegistry.Add("Preload.AddonReady", OnAddonLoad)

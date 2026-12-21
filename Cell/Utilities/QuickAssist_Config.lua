@@ -6,9 +6,6 @@ local A = Cell.animations
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 
--- ----------------------------------------------------------------------- --
---                                 defaults                                --
--- ----------------------------------------------------------------------- --
 local defaultOffensiveBuffs = {
     ["DEATHKNIGHT"] = {
         47568, -- Empower Rune Weapon, 符文武器增效
@@ -216,19 +213,10 @@ for _, t in pairs(defaultSpecFilter) do
         specIcons[st[1]] = select(4, GetSpecializationInfoForSpecID(st[1]))
     end
 end
--- for class, classId in F.IterateClasses() do
---     local t = {class, {}}
---     for i = 1, GetNumSpecializationsForClassID(classId) do
---         local id, _, _, icon = GetSpecializationInfoForClassID(classId, i)
---         specIcons[id] = icon
---         tinsert(t[2], {id, true})
---     end
---     tinsert(defaultSpecFilter, t)
--- end
 
 local defaultQuickAssistTable = {
     ["enabled"] = false,
-    -- layout
+
     ["layout"] = {
         ["size"] = {75, 25},
         ["position"] = {},
@@ -243,9 +231,7 @@ local defaultQuickAssistTable = {
         {
             "role",
             F.Copy(defaultRoleFilter),
-            -- {["role"] = enabled,...}
-            -- {{"class", enabled},...}
-            -- {name,...}
+
             false,
         },
         {"role", F.Copy(defaultRoleFilter), false},
@@ -262,7 +248,7 @@ local defaultQuickAssistTable = {
         ["arena"] = 1,
         ["battleground"] = 1,
     },
-    -- sytle
+
     ["style"] = {
         ["texture"] = "Cell ".._G.DEFAULT,
         ["hpColor"] = {"custom", {0.117, 0.117, 0.117, 1}},
@@ -278,7 +264,7 @@ local defaultQuickAssistTable = {
             ["position"] = {"CENTER", 0, 0},
         },
     },
-    -- spells
+
     ["spells"] = {
         ["mine"] = {
             ["buffs"] = {
@@ -338,17 +324,11 @@ function F.GetDefaultQuickAssistTable()
     return F.Copy(defaultQuickAssistTable)
 end
 
--- ----------------------------------------------------------------------- --
---                               config pane                               --
--- ----------------------------------------------------------------------- --
 local quickAssistTab = Cell.CreateFrame("CellOptionsFrame_QuickAssistTab", Cell.frames.utilitiesTab, nil, nil, true)
 Cell.frames.quickAssistTab = quickAssistTab
 quickAssistTab:SetAllPoints(Cell.frames.utilitiesTab)
 quickAssistTab:Hide()
 
--- ----------------------------------------------------------------------- --
---                                  shared                                 --
--- ----------------------------------------------------------------------- --
 local quickAssistTable, layoutTable, styleTable, spellTable
 local selectedFilter, selectedClass, activeFilter
 
@@ -359,15 +339,11 @@ local orientations = {"left-to-right", "right-to-left", "top-to-bottom", "bottom
 local outlines = {"None", "Outline", "Monochrome"}
 local glows = {"None", "Normal", "Pixel", "Shine", "Proc"}
 
--- ----------------------------------------------------------------------- --
---                              button preview                             --
--- ----------------------------------------------------------------------- --
 local previewButton, previewButtonBG, showIndicatorPreview
 
 local function GetHealthColor(r, g, b)
     local hpR, hpG, hpB, lossR, lossG, lossB
 
-    -- hp
     if styleTable["hpColor"][1] == "class_color" then
         hpR, hpG, hpB = r, g, b
     elseif styleTable["hpColor"][1] == "class_color_dark" then
@@ -378,7 +354,6 @@ local function GetHealthColor(r, g, b)
         hpB = styleTable["hpColor"][2][3]
     end
 
-    -- bg
     if styleTable["lossColor"][1] == "class_color" then
         lossR, lossG, lossB = r, g, b
     elseif styleTable["lossColor"][1] == "class_color_dark" then
@@ -389,7 +364,6 @@ local function GetHealthColor(r, g, b)
         lossB = styleTable["lossColor"][2][3]
     end
 
-    -- alpha
     hpA =  styleTable["hpColor"][1] == "custom" and styleTable["hpColor"][2][4] or 1
     lossA =  styleTable["lossColor"][1] == "custom" and styleTable["lossColor"][2][4] or 1
 
@@ -446,10 +420,8 @@ local function UpdatePreviewButton()
     previewButton:Show()
     previewButtonBG:Show()
 
-    -- size ------------------------------------------------------------------ --
     P.Size(previewButton, layoutTable["size"][1], layoutTable["size"][2])
 
-    -- color ----------------------------------------------------------------- --
     local tex = F.GetBarTextureByName(styleTable["texture"])
     previewButton.healthBar:SetStatusBarTexture(tex)
     previewButton.healthLoss:SetTexture(tex)
@@ -464,7 +436,6 @@ local function UpdatePreviewButton()
         previewButton.nameText:SetTextColor(unpack(styleTable["name"]["color"][2]))
     end
 
-    -- update nameText ------------------------------------------------------- --
     previewButton.nameText:ClearAllPoints()
     previewButton.nameText:SetPoint(unpack(styleTable["name"]["position"]))
 
@@ -494,56 +465,51 @@ local function UpdatePreviewButton()
     previewButton.nameText.width = styleTable["name"]["width"]
     previewButton.nameText:UpdateName()
 
-    -- offensiveIcons
     local oit = spellTable["offensives"]["icon"]
     local offensiveIcons = previewButton.offensiveIcons
-    -- point
+
     P.ClearPoints(offensiveIcons)
     P.Point(offensiveIcons, oit["position"][1], b, oit["position"][2], oit["position"][3], oit["position"][4])
-    -- size
+
     P.Size(offensiveIcons, oit["size"][1], oit["size"][2])
-    -- orientation
+
     offensiveIcons:SetOrientation(oit["orientation"])
-    -- font
+
     offensiveIcons:SetFont(unpack(oit["font"]))
     offensiveIcons:ShowDuration(oit["showDuration"])
     offensiveIcons:ShowAnimation(oit["showAnimation"])
     offensiveIcons:ShowStack(oit["showStack"])
 
-    -- offensiveGlow
     local ogt = spellTable["offensives"]["glow"]
     local offensiveGlow = previewButton.offensiveGlow
     offensiveGlow:SetFadeOut(ogt["fadeOut"])
     offensiveGlow:SetupGlow(ogt["options"])
 
-    -- buffIcons
     local bit = spellTable["mine"]["icon"]
     local buffIcons = previewButton.buffIcons
-    -- point
+
     P.ClearPoints(buffIcons)
     P.Point(buffIcons, bit["position"][1], b, bit["position"][2], bit["position"][3], bit["position"][4])
-    -- size
+
     P.Size(buffIcons, bit["size"][1], bit["size"][2])
-    -- orientation
+
     buffIcons:SetOrientation(bit["orientation"])
-    -- font
+
     buffIcons:SetFont(unpack(bit["font"]))
     buffIcons:ShowDuration(bit["showDuration"])
     buffIcons:ShowAnimation(bit["showAnimation"])
     buffIcons:ShowStack(bit["showStack"])
 
-    -- buffBars
     local bbt = spellTable["mine"]["bar"]
     local buffBars = previewButton.buffBars
-    -- point
+
     P.ClearPoints(buffBars)
     P.Point(buffBars, bbt["position"][1], b, bbt["position"][2], bbt["position"][3], bbt["position"][4])
-    -- size
+
     P.Size(buffBars, bbt["size"][1], bbt["size"][2])
-    -- orientation
+
     buffBars:SetOrientation(bbt["orientation"])
 
-    -- show indicators
     previewButton.elapsed = 13
     previewButton:SetScript("OnUpdate", function(self, elapsed)
         self.elapsed = (self.elapsed or 0) + elapsed
@@ -551,7 +517,7 @@ local function UpdatePreviewButton()
             self.elapsed = 0
 
             if showIndicatorPreview then
-                -- offensives
+
                 if spellTable["offensives"]["enabled"] then
                     self.offensiveIcons:Show()
                     self.offensiveIcons[1]:SetCooldown(GetTime(), 13, nil, 135875, 0, false, oit["glowColor"], oit["glow"])
@@ -561,7 +527,7 @@ local function UpdatePreviewButton()
                     self.offensiveIcons:Hide()
                 end
                 self.offensiveGlow:SetCooldown(GetTime(), 13)
-                -- buffs
+
                 self.buffIcons:Show()
                 self.buffIcons[1]:SetCooldown(GetTime(), 13, nil, 5199639, 0, false, spellTable["mine"]["buffs"][1][3], bit["glow"])
                 self.buffIcons[2]:SetCooldown(GetTime(), 13, nil, 5061347, 0, false, spellTable["mine"]["buffs"][2][3], bit["glow"])
@@ -582,9 +548,6 @@ end
 Cell.RegisterCallback("ReloadQuickAssist", "UpdatePreviewButton", UpdatePreviewButton)
 Cell.RegisterCallback("UpdateQuickAssist", "UpdatePreviewButton", UpdatePreviewButton)
 
--- ----------------------------------------------------------------------- --
---                              layout preview                             --
--- ----------------------------------------------------------------------- --
 local layoutPreviewFrame
 local layoutPreviewButtons = {}
 
@@ -607,7 +570,7 @@ local function UpdateLayoutPreview()
             layoutPreviewButtons[i].text = layoutPreviewButtons[i]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
             layoutPreviewButtons[i].text:SetPoint("CENTER")
             layoutPreviewButtons[i].text:SetText(i)
-            -- drag
+
             layoutPreviewButtons[i]:RegisterForDrag("LeftButton")
             layoutPreviewButtons[i]:SetScript("OnDragStart", function()
                 F.StartAnchorMoving(CellQuickAssistAnchorFrame, function()
@@ -674,19 +637,19 @@ local function UpdateLayoutPreview()
             b:ClearAllPoints()
             P.Size(b, layoutTable["size"][1], layoutTable["size"][2])
 
-            if last then -- not the first in this row/column
+            if last then
                 if layoutTable["orientation"] == "horizontal" then
                     b:SetPoint(point, last, relativePoint, unitSpacing, 0)
                 else
                     b:SetPoint(point, last, relativePoint, 0, unitSpacing)
                 end
-            elseif first then -- not the first row/column
+            elseif first then
                 if layoutTable["orientation"] == "horizontal" then
                     b:SetPoint(point, first, groupRelativePoint, 0, groupSpacing)
                 else
                     b:SetPoint(point, first, groupRelativePoint, groupSpacing, 0)
                 end
-            else -- first row/column
+            else
                 b:SetPoint(point)
             end
             last = b
@@ -704,7 +667,6 @@ local function UpdateLayoutPreview()
         end
     end
 
-    -- hide
     for i = n, 40 do
         layoutPreviewButtons[i]:Hide()
     end
@@ -723,25 +685,19 @@ local function HideLayoutPreview()
     layoutPreviewFrame:FadeOut()
 end
 
--- ----------------------------------------------------------------------- --
---                               all widgets                               --
--- ----------------------------------------------------------------------- --
 local qaPane, qaPopup, qaDualPopup
 local qaEnabledCB
 local layoutBtn, styleBtn, spellBtn
 
--- layout
 local anchorDropdown, orientationDropdown, widthSlider, heightSlider, xSlider, ySlider, unitsSlider, maxSlider
 local filterTypeDropdown, hideSelfCB, roleFilter, classFilter, specFilter, nameFilter, nameListFrame, filterResetBtn, filterResetTips
 local filterButtons = {}
 local autoSwitchFrame, partyDropdown, raidDropdown, mythicDropdown, arenaDropdown, bgDropdown, partyText, raidText, mythicText, arenaText, bgText
 
--- style
 local hpColorDropdown, hpCP, lossColorDropdown, bgCP, textureDropdown, alphaSlider
 local targetColorPicker, mouseoverColorPicker, highlightSizeSlider
 local nameColorDropdown, nameCP, nameWidth, nameAnchorDropdown, nameXSlider, nameYSlider, nameFontDropdown, nameOutlineDropdown, nameSizeSilder, nameShadowCB
 
--- spells
 local myBuffWidgets = {}
 local classButtons, buffButtons, castButtons = {}, {}, {}
 
@@ -750,7 +706,6 @@ local buffsPane, buffsAddBtn, castsPane, castsAddBtn, offensivesEnabledCB
 local function UpdateWidgets(enabled)
     Cell.SetEnabled(enabled, layoutBtn, styleBtn, spellBtn)
 
-    -- NOTE: switch to layout on disable
     Cell.SetEnabled(enabled, anchorDropdown, orientationDropdown, widthSlider, heightSlider, xSlider, ySlider, unitsSlider, maxSlider)
     Cell.SetEnabled(enabled, autoSwitchFrame, filterTypeDropdown, hideSelfCB, roleFilter, classFilter, nameFilter)
 
@@ -765,9 +720,6 @@ local function UpdateWidgets(enabled)
     filterResetTips:Hide()
 end
 
--- ----------------------------------------------------------------------- --
---                            quick assist pane                            --
--- ----------------------------------------------------------------------- --
 local function CreateQuickAssistPane()
     qaPane = Cell.CreateTitledPane(quickAssistTab, L["Quick Assist"].." |cFF777777"..L["only in group"], 422, 80)
     qaPane:SetPoint("TOPLEFT", 5, -5)
@@ -778,7 +730,6 @@ local function CreateQuickAssistPane()
     qaTips:SetSpacing(5)
     qaTips:SetText(L["Create several buttons for quick casting and buff monitoring"].."\n"..L["These settings are spec-specific"])
 
-    -- enabled ----------------------------------------------------------------------
     qaEnabledCB = Cell.CreateCheckButton(qaPane, L["Enabled"], function(checked, self)
         if not CellDB["quickAssist"][Cell.vars.playerSpecID] then
             CellDB["quickAssist"][Cell.vars.playerSpecID] = F.Copy(defaultQuickAssistTable)
@@ -799,7 +750,6 @@ local function CreateQuickAssistPane()
     end)
     qaEnabledCB:SetPoint("TOPLEFT", qaPane, 5, -75)
 
-    -- import/export --------------------------------------------------------- --
     local export = Cell.CreateButton(qaPane, nil, "accent-hover", {27, 17}, nil, nil, nil, nil, nil, L["Export"])
     export:SetPoint("TOPRIGHT")
     export:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\export", {15, 15}, {"CENTER", 0, 0})
@@ -814,7 +764,6 @@ local function CreateQuickAssistPane()
         F.ShowQuickAssistImportFrame()
     end)
 
-    -- popup ------------------------------------------------------------------------
     qaPopup = Cell.CreatePopupEditBox(qaPane)
     qaPopup:SetNumeric(true)
     qaPopup:SetFrameStrata("DIALOG")
@@ -842,7 +791,6 @@ local function CreateQuickAssistPane()
         CellSpellTooltip:Hide()
     end)
 
-    -- dualPopup --------------------------------------------------------------------
     qaDualPopup = Cell.CreateDualPopupEditBox(qaPane, "ID", L["Duration"], true)
     qaDualPopup.left:HookScript("OnTextChanged", function(self)
         local spellId = tonumber(self:GetText())
@@ -868,9 +816,6 @@ local function CreateQuickAssistPane()
     end)
 end
 
--- ----------------------------------------------------------------------- --
---                                  setup                                  --
--- ----------------------------------------------------------------------- --
 local setupPane
 local pages = {}
 local function CreateSetupPane()
@@ -890,7 +835,7 @@ local function CreateSetupPane()
     layoutBtn.id = "layout"
 
     Cell.CreateButtonGroup({layoutBtn, styleBtn, spellBtn}, function(tab)
-        -- show & hide
+
         for name, page in pairs(pages) do
             if name == tab then
                 page:Show()
@@ -906,14 +851,9 @@ local function CreateSetupPane()
     end)
 end
 
--- ----------------------------------------------------------------------- --
---                                  layout                                 --
--- ----------------------------------------------------------------------- --
-
--- role filter ----------------------------------------------------------- --
 local function UpdateRoleFilter(role)
     quickAssistTable["filters"][selectedFilter][2][role] = not quickAssistTable["filters"][selectedFilter][2][role]
-    ShowFilter(selectedFilter) -- call SetRoles
+    ShowFilter(selectedFilter)
     if selectedFilter == activeFilter then
         Cell.Fire("UpdateQuickAssist", "filter")
     end
@@ -969,7 +909,6 @@ local function CreateRoleFilter(parent)
     return f
 end
 
--- class filter ---------------------------------------------------------- --
 local CLASS_FILTER_SIZE = 24
 local function CreateClassFilter(parent)
     local f = CreateFrame("Frame", nil, parent)
@@ -977,14 +916,14 @@ local function CreateClassFilter(parent)
     f:Hide()
 
     local buttons = {}
-    -- local last
+
     for class in F.IterateClasses() do
         buttons[class] = Cell.CreateButton(f, nil, "accent-hover", {CLASS_FILTER_SIZE, CLASS_FILTER_SIZE})
         buttons[class]:SetTexture("classicon-"..strlower(class), {CLASS_FILTER_SIZE-4, CLASS_FILTER_SIZE-4}, {"CENTER", 0, 0}, true, true)
         buttons[class]._class = class
 
         buttons[class]:SetScript("OnClick", function()
-            -- find class
+
             for i, t in pairs(quickAssistTable["filters"][selectedFilter][2]) do
                 if t[1] == class then
                     t[2] = not t[2]
@@ -1011,7 +950,7 @@ local function CreateClassFilter(parent)
         buttons[class]:SetScript("OnDragStop", function(self)
             self:StopMovingOrSizing()
             self:SetFrameStrata("LOW")
-            -- self:Hide() --! Hide() will cause OnDragStop trigger TWICE!!!
+
             C_Timer.After(0.05, function()
                 local b = F.GetMouseFocus()
                 if b ~= self and b and b._class then
@@ -1024,7 +963,6 @@ local function CreateClassFilter(parent)
                             newIndex = i
                         end
                     end
-                    -- print(class, oldIndex, "->", b._class, newIndex)
 
                     if oldIndex and oldValue and newIndex then
                         tremove(quickAssistTable["filters"][selectedFilter][2], oldIndex)
@@ -1042,7 +980,7 @@ local function CreateClassFilter(parent)
     function f:SetClasses(t)
         for k, v in pairs(t) do
             local class, enabled = v[1], v[2]
-            -- state
+
             if enabled then
                 buttons[class]:SetBackdropBorderColor(F.GetClassColor(class))
                 buttons[class].tex:SetDesaturated(false)
@@ -1053,7 +991,6 @@ local function CreateClassFilter(parent)
                 buttons[class]:SetAlpha(0.75)
             end
 
-            -- order
             buttons[class]:SetFrameStrata("DIALOG")
             buttons[class]:ClearAllPoints()
             buttons[class]:SetPoint("TOPLEFT", (k-1)*(P.Scale(CLASS_FILTER_SIZE)+P.Scale(3)), 0)
@@ -1064,11 +1001,9 @@ local function CreateClassFilter(parent)
     return f
 end
 
--- name filter ----------------------------------------------------------- --
 local players = {}
 local names = {}
 
--- update button
 local function UpdatePlayerList()
     for _, b in pairs(players) do
         if not b:IsShown() then break end
@@ -1087,7 +1022,7 @@ local function UpdatePlayerList()
 end
 
 local function CreatePlayerList(parent, box)
-    -- playerlist
+
     local playerListFrame = CreateFrame("Frame", nil, parent)
     playerListFrame:SetSize(70, 17)
     playerListFrame:SetPoint("TOPLEFT", parent, "TOPRIGHT", 5, 0)
@@ -1226,7 +1161,6 @@ local function CreateNameFilter(parent)
     return b
 end
 
--- spec filter ----------------------------------------------------------- --
 local SPEC_FILTER_SIZE = 24
 local function CreateSpecFilter(parent)
     local f = CreateFrame("Frame", nil, parent)
@@ -1239,7 +1173,6 @@ local function CreateSpecFilter(parent)
     for _, ct in pairs(defaultSpecFilter) do
         local class = ct[1]
 
-        -- class frame
         frames[class] = CreateFrame("Frame", nil, f)
         frames[class]:SetSize(P.Scale(SPEC_FILTER_SIZE), P.Scale(SPEC_FILTER_SIZE)*#ct[2]+P.Scale(1)*(#ct[2]-1))
         frames[class]._class = class
@@ -1255,7 +1188,7 @@ local function CreateSpecFilter(parent)
         frames[class].onDragStop = function(self)
             frames[class]:StopMovingOrSizing()
             frames[class]:SetFrameStrata("LOW")
-            -- self:Hide() --! Hide() will cause OnDragStop trigger TWICE!!!
+
             C_Timer.After(0.05, function()
                 local mf = F.GetMouseFocus()
                 if mf then mf = mf:GetParent() end
@@ -1269,7 +1202,6 @@ local function CreateSpecFilter(parent)
                             newIndex = i
                         end
                     end
-                    -- print(class, oldIndex, "->", mf._class, newIndex)
 
                     if oldIndex and oldValue and newIndex then
                         tremove(quickAssistTable["filters"][selectedFilter][2], oldIndex)
@@ -1283,7 +1215,6 @@ local function CreateSpecFilter(parent)
             end)
         end
 
-        -- spec buttons
         local last
         for _, st in pairs(ct[2]) do
             local spec = st[1]
@@ -1292,7 +1223,7 @@ local function CreateSpecFilter(parent)
             buttons[spec].tex:SetTexCoord(0.12, 0.88, 0.12, 0.88)
 
             buttons[spec]:SetScript("OnClick", function()
-                -- find spec
+
                 for _, t in pairs(quickAssistTable["filters"][selectedFilter][2]) do
                     if t[1] == class then
                         for _, _t in pairs(t[2]) do
@@ -1316,7 +1247,6 @@ local function CreateSpecFilter(parent)
             buttons[spec]:SetScript("OnDragStart", frames[class].onDragStart)
             buttons[spec]:SetScript("OnDragStop", frames[class].onDragStop)
 
-
             if last then
                 buttons[spec]:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, P.Scale(-1))
             else
@@ -1329,16 +1259,15 @@ local function CreateSpecFilter(parent)
     function f:SetSpecs(t)
         for k, ct in pairs(t) do
             local class = ct[1]
-            -- class order
+
             frames[class]:SetFrameStrata("DIALOG")
             frames[class]:ClearAllPoints()
             frames[class]:SetPoint("TOPLEFT", (k-1)*(P.Scale(SPEC_FILTER_SIZE)+P.Scale(3)), 0)
             frames[class]:Show()
 
-            -- spec state
             for _, st in pairs(ct[2]) do
                 local spec, enabled = unpack(st)
-                if enabled then -- enabled
+                if enabled then
                     buttons[spec]:SetBackdropBorderColor(F.GetClassColor(class))
                     buttons[spec].tex:SetDesaturated(false)
                     buttons[spec]:SetAlpha(1)
@@ -1353,66 +1282,6 @@ local function CreateSpecFilter(parent)
 
     return f
 end
-
-
--- class order ----------------------------------------------------------- --
---[[
-local ORDER_ICON_SIZE = 24
-local function CreateClassOrderWidget(parent)
-    local f = CreateFrame("Frame", nil, parent)
-    f:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-27))
-    P.Size(f, 412, ORDER_ICON_SIZE)
-
-    local buttons = {}
-    for class in F.IterateClasses() do
-        buttons[class] = Cell.CreateButton(f, nil, "accent-hover", {ORDER_ICON_SIZE, ORDER_ICON_SIZE})
-        buttons[class]:SetTexture("classicon-"..strlower(class), {ORDER_ICON_SIZE-4, ORDER_ICON_SIZE-4}, {"CENTER", 0, 0}, true, true)
-        buttons[class]._class = class
-
-        buttons[class]:SetMovable(true)
-        buttons[class]:RegisterForDrag("LeftButton")
-
-        buttons[class]:SetScript("OnDragStart", function(self)
-            self:SetFrameStrata("TOOLTIP")
-            self:StartMoving()
-            self:SetUserPlaced(false)
-        end)
-
-        buttons[class]:SetScript("OnDragStop", function(self)
-            self:StopMovingOrSizing()
-            self:SetFrameStrata("LOW")
-            -- self:Hide() --! Hide() will cause OnDragStop trigger TWICE!!!
-            C_Timer.After(0.05, function()
-                local b = F.GetMouseFocus()
-                if b and b._class then
-                    local classToIndex = F.ConvertTable(layoutTable["order"])
-                    -- print(self._class, "->", b._class)
-
-                    local oldIndex = classToIndex[self._class]
-                    tremove(layoutTable["order"], oldIndex)
-
-                    local newIndex = classToIndex[b._class]
-                    tinsert(layoutTable["order"], newIndex, self._class)
-
-                    Cell.Fire("UpdateQuickAssist", "order")
-                end
-                f:Load(layoutTable["order"])
-            end)
-        end)
-    end
-
-    function f:Load(t)
-        for i, class in pairs(t) do
-            buttons[class]:SetFrameStrata("DIALOG")
-            buttons[class]:Show()
-            buttons[class]:ClearAllPoints()
-            buttons[class]:SetPoint("TOPLEFT", (i-1)*(P.Scale(ORDER_ICON_SIZE)+P.Scale(3)), 0)
-        end
-    end
-
-    return f
-end
-]]
 
 local HighlightFilter
 local romanNumerals = {"I", "II", "III", "IV", "V", "VI", "VII"}
@@ -1520,7 +1389,6 @@ local function CreateLayoutPane()
         UpdateLayoutPreview()
     end
 
-    --* filter ---------------------------------------------------------------- --
     local filterPane = Cell.CreateTitledPane(pages.layout, L["Unit Filter"], 422, 175)
     filterPane:SetPoint("TOPLEFT", 0, -210)
 
@@ -1642,24 +1510,8 @@ local function CreateLayoutPane()
         ShowFilter(id)
     end)
 
-    --* order ----------------------------------------------------------------- --
-    -- local orderPane = Cell.CreateTitledPane(pages.layout, L["Class Order"], 422, 80)
-    -- orderPane:SetPoint("TOPLEFT", 0, P.Scale(-330))
-
-    -- classOrderWidget = CreateClassOrderWidget(orderPane)
-
-    -- orderResetBtn = Cell.CreateButton(orderPane, L["Reset"], "accent", {50, 17})
-    -- orderResetBtn:SetPoint("TOPRIGHT")
-    -- orderResetBtn:SetScript("OnClick", function()
-    --     layoutTable["order"] = F.GetSortedClasses()
-    --     classOrderWidget:Load(layoutTable["order"])
-    --     Cell.Fire("UpdateQuickAssist", "order")
-    -- end)
 end
 
--- ----------------------------------------------------------------------- --
---                            filter auto switch                           --
--- ----------------------------------------------------------------------- --
 local asterisk
 local function CreateAutoSwitchFrame()
     autoSwitchFrame = Cell.CreateFrame("CellQuickAssistFilterAutoSwitchFrame", pages.layout, 160, 185)
@@ -1693,7 +1545,6 @@ local function CreateAutoSwitchFrame()
         })
     end
 
-    -- party
     partyDropdown = Cell.CreateDropdown(autoSwitchPane, 40, nil, true, true)
     partyDropdown:SetPoint("TOPLEFT", 5, -27)
     partyDropdown.id = "party"
@@ -1703,7 +1554,6 @@ local function CreateAutoSwitchFrame()
     partyText:SetPoint("LEFT", partyDropdown, "RIGHT", 5, 0)
     partyText:SetText(_G.PARTY)
 
-    -- raid
     raidDropdown = Cell.CreateDropdown(autoSwitchPane, 40, nil, true, true)
     raidDropdown:SetPoint("TOPLEFT", partyDropdown, "BOTTOMLEFT", 0, -10)
     raidDropdown.id = "raid"
@@ -1713,7 +1563,6 @@ local function CreateAutoSwitchFrame()
     raidText:SetPoint("LEFT", raidDropdown, "RIGHT", 5, 0)
     raidText:SetText(_G.RAID)
 
-    -- mythic
     mythicDropdown = Cell.CreateDropdown(autoSwitchPane, 40, nil, true, true)
     mythicDropdown:SetPoint("TOPLEFT", raidDropdown, "BOTTOMLEFT", 0, -10)
     mythicDropdown.id = "mythic"
@@ -1723,7 +1572,6 @@ local function CreateAutoSwitchFrame()
     mythicText:SetPoint("LEFT", mythicDropdown, "RIGHT", 5, 0)
     mythicText:SetText(_G.RAID.." ".._G.PLAYER_DIFFICULTY6)
 
-    -- arena
     arenaDropdown = Cell.CreateDropdown(autoSwitchPane, 40, nil, true, true)
     arenaDropdown:SetPoint("TOPLEFT", mythicDropdown, "BOTTOMLEFT", 0, -10)
     arenaDropdown.id = "arena"
@@ -1733,7 +1581,6 @@ local function CreateAutoSwitchFrame()
     arenaText:SetPoint("LEFT", arenaDropdown, "RIGHT", 5, 0)
     arenaText:SetText(_G.ARENA)
 
-    -- battleground
     bgDropdown = Cell.CreateDropdown(autoSwitchPane, 40, nil, true, true)
     bgDropdown:SetPoint("TOPLEFT", arenaDropdown, "BOTTOMLEFT", 0, -10)
     bgDropdown.id = "battleground"
@@ -1744,11 +1591,6 @@ local function CreateAutoSwitchFrame()
     bgText:SetText(_G.BATTLEGROUND)
 end
 
--- ----------------------------------------------------------------------- --
---                                  style                                  --
--- ----------------------------------------------------------------------- --
-
--- texture --------------------------------------------------------------- --
 local LSM = LibStub("LibSharedMedia-3.0", true)
 local textures, textureNames
 
@@ -1757,10 +1599,9 @@ local function LoadTextures()
     local defaultTexture, defaultTextureName = "Interface\\AddOns\\Cell\\Media\\statusbar.tga", "Cell ".._G.DEFAULT
     textures, textureNames = F.Copy(LSM:HashTable("statusbar")), F.Copy(LSM:List("statusbar"))
 
-    -- make default texture first
     F.TRemove(textureNames, defaultTextureName)
     tinsert(textureNames, 1, defaultTextureName)
-    -- MiliUI: the pack's own textures go above it, with localized names (F.SortBarTextureNames in Utils.lua)
+
     textureNames = F.SortBarTextureNames(textureNames)
 
     for _, name in pairs(textureNames) do
@@ -1776,7 +1617,6 @@ local function LoadTextures()
     textureDropdown:SetItems(items)
 end
 
--- name width ------------------------------------------------------------ --
 local function CreateNameWidth(parent)
     local f = CreateFrame("Frame", nil, parent)
     P.Size(f, 117, 20)
@@ -2089,7 +1929,6 @@ local function CreateStylePane()
         Cell.Fire("UpdateQuickAssist", "style")
     end
 
-    --* name ------------------------------------------------------------------ --
     local namePane = Cell.CreateTitledPane(pages.style, L["Name Text"], 422, 190)
     namePane:SetPoint("TOPLEFT", 0, -195)
 
@@ -2207,11 +2046,6 @@ local function CreateStylePane()
     nameShadowCB:SetPoint("TOPLEFT", nameFontDropdown, "BOTTOMLEFT", 0, -10)
 end
 
--- ----------------------------------------------------------------------- --
---                                  spells                                 --
--- ----------------------------------------------------------------------- --
-
--- icon options ---------------------------------------------------------- --
 local iconOptionsFrame
 local currentIconOptionBtn, currentIconIndex
 
@@ -2226,7 +2060,6 @@ local function CreateIconOptions(parent)
     iconOptionsFrame:SetPoint("LEFT")
     iconOptionsFrame:SetPoint("RIGHT")
 
-    -- icon tab -------------------------------------------------------------- --
     local iconTab = CreateFrame("Frame", nil, iconOptionsFrame)
     iconTab:SetAllPoints(iconOptionsFrame)
     iconTab:Hide()
@@ -2358,7 +2191,6 @@ local function CreateIconOptions(parent)
         end
     end
 
-    -- font tab -------------------------------------------------------------- --
     local fontTab = CreateFrame("Frame", nil, iconOptionsFrame)
     fontTab:SetAllPoints(iconOptionsFrame)
     fontTab:Hide()
@@ -2532,7 +2364,6 @@ local function CreateIconOptions(parent)
         iconFontCP:SetColor(t[8])
     end
 
-    -- buttons --------------------------------------------------------------- --
     local buttons = {}
     buttons["icon"] = Cell.CreateButton(iconOptionsFrame, L["Icon"], "accent-hover", {100, 17})
     buttons["icon"]:SetPoint("BOTTOMLEFT", iconOptionsFrame, "TOPLEFT")
@@ -2586,7 +2417,6 @@ local function SetIconOptions_OnClick(b)
     end)
 end
 
--- bar options ----------------------------------------------------------- --
 local barOptionsFrame
 local currentBarOptionBtn, currentBarIndex
 
@@ -2650,30 +2480,6 @@ local function CreateBarOptions(parent)
         end
     end
     barOrientationDropdown:SetItems(items)
-
-    -- local barGlowDropdown = Cell.CreateDropdown(barOptionsFrame, 117)
-    -- barGlowDropdown:SetPoint("TOPLEFT", barOrientationDropdown, 0, -50)
-    -- barGlowDropdown:SetLabel(L["Glow"])
-    -- items = {}
-    -- for _, g in pairs(glows) do
-    --     tinsert(items, {
-    --         ["text"] = L[g],
-    --         ["value"] = g,
-    --         ["onClick"] = function()
-    --             spellTable[currentBarIndex]["bar"]["glow"] = g
-    --             Cell.Fire("UpdateQuickAssist", currentBarIndex.."-indicator")
-    --         end,
-    --     })
-    -- end
-    -- barGlowDropdown:SetItems(items)
-
-    -- local barGlowCP = Cell.CreateColorPicker(barOptionsFrame, L["Glow Color"], false, nil, function(r, g, b)
-    --     spellTable[currentBarIndex]["bar"]["glowColor"][1] = r
-    --     spellTable[currentBarIndex]["bar"]["glowColor"][2] = g
-    --     spellTable[currentBarIndex]["bar"]["glowColor"][3] = b
-    --     Cell.Fire("UpdateQuickAssist", currentBarIndex.."-indicator")
-    -- end)
-    -- barGlowCP:SetPoint("TOPLEFT", barGlowDropdown, 0, -50)
 
     local barXSlider = Cell.CreateSlider(L["X Offset"], barOptionsFrame, -100, 100, 117, 1)
     barXSlider:SetPoint("TOPLEFT", barAnchorDropdown, 0, -50)
@@ -2740,7 +2546,6 @@ local function SetBarOptions_OnClick(b)
     end)
 end
 
--- glow options ---------------------------------------------------------- --
 local glowOptionsFrame
 local currentGlowOptionBtn, currentGlowIndex
 
@@ -2772,7 +2577,6 @@ local function CreateGlowOptions(parent)
     end)
     glowColor:SetPoint("LEFT", glowType, "RIGHT", 25, 0)
 
-    -- glowNumber
     local glowLines = Cell.CreateSlider(L["Lines"], glowOptionsFrame, 1, 30, 117, 1, function(value)
         spellTable[currentGlowIndex]["glow"]["options"][3] = value
         Cell.Fire("UpdateQuickAssist", currentGlowIndex.."-indicator")
@@ -2785,35 +2589,30 @@ local function CreateGlowOptions(parent)
     end)
     glowParticles:SetPoint("TOPLEFT", glowType, 0, -50)
 
-    -- glowDuration
     local glowDuration = Cell.CreateSlider(L["Duration"], glowOptionsFrame, 0.1, 3, 117, 0.1, function(value)
         spellTable[currentGlowIndex]["glow"]["options"][3] = value
         Cell.Fire("UpdateQuickAssist", currentGlowIndex.."-indicator")
     end)
     glowDuration:SetPoint("TOPLEFT", glowType, 0, -50)
 
-    -- glowFrequency
     local glowFrequency = Cell.CreateSlider(L["Frequency"], glowOptionsFrame, -2, 2, 117, 0.01, function(value)
         spellTable[currentGlowIndex]["glow"]["options"][4] = value
         Cell.Fire("UpdateQuickAssist", currentGlowIndex.."-indicator")
     end)
     glowFrequency:SetPoint("TOPLEFT", glowLines, "TOPRIGHT", 30, 0)
 
-    -- glowLength
     local glowLength = Cell.CreateSlider(L["Length"], glowOptionsFrame, 1, 20, 117, 1, function(value)
         spellTable[currentGlowIndex]["glow"]["options"][5] = value
         Cell.Fire("UpdateQuickAssist", currentGlowIndex.."-indicator")
     end)
     glowLength:SetPoint("TOPLEFT", glowLines, "BOTTOMLEFT", 0, -40)
 
-    -- glowThickness
     local glowThickness = Cell.CreateSlider(L["Thickness"], glowOptionsFrame, 1, 20, 117, 1, function(value)
         spellTable[currentGlowIndex]["glow"]["options"][6] = value
         Cell.Fire("UpdateQuickAssist", currentGlowIndex.."-indicator")
     end)
     glowThickness:SetPoint("TOPLEFT", glowLength, "TOPRIGHT", 30, 0)
 
-    -- glowScale
     local glowScale = Cell.CreateSlider(L["Scale"], glowOptionsFrame, 50, 500, 117, 1, function(value)
         spellTable[currentGlowIndex]["glow"]["options"][5] = value
         Cell.Fire("UpdateQuickAssist", currentGlowIndex.."-indicator")
@@ -3002,7 +2801,6 @@ local function SetGlowOptions_OnClick(b)
     end)
 end
 
--- my buff --------------------------------------------------------------- --
 local function CreateMyBuffWidget(parent, index)
     local b = Cell.CreateButton(parent, " ", "accent-hover", {180, 20})
     b:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create", {16, 16}, {"LEFT", 2, 0})
@@ -3057,7 +2855,7 @@ local function CreateMyBuffWidget(parent, index)
 
     b.type = Cell.CreateDropdown(b, 55, nil, true)
     b.type:SetPoint("BOTTOMLEFT", b, "TOPLEFT", 0, 2)
-    -- P.Height(b.type, 17)
+
     b.type:SetItems({
         {
             ["text"] = L["Icon"],
@@ -3074,7 +2872,7 @@ local function CreateMyBuffWidget(parent, index)
             ["value"] = "bar",
             ["onClick"] = function()
                 spellTable["mine"]["buffs"][index][2] = "bar"
-                spellTable["mine"]["buffs"][index][3][4] = 1 -- reset alpha
+                spellTable["mine"]["buffs"][index][3][4] = 1 
                 Cell.Fire("UpdateQuickAssist", "mine")
                 b.cp:EnableAlpha(false)
                 b.cp:SetColor(spellTable["mine"]["buffs"][index][3])
@@ -3103,7 +2901,6 @@ local function CreateSpellsPane()
     CreateBarOptions(pages.spell)
     CreateGlowOptions(pages.spell)
 
-    --* buff tracker ---------------------------------------------------------- --
     local myIconsBtn = Cell.CreateButton(pages.spell, L["Icons"], "accent-hover", {80, 20})
     myIconsBtn:SetPoint("TOPLEFT", 5, -42)
     myIconsBtn.index = "mine"
@@ -3127,7 +2924,6 @@ local function CreateSpellsPane()
         end
     end
 
-    --* offensives tracker ---------------------------------------------------- --
     local offensiveIconsBtn = Cell.CreateButton(pages.spell, L["Icons"], "accent-hover", {80, 20})
     offensiveIconsBtn:SetPoint("TOPLEFT", 222, -42)
     offensiveIconsBtn.index = "offensives"
@@ -3156,16 +2952,6 @@ local function CreateSpellsPane()
 
         classButtons[i].hoverColor = {F.GetClassColor(class)}
 
-        -- classButtons[i].ShowTooltip = function()
-        --     CellTooltip:SetOwner(classButtons[i], "ANCHOR_NONE")
-        --     CellTooltip:SetPoint("BOTTOMLEFT", classButtons[i], "TOPLEFT", 0, 1)
-        --     CellTooltip:AddLine(F.GetClassColorStr(class)..F.GetLocalizedClassName(class))
-        --     CellTooltip:Show()
-        -- end
-        -- classButtons[i].HideTooltip = function()
-        --     CellTooltip:Hide()
-        -- end
-
         if i == 1 then
             classButtons[i]:SetPoint("TOPLEFT", offensiveIconsBtn, 0, -60)
         elseif i % 7 == 1 then
@@ -3187,7 +2973,6 @@ local function CreateSpellsPane()
         b:SetBackdropBorderColor(0, 0, 0, 1)
     end)
 
-    --* buffs ----------------------------------------------------------------- --
     buffsPane = Cell.CreateTitledPane(pages.spell, L["Buffs"], 205, 85)
     buffsPane:SetPoint("TOPLEFT", 217, -165)
     Cell.CreateTipsButton(buffsPane, 17, "BOTTOMRIGHT", "UNIT_AURA")
@@ -3218,7 +3003,6 @@ local function CreateSpellsPane()
         popup:SetTips("|cffababab"..L["Input spell id"])
     end)
 
-    --* casts ----------------------------------------------------------------- --
     castsPane = Cell.CreateTitledPane(pages.spell, L["Casts"], 205, 85)
     castsPane:SetPoint("TOPLEFT", 217, -265)
     Cell.CreateTipsButton(castsPane, 17, "BOTTOMRIGHT", "UNIT_SPELLCAST_SUCCEEDED")
@@ -3247,7 +3031,6 @@ local function CreateSpellsPane()
         popup:ShowEditBox()
     end)
 
-    -- reset ----------------------------------------------------------------- --
     local resetBtn = Cell.CreateButton(pages.spell, L["Reset Offensive Spells"], "accent", {205, 17}, nil, nil, nil, nil, nil, L["Reset Offensive Spells"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("BOTTOMRIGHT")
     resetBtn:SetScript("OnClick", function()
@@ -3259,7 +3042,6 @@ local function CreateSpellsPane()
         end
     end)
 
-    -- tips ------------------------------------------------------------------ --
     local tip1 = pages.spell:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     tip1:SetText("|cffababab"..L["Tip: right-click to delete"])
     tip1:SetPoint("BOTTOMLEFT")
@@ -3307,9 +3089,6 @@ local function CreateSpellsPane()
     end
 end
 
--- ----------------------------------------------------------------------- --
---                                   load                                  --
--- ----------------------------------------------------------------------- --
 ShowFilter = function(index)
     local t = quickAssistTable["filters"][index]
 
@@ -3410,7 +3189,7 @@ LoadMyBuff = function(b, t)
     b.id = nil
     b.icon = nil
 
-    if t[1] == 0 then -- no setting
+    if t[1] == 0 then
         b:SetText("")
         b.tex:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\create")
         b.tex:SetTexCoord(0, 1, 0, 1)
@@ -3433,7 +3212,6 @@ LoadMyBuff = function(b, t)
     b.cp:EnableAlpha(t[2] == "icon")
 end
 
--- list shared
 local BUTTONS_SIZE = 24
 local BUTTONS_PER_ROW = 7
 local BUTTONS_SPACING = 2
@@ -3506,13 +3284,11 @@ LoadList = function(parent, buttons, addBtn, t, separator)
 
     local n = #t
 
-    -- hide
     for i = n+1, #buttons do
         buttons[i]:Hide()
     end
 
-    -- update add button
-    if n == BUTTONS_MAX then --max
+    if n == BUTTONS_MAX then
         addBtn:Hide()
     else
         addBtn:ClearAllPoints()
@@ -3552,7 +3328,6 @@ LoadDB = function()
     styleTable = quickAssistTable["style"]
     spellTable = quickAssistTable["spells"]
 
-    -- update before all loads
     UpdateWidgets(quickAssistTable["enabled"])
 
     qaEnabledCB:SetChecked(quickAssistTable["enabled"])
@@ -3664,7 +3439,7 @@ UpdateAutoSwitch = function()
         mythicText:SetTextColor(1, 1, 1)
         arenaText:SetTextColor(1, 1, 1)
         bgText:SetTextColor(Cell.GetAccentColorRGB())
-    else -- solo
+    else
         partyText:SetTextColor(1, 1, 1)
         raidText:SetTextColor(1, 1, 1)
         mythicText:SetTextColor(1, 1, 1)

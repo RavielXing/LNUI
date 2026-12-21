@@ -7,7 +7,6 @@ L["CANCEL"] = "Cancel"
 L["WAY_PASTE_PROMPT"] = "Enter /way commands"
 L["WAY_NAME_PLACEHOLDER"] = "<name>"
 
--- Font
 L["FONT_GAME_DEFAULT"] = "Game Font"
 L["TEXT_ALIGNMENT"] = "Text Alignment"
 L["LEADING"] = "Leading"
@@ -19,7 +18,6 @@ L["OUTLINE"] = "Outline"
 L["THICKOUTLINE"] = "Thick Outline"
 L["MONOCHROME"] = "Monochrome"
 
--- Path Providers
 L["FARSTRIDERLIB"] = "FarstriderLib"
 L["MAPZEROTH"] = "Mapzeroth"
 L["PATHLAB"] = "PathLab"
@@ -29,7 +27,6 @@ L["PATHLAB_RIDE_TO"] = "Ride to %s"
 L["PATHLAB_TAKE_THE_PORTAL"] = "Take the portal"
 L["PATHLAB_TAKE_THE_TRAM_TO"] = "Take the tram to %s"
 
--- Waypoint System
 L["WAYPOINTSYSTEM_PINPOINT_QUEST_COMPLETE"] = "Ready for turn-in"
 L["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "%0.1f, %0.1f"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_YARDS"] = "%s yds"
@@ -37,7 +34,6 @@ L["WAYPOINTSYSTEM_DISTANCE_FORMAT_METERS"] = "%d m"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_KILOMETERS"] = "%0.2f km"
 L["MAP_PIN_REMOVE_WITH_RIGHT_CLICK"] = "<Ctrl click or right click to remove pin>"
 
--- Config
 L["CONFIG_GENERAL"] = "General"
 L["CONFIG_GENERAL_PREFERENCES"] = "Preferences"
 L["CONFIG_GENERAL_PREFERENCES_FONT"] = "Font"
@@ -220,7 +216,6 @@ L["CONFIG_ABOUT_LIBRARIES"] = "Libraries"
 L["CONFIG_ABOUT_DEVELOPER"] = "Developer"
 L["CONFIG_ABOUT_DEVELOPER_ADAPTIVEX"] = "AdaptiveX"
 
--- Contributors
 L["CONTRIBUTORS_ZAMESTOTV"] = "ZamestoTV"
 L["CONTRIBUTORS_ZAMESTOTV_DESCRIPTION"] = "Translator — Russian"
 L["CONTRIBUTORS_HUCHANG47"] = "huchang47"
@@ -256,20 +251,17 @@ L["CONTRIBUTORS_SYVERGISWOLD_DESCRIPTION"] = "Code - Feature"
 L["CONTRIBUTORS_QIRENZHIFU"] = "骑人知福-正直"
 L["CONTRIBUTORS_QIRENZHIFU_DESCRIPTION"] = "Translator — Chinese (Simplified)"
 
--- Libraries
 L["LIBRARIES_HEREBEDRAGONS"] = "HereBeDragons"
 L["LIBRARIES_HEREBEDRAGONS_DESCRIPTION"] = "nevcairiel - https://www.curseforge.com/wow/addons/herebedragons"
 
--- Extensions
 L["GUIDE_PIN_ASSISTANT_REPLACEPROMPT"] = "Do you want to replace your current waypoint with \"%s\"?"
 L["GUIDE_PIN_DEFAULT_NAME"] = "Guide Pin"
 L["DUGI_WAYPOINT_DEFAULT_NAME"] = "Dugi Waypoint"
 
--- Supported Add-ons
 L["TOMTOM_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the TomTom waypoint \"%s\"?"
 L["MAPZEROTH_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Mapzeroth step \"%s\"?"
 L["RESTEDXP_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the RestedXP waypoint \"%s\"?"
 L["ZYGOR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Zygor waypoint \"%s\"?"
 L["POLESTAR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Polestar waypoint \"%s\"?"
 L["DUGISGUIDEVIEWERZ_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Dugi waypoint \"%s\"?"
-L["APR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the APR waypoint \"%s\"?"
+L["APR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the APR waypoint \"%s\"?"

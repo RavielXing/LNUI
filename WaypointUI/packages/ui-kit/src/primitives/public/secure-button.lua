@@ -6,7 +6,6 @@ local UIKit_Primitives_SecureButton = env.modules:New("packages\\ui-kit\\primiti
 local Mixin = Mixin
 local tonumber = tonumber
 
-
 local ACTION_VALUE_ATTRIBUTES = {
     item = "item",
     spell = "spell",
@@ -49,7 +48,6 @@ local function ApplyAction(frame)
     frame.__secureActionAppliedValueAttribute = actionValueAttribute
 end
 
-
 local SecureButtonMixin = {}
 
 function SecureButtonMixin:SetAction(actionType, actionValue, actionValueAttribute)
@@ -75,7 +73,6 @@ end
 function SecureButtonMixin:ClearAction()
     self:SetAction(nil, nil, nil)
 end
-
 
 function UIKit_Primitives_SecureButton.New(name, parent)
     name = name or "undefined"

@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2022, 2094, 2095 },
-  subzoneAreaIDs = { 13728 }, -- Ruby Life Pools
+  subzoneAreaIDs = { 13728 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {
@@ -1759,4 +1759,4 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
   },
-};
+};

@@ -3,23 +3,21 @@ local addonTable = select(2, ...)
 function addonTable.Utilities.Message(text)
   print(NORMAL_FONT_COLOR:WrapTextInColorCode("Syndicator") .. ": " .. text)
 end
+
 do
   local callbacksPending = {}
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("ADDON_LOADED")
   frame:SetScript("OnEvent", function(self, eventName, addonName)
-
     if callbacksPending[addonName] then
       for _, cb in ipairs(callbacksPending[addonName]) do
         cb()
       end
-
       callbacksPending[addonName] = nil
     end
   end)
 
   function addonTable.Utilities.OnAddonLoaded(addonName, callback)
-
     if select(2, C_AddOns.IsAddOnLoaded(addonName)) then
       callback()
     else
@@ -30,7 +28,6 @@ do
 end
 
 function addonTable.Utilities.GetRegionalRulesetName()
-
   if C_GameRules.IsGameRuleActive(Enum.GameRule.PvPRuleset) and C_GameRules.IsGameRuleActive(Enum.GameRule.RPRuleset) then
     return "RPPvP"
   elseif C_GameRules.IsGameRuleActive(Enum.GameRule.PvPRuleset) then
@@ -47,25 +44,21 @@ end
 if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
   function addonTable.Utilities.GetCharacterFullName()
     local name, surname = UnitName("player")
-
     return name .. Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR .. surname .. "-" .. addonTable.Utilities.GetRegionalRulesetName()
   end
 
   function addonTable.Utilities.GetCharacterName()
     local name, surname = UnitName("player")
-
     return name .. Constants.CharacterNameSeparatorConsts.CHARACTERNAME_SURNAME_SEPARATOR .. surname
   end
 else
   function addonTable.Utilities.GetCharacterFullName()
     local characterName, realm = UnitFullName("player")
-
     return characterName .. "-" .. realm
   end
 
   function addonTable.Utilities.GetCharacterName()
     local name = UnitName("player")
-
     return name
   end
 end
@@ -76,32 +69,30 @@ if addonTable.Constants.IsClassic then
   tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
 
   function addonTable.Utilities.DumpClassicTooltip(tooltipSetter)
-
     if addonTable.Constants.IsBrokenTooltipScanning then
       return {lines = {}}
     end
-
     tooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
     tooltipSetter(tooltip)
+
     local name = tooltip:GetName()
     local dump = {}
-    local row = 1
 
+    local row = 1
     while _G[name .. "TextLeft" .. row] ~= nil do
       local leftFontString = _G[name .. "TextLeft" .. row]
       local rightFontString = _G[name .. "TextRight" .. row]
+
       local entry = {
         leftText = leftFontString:GetText(),
         leftColor = CreateColor(leftFontString:GetTextColor()),
         rightText = rightFontString:GetText(),
         rightColor = CreateColor(rightFontString:GetTextColor()),
       }
-
       if not rightFontString:IsShown() or entry.rightText == "" or entry.rightText == nil then
         entry.rightText = nil
         entry.rightColor = nil
       end
-
       if entry.leftText or entry.rightText then
         table.insert(dump, entry)
       end
@@ -118,24 +109,19 @@ local itemFrame = CreateFrame("Frame")
 itemFrame.elapsed = 0
 itemFrame:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 itemFrame:SetScript("OnEvent", function(_, _, itemID)
-
   if pendingItems[itemID] ~= nil then
     for _, callback in ipairs(pendingItems[itemID]) do
       callback()
     end
-
     pendingItems[itemID] = nil
   end
 end)
-
 itemFrame.OnUpdate = function(self, elapsed)
   itemFrame.elapsed = itemFrame.elapsed + elapsed
-
   if itemFrame.elapsed > 0.4 then
     for itemID in pairs(pendingItems) do
       C_Item.RequestLoadItemDataByID(itemID)
     end
-
     itemFrame.elapsed = 0
   end
 
@@ -160,6 +146,7 @@ end
 
 function addonTable.Utilities.GetItemKey(itemLink)
   local pre, hyperlink, post = SplitLink(itemLink)
+
   local parts = { strsplit(":", hyperlink) }
 
   return parts[1] .. ":" .. parts[2]
@@ -167,7 +154,6 @@ end
 
 function addonTable.Utilities.GetItemKeyByItemID(itemID)
   local classID, subClassID = select(6, C_Item.GetItemInfoInstant(itemID))
-
   if classID == Enum.ItemClass.Reagent and subClassID == Enum.ItemReagentSubclass.Keystone then
     return "keystone:" .. tostring(itemID)
   else
@@ -177,9 +163,10 @@ end
 
 function addonTable.Utilities.IsEquipment(itemLink)
   local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemLink)
-
   return classID ~= nil and (
+
     classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Weapon
+
     or classID == Enum.ItemClass.Profession
   )
 end
@@ -195,12 +182,10 @@ local battlePetTooltip = {
 
 function addonTable.Utilities.MapPetReturnsToTooltipInfo(_, ...)
   local result = {}
-
   for index, entry in ipairs({...}) do
     if not battlePetTooltip[index] then
       break
     end
-
     result[battlePetTooltip[index]] = entry
   end
 
@@ -208,13 +193,11 @@ function addonTable.Utilities.MapPetReturnsToTooltipInfo(_, ...)
 end
 
 function addonTable.Utilities.RecoverBattlePetLink(tooltipInfo, itemLink, quality)
-
   if not tooltipInfo or not tooltipInfo[battlePetTooltip[1]] then
     return itemLink, quality
   end
 
   local itemString = "battlepet"
-
   for _, key in ipairs(battlePetTooltip) do
     itemString = itemString .. ":" .. tooltipInfo[key]
   end
@@ -222,14 +205,13 @@ function addonTable.Utilities.RecoverBattlePetLink(tooltipInfo, itemLink, qualit
   local speciesID = tonumber(tooltipInfo.battlePetSpeciesID)
   local displayID = select(12, C_PetJournal.GetPetInfoBySpeciesID(speciesID))
   itemString = itemString .. ":0000000000000000:" .. displayID
+
   local name = C_PetJournal.GetPetInfoBySpeciesID(tooltipInfo.battlePetSpeciesID)
   local quality = ITEM_QUALITY_COLORS[tooltipInfo.battlePetBreedQuality].color
-
   return quality:WrapTextInColorCode("|H" .. itemString .. "|h[" .. name .. "]|h"), tooltipInfo.battlePetBreedQuality
 end
 
 local cachedConnectedRealms = {}
-
 if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
   function addonTable.Utilities.CacheConnectedRealms()
     cachedConnectedRealms = {addonTable.Utilities.GetRegionalRulesetName()}
@@ -237,7 +219,6 @@ if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
 else
   function addonTable.Utilities.CacheConnectedRealms()
     cachedConnectedRealms = GetAutoCompleteRealms()
-
     if #cachedConnectedRealms == 0 then
       cachedConnectedRealms = {GetNormalizedRealmName()}
     end
@@ -262,23 +243,18 @@ local raceCorrections = {
   ["harronir"] = "haranir"
 }
 local prefix
-
 if addonTable.Constants.IsRetail then
   prefix = "raceicon128"
 else
   prefix = "raceicon"
 end
-
 function addonTable.Utilities.GetCharacterIcon(race, sex)
   race = race:lower()
-
   return "|A:"..prefix.."-" .. (raceCorrections[race] or race) .. "-" .. genders[sex] .. ":13:13|a"
 end
-
 function addonTable.Utilities.GetGuildIcon()
   return "|A:communities-guildbanner-background:13:13|a"
 end
-
 function addonTable.Utilities.GetWarbandIcon()
   return "|A:warbands-icon:17:13|a"
 end
@@ -288,4 +264,5 @@ Syndicator.Utilities.GetCharacterIcon = addonTable.Utilities.GetCharacterIcon
 Syndicator.Utilities.GetGuildIcon = addonTable.Utilities.GetGuildIcon
 Syndicator.Utilities.GetWarbandIcon = addonTable.Utilities.GetWarbandIcon
 Syndicator.Utilities.GetConnectedRealms = addonTable.Utilities.GetConnectedRealms
+
 Syndicator.Utilities.DumpClassicTooltip = addonTable.Utilities.DumpClassicTooltip

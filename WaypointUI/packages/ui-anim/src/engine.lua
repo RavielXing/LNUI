@@ -10,7 +10,6 @@ local UIAnim_Processor = env.modules:Import("packages\\ui-anim\\processor")
 local UIAnim_Enum = env.modules:Import("packages\\ui-anim\\enum")
 local UIAnim_Engine = env.modules:New("packages\\ui-anim\\engine")
 
-
 local MIN_TICK = 1 / 60
 local STATE_WAIT = 0
 local STATE_PLAY = 1
@@ -46,8 +45,6 @@ local lastPlayedWrapperInfo = nil
 local updateFrame = CreateFrame("Frame")
 local isRunning = false
 local nextDefId = 0
-
-
 
 local function PushActive(instance)
     activeInstanceCount = activeInstanceCount + 1
@@ -102,7 +99,6 @@ local function FastApply(inst, value)
     end
 end
 
-
 local function TriggerStart(inst)
     local info = inst.wrapperInfo
     if not info or info.startNotified then return end
@@ -113,7 +109,6 @@ local function TriggerStart(inst)
         cb()
     end
 end
-
 
 local function ResolveValue(value)
     if type(value) == "function" then
@@ -148,7 +143,6 @@ local function ResolveInstanceValues(inst)
     return true
 end
 
-
 local function FinalizeInstance(inst)
     if not inst or inst.loopType then return end
     if not ResolveInstanceValues(inst) then return end
@@ -164,8 +158,6 @@ local function ApplyAtElapsed(inst, elapsed)
     local val = dir == 1 and (fromVal + inst.delta * prog) or (toVal - inst.delta * prog)
     FastApply(inst, val)
 end
-
-
 
 local DefProto = {}
 DefProto.__index = DefProto
@@ -331,8 +323,6 @@ function DefProto:Play(target)
     PushActive(inst)
     return self
 end
-
-
 
 local WrapperProto = {}
 WrapperProto.__index = WrapperProto
@@ -555,8 +545,6 @@ function WrapperProto:Stop(target, cancelAnims)
     return self
 end
 
-
-
 local function StepInstance(inst, dt)
     local info = inst.wrapperInfo
     if info then
@@ -662,8 +650,6 @@ function UIAnim_Engine.OnUpdate(_, dt)
         if not inst or StepInstance(inst, dt) then RemoveActive(i) else i = i + 1 end
     end
 end
-
-
 
 function UIAnim_Engine.New()
     local wrapper = {}

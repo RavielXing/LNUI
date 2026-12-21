@@ -2,21 +2,17 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
-
 local GetTime = GetTime;
 local SecondsToClock = API.SecondsToClock;
 
-
 local SHOW_TIME = false;
-
 
 local BlizzardWidget = QueueStatusButton;
 local ProgressDisplay;
 local DemoFrame;
 
-
 local function GetValidTextPositionIndex()
-	--0:Center, 1-4:Clockwise
+
 	local index = addon.GetDBValue("QueueStatus_TextPosition");
 	if type(index) ~= "number" then
 		index = 1;
@@ -50,9 +46,8 @@ local function SetTextPositionByIndex(fontString, relativeTo, index)
 	return isCenter
 end
 
-
 local CreateProgressDisplay;
-do  --ProgressDisplayMixin
+do
 	local TEXUTRE_FILE = "Interface/AddOns/Plumber/Art/Frame/QueueStatusEye.png";
 
 	local ProgressDisplayMixin = {};
@@ -96,15 +91,6 @@ do  --ProgressDisplayMixin
 	end
 
 	function ProgressDisplayMixin:UpdateLabelPosition()
-		--[[
-		local bottom = self:GetBottom();
-		self.TimeText:ClearAllPoints();
-		if bottom - 14 >= 0 then
-			self.TimeText:SetPoint("TOP", self, "BOTTOM", 0, 0);
-		else
-			self.TimeText:SetPoint("BOTTOM", self, "TOP", 0, 0);
-		end
-		--]]
 
 		local positionIndex = GetValidTextPositionIndex();
 		self.BlackOverlay:SetShown(positionIndex == 0);
@@ -184,8 +170,8 @@ do
 	local GetPVPWaitTime = GetBattlefieldEstimatedWaitTime;
 
 	local LFGCategories = {
-		1,  --Dungeon
-		3,  --LFR
+		1,
+		3,
 	};
 
 	function EL:LoadSettings()
@@ -259,11 +245,9 @@ do
 		for _, category in ipairs(LFGCategories) do
 			local hasData, leaderNeeds, tankNeeds, healerNeeds, dpsNeeds, totalTanks, totalHealers, totalDPS, instanceType, instanceSubType, instanceName, averageWait, tankWait, healerWait, damageWait, myWait, queuedTime, activeID = GetLFGQueueStats(category);
 			if activeID then
-				--print(tankNeeds, healerNeeds, dpsNeeds);
-				--print(totalTanks, totalHealers, totalDPS);
-				--print(averageWait, myWait, queuedTime);
+
 				if averageWait then
-					-- Dungeon Queues in Chromie Time show no Estimated Queue Time (averageWait = -1)
+
 					averageWait = averageWait < 0 and 0 or averageWait;
 					myWait = myWait < 0 and 0 or myWait;
 
@@ -272,14 +256,14 @@ do
 						percentage = 1;
 					else
 						if totalTanks > 0 and totalHealers > 0 and totalDPS > 0 then
-							--When every role is needed, assign different weight
+
 							local part = 1 / 3;
 							local tankWeight = part / totalTanks;
 							local healerWeight = part / totalHealers;
 							local dpsWeight = part / totalDPS;
 							percentage = (totalTanks - tankNeeds) * tankWeight + (totalHealers - healerNeeds) * healerWeight + (totalDPS - dpsNeeds) * dpsWeight;
 						else
-							--Treat all roles equally
+
 							percentage = 1 - (tankNeeds + healerNeeds + dpsNeeds) / total;
 						end
 					end
@@ -298,7 +282,7 @@ do
 		end
 
 		if (not hasValidQueue) and SHOW_TIME then
-			--Check PVP queue
+
 			for i = 1, GetMaxBattlefieldID() do
 				local status = GetBattlefieldStatus(i);
 				if status == "queued" then
@@ -326,7 +310,6 @@ do
 		end
 	end
 end
-
 
 local AcquireDemoFrame;
 do
@@ -437,25 +420,20 @@ do
 			DemoFrame.cycle = 10;
 			DemoFrame.unfocusedAlpha = 0.4;
 
-
 			DemoFrame.Background = DemoFrame:CreateTexture(nil, "ARTWORK");
 			DemoFrame.Background:SetPoint("CENTER", DemoFrame, "CENTER", 0, 0);
 			DemoFrame.Background:SetSize(64, 64);
 			DemoFrame.Background:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/Demo_QueueStatus.png");
 
-
 			DemoFrame.TimeText = DemoFrame:CreateFontString(nil, "OVERLAY", "WhiteNormalNumberFont", 4);
 			DemoFrame.TimeText:SetJustifyH("CENTER");
 			DemoFrame.TimeText:SetJustifyV("TOP");
-			--DemoFrame.TimeText:SetPoint("BOTTOM", DemoFrame.Background, "CENTER", 0, 24);
-
 
 			local NodeContainer = CreateFrame("Frame", nil, DemoFrame);
 			DemoFrame.NodeContainer = NodeContainer;
 			NodeContainer:SetSize(48, 48);
 			NodeContainer:SetPoint("CENTER", DemoFrame.Background, "CENTER", 0, 0);
 			NodeContainer:SetAlpha(DemoFrame.unfocusedAlpha);
-
 
 			local nodes = {};
 			DemoFrame.nodes = nodes;
@@ -468,7 +446,6 @@ do
 				SetTextPositionByIndex(node, NodeContainer, node.index);
 			end
 
-
 			DemoFrame:SetScript("OnShow", DemoFrame.OnShow);
 			DemoFrame:SetScript("OnHide", DemoFrame.OnHide);
 			DemoFrame:OnShow();
@@ -478,9 +455,8 @@ do
 	end
 end
 
-
 local OptionToggle_OnClick;
-do  --Options
+do
 	local function Checkbox_OnClick()
 		EL:LoadSettings();
 	end
@@ -503,7 +479,6 @@ do  --Options
 		end
 	end
 end
-
 
 do
 	local function EnableModule(state)
@@ -529,4 +504,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

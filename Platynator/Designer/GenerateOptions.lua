@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -715,4 +714,4 @@ function addonTable.Designer.GenerateOptionsTree(container, previewInset, titleT
   end
 
   return settingsFrames
-end
+end

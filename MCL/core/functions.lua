@@ -75,7 +75,7 @@ function MCL_functions:resetToDefault(setting)
     end
 
     if setting == "Texture" or setting == nil then
-        MCL_SETTINGS.statusBarTexture = nil
+        MCL_SETTINGS.statusBarTexture = MCLcore.C.TEXTURES.STATUS_BAR_DEFAULT
     end
 
     if setting == "Colors" or setting == nil then
@@ -140,6 +140,10 @@ end
 
 if MCL_SETTINGS.mountsPerRow == nil then
     MCL_SETTINGS.mountsPerRow = 12
+end
+
+if MCL_SETTINGS.statusBarTexture == nil or MCL_SETTINGS.statusBarTexture == "Blizzard" then
+    MCL_SETTINGS.statusBarTexture = MCLcore.C.TEXTURES.STATUS_BAR_DEFAULT
 end
 
 if MCL_SETTINGS.enableMountCardHover == nil then
@@ -1927,10 +1931,11 @@ function UpdateProgressBar(frame, total, collected)
     if MCLcore.Widgets then
         textureToUse = MCLcore.Widgets:GetStatusBarTexture()
     else
-        textureToUse = "Interface\\TargetingFrame\\UI-StatusBar"
+        textureToUse = MCLcore.C.TEXTURES.STATUS_BAR
 
-        if MCL_SETTINGS and MCL_SETTINGS.statusBarTexture and MCLcore.media then
-            local settingsTexture = MCLcore.media:Fetch("statusbar", MCL_SETTINGS.statusBarTexture)
+        if MCLcore.media then
+            local texName = (MCL_SETTINGS and MCL_SETTINGS.statusBarTexture) or MCLcore.C.TEXTURES.STATUS_BAR_DEFAULT
+            local settingsTexture = MCLcore.media:Fetch("statusbar", texName)
 
             if settingsTexture then
                 textureToUse = settingsTexture
@@ -2104,7 +2109,11 @@ function MCL_functions:updateFromSettings(setting, val)
 
     for k,v in pairs(MCLcore.statusBarFrames) do
         if setting == "texture" then
-            v:SetStatusBarTexture(MCLcore.media:Fetch("statusbar", MCL_SETTINGS.statusBarTexture))
+            local tex = MCLcore.Widgets and MCLcore.Widgets:GetStatusBarTexture()
+
+            if tex then
+                v:SetStatusBarTexture(tex)
+            end
         elseif setting == "progressColor" then
             if v.total and v.collected then
                 v = UpdateProgressBar(v, v.total, v.collected)

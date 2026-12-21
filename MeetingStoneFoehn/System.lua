@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 System = Addon:NewModule('System', 'FoehnInvoke-1.0')
@@ -6,11 +5,9 @@ System = Addon:NewModule('System', 'FoehnInvoke-1.0')
 function System:OnInitialize()
 end
 
-
 function System.Invoke:Error(msg)
     UI:CallWarningDialog(msg, 1)
 end
-
 
 local frames = CHAT_FRAMES
 function System:Log(msg)

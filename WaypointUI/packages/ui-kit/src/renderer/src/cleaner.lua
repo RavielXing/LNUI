@@ -43,7 +43,6 @@ UIKit_Renderer_Cleaner.ACTION_POINT = ACTION_POINT
 UIKit_Renderer_Cleaner.ACTION_LAYOUT = ACTION_LAYOUT
 UIKit_Renderer_Cleaner.ACTION_SCROLLBAR = ACTION_SCROLLBAR
 
-
 local washTimer = LazyTimer.New()
 local cooldownTimer = LazyTimer.New()
 washTimer:SetAction(function() UIKit_Renderer_Cleaner.Wash() end)
@@ -125,7 +124,6 @@ function UIKit_Renderer_Cleaner.Wash()
     local requiresDependencyPass = UIKit_Renderer_Cleaner.requiresDependencyPass
     local needsBackward = hasBackwardActions
 
-    -- PASS 1: Forward (top-down)
     for i = 1, dirtyCount do
         local frame = dirty[i]
         if not (deferProtected and frame.IsProtected and frame:IsProtected()) then
@@ -133,7 +131,6 @@ function UIKit_Renderer_Cleaner.Wash()
         end
     end
 
-    -- PASS 1: Backward (bottom-up) - only if needed
     if needsBackward then
         for i = dirtyCount, 1, -1 do
             local frame = dirty[i]
@@ -143,7 +140,6 @@ function UIKit_Renderer_Cleaner.Wash()
         end
     end
 
-    -- PASS 2: Dependency resolution - only if needed
     if requiresDependencyPass then
         for i = 1, dirtyCount do
             local frame = dirty[i]
@@ -160,7 +156,6 @@ function UIKit_Renderer_Cleaner.Wash()
         end
     end
 
-    -- FINAL PASS: ScrollBar updates and cleanup
     local deferredCount = 0
     local deferredHasBackwardActions = false
     for i = 1, dirtyCount do
@@ -190,4 +185,4 @@ function UIKit_Renderer_Cleaner.Wash()
         waitingForWash = true
         combatEL:RegisterEvent("PLAYER_REGEN_ENABLED")
     end
-end
+end

@@ -1,8 +1,3 @@
---- AceConfigDialog-3.0 generates AceGUI-3.0 based windows based on option tables.
--- @class file
--- @name AceConfigDialog-3.0
--- @release $Id: AceConfigDialog-3.0.lua 1429 2026-12-14 04:25:26Z funkehdude $
-
 local LibStub = LibStub
 local gui = LibStub("AceGUI-3.0")
 local reg = LibStub("AceConfigRegistry-3.0")
@@ -21,7 +16,6 @@ AceConfigDialog.frame.apps = AceConfigDialog.frame.apps or {}
 AceConfigDialog.frame.closing = AceConfigDialog.frame.closing or {}
 AceConfigDialog.frame.closeAllOverride = AceConfigDialog.frame.closeAllOverride or {}
 
--- Lua APIs
 local tinsert, tsort, tremove, wipe = table.insert, table.sort, table.remove, table.wipe
 local strmatch, format = string.match, string.format
 local error = error
@@ -31,9 +25,6 @@ local math_min, math_max, math_floor = math.min, math.max, math.floor
 
 local emptyTbl = {}
 
---[[
-	 xpcall safecall implementation
-]]
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -48,37 +39,18 @@ end
 
 local width_multiplier = 170
 
---[[
-Group Types
-  Tree 	- All Descendant Groups will all become nodes on the tree, direct child options will appear above the tree
-        - Descendant Groups with inline=true and thier children will not become nodes
-
-  Tab	- Direct Child Groups will become tabs, direct child options will appear above the tab control
-        - Grandchild groups will default to inline unless specified otherwise
-
-  Select- Same as Tab but with entries in a dropdown rather than tabs
-
-
-  Inline Groups
-    - Will not become nodes of a select group, they will be effectivly part of thier parent group seperated by a border
-    - If declared on a direct child of a root node of a select group, they will appear above the group container control
-    - When a group is displayed inline, all descendants will also be inline members of the group
-
-]]
-
--- Recycling functions
 local new, del, copy
---newcount, delcount,createdcount,cached = 0,0,0
+
 do
 	local pool = setmetatable({},{__mode="k"})
 	function new()
-		--newcount = newcount + 1
+
 		local t = next(pool)
 		if t then
 			pool[t] = nil
 			return t
 		else
-			--createdcount = createdcount + 1
+
 			return {}
 		end
 	end
@@ -90,20 +62,13 @@ do
 		return c
 	end
 	function del(t)
-		--delcount = delcount + 1
+
 		wipe(t)
 		pool[t] = true
 	end
---	function cached()
---		local n = 0
---		for k in pairs(pool) do
---			n = n + 1
---		end
---		return n
---	end
+
 end
 
--- picks the first non-nil value and returns it
 local function pickfirstset(...)
   for i=1,select("#",...) do
     if select(i,...)~=nil then
@@ -112,7 +77,6 @@ local function pickfirstset(...)
   end
 end
 
---gets an option from a given group, checking plugins
 local function GetSubOption(group, key)
 	if group.plugins then
 		for plugin, t in pairs(group.plugins) do
@@ -125,9 +89,6 @@ local function GetSubOption(group, key)
 	return group.args[key]
 end
 
---Option member type definitions, used to decide how to access it
-
---Is the member Inherited from parent options
 local isInherited = {
 	set = true,
 	get = true,
@@ -138,7 +99,6 @@ local isInherited = {
 	hidden = true
 }
 
---Does a string type mean a literal value, instead of the default of a method of the handler
 local stringIsLiteral = {
 	name = true,
 	desc = true,
@@ -150,7 +110,6 @@ local stringIsLiteral = {
 	tooltipHyperlink = true
 }
 
---Is Never a function or method
 local allIsLiteral = {
 	type = true,
 	descStyle = true,
@@ -158,15 +117,10 @@ local allIsLiteral = {
 	imageHeight = true,
 }
 
---gets the value for a member that could be a function
---function refs are called with an info arg
---every other type is returned
 local function GetOptionsMemberValue(membername, option, options, path, appName, ...)
-	--get definition for the member
+
 	local inherits = isInherited[membername]
 
-
-	--get the member of the option, traversing the tree if it can be inherited
 	local member
 
 	if inherits then
@@ -184,11 +138,10 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		member = option[membername]
 	end
 
-	--check if we need to call a functon, or if we have a literal value
 	if ( not allIsLiteral[membername] ) and ( type(member) == "function" or ((not stringIsLiteral[membername]) and type(member) == "string") ) then
-		--We have a function to call
+
 		local info = new()
-		--traverse the options table, picking up the handler and filling the info with the path
+
 		local group = options
 		local handler = group.handler
 
@@ -209,12 +162,12 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		info.uiName = MAJOR
 
 		local a, b, c ,d
-		--using 4 returns for the get of a color type, increase if a type needs more
+
 		if type(member) == "function" then
-			--Call the function
+
 			a,b,c,d = member(info, ...)
 		else
-			--Call the method
+
 			if handler and handler[member] then
 				a,b,c,d = handler[member](handler, info, ...)
 			else
@@ -224,56 +177,11 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		del(info)
 		return a,b,c,d
 	else
-		--The value isnt a function to call, return it
+
 		return member
 	end
 end
 
---[[calls an options function that could be inherited, method name or function ref
-local function CallOptionsFunction(funcname ,option, options, path, appName, ...)
-	local info = new()
-
-	local func
-	local group = options
-	local handler
-
-	--build the info table containing the path
-	-- pick up functions while traversing the tree
-	if group[funcname] ~= nil then
-		func = group[funcname]
-	end
-	handler = group.handler or handler
-
-	for i, v in ipairs(path) do
-		group = GetSubOption(group, v)
-		info[i] = v
-		if group[funcname] ~= nil then
-			func =  group[funcname]
-		end
-		handler = group.handler or handler
-	end
-
-	info.options = options
-	info[0] = appName
-	info.arg = option.arg
-
-	local a, b, c ,d
-	if type(func) == "string" then
-		if handler and handler[func] then
-			a,b,c,d = handler[func](handler, info, ...)
-		else
-			error(string.format("Method %s doesn't exist in handler for type func", func))
-		end
-	elseif type(func) == "function" then
-		a,b,c,d = func(info, ...)
-	end
-	del(info)
-	return a,b,c,d
-end
---]]
-
---tables to hold orders and names for options being sorted, will be created with new()
---prevents needing to call functions repeatedly while sorting
 local tempOrders
 local tempNames
 
@@ -302,11 +210,6 @@ local function compareOptions(a,b)
 	return OrderA < OrderB
 end
 
-
-
---builds 2 tables out of an options group
--- keySort, sorted keys
--- opts, combined options from .plugins and args
 local function BuildSortedOptionsTable(group, keySort, opts, options, path, appName)
 	tempOrders = new()
 	tempNames = new()
@@ -394,10 +297,6 @@ local function CleanUserData(widget, event)
 	end
 end
 
--- - Gets a status table for the given appname and options path.
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param path The path to the options (a table with all group keys)
--- @return
 function AceConfigDialog:GetStatusTable(appName, path)
 	local status = self.Status
 
@@ -424,13 +323,8 @@ function AceConfigDialog:GetStatusTable(appName, path)
 	return status.status
 end
 
---- Selects the specified path in the options window.
--- The path specified has to match the keys of the groups in the table.
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param ... The path to the key that should be selected
 function AceConfigDialog:SelectGroup(appName, ...)
 	local path = new()
-
 
 	local app = reg:GetOptionsTable(appName)
 	if not app then
@@ -450,32 +344,30 @@ function AceConfigDialog:SelectGroup(appName, ...)
 		local key = select(n, ...)
 
 		if group.childGroups == "tab" or group.childGroups == "select" then
-			--if this is a tab or select group, select the group
+
 			status.selected = key
-			--children of this group are no longer extra levels of a tree
+
 			treevalue = nil
 		else
-			--tree group by default
+
 			if treevalue then
-				--this is an extra level of a tree group, build a uniquevalue for it
+
 				treevalue = treevalue.."\001"..key
 			else
-				--this is the top level of a tree group, the uniquevalue is the same as the key
+
 				treevalue = key
 				if not status.groups then
 					status.groups = {}
 				end
-				--save this trees status table for any extra levels or groups
+
 				treestatus = status
 			end
-			--make sure that the tree entry is open, and select it.
-			--the selected group will be overwritten if a child is the final target but still needs to be open
+
 			treestatus.selected = treevalue
 			treestatus.groups[treevalue] = true
 
 		end
 
-		--move to the next group in the path
 		group = GetSubOption(group, key)
 		if not group then
 			break
@@ -493,7 +385,7 @@ function AceConfigDialog:SelectGroup(appName, ...)
 end
 
 local function OptionOnMouseOver(widget, event)
-	--show a tooltip/set the status bar to the desc text
+
 	local user = widget:GetUserDataTable()
 	local opt = user.option
 	local options = user.options
@@ -552,9 +444,9 @@ do
 		frame:Hide()
 		frame:SetPoint("CENTER", UIParent, "CENTER")
 		frame:SetSize(400, 72)
-		frame:EnableMouse(true) -- Do not allow click-through on the frame
+		frame:EnableMouse(true)
 		frame:SetFrameStrata("TOOLTIP")
-		frame:SetFrameLevel(100) -- Lots of room to draw under it
+		frame:SetFrameLevel(100)
 		frame:SetScript("OnKeyDown", function(self, key)
 			if key == "ESCAPE" then
 				if not InCombatLockdown() then
@@ -562,7 +454,7 @@ do
 				end
 				if self.cancel:IsShown() then
 					self.cancel:Click()
-				else -- Showing a validation error
+				else
 					self:Hide()
 				end
 			elseif not InCombatLockdown() then
@@ -585,11 +477,11 @@ do
 			button:SetSize(128, 21)
 			button:SetNormalFontObject(GameFontNormal)
 			button:SetHighlightFontObject(GameFontHighlight)
-			button:SetNormalTexture(130763) -- "Interface\\Buttons\\UI-DialogBox-Button-Up"
+			button:SetNormalTexture(130763)
 			button:GetNormalTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
-			button:SetPushedTexture(130761) -- "Interface\\Buttons\\UI-DialogBox-Button-Down"
+			button:SetPushedTexture(130761)
 			button:GetPushedTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
-			button:SetHighlightTexture(130762) -- "Interface\\Buttons\\UI-DialogBox-Button-Highlight"
+			button:SetHighlightTexture(130762)
 			button:GetHighlightTexture():SetTexCoord(0.0, 1.0, 0.0, 0.71875)
 			button:SetText(newText)
 			return button
@@ -618,7 +510,7 @@ local function confirmPopup(appName, rootframe, basepath, info, message, func, .
 	local t = {...}
 	local tCount = select("#", ...)
 	frame.accept:SetScript("OnClick", function(self)
-		safecall(func, unpack(t, 1, tCount)) -- Manually set count as unpack() stops on nil (bug with #table)
+		safecall(func, unpack(t, 1, tCount))
 		AceConfigDialog:Open(appName, rootframe, unpack(basepath or emptyTbl))
 		frame:Hide()
 		self:SetScript("OnClick", nil)
@@ -638,10 +530,7 @@ local function validationErrorPopup(message)
 	local frame = AceConfigDialog.popup
 	frame:Show()
 	frame.text:SetText(message)
-	-- From StaticPopup.lua
-	-- local height = 32 + text:GetHeight() + 2;
-	-- height = height + 6 + accept:GetHeight()
-	-- We add 32 + 2 + 6 + 21 (button height) == 61
+
 	local height = 61 + frame.text:GetHeight()
 	frame:SetHeight(height)
 
@@ -655,8 +544,7 @@ local function validationErrorPopup(message)
 end
 
 local function ActivateControl(widget, event, ...)
-	--This function will call the set / execute handler for the widget
-	--widget:GetUserDataTable() contains the needed info
+
 	local user = widget:GetUserDataTable()
 	local option = user.option
 	local options = user.options
@@ -669,8 +557,7 @@ local function ActivateControl(widget, event, ...)
 	local handler
 	local confirm
 	local validate
-	--build the info table containing the path
-	-- pick up functions while traversing the tree
+
 	if group[funcname] ~= nil then
 		func =  group[funcname]
 	end
@@ -751,19 +638,18 @@ local function ActivateControl(widget, event, ...)
 			end
 		end
 
-		-- show validate message
 		if user.rootframe.SetStatusText then
 			user.rootframe:SetStatusText(validated)
 		else
 			validationErrorPopup(validated)
 		end
-		PlaySound(882) -- SOUNDKIT.IG_PLAYER_INVITE_DECLINE || _DECLINE is actually missing from the table
+		PlaySound(882)
 		del(info)
 		return true
 	else
 
 		local confirmText = option.confirmText
-		--call confirm func/method
+
 		if type(confirm) == "string" then
 			if handler and handler[confirm] then
 				success, confirm = safecall(handler[confirm], handler, info, ...)
@@ -786,7 +672,6 @@ local function ActivateControl(widget, event, ...)
 			end
 		end
 
-		--confirm if needed
 		if type(confirm) == "boolean" then
 			if confirm then
 				if not confirmText then
@@ -819,12 +704,11 @@ local function ActivateControl(widget, event, ...)
 				elseif type(func) == "function" then
 					confirmPopup(user.appName, rootframe, basepath, info, confirmText, func, info, ...)
 				end
-				--func will be called and info deleted when the confirm dialog is responded to
+
 				return
 			end
 		end
 
-		--call the function
 		if type(func) == "string" then
 			if handler and handler[func] then
 				safecall(handler[func],handler, info, ...)
@@ -835,11 +719,9 @@ local function ActivateControl(widget, event, ...)
 			safecall(func,info, ...)
 		end
 
-
-
 		local iscustom = user.rootframe:GetUserData("iscustom")
 		local basepath = user.rootframe:GetUserData("basepath") or emptyTbl
-		--full refresh of the frame, some controls dont cause this on all events
+
 		if option.type == "color" then
 			if event == "OnValueConfirmed" then
 
@@ -857,7 +739,7 @@ local function ActivateControl(widget, event, ...)
 					AceConfigDialog:Open(user.appName, unpack(basepath))
 				end
 			end
-		--multiselects don't cause a refresh on 'OnValueChanged' only 'OnClosed'
+
 		elseif option.type == "multiselect" then
 			user.valuechanged = true
 		else
@@ -887,8 +769,6 @@ local function ActivateSlider(widget, event, value)
 	ActivateControl(widget,event,value)
 end
 
---called from a checkbox that is part of an internally created multiselect group
---this type is safe to refresh on activation of one control
 local function ActivateMultiControl(widget, event, ...)
 	ActivateControl(widget, event, widget:GetUserData("value"), ...)
 	local user = widget:GetUserDataTable()
@@ -921,7 +801,7 @@ local function FrameOnClose(widget, event)
 end
 
 local function CheckOptionHidden(option, options, path, appName)
-	--check for a specific boolean option
+
 	local hidden = pickfirstset(option.dialogHidden,option.guiHidden)
 	if hidden ~= nil then
 		return hidden
@@ -931,7 +811,7 @@ local function CheckOptionHidden(option, options, path, appName)
 end
 
 local function CheckOptionDisabled(option, options, path, appName)
-	--check for a specific boolean option
+
 	local disabled = pickfirstset(option.dialogDisabled,option.guiDisabled)
 	if disabled ~= nil then
 		return disabled
@@ -939,36 +819,7 @@ local function CheckOptionDisabled(option, options, path, appName)
 
 	return GetOptionsMemberValue("disabled", option, options, path, appName)
 end
---[[
-local function BuildTabs(group, options, path, appName)
-	local tabs = new()
-	local text = new()
-	local keySort = new()
-	local opts = new()
 
-	BuildSortedOptionsTable(group, keySort, opts, options, path, appName)
-
-	for i = 1, #keySort do
-		local k = keySort[i]
-		local v = opts[k]
-		if v.type == "group" then
-			path[#path+1] = k
-			local inline = pickfirstset(v.dialogInline,v.guiInline,v.inline, false)
-			local hidden = CheckOptionHidden(v, options, path, appName)
-			if not inline and not hidden then
-				tinsert(tabs, k)
-				text[k] = GetOptionsMemberValue("name", v, options, path, appName)
-			end
-			path[#path] = nil
-		end
-	end
-
-	del(keySort)
-	del(opts)
-
-	return tabs, text
-end
-]]
 local function BuildSelect(group, options, path, appName)
 	local groups = new()
 	local order = new()
@@ -1080,7 +931,6 @@ local function InjectInfo(control, options, option, path, rootframe, appName)
 	control:SetCallback("OnLeave", OptionOnMouseLeave)
 	control:SetCallback("OnEnter", OptionOnMouseOver)
 
-	-- forward custom arg data directly
 	if control.SetCustomData and option.arg then
 		safecall(control.SetCustomData, control, option.arg)
 	end
@@ -1101,7 +951,7 @@ local function CreateControl(userControlType, fallbackControlType)
 end
 
 local function sortTblAsStrings(x,y)
-	return tostring(x) < tostring(y) -- Support numbers as keys
+	return tostring(x) < tostring(y)
 end
 
 local function IsOptionReadOnly(options, path)
@@ -1115,13 +965,6 @@ local function IsOptionReadOnly(options, path)
 	end
 	return set == false
 end
-
---[[
-	options - root of the options table being fed
-	container - widget that controls will be placed in
-	rootframe - Frame object the options are in
-	path - table with the keys to get to the group being fed
---]]
 
 local function FeedOptions(appName, options,container,rootframe,path,group,inline)
 	local keySort = new()
@@ -1138,7 +981,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 		if not hidden then
 			if v.type == "group" then
 				if inline or pickfirstset(v.dialogInline,v.guiInline,v.inline, false) then
-					--Inline group
+
 					local GroupContainer
 					if name and name ~= "" then
 						GroupContainer = gui:Create("InlineGroup")
@@ -1153,7 +996,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 					FeedOptions(appName,options,GroupContainer,rootframe,path,v,true)
 				end
 			else
-				--Control to feed
+
 				local control
 
 				if v.type == "execute" then
@@ -1361,7 +1204,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						else
 							control:SetWidth(width_multiplier)
 						end
-						--check:SetTriState(v.tristate)
+
 						for s = 1, #valuesort do
 							local key = valuesort[s]
 							local value = GetOptionsMemberValue("get",v, options, path, appName, key)
@@ -1403,7 +1246,6 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:ResumeLayout()
 						control:DoLayout()
 
-
 					end
 
 					del(valuesort)
@@ -1436,7 +1278,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:SetFontObject(GameFontHighlight)
 					elseif fontSize == "large" then
 						control:SetFontObject(GameFontHighlightLarge)
-					else -- small or invalid
+					else
 						control:SetFontObject(GameFontHighlightSmall)
 					end
 
@@ -1467,7 +1309,6 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 					control.width = not controlWidth and "fill"
 				end
 
-				--Common Init
 				if control then
 					if control.width ~= "fill" then
 						local width = GetOptionsMemberValue("width",v,options,path,appName)
@@ -1510,7 +1351,6 @@ local function BuildPath(path, ...)
 		tinsert(path, (select(i,...)))
 	end
 end
-
 
 local function TreeOnButtonEnter(widget, event, uniquevalue, button)
 	local user = widget:GetUserDataTable()
@@ -1556,7 +1396,6 @@ end
 local function TreeOnButtonLeave(widget, event, value, button)
 	AceConfigDialog.tooltip:Hide()
 end
-
 
 local function GroupExists(appName, options, path, uniquevalue)
 	if not uniquevalue then return false end
@@ -1607,30 +1446,11 @@ local function GroupSelected(widget, event, uniquevalue)
 	del(feedpath)
 end
 
-
-
---[[
--- INTERNAL --
-This function will feed one group, and any inline child groups into the given container
-Select Groups will only have the selection control (tree, tabs, dropdown) fed in
-and have a group selected, this event will trigger the feeding of child groups
-
-Rules:
-	If the group is Inline, FeedOptions
-	If the group has no child groups, FeedOptions
-
-	If the group is a tab or select group, FeedOptions then add the Group Control
-	If the group is a tree group FeedOptions then
-		its parent isnt a tree group:  then add the tree control containing this and all child tree groups
-		if its parent is a tree group, its already a node on a tree
---]]
-
 function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isRoot)
 	local group = options
-	--follow the path to get to the curent group
+
 	local inline
 	local grouptype, parenttype = options.childGroups, "none"
-
 
 	for i = 1, #path do
 		local v = path[i]
@@ -1644,7 +1464,6 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 		parenttype = "tree"
 	end
 
-	--check if the group has child groups
 	local hasChildGroups
 	for k, v in pairs(group.args) do
 		if v.type == "group" and not pickfirstset(v.dialogInline,v.guiInline,v.inline, false) and not CheckOptionHidden(v, options, path, appName) then
@@ -1664,7 +1483,6 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 	container:SetLayout("flow")
 	local scroll
 
-	--Add a scrollframe if we are not going to add a group control, this is the inverse of the conditions for that later on
 	if (not (hasChildGroups and not inline)) or (grouptype ~= "tab" and grouptype ~= "select" and (parenttype == "tree" and not isRoot)) then
 		if container.type ~= "InlineGroup" and container.type ~= "SimpleGroup" then
 			scroll = gui:Create("ScrollFrame")
@@ -1746,8 +1564,6 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 
 			container:AddChild(selectGroup)
 
-		--assume tree group by default
-		--if parenttype is tree then this group is already a node on that tree
 		elseif (parenttype ~= "tree") or isRoot then
 			local tree = gui:Create("TreeGroup")
 			InjectInfo(tree, options, group, path, rootframe, appName)
@@ -1784,7 +1600,6 @@ function AceConfigDialog:FeedGroup(appName,options,container,rootframe,path, isR
 end
 
 local old_CloseSpecialWindows
-
 
 local function RefreshOnUpdate(this)
 	for appName in pairs(this.closing) do
@@ -1829,12 +1644,10 @@ local function RefreshOnUpdate(this)
 	this:SetScript("OnUpdate", nil)
 end
 
--- Upgrade the OnUpdate script as well, if needed.
 if AceConfigDialog.frame:GetScript("OnUpdate") then
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
 end
 
---- Close all open options windows
 function AceConfigDialog:CloseAll()
 	AceConfigDialog.frame.closeAll = true
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
@@ -1843,8 +1656,6 @@ function AceConfigDialog:CloseAll()
 	end
 end
 
---- Close a specific options window.
--- @param appName The application name as given to `:RegisterOptionsTable()`
 function AceConfigDialog:Close(appName)
 	if self.OpenFrames[appName] then
 		AceConfigDialog.frame.closing[appName] = true
@@ -1853,7 +1664,6 @@ function AceConfigDialog:Close(appName)
 	end
 end
 
--- Internal -- Called by AceConfigRegistry
 function AceConfigDialog:ConfigTableChanged(event, appName)
 	AceConfigDialog.frame.apps[appName] = true
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
@@ -1861,10 +1671,6 @@ end
 
 reg.RegisterCallback(AceConfigDialog, "ConfigTableChange", "ConfigTableChanged")
 
---- Sets the default size of the options window for a specific application.
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param width The default width
--- @param height The default height
 function AceConfigDialog:SetDefaultSize(appName, width, height)
 	local status = AceConfigDialog:GetStatusTable(appName)
 	if type(width) == "number" and type(height) == "number" then
@@ -1873,13 +1679,6 @@ function AceConfigDialog:SetDefaultSize(appName, width, height)
 	end
 end
 
---- Open an option window at the specified path (if any).
--- This function can optionally feed the group into a pre-created container
--- instead of creating a new container frame.
--- @paramsig appName [, container][, ...]
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param container An optional container frame to feed the options into
--- @param ... The path to open after creating the options window (see `:SelectGroup` for details)
 function AceConfigDialog:Open(appName, container, ...)
 	if not old_CloseSpecialWindows then
 		old_CloseSpecialWindows = CloseSpecialWindows
@@ -1899,8 +1698,6 @@ function AceConfigDialog:Open(appName, container, ...)
 	local path = new()
 	local name = GetOptionsMemberValue("name", options, options, path, appName)
 
-	--If an optional path is specified add it to the path table before feeding the options
-	--as container is optional as well it may contain the first element of the path
 	if type(container) == "string" then
 		tinsert(path, container)
 		container = nil
@@ -1917,7 +1714,6 @@ function AceConfigDialog:Open(appName, container, ...)
 		name = format("%s - %s", name, GetOptionsMemberValue("name", option, options, path, appName))
 	end
 
-	--if a container is given feed into that
 	if container then
 		f = container
 		f:ReleaseChildren()
@@ -1964,12 +1760,11 @@ function AceConfigDialog:Open(appName, container, ...)
 	del(path)
 
 	if AceConfigDialog.frame.closeAll then
-		-- close all is set, but thats not good, since we're just opening here, so force it
+
 		AceConfigDialog.frame.closeAllOverride[appName] = true
 	end
 end
 
--- convert pre-39 BlizOptions structure to the new format
 if oldminor and oldminor < 39 and AceConfigDialog.BlizOptions then
 	local old = AceConfigDialog.BlizOptions
 	local newOpt = {}
@@ -1996,24 +1791,6 @@ local function ClearBlizPanel(widget, event)
 	AceConfigDialog.frame:SetScript("OnUpdate", RefreshOnUpdate)
 end
 
---- Add an option table into the Blizzard Interface Options panel.
--- You can optionally supply a descriptive name to use and a parent frame to use,
--- as well as a path in the options table.\\
--- If no name is specified, the appName will be used instead.
---
--- If you specify a proper `parent` (by name), the interface options will generate a
--- tree layout. Note that only one level of children is supported, so the parent always
--- has to be a head-level note.
---
--- This function returns a reference to the container frame registered with the Interface
--- Options, as well as the registered ID. You can use the ID to open the options with
--- the API function `Settings.OpenToCategory`.
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param name A descriptive name to display in the options tree (defaults to appName)
--- @param parent The parent to use in the interface options tree.
--- @param ... The path in the options table to feed into the interface options panel.
--- @return The reference to the frame registered into the Interface Options.
--- @return The category ID to pass to Settings.OpenToCategory
 function AceConfigDialog:AddToBlizOptions(appName, name, parent, ...)
 	local BlizOptions = AceConfigDialog.BlizOptions
 	local BlizOptionsIDMap = AceConfigDialog.BlizOptionsIDMap
@@ -2059,8 +1836,7 @@ function AceConfigDialog:AddToBlizOptions(appName, name, parent, ...)
 
 			local category = Settings.RegisterCanvasLayoutCategory(group.frame, categoryName)
 			if not (C_SettingsUtil and C_SettingsUtil.OpenSettingsPanel) then
-				-- override the ID so the name can be used in Settings.OpenToCategory
-				-- unfortunately with incoming API changes in 12.0 (and likely classic at some point) this override is no longer possible
+
 				category.ID = categoryName
 			end
 			group:SetName(category.ID)

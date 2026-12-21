@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -24,7 +23,6 @@ local function CheckChildren(details, checker)
   return false
 end
 
--- Strip all groups that aren't strictly necessary for layout
 local function Degroup(groupDetails)
   for _, entry in ipairs(groupDetails.entries) do
     if entry.kind == "group" then
@@ -78,7 +76,6 @@ local function IsSimilarEnough(details1, details2)
   return true
 end
 
--- Group similar widgets together automatically
 local function GroupSimilar(groupDetails)
   if groupDetails.layout == "standalone" then
     for _, entry in ipairs(groupDetails.entries) do
@@ -725,7 +722,7 @@ function addonTable.Designer.LayoutManagerMixin:StopMovingRoot(root)
   root.isMoving = nil
   root:StopMovingOrSizing()
   root:SetScript("OnDragStart", nil)
-  root:SetScript("OnDragStop", nil) -- Necessary to prevent OnDragStop firing twice (second time is when hiden in relayout)
+  root:SetScript("OnDragStop", nil) 
   root:SetScript("OnUpdate", nil)
   local details = root.details
   if details.kind == "group" then
@@ -1037,7 +1034,7 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
     end)
     self.dragButton:RegisterForDrag("LeftButton")
     if parentDetails.layout == "standalone" then
-      -- Shortcut to center horizontally or vertically
+
       self.dragButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       self.dragButton:SetScript("OnClick", function(_, button)
         if button == "RightButton" then
@@ -1255,7 +1252,7 @@ function addonTable.Designer.LayoutManagerMixin:Layout()
 
   self:AddHandlers(wrapper)
 
-  if not self.currentLayout.entries[1] then -- Fallback for everything being deleted
+  if not self.currentLayout.entries[1] then
     self:ShowBlankAddButton()
   end
 

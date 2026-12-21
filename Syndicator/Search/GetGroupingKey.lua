@@ -1,17 +1,15 @@
 local addonTable = select(2, ...)
+
 local stackable = {}
 
 local function GetLower(item)
   item.itemNameLower = item.itemNameLower or (string.match(item.itemLink, "h%[(.*)%]|h")):gsub(" |A.*|a", ""):lower()
-
   return item.itemNameLower
 end
 
 function addonTable.Search.GetGroupingKey(item, callback)
-
   local function Result()
     local lower = GetLower(item)
-
     if item.itemID == addonTable.Constants.BattlePetCageID and item.itemLink:find("battlepet:") ~= nil then
       callback(lower .. "_" .. strjoin("-", BattlePetToolTip_UnpackBattlePetLink(item.itemLink)) .. "_" .. tostring(item.isBound))
     elseif stackable[item.itemID] then
@@ -22,12 +20,10 @@ function addonTable.Search.GetGroupingKey(item, callback)
       for i = 9, 13 do
         linkParts[i] = ""
       end
-
       local itemLink = table.concat(linkParts, ":")
       callback(lower .. "_" .. tostring(itemLink) .. "_" .. tostring(item.isBound))
     end
   end
-
   if stackable[item.itemID] ~= nil then
     Result()
   else

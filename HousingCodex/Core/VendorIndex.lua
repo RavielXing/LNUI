@@ -1,52 +1,44 @@
---[[
-    Housing Codex - VendorIndex.lua
-    Vendor-to-decor index building and hierarchy management
-]]
-
 local _, addon = ...
 local L = addon.L
 
 local ZONE_TO_EXPANSION = addon.ZONE_TO_EXPANSION
 
--- Shared expansion order; module-specific unknowns fall back to 0 at usage sites
 local EXPANSION_ORDER = addon.CONSTANTS.EXPANSION_ORDER
 local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
 
--- Legion Class Hall zone annotations
 local CLASS_HALL_ZONES = {
-    -- Death Knight
+
     ["Acherus: The Ebon Hold"] = "Death Knight",
     ["Acherus: Ebon Hold"] = "Death Knight",
-    -- Demon Hunter
+
     ["The Fel Hammer"] = "Demon Hunter",
     ["Mardum, the Shattered Abyss"] = "Demon Hunter",
-    -- Druid
+
     ["The Dreamgrove"] = "Druid",
-    -- Hunter
+
     ["Trueshot Lodge"] = "Hunter",
-    -- Mage
+
     ["Hall of the Guardian"] = "Mage",
-    -- Monk
+
     ["The Wandering Isle"] = "Monk",
     ["Mandori Village"] = "Monk",
-    -- Paladin
+
     ["Sanctum of Light"] = "Paladin",
-    -- Priest
+
     ["Netherlight Temple"] = "Priest",
-    -- Rogue
+
     ["The Hall of Shadows"] = "Rogue",
-    -- Shaman
+
     ["The Maelstrom"] = "Shaman",
     ["The Heart of Azeroth"] = "Shaman",
-    -- Warlock
+
     ["Dreadscar Rift"] = "Warlock",
     ["Niskara"] = "Warlock",
-    -- Warrior
+
     ["Skyhold"] = "Warrior",
 }
 
--- Display name -> class file token for RAID_CLASS_COLORS lookup
 local CLASS_FILE_TOKENS = {
     ["Death Knight"] = "DEATHKNIGHT",
     ["Demon Hunter"] = "DEMONHUNTER",
@@ -62,7 +54,6 @@ local CLASS_FILE_TOKENS = {
     ["Warrior"] = "WARRIOR",
 }
 
--- Housing zones (faction-specific player housing areas)
 local HOUSING_ZONES = {
     ["Founder's Point"] = "Alliance",
     ["Razorwind Shores"] = "Horde",
@@ -71,15 +62,15 @@ local HOUSING_ZONES = {
 local PROFESSION_ENUM = Enum and Enum.Profession or {}
 
 local SILVERMOON_PROFESSION_VENDOR_ENUMS = {
-    [243359] = PROFESSION_ENUM.Alchemy,        -- Melaris
-    [241451] = PROFESSION_ENUM.Blacksmithing,  -- Eriden
-    [257914] = PROFESSION_ENUM.Cooking,        -- Quelis
-    [243350] = PROFESSION_ENUM.Enchanting,     -- Lyna
-    [241453] = PROFESSION_ENUM.Engineering,    -- Yatheon
-    [256026] = PROFESSION_ENUM.Herbalism,      -- Irodalmin
-    [243531] = PROFESSION_ENUM.Leatherworking, -- Zaralda
-    [243555] = PROFESSION_ENUM.Inscription,    -- Lelorian
-    [243353] = PROFESSION_ENUM.Tailoring,      -- Deynna
+    [243359] = PROFESSION_ENUM.Alchemy,
+    [241451] = PROFESSION_ENUM.Blacksmithing,
+    [257914] = PROFESSION_ENUM.Cooking,
+    [243350] = PROFESSION_ENUM.Enchanting,
+    [241453] = PROFESSION_ENUM.Engineering,
+    [256026] = PROFESSION_ENUM.Herbalism,
+    [243531] = PROFESSION_ENUM.Leatherworking,
+    [243555] = PROFESSION_ENUM.Inscription,
+    [243353] = PROFESSION_ENUM.Tailoring,
 }
 
 local silvermoonProfessionVendorSkillLines = {}
@@ -160,7 +151,6 @@ local function BuildPlayerProfessionSkillLines()
     return skillLines
 end
 
--- Runtime data structures
 addon.vendorIndex = {}
 addon.vendorHierarchy = {}
 addon.vendorIndexBuilt = false
@@ -168,7 +158,7 @@ addon.vendorZoneCache = {}
 addon.vendorExpansionProgressCache = {}
 addon.vendorZoneProgressCache = {}
 addon.vendorUniqueProgressCache = nil
-addon.vendorZoneToMapId = {}  -- zoneName -> uiMapId (for localized zone name lookup)
+addon.vendorZoneToMapId = {}
 
 local function FormatVendorSourceText(vendorName)
     if not vendorName or vendorName == "" then return nil end
@@ -395,7 +385,6 @@ local function ResolveClassColor(className)
     return token and RAID_CLASS_COLORS and RAID_CLASS_COLORS[token]
 end
 
--- Returns "|cffRRGGBB" escape code for the given class display name, or gray fallback
 function addon:GetClassColorCode(className)
     local color = ResolveClassColor(className)
     if color then
@@ -404,7 +393,6 @@ function addon:GetClassColorCode(className)
     return "|cff888888"
 end
 
--- Returns r, g, b for the given class display name (for GameTooltip:AddLine), or gray fallback
 function addon:GetClassColorRGB(className)
     local color = ResolveClassColor(className)
     if color then
@@ -413,14 +401,12 @@ function addon:GetClassColorRGB(className)
     return 0.6, 0.6, 0.6
 end
 
--- Returns the localized class display name for a given English class name
 function addon:GetLocalizedClassName(englishClassName)
     local token = englishClassName and CLASS_FILE_TOKENS[englishClassName]
     if not token then return englishClassName end
     return LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[token] or englishClassName
 end
 
--- Returns the localized faction name for a given English faction name
 function addon:GetLocalizedFactionName(englishFaction)
     if englishFaction == "Alliance" then
         return FACTION_ALLIANCE or englishFaction
@@ -557,7 +543,7 @@ function addon:BuildVendorIndex()
 
     for sourceExpansionKey, zones in pairs(self.VendorSourceData) do
         for zoneName, vendors in pairs(zones) do
-            -- Use expansion from VendorSourceData if valid, otherwise fall back to zone mapping
+
             local expansionKey = EXPANSION_ORDER[sourceExpansionKey] and sourceExpansionKey
                 or ZONE_TO_EXPANSION[zoneName]
                 or "VENDORS_UNKNOWN_EXPANSION"
@@ -578,11 +564,7 @@ function addon:BuildVendorIndex()
                 if npcId then
                     local vendorEntry = self.vendorIndex[npcId]
                     if not vendorEntry then
-                        -- promotionalDecorIds: set of decorIds this vendor sells only during
-                        -- rotating promo / event cycles (Diablo/Fanta/Pinterest collabs, holiday
-                        -- items, etc.). Populated from addon.VendorPromotionalDecorIds when the
-                        -- scraper emitted it; nil for vendors with no rotated stock. Consumed by
-                        -- GetVendorPinProgress to split tooltip counts into active-vs-rotated.
+
                         local promoSet = GetVendorPromoSet(vendorData)
                         vendorEntry = {
                             npcId = npcId,
@@ -596,7 +578,6 @@ function addon:BuildVendorIndex()
                         vendorCount = vendorCount + 1
                     end
 
-                    -- Merge decor IDs using set for deduplication
                     if vendorData.decorIds then
                         for _, decorId in ipairs(vendorData.decorIds) do
                             if not vendorEntry.decorCostSources[decorId] then
@@ -628,7 +609,6 @@ function addon:BuildVendorIndex()
         end
     end
 
-    -- Sort vendors within each zone by name
     for _, expData in pairs(self.vendorHierarchy) do
         for _, zoneVendors in pairs(expData.zones) do
             table.sort(zoneVendors, function(a, b)
@@ -637,7 +617,6 @@ function addon:BuildVendorIndex()
         end
     end
 
-    -- Clean up temporary dedup sets
     for _, vendorEntry in pairs(self.vendorIndex) do
         vendorEntry.decorIdSet = nil
     end
@@ -645,16 +624,14 @@ function addon:BuildVendorIndex()
     self:BuildVendorSourceLookup()
 
     if self.NPCLocationData then
-        -- Single-location vendors first: a two-city vendor's first location may be
-        -- the other city, so its map is only a fallback for a zone nobody else names.
+
         for _, allowMultiLoc in ipairs({ false, true }) do
             for npcId, zoneInfo in pairs(self.vendorZoneCache) do
                 if zoneInfo.zoneName and not self.vendorZoneToMapId[zoneInfo.zoneName] then
                     local locData = self.NPCLocationData[npcId]
                     if locData then
                         local isMultiLoc = type(locData[1]) == "table"
-                        -- Skip roaming vendors (3+ locations) — their zone names are descriptive
-                        -- and the first location's mapId would misrepresent the zone for localization
+
                         if isMultiLoc == allowMultiLoc and not (isMultiLoc and #locData > 2) then
                             local entry = isMultiLoc and locData[1] or locData
                             if entry.uiMapId then
@@ -667,24 +644,12 @@ function addon:BuildVendorIndex()
         end
     end
 
-    -- Flat promo-decor set: decorId -> true when any vendor sells it as promo stock.
-    -- Sidecar to VendorPromotionalDecorIds[npcId][decorId]; consumers that don't care
-    -- which vendor sells it (filter, tile badge, preview, progress row, search) query
-    -- this set via addon:IsPromoDecor(recordID).
     for _, decorSet in pairs(addon.VendorPromotionalDecorIds or {}) do
         for decorId in pairs(decorSet) do
             self.PromotionalDecorIds[decorId] = true
         end
     end
 
-    -- Pre-resolve promo items into fallbackRecords so the Decor tab's vendor
-    -- NPC-name search, Promo-only filter augmentation, and Progress "Promotional"
-    -- row all surface them even while off-rotation and hidden from the native
-    -- catalog searcher. ResolveRecord hits the C_HousingCatalog API once per
-    -- decorId then caches; re-entry via /hc retry is free. Invalidate the word
-    -- index afterwards so the next search picks up the newly resolved name and
-    -- sourceText tokens. (cachedAllRecordIDs is cleared per-resolve inside
-    -- ResolveRecord itself.)
     for decorId in pairs(self.PromotionalDecorIds) do
         self:ResolveRecord(decorId)
     end
@@ -879,15 +844,15 @@ end
 function addon:GetNPCLocations(npcId)
     local locData = self.NPCLocationData and self.NPCLocationData[npcId]
     if not locData then return nil end
-    if type(locData[1]) == "table" then return locData end  -- Array format (multi-location)
-    return { locData }  -- Wrap single location as array
+    if type(locData[1]) == "table" then return locData end  
+    return { locData }
 end
 
 function addon:GetNPCLocation(npcId)
     local locations = self:GetNPCLocations(npcId)
     if not locations then return nil end
     if #locations == 1 then return locations[1] end
-    -- Multi-location: prefer player faction match, then a both-faction location, then first
+
     local playerFaction = UnitFactionGroup("player") or ""
     local bothFactions = nil
     for _, loc in ipairs(locations) do
@@ -897,8 +862,6 @@ function addon:GetNPCLocation(npcId)
     return bothFactions or locations[1]
 end
 
--- A vendor listed under several zones (one per city) has one location per zone:
--- pick the one inside zoneName's map, falling back to GetNPCLocation.
 function addon:GetNPCLocationForZone(npcId, zoneName)
     local locations = zoneName and self:GetNPCLocations(npcId)
     local zoneMapId = locations and #locations > 1 and self.vendorZoneToMapId[zoneName]
@@ -924,8 +887,6 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
     addon.vendorUniqueProgressCache = nil
 end)
 
--- Eagerly build vendor index at data load so tooltip overlay and map pins
--- have data immediately (instead of waiting for UI to trigger lazy build)
 addon:RegisterInternalEvent("DATA_LOADED", function()
     if not addon.vendorIndexBuilt then
         addon:BuildVendorIndex()
@@ -941,4 +902,4 @@ end)
 
 addon:RegisterWoWEvent("PLAYER_ENTERING_WORLD", function()
     addon:RefreshVendorProfessionVisibilityState(true)
-end)
+end)

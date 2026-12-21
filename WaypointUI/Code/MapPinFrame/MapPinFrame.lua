@@ -38,8 +38,6 @@ local pairs = pairs
 local max = math.max
 local format = string.format
 
-
-
 MapPinFrame.numPins = 1
 MapPinFrame.StoredPins = {}
 
@@ -51,8 +49,6 @@ local SuppressedWorldMapCtrlClickTime = nil
 
 local USER_WAYPOINT_PIN_TEMPLATE = "WaypointLocationPinTemplate"
 local WORLD_MAP_CTRL_CLICK_SUPPRESS_SECONDS = 0.25
-
-
 
 local function IsPathfindingEnabled()
     if not DBGlobal or DBGlobal:GetVariable("PathfindingEnabled") ~= true then return false end
@@ -193,7 +189,7 @@ local function AddWorldMapPin(pin, mapID, x, y)
     HBDPins:AddWorldMapIconMap(env, pin, mapID, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD)
 end
 
-do --Map Pin Template
+do
     local FOREGROUND_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 14 }
     local CONTENT_SIZE = UIKit.Define.Percentage{ value = 28 }
     local MINIMAP_CONTENT_SIZE = UIKit.Define.Percentage{ value = 36 }
@@ -1186,4 +1182,4 @@ end)
 CallbackRegistry.Add("Preload.DatabaseReady", function()
     DBGlobal = Config.DBGlobal
     RefreshVisiblePins()
-end)
+end)

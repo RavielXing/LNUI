@@ -1,8 +1,11 @@
 local _, ADDONSELF = ...
+
 local t = {
+
 {
    ["types"]={2},
 },
+
 {
    {3},
    {4},
@@ -19,32 +22,38 @@ local t = {
    ["ClickBinding"]={38},
    ["CVar"]={46},
 },
+
 {
    ["fields"]={8},
    ["name"]="Charactor",
    [".type"]="message",
 },
+
 {
    ["fields"]={9},
    ["name"]="Slot",
    [".type"]="message",
    ["types"]={10},
 },
+
 {
    ["fields"]={11},
    ["name"]="Macro",
    [".type"]="message",
 },
+
 {
    ["fields"]={12},
    ["name"]="Bind",
    [".type"]="message",
 },
+
 {
    ["fields"]={13},
    ["name"]="Key",
    [".type"]="message",
 },
+
 {
    {14},
    {15},
@@ -65,6 +74,7 @@ local t = {
    ["clickBinding"]={40},
    ["cvar"]={48},
 },
+
 {
    {21},
    {22},
@@ -75,10 +85,12 @@ local t = {
    ["index"]={23},
    ["strindex"]={24},
 },
+
 {
    {25},
    ["SlotType"]={25},
 },
+
 {
    {26},
    {27},
@@ -89,6 +101,7 @@ local t = {
    ["name"]={26},
    ["body"]={27},
 },
+
 {
    {30},
    {31},
@@ -101,6 +114,7 @@ local t = {
    ["key2"]={32},
    ["keys"]={45},
 },
+
 {
    {34},
    {35},
@@ -111,6 +125,7 @@ local t = {
    ["keycode"]={36},
    ["modmask"]={51},
 },
+
 {
    ["ftype"]="Slot",
    ["name"]="slot",
@@ -118,6 +133,7 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="Bind",
    ["name"]="bind",
@@ -125,6 +141,7 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="Macro",
    ["name"]="macro",
@@ -132,6 +149,7 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=3,
 },
+
 {
    ["ftype"]="Slot",
    ["name"]="petslot",
@@ -139,6 +157,7 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=4,
 },
+
 {
    ["ftype"]="string",
    ["name"]="cooldownManager",
@@ -146,6 +165,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=5,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="ver",
@@ -153,6 +173,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=14,
 },
+
 {
    ["ftype"]="string",
    ["name"]="name",
@@ -160,6 +181,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=15,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="id",
@@ -167,6 +189,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="SlotType",
    ["name"]="type",
@@ -174,6 +197,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="index",
@@ -181,6 +205,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=3,
 },
+
 {
    ["ftype"]="string",
    ["name"]="strindex",
@@ -188,11 +213,13 @@ local t = {
    ["rule"]="optional",
    ["tag"]=4,
 },
+
 {
    [".type"]="enum",
    ["name"]="SlotType",
    ["values"]={37},
 },
+
 {
    ["ftype"]="string",
    ["name"]="name",
@@ -200,6 +227,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="string",
    ["name"]="body",
@@ -207,6 +235,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="id",
@@ -214,6 +243,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=3,
 },
+
 {
    ["ftype"]="string",
    ["name"]="icon",
@@ -221,6 +251,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=4,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="id",
@@ -228,6 +259,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="Key",
    ["name"]="key1",
@@ -235,6 +267,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="Key",
    ["name"]="key2",
@@ -242,6 +275,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=3,
 },
+
 {
    ["ftype"]="string",
    ["name"]="command",
@@ -249,6 +283,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=15,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="key",
@@ -256,6 +291,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="mod",
@@ -263,6 +299,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="string",
    ["name"]="keycode",
@@ -270,6 +307,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=15,
 },
+
 {
    "SPELL",
    "ITEM",
@@ -292,11 +330,13 @@ local t = {
    ["COMPANION"]=8,
    ["EQUIPMENTSET"]=6,
 },
+
 {
    ["fields"]={39},
    ["name"]="ClickBinding",
    [".type"]="message",
 },
+
 {
    {41},
    {42},
@@ -307,6 +347,7 @@ local t = {
    ["button"]={43},
    ["modifiers"]={44},
 },
+
 {
    ["ftype"]="ClickBinding",
    ["name"]="clickBinding",
@@ -314,6 +355,7 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=6,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="type",
@@ -321,6 +363,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="actionID",
@@ -328,6 +371,7 @@ local t = {
    ["rule"]="required",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="string",
    ["name"]="button",
@@ -335,6 +379,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=3,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="modifiers",
@@ -342,6 +387,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=4,
 },
+
 {
    ["ftype"]="Key",
    ["name"]="keys",
@@ -349,17 +395,20 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=4,
 },
+
 {
    ["fields"]={47},
    ["name"]="CVar",
    [".type"]="message",
 },
+
 {
    {49},
    {50},
    ["name"]={49},
    ["value"]={50},
 },
+
 {
    ["ftype"]="CVar",
    ["name"]="cvar",
@@ -367,6 +416,7 @@ local t = {
    ["rule"]="repeated",
    ["tag"]=7,
 },
+
 {
    ["ftype"]="string",
    ["name"]="name",
@@ -374,6 +424,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=1,
 },
+
 {
    ["ftype"]="string",
    ["name"]="value",
@@ -381,6 +432,7 @@ local t = {
    ["rule"]="optional",
    ["tag"]=2,
 },
+
 {
    ["ftype"]="uint32",
    ["name"]="modmask",
@@ -389,18 +441,14 @@ local t = {
    ["tag"]=3,
 },
 }
-
    local function loadast()
       local tables = t
-
       for idx = 1,#tables do
          local tolinki = {}
-
          for i,v in pairs( tables[idx] ) do
             if type( v ) == "table" then
                tables[idx][i] = tables[v[1]]
             end
-
             if type( i ) == "table" and tables[i[1]] then
                table.insert( tolinki,{ i,tables[i[1]] } )
             end
@@ -410,7 +458,6 @@ local t = {
             tables[idx][v[2]],tables[idx][v[1]] =  tables[idx][v[1]],nil
          end
       end
-
       return tables[1]
    end
 

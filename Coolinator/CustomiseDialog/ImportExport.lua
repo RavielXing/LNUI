@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local SetSV, GetSV = addonTable.Utilities.SetSV, addonTable.Utilities.GetSV

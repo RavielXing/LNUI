@@ -1,5 +1,3 @@
-
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function Coolinator.API.ImportString(importText, resultName)
@@ -31,4 +29,4 @@ function Coolinator.API.ImportString(importText, resultName)
   else
     error("Invalid Coolinator import")
   end
-end
+end

@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local menu = CreateFrame("Frame", nil, UIParent)
@@ -124,4 +123,3 @@ function addonTable.ItemViewCommon.ShowGamepadMenu(parent, anchor, entries)
     end
   end
 end
-

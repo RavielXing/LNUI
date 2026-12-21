@@ -7,7 +7,6 @@ local select = select
 local assert = assert
 local hooksecurefunc = hooksecurefunc
 
-
 local InputMixin = {}
 
 local function UpdatePlaceholder(inputFrame)

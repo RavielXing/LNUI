@@ -1,5 +1,3 @@
--- FilterBox.lua
-
 BuildEnv(...)
 
 FilterBox = Addon:NewClass('FilterBox', 'Frame')

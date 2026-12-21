@@ -1,7 +1,3 @@
---Make EventToasts like (EventToastManagerWeeklyRewardToastUnlockTemplate) non-interactable so they doesn't block your mouse action
---To pause animation on mouseover, Blizzard make them interactable, enableMouse="true" so they can be picked up by GetMouseFocus()
---But there are other ways to do this without consuming mouse clicks
-
 local _, addon = ...
 local API = addon.API;
 
@@ -28,7 +24,6 @@ local Module = CreateFrame("Frame");
 Module.ignoreInLayout = true;
 Module:Hide();
 
-
 local function CloseActiveToasts()
 	if BlizzardFrame.CloseActiveToasts then
 		BlizzardFrame:CloseActiveToasts();
@@ -46,7 +41,7 @@ local function IsObjectFocused(obj, cursorX, cursorY)
 		local bottom = obj:GetBottom();
 		local shrinkH = (right - left) - HITBOX_MAX_WIDTH;
 		if shrinkH > 0 then
-			--if the Title is too wide, we'll shrink the hitbox
+
 			left = left + shrinkH*0.5;
 			right = right - shrinkH*0.5;
 		end
@@ -135,14 +130,6 @@ local function EventToastManager_OnSetupButton(uiTextureKit)
 	Module.hasTitleScript = hasTitleScript;
 	Module.hasSubtitleScript = hasSubtitleScript;
 
-	--[[
-	local pool = BlizzardFrame.eventToastPools;
-	if pool then
-		for obj in pool:EnumerateActive() do
-			SetToastInteractable(obj, false);
-		end
-	end
-	--]]
 end
 
 local function TopBannerManager_OnShowCallback(banner)
@@ -164,7 +151,7 @@ function Module:StartWatching()
 end
 
 function Module:OnShow()
-	--print("MANAGER_SHOW");
+
 end
 
 function Module:OnHide()
@@ -172,7 +159,7 @@ function Module:OnHide()
 	self:UnregisterEvent("GLOBAL_MOUSE_DOWN");
 	self.interval = 0;
 	self.totalTime = 0;
-	--print("MANAGER_HIDE");
+
 end
 
 function Module:OnEvent(event, ...)
@@ -208,7 +195,7 @@ function Module:OnUpdate(elapsed)
 			local mouseFocus = GetMouseFocus();
 
 			if mouseFocus == WorldFrame then
-				if CURRENT_TOAST.BGtext then    --WeeklyRewardToast's size is significantly larger than the black bar's
+				if CURRENT_TOAST.BGtext then
 					pause = IsObjectFocused(CURRENT_TOAST.BGtext, x, y);
 				else
 					pause = IsObjectFocused(CURRENT_TOAST, x, y);
@@ -239,13 +226,12 @@ function Module:OnUpdate(elapsed)
 	end
 end
 
-
 function Module:EnableModule()
 	if not IsMethodAvailable() then return end;
 
 	MODULE_ENABLED = true;
 	BlizzardFrame:EnableMouse(false);
-	BlizzardFrame.OnUpdate = nil;     --Let's pray this doesn't taint
+	BlizzardFrame.OnUpdate = nil;
 
 	if not self.hooked then
 		self.hooked = true;
@@ -279,9 +265,6 @@ function Module:DisableModule()
 	end
 end
 
-
-
-
 local function EnableModule(state)
 	if state then
 		Module:EnableModule();
@@ -306,4 +289,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

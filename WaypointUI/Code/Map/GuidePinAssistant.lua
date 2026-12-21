@@ -94,7 +94,7 @@ f:SetScript("OnEvent", function(self, event)
     end
 end)
 
-do -- Settings
+do
     local function UpdateToMatchSetting()
         if IsModuleEnabled() then
             f:RegisterEvent("DYNAMIC_GOSSIP_POI_UPDATED")
@@ -105,4 +105,4 @@ do -- Settings
 
     SavedVariables.OnChange("WaypointDB_Global", "GuidePinAssistantEnabled", UpdateToMatchSetting)
     CallbackRegistry.Add("Preload.DatabaseReady", UpdateToMatchSetting)
-end
+end

@@ -31,8 +31,8 @@ local DUNGEON_TOP = CONTENT_MARGIN + DUNGEON_ROW_HEIGHT
 -- 集合石自建CheckBox的勾选框宽22，字在它右边2处开始。
 local CHECK_TEXT_LEFT = 22 + 2
 
--- 工具栏多了赛季按钮（大秘境/团队副本/PvP，宽83）以后，刷新按钮右边离主窗右边多远（BrowsePanel:PlaceRefreshButton）。
-local TOOLBAR_RIGHT_WITH_SEASON = 180
+-- 刷新在最右，右边离主窗右边的边距；旧布局里通用过滤在最右，其右边缘距右边 180-83*2=14（BrowsePanel:PlaceRefreshButton）。
+local TOOLBAR_RIGHT_WITH_SEASON = 14
 -- 底栏“过滤队长0分队伍”的勾选框中心离主窗底边中点往右多远。
 local SCORE_FILTER_X = 80
 
@@ -514,7 +514,7 @@ local function CreateScoreFilter(self, text, score)
 end
 
 function BrowsePanel:CreateSeasonFilterButton()
-    -- 多了一个按钮，整排往左让一格。
+    -- 大秘境按钮夹在通用过滤和刷新之间，刷新仍钉在最右，缩进跟只有两个按钮时一致。
     self:PlaceRefreshButton(TOOLBAR_RIGHT_WITH_SEASON)
     local button = UI:CreatePressButton(self)
     do
@@ -522,7 +522,7 @@ function BrowsePanel:CreateSeasonFilterButton()
         button:SetTooltipAnchor('ANCHOR_RIGHT')
         button:SetTooltip(L['大秘过滤'])
         button:SetSize(83, 31)
-        button:SetPoint('LEFT', self.RefreshButton, 'RIGHT', 0, 0)
+        button:SetPoint('RIGHT', self.AdvButton, 'LEFT', 0, 0)
         button:SetText(L['大秘境'])
         button:SetNormalFontObject('GameFontNormal')
         button:SetHighlightFontObject('GameFontHighlight')
@@ -540,7 +540,11 @@ function BrowsePanel:CreateSeasonFilterButton()
     end
     self.SeasonFilterButton = button
     self:UpdateSeasonFilterMode()
-    self.AdvButton:SetPoint('LEFT', button, 'RIGHT', 0, 0)
+    self.AdvButton:SetPoint('RIGHT', self.RefreshButton, 'LEFT', 0, 0)
+    -- 队友钥石按钮锚到大秘境按钮左边（它初始化时本按钮还没建，先挂在通用过滤左侧兜底）。
+    if PartyKeystoneFrame and PartyKeystoneFrame.Button then
+        PartyKeystoneFrame.Button:SetPoint('RIGHT', button, 'LEFT', 0, 0)
+    end
     self.AdvButton:SetScript('OnClick', function()
         self:SwitchPanel(self.AdvFilterPanel)
     end)

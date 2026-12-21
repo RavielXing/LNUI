@@ -23,9 +23,8 @@ UIKit_UI.Frames = {
     NewConstructorFor("ModelScene")
 }
 
---Pre defined
 UIKit_UI.FIT = UIKit_Define.Fit{}
 UIKit_UI.FILL = UIKit_Define.Fill{}
 UIKit_UI.P_FILL = UIKit_Define.Percentage{ value = 100 }
 UIKit_UI.TEXTURE_NIL = UIKit_Define.Texture{ path = nil }
-UIKit_UI.NINESLICE_NIL = UIKit_Define.Texture_NineSlice{ path = nil, inset = 0, scale = 1 }
+UIKit_UI.NINESLICE_NIL = UIKit_Define.Texture_NineSlice{ path = nil, inset = 0, scale = 1 }

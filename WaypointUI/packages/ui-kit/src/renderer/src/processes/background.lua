@@ -23,20 +23,18 @@ end
 function UIKit_Renderer_Background.SetBackground(frame, isMaskTexture)
     local backgroundInfo = frame.uk_prop_background
     if not backgroundInfo then
-        -- No provided texture, hide background if it exists
+
         if not frame.Background or not frame.Background:IsShown() then return end
         frame.Background:Hide()
         return
     end
 
-    -- Create a new background if it doesn't exist
     if not frame.Background then
         frame.Background = UIKit_Primitives_Utils_Texture.New(frame, isMaskTexture)
     elseif not frame.Background:IsShown() then
         frame.Background:Show()
     end
 
-    -- Set background object texture
     if backgroundInfo == UIKit_Define_Texture then
         frame.Background:SetTexture(backgroundInfo.path)
     elseif backgroundInfo == UIKit_Define_Texture_NineSlice then
@@ -82,4 +80,4 @@ function UIKit_Renderer_Background.SetDesaturated(frame)
     if not backgroundDesaturated or not frame.Background then return end
 
     frame.Background:SetDesaturated(backgroundDesaturated)
-end
+end

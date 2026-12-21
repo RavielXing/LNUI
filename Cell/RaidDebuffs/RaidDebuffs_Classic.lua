@@ -1,10 +1,3 @@
----------------------------------------------------------------------
--- File: Cell\RaidDebuffs\RaidDebuffs_Classic.lua
--- Author: enderneko (enderneko-dev@outlook.com)
--- Created : 2022-08-05 17:46:11 +08:00
--- Modified: 2026-01-22 19:01 +08:00
----------------------------------------------------------------------
-
 local _, Cell = ...
 local F = Cell.funcs
 

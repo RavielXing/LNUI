@@ -1,14 +1,3 @@
---- AceConfigRegistry-3.0 handles central registration of options tables in use by addons and modules.\\
--- Options tables can be registered as raw tables, OR as function refs that return a table.\\
--- Such functions receive three arguments: "uiType", "uiName", "appName". \\
--- * Valid **uiTypes**: "cmd", "dropdown", "dialog". This is verified by the library at call time. \\
--- * The **uiName** field is expected to contain the full name of the calling addon, including version, e.g. "FooBar-1.0". This is verified by the library at call time.\\
--- * The **appName** field is the options table name as given at registration time \\
---
--- :IterateOptionsTables() (and :GetOptionsTable() if only given one argument) return a function reference that the requesting config handling addon must call with valid "uiType", "uiName".
--- @class file
--- @name AceConfigRegistry-3.0
--- @release $Id: AceConfigRegistry-3.0.lua 1429 2026-12-14 04:25:26Z funkehdude $
 local CallbackHandler = LibStub("CallbackHandler-1.0")
 
 local MAJOR, MINOR = "AceConfigRegistry-3.0", 24
@@ -22,25 +11,17 @@ if not AceConfigRegistry.callbacks then
 	AceConfigRegistry.callbacks = CallbackHandler:New(AceConfigRegistry)
 end
 
--- Lua APIs
 local tinsert, tconcat = table.insert, table.concat
 local strfind, strmatch = string.find, string.match
 local type, tostring, select, pairs = type, tostring, select, pairs
 local error, assert = error, assert
 
------------------------------------------------------------------------
--- Validating options table consistency:
-
-
 AceConfigRegistry.validated = {
-	-- list of options table names ran through :ValidateOptionsTable automatically.
-	-- CLEARED ON PURPOSE, since newer versions may have newer validators
+
 	cmd = {},
 	dropdown = {},
 	dialog = {},
 }
-
-
 
 local function err(msg, errlvl, ...)
 	local t = {}
@@ -49,7 +30,6 @@ local function err(msg, errlvl, ...)
 	end
 	error(MAJOR..":ValidateOptionsTable(): "..tconcat(t,".")..msg, errlvl+2)
 end
-
 
 local isstring={["string"]=true, _="string"}
 local isstringfunc={["string"]=true,["function"]=true, _="string or funcref"}
@@ -213,7 +193,7 @@ local function validateVal(v, oktypes, errlvl,...)
 	if not isok then
 		err(": expected a "..oktypes._..", got '"..tostring(v).."'", errlvl,...)
 	end
-	if type(isok)=="table" then		-- isok was a table containing specific values to be tested for!
+	if type(isok)=="table" then		
 		if not isok[v] then
 			err(": did not expect "..type(v).." value '"..tostring(v).."'", errlvl,...)
 		end
@@ -222,7 +202,7 @@ end
 
 local function validate(options,errlvl,...)
 	errlvl=(errlvl or 0)+1
-	-- basic consistency
+
 	if type(options)~="table" then
 		err(": expected a table, got a "..type(options), errlvl,...)
 	end
@@ -230,20 +210,17 @@ local function validate(options,errlvl,...)
 		err(".type: expected a string, got a "..type(options.type), errlvl,...)
 	end
 
-	-- get type and 'typedkeys' member
 	local tk = typedkeys[options.type]
 	if not tk then
 		err(".type: unknown type '"..options.type.."'", errlvl,...)
 	end
 
-	-- make sure that all options[] are known parameters
 	for k,v in pairs(options) do
 		if not (tk[k] or basekeys[k]) then
 			err(": unknown parameter", errlvl,tostring(k),...)
 		end
 	end
 
-	-- verify that required params are there, and that everything is the right type
 	for k,oktypes in pairs(basekeys) do
 		validateVal(options[k], oktypes, errlvl,k,...)
 	end
@@ -251,7 +228,6 @@ local function validate(options,errlvl,...)
 		validateVal(options[k], oktypes, errlvl,k,...)
 	end
 
-	-- extra logic for groups
 	if options.type=="group" then
 		for k,v in pairs(options.args) do
 			validateKey(k,errlvl,"args",...)
@@ -271,61 +247,40 @@ local function validate(options,errlvl,...)
 	end
 end
 
-
---- Validates basic structure and integrity of an options table \\
--- Does NOT verify that get/set etc actually exist, since they can be defined at any depth
--- @param options The table to be validated
--- @param name The name of the table to be validated (shown in any error message)
--- @param errlvl (optional number) error level offset, default 0 (=errors point to the function calling :ValidateOptionsTable)
 function AceConfigRegistry:ValidateOptionsTable(options,name,errlvl)
 	errlvl=(errlvl or 0)+1
 	name = name or "Optionstable"
 	if not options.name then
-		options.name=name	-- bit of a hack, the root level doesn't really need a .name :-/
+		options.name=name
 	end
 	validate(options,errlvl,name)
 end
 
---- Fires a "ConfigTableChange" callback for those listening in on it, allowing config GUIs to refresh.
--- You should call this function if your options table changed from any outside event, like a game event
--- or a timer.
--- @param appName The application name as given to `:RegisterOptionsTable()`
 function AceConfigRegistry:NotifyChange(appName)
 	if not AceConfigRegistry.tables[appName] then return end
 	AceConfigRegistry.callbacks:Fire("ConfigTableChange", appName)
 end
-
--- -------------------------------------------------------------------
--- Registering and retreiving options tables:
-
-
--- validateGetterArgs: helper function for :GetOptionsTable (or, rather, the getter functions returned by it)
 
 local function validateGetterArgs(uiType, uiName, errlvl)
 	errlvl=(errlvl or 0)+2
 	if uiType~="cmd" and uiType~="dropdown" and uiType~="dialog" then
 		error(MAJOR..": Requesting options table: 'uiType' - invalid configuration UI type, expected 'cmd', 'dropdown' or 'dialog'", errlvl)
 	end
-	if not strmatch(uiName, "[A-Za-z]%-[0-9]") then	-- Expecting e.g. "MyLib-1.2"
+	if not strmatch(uiName, "[A-Za-z]%-[0-9]") then	
 		error(MAJOR..": Requesting options table: 'uiName' - badly formatted or missing version number. Expected e.g. 'MyLib-1.2'", errlvl)
 	end
 end
 
---- Register an options table with the config registry.
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param options The options table, OR a function reference that generates it on demand. \\
--- See the top of the page for info on arguments passed to such functions.
--- @param skipValidation Skip options table validation (primarily useful for extremely huge options, with a noticeable slowdown)
 function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation)
 	if type(options)=="table" then
-		if options.type~="group" then	-- quick sanity checker
+		if options.type~="group" then	
 			error(MAJOR..": RegisterOptionsTable(appName, options): 'options' - missing type='group' member in root group", 2)
 		end
 		AceConfigRegistry.tables[appName] = function(uiType, uiName, errlvl)
 			errlvl=(errlvl or 0)+1
 			validateGetterArgs(uiType, uiName, errlvl)
 			if not AceConfigRegistry.validated[uiType][appName] and not skipValidation then
-				AceConfigRegistry:ValidateOptionsTable(options, appName, errlvl)	-- upgradable
+				AceConfigRegistry:ValidateOptionsTable(options, appName, errlvl)
 				AceConfigRegistry.validated[uiType][appName] = true
 			end
 			return options
@@ -336,7 +291,7 @@ function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation
 			validateGetterArgs(uiType, uiName, errlvl)
 			local tab = assert(options(uiType, uiName, appName))
 			if not AceConfigRegistry.validated[uiType][appName] and not skipValidation then
-				AceConfigRegistry:ValidateOptionsTable(tab, appName, errlvl)	-- upgradable
+				AceConfigRegistry:ValidateOptionsTable(tab, appName, errlvl)
 				AceConfigRegistry.validated[uiType][appName] = true
 			end
 			return tab
@@ -346,21 +301,10 @@ function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation
 	end
 end
 
---- Returns an iterator of ["appName"]=funcref pairs
 function AceConfigRegistry:IterateOptionsTables()
 	return pairs(AceConfigRegistry.tables)
 end
 
-
-
-
---- Query the registry for a specific options table.
--- If only appName is given, a function is returned which you
--- can call with (uiType,uiName) to get the table.\\
--- If uiType&uiName are given, the table is returned.
--- @param appName The application name as given to `:RegisterOptionsTable()`
--- @param uiType The type of UI to get the table for, one of "cmd", "dropdown", "dialog"
--- @param uiName The name of the library/addon querying for the table, e.g. "MyLib-1.0"
 function AceConfigRegistry:GetOptionsTable(appName, uiType, uiName)
 	local f = AceConfigRegistry.tables[appName]
 	if not f then
@@ -368,8 +312,8 @@ function AceConfigRegistry:GetOptionsTable(appName, uiType, uiName)
 	end
 
 	if uiType then
-		return f(uiType,uiName,1)	-- get the table for us
+		return f(uiType,uiName,1)
 	else
-		return f	-- return the function
+		return f
 	end
 end

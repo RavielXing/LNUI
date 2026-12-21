@@ -4,15 +4,13 @@ local sizex, sizey
 local canvasDrawLayer = "BORDER"
 local shownMaximized = false
 
----Whether the window is laid out fullscreen, which can differ from db.maximized until the next layout.
 function MDT:IsShownMaximized()
   return shownMaximized
 end
 
---Fullscreen the AddOn Window
 function MDT:Maximize()
   db = MDT:GetDB()
-  --the text editor is laid out for the old scale
+
   MDT:ClearPresetTextSelection()
   sizex, sizey = MDT:GetDefaultMapPanelSize()
   local f = MDT.main_frame
@@ -70,10 +68,9 @@ function MDT:Maximize()
   if f.maximizeButton then f.maximizeButton:SetIcon(MDT:GetIconPath("minimize")) end
 end
 
----Restore normal AddOn Window
 function MDT:Minimize()
   db = MDT:GetDB()
-  --the text editor is laid out for the old scale
+
   MDT:ClearPresetTextSelection()
   sizex, sizey = MDT:GetDefaultMapPanelSize()
   local f = MDT.main_frame
@@ -115,4 +112,4 @@ function MDT:Minimize()
   db.maximized = false
   shownMaximized = false
   if f.maximizeButton then f.maximizeButton:SetIcon(MDT:GetIconPath("maximize")) end
-end
+end

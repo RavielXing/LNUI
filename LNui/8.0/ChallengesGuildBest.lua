@@ -114,12 +114,43 @@ CoreDependCall("Blizzard_ChallengesUI", function()
         MPDisplay.lowerDisplay:SetSpacing(2)
     end
 
-    --lnui 侧栏跟随史诗钥石地下城界面的层级，且不低于 HIGH，避免被集合石这类普通窗口盖住
+    --lnui 集合石与史诗钥石地下城按最近操作的窗口切换层级，低保侧栏始终跟随钥石窗口
     local STRATA_RANK = {
         BACKGROUND = 0, LOW = 1, MEDIUM = 2, HIGH = 3, DIALOG = 4,
         FULLSCREEN = 5, FULLSCREEN_DIALOG = 6, TOOLTIP = 7,
     }
     local PANEL_MIN_LEVEL = 20
+    local activeWindow
+    local meetingStonePanel
+    local hookedMeetingStonePanel
+    local originalStrata = {}
+
+    local function SetWindowStrata(frame, strata)
+        if not frame then return end
+        if not originalStrata[frame] then
+            originalStrata[frame] = frame:GetFrameStrata()
+        end
+        if frame:GetFrameStrata() ~= strata then
+            frame:SetFrameStrata(strata)
+        end
+    end
+
+    local function RestoreWindowStrata(frame)
+        if frame and originalStrata[frame] and frame:GetFrameStrata() ~= originalStrata[frame] then
+            frame:SetFrameStrata(originalStrata[frame])
+        end
+    end
+
+    local function GetMeetingStonePanel()
+        if meetingStonePanel then return meetingStonePanel end
+        if not LibStub then return end
+
+        local AceAddon = LibStub("AceAddon-3.0", true)
+        local addon = AceAddon and AceAddon:GetAddon("MeetingStone", true)
+        meetingStonePanel = addon and addon.MainPanel or nil
+
+        return meetingStonePanel
+    end
 
     local function SyncPanelStrata()
         local host = _G.PVEFrame or ChallengesFrame
@@ -138,9 +169,39 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             end
         end
 
-        if (STRATA_RANK[strata] or 0) < STRATA_RANK.HIGH then
-            strata = "HIGH"
-            level = math.max(level, PANEL_MIN_LEVEL)
+        local meetingStone = GetMeetingStonePanel()
+        local bothShown = meetingStone and meetingStone:IsShown() and ChallengesFrame:IsShown()
+        if bothShown then
+            if activeWindow ~= "challenges" then
+                activeWindow = "meetingstone"
+            end
+
+            if activeWindow == "challenges" then
+                strata = "HIGH"
+                SetWindowStrata(meetingStone, "MEDIUM")
+            else
+                strata = "MEDIUM"
+                SetWindowStrata(meetingStone, "HIGH")
+            end
+
+            SetWindowStrata(_G.PVEFrame, strata)
+            SetWindowStrata(ChallengesFrame, strata)
+            SetWindowStrata(_G.LNuiMPFoldButton, strata)
+            SetWindowStrata(_G.LNuiMPStatsButton, strata)
+
+            level = math.max(_G.PVEFrame and _G.PVEFrame:GetFrameLevel() or 0,
+                ChallengesFrame:GetFrameLevel())
+        else
+            RestoreWindowStrata(meetingStone)
+            RestoreWindowStrata(_G.PVEFrame)
+            RestoreWindowStrata(ChallengesFrame)
+            RestoreWindowStrata(_G.LNuiMPFoldButton)
+            RestoreWindowStrata(_G.LNuiMPStatsButton)
+
+            if (STRATA_RANK[strata] or 0) < STRATA_RANK.HIGH then
+                strata = "HIGH"
+                level = math.max(level, PANEL_MIN_LEVEL)
+            end
         end
 
         if MPDisplay:GetFrameStrata() ~= strata then
@@ -156,6 +217,68 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             button:SetFrameLevel(level + 5)
         end
     end
+
+    local function ActivateWindow(window)
+        activeWindow = window
+        SyncPanelStrata()
+    end
+
+    local function HookMeetingStonePanel()
+        local panel = GetMeetingStonePanel()
+        if not panel or hookedMeetingStonePanel == panel then return end
+
+        hookedMeetingStonePanel = panel
+        panel:HookScript("OnShow", function()
+            ActivateWindow("meetingstone")
+        end)
+        panel:HookScript("OnHide", function()
+            if activeWindow == "meetingstone" then
+                activeWindow = nil
+            end
+            SyncPanelStrata()
+        end)
+
+        if panel:IsShown() then
+            activeWindow = "meetingstone"
+        end
+        SyncPanelStrata()
+    end
+
+    local function IsWithinWindow(frame, window)
+        while frame do
+            if frame == window then return true end
+            if not frame.GetParent then break end
+            frame = frame:GetParent()
+        end
+
+        return false
+    end
+
+    local function OnGlobalMouseDown()
+        local meetingStone = GetMeetingStonePanel()
+        if not meetingStone or not meetingStone:IsShown() then return end
+
+        local focus
+        if GetMouseFoci then
+            local foci = GetMouseFoci()
+            focus = foci and foci[1]
+        elseif GetMouseFocus then
+            focus = GetMouseFocus()
+        end
+        if not focus then return end
+
+        if IsWithinWindow(focus, meetingStone) then
+            ActivateWindow("meetingstone")
+        elseif ChallengesFrame:IsShown() and (IsWithinWindow(focus, _G.PVEFrame)
+            or IsWithinWindow(focus, ChallengesFrame) or IsWithinWindow(focus, MPDisplay)
+            or IsWithinWindow(focus, _G.LNuiMPFoldButton)
+            or IsWithinWindow(focus, _G.LNuiMPStatsButton)) then
+            ActivateWindow("challenges")
+        end
+    end
+
+    HookMeetingStonePanel()
+    C_Timer.After(0, HookMeetingStonePanel)
 
     local SHORT_NAMES = {
         [588] = "毒牙", [399] = "红玉", [250] = "神庙", [249] = "诸王",
@@ -323,6 +446,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     if not ChallengesFrame._abyHooked then
         ChallengesFrame._abyHooked = true
         ChallengesFrame:HookScript("OnShow", function()
+            activeWindow = "challenges"
             updateGuildBest()
             ShowAndUpdatePanel()
             UpdateFoldButton()
@@ -333,12 +457,19 @@ CoreDependCall("Blizzard_ChallengesUI", function()
             if best then best:Hide() end
             MPDisplay:Hide()
             UpdateFoldButton()
+
+            local meetingStone = GetMeetingStonePanel()
+            if meetingStone and meetingStone:IsShown() then
+                ActivateWindow("meetingstone")
+            end
         end)
     end
 
     CoreOnEvent("CHALLENGE_MODE_LEADERS_UPDATE", updateGuildBest)
     MPDisplay:RegisterEvent("CHALLENGE_MODE_COMPLETED")
-    MPDisplay:SetScript("OnEvent", function(self, event)
+    MPDisplay:RegisterEvent("GLOBAL_MOUSE_DOWN")
+    MPDisplay:RegisterEvent("ADDON_LOADED")
+    MPDisplay:SetScript("OnEvent", function(self, event, ...)
 
         if event == "CHALLENGE_MODE_COMPLETED" then
             C_Timer.After(1, function()
@@ -347,10 +478,15 @@ CoreDependCall("Blizzard_ChallengesUI", function()
                     UpdatePanelDisplay()
                 end
             end)
+        elseif event == "GLOBAL_MOUSE_DOWN" then
+            OnGlobalMouseDown()
+        elseif event == "ADDON_LOADED" and ... == "MeetingStoneFoehn" then
+            C_Timer.After(0, HookMeetingStonePanel)
         end
     end)
 
     if ChallengesFrame:IsVisible() then
+        activeWindow = "challenges"
         updateGuildBest()
         ShowAndUpdatePanel()
     end
@@ -438,6 +574,7 @@ CoreDependCall("Blizzard_ChallengesUI", function()
     end
 
     CreateFoldButton()
+    SyncPanelStrata()
     UpdateFoldButton()
     local scoreInfo = ChallengesFrame.WeeklyInfo.Child.DungeonScoreInfo
 
@@ -824,29 +961,29 @@ end)
 -- LNui 大秘境赛季统计面板（复刻 ExwindCore 大秘境面板）
 do
 	local MAIN_FONT = GameFontNormal:GetFont()
-	local TOTAL_POP = 1365319
+	local TOTAL_POP = 1398581
 
 	-- Raider.io 国服评分分布快照
 	local RANK_TABLE = {
-		{ label = "0.1%", score = 4244.76, count = 1368 },
-		{ label = "1%", score = 4007.82, count = 13655 },
-		{ label = "10%", score = 3605.32, count = 136539 },
-		{ label = "25%", score = 3187.40, count = 341332 },
-		{ label = "40%", score = 2997.90, count = 546130 },
-		{ label = "44.10%", score = 2918.46, count = 602110 },
-		{ label = "50%", score = 2781.46, count = 682659 },
-		{ label = "54.40%", score = 2679.27, count = 742739 },
-		{ label = "58.50%", score = 2558.21, count = 798713 },
-		{ label = "60%", score = 2471.75, count = 819191 },
-		{ label = "62.70%", score = 2316.12, count = 856056 },
-		{ label = "64.60%", score = 2194.57, count = 881997 },
-		{ label = "66.20%", score = 2072.95, count = 903843 },
-		{ label = "69.10%", score = 1835.94, count = 943436 },
-		{ label = "70%", score = 1751.93, count = 955723 },
-		{ label = "70.40%", score = 1714.59, count = 961185 },
-		{ label = "73.20%", score = 1475.63, count = 999414 },
-		{ label = "74.60%", score = 1358.38, count = 1018528 },
-		{ label = "76.50%", score = 1234.46, count = 1044470 },
+        { label = "0.1%", score = 4250.26, count = 1399 },
+        { label = "1%", score = 4013.90, count = 13986 },
+        { label = "10%", score = 3609.24, count = 139860 },
+        { label = "25%", score = 3193.50, count = 349647 },
+        { label = "40%", score = 3002.89, count = 559441 },
+        { label = "44.50%", score = 2918.49, count = 622374 },
+        { label = "50%", score = 2788.60, count = 699290 },
+        { label = "54.60%", score = 2679.96, count = 763626 },
+        { label = "58.70%", score = 2556.49, count = 820968 },
+        { label = "60%", score = 2480.53, count = 839148 },
+        { label = "62.80%", score = 2316.92, count = 878310 },
+        { label = "64.70%", score = 2194.29, count = 904884 },
+        { label = "66.20%", score = 2079.41, count = 925861 },
+        { label = "69.20%", score = 1832.78, count = 967819 },
+        { label = "70%", score = 1757.51, count = 979006 },
+        { label = "70.40%", score = 1719.86, count = 984602 },
+        { label = "73.20%", score = 1479.18, count = 1023764 },
+        { label = "74.70%", score = 1354.26, count = 1044743 },
+        { label = "76.50%", score = 1234.98, count = 1069916 },
 	}
 
 	-- 坚韧钥石成就 -> 层数

@@ -3,10 +3,8 @@ local L = addon.L;
 local API = addon.API;
 local Housing = addon.Housing;
 
-
 local EL = CreateFrame("Frame");
 EL.watchedType = Enum.HousingItemToastType.Decor or 3;
-
 
 local function OpenCatalogFrameToEntry(decorID)
 	local info = Housing.GetCatalogDecorInfo(decorID);
@@ -25,7 +23,6 @@ end
 local function PreviewHousingDecorID(decorID)
 	HousingFramesUtil.PreviewHousingDecorID(decorID);
 end
-
 
 function EL:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
@@ -80,7 +77,6 @@ function EL:GetDecorIDByName(name)
 	end
 end
 
-
 local HookedAlert = {};
 
 local function AlertFrame_OnClick(self, button)
@@ -98,7 +94,6 @@ local function AlertFrame_OnClick(self, button)
 	end
 end
 
-
 local function EnableModule(state)
 	if state and not EL.enabled then
 		EL.enabled = true;
@@ -109,7 +104,7 @@ local function EnableModule(state)
 			EL.systemHooked = true;
 			local AlertSystem = HousingItemEarnedAlertFrameSystem;
 			if AlertSystem and AlertSystem.setUpFunction then
-				hooksecurefunc(AlertSystem, "setUpFunction", function(frame, rewardData)  --HousingItemEarnedAlertFrameSystem_SetUp
+				hooksecurefunc(AlertSystem, "setUpFunction", function(frame, rewardData)  
 					if (EL.enabled) and not HookedAlert[frame] then
 						HookedAlert[frame] = true;
 						frame:HookScript("OnClick", AlertFrame_OnClick);
@@ -124,7 +119,6 @@ local function EnableModule(state)
 		EL:UnregisterEvent("HOUSE_DECOR_ADDED_TO_CHEST");
 	end
 end
-
 
 do
 	local moduleData = {
@@ -144,4 +138,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

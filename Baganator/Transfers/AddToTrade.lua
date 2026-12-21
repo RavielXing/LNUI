@@ -1,9 +1,10 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 function addonTable.Transfers.AddToTrade(toMove)
   if #toMove == 0 then
     return
   end
+
+  local locked = addonTable.LockItemsManager.slots
 
   local tradeSlot = 1
   local missing = false
@@ -19,7 +20,7 @@ function addonTable.Transfers.AddToTrade(toMove)
     local location = ItemLocation:CreateFromBagAndSlot(item.bagID, item.slotID)
     if not C_Item.DoesItemExist(location) then
       missing = true
-    elseif not C_Item.IsLocked(location) then
+    elseif not C_Item.IsLocked(location) and (not locked[item.bagID] or not locked[item.bagID][item.slotID]) then
       C_Container.PickupContainerItem(item.bagID, item.slotID)
       ClickTradeButton(tradeSlot)
       ClearCursor()

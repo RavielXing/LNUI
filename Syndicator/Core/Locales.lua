@@ -1,6 +1,6 @@
 local addonTable = select(2, ...)
-addonTable.Locales = addonTable.AllLocales[GetLocale()]
 
+addonTable.Locales = addonTable.AllLocales[GetLocale()]
 for key, translation in pairs(addonTable.AllLocales.enUS) do
   if not addonTable.Locales[key] then
     addonTable.Locales[key] = translation

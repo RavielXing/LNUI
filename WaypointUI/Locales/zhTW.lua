@@ -1,6 +1,3 @@
--- ♡ Contributors: BlueNightSky
-
-
 if GetLocale() ~= "zhTW" then return end
 
 local env = select(2, ...)
@@ -12,7 +9,6 @@ L["CANCEL"] = "取消"
 L["WAY_PASTE_PROMPT"] = "輸入 /way 指令"
 L["WAY_NAME_PLACEHOLDER"] = "<name>"
 
--- Font
 L["FONT_GAME_DEFAULT"] = "Game Font"
 L["TEXT_ALIGNMENT"] = "文字對齊"
 L["LEADING"] = "在前"
@@ -24,7 +20,6 @@ L["OUTLINE"] = "描邊"
 L["THICKOUTLINE"] = "粗描邊"
 L["MONOCHROME"] = "單色"
 
--- Path Providers
 L["FARSTRIDERLIB"] = "FarstriderLib"
 L["MAPZEROTH"] = "Mapzeroth"
 L["PATHLAB"] = "PathLab"
@@ -34,7 +29,6 @@ L["PATHLAB_RIDE_TO"] = "Ride to %s"
 L["PATHLAB_TAKE_THE_PORTAL"] = "Take the portal"
 L["PATHLAB_TAKE_THE_TRAM_TO"] = "Take the tram to %s"
 
--- Waypoint System
 L["WAYPOINTSYSTEM_PINPOINT_QUEST_COMPLETE"] = "可交付任務"
 L["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "%0.1f, %0.1f"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_YARDS"] = "%s 碼"
@@ -42,7 +36,6 @@ L["WAYPOINTSYSTEM_DISTANCE_FORMAT_METERS"] = "%d 米"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_KILOMETERS"] = "%0.2f 千米"
 L["MAP_PIN_REMOVE_WITH_RIGHT_CLICK"] = "<Ctrl click or right click to remove pin>"
 
--- Config
 L["CONFIG_GENERAL"] = "通用"
 L["CONFIG_GENERAL_PREFERENCES"] = "偏好"
 L["CONFIG_GENERAL_PREFERENCES_FONT"] = "字體"
@@ -225,7 +218,6 @@ L["CONFIG_ABOUT_LIBRARIES"] = "Libraries"
 L["CONFIG_ABOUT_DEVELOPER"] = "開發人員"
 L["CONFIG_ABOUT_DEVELOPER_ADAPTIVEX"] = "AdaptiveX"
 
--- Contributors
 L["CONTRIBUTORS_ZAMESTOTV"] = "ZamestoTV"
 L["CONTRIBUTORS_ZAMESTOTV_DESCRIPTION"] = "翻譯者 — 俄語"
 L["CONTRIBUTORS_HUCHANG47"] = "huchang47"
@@ -261,20 +253,17 @@ L["CONTRIBUTORS_SYVERGISWOLD_DESCRIPTION"] = "代碼 — 功能"
 L["CONTRIBUTORS_QIRENZHIFU"] = "骑人知福-正直"
 L["CONTRIBUTORS_QIRENZHIFU_DESCRIPTION"] = "翻譯者 — 簡體中文"
 
--- Libraries
 L["LIBRARIES_HEREBEDRAGONS"] = "HereBeDragons"
 L["LIBRARIES_HEREBEDRAGONS_DESCRIPTION"] = "nevcairiel - https://www.curseforge.com/wow/addons/herebedragons"
 
--- Extensions
 L["GUIDE_PIN_ASSISTANT_REPLACEPROMPT"] = "您確定要替換當前的路徑點為 \"%s\"嗎？"
 L["GUIDE_PIN_DEFAULT_NAME"] = "嚮導圖釘"
 L["DUGI_WAYPOINT_DEFAULT_NAME"] = "Dugi 路徑點"
 
--- Supported Add-ons
 L["TOMTOM_REPLACEPROMPT"] = "您確定要替換當前的路徑點為TomTom路徑點 \"%s\"嗎？"
 L["MAPZEROTH_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Mapzeroth step \"%s\"?"
 L["RESTEDXP_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the RestedXP waypoint \"%s\"?"
 L["ZYGOR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Zygor waypoint \"%s\"?"
 L["POLESTAR_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Polestar waypoint \"%s\"?"
 L["DUGISGUIDEVIEWERZ_REPLACEPROMPT"] = "你想要替換你當前的路徑點為Dugi的路徑點\"%s\"嗎？"
-L["APR_REPLACEPROMPT"] = "您確定要替換當前的路徑點為APR路徑點 \"%s\"嗎？"
+L["APR_REPLACEPROMPT"] = "您確定要替換當前的路徑點為APR路徑點 \"%s\"嗎？"

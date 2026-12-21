@@ -6,7 +6,6 @@ local tinsert = table.insert
 
 local UIFont_CustomFont = env.modules:New("packages\\ui-font\\custom-font")
 
-
 local LibSharedMedia = nil
 
 local function GetLibSharedMedia()
@@ -16,19 +15,16 @@ local function GetLibSharedMedia()
     return LibSharedMedia ~= nil
 end
 
-
 local fonts = { names = {}, paths = {} }
 
 function UIFont_CustomFont.RefreshFontList()
     wipe(fonts.names)
     wipe(fonts.paths)
 
-    -- Always add the default game font first
     local gameFontPath = GameFontNormal:GetFont()
     tinsert(fonts.names, (env.L and env.L["FONT_GAME_DEFAULT"]) or "Game Font")
     tinsert(fonts.paths, gameFontPath)
 
-    -- Populate LibSharedMedia fonts
     if GetLibSharedMedia() then
         local lsmFonts = {}
         for name, path in pairs(LibSharedMedia:HashTable("font")) do
@@ -77,4 +73,4 @@ end
 function UIFont_CustomFont.GetFontInfoForIndex(index)
     if index < 1 or index > #fonts.names then return end
     return fonts.names[index], fonts.paths[index]
-end
+end

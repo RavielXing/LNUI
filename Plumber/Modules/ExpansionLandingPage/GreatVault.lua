@@ -3,17 +3,14 @@ local API = addon.API;
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 
-
 local C_WeeklyRewards = C_WeeklyRewards;
 local GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo;
 
 local GreatVaultFrame;
 
-
 local BUTTON_WIDTH, BUTTON_HEIGHT = 64, 32;
 local GAP_H = 2;
 local GAP_V = 8;
-
 
 local function ShowGreatVaultUI()
 	if API.CheckAndDisplayErrorIfInCombat() then
@@ -21,7 +18,6 @@ local function ShowGreatVaultUI()
 	end
 	WeeklyRewards_ShowUI();
 end
-
 
 local GreatVaultButtonMixin = {};
 do
@@ -48,7 +44,7 @@ do
 	local WORLD_MAX_LEVEL = addon.WeeklyRewardsConstant.GreatVaultWorldActivityMaxLevel;
 
 	local ActivityMaxLevels = {
-		-- [TEMPFIX] Hardcode Delves level because GetNextActivitiesIncrease return false
+
 		[196] = WORLD_MAX_LEVEL,
 		[197] = WORLD_MAX_LEVEL,
 		[198] = WORLD_MAX_LEVEL,
@@ -103,7 +99,6 @@ do
 	end
 end
 
-
 local function CreateButton(parent)
 	local f = CreateFrame("Button", nil, parent);
 	f:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT);
@@ -127,15 +122,12 @@ local function CreateButton(parent)
 	return f
 end
 
-
-
-
 local GreatVaultFrameMixin = {};
 do
 	local Layout = {
-		Enum.WeeklyRewardChestThresholdType.Raid,           --RAIDS
-		Enum.WeeklyRewardChestThresholdType.Activities,     --DUNGEONS
-		Enum.WeeklyRewardChestThresholdType.World,          --WORLD
+		Enum.WeeklyRewardChestThresholdType.Raid,
+		Enum.WeeklyRewardChestThresholdType.Activities,
+		Enum.WeeklyRewardChestThresholdType.World,
 	};
 
 	local DynamicEvents = {
@@ -178,8 +170,7 @@ do
 						end
 
 						if itemLink then
-							--itemLink is "" when the reward is not earned
-							--can be "[]" when the data isn't fully loaded
+
 							itemLevel = GetDetailedItemLevelInfo(itemLink);
 						end
 
@@ -198,7 +189,7 @@ do
 							button.progressDelta = progressDelta;
 						end
 					else
-						--No activityInfo. It shouldn't have reached here.
+
 						button:SetLockedState();
 						button.Text:SetText("0/0");
 						button.progressDelta = 0;
@@ -279,7 +270,6 @@ do
 	end
 end
 
-
 function LandingPageUtil.CreateGreatVaultFrame(parent)
 	C_AddOns.LoadAddOn("Blizzard_WeeklyRewards");
 	local BlizzardMixin = WeeklyRewardsActivityMixin;
@@ -319,7 +309,7 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
 			API.DisplayDelvesGreatVaultTooltip(self, tooltip, self.col, self.info.level, self.info.id, self.progressDelta);
 			if API.AddGreatVaultWorldProgressToTooltip(tooltip, self.info.threshold) then
-				--Use new Blizzard API instead of our local AddRecentDelvesRecordsToTooltip()
+
 				tooltip:Show();
 			end
 		else
@@ -372,8 +362,6 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	Highlight.Texture:SetTexCoord(700/1024, 828/1024, 176/1024, 240/1024);
 	Highlight.Texture:SetBlendMode("ADD");
 
-
-	--Notify player of unclaimed chest
 	local ClaimChestAlert = CreateFrame("Button", nil, f);
 	f.ClaimChestAlert = ClaimChestAlert;
 	ClaimChestAlert:Hide();
@@ -396,7 +384,6 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	r:SetDuration(4);
 	ag:SetLooping("REPEAT");
 	ClaimChestAlert.AnimSwirl = ag;
-
 
 	local AlertText = ClaimChestAlert:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	ClaimChestAlert.AlertText = AlertText;
@@ -424,4 +411,4 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	end);
 
 	return f, height
-end
+end

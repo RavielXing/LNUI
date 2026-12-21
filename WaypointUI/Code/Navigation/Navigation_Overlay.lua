@@ -17,7 +17,6 @@ local InCombatLockdown = InCombatLockdown
 local type = type
 local tonumber = tonumber
 
-
 local function GetItemData(itemID)
     if not itemID then return nil, nil end
 
@@ -32,8 +31,7 @@ local function GetItemData(itemID)
     return itemTexture, itemRarity
 end
 
-
-do --WUINavigationOverlayFrame
+do
     local NavigationOverlayFrameMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function NavigationOverlayFrameMixin:OnLoad()
@@ -225,7 +223,6 @@ do --WUINavigationOverlayFrame
         end)
     end
 
-
     local name = "WUINavigationOverlayFrame"
     local id = "WUINavigationOverlayFrame"
 
@@ -296,4 +293,4 @@ do --WUINavigationOverlayFrame
 
     Mixin(WUINavigationOverlayFrame, NavigationOverlayFrameMixin)
     WUINavigationOverlayFrame:OnLoad()
-end
+end

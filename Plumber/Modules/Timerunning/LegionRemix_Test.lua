@@ -1,6 +1,3 @@
--- Pseudo Data Provider and Event Trigger
-
-
 local _, addon = ...
 local RemixAPI = addon.RemixAPI
 if not RemixAPI then return end;
@@ -10,9 +7,8 @@ local type = type;
 local DataProvider = RemixAPI.DataProvider;
 local CommitUtil = RemixAPI.CommitUtil;
 
-
 local TraitNodeXEntryDB = {
-	--nodeID = entryID or {entryID1, entryID2}
+
 	[108102] = 133485,
 	[108103] = {133486, 133508},
 	[108104] = {133487, 135715},
@@ -120,7 +116,7 @@ local TraitNodeXEntryDB = {
 };
 
 local TraitNodeEntryDB = {
-	--[entryID] = {definitionID, maxRanks, entryType}
+
 	[133485] = {138271, 3, 2},
 	[133486] = {138272, 1, 2},
 	[133487] = {138273, 3, 2},
@@ -230,7 +226,7 @@ local TraitNodeEntryDB = {
 };
 
 local NextNodeDB = {
-	--[leftNodeID] = rightNodeID,
+
 	[109264] = 109272,
 	[109268] = 109264,
 	[109269] = 109268,
@@ -430,23 +426,23 @@ local TrackNodes = {
 };
 
 local ItemXEntry = {
-	--[itemID] = entryID
-	[246195] = 135715,  --Brewing
-	[246191] = 133493,  --Highmountain
-	[246196] = 135326,  --Lights
-	[246192] = 133489,  --Caw
-	[246194] = 133487,  --Surger
-	[246193] = 133490,  --Temp Ret
-	[246190] = 134248,  --Malice
-	[245996] = 133485,  --Volatile
 
-	[245998] = 133486,  --Aegis
-	[246197] = 133508,  --Ward
+	[246195] = 135715,
+	[246191] = 133493,
+	[246196] = 135326,
+	[246192] = 133489,
+	[246194] = 133487,
+	[246193] = 133490,
+	[246190] = 134248,
+	[245996] = 133485,
+
+	[245998] = 133486,
+	[246197] = 133508,
 	[246202] = 135715,
 	[246200] = 133493,
-	[246198] = 133488,  --Scars
+	[246198] = 133488,
 	[246201] = 133490,
-	[245997] = 133491,  --Terror
+	[245997] = 133491,
 	[246199] = 133485,
 
 	[246204] = 133486,
@@ -458,13 +454,10 @@ local ItemXEntry = {
 	[246000] = 133491,
 	[245999] = 134248,
 
-	--Test
-	--[230633] = 133486,
-	--[242397] = 133488,
 };
 
 local ItemXIcon = {
-	--[itemID] = icon
+
 	[246200] = 1322283,
 	[246204] = 4638528,
 	[246208] = 236415,
@@ -490,68 +483,27 @@ local ItemXIcon = {
 	[246192] = 136126,
 	[246196] = 5764906,
 
-	--Test
 	[230633] = 4638528,
 	[242397] = 236415,
 };
 
---[[
-do  --For debug on Retail
-	local debugNodeID = 93179;
-	local debugEntryID = 115462;
-	NextNodeDB[debugNodeID] = debugNodeID;
-	TraitNodeXEntryDB[debugNodeID] = debugEntryID;
-	TraitNodeEntryDB[debugEntryID] = {120474, 3, 2};
-
-	local tbl = {};
-	for i = 1, #TrackNodes do
-		tbl[i] = {};
-		for j = 1, #TrackNodes[i] do
-			tbl[i][j] = debugNodeID;
-		end
-	end
-	TrackNodes = tbl;
-
-	local tbl = {};
-	for i = 1, #DataProvider.ArtifactTracks do
-		tbl[i] = {};
-		for j = 1, #DataProvider.ArtifactTracks[i] do
-			tbl[i][j] = debugNodeID;
-		end
-	end
-	DataProvider.ArtifactTracks = tbl;
-end
---]]
-
 function DataProvider:GetNodeEntryID(nodeID)
 	return TraitNodeXEntryDB[nodeID]
 end
-
 
 function DataProvider:LocalGetNodeInfo(nodeID)
 	local v = TraitNodeXEntryDB[nodeID];
 	local info = {};
 	info.ID = nodeID;
 	if type(v) == "number" then
-		info.type = 0;  --Enum.TraitNodeType.Single
+		info.type = 0;
 		info.entryID = v;
 	else
-		info.type = 2;  --Enum.TraitNodeType.Selection
+		info.type = 2;
 		info.entryIDs = v;
 	end
 	return info
 end
-
---[[
-function DataProvider:GetEntryInfo(entryID)
-	local v = TraitNodeEntryDB[entryID]
-	return {
-		definitionID = v[1],
-		maxRanks = v[2],
-		type = v[3],
-	};
-end
---]]
 
 function DataProvider:GetRightNodeInfo(leftNodeID)
 	local nodeID = NextNodeDB[leftNodeID]
@@ -560,46 +512,9 @@ function DataProvider:GetRightNodeInfo(leftNodeID)
 	end
 end
 
---[[
-function DataProvider:IsNodeActive(nodeID)
-	if not self.activeNodeIDs then
-		self.activeNodeIDs = {};
-		local threshold = 20;
-		for trackIndex, nodeIDs in ipairs(TrackNodes) do
-			for i, _nodeID in ipairs(nodeIDs) do
-				if i <= threshold then
-					self.activeNodeIDs[_nodeID] = true;
-				end
-			end
-		end
-	end
-	return self.activeNodeIDs[nodeID]
-end
---]]
-
 function DataProvider:GetItemTraitEntry(itemID)
 	return ItemXEntry[itemID]
 end
-
---[[
-function DataProvider:GetItemTraitTexture(itemID)
-	local entryID = ItemXEntry[itemID];
-	if not entryID then return end;
-
-	if not self.itemTraitTextures then
-		self.itemTraitTextures = {};
-	end
-
-	if not self.itemTraitTextures[itemID] then
-		local definitionID = TraitNodeEntryDB[entryID][1];
-		local spellID = C_Traits.GetDefinitionInfo(definitionID).spellID;
-		local iconID, originalIconID = C_Spell.GetSpellTexture(spellID);
-		self.itemTraitTextures[itemID] = originalIconID or iconID;
-	end
-
-	return self.itemTraitTextures[itemID]
-end
---]]
 
 function DataProvider:GetItemTraitTexture(itemID)
 	return ItemXIcon[itemID]
@@ -619,42 +534,4 @@ function DataProvider:GetNodeArtifactTrack(nodeID)
 		end
 	end
 	return self.NodeIDXTrack[nodeID]
-end
-
-
---[[
-function CommitUtil:TryPurchaseArtifactTrack(index)
-	local function OnUpdate(self, elapsed)
-		self.t = self.t + elapsed;
-		if self.t > 1 then
-			self.t = nil;
-			self:SetScript("OnUpdate", nil);
-			DataProvider.artifactTrackIndex = index;
-			local success = true;
-			addon.CallbackRegistry:Trigger("LegionRemix.CommitFinished", success);
-		end
-	end
-	self.t = 0;
-	self:SetScript("OnUpdate", OnUpdate);
-end
-
-function CommitUtil:IsCommitingInProcess()
-	return self.t ~= nil
-end
---]]
-
-
---[[
-function YeetItemTraitIcons()
-	if not PlumberDevData.ItemTraitIcons then
-		PlumberDevData.ItemTraitIcons = {};
-	end
-
-	for itemID, entryID in pairs(ItemXEntry) do
-		local definitionID = TraitNodeEntryDB[entryID][1];
-		local spellID = C_Traits.GetDefinitionInfo(definitionID).spellID;
-		local iconID, originalIconID = C_Spell.GetSpellTexture(spellID);
-		PlumberDevData.ItemTraitIcons[itemID] = originalIconID or iconID;
-	end
-end
---]]
+end

@@ -1,4 +1,3 @@
--- PartyKeystoneFrame.lua
 -- 浏览页刷新按钮左边的“队友钥石”按钮：悬停出GameTooltip，左键发自己的钥匙，右键同步队友。
 -- 数据全由PartyKeystone给，这里只管显示；别的钥石插件的框一概不碰。
 BuildEnv(...)
@@ -21,7 +20,10 @@ function PartyKeystoneFrame:OnInitialize()
     local button = UI:CreatePressButton(BrowsePanel)
     do
         button:SetSize(83, 31)
-        button:SetPoint('RIGHT', BrowsePanel.RefreshButton, 'LEFT', 0, 0)
+        -- 从左到右：队友钥石、大秘境、通用过滤、刷新；大秘境按钮稍后才建，先挂通用过滤左侧兜底，
+        -- CreateSeasonFilterButton里建好大秘境按钮后会再把自己锚到它左边。
+        local anchor = BrowsePanel.SeasonFilterButton or BrowsePanel.AdvButton
+        button:SetPoint('RIGHT', anchor, 'LEFT', 0, 0)
         button:SetText(L['队友钥石'])
         button:SetNormalFontObject('GameFontNormal')
         button:SetHighlightFontObject('GameFontHighlight')

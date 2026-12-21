@@ -1,14 +1,11 @@
 local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
----@type PixelPerfectFuncs
+
 local P = Cell.pixelPerfectFuncs
 
 local battleResMover
 
--------------------------------------------------
--- battle res
--------------------------------------------------
 local battleResFrame = CreateFrame("Frame", "CellBattleResFrame", Cell.frames.mainFrame, "BackdropTemplate")
 Cell.frames.battleResFrame = battleResFrame
 battleResFrame:SetFrameLevel(5)
@@ -16,12 +13,8 @@ P.Size(battleResFrame, 80, 20)
 battleResFrame:Hide()
 Cell.StylizeFrame(battleResFrame, {0.1, 0.1, 0.1, 0.7}, {0, 0, 0, 0.5})
 
---------------------------------------------------
--- animation
---------------------------------------------------
 local point, relativePoint, onShow, onHide
--- fix from MiliUI: what it stands on -- Cell's menu, or the compact pets when they are docked
--- beside the menu (PetFrame.lua). The pet header sizes itself, so this follows in combat too.
+
 local anchorTo = CellAnchorFrame
 local loaded = false
 
@@ -87,24 +80,14 @@ function battleResFrame:OnMenuHide()
     end
 end
 
---------------------------------------------------
--- bar
---------------------------------------------------
 local bar = Cell.CreateStatusBar("CellBattleResBar", battleResFrame, 10, 4, 100, false, nil, false, "Interface\\AddOns\\Cell\\Media\\statusbar", Cell.GetAccentColorTable())
 bar:SetPoint("BOTTOMLEFT")
 bar:SetPoint("BOTTOMRIGHT")
--- P.Point(bar, "BOTTOMLEFT", battleResFrame, "BOTTOMLEFT", 1, 1)
--- P.Point(bar, "BOTTOMRIGHT", battleResFrame, "BOTTOMRIGHT", -1, 1)
--- bar:SetMinMaxValues(0, 100)
--- bar:SetValue(50)
 
---------------------------------------------------
--- texts
---------------------------------------------------
 local title = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 local stack = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 local rTime = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
-local dummy = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET") -- used for updating width of battleResFrame
+local dummy = battleResFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET") 
 dummy:Hide()
 
 title:SetFont(title:GetFont(), 13, "")
@@ -120,7 +103,6 @@ P.Point(title, "BOTTOMLEFT", bar, "TOPLEFT", 2, 1)
 stack:SetPoint("LEFT", title, "RIGHT")
 rTime:SetPoint("LEFT", stack, "RIGHT")
 P.Point(dummy, "BOTTOMLEFT", bar, "TOPLEFT", 2, 1)
--- dummy:SetPoint("BOTTOMLEFT", bar, "TOPLEFT", 0, 22)
 
 title:SetTextColor(0.66, 0.66, 0.66)
 rTime:SetTextColor(0.66, 0.66, 0.66)
@@ -141,9 +123,6 @@ battleResFrame:SetScript("OnHide", function()
     rTime:SetText("")
 end)
 
---------------------------------------------------
--- Update
---------------------------------------------------
 local GetSpellCharges = C_Spell.GetSpellCharges
 local function GetBRInfo()
     local info = GetSpellCharges(20484)
@@ -158,11 +137,9 @@ battleResFrame.onUpdate = function(self, elapsed)
     if battleResFrame.elapsed >= 0.25 then
         battleResFrame.elapsed = 0
 
-        -- Upon engaging a boss, all combat resurrection spells will have their cooldowns reset and begin with 1 charge.
-        -- Charges will accumulate at a rate of 1 per (90/RaidSize) minutes.
         local charges, started, duration = GetBRInfo()
         if not charges then
-            -- hide out of encounter
+
             battleResFrame:Hide()
             battleResFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
             return
@@ -200,14 +177,14 @@ function battleResFrame:PLAYER_ENTERING_WORLD()
 
     local _, instanceType, difficulty = GetInstanceInfo()
 
-    if instanceType == "raid" then -- raid
+    if instanceType == "raid" then 
         if IsEncounterInProgress() then --如果 上线时/重载界面后 已在boss战中
             battleResFrame:Show()
         else
             battleResFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
         end
 
-    elseif difficulty == 8 then -- challenge mode
+    elseif difficulty == 8 then
         battleResFrame:Show()
     end
 end
@@ -220,14 +197,11 @@ battleResFrame:SetScript("OnEvent", function(self, event, ...)
     battleResFrame[event](self, ...)
 end)
 
--------------------------------------------------
--- mover
--------------------------------------------------
 battleResMover = CreateFrame("Frame", nil, Cell.frames.mainFrame, "BackdropTemplate")
 P.Size(battleResMover, 80, 40)
 Cell.StylizeFrame(battleResMover, {0, 1, 0, 0.4}, {0, 0, 0, 0})
 battleResMover:SetClampedToScreen(true)
--- battleResMover:SetClampRectInsets(0, 0, -20, 0)
+
 battleResMover:SetFrameLevel(1)
 battleResMover:SetMovable(true)
 battleResMover:EnableMouse(true)
@@ -282,9 +256,6 @@ local function ShowMover(show)
 end
 Cell.RegisterCallback("ShowMover", "BattleResTimer_ShowMover", ShowMover)
 
---------------------------------------------------
--- position
---------------------------------------------------
 local function UpdatePosition()
     if CellDB["tools"]["battleResTimer"][2] then return end
     loaded = true
@@ -313,7 +284,7 @@ local function UpdatePosition()
     anchorTo = pets or CellAnchorFrame
     if pets then
         onShow = strfind(anchor, "^TOP") and 4 or -4
-        onHide = onShow -- nothing to slide over: the menu is on the other side of the pets
+        onHide = onShow
         battleResFrame:SetPoint(point, anchorTo, relativePoint, 0, onShow)
         return
     end
@@ -329,9 +300,6 @@ local function UpdatePosition()
     end
 end
 
---------------------------------------------------
--- callbacks
---------------------------------------------------
 local function UpdateTools(which)
     if not which or which == "battleResTimer" then
         if CellDB["tools"]["battleResTimer"][1] then

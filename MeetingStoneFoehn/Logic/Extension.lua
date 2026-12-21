@@ -1,16 +1,15 @@
 BuildEnv(...)
 
 -- 给依赖本插件的扩展插件用的门面：Addon.Extension。扩展插件拿法：
---   local host = LibStub('AceAddon-3.0'):GetAddon('MeetingStone', true)
---   local ext = host and host.Extension
+
 -- 只有这张表是对外契约，扩展插件不碰MainPanel、SettingPanel、Profile这些内部对象。
 -- apiVersion是整数。开发期接口未定版，统一保持1；正式发版冻结后，新增方法才加1，已有方法不删、不改语义。
 -- 开发期新增的方法和消息也属于1，扩展插件用方法存在性/消息注册结果判断，别拿apiVersion当能力清单。
 -- 校验不过的一律返回false和原因（英文短语，给扩展插件打日志用），不error。
 -- 例外：角色链接（GetArmoryUrl、GetWclUrl）拼不出来返回nil和给玩家看的原因（已本地化），扩展插件直接拿去显示。
---
+
 -- 本文件加载时只建表：不建框、不注册事件、不建计时器。没装扩展插件时，本插件的页签、设置、存档都跟没有这个文件一样。
---
+
 -- 扩展插件可以用的FoehnUI（LibStub('FoehnUI-1.0')）：CheckBox、Dropdown、Tooltip、PressButton（UI:CreatePressButton）、
 -- UI:CallMessageDialog、UI:CallInputDialog(文字, 回调, 键, 默认值, 最大长度)、UI:ToggleMenu、UI:IsSizing、UI:DeferUntilSized。用之前先查UI.classes[类名]，没有就退回暴雪模板。
 -- 名单外的类本插件改动时不保兼容。

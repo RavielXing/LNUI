@@ -90,10 +90,6 @@ function EL:UpdateBags(bags)
 	local GetContainerItemID = C_Container.GetContainerItemID;
 	local GetItemInfoInstant = C_Item.GetItemInfoInstant;
 
-	--Conundrum:
-	--GetContainerItemQuestInfo returns table - increase RAM usage
-	--Alternatively we use GetItemInfoInstant(itemID) to find QuestItem
-
 	local _, itemID, classID, subclassID, info;
 
 	for _, bagIndex in ipairs(bags) do
@@ -178,39 +174,13 @@ function EL:DisplayQuest(questID)
 	end
 
 	if tooltipText and IsWarbandCompleted(questID) then
-		--QUEST_REWARD_CONTEXT_FONT_COLOR   --350000
+
 		tooltipText = tooltipText .. "\n\n".."|cff88aaff"..ACCOUNT_COMPLETED_QUEST_NOTICE.."|r";
 	end
 
 	if not questName then
 		C_QuestLog.RequestLoadQuestByID(questID);
 	end
-
-	--[[
-	if questLogIndex then
-		--On quest
-		local numObjectives = GetNumQuestLeaderBoards(questLogIndex);
-		if numObjectives > 0 then
-			local str;
-			local text, objectiveType, finished;
-			local n = 0;
-			for i = 1, numObjectives do
-				text, objectiveType, finished = GetQuestLogLeaderBoard(i, questLogIndex);
-				if text then
-					if str then
-						str = str.."\n".."- "..text;
-					else
-						str = "- "..text;
-					end
-				end
-			end
-			--print(str);
-		end
-	else
-		--Not on quest
-
-	end
-	--]]
 
 	if StaticPopupUtil:ShowSimpleTooltip(POPUP_WHICH, questName, tooltipText, "BOTTOM") then
 		StaticPopupUtil:AddTooltipInfoCallback(dataInstanceID, function()
@@ -242,7 +212,6 @@ do
 		end
 	end
 
-
 	local moduleData = {
 		name = L["ModuleName QuestItemDestroyAlert"],
 		dbKey = "QuestItemDestroyAlert",
@@ -255,4 +224,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

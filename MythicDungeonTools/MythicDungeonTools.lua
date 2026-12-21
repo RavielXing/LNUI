@@ -1,4 +1,3 @@
--- Made by Nnoggie, 2017-2025
 local _, MDT = ...
 local L = MDT.L
 
@@ -8,7 +7,6 @@ _G["BINDING_NAME_CLICK MDTFocusMarkerButton:LeftButton"] = L["MDT Set Focus Macr
 
 local db
 
----@param shouldWarn boolean|nil
 function MDT:IsInRestrictedEnvironment(shouldWarn)
   if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
     if shouldWarn then
@@ -19,19 +17,12 @@ function MDT:IsInRestrictedEnvironment(shouldWarn)
   return false
 end
 
--- close.tga is MethodInternal's CloseCross, copied as is; the other icons are drawn to match it.
 local ICON_FILES = { close = "close.tga" }
 
----@param name string icon name under Textures\Icons
----@return string
 function MDT:GetIconPath(name)
   return "Interface\\AddOns\\MythicDungeonTools\\Textures\\Icons\\"..(ICON_FILES[name] or name..".png")
 end
 
----Opens a kit context menu at the cursor. Every right-click menu in MDT goes through here so the restricted check runs once.
----@param owner table?
----@param items MDT.UI.MenuItem[]|fun(): MDT.UI.MenuItem[]
----@return MDT.UI.Control?
 function MDT:CreateContextMenu(owner, items)
   if self:IsInRestrictedEnvironment(true) then return end
   return MDT.UI.Menu.OpenContext(items, owner)
@@ -41,7 +32,7 @@ function MDT:InitializeRuntime()
   db = MDT:InitializeSavedVariables()
   if not db then return end
   db.uiScale = MDT.UI.SetUserScale(db.uiScale)
-  -- Release packages omit Developer/. Keep its saved edits, but use normal UI/data.
+
   if not MDT.CreateDevPanel then db.devMode = false end
   MDT:InitializeFadeFrame()
   return db
@@ -78,7 +69,7 @@ MDT.dungeonEnemies = {}
 MDT.mapPOIs = {}
 MDT.dungeonSubLevels = {}
 MDT.dungeonList = {
-  -- these were for the old dropdown menu, need to fix this at some point
+
   [14] = "-",
   [27] = "-",
   [28] = "-",
@@ -96,7 +87,6 @@ function MDT:GetDungeonSublevels()
   return MDT.dungeonSubLevels
 end
 
----FormatEnemyForces
 function MDT:FormatEnemyForces(forces, forcesmax, progressbar)
   if not forcesmax then
     forcesmax = MDT.dungeonTotalCount[db.currentDungeonIdx].normal
@@ -114,7 +104,7 @@ do
   local fortMult = 1.2
   local tyrMult = 1.25
   local scalingNormal = 1.07
-  local scalingExtra = 1.1 -- Xalatath's Guile
+  local scalingExtra = 1.1
   local extraScalingLevel = 11
 
   local getFortTyrMult = function(level, boss, fortified, tyrannical, ignoreFortified)
@@ -128,11 +118,11 @@ do
 
   local function getScaling(mult, level)
     local scaling = mult * (scalingNormal ^ math.min(level - 1, extraScalingLevel - 2)) * (scalingExtra ^ math.max(0, level - extraScalingLevel + 1))
-    return round(scaling, 2) --not sure if this additional rounding is needed, but it was in the original code
+    return round(scaling, 2)
   end
 
   function MDT:CalculateEnemyHealth(boss, baseHealth, level, ignoreFortified)
-    local fortified = true --fort and tyr are always present in 10 and above, we don't really care for lower levels
+    local fortified = true
     local tyrannical = true
     local mult = 1
 
@@ -149,7 +139,7 @@ function MDT:FormatEnemyHealth(amount)
   if not amount then return "" end
 
   if self:GetLocaleIndex() == 9 then
-    -- KR
+
     if amount >= 1e16 then
       return string.format("%.3f경", amount / 1e16)
     elseif amount >= 1e12 then
@@ -209,8 +199,7 @@ function MDT:HexToRGB(rgb)
   end
 end
 
----Checks if the players is in a group/raid and returns the type
 function MDT:IsPlayerInGroup()
   local inGroup = (UnitInRaid("player") and "RAID") or (IsInGroup() and "PARTY")
   return inGroup
-end
+end

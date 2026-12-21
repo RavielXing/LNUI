@@ -5,91 +5,46 @@ local Theme, Fonts, Selection = UI.Theme, UI.Fonts, UI.Selection
 local Layout, Model = MDT.PullLabelLayout, MDT.SidebarModel
 local max, pairs, ipairs, unpack = math.max, pairs, ipairs, unpack
 
--- Every pull on the map has a label: its number on a swatch of its color, and the running forces total up to it. The
--- labels place themselves around the enemies (MDT.PullLabelLayout) each time the outlines redraw; on April 1st a label
--- placed anew walks the spiral its search took to its spot. Hovering a label shows the pull's card and lights up its
--- outline, a click selects the pull, a right-click opens the pull menu and dragging it onto another pull merges the two.
-
--- Labels are the same size on every map, as the maps are, and grow with the map's scale and zoom like the enemies.
--- Enemy sizes differ a lot between dungeons, so they make a poor yardstick. Sizes below are fractions of the label's
--- height.
----Label height in map units at map scale 1 and label size 1 (100% on the dev mode size slider).
 local HEIGHT = 12
----The pull number leads; the running total beside it is smaller.
+
 local NUMBER_FONT, TOTAL_FONT = 0.72, 0.52
----Room beside the number, and around the total; a little more on the right, where the pill rounds off.
+
 local NUMBER_PAD = 0.15
 local TOTAL_PAD_LEFT, TOTAL_PAD_RIGHT = 0.15, 0.2
----A text line is centered with room for descenders, which digits lack, so they sit high; this share of the font size
----moves them down to the middle (measured in game).
+
 local TEXT_DROP = 0.075
----The pull color edge around the total.
+
 local EDGE = 0.07
 local LEADER_THICKNESS = 0.09
----Free space the layout keeps around each label.
+
 local LABEL_PAD = 0.12
 local CIRCLE = "Interface\\AddOns\\MythicDungeonTools\\Textures\\Circle_White"
----An enemy portrait's radius on the map per unit of the enemy's scale (texture_Background in DungeonEnemies.lua).
+
 local PORTRAIT_RADIUS = 10
 local LABEL_LEVEL, RAISED_LEVEL = 100, 105
----On April 1st a label the search just placed walks the spiral it searched, from its pull's area center to its spot,
----over this long.
+
 local WALK_SECONDS = 2
 
 local CARD_WIDTH = 250
 local UNKNOWN_SPELL_ICON = 134400
----Gap between a label and its card.
+
 local CARD_OFFSET = 8
 local CARD_PAD_X, CARD_PAD_Y = "md", "sm"
 
----@class MDT.PullLabel : Button
----@field pullIdx integer
----@field item MDT.SidebarPullItem
----@field pull table the pull's data in the route
----@field placement MDT.PullLabelPlacement?
----@field number FontString
----@field total FontString
----@field edgeLeft Texture the pill in the pull's color: a round end at each side and the middle between them
----@field edgeMiddle Texture
----@field edgeRight Texture
----@field fillMiddle Texture the dark part behind the total, its right end round
----@field fillRight Texture
----@field leader Line
----@field outline number[][]? the outline the label was placed for
----@field outlineKey string? the outline the label was placed for; another outline places it anew
----@field dragPull table? the pull being dragged, found again by identity at the drop
----@field dropPull table? the pull the drag would merge into
----@field dragEndedAt number? GetTime() of the last drag's end, so its mouse up is no click
----@field bright boolean? shown at full color: the current pull, or lit up
----@field placedHeight number? the height the label was placed at; another height places it anew
----@field walk MDT.PullLabelWalk? the label's walk along its search's spiral, while it walks
-
----@class MDT.PullLabelWalk
----@field path number[] x1, y1, x2, y2, ... from the area center to the spot
----@field lengths number[] the distance along the path at each of its points
----@field elapsed number
----@field segment integer the path segment the label was last on
-
----Shown labels by pull index, and hidden ones kept for reuse.
----@type table<integer, MDT.PullLabel>, MDT.PullLabel[]
 local labels, spareLabels = {}, {}
----Pulls lit up besides the current one: hovered, here or in the sidebar, or part of a drag.
+
 local lit = {}
----The outlines the labels were placed by, from PullOutlines.
+
 local outlines = {}
----@type MDT.PullLabel?
+
 local dragging, hovered
 local card
 
----Frames on the map the labels keep clear of besides the enemies: points of interest and notes.
 local OBSTACLE_POOLS = { "MapLinkPinTemplate", "DeathReleasePinTemplate", "VignettePinTemplate", "QuestPinTemplate" }
 
----Colors a label bright, or faded towards the background.
----@param label MDT.PullLabel
----@param bright boolean
 local function tone(label, bright)
   label.bright = bright
-  -- Faded like the pull's outline (MDT:PullTone); opaque, so its overlapping parts do not show through each other.
+
   local color = label.item.color
   local r, g, b = MDT:PullTone(color[1], color[2], color[3], bright)
   for _, part in ipairs({ label.edgeLeft, label.edgeRight }) do part:SetVertexColor(r, g, b, 1) end
@@ -121,23 +76,17 @@ local function ensureCard()
   return card
 end
 
----Spell icons in the card are this tall, and a spell shows at most this many of them, one per enemy casting it.
 local SPELL_ICON_SIZE = 20
 local MAX_CASTER_ICONS = 8
----Caster portraits in the card are this big; enemies without a creature display show this one, as on the map.
+
 local CASTER_PORTRAIT_SIZE = 30
 local DEFAULT_DISPLAY_ID = 39490
 local PORTRAIT_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
----A spell name beside its icons needs at least this much room; with less it goes on the line below them.
 local MIN_SPELL_NAME_WIDTH = 70
----Room the name leaves at the end of its line. The line's width is rounded to whole screen pixels, depending on where
----the card opens; a name filling the line exactly would then not fit beside its icons and drop below them.
+
 local SPELL_NAME_SLACK = 2
 
----Width of text in the card's heading font.
----@param text string
----@return number
 local function headingWidth(text)
   if not card.measure then
     card.measure = card:CreateFontString(nil, "ARTWORK")
@@ -148,15 +97,9 @@ local function headingWidth(text)
   return card.measure:GetUnboundedStringWidth()
 end
 
----A spell to interrupt on a line of its own: its icon once per enemy casting it, then its name. Icons that do not fit
----the line wrap onto the next. The name wraps in the room left beside the icons, or goes below them when that is short.
----@param parent MDT.UI.Control
----@param spellId integer
----@param count integer
----@param width number the line's width
 local function spellChip(parent, spellId, count, width)
   if not C_Spell.IsSpellDataCached(spellId) then C_Spell.RequestLoadSpellData(spellId) end
-  -- Spells that only exist on beta or PTR have no info on live.
+
   local info = C_Spell.GetSpellInfo(spellId)
   local icon = info and C_Spell.GetSpellTexture(spellId) or UNKNOWN_SPELL_ICON
   local chip = UI.Row(parent, { gap = "xs", valign = "center", wrap = true })
@@ -174,37 +117,28 @@ local function spellChip(parent, spellId, count, width)
     UI.Text(chip, { id = "more", text = more, font = "heading", color = "text.secondary", wrap = false })
     used = used + headingWidth(more) + gap
   end
-  -- Icons fill the line from the left; the name gets what is left of the line they end on.
+
   local left = width - used % (width + gap)
   UI.Text(chip, { id = "spellName", text = info and info.name or tostring(spellId), font = "heading",
     width = (left >= MIN_SPELL_NAME_WIDTH and left or width) - SPELL_NAME_SLACK })
 end
 
----One caster: a place for its portrait, and beside it its name and the spells to interrupt it on.
----@param parent MDT.UI.Control
----@param id string
----@param caster MDT.PullCaster
----@param width number
----@return MDT.UI.Control portrait the place the caster's portrait goes
 local function casterBlock(parent, id, caster, width)
   local row = UI.Row(parent, { id = id, gap = "sm", valign = "start" })
   local portrait = UI.Stack(row, { id = "portrait", width = CASTER_PORTRAIT_SIZE, height = CASTER_PORTRAIT_SIZE, autoHeight = false })
   local columnWidth = width - CASTER_PORTRAIT_SIZE - Theme.Space("sm")
   local column = UI.Stack(row, { id = "column", gap = "xs", width = columnWidth })
-  -- Numbered like the enemy info card: High Evolutionist #3.
+
   local name = L[caster.name]
   if caster.cloneIdx then name = name.." #"..caster.cloneIdx end
   if caster.count > 1 then name = name.." "..UI.Color.Escape(Theme.Rgba("text.muted"), "x"..caster.count) end
   UI.Text(column, { id = "name", text = name, font = "heading", width = columnWidth })
   local spells = UI.Stack(column, { id = "spells", gap = "xs" })
-  -- A shared entry has one spell, shown once per enemy; an enemy with several shows each once.
+
   for _, spellId in ipairs(caster.spellIds) do spellChip(spells, spellId, #caster.spellIds == 1 and caster.count or 1, columnWidth) end
   return portrait
 end
 
----Puts the casters' portraits on their places in the card, in the ring they wear on the map.
----@param places MDT.UI.Control[]
----@param casters MDT.PullCaster[]
 local function showCasterPortraits(places, casters)
   card.portraits = card.portraits or {}
   for i, place in ipairs(places) do
@@ -240,12 +174,8 @@ local function showCasterPortraits(places, casters)
   end
 end
 
----Heads the spells to interrupt, as on the enemy card.
 local INTERRUPT_ATLAS, INTERRUPT_ICON_SIZE = "icons_16x16_interrupt", 13
 
----The pull's card: its forces, running total and health, and its enemies that cast spells to interrupt.
----@param item MDT.SidebarPullItem
----@param pull table
 local function fillCard(item, pull)
   local casters = Model.PullCasters(pull, MDT.dungeonEnemies[MDT:GetDB().currentDungeonIdx] or {})
   local places = {}
@@ -256,10 +186,10 @@ local function fillCard(item, pull)
   content:Batch(function()
     UI.Text(content, { id = "title", text = UI.Color.Escape(item.color, string.format(L["Pull %d"], item.index)), font = "title" })
     local stats = UI.Stack(content, { id = "stats", gap = 0 })
-    -- The pull's forces, then the running total: "Forces: 70 (9.48%) / 596 (80.76%)".
+
     local forces = MDT:FormatEnemyForces(item.forces, nil, false).." / "..MDT:FormatEnemyForces(item.cumulative, nil, false)
     UI.Text(stats, { id = "forces", text = L["Forces"]..": "..forces, font = "heading", color = "text.secondary" })
-    -- The pull's efficiency score follows, colored like an enemy's on its card: forces against health, as one enemy.
+
     local health = string.format(L["%s HP"], MDT:FormatEnemyHealth(item.health))
     if item.baseHealth > 0 then
       health = health.." · "..L["Efficiency Score"]..": "..MDT:GetEfficiencyScoreString(item.forces, item.baseHealth)
@@ -272,25 +202,21 @@ local function fillCard(item, pull)
       for i, caster in ipairs(casters) do places[i] = casterBlock(spells, "caster"..i, caster, contentWidth) end
     end
   end)
-  -- The portraits are the card's own textures; they sit on the places the layout just made.
+
   showCasterPortraits(places, casters)
 end
 
----Where the card may open around its label, in order of preference: card point, label point, and offset directions.
 local CARD_SPOTS = {
   { "TOPLEFT", "BOTTOMRIGHT", 1, 0 }, { "BOTTOMLEFT", "TOPRIGHT", 1, 0 },
   { "TOPRIGHT", "BOTTOMLEFT", -1, 0 }, { "BOTTOMRIGHT", "TOPLEFT", -1, 0 },
   { "LEFT", "RIGHT", 1, 0 }, { "RIGHT", "LEFT", -1, 0 },
   { "TOP", "BOTTOM", 0, -1 }, { "BOTTOM", "TOP", 0, 1 },
 }
----What covering things costs a spot, per square pixel: leaving the window, the pull's enemies, the pull's outline.
+
 local COVER_WINDOW, COVER_ENEMY, COVER_OUTLINE = 10, 3, 0.3
----Points across the card, per side, sampled to see how much of the pull's outline it covers.
+
 local OUTLINE_SAMPLES = 5
 
----The pull's enemies on the map as screen circles {x, y, radius}.
----@param pull table
----@return number[][]
 local function pullEnemyCircles(pull)
   local circles = {}
   for _, blip in pairs(MDT:GetDungeonEnemyBlips()) do
@@ -308,7 +234,6 @@ local function overlap(l1, r1, b1, t1, l2, r2, b2, t2)
   return max(0, math.min(r1, r2) - max(l1, l2)) * max(0, math.min(t1, t2) - max(b1, b2))
 end
 
----What a card at a screen rect costs: the window it leaves, the pull's enemies and outline it covers.
 local function cardSpotCost(l, r, b, t, label, circles)
   local main = MDT.main_frame
   local scale = main:GetEffectiveScale()
@@ -337,7 +262,6 @@ local function cardSpotCost(l, r, b, t, label, circles)
   return value
 end
 
----Beside the label, where it covers the least of its pull's enemies and outline while staying in the window.
 local function placeCard(label)
   local circles = pullEnemyCircles(label.pull)
   local scale = card:GetEffectiveScale()
@@ -357,7 +281,6 @@ local function hideCard()
   if card then card:Hide() end
 end
 
----@param label MDT.PullLabel
 local function showCard(label)
   ensureCard()
   fillCard(label.item, label.pull)
@@ -365,12 +288,8 @@ local function showCard(label)
   card:Show()
 end
 
----Enemies whose portraits show a spell icon, while their pull's label or pull row is hovered.
 local spellPortraits = {}
 
----Shows the spell to interrupt in the portrait of every enemy of a pull that casts one; an enemy with several shows the
----one most cast in the pull. Nil puts the portraits back.
----@param pull table?
 local function showSpellPortraits(pull)
   for blip in pairs(spellPortraits) do MDT:DungeonEnemies_SetSpellPortrait(blip, nil) end
   wipe(spellPortraits)
@@ -393,9 +312,8 @@ local function showSpellPortraits(pull)
   end
 end
 
----@param label MDT.PullLabel
 local function onEnter(label)
-  -- Dragging this label, or an enemy across it, shows nothing.
+
   if dragging or MDT:IsEnemyDragging() then return end
   hovered = label
   MDT:HideEnemyHoverCard()
@@ -406,7 +324,6 @@ local function onEnter(label)
   showCard(label)
 end
 
----@param label MDT.PullLabel
 local function onLeave(label)
   if dragging or hovered ~= label then return end
   hovered = nil
@@ -417,7 +334,6 @@ local function onLeave(label)
   MDT:PullClickAreaOnLeave()
 end
 
----@param label MDT.PullLabel
 local function onClick(label, button)
   if label.dragEndedAt == GetTime() then return end
   local index = label.pullIdx
@@ -434,9 +350,6 @@ local function onClick(label, button)
   MDT:PullClickAreaOnEnter(index)
 end
 
----The pull a label dropped at x, y merges into: the label under the cursor, else the smallest outline holding it.
----@param label MDT.PullLabel
----@return integer?
 local function dropTargetAt(label, x, y)
   for index, other in pairs(labels) do
     local placement = other.placement
@@ -459,7 +372,6 @@ local function dropTargetAt(label, x, y)
   return best
 end
 
----@param label MDT.PullLabel
 local function followCursor(label)
   local x, y = MDT:GetCursorPosition()
   label:ClearAllPoints()
@@ -478,19 +390,13 @@ local function followCursor(label)
   end
 end
 
----Centers a label on x, y of the map.
----@param label MDT.PullLabel
----@param x number
----@param y number
 local function moveTo(label, x, y)
-  -- Offsets count in the label's own scale, which the size slider changes while it moves.
+
   local scale = label:GetScale()
   label:ClearAllPoints()
   label:SetPoint("CENTER", MDT.main_frame.mapPanelTile1, "TOPLEFT", x / scale, y / scale)
 end
 
----Puts a label where the layout placed it, with its leader line when it has one. A walking label stops walking.
----@param label MDT.PullLabel
 local function settle(label)
   local placement = label.placement
   if not placement then return end
@@ -511,9 +417,6 @@ local function settle(label)
   end
 end
 
----Moves a walking label on along its path, at an even speed, and settles it on its spot at the end.
----@param label MDT.PullLabel
----@param elapsed number
 local function walkOn(label, elapsed)
   local walk = label.walk
   if not walk then return end
@@ -532,9 +435,6 @@ local function walkOn(label, elapsed)
   moveTo(label, x1 + (path[2 * i + 1] - x1) * t, y1 + (path[2 * i + 2] - y1) * t)
 end
 
----Starts a label walking the spiral its search took, from its pull's area center to its spot.
----@param label MDT.PullLabel
----@param path number[]
 local function startWalk(label, path)
   local lengths = { 0 }
   for i = 3, #path, 2 do
@@ -550,7 +450,6 @@ local function startWalk(label, path)
   UI.Script(label, "OnUpdate", walkOn)
 end
 
----@param label MDT.PullLabel
 local function onDragStart(label)
   hovered = nil
   showSpellPortraits(nil)
@@ -565,9 +464,6 @@ local function onDragStart(label)
   UI.Script(label, "OnUpdate", followCursor)
 end
 
----Ends a label's drag without merging and returns the pulls it was for; nothing when the label was not dragging.
----@param label MDT.PullLabel
----@return table? dragPull, table? dropPull
 local function endDrag(label)
   label:SetScript("OnUpdate", nil)
   local dragPull, dropPull = label.dragPull, label.dropPull
@@ -580,19 +476,16 @@ local function endDrag(label)
   return dragPull, dropPull
 end
 
----@param pull table?
----@return integer?
 local function indexOfPull(pull)
   for index, candidate in ipairs(MDT:GetPulls()) do
     if candidate == pull then return index end
   end
 end
 
----@param label MDT.PullLabel
 local function onDragStop(label)
   label.dragEndedAt = GetTime()
   local dragPull, dropPull = endDrag(label)
-  -- The pulls may change during a drag, from a live session for one; the drop merges what it showed or nothing.
+
   local from, into = indexOfPull(dragPull), indexOfPull(dropPull)
   if from and into and from ~= into then
     MDT:RunPullAction("merge", { from }, into)
@@ -601,14 +494,13 @@ local function onDragStop(label)
   end
 end
 
----@return MDT.PullLabel
 local function createLabel()
-  local label = CreateFrame("Button", nil, MDT.main_frame.mapPanelFrame) --[[@as MDT.PullLabel]]
+  local label = CreateFrame("Button", nil, MDT.main_frame.mapPanelFrame) 
   label:SetFrameStrata("HIGH")
   label:SetFrameLevel(LABEL_LEVEL)
   label:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   label:RegisterForDrag("LeftButton")
-  -- A pill in the pull's color, with a dark pill over all but the number's swatch and a thin edge.
+
   label.edgeLeft = label:CreateTexture(nil, "BACKGROUND", nil, 1)
   label.edgeMiddle = label:CreateTexture(nil, "BACKGROUND", nil, 1)
   label.edgeRight = label:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -617,15 +509,14 @@ local function createLabel()
   for _, round in ipairs({ label.edgeLeft, label.edgeRight, label.fillRight }) do round:SetTexture(CIRCLE) end
   label.number = label:CreateFontString(nil, "OVERLAY")
   label.total = label:CreateFontString(nil, "OVERLAY")
-  -- Under the label's own textures, so it seems to leave from the label's edge.
+
   label.leader = label:CreateLine(nil, "BACKGROUND", nil, -8)
   UI.Script(label, "OnEnter", onEnter)
   UI.Script(label, "OnLeave", onLeave)
   UI.Script(label, "OnClick", onClick)
   UI.Script(label, "OnDragStart", onDragStart)
   UI.Script(label, "OnDragStop", onDragStop)
-  -- The window can close mid-drag or mid-hover, and then no OnDragStop or OnLeave comes; a hidden label ends both, so it
-  -- does not hold back the enemy cards. A hidden label stops walking on its spot, as it gets no OnUpdate meanwhile.
+
   UI.Script(label, "OnHide", function()
     if label.walk then settle(label) end
     endDrag(label)
@@ -634,27 +525,23 @@ local function createLabel()
   return label
 end
 
----Sizes and colors a label for its pull.
----@param label MDT.PullLabel
----@param item MDT.SidebarPullItem
----@param height number the label's height in map units
 local function paint(label, item, height)
   label.pullIdx, label.item = item.index, item
-  -- Back from the size slider's preview: at its new size, on its spot until the layout places it again.
+
   if label:GetScale() ~= 1 then
     label:SetScale(1)
     if label ~= dragging then settle(label) end
   end
-  -- Outlined, so it reads on light and dark pull colors alike.
+
   Fonts.Apply(label.number, NUMBER_FONT * height, "OUTLINE")
   Fonts.Apply(label.total, TOTAL_FONT * height)
   label.number:SetText(tostring(item.index))
-  -- The running total as the pull rows show it: "45.7%", or the count with Use forces count on.
+
   label.total:SetText(item.cumulativeText)
   local swatch = max(height, label.number:GetUnboundedStringWidth() + NUMBER_PAD * 2 * height)
   local totalText = label.total:GetUnboundedStringWidth()
   local totalFit = totalText + (TOTAL_PAD_LEFT + TOTAL_PAD_RIGHT) * height
-  -- At least a height wide, so the dark round end stays clear of the number's swatch; a short total is centered in it.
+
   local totalSpace = max(totalFit, height)
   local width = swatch + totalSpace
   local edge = EDGE * height
@@ -686,7 +573,6 @@ local function paint(label, item, height)
   tone(label, item.index == MDT:GetCurrentPull() or lit[item.index] == true)
 end
 
----@param index integer
 local function releaseLabel(index)
   local label = labels[index]
   labels[index] = nil
@@ -698,16 +584,11 @@ local function releaseLabel(index)
   spareLabels[#spareLabels + 1] = label
 end
 
----A label for an outline it was not placed for searches anew instead of keeping its spot.
----@param outline number[][]
----@return string
 local function outlineKey(outline)
   local x, y = Layout.AreaCenter(outline)
   return ("%d:%.1f:%.1f"):format(#outline, x, y)
 end
 
----Points of interest and notes as {x, y, radius}; they sit on the map tile like the enemies.
----@return number[][]
 local function mapPins()
   local into = {}
   local tile = MDT.main_frame.mapPanelTile1
@@ -723,23 +604,15 @@ local function mapPins()
   return into
 end
 
----With a drawing tool picked the map takes every click, so strokes can start on a label.
----@param label MDT.PullLabel
 local function setInteractive(label)
   label:EnableMouse(MDT:GetCurrentToolbarTool() == nil)
 end
 
----Label height in map units for a label size; by default the size slider's in dev mode, else 1. 0 hides the labels.
----@param size number?
----@return number
 local function labelHeight(size)
   local db = MDT:GetDB()
   return HEIGHT * MDT:GetScale() * (size or db.devMode and db.devPullLabelSize or 1)
 end
 
----Labels every pull that has an outline and places the labels around the enemies, in pull order.
----@param pulls table[] the pulls the outlines were drawn for
----@param pullOutlines table<integer, number[][]> outlines by pull index
 function MDT:PlacePullLabels(pulls, pullOutlines)
   local main = MDT.main_frame
   if not main then return end
@@ -783,15 +656,14 @@ function MDT:PlacePullLabels(pulls, pullOutlines)
     pins = mapPins(),
     pad = LABEL_PAD * height,
     bounds = { left = 0, right = map:GetWidth(), top = 0, bottom = -map:GetHeight() },
-    -- Inside DrawAllHulls' task, crowded maps spread the search over frames.
+
     pause = coroutine.running() and coroutine.yield or nil,
     paths = MDT:ArePullLabelWalksOn(),
   })
   local placed = {}
   for _, request in ipairs(requests) do placed[request.key] = request end
   for index, placement in pairs(placements) do
-    -- The map may have cleared its labels while the search yielded. A search cancelled midway leaves the label with the
-    -- spot and outline it had, so the next one does not keep an old spot for a new outline.
+
     local label = labels[index]
     if label then
       label.placement, label.outline, label.outlineKey = placement, placed[index].outline, placed[index].outlineKey
@@ -800,7 +672,7 @@ function MDT:PlacePullLabels(pulls, pullOutlines)
         local walk = label.walk
         if placement.path then
           startWalk(label, placement.path)
-        -- A redraw that keeps the spot a label walks to lets it walk on.
+
         elseif not (walk and walk.path[#walk.path - 1] == placement.x and walk.path[#walk.path] == placement.y) then
           settle(label)
         end
@@ -809,13 +681,10 @@ function MDT:PlacePullLabels(pulls, pullOutlines)
     end
   end
   refreshTones()
-  -- A redraw can change the hovered pull's forces and health.
+
   if hovered and card and card:IsShown() then showCard(hovered) end
 end
 
----Shows the labels at another size while the size slider moves, each grown or shrunk around its center; the next
----placement lays them out at the saved size.
----@param size number
 function MDT:PreviewPullLabelSize(size)
   local height = labelHeight(size)
   for _, label in pairs(labels) do
@@ -832,20 +701,14 @@ function MDT:PreviewPullLabelSize(size)
   end
 end
 
----Whether it is April 1st, the day labels walk to their spots.
----@return boolean
 function MDT:IsAprilFirst()
   return date("%m-%d") == "04-01"
 end
 
----Whether labels placed anew walk to their spots: on April 1st, unless April Fools jokes are turned off in the settings.
----@return boolean
 function MDT:ArePullLabelWalksOn()
   return MDT:IsAprilFirst() and not MDT:GetDB().hideAprilFools
 end
 
----Hides the April Fools jokes, or shows them again; hidden, walking labels stop on their spots.
----@param hidden boolean
 function MDT:SetAprilFoolsHidden(hidden)
   MDT:GetDB().hideAprilFools = hidden
   if not hidden then return end
@@ -854,19 +717,14 @@ function MDT:SetAprilFoolsHidden(hidden)
   end
 end
 
----Hides every label, as the map clears its outlines.
 function MDT:HidePullLabels()
   for index in pairs(labels) do releaseLabel(index) end
   outlines = {}
   hideCard()
 end
 
----The pull row the pull card shows beside, while it does.
 local cardRow
 
----Shows the pull card beside a hovered pull row, with the spells to interrupt in its casters' portraits on the map.
----@param row table
----@param item MDT.SidebarPullItem
 function MDT:ShowPullCardBesideRow(row, item)
   local pull = MDT:GetPulls()[item.index]
   if not pull then return end
@@ -878,8 +736,6 @@ function MDT:ShowPullCardBesideRow(row, item)
   showSpellPortraits(pull)
 end
 
----Hides the pull card a pull row showed, and puts the portraits back.
----@param row table? only when it shows beside this row; any row by default
 function MDT:HidePullCardBesideRow(row)
   if hovered or dragging or not cardRow or (row and row ~= cardRow) then return end
   cardRow = nil
@@ -887,49 +743,36 @@ function MDT:HidePullCardBesideRow(row)
   showSpellPortraits(nil)
 end
 
----Hides the cards the pull list shows: the pull's, and the enemy's of a portrait in it.
----@param row table? only the cards this row opened; every card by default
 function MDT:HidePullListCards(row)
   MDT:HidePullCardBesideRow(row)
   local owner = MDT:GetEnemyHoverCardOwner()
   if owner and (not row or tContains(row.kitPortraits, owner)) then MDT:HideEnemyHoverCard() end
 end
 
----Whether the cursor is on a pull label, or drags one; the enemy hover card stays hidden meanwhile.
----@return boolean
 function MDT:IsPullLabelHovered()
   return hovered ~= nil or dragging ~= nil
 end
 
----Labels let clicks through to the map while a drawing tool is picked.
 function MDT:UpdatePullLabelInteractivity()
   for _, label in pairs(labels) do setInteractive(label) end
 end
 
----Lights a pull's label up, as its outline lights up; nil lights all but the current pull's down again.
----@param pullIdx integer?
 function MDT:HighlightPullLabel(pullIdx)
   if pullIdx then lit[pullIdx] = true else wipe(lit) end
   refreshTones()
 end
 
----Test access to the label of a pull and the pull card.
----@param pullIdx integer
----@return MDT.PullLabel?
 function MDT:GetPullLabel(pullIdx)
   return labels[pullIdx]
 end
 
----@return table?
 function MDT:GetPullLabelCard()
   return card
 end
 
----Whether a shown label still walks to its spot.
----@return boolean
 function MDT:ArePullLabelsWalking()
   for _, label in pairs(labels) do
     if label.walk and label:IsVisible() then return true end
   end
   return false
-end
+end

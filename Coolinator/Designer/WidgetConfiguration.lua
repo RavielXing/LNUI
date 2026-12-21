@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -1492,7 +1491,7 @@ addonTable.Designer.WidgetConfiguration = {
     ["abilityCharge"] = {
       ["*"] = {
         fullBarTextures,
-        --valueBarTexts,
+
       }
     },
     ["auraStacks"] = {
@@ -1506,21 +1505,21 @@ addonTable.Designer.WidgetConfiguration = {
       ["*"] = {
         auraGeneralSelf,
         fullBarTextures,
-        --valueBarTexts,
+
       }
     },
     ["class"] = {
       ["icicles"] = {
         fullBarTextures,
-        --valueBarTexts,
+
       },
       ["tip-of-the-spear"] = {
         fullBarTextures,
-        --valueBarTexts,
+
       },
       ["stagger"] = {
         barTextureNoForegroundColor,
-        --valueBarTexts,
+
         {
           label = addonTable.Locales.THRESHOLDS,
           entries = {
@@ -1679,42 +1678,42 @@ addonTable.Designer.WidgetConfiguration = {
       },
       ["runes"] = {
         runeBarTextures,
-        --valueBarTexts,
+
       },
       ["holy-power"] = {
         pipIndex,
         pipBarTextures,
-        --valueBarTexts,
+
       },
       ["combo-points"] = {
         pipIndex,
         comboPipBarTextures,
-        --valueBarTexts,
+
       },
       ["soul-shards"] = {
         pipIndex,
         pipBarTextures,
-        --valueBarTexts,
+
       },
       ["essence"] = {
         pipIndex,
         pipBarTextures,
-        --valueBarTexts,
+
       },
       ["chi"] = {
         pipIndex,
         pipBarTextures,
-        --valueBarTexts,
+
       },
       ["maelstrom-weapon"] = {
         pipIndex,
         pipBarTextures,
-        --valueBarTexts,
+
       },
       ["arcane-charges"] = {
         pipIndex,
         pipBarTextures,
-        --valueBarTexts,
+
       },
     },
     ["cast"] = {

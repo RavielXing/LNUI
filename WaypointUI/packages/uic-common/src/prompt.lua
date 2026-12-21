@@ -16,7 +16,7 @@ local UIDEF = {
     UIPrompt = UICCommonPreload.ATLAS{ inset = 11, scale = 1, left = 4 / 1024, right = 46 / 1024, top = 330 / 512, bottom = 372 / 512 }
 }
 
-do --Prompt Button
+do
     local WIDTH = 125
     local HEIGHT = 25
 
@@ -29,7 +29,7 @@ do --Prompt Button
     end)
 end
 
-do --Prompt
+do
     local PROMPT_BACKGROUND_COLOR = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 0.875 }
     local PROMPT_WIDTH = UIKit.Define.Fit{ delta = 36 }
     local PROMPT_HEIGHT = UIKit.Define.Fit{ delta = 36 }
@@ -97,17 +97,6 @@ do --Prompt
     end
 
     function PromptMixin:HandleOpen(info, ...)
-        --[[
-            Expected table:
-                options = {
-                    {
-                        text (string),
-                        callback (function)
-                    }
-                },
-                hideOnEscape? (boolean),
-                timeout? (number)
-        ]]
 
         assert(info, "Invalid variable `info`")
         assert(info.options, "Invalid variable `info`: Missing required fields")
@@ -187,7 +176,7 @@ do --Prompt
     end)
 end
 
-do --Prompt (Text)
+do
     local PromptTextMixin = {}
 
     function PromptTextMixin:Open(info, ...)
@@ -221,7 +210,7 @@ do --Prompt (Text)
     end)
 end
 
-do --Prompt (Input)
+do
     local CONTENT_SPACING = 9
 
     local PromptInputMixin = {}
@@ -277,4 +266,4 @@ do --Prompt (Input)
 
         return frame
     end)
-end
+end

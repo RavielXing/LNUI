@@ -2849,7 +2849,7 @@ function LinkTypeFuncs:keystone(link, linkType, itemID, mapID, keystoneLevel, ..
 		local weeklyRewardLevelText = (weeklyRewardLevel == 0 and "-" or weeklyRewardLevel);
 
 		if (showId) then
-			self:AddLine(format("ItemID: %d", itemID), unpack(cfg.if_infoColor));
+			self:AddLine(format("物品ID: %d", itemID), unpack(cfg.if_infoColor));--lnui
 		end
 
 		if (cfg.if_modifyKeystoneTips) then

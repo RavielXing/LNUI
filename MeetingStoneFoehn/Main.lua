@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 -- 默认设置。整合包要改默认值就改这里，玩家自己改过的不受影响。
@@ -207,7 +206,6 @@ end
 
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local DisableAddOn = C_AddOns.DisableAddOn
-
 
 Addon = LibStub('AceAddon-3.0'):NewAddon('MeetingStone', 'AceEvent-3.0', 'FoehnModule-1.0', 'FoehnClass-1.0', 'AceHook-3.0')
 

@@ -1,11 +1,7 @@
---[[ $Id: AceGUIWidget-DropDown-Items.lua 1272 2022-08-29 15:56:35Z nevcairiel $ ]]--
-
 local AceGUI = LibStub("AceGUI-3.0")
 
--- Lua APIs
 local select, assert = select, assert
 
--- WoW APIs
 local PlaySound = PlaySound
 local CreateFrame = CreateFrame
 
@@ -31,16 +27,8 @@ local function fixstrata(strata, parent, ...)
 	end
 end
 
--- ItemBase is the base "class" for all dropdown items.
--- Each item has to use ItemBase.Create(widgetType) to
--- create an initial 'self' value.
--- ItemBase will add common functions and ui event handlers.
--- Be sure to keep basic usage when you override functions.
-
 local ItemBase = {
-	-- NOTE: The ItemBase version is added to each item's version number
-	--       to ensure proper updates on ItemBase changes.
-	--       Use at least 1000er steps.
+
 	version = 2000,
 	counter = 0,
 }
@@ -69,13 +57,11 @@ function ItemBase.Frame_OnLeave(this)
 	end
 end
 
--- exported, AceGUI callback
 function ItemBase.OnAcquire(self)
 	self.frame:SetToplevel(true)
 	self.frame:SetFrameStrata("FULLSCREEN_DIALOG")
 end
 
--- exported, AceGUI callback
 function ItemBase.OnRelease(self)
 	self:SetDisabled(false)
 	self.pullout = nil
@@ -84,9 +70,6 @@ function ItemBase.OnRelease(self)
 	self.frame:Hide()
 end
 
--- exported
--- NOTE: this is called by a Dropdown-Pullout.
---       Do not call this method directly
 function ItemBase.SetPullout(self, pullout)
 	self.pullout = pullout
 
@@ -96,32 +79,26 @@ function ItemBase.SetPullout(self, pullout)
 	fixlevels(pullout.itemFrame, pullout.itemFrame:GetChildren())
 end
 
--- exported
 function ItemBase.SetText(self, text)
 	self.text:SetText(text or "")
 end
 
--- exported
 function ItemBase.GetText(self)
 	return self.text:GetText()
 end
 
--- exported
 function ItemBase.SetPoint(self, ...)
 	self.frame:SetPoint(...)
 end
 
--- exported
 function ItemBase.Show(self)
 	self.frame:Show()
 end
 
--- exported
 function ItemBase.Hide(self)
 	self.frame:Hide()
 end
 
--- exported
 function ItemBase.SetDisabled(self, disabled)
 	self.disabled = disabled
 	if disabled then
@@ -133,22 +110,16 @@ function ItemBase.SetDisabled(self, disabled)
 	end
 end
 
--- exported
--- NOTE: this is called by a Dropdown-Pullout.
---       Do not call this method directly
 function ItemBase.SetOnLeave(self, func)
 	self.specialOnLeave = func
 end
 
--- exported
--- NOTE: this is called by a Dropdown-Pullout.
---       Do not call this method directly
 function ItemBase.SetOnEnter(self, func)
 	self.specialOnEnter = func
 end
 
 function ItemBase.Create(type)
-	-- NOTE: Most of the following code is copied from AceGUI-3.0/Dropdown widget
+
 	local count = AceGUI:GetNextWidgetNum(type)
 	local frame = CreateFrame("Button", "AceGUI30DropDownItem"..count)
 	local self = {}
@@ -169,7 +140,7 @@ function ItemBase.Create(type)
 	self.text = text
 
 	local highlight = frame:CreateTexture(nil, "OVERLAY")
-	highlight:SetTexture(136810) -- Interface\\QuestFrame\\UI-QuestTitleHighlight
+	highlight:SetTexture(136810)
 	highlight:SetBlendMode("ADD")
 	highlight:SetHeight(14)
 	highlight:ClearAllPoints()
@@ -182,7 +153,7 @@ function ItemBase.Create(type)
 	check:SetWidth(16)
 	check:SetHeight(16)
 	check:SetPoint("LEFT",frame,"LEFT",3,-1)
-	check:SetTexture(130751) -- Interface\\Buttons\\UI-CheckBox-Check
+	check:SetTexture(130751)
 	check:Hide()
 	self.check = check
 
@@ -190,7 +161,7 @@ function ItemBase.Create(type)
 	sub:SetWidth(16)
 	sub:SetHeight(16)
 	sub:SetPoint("RIGHT",frame,"RIGHT",-3,-1)
-	sub:SetTexture(130940) -- Interface\\ChatFrame\\ChatFrameExpandArrow
+	sub:SetTexture(130940)
 	sub:Hide()
 	self.sub = sub
 
@@ -215,35 +186,11 @@ function ItemBase.Create(type)
 	return self
 end
 
--- Register a dummy LibStub library to retrieve the ItemBase, so other addons can use it.
 local IBLib = LibStub:NewLibrary("AceGUI-3.0-DropDown-ItemBase", ItemBase.version)
 if IBLib then
 	IBLib.GetItemBase = function() return ItemBase end
 end
 
---[[
-	Template for items:
-
--- Item:
---
-do
-	local widgetType = "Dropdown-Item-"
-	local widgetVersion = 1
-
-	local function Constructor()
-		local self = ItemBase.Create(widgetType)
-
-		AceGUI:RegisterAsWidget(self)
-		return self
-	end
-
-	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
-end
---]]
-
--- Item: Header
--- A single text entry.
--- Special: Different text color and no highlight
 do
 	local widgetType = "Dropdown-Item-Header"
 	local widgetVersion = 1
@@ -266,7 +213,6 @@ do
 		end
 	end
 
-	-- exported, override
 	local function SetDisabled(self, disabled)
 		ItemBase.SetDisabled(self, disabled)
 		if not disabled then
@@ -291,8 +237,6 @@ do
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
 
--- Item: Execute
--- A simple button
 do
 	local widgetType = "Dropdown-Item-Execute"
 	local widgetVersion = 1
@@ -318,9 +262,6 @@ do
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
 
--- Item: Toggle
--- Some sort of checkbox for dropdown menus.
--- Does not close the pullout on click.
 do
 	local widgetType = "Dropdown-Item-Toggle"
 	local widgetVersion = 4
@@ -343,21 +284,19 @@ do
 		if self.disabled then return end
 		self.value = not self.value
 		if self.value then
-			PlaySound(856) -- SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
+			PlaySound(856)
 		else
-			PlaySound(857) -- SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF
+			PlaySound(857)
 		end
 		UpdateToggle(self)
 		self:Fire("OnValueChanged", self.value)
 	end
 
-	-- exported
 	local function SetValue(self, value)
 		self.value = value
 		UpdateToggle(self)
 	end
 
-	-- exported
 	local function GetValue(self)
 		return self.value
 	end
@@ -378,9 +317,6 @@ do
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
 
--- Item: Menu
--- Shows a submenu on mouse over
--- Does not close the pullout on click
 do
 	local widgetType = "Dropdown-Item-Menu"
 	local widgetVersion = 2
@@ -407,13 +343,11 @@ do
 		end
 	end
 
-	-- exported
 	local function SetMenu(self, menu)
 		assert(menu.type == "Dropdown-Pullout")
 		self.submenu = menu
 	end
 
-	-- exported
 	local function CloseMenu(self)
 		self.submenu:Close()
 	end
@@ -436,13 +370,10 @@ do
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion + ItemBase.version)
 end
 
--- Item: Separator
--- A single line to separate items
 do
 	local widgetType = "Dropdown-Item-Separator"
 	local widgetVersion = 2
 
-	-- exported, override
 	local function SetDisabled(self, disabled)
 		ItemBase.SetDisabled(self, disabled)
 		self.useHighlight = false

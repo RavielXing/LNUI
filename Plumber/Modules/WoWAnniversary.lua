@@ -1,6 +1,3 @@
--- Mount Mania: Quick Slot, Summon Mount
--- Fashion Frenzy: Leaderboard, Click to Target Player
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
@@ -12,9 +9,8 @@ local EL = CreateFrame("Frame");
 local UIParent = UIParent;
 local VoteCounter;
 
---local MOUNT_MANIAC_WIDGET_SET = 1329;       --widgetType: 13 (Enum.UIWidgetVisualizationType.SpellDisplay)
-local WIDGET_ID_MOUNT_MANIAC_MOUNT = 6023;      --C_UIWidgetManager.GetSpellDisplayVisualizationInfo(6023).spellInfo.spellID
-local WIDGET_ID_MOUNT_MANIAC_ACTIVE = 6339;     --
+local WIDGET_ID_MOUNT_MANIAC_MOUNT = 6023;
+local WIDGET_ID_MOUNT_MANIAC_ACTIVE = 6339;
 local SPELL_ID_RIBBON = 452010;
 
 local GetSpellDisplayVisualizationInfo = C_UIWidgetManager.GetSpellDisplayVisualizationInfo;
@@ -25,7 +21,6 @@ local GetMountInfoExtraByID = C_MountJournal.GetMountInfoExtraByID;
 local time = time;
 
 local QUICKSLOT_NAME = "mount_maniac";
-
 
 local function IsOnMount(mountSpellID)
 	local GetAuraDataByIndex = C_UnitAuras.GetAuraDataByIndex;
@@ -94,7 +89,7 @@ function EL:UpdateMountButton()
 					{actionType = "spell", spellID = spellID, icon = icon, name = colorizedName, onClickFunc = onClickFunc, enabled = isCollected, tooltipLines = tooltipLines},
 				},
 				systemName = QUICKSLOT_NAME,
-				spellcastType = 1,      --Cast
+				spellcastType = 1,
 			};
 
 			QuickSlot:SetButtonData(data);
@@ -123,11 +118,10 @@ function EL:GetPlayerEventArea()
 	self.playerX, self.playerY = GetPlayerMapCoord(71);
 	if self.playerX and self.playerY then
 		if self.playerX > 0.6266 and self.playerY > 0.5122 and self.playerX < 0.6352 and self.playerY < 0.5197 then
-			return 1    --Mount Maniac
-		--elseif self.playerX > 0.6370 and self.playerY > 0.5107 and self.playerX < 0.6432 and self.playerY < 0.5233 then
-		--    return 2    --Story Time (No addon for this)
+			return 1
+
 		elseif self.playerX > 0.6317 and self.playerY > 0.4808 and self.playerX < 0.6378 and self.playerY < 0.4977 then
-			return 3    --Fashion Frenzy
+			return 3
 		end
 	end
 	return nil
@@ -188,7 +182,7 @@ end
 
 function EL:ListenEvents(state)
 	if state then
-		--self:RegisterEvent("UPDATE_UI_WIDGET");
+
 		self:SetScript("OnEvent", self.OnEvent);
 		self:WatchPlayerLocation(true);
 	else
@@ -198,27 +192,7 @@ function EL:ListenEvents(state)
 	end
 end
 
---[[
-local function Debug_GetActiveEvent()
-	local widgetSetID = C_UIWidgetManager.GetTopCenterWidgetSetID()
-	local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
-	for _, widget in pairs(widgets) do
-		if widget.widgetType == 8 then
-			local info = GetTextWithStateWidgetVisualizationInfo(widget.widgetID);
-			if info and info.shownState ~= 0 and info.enabledState ~= 0 then
-				print(widget.widgetID, info.text);
-			end
-		end
-	end
-end
-
-local function Debug_GetPlayerCoord()
-	print(GetPlayerMapCoord(71));
-end
---]]
-
-
-do  --Vote Counter (Retired due to combat log event changes)
+do
 	local MAX_ENTRY_PER_PAGE = 10;
 	local BUTTON_WIDTH = 192;
 	local BUTTON_HEIGHT = 24;
@@ -242,7 +216,7 @@ do  --Vote Counter (Retired due to combat log event changes)
 				self.counterShown = true;
 
 				if not VoteCounter then
-					VoteCounter = addon.CreateNineSliceFrame(UIParent, "Menu_Black"); --CreateFrame("Frame", nil, UIParent);
+					VoteCounter = addon.CreateNineSliceFrame(UIParent, "Menu_Black"); 
 					VoteCounter:Hide();
 					API.Mixin(VoteCounter, VoteCounterMixin);
 					VoteCounter.tsort = table.sort;
@@ -299,7 +273,6 @@ do  --Vote Counter (Retired due to combat log event changes)
 
 					VoteCounter.entryButtonPool = API.CreateObjectPool(CreateEntryButton);
 
-
 					FocusSolver = CreateFrame("Frame", nil, VoteCounter);
 
 					function FocusSolver:OnUpdate(elapsed)
@@ -329,7 +302,6 @@ do  --Vote Counter (Retired due to combat log event changes)
 					function FocusSolver:IsLastFocus(itemFrame)
 						return self.object and self.object == itemFrame
 					end
-
 
 					DragWatcher = CreateFrame("Frame", nil, VoteCounter);
 
@@ -401,7 +373,6 @@ do  --Vote Counter (Retired due to combat log event changes)
 		end
 	end
 
-
 	function EntryButtonMixin:SetData(data)
 		if data.isPlayer then
 			if self.isPlayer ~= true then
@@ -439,7 +410,7 @@ do  --Vote Counter (Retired due to combat log event changes)
 		if sab then
 			sab:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT);
 			sab:SetPoint("CENTER", self, "CENTER", 0, 0);
-			sab:SetAttribute("type1", "macro");     --Any Mouseclick
+			sab:SetAttribute("type1", "macro");     
 			local macroText = "/tar "..self.characterName;
 			sab:SetMacroText(macroText);
 			sab:RegisterForClicks("LeftButtonDown", "LeftButtonUp");
@@ -454,7 +425,6 @@ do  --Vote Counter (Retired due to combat log event changes)
 			end);
 		end
 	end
-
 
 	function VoteCounterMixin:HighlightButton(button)
 		self.Highlight:Hide();
@@ -663,7 +633,6 @@ do  --Vote Counter (Retired due to combat log event changes)
 	end
 end
 
-
 do
 	local ZoneTriggerModule;
 
@@ -672,7 +641,7 @@ do
 			if not ZoneTriggerModule then
 				local module = API.CreateZoneTriggeredModule("anniversary");
 				ZoneTriggerModule = module;
-				module:SetValidZones(71);   --Tanaris
+				module:SetValidZones(71);
 
 				local function OnEnterZoneCallback()
 					EL:ListenEvents(true);
@@ -742,19 +711,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
-
-
---[[
-	--6337 Mount Mania (15 min)
-	--6338 Mount Mania (5 min)
-	--6339 Mount Mania (active)
-
-	--6340 Story Time (15 min)
-	--6341 Story Time (5 min)
-	--6342 Story Time (active)
-
-	--6343 Fashion Frenzy (15 min)
-	--6344 Fashion Frenzy (5 min)
-	--6345 Fashion Frenzy (active)
---]]
+end

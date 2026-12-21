@@ -15,8 +15,7 @@ local band = bit.band
 local GetServerTime = GetServerTime
 local date = date
 
-
-do -- Bags
+do
     function Utils_Blizzard.FindItemInInventory(itemName)
         if not itemName or issecretvalue(itemName) then return nil, nil end
 
@@ -40,7 +39,7 @@ do -- Bags
     end
 end
 
-do -- Color Picker
+do
     function Utils_Blizzard.ShowColorPicker(initialColor, callback, opacityCallback, confirmCallback, cancelCallback)
         ColorPickerFrame:SetupColorPickerAndShow(initialColor)
         ColorPickerFrame.opacity = initialColor.a
@@ -57,7 +56,7 @@ do -- Color Picker
     end
 end
 
-do -- Popups
+do
     function Utils_Blizzard.NewConfirmPopup(popupInfo)
         assert(popupInfo, "Invalid variable `popupInfo`")
         assert(
@@ -87,7 +86,7 @@ do -- Popups
     end
 end
 
-do -- GUID
+do
     local SPAWN_TIME_MASK = 0x7FFFFF
     local SPAWN_TIME_MOD = 0x800000
 
@@ -168,10 +167,10 @@ do -- GUID
         if not spawnSeconds then return end
         return ResolveSpawnEpoch(spawnSeconds)
     end
-    
+
     function Utils_Blizzard.GetSpawnTimeFromGUID_String(guid, formatString)
         local epoch = Utils_Blizzard.GetSpawnEpochFromGUID(guid)
         if not epoch then return end
         return date(formatString or "%Y-%m-%d %H:%M:%S", epoch)
     end
-end
+end

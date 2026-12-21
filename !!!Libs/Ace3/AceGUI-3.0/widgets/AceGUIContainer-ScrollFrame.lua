@@ -1,29 +1,17 @@
---[[-----------------------------------------------------------------------------
-ScrollFrame Container
-Plain container that scrolls its content and doesn't grow in height.
--------------------------------------------------------------------------------]]
 local Type, Version = "ScrollFrame", 26
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
--- Lua APIs
 local pairs, assert, type = pairs, assert, type
 local min, max, floor = math.min, math.max, math.floor
 
--- WoW APIs
 local CreateFrame, UIParent = CreateFrame, UIParent
 
---[[-----------------------------------------------------------------------------
-Support functions
--------------------------------------------------------------------------------]]
 local function FixScrollOnUpdate(frame)
 	frame:SetScript("OnUpdate", nil)
 	frame.obj:FixScroll()
 end
 
---[[-----------------------------------------------------------------------------
-Scripts
--------------------------------------------------------------------------------]]
 local function ScrollFrame_OnMouseWheel(frame, value)
 	frame.obj:MoveScroll(value)
 end
@@ -36,9 +24,6 @@ local function ScrollBar_OnScrollValueChanged(frame, value)
 	frame.obj:SetScroll(value)
 end
 
---[[-----------------------------------------------------------------------------
-Methods
--------------------------------------------------------------------------------]]
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetScroll(0)
@@ -94,8 +79,7 @@ local methods = {
 		local status = self.status or self.localstatus
 		local height, viewheight = self.scrollframe:GetHeight(), self.content:GetHeight()
 		local offset = status.offset or 0
-		-- Give us a margin of error of 2 pixels to stop some conditions that i would blame on floating point inaccuracys
-		-- No-one is going to miss 2 pixels at the bottom of the frame, anyhow!
+
 		if viewheight < height + 2 then
 			if self.scrollBarShown then
 				self.scrollBarShown = nil
@@ -134,10 +118,8 @@ local methods = {
 	["LayoutFinished"] = function(self, width, height)
 		self.content:SetHeight(height or 0 + 20)
 
-		-- update the scrollframe
 		self:FixScroll()
 
-		-- schedule another update when everything has "settled"
 		self.scrollframe:SetScript("OnUpdate", FixScrollOnUpdate)
 	end,
 
@@ -160,9 +142,7 @@ local methods = {
 		content.height = height
 	end
 }
---[[-----------------------------------------------------------------------------
-Constructor
--------------------------------------------------------------------------------]]
+
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, UIParent)
 	local num = AceGUI:GetNextWidgetNum(Type)
@@ -182,14 +162,13 @@ local function Constructor()
 	scrollbar:SetValue(0)
 	scrollbar:SetWidth(16)
 	scrollbar:Hide()
-	-- set the script as the last step, so it doesn't fire yet
+
 	scrollbar:SetScript("OnValueChanged", ScrollBar_OnScrollValueChanged)
 
 	local scrollbg = scrollbar:CreateTexture(nil, "BACKGROUND")
 	scrollbg:SetAllPoints(scrollbar)
 	scrollbg:SetColorTexture(0, 0, 0, 0.4)
 
-	--Container Support
 	local content = CreateFrame("Frame", nil, scrollframe)
 	content:SetPoint("TOPLEFT")
 	content:SetPoint("TOPRIGHT")

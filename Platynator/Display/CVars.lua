@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local cvars = {
@@ -17,7 +16,6 @@ local cvars = {
   ["nameplateOverlapH"] = "1",
   ["nameplateOverlapV"] = "1",
 }
-
 
 function addonTable.Display.SetCVars()
   if not addonTable.Config.Get(addonTable.Config.Options.APPLY_CVARS) then

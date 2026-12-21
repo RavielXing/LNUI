@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.Utilities.OnAddonLoaded("Masque", function()
@@ -25,4 +24,4 @@ function addonTable.API.IsMasqueApplying()
     return not masqueGroup.db.Disabled
   end
   return false
-end
+end

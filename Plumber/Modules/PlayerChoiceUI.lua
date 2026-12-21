@@ -1,13 +1,10 @@
--- PlayerChoiceFrame Revamp
--- Smaller UI, show item count, long-click to auto-donate
-
 local _, addon = ...
 
 local MAPID_EMRALD_DREAM = 2200;
 local OPTION_FRAME_WIDTH = 196;
 local OPTION_FRAME_GAP = 48;
-local UI_OFFSET_X = 0;      --Set by user via RepositionButton
-local UI_OFFSET_Y = 0;      --Controlled by Camera Zoom
+local UI_OFFSET_X = 0;
+local UI_OFFSET_Y = 0;
 local PATTERN_RESOURCE_DISPLAY = "%s |T%s:16:16:0:0:64:64:4:60:4:60|t";
 
 local API = addon.API;
@@ -41,10 +38,9 @@ do
 	};
 
 	for _, creatureID in ipairs(DreamseedBloom) do
-		VALID_CREATURES[creatureID] = 2650;   --Emerald Dewdrop
+		VALID_CREATURES[creatureID] = 2650;
 	end
 end
-
 
 local function HideBlizzardFrame_Default()
 	local f = PlayerChoiceFrame;
@@ -55,12 +51,7 @@ local function HideBlizzardFrame_Default()
 	end
 end
 
--- luacheck: push ignore 122
 local function HideBlizzardFrame_MoveAny()
-	--Fixed an compatibility issue where after "MoveAny" users adjust the PlayerChoiceFrame
-	--the frame will be clamped to screen and constantly restore its previous position
-	--Mechanism: MoveAny hooks frame's SetPoint method
-	--see MoveAny\moveframes.lua
 
 	local f = PlayerChoiceFrame;
 	if f then
@@ -71,12 +62,8 @@ local function HideBlizzardFrame_MoveAny()
 		f.maframesetpoint = false;
 	end
 end
--- luacheck: pop
 
--- luacheck: push ignore 122
 local function HideBlizzardFrame_Drift()
-	--Similar to MoveAny, they hook the SetPoint method
-	--see Drift\DriftHelpers.lua
 
 	local f = PlayerChoiceFrame;
 	if f then
@@ -87,7 +74,6 @@ local function HideBlizzardFrame_Drift()
 		f.DriftAboutToSetPoint = false;
 	end
 end
--- luacheck: pop
 
 local HideBlizzardFrame = HideBlizzardFrame_Default;
 
@@ -96,12 +82,11 @@ local function OnUpdate_OnShot(self)
 	HideBlizzardFrame();
 end
 
-local BlizzardFrameMover = CreateFrame("Frame");    --Attempted Fix for Report #10: "both the addon's UI and the default one are there"
+local BlizzardFrameMover = CreateFrame("Frame");    
 function BlizzardFrameMover:HidePlayerChoiceFrame()
 	HideBlizzardFrame();
 	self:SetScript("OnUpdate", OnUpdate_OnShot);
 end
-
 
 local PlayerChoiceUI = CreateFrame("Frame", nil, UIParent);
 PlayerChoiceUI:SetSize(64, 64);
@@ -113,9 +98,8 @@ PlayerChoiceUI:SetFrameLevel(50);
 PlayerChoiceUI:SetClampedToScreen(true);
 PlayerChoiceUI.LongClickWatcher = CreateFrame("Frame", nil, PlayerChoiceUI);
 
-
 local function CalculateOffsetYFromZoom(zoom)
-	--Move the UI downwards when zooming out, so it doesn't block the timer (nameplate)
+
 	zoom = zoom or 0;
 
 	local y = 0.094*zoom*zoom - 8.495*zoom + 140.73;
@@ -129,7 +113,6 @@ end
 
 local ZoomCalculator = CreateFrame("Frame", nil, PlayerChoiceUI);
 local FrameMover = CreateFrame("Frame", nil, PlayerChoiceUI);
-
 
 local OptionFrameMixin = {};
 
@@ -179,8 +162,6 @@ function OptionFrameMixin:SetupItem(itemID, showAsEarned)
 	end
 end
 
-
---Display the number of required resources that you own below the button
 local function ResourceDisplay_OnEnter(resourceFrame)
 	GameTooltip:Hide();
 	if resourceFrame.itemID then
@@ -202,29 +183,29 @@ local function ResourceDisplay_SetResource(optionFrame, numRequired, numOwned, i
 	local f = optionFrame.ResourceDisplay;
 	if not f then
 		f = addon.CreateThreeSliceFrame(optionFrame, "Phantom");
-		--f = CreateFrame("Frame", nil, optionFrame);
+
 		optionFrame.ResourceDisplay = f;
-		--f:SetSize(60, 20);
+
 		f:SetHitRectInsets(8, 8, 2, 2);
-		--f:SetPoint("BOTTOM", optionFrame, "BOTTOM", 0, 0);
+
 		f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 		f.Text:SetTextColor(1, 1, 1);
 		f.Text:SetJustifyH("CENTER");
-		--f.Text:SetPoint("CENTER", f, "CENTER", 0, 0);
+
 		f.Text:SetPoint("BOTTOM", optionFrame, "BOTTOM", 0, 0);
 		f:SetHeight(20);
 		f:SetPoint("LEFT", f.Text, "LEFT", -4, 0);
 		f:SetPoint("RIGHT", f.Text, "RIGHT", 4, 0);
 		f:SetScript("OnEnter", ResourceDisplay_OnEnter);
 		f:SetScript("OnLeave", ResourceDisplay_OnLeave);
-		--addon.CreateTextDropShadow(f.Text, f);
+
 	end
 
 	if numOwned > 9999 then
 		numOwned = "A Lot";
 	else
 		if numRequired > numOwned then
-			numOwned = "|cffff4800"..numOwned.."|r";    --WARNING_FONT_COLOR
+			numOwned = "|cffff4800"..numOwned.."|r";    
 		end
 	end
 
@@ -248,7 +229,7 @@ local function ResourceDisplay_SetItem(optionFrame, itemID, numRequired)
 end
 
 local function ResourceDisplay_SetCurrency(optionFrame, currencyID, numRequired)
-	--Blizzard's Dreamseed tutorial quest requirement is wrong, but it's trival
+
 	local info = GetCurrencyInfo(currencyID);
 	if info then
 		local icon = info.iconFileID;
@@ -260,11 +241,10 @@ local function ResourceDisplay_SetCurrency(optionFrame, currencyID, numRequired)
 end
 
 local function ProcessButtonText(text)
-	--Get itemID from iconFile
+
 	local numRequired, iconFile = match(text, "(%d+)%s*|T([^|]+)|t");
 	local resourceType, resourceID;
-	--print(text);
-	--print(iconFile)
+
 	if numRequired and iconFile then
 		numRequired = tonumber(numRequired);
 		iconFile = lower(iconFile);
@@ -282,10 +262,9 @@ local function ProcessButtonText(text)
 			resourceID = 208047;
 		end
 	end
-	--print(resourceType, resourceID);
+
 	return text, numRequired, resourceType, resourceID
 end
-
 
 function OptionFrameMixin:SetupButton(buttonInfo)
 	if buttonInfo then
@@ -329,8 +308,7 @@ end
 local function LongClick_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
 	if self.t > 0.5 then
-		--Now start auto-donating item
-		--We apply additional animations to indicate this Long-click state
+
 		self:SetScript("OnUpdate", nil);
 		PlayerChoiceUI.autoClick = true;
 		if PlayerChoiceUI.repeatButtonID then
@@ -375,8 +353,6 @@ local function RewardItem_OnLeave(self)
 end
 
 local function OptionButton_OnClick(self)
-	--We need to consume this click if long-click just ended
-	--Sometimes the intial second click doesn't work due to Event not firing that fast?
 
 	if self.id and not PlayerChoiceUI.consumeNextClick then
 		C_PlayerChoice.SendPlayerChoiceResponse(self.id);
@@ -399,7 +375,6 @@ local function CreateOptionFrame()
 	API.Mixin(f, OptionFrameMixin);
 	f:SetSize(OPTION_FRAME_WIDTH, 102);
 
-	--Item Reward
 	local RewardFrame = CreateFrame("Frame", nil, f);
 	f.RewardFrame = RewardFrame;
 	RewardFrame:SetSize(OPTION_FRAME_WIDTH, 64);
@@ -449,9 +424,6 @@ local function CreateOptionFrame()
 
 	local TextShadow = addon.CreateTextDropShadow(RewardName, RewardFrame);
 
-	--Debug_ShowFrameSize(f);
-
-	--Donate Button
 	local Button = addon.CreateRedButton(f, "large");
 	f.Button = Button;
 
@@ -467,7 +439,6 @@ local function CreateOptionFrame()
 
 	return f
 end
-
 
 function PlayerChoiceUI:OnEvent(event, ...)
 	if event == "PLAYER_CHOICE_UPDATE" then
@@ -507,7 +478,6 @@ local function CloseButton_OnClick(self)
 end
 
 function PlayerChoiceUI:Init()
-	--Debug_ShowFrameSize(self);
 
 	self.Init = nil;
 	self.optionFrames = {};
@@ -557,7 +527,7 @@ function PlayerChoiceUI:Init()
 
 	local BarHeight = ProgressBar:GetHeight();
 	offsetY = offsetY + BarHeight;
-	self:SetSize(174, offsetY); --Header Height 84
+	self:SetSize(174, offsetY);
 
 	local Shadow = self:CreateTexture(nil, "BACKGROUND", nil, -1);
 	Shadow:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/DispersiveShadow_Round");
@@ -565,7 +535,6 @@ function PlayerChoiceUI:Init()
 	Shadow:SetVertexColor(0, 0, 0, 0.6);
 	Shadow:SetSize(500, 500);
 	self.CentralShadow = Shadow;
-
 
 	local CloseButton = addon.CreateThreeSliceFrame(self, "Metal_Hexagon_Red", "Button");
 	CloseButton:SetPoint("TOP", self, "BOTTOM", 0, -20);
@@ -598,7 +567,6 @@ function PlayerChoiceUI:Init()
 	rb:SetOrientation("x");
 	rb:SetPoint("TOP", CloseButton, "BOTTOM", 0, -40);
 end
-
 
 local AnnounceButtonData = {};
 
@@ -645,16 +613,15 @@ function AnnounceButtonData.GenerateMessage()
 
 	local DISABLE_ANNOUNCE_TIME = 20;
 
-	--local name = DreamseedUtil:GetPlantNameByCreatureID(creatureID);
 	local remainingTime = DreamseedUtil:GetGrowthTimesByCreatureID(creatureID);
 	local tint = PlayerChoiceUI.ProgressBar and PlayerChoiceUI.ProgressBar:GetBarColorTint() or 0;
 	local colorText;
 
-	if tint == 6 then   --purple
+	if tint == 6 then
 		colorText = L["Seed Color Epic"];
-	elseif tint == 7 then   --green
+	elseif tint == 7 then
 		colorText = L["Seed Color Uncommon"];
-	elseif tint == 8 then   --blue
+	elseif tint == 8 then
 		colorText = L["Seed Color Rare"];
 	end
 
@@ -675,7 +642,7 @@ function AnnounceButtonData.GenerateMessage()
 	local msg = string.format("%s %s %s", colorText, name, waypointText);
 
 	if remainingTime < 90 then
-		--Add time
+
 		local abbreviated = true;
 		local partialTime = false;
 		local bakePluralEscapeSequence = true;
@@ -695,7 +662,7 @@ function PlayerChoiceUI:SetupAnnounceButton()
 	Horn:SetAnnouceTextSource(AnnounceButtonData.GenerateMessage);
 	Horn:EnableCursorBlocker(true);
 	Horn:ShowAndRequestUpdate(AnnounceButtonData.UpdatePlayerLocation);
-	AnnounceButtonData:GetDreamseedName();  --to cache item name
+	AnnounceButtonData:GetDreamseedName();
 end
 
 local INTRO_DURATION = 0.35;
@@ -903,11 +870,11 @@ function PlayerChoiceUI:ProcessWidget(widgetID, widgetType)
 		if widgetInfo then
 			self.BarName:SetText(widgetInfo.text);
 			self.ProgressBar:SetValue(widgetInfo.barValue, widgetInfo.barMax, true);
-			self.ProgressBar:SetNumThreshold( widgetInfo.barMax > 10 and 1 or 0 );  --Tutorial Plant only requires 5
+			self.ProgressBar:SetNumThreshold( widgetInfo.barMax > 10 and 1 or 0 );
 			self.ProgressBar:SetBarColorTint(widgetInfo.colorTint);
 		end
 	elseif widgetType == 27 then
-		--all items fire, we only need shownState == 1
+
 		widgetInfo = C_UIWidgetManager.GetItemDisplayVisualizationInfo(widgetID);
 		if widgetInfo and widgetInfo.shownState == 1 then
 			local order = widgetInfo.orderIndex;
@@ -921,9 +888,7 @@ function PlayerChoiceUI:ProcessWidget(widgetID, widgetType)
 					self.itemOptionFrame[order]:SetupItem(self.items[order][1], self.items[order][2]);
 				end
 			end
-			--local layoutDirection = widgetInfo.layoutDirection;
-			--local name = C_Item.GetItemNameByID(itemID);
-			--print(itemID, name, order, layoutDirection, isEarned);
+
 		end
 	end
 end
@@ -941,14 +906,12 @@ function PlayerChoiceUI:Disable()
 	self:SetScript("OnEvent", nil);
 end
 
-
 local function SetAndSaveFramePosition(offsetX)
 	UI_OFFSET_X = offsetX;
 	PlumberDB.playerchoiceuiOffsetX = offsetX;
 	local y = ZoomCalculator.fromY or 0;
 	PlayerChoiceUI:SetPoint("CENTER", UI_OFFSET_X, y);
 end
-
 
 local function LoadFramePosition()
 	local userPositionX = PlumberDB and PlumberDB.playerchoiceuiOffsetX;
@@ -960,7 +923,6 @@ local function LoadFramePosition()
 		SetAndSaveFramePosition(userPositionX);
 	end
 end
-
 
 local ZoneTriggerModule;
 
@@ -993,8 +955,7 @@ local function EnableModule(state)
 			elseif C_AddOns.IsAddOnLoaded("Drift") then
 				HideBlizzardFrame = HideBlizzardFrame_Drift;
 			end
-			--BlizzMove does not support PlayerChoiceFrame
-			--MoveAnything cannot move anything after 10.0
+
 		end
 	else
 		if ZoneTriggerModule then
@@ -1019,43 +980,6 @@ do
 
 	addon.ControlCenter:AddModule(moduleData);
 end
-
-
-
---[[
-Rework PlayerChoiceFrame
-	Title.Left/Middle/Right/Text
-	NineSlice
-
-
-	PlayerChoiceTimeRemaining
-	PlayerChoiceNormalOptionTemplate
-	PlayerChoiceFrame.optionPools.EnumerateActive
-
-	function ModifyDefaultUI()
-		local f = _G["PlayerChoiceFrame"];
-		local pool = f and f.optionPools;
-		if not pool then return end;
-
-		f:EnableMouse(false);
-		f.NineSlice:Hide();
-
-		f.Background:Hide();
-		f.Title.Left:SetTexture();
-		f.Title.Middle:SetTexture();
-		f.Title.Right:SetTexture();
-
-		for optionFrame in pool:EnumerateActive() do
-			--optionFrame.WidgetContainer:Hide(); --progress bar
-			optionFrame:EnableMouse(false);
-			optionFrame.Artwork:SetTexture();
-			optionFrame.ArtworkBorder:SetTexture();
-			optionFrame.Background:SetTexture();
-		end
-	end
-
---]]
-
 
 ZoomCalculator.GetCameraZoom = GetCameraZoom;
 ZoomCalculator.fromY = UI_OFFSET_Y;
@@ -1107,9 +1031,6 @@ FrameMover:SetScript("OnUpdate", function(self, elapsed)
 	PlayerChoiceUI:SetPoint("CENTER", UI_OFFSET_X, y);
 end);
 
-
-
-
 local function CalculateOffsetXToUIParentCenter()
 	local uiCenterX, uiCenterY = UIParent:GetCenter();
 	local x, y = PlayerChoiceUI:GetCenter();
@@ -1137,48 +1058,9 @@ function PlayerChoiceUI:RepositionFrame(offsetX, offsetY)
 	self:SetPoint("CENTER", self.repositionFromX + (offsetX or 0), self.repositionFromY + (offsetY or 0));
 end
 
-
-
-
 do
 	if GetLocale() == "deDE" then
-		--German words are longer, so we need to adjust the button width
+
 		OPTION_FRAME_WIDTH = OPTION_FRAME_WIDTH + 24;
 	end
-end
-
-
---[[
-	--Dev Tool for ajust UI offset based on CameraZoom
-local AjustButton = CreateFrame("Frame", nil, UIParent);
-AjustButton.frameY = 0;
-AjustButton.GetCursorPosition = GetCursorPosition;
-Debug_ShowFrameSize(AjustButton);
-AjustButton:SetPoint("CENTER", 400, 0);
-AjustButton:SetSize(30, 30);
-local function AjustButton_OnUpdate(self)
-	local _, y = self.GetCursorPosition();
-	if y ~= self.lastY then
-		local d = y - self.lastY;
-		self.lastY = y;
-		self.frameY = self.frameY + d;
-		print(floor(self.frameY*1000)/1000,"  ", floor(GetCameraZoom() * 1000)/1000);
-		PlayerChoiceUI:SetPoint("CENTER", 0, self.frameY);
-	end
-end
-
-AjustButton:SetScript("OnMouseDown", function(self)
-	local _, y = self.GetCursorPosition();
-	self.lastY = y;
-	self:SetScript("OnUpdate", AjustButton_OnUpdate);
-end);
-
-AjustButton:SetScript("OnMouseUp", function(self)
-	self:SetScript("OnUpdate", nil);
-end);
-
-function TestAnim()
-	PlayerChoiceUI:ShowUI();
-	PlayerChoiceUI:Show();
-end
--]]
+end

@@ -1103,7 +1103,6 @@ L["Your code must be wrapped in a function, for example, if you were to make a t
 L["Zone Configuration"] = "區域設置"
 L["Zone configuration units"] = "單位地區設定"
 
--- 12.0 Aura filters
 L["Big defensive cooldowns"] = "大型防禦冷卻"
 L["Center Left"] = "中左"
 L["Center Right"] = "中右"
@@ -1131,7 +1130,6 @@ L["Only shows your class buff types that you cast yourself."] = "僅顯示你自
 L["Shows all buffs on the unit without any filtering."] = "顯示目標的所有增益，不進行篩選。"
 L["Shows all debuffs on the unit without any filtering."] = "顯示目標的所有減益，不進行篩選。"
 
--- Performance
 L["Performance"] = "效能"
 L["Performance settings"] = "效能設定"
 L["Adjust polling and refresh rates for various addon subsystems. Lower values = more responsive but higher CPU usage. Higher values = less CPU but slower updates."] = "調整插件模組的更新間隔。較低的值 = 反應更快但CPU佔用更高。較高的值 = CPU佔用更低但更新較慢。"

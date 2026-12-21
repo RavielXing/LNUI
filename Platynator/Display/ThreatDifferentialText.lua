@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local InstanceOrParty = addonTable.Display.Utilities.IsInInstanceOrParty
@@ -27,7 +26,6 @@ function addonTable.Display.ThreatDifferentialTextMixin:SetUnit(unit)
     if self.isTarget then
       self:RegisterUnitEvent("UNIT_THREAT_LIST_UPDATE", unit)
     end
-
 
     self:Update()
 
@@ -102,7 +100,7 @@ function addonTable.Display.ThreatDifferentialTextMixin:Update()
     end
 
     local final = (absolute or 0) - max
-    
+
     local display = AbbreviateLargeNumbers(math.abs(final))
     if final > 0 then
       display = "+" .. display

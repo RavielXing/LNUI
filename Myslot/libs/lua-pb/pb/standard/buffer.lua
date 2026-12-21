@@ -1,8 +1,11 @@
 local _, ADDONSELF = ...
 ADDONSELF.luapb.buffer = {}
+
 local _M = ADDONSELF.luapb.buffer
+
 local concat = table.concat
 local setmetatable = setmetatable
+
 local mt = {}
 mt.__index = mt
 
@@ -21,30 +24,27 @@ function mt:pack(off, end_off, clear)
 end
 
 function mt:truncate(off)
-
 	for i=off or 1, #self do
 		self[i] = nil
 	end
 end
 
 local cache
-
 function mt:release()
 
 	if #self < (32 * 1024) then
+
 		self:truncate(1)
+
 		cache = self
 	end
 end
 
 function _M.new()
-
 	if cache then
 		local self = cache
 		cache = nil
-
 		return self
 	end
-
 	return setmetatable({}, mt)
-end
+end

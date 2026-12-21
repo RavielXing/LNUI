@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.Skins.IsAddOnLoading(name)
@@ -12,4 +11,4 @@ function addonTable.Skins.IsAddOnLoading(name)
     end
   end
   return true
-end
+end

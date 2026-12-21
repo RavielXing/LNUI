@@ -29,7 +29,6 @@ local sin = math.sin
 local sqrt = math.sqrt
 local pi = math.pi
 
-
 local WaypointMixin = {}
 
 local BASE_SCALE_DISTANCE = 2000
@@ -335,7 +334,6 @@ end
 Mixin(WUIWaypointFrame, WaypointMixin)
 WUIWaypointFrame:OnLoad()
 
-
 local PinpointMixin = {}
 
 local PINPOINT_TEXT_ALIGNMENT = {
@@ -376,15 +374,14 @@ function PinpointMixin:UpdateText()
     local pinName = Waypoint_Cache.Get("pinName")
     local pinDescription = Waypoint_Cache.Get("pinDescription")
 
-    -- Build text based on pinpoint info settings
     local oldText = self.Foreground.Content:GetText()
     local newText = ""
     local opacity = 0.5
 
     if pinpointInfo then
-        if redirectInfo.valid then -- Redirect
+        if redirectInfo.valid then
             newText = redirectInfo.text
-        elseif pinType == Enum.SuperTrackingType.Quest then -- Quest
+        elseif pinType == Enum.SuperTrackingType.Quest then
             local questComplete = Waypoint_Cache.Get("questComplete")
             local questName = Waypoint_Cache.Get("questName")
 
@@ -538,7 +535,6 @@ end
 
 Mixin(WUIPinpointFrame, PinpointMixin)
 WUIPinpointFrame:OnLoad()
-
 
 local NavigatorMixin = {}
 local NavigatorMode = Waypoint_Enum.NavigatorMode
@@ -731,12 +727,11 @@ function NavigatorMixin:UpdatePosition(posX, posY)
     local ratio = self.savedAxesMultiplied / denominator
     local targetPositionX, targetPositionY = posX * ratio, posY * ratio
 
-    -- Initialize position on first run to prevent origin snap
     if self.mode == NavigatorMode.Route or (self.currentPositionX == 0 and self.currentPositionY == 0) then
         self.currentPositionX = targetPositionX
         self.currentPositionY = targetPositionY
     else
-        -- Interpolate
+
         self.currentPositionX = self.currentPositionX + (targetPositionX - self.currentPositionX) / 3
         self.currentPositionY = self.currentPositionY + (targetPositionY - self.currentPositionY) / 3
     end
@@ -870,7 +865,6 @@ end
 Mixin(WUINavigatorFrame, NavigatorMixin)
 WUINavigatorFrame:OnLoad()
 
-
 local DBGlobal = nil
 CallbackRegistry.Add("Preload.DatabaseReady", function() DBGlobal = Config.DBGlobal end)
 
@@ -906,7 +900,6 @@ function Waypoint.GetTintColorInfo(ContextIconTexture)
     local beamQuestCompleteRecurring = (useCustomColor and not DBGlobal:GetVariable("CustomColorQuestCompleteRepeatableTintBeam") and Waypoint.ResolveColorIntegrity(DBGlobal:GetVariable("CustomColorQuestCompleteRepeatableBeam"))) or questCompleteRecurring
     local beamQuestCompleteImportant = (useCustomColor and not DBGlobal:GetVariable("CustomColorQuestCompleteImportantTintBeam") and Waypoint.ResolveColorIntegrity(DBGlobal:GetVariable("CustomColorQuestCompleteImportantBeam"))) or questCompleteImportant
     local beamOther = (useCustomColor and not DBGlobal:GetVariable("CustomColorOtherTintBeam") and Waypoint.ResolveColorIntegrity(DBGlobal:GetVariable("CustomColorOtherBeam"))) or other
-
 
     local color = nil
     local beamColor = nil
@@ -1027,7 +1020,6 @@ end
 function Waypoint.ShowMainFrame()
     WUIFrame:Show()
 
-    -- Replay animations to avoid freezes.
     if WUIWaypointFrame:IsShown() then
         CallbackRegistry.Trigger("WaypointAnimation.WaypointShow")
     end
@@ -1115,7 +1107,7 @@ local function PlayPinpointShowAudio()
     SharedUtil:PlayWaypointSound("Main", soundID)
 end
 
-do -- Proximity Audio
+do
     local hasPlayed = nil
     local wasInsideLeavingDistance = nil
     local isDistanceReady = false
@@ -1166,7 +1158,7 @@ do -- Proximity Audio
     end)
 end
 
-do --Animation
+do
     local function HideWaypoint() WUIWaypointFrame:Hide() end
     local function HidePinpoint() WUIPinpointFrame:Hide() end
     local function HideNavigator() WUINavigatorFrame:Hide() end
@@ -1275,7 +1267,7 @@ do --Animation
     CallbackRegistry.Add("WaypointAnimation.New", Waypoint.New)
 end
 
-do -- Hide SuperTrackedFrame while waypoint is active or tracking is disabled
+do
     local function HideSuperTrackedFrame()
         if not Config.DBGlobal then return end
         if not Waypoint_Director.isActive and Waypoint_Director.IsTrackingEnabled() then return end
@@ -1294,7 +1286,7 @@ do -- Hide SuperTrackedFrame while waypoint is active or tracking is disabled
     hooksecurefunc(SuperTrackedFrame, "Show", HideSuperTrackedFrame)
 end
 
-do -- Right-click WUI frames to clear tracking
+do
     local useRightClickToClear = nil
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
 
@@ -1327,7 +1319,7 @@ do -- Right-click WUI frames to clear tracking
     for _, f in ipairs(frames) do BindRightClickClear(f) end
 end
 
-do -- Background Preview
+do
     local useBackgroundPreview = false
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
 
@@ -1346,7 +1338,7 @@ do -- Background Preview
         frameObj.AnimGroup_Hover:Play(frameObj, "DISABLED")
     end
 
-    do -- Fade WUI frame when over player
+    do
         local THRESHOLD = 75
         local wasOverPlayer = false
 
@@ -1372,7 +1364,7 @@ do -- Background Preview
         CallbackRegistry.Add("Waypoint.SlowUpdate", VerifyAndFadeWaypointWhenOverPlayer)
     end
 
-    do -- Mouse over
+    do
         for _, f in ipairs(frames) do
             f:HookScript("OnEnter", PlayHoverAnimation)
             f:HookScript("OnLeave", StopHoverAnimation)
@@ -1381,7 +1373,7 @@ do -- Background Preview
     end
 end
 
-do -- Hide main frame during cinematics or when UI is hidden
+do
     local f = CreateFrame("Frame")
     f:RegisterEvent("CINEMATIC_START")
     f:RegisterEvent("CINEMATIC_STOP")
@@ -1401,7 +1393,7 @@ do -- Hide main frame during cinematics or when UI is hidden
     end)
 end
 
-do -- Re-render on UI scale change
+do
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
     CallbackRegistry.Add("WoWClient.OnUIScaleChanged", function()
         for _, f in ipairs(frames) do
@@ -1412,7 +1404,7 @@ do -- Re-render on UI scale change
     end)
 end
 
-do -- Re-render on font change
+do
     local frames = { WUIWaypointFrame, WUIPinpointFrame, WUINavigatorFrame }
     local function OnFontChanged()
         for _, f in ipairs(frames) do if f:IsVisible() then f:_Render() end end
@@ -1421,4 +1413,4 @@ do -- Re-render on font change
     SavedVariables.OnChange("WaypointDB_Global", "fontPath", OnFontChanged, 10)
 end
 
-Waypoint.HideAllFrames()
+Waypoint.HideAllFrames()

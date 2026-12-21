@@ -68,7 +68,6 @@ f:SetScript("OnEvent", function(self, event, ...)
     end
 end)
 
-
 function CVarUtil.GetCVar(name)
     return GetCVar(name)
 end

@@ -1,19 +1,19 @@
 local _, ADDONSELF = ...
 ADDONSELF.base64 = {}
+
 local base64 = ADDONSELF.base64
+
 local CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
 local function enc(data)
     local t = {}
-    local n = 0
 
+    local n = 0
     for _, x in pairs(data) do
         local r, b = '', x
-
         for i = 8, 1, -1 do
             r = r .. (b % 2 ^ i - b % 2 ^ (i - 1) > 0 and '1' or '0')
         end
-
         t[#t + 1] = r
         n = n + 1
 
@@ -24,6 +24,7 @@ local function enc(data)
     end
 
     t[#t + 1] = '0000'
+
     local r = {}
     table.concat(t):gsub('%d%d%d?%d?%d?%d?', function(x)
         if (#x < 6) then return nil end
@@ -33,7 +34,6 @@ local function enc(data)
     end)
 
     r[#r + 1] = ({'', '==', '='})[#data % 3 + 1]
-
     return table.concat(r)
 end
 
@@ -43,11 +43,9 @@ local function dec(data)
     data:gsub('.', function(x)
         if (x == '=') then return '' end
         local r, f = '', (CHARS:find(x) - 1)
-
         for i = 6, 1, -1 do
             r = r .. (f % 2 ^ i - f % 2 ^ (i - 1) > 0 and '1' or '0')
         end
-
         return r
     end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
         if (#x ~= 8) then return nil end
@@ -55,9 +53,8 @@ local function dec(data)
         for i = 1, 8 do c = c + (x:sub(i, i) == '1' and 2 ^ (8 - i) or 0) end
         t[#t + 1] = c
     end)
-
     return t
 end
 
 base64.enc = enc
-base64.dec = dec
+base64.dec = dec

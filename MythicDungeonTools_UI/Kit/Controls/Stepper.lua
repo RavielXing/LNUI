@@ -7,10 +7,9 @@ local ARROW = 18
 
 local Methods = {}
 function Methods:GetValue() return self.kitProps.value end
--- Hovering keeps the stepper's frame as it is; the arrow under the cursor lights up instead.
+
 function Methods:kitState() return self.kitProps.disabled and "disabled" or "normal" end
 
----@param button MDT.UI.Control an arrow
 local function paintArrow(button)
   local state = button:IsEnabled() and (button.kitHovered and "accent" or "text.muted") or "text.disabled"
   button.kitGlyph:SetColor(state)
@@ -60,18 +59,6 @@ local function stepBy(self, direction)
   scheduleCommit(self)
 end
 
----@class MDT.UI.StepperSpec : MDT.UI.CommonSpec
----@field value number
----@field min number
----@field max number
----@field step number? default 1
----@field format fun(value: number): string?
----@field wheel boolean? default true
----@field variant MDT.UI.Variant? default "default"
----@field disabled boolean?
----@field onChange fun(value: number, self: MDT.UI.Control)? every step
----@field onCommit fun(value: number, self: MDT.UI.Control)? after the last step of a burst
----@field onPick fun(self: MDT.UI.Control)? click on the value
 UI.Define({
   name = "Stepper", frameType = "Frame", mixins = { UI.Mixins.Skinned, Methods },
   props = {
@@ -126,4 +113,4 @@ UI.Define({
     end
   end,
   Measure = function(self) return self.kitProps.width or NATURAL_WIDTH, Theme.Size("sm") end,
-})
+})

@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local SetSV, GetSV = addonTable.Utilities.SetSV, addonTable.Utilities.GetSV
@@ -54,4 +53,4 @@ function addonTable.CustomiseDialog.ImportData(import, name, overwrite)
   end
 
   return true
-end
+end

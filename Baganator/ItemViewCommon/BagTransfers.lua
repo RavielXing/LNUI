@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.BagTransfers = {}
@@ -16,7 +15,6 @@ local function RegisterBagTransfer(condition, action, confirmOnAll, tooltipText)
   table.insert(addonTable.BagTransfers, { condition = condition, action = action, confirmOnAll = confirmOnAll, tooltipText = tooltipText})
 end
 
--- Specialised check for guild bank open because the C_PlayerInteractionManager API doesn't update until a frame later
 local isGuildBankOpen = false
 
 local sendMailShowing = false
@@ -61,12 +59,13 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     if addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Character then
       bankIndexes = Syndicator.Constants.AllBankIndexes
     elseif addonTable.Config.Get(addonTable.Config.Options.BANK_CURRENT_TAB) == addonTable.Constants.BankTabType.Warband then
+      local locked = addonTable.LockItemsManager.slots
       bankIndexes = Syndicator.Constants.AllWarbandIndexes
       local oldCount = #matches
       local missing = 0
       matches = tFilter(matches, function(m)
         local location = ItemLocation:CreateFromBagAndSlot(m.bagID, m.slotID)
-        if not C_Item.DoesItemExist(location) then
+        if not C_Item.DoesItemExist(location) or locked[m.bagID] and locked[m.bagID][m.slotID] then
           missing = missing + 1
           return false
         end
@@ -76,13 +75,12 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
         UIErrorsFrame:AddMessage(ERR_NO_SOULBOUND_ITEM_IN_ACCOUNT_BANK, 1.0, 0.1, 0.1, 1.0)
       end
       local counts = addonTable.Transfers.CountByItemIDs(bankSlots)
-      -- Only move more items if the last set moved in, or the last transfer
-      -- completed.
+
       if warbandPrevCounts and tCompare(counts, warbandPrevCounts, 2) then
         callback(addonTable.Constants.SortStatus.WaitingMove)
         return
       else
-        -- Limit to the first 5 items (avoids slots locking up)
+
         local newMatches = {}
         for i = 1, 5 do
           table.insert(newMatches, matches[i])
@@ -140,19 +138,24 @@ RegisterBagTransfer(
 local function AddToScrapper(matches, _, callback)
   local waiting = #matches
   local loopFinished = false
+  local locked = addonTable.LockItemsManager.slots
 
   for _, item in ipairs(matches) do
-    local location = ItemLocation:CreateFromBagAndSlot(item.bagID, item.slotID)
-    if C_Item.DoesItemExist(location) then
-      addonTable.Utilities.LoadItemData(item.itemID, function()
+    if not locked[item.bagID] or not locked[item.bagID][item.slotID] then
+      local location = ItemLocation:CreateFromBagAndSlot(item.bagID, item.slotID)
+      if C_Item.DoesItemExist(location) then
+        addonTable.Utilities.LoadItemData(item.itemID, function()
+          waiting = waiting - 1
+          if C_Item.CanScrapItem(location) then
+            C_Container.UseContainerItem(item.bagID, item.slotID)
+          end
+          if loopFinished and waiting == 0 then
+            callback(addonTable.Constants.SortStatus.Complete)
+          end
+        end)
+      else
         waiting = waiting - 1
-        if C_Item.CanScrapItem(location) then
-          C_Container.UseContainerItem(item.bagID, item.slotID)
-        end
-        if loopFinished and waiting == 0 then
-          callback(addonTable.Constants.SortStatus.Complete)
-        end
-      end)
+      end
     else
       waiting = waiting - 1
     end
@@ -188,7 +191,7 @@ RegisterBagTransfer(
 )
 
 RegisterBagTransfer(
-  -- At a guild bank and allowed to deposit items
+
   function() return isGuildBankOpen and (select(4, GetGuildBankTabInfo(GetCurrentGuildBankTab()))) and addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB) ~= 0 end,
   function(matches, characterName, callback)
     local guildTab = addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB)

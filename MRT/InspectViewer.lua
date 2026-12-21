@@ -2645,4 +2645,3 @@ function module:slash(arg)
 		ExRT.Options:Open(module.options)
 	end
 end
-

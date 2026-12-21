@@ -1,26 +1,24 @@
 local addonTable = select(2, ...)
+
 local cache = {}
 
 local function CacheCharacter(character, callback)
   local waiting = 5
 
   local function finishCheck(sourceType, results)
-
     for _, r in ipairs(results) do
       r.source = {character = character, container = sourceType}
       table.insert(cache, r)
     end
-
     waiting = waiting - 1
-
     if waiting == 0 then
       callback()
     end
   end
 
   local characterData = CopyTable(Syndicator.API.GetCharacter(character))
-  local bagsList = {}
 
+  local bagsList = {}
   for _, bag in ipairs(characterData.bags) do
     for _, item in ipairs(bag) do
       table.insert(bagsList, item)
@@ -28,14 +26,13 @@ local function CacheCharacter(character, callback)
   end
 
   finishCheck("bag", addonTable.Search.GetBaseInfoFromList(bagsList))
-  local bankList = {}
 
+  local bankList = {}
   for _, bag in ipairs(characterData.bank) do
     for _, item in ipairs(bag) do
       table.insert(bankList, item)
     end
   end
-
   if characterData.bankTabs then
     for _, tab in ipairs(characterData.bankTabs) do
       for _, item in ipairs(tab.slots) do
@@ -45,14 +42,15 @@ local function CacheCharacter(character, callback)
   end
 
   finishCheck("bank", addonTable.Search.GetBaseInfoFromList(bankList))
-  finishCheck("mail", addonTable.Search.GetBaseInfoFromList(characterData.mail or {}))
-  finishCheck("auctions", addonTable.Search.GetBaseInfoFromList(characterData.auctions or {}))
-  local equippedList = {}
 
+  finishCheck("mail", addonTable.Search.GetBaseInfoFromList(characterData.mail or {}))
+
+  finishCheck("auctions", addonTable.Search.GetBaseInfoFromList(characterData.auctions or {}))
+
+  local equippedList = {}
   for _, slot in pairs(characterData.equipped or {}) do
     table.insert(equippedList, slot)
   end
-
   for _, containers in pairs(characterData.containerInfo or {}) do
     for _, item in pairs(containers) do
       table.insert(equippedList, item)
@@ -60,8 +58,8 @@ local function CacheCharacter(character, callback)
   end
 
   finishCheck("equipped", addonTable.Search.GetBaseInfoFromList(equippedList))
-  local voidList = {}
 
+  local voidList = {}
   for _, tab in ipairs(characterData.void or {}) do
     for _, item in ipairs(tab) do
       table.insert(voidList, item)
@@ -74,48 +72,40 @@ end
 local function CacheGuild(guild, callback)
   local guildList = {}
   local linkToTabIndex = {}
-
   for tabIndex, tab in ipairs(CopyTable(Syndicator.API.GetGuild(guild).bank)) do
     for _, item in ipairs(tab.slots) do
       if item.itemLink then
         linkToTabIndex[item.itemLink] = tabIndex
       end
-
       table.insert(guildList, item)
     end
   end
 
   local results = addonTable.Search.GetBaseInfoFromList(guildList)
-
   for _, r in ipairs(results) do
     r.source = {guild = guild, container = linkToTabIndex[r.itemLink]}
     table.insert(cache, r)
   end
-
   callback()
 end
 
 local function CacheWarband(warbandIndex, callback)
   local warbandList = {}
   local linkToTabIndex = {}
-
   for tabIndex, tab in ipairs(CopyTable(SYNDICATOR_DATA.Warband[warbandIndex].bank)) do
     for _, item in ipairs(tab.slots) do
       if item.itemLink then
         linkToTabIndex[item.itemLink] = tabIndex
       end
-
       table.insert(warbandList, item)
     end
   end
 
   local results = addonTable.Search.GetBaseInfoFromList(warbandList)
-
   for _, r in ipairs(results) do
     r.source = {warband = warbandIndex, container = linkToTabIndex[r.itemLink]}
     table.insert(cache, r)
   end
-
   callback()
 end
 
@@ -123,6 +113,7 @@ local pendingQueries = {}
 local pending
 local toPurge = {Characters = {}, Guilds = {}, Warband = {}}
 local managingFrame = CreateFrame("Frame")
+
 local searchMonitorPool = CreateFramePool("Frame", UIParent, "SyndicatorOfflineListSearchTemplate")
 
 local function Query(searchTerm, callback)
@@ -135,7 +126,6 @@ local function Query(searchTerm, callback)
 end
 
 local function CharacterCacheUpdate(_, character)
-
   if pending then
     pending.Characters[character] = true
     toPurge.Characters[character] = true
@@ -146,8 +136,8 @@ addonTable.CallbackRegistry:RegisterCallback("BagCacheUpdate", CharacterCacheUpd
 addonTable.CallbackRegistry:RegisterCallback("MailCacheUpdate", CharacterCacheUpdate)
 addonTable.CallbackRegistry:RegisterCallback("EquippedCacheUpdate", CharacterCacheUpdate)
 addonTable.CallbackRegistry:RegisterCallback("VoidCacheUpdate", CharacterCacheUpdate)
-addonTable.CallbackRegistry:RegisterCallback("GuildCacheUpdate", function(_, guild)
 
+addonTable.CallbackRegistry:RegisterCallback("GuildCacheUpdate", function(_, guild)
   if pending then
     pending.Guilds[guild] = true
     toPurge.Guilds[guild] = true
@@ -155,7 +145,6 @@ addonTable.CallbackRegistry:RegisterCallback("GuildCacheUpdate", function(_, gui
 end)
 
 addonTable.CallbackRegistry:RegisterCallback("WarbandBankCacheUpdate", function(_, index)
-
   if pending then
     pending.Warband[index] = true
     toPurge.Warband[index] = true
@@ -163,7 +152,6 @@ addonTable.CallbackRegistry:RegisterCallback("WarbandBankCacheUpdate", function(
 end)
 
 function addonTable.Search.RequestSearchEverywhereResults(searchTerm, callback)
-
   if pending == nil then
     pending = {
       Characters = {},
@@ -185,65 +173,52 @@ function addonTable.Search.RequestSearchEverywhereResults(searchTerm, callback)
   end
 
   local function PendingCheck()
-
     if next(pending.Characters) == nil and (not addonTable.Config.Get(addonTable.Config.Options.SHOW_GUILD_BANKS_IN_TOOLTIPS) or next(pending.Guilds) == nil) and next(pending.Warband) == nil then
       managingFrame:SetScript("OnUpdate", nil)
-
       for _, query in ipairs(pendingQueries) do
         Query(unpack(query))
       end
-
       pendingQueries = {}
-
       return
     end
-
     cache = tFilter(cache, function(item) return toPurge.Characters[item.source.character] == nil and toPurge.Guilds[item.source.guild] == nil and toPurge.Warband[item.source.warband] == nil end, true)
     toPurge = {Characters = {}, Guilds = {}, Warband = {}}
     managingFrame:SetScript("OnUpdate", nil)
     local waiting = 0
     local complete = false
-
     for character in pairs(pending.Characters) do
       waiting = waiting + 1
       CacheCharacter(character, function()
         pending.Characters[character] = nil
         waiting = waiting - 1
-
         if complete and waiting == 0 then
           managingFrame:SetScript("OnUpdate", PendingCheck)
         end
       end)
     end
-
     if addonTable.Config.Get(addonTable.Config.Options.SHOW_GUILD_BANKS_IN_TOOLTIPS) then
       for guild in pairs(pending.Guilds) do
         waiting = waiting + 1
         CacheGuild(guild, function()
           pending.Guilds[guild] = nil
           waiting = waiting - 1
-
           if complete and waiting == 0 then
             managingFrame:SetScript("OnUpdate", PendingCheck)
           end
         end)
       end
     end
-
     for warbandIndex in pairs(pending.Warband) do
       waiting = waiting + 1
       CacheWarband(warbandIndex, function()
         pending.Warband[warbandIndex] = nil
         waiting = waiting - 1
-
         if complete and waiting == 0 then
           managingFrame:SetScript("OnUpdate", PendingCheck)
         end
       end)
     end
-
     complete = true
-
     if waiting == 0 then
       PendingCheck()
     end
@@ -259,18 +234,15 @@ end
 
 local function GetKeys(results, callback)
   local waiting = #results
-
   for _, r in ipairs(results) do
     addonTable.Search.GetGroupingKey(r, function(key)
       r.key = key
       waiting = waiting - 1
-
       if waiting == 0 then
         callback()
       end
     end)
   end
-
   if #results == 0 then
     callback()
   end
@@ -281,11 +253,10 @@ function addonTable.Search.CombineSearchEverywhereResults(results, callback)
   local seenCharacters = {}
   local seenGuilds = {}
   local seenWarband = {}
-  GetKeys(results, function()
 
+  GetKeys(results, function()
     for _, r in ipairs(results) do
       local key = r.key
-
       if not items[key] then
         items[key] = CopyTable(r)
         items[key].itemCount = 0
@@ -294,13 +265,10 @@ function addonTable.Search.CombineSearchEverywhereResults(results, callback)
         seenGuilds[key] = {}
         seenWarband[key] = {}
       end
-
       local source = CopyTable(r.source)
       source.itemCount = r.itemCount
-
       if source.character then
         local characterData = Syndicator.API.GetCharacter(source.character)
-
         if not characterData.details.hidden and (source.container ~= "equipped" or addonTable.Config.Get(addonTable.Config.Options.SHOW_EQUIPPED_ITEMS_IN_TOOLTIPS)) then
           if seenCharacters[key][source.character .. "_" .. source.container] then
             local entry = items[key].sources[seenCharacters[key][source.character .. "_" .. source.container]]
@@ -312,12 +280,10 @@ function addonTable.Search.CombineSearchEverywhereResults(results, callback)
             source.realm = characterData.details.realmNormalized
             seenCharacters[key][source.character .. "_" .. source.container] = #items[key].sources
           end
-
           items[key].itemCount = items[key].itemCount + r.itemCount
         end
       elseif source.guild then
         local guildData = Syndicator.API.GetGuild(source.guild)
-
         if not guildData.details.hidden then
           if seenGuilds[key][source.guild] then
             local entry = items[key].sources[seenGuilds[key][source.guild]]
@@ -329,7 +295,6 @@ function addonTable.Search.CombineSearchEverywhereResults(results, callback)
             source.realm = guildData.details.realm
             seenGuilds[key][source.guild] = #items[key].sources
           end
-
           items[key].itemCount = items[key].itemCount + r.itemCount
         end
       elseif source.warband then
@@ -342,25 +307,21 @@ function addonTable.Search.CombineSearchEverywhereResults(results, callback)
           source.itemNameLower = r.itemNameLower
           seenGuilds[key][source.warband] = #items[key].sources
         end
-
         items[key].itemCount = items[key].itemCount + r.itemCount
       end
     end
 
     local keys = {}
-
     for key in pairs(items) do
       table.insert(keys, key)
     end
-
     table.sort(keys)
-    local final = {}
 
+    local final = {}
     for _, key in ipairs(keys) do
       if #items[key].sources > 0 then
         table.insert(final, items[key])
         table.sort(items[key].sources, function(a, b)
-
           if a.itemCount == b.itemCount then
             if a.realm == b.realm then
               if a.container == b.container then
@@ -394,7 +355,6 @@ end
 
 local function GetLink(source, searchTerm, text)
   local mode
-
   if source.guild then
     mode = "guild"
   elseif source.character then
@@ -408,7 +368,6 @@ local function GetLink(source, searchTerm, text)
 
   local moddedLink = source.itemLink:gsub(":", "("):gsub("%|",")")
   local moddedTerm = searchTerm:gsub(":", "(")
-
   return "|Haddon:SyndicatorSearch:" .. moddedTerm .. ":" .. mode .. ":" .. source[mode] .. ":" .. source.container .. ":" .. moddedLink .. "|h" .. "[" .. text .. "]" .. "|h"
 end
 
@@ -423,45 +382,36 @@ local CONTAINER_TYPE_TO_TEXT = {
 
 local function PrintSource(indent, source, searchTerm)
   local count = BLUE_FONT_COLOR:WrapTextInColorCode(" x" .. FormatLargeNumber(source.itemCount))
-
   if source.character then
     local character = source.character
-
     if addonTable.ShowItemLocationCallback then
       character = GetLink(source, searchTerm, source.character)
     end
-
     local characterData = Syndicator.API.GetCharacter(source.character)
     local className = characterData.details.className
-
     if className then
       character = "|c" .. (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[className].colorStr .. character .. "|r"
     end
-
     print(indent, PASSIVE_SPELL_FONT_COLOR:WrapTextInColorCode(CONTAINER_TYPE_TO_TEXT[source.container]) .. count, character)
   elseif source.guild then
     local guild = source.guild
-
     if addonTable.ShowItemLocationCallback then
       guild = GetLink(source, searchTerm, source.guild)
     end
-
     print(indent, addonTable.Locales.GUILD_LOWER .. count, TRANSMOGRIFY_FONT_COLOR:WrapTextInColorCode(guild))
   elseif source.warband then
     local warband = source.warband
-
     if addonTable.ShowItemLocationCallback then
       warband = GetLink(source, searchTerm, source.warband)
     end
-
     print(indent, addonTable.Locales.WARBAND_LOWER .. count, PASSIVE_SPELL_FONT_COLOR:WrapTextInColorCode(warband))
   end
 end
 
 EventRegistry:RegisterCallback("SetItemRef", function(_, link)
     local linkType, addonName, searchText, mode, entity, container, itemLink = strsplit(":", link)
-
     if linkType == "addon" and addonName == "SyndicatorSearch" then
+
       itemLink = itemLink:gsub("%(", ":"):gsub("%)", "|")
       searchText = searchText:gsub("%(", ":")
       addonTable.ShowItemLocationCallback(mode, entity, container, itemLink, searchText)
@@ -469,27 +419,21 @@ EventRegistry:RegisterCallback("SetItemRef", function(_, link)
 end)
 
 function addonTable.Search.SearchEverywhereAndPrintResults(searchTerm)
-
   if searchTerm:match("|H") then
     addonTable.Utilities.Message(addonTable.Locales.CANNOT_SEARCH_BY_ITEM_LINK)
-
     return
   end
-
   searchTerm = searchTerm:lower()
   addonTable.Search.RequestSearchEverywhereResults(searchTerm, function(results)
     print(GREEN_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.SEARCHED_EVERYWHERE_COLON) .. " " .. YELLOW_FONT_COLOR:WrapTextInColorCode(searchTerm))
     addonTable.Search.CombineSearchEverywhereResults(results, function(combinedResults)
       local indent = "       "
-
       for _, r in ipairs(combinedResults) do
         print("   " .. r.itemLink, BLUE_FONT_COLOR:WrapTextInColorCode("x" .. FormatLargeNumber(r.itemCount)))
-
         for _, s in ipairs(r.sources) do
           PrintSource(indent, s, s.itemNameLower)
         end
       end
-
       if #combinedResults == 0 then
         print(indent, RED_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.NO_RESULTS_FOUND))
       end
@@ -498,6 +442,7 @@ function addonTable.Search.SearchEverywhereAndPrintResults(searchTerm)
 end
 
 Syndicator.Search.RunMegaSearchAndPrintResults = addonTable.Search.SearchEverywhereAndPrintResults
+
 Syndicator.Search.SearchEverywhereAndPrintResults = addonTable.Search.SearchEverywhereAndPrintResults
 Syndicator.Search.RequestSearchEverywhereResults = addonTable.Search.RequestSearchEverywhereResults
 Syndicator.Search.CombineSearchEverywhereResults = addonTable.Search.CombineSearchEverywhereResults

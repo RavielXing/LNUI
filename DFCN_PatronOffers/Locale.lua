@@ -1,7 +1,6 @@
 local _, T = ...
 local locale = GetLocale()
 local L = {}
-
 if locale == "zhCN" then
 	L["Order Name"] = "订单名称"
 	L["Est. Profit"] = "估算利润"
@@ -84,6 +83,8 @@ if locale == "zhCN" then
 	L["Tip_AutoCompleteAll"] = "|cff88ff88启用本功能后：\n\n如果完成的订单属于个人/公开/公会订单，也会在完成后自动点击完成订单按钮。\n\n|cffa0a0a0*开启后将无法在完成订单时备注信息|r"
 	L["Tip_AutoSwitchActionBar"] = "|cff88ff88启用本功能后：\n\n打开客人订单、邮箱或拍卖行时，自动切换到动作条 [%d]\n关闭客人订单、邮箱或拍卖行时，自动切换回动作条[1]|r\n\n|cffa0a0a0* 关闭专业面板会自动重置配方页搜索栏及过滤器|r"
 	L["Tip_IgnorePriceDiff"] = "启用本功能后：\n\n当玩家拥有不同星级材料且价差≤ %.1fG 时：\n\n1. 即使缺少最低价星级材料，自动宏也会使用价差内的其他星级材料完成订单制造\n2. 当制造品质不满足订单要求时，自动选择价差内的最高级材料，以换取更低的专注消耗\n\n|cffa0a0a0*仅在DFPO自动宏中生效|r"
+	L["Auto Use Optimal Finishing"] = "自动使用技能类成品材料"
+	L["Tip_AutoOptimalFinishing"] = "|cff88ff88启用本功能后：\n\n计算订单最优材料组合时，把AH可购买的成品材料（+5/+10/+20 技能）一并纳入比较\n1. 若用成品材料替代高星材料更便宜，自动选用并加入购物清单\n2. DFPO 自动宏制造时会自动使用成品材料\n\n|cffa0a0a0*依赖「自动优选材料」功能\n*仅当成品材料能完全免除专注（达到订单要求）时才会选用\n*仅在DFPO自动宏中生效|r"
 	L["Tip_AutoSearchAH"] = "|cff88ff88启用本功能后：\n\n如果购物助手内有待购物材料，打开拍卖行后会自动搜索购物清单\n打开信箱时：自动收取客人订单所需材料\n\n|cffa0a0a0*本功能依赖Auctionator\n*关闭购物助手后自动搜索和取信失效|r"
 	L["Tip_AutoMailManagement"] = "|cff88ff88启用本功能后：\n\n打开邮箱时：\n1. 自动收取除COD外所有邮件\n2. 自动删除无附件/金币/COD的空白邮件\n\n关闭邮箱时：\n自动整理背包\n\n|cffa0a0a0*不需要整理的背包需单独设置为[忽略此背包清理]\n*有普通邮件交流者请勿开启本功能|r"
 	L["Tip_AutoUseFinishing"] = "|cff88ff88启用本功能后：\n\n当检测到订单中客人提供的材料总价≥%s时，将自动在成品材料槽位使用 %s %s\n\n|cffa0a0a0*本功能依赖Auctionator\n*限成品材料槽已解锁订单\n*仅在DFPO自动宏中生效|r"
@@ -118,6 +119,7 @@ if locale == "zhCN" then
 	L["Msg_MissingMatsCantCraft"] = "|T5747318:14:14|t|cffff0000 [错误]|r 当前订单缺少材料，无法制造"
 	L["Msg_TakingOrder"] = "|T5747318:14:14|t|cff00ffff [信息]|r 自动接取订单："
 	L["Msg_StartingCraft"] = "|T5747318:14:14|t|cff00ffff [信息]|r 自动开始制造订单..."
+	L["Msg_AutoOptimalFinishing"] = "|T5747318:14:14|t|cff00ffff [信息]|r 自动使用成品材料：%s"
 	L["Msg_QualityNotMetCantCraft"] = "|T5747318:14:14|t|cffff0000 [错误]|r 当前订单不满足品质要求，请手动确认使用专注"
 	L["Msg_NoCraftableOrders"] = "|T5747318:14:14|t|cffff0000 [错误]|r 没有找到可制造的订单，请检查是否材料不足、配方未学习或需消耗专注"
 	L["Msg_NoReadyOrdersInList"] = "|T5747318:14:14|t|cffff0000 [错误]|r 当前客人订单列表中，没有材料齐备的订单。"
@@ -176,9 +178,10 @@ if locale == "zhCN" then
 	L["Tip_EnableRecipeToolSwitch"] = "|cff88ff88启用本功能后：\n\n在配方详情页的「追踪配方」按钮下方增加以下开关：\n1、自动切换：选中配方时自动切换到充裕/产能/奇思工具\n2、自动专注：品质不满足下一级要求时自动激活专注\n3、自选材料：记住该配方的星级材料分配，选中时自动套用|r"
 	L["Auto Concentration"] = "自动专注："
 	L["Custom Materials"] = "自选材料："
-	L["Max Quality Concentration"] = "当前专注不足，无法制造最高品质"
+	L["Max Quality Concentration"] = "当前专注不足，无法制造最高品质。"
 	L["Enabled"] = "|cff66DD66启用|r"
 elseif locale == "zhTW" then
+	--This text has been translated by AI:DeepSeek
 	L["Order Name"] = "訂單名稱"
 	L["Est. Profit"] = "預估利潤"
 	L["Order Reward"] = "訂單獎勵"
@@ -260,6 +263,8 @@ elseif locale == "zhTW" then
 	L["Tip_AutoCompleteAll"] = "|cff88ff88啟用後：\n\n完成的個人/公開/公會訂單，完成後自動點完成按鈕。\n\n|cffa0a0a0*開啟後無法在完成時備註|r"
 	L["Tip_AutoSwitchActionBar"] = "|cff88ff88啟用後：\n\n開啟訂單/郵件/拍賣時切至快捷列 [%d]\n關閉時切回快捷列[1]|r\n\n|cffa0a0a0*關專業面板時重置配方搜尋欄及過濾器|r"
 	L["Tip_IgnorePriceDiff"] = "啟用本功能後：\n\n當玩家擁有不同星等材料且價差≤ %.1fG 時：\n\n1. 即使缺少最低價星等材料，自動巨集也會用價差內的其他星等材料完成訂單\n2. 當製作品質未達訂單要求時，自動選擇價差內的最高星等材料，以換取更低的專注消耗\n\n|cffa0a0a0*僅在DFPO自動巨集中生效|r"
+	L["Auto Use Optimal Finishing"] = "自動使用技能類成品材料"
+	L["Tip_AutoOptimalFinishing"] = "|cff88ff88啟用本功能後：\n\n計算訂單最優材料組合時，將拍賣場可購買的成品材料（+5/+10/+20 技能）一併納入比較\n1. 若用成品材料取代高星材料更便宜，自動選用並加入購物清單\n2. DFPO 自動巨集製造時會自動使用成品材料\n\n|cffa0a0a0*依賴「自動優選材料」功能\n*僅當成品材料能完全免除專注（達到訂單要求）時才會選用\n*僅在DFPO自動巨集中生效|r"
 	L["Tip_AutoSearchAH"] = "|cff88ff88啟用後：\n\n購物助手有待購材料時，開拍賣行自動搜尋\n開信箱時自動收取訂單所需材料\n\n|cffa0a0a0*需Auctionator\n*關購物助手後自動搜索與取信失效|r"
 	L["Tip_AutoMailManagement"] = "|cff88ff88啟用後：\n\n開郵箱時：\n1. 自動收取代收貨款外所有郵件\n2. 自動刪除無附件/金幣/COD的空白郵件\n\n關郵箱時：\n自動整理背包\n\n|cffa0a0a0*不需整理的背包需設為[忽略此背包清理]\n*有一般郵件往來者請勿開啟|r"
 	L["Tip_AutoUseFinishing"] = "|cff88ff88啟用後：\n\n當客供材料總價≥%s時，自動在成品材料槽使用 %s %s\n\n|cffa0a0a0*需Auctionator\n*限成品材料槽已解鎖訂單\n*僅在DFPO自動巨集中生效|r"
@@ -294,6 +299,7 @@ elseif locale == "zhTW" then
 	L["Msg_MissingMatsCantCraft"] = "|T5747318:14:14|t|cffff0000 [錯誤]|r 當前訂單缺少材料，無法製造"
 	L["Msg_TakingOrder"] = "|T5747318:14:14|t|cff00ffff [資訊]|r 自動接取訂單："
 	L["Msg_StartingCraft"] = "|T5747318:14:14|t|cff00ffff [資訊]|r 自動開始製造訂單..."
+	L["Msg_AutoOptimalFinishing"] = "|T5747318:14:14|t|cff00ffff [資訊]|r 自動使用成品材料：%s"
 	L["Msg_QualityNotMetCantCraft"] = "|T5747318:14:14|t|cffff0000 [錯誤]|r 當前訂單品質不符，請手動確認使用專注"
 	L["Msg_NoCraftableOrders"] = "|T5747318:14:14|t|cffff0000 [錯誤]|r 找不到可製造訂單，請檢查材料不足、配方未學或需消耗專注"
 	L["Msg_NoReadyOrdersInList"] = "|T5747318:14:14|t|cffff0000 [錯誤]|r 當前顧客訂單列表中，沒有材料備齊的訂單。"
@@ -352,9 +358,10 @@ elseif locale == "zhTW" then
 	L["Tip_EnableRecipeToolSwitch"] = "|cff88ff88啟用本功能後：\n\n在配方詳情頁的「追蹤配方」按鈕下方增加以下開關：\n1、自動切換：選中配方時自動切換為精明/複數製造/精妙工具\n2、自動專注：品質未達下一階要求時自動啟用專注\n3、自選材料：記住該配方的星級材料分配，選中時自動套用|r"
 	L["Auto Concentration"] = "自動專注："
 	L["Custom Materials"] = "自選材料："
-	L["Max Quality Concentration"] = "當前專注不足，無法製造最高品質"
+	L["Max Quality Concentration"] = "當前專注不足，無法製造最高品質。"
 	L["Enabled"] = "|cff66DD66啟用|r"
 else
+	--This text has been translated by AI:DeepSeek
 	L["Order Name"] = "Order Name"
 	L["Est. Profit"] = "Est. Profit"
 	L["Order Reward"] = "Reward"
@@ -436,6 +443,8 @@ else
 	L["Tip_AutoCompleteAll"] = "|cff88ff88When enabled:\n\nAuto-clicks complete for personal/public/guild orders too.\n\n|cffa0a0a0*Can't add notes when completing|r"
 	L["Tip_AutoSwitchActionBar"] = "|cff88ff88When enabled:\n\nSwitches to action bar [%d] when opening patron/mail/AH\nSwitches back to bar[1] when closing.\n\n|cffa0a0a0*Closing prof pane resets recipe search bar and filters|r"
 	L["Tip_IgnorePriceDiff"] = "When enabled:\n\nIf you have multiple ranks of a material and the price gap ≤ %.1fG:\n\n1. The auto macro will use other ranks within the price threshold to fill the order, even if you're missing the cheapest rank\n2. If crafted quality doesn't meet requirements, it picks the highest rank within the price threshold to reduce concentration cost\n\n|cffa0a0a0*Only works with DFPO auto macro|r"
+	L["Auto Use Optimal Finishing"] = "Auto-Use Skill Finishing Mats"
+	L["Tip_AutoOptimalFinishing"] = "|cff88ff88When enabled:\n\nWhen calculating the optimal material mix for an order, finishing reagents purchasable on the Auction House (+5/+10/+20 skill) are compared as well\n1. If a finishing reagent is cheaper than higher-rank materials, it is selected automatically and added to the shopping list\n2. The DFPO auto macro automatically uses finishing reagents when crafting\n\n|cffa0a0a0*Requires \"Auto Optimal Materials\"\n*Only selected when finishing reagents fully eliminate Concentration (meet the order requirement)\n*Only works with DFPO auto macro|r"
 	L["Tip_AutoSearchAH"] = "|cff88ff88When enabled:\n\nAuto-searches AH for shopping list items\nAuto-collects patron order materials from mail.\n\n|cffa0a0a0*Requires Auctionator\n*Disabled when shopping helper is closed|r"
 	L["Tip_AutoMailManagement"] = "|cff88ff88When enabled:\n\nOpening mailbox:\n1. Auto-collect all non-COD mail\n2. Auto-delete empty mails\n\nClosing mailbox:\nAuto-sort bags.\n\n|cffa0a0a0*Set ignored bags to [Skip Bag]\n*Don't enable if you receive regular mail|r"
 	L["Tip_AutoUseFinishing"] = "|cff88ff88When enabled:\n\nWhen guest mats ≥ %s, auto-use %s %s in finishing slot.\n\n|cffa0a0a0*Requires Auctionator\n*Finishing slot must be unlocked\n*Only works with DFPO auto-macro|r"
@@ -470,6 +479,7 @@ else
 	L["Msg_MissingMatsCantCraft"] = "|T5747318:14:14|t|cffff0000 [Error]|r This order is missing materials."
 	L["Msg_TakingOrder"] = "|T5747318:14:14|t|cff00ffff [Info]|r Auto-accepting order: "
 	L["Msg_StartingCraft"] = "|T5747318:14:14|t|cff00ffff [Info]|r Auto-crafting order..."
+	L["Msg_AutoOptimalFinishing"] = "|T5747318:14:14|t|cff00ffff [Info]|r Auto-used finishing reagent: %s"
 	L["Msg_QualityNotMetCantCraft"] = "|T5747318:14:14|t|cffff0000 [Error]|r Quality not met, please confirm concentration manually."
 	L["Msg_NoCraftableOrders"] = "|T5747318:14:14|t|cffff0000 [Error]|r No craftable orders found. Check mats, recipe, or concentration."
 	L["Msg_NoReadyOrdersInList"] = "|T5747318:14:14|t|cffff0000 [Error]|r No ready orders in the patron order list."
@@ -528,8 +538,7 @@ else
 	L["Tip_EnableRecipeToolSwitch"] = "|cff88ff88When enabled:\n\nAdds the following toggles below the Track Recipe checkbox:\n1. Auto Tool: switches to the Multicraft/Resourcefulness/Ingenuity tool when a recipe is selected\n2. Auto Concentration: activates Concentration when the craft falls short of the next quality tier\n3. Custom Materials: remembers the recipe's reagent quality choices and re-applies them when the recipe is selected|r"
 	L["Auto Concentration"] = "Auto Concentration: "
 	L["Custom Materials"] = "Custom Materials: "
-	L["Max Quality Concentration"] = "Not enough Concentration to craft at maximum quality"
+	L["Max Quality Concentration"] = "Not enough Concentration to craft at maximum quality."
 	L["Enabled"] = "|cff66DD66Enabled|r"
 end
-
 T.L = L

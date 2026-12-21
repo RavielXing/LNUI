@@ -1,8 +1,3 @@
---[[
-    Housing Codex - Fonts.lua
-    Custom font system (Roboto Condensed) matching DaevTools pattern
-]]
-
 local _, addon = ...
 
 local CUSTOM_FONT_PATH = "Interface\\AddOns\\HousingCodex\\Fonts\\Roboto_Condensed_semibold.ttf"
@@ -37,7 +32,7 @@ local function CreateCustomFontObjects()
             local _, size, flags = baseFont:GetFont()
             fontObj:SetFont(CUSTOM_FONT_PATH, size, flags or "")
         else
-            -- Fallback if template doesn't exist
+
             fontObj:SetFont(CUSTOM_FONT_PATH, 12, "")
         end
 
@@ -79,7 +74,6 @@ function addon:CreateFontString(parent, layer, templateName)
     return fontString
 end
 
--- Register an existing FontString in the font registry (for toggle support)
 function addon:RegisterFontString(fontString, templateName)
     templateName = templateName or "GameFontNormal"
     registryCounter = registryCounter + 1
@@ -96,7 +90,6 @@ local function ApplyButtonFontObjects(button, normalTemplateName, highlightTempl
     button:SetDisabledFontObject(addon:GetFontObject(disabledTemplateName))
 end
 
--- Register a template button's built-in label and state fonts with the addon font system.
 function addon:RegisterButtonFont(button, normalTemplateName, highlightTemplateName, disabledTemplateName)
     if not button then return end
     local fontString = button:GetFontString()
@@ -115,7 +108,6 @@ function addon:RegisterButtonFont(button, normalTemplateName, highlightTemplateN
     entry.disabledTemplateName = disabledTemplateName
 end
 
--- Register an existing FontString with custom size/flags (for toggle support)
 function addon:RegisterFontStringWithSize(fontString, templateName, size, flags)
     self:RegisterFontString(fontString, templateName)
     local entry = self.fontStringRegistry[registryCounter]
@@ -123,12 +115,10 @@ function addon:RegisterFontStringWithSize(fontString, templateName, size, flags)
     entry.customFlags = flags or ""
 end
 
--- Sets font with custom size, storing info for re-application when font settings change
 function addon:SetFontSize(fontString, size, flags)
     flags = flags or ""
     fontString:SetFont(self:GetFontPath(), size, flags)
 
-    -- Store size info for re-application when settings change
     local entry = fontString.hcFontRegistryID and self.fontStringRegistry[fontString.hcFontRegistryID]
     if entry then
         entry.customSize = size
@@ -180,4 +170,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:ApplyFontSettings()
 end)
 
-CreateCustomFontObjects()
+CreateCustomFontObjects()

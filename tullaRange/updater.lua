@@ -1,22 +1,10 @@
---------------------------------------------------------------------------------
--- range check implementation (modern, event based)
---
--- In 10.1.5, Blizzard added in an event based API for notifying us when
--- action slots are in/out of range. We leverage that to avoid the need
--- for a constant loop to determine if abilities are in range or not
---------------------------------------------------------------------------------
-
 local _, Addon = ...
 
 local states = {}
 local registered = {}
 
---------------------------------------------------------------------------------
--- action button coloring
---------------------------------------------------------------------------------
-
 local function actionButton_Update(button)
-    -- icon coloring
+
     local iconState, outOfRange = Addon.GetActionState(button.action)
     local icon = button.icon
 
@@ -26,7 +14,6 @@ local function actionButton_Update(button)
     icon:SetVertexColor(iconColor[1], iconColor[2], iconColor[3], iconColor[4])
     icon:SetDesaturated(iconColor.desaturate)
 
-    -- hotkey coloring
     local hotkey = button.HotKey
     local hotkeyState = outOfRange and 'oor' or 'normal'
 
@@ -91,10 +78,6 @@ local function actionButton_Register(button)
     end
 end
 
---------------------------------------------------------------------------------
--- pet action button coloring
---------------------------------------------------------------------------------
-
 local function petButton_Register(button)
     if not registered[button] then
         if Addon:HandleAttackAnimations() then
@@ -113,7 +96,7 @@ local function petBar_Update(bar)
     local getState = Addon.GetPetActionState
     for index, button in pairs(bar.actionButtons) do
         if button.icon:IsVisible() then
-            -- icon coloring
+
             local icon = button.icon
             local iconState, outOfRange = getState(index)
 
@@ -126,21 +109,15 @@ local function petBar_Update(bar)
     end
 end
 
---------------------------------------------------------------------------------
--- engine implementation
---------------------------------------------------------------------------------
-
 function Addon:Enable()
-    -- register action buttons
+
     ActionBarButtonEventsFrame:ForEachFrame(actionButton_Register)
     hooksecurefunc(ActionBarButtonEventsFrame, "RegisterFrame", function(_, button)
         actionButton_Register(button)
     end)
 
-    -- watch for range check events
     hooksecurefunc('ActionButton_UpdateRangeIndicator', actionButton_UpdateRange)
 
-    -- disable the ActionBarButtonUpdateFrame OnUpdate handler - we don't actually need it
     ActionBarButtonUpdateFrame:SetScript("OnUpdate", nil)
 
     if self:HandlePetActions() then
@@ -173,4 +150,4 @@ function Addon:RequestUpdate()
 
         self.updateRequested = true
     end
-end
+end

@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Assets.BarBordersSize = {
@@ -18,4 +17,4 @@ addonTable.Assets.IconBorderAnimations = {
   ["Cooli: Marching Ants"] = {file = "Interface/AddOns/Coolinator/Assets/IconBorderAnimations/ants.png", width = 56, height = 56, rows = 6, columns = 5, duration = 1, loop = true},
   ["Cooli: Flash"] = {file = "Interface/AddOns/Coolinator/Assets/IconBorderAnimations/flash.png", width = 40, height = 40, rows = 11, columns = 2, duration = 1.2, loop = false},
   ["Cooli: Static Glow"] = {file = "Interface/AddOns/Coolinator/Assets/IconBorders/static-glow.png", width = 76, height = 76, rows = 1, columns = 1, duration = 0, loop = true},
-}
+}

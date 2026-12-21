@@ -72,4 +72,3 @@ function TeleportAnnouncer:prepareDBAndSettings()
         Settings.OpenToCategory(category:GetID())
     end
 end
-

@@ -2,11 +2,11 @@
 -- 外部字体只能经Font对象加载：FontString:SetFont换外部路径会静默失败（返回true、字体不变），CreateFont建的Font对象能换。
 -- 所以这里的“换字体”一律是：给控件原来用的Font对象配一个副本，副本跟原对象同字号、同描边、同颜色，只换字体文件，
 -- 控件SetFontObject到副本上。之后换字体只改副本，不再碰控件；关掉时按记下的原对象还回去。
---
+
 -- 不依赖LibStub、Ace、插件的命名空间和存档；入口是全局FoehnFont（有LibStub时也登记成'FoehnFont-1.0'）。
 -- 两个插件都带这份库：先加载的建实例，后加载的版本不比它新就直接用它（注册表、缓存、各插件的owner共用一份），
 -- 版本更新的只换函数，数据表照旧。
---
+
 -- 分四层，加一种字体来源只动“来源”那一节（lib:AddSource），注册表、Font对象、应用都不用改：
 --   路径：规范化、显示名
 --   校验和Font对象：Validate、GetFontObject、快照
@@ -37,9 +37,7 @@ end
 local type, pairs, ipairs, select, pcall = type, pairs, ipairs, select, pcall
 local sort, abs, floor = table.sort, math.abs, math.floor
 
----------------------------------------------------------------------------
 -- 默认值
----------------------------------------------------------------------------
 
 -- 校验用的字号：随便一个，只看字体文件认不认。
 local PROBE_SIZE = 12
@@ -81,9 +79,7 @@ local STATIC_FONTS = {
 lib.stats = lib.stats or { builds = 0, validations = 0, visited = 0, bound = 0, fonts = 0, switches = 0 }
 local stats = lib.stats
 
----------------------------------------------------------------------------
 -- 路径和显示名
----------------------------------------------------------------------------
 
 -- 返回（写给客户端用的路径，比较用的键）。斜杠统一成反斜杠、连着的合成一个、去两头空白；键再转小写。
 -- 不是字符串或者是空的返回nil。
@@ -123,9 +119,7 @@ local function StaticName(name)
     return name[locale] or name.default
 end
 
----------------------------------------------------------------------------
 -- 校验和Font对象
----------------------------------------------------------------------------
 
 lib.checked = lib.checked or {}
 lib.fontCache = lib.fontCache or {}
@@ -228,9 +222,7 @@ local function Snapshot(region)
     return font
 end
 
----------------------------------------------------------------------------
 -- 来源和注册表
----------------------------------------------------------------------------
 
 lib.sources = lib.sources or {}
 lib.registered = lib.registered or {}
@@ -465,9 +457,7 @@ lib:AddSource('custom', function(add)
     end
 end)
 
----------------------------------------------------------------------------
 -- owner和应用
----------------------------------------------------------------------------
 
 -- 每个副本属于哪个owner；控件归哪个owner管（一棵树只归一个owner）；哪些对象挂过钩子。
 lib.proxyOwner = lib.proxyOwner or {}

@@ -23,12 +23,10 @@ local abs = math.abs
 local cos = math.cos
 local sin = math.sin
 
-
 local MINIMAP_RADIUS_INDOOR = { [0] = 150, 120, 90, 60, 40, 25 }
 local MINIMAP_RADIUS_OUTDOOR = { [0] = 700 / 3, 200, 500 / 3, 400 / 3, 100, 200 / 3 }
 local HasPlacementCursor = false
 local IsMinimapHovered = false
-
 
 local function GetMapPositionAtCursor(minimap)
     local mapID = HBD:GetPlayerZone()

@@ -22,8 +22,6 @@ local function healthValue(frame, curve, fallback)
 	return fallback
 end
 
--- With the health curves on, the idle fade lives in each curve's full-health point sliding toward the inactive alpha while the wounded point stays put, so a wounded unit never fades and a full one fades on schedule
--- Range writes join through the stored range state, the plain or secret boolean picks between the in-range and out-of-range curves natively
 local function applyHealthAlpha(frame)
 	local fader = frame.fader
 	local config = ShadowUF.db.profile.units[frame.unitType].fader
@@ -80,7 +78,7 @@ local function startFading(frame, fadeType, speedy)
 		if( fadeType == "out" ) then
 			frame:DisableRangeAlpha(true)
 		end
-		-- GetAlpha reads secret once the range module used SetAlphaFromBoolean, the previous fade target is the best approximation then
+
 		if( frame.HasSecretAspect and frame:HasSecretAspect(Enum.SecretAspect.Alpha) ) then
 			fader.alphaStart = fader.alphaEnd or 1.0
 		else
@@ -92,7 +90,6 @@ local function startFading(frame, fadeType, speedy)
 	return true
 end
 
--- Power only counts while it reads plain, a secret reading never triggers the fade
 local function powerNotFull(unit)
 	local powerType, power, maxPower = UnitPowerType(unit), UnitPower(unit), UnitPowerMax(unit)
 	if( not powerDepletes[powerType] or issecretvalue(power) or issecretvalue(maxPower) ) then return false end
@@ -109,7 +106,6 @@ local function configure(frame)
 	end
 end
 
--- Range writes land here while the health curves own the alpha, a running fade picks the new state up on its next tick
 function Fader:ApplyRange(frame)
 	if( not frame.fader:IsShown() ) then
 		applyHealthAlpha(frame)
@@ -161,7 +157,6 @@ function Fader:OnDisable(frame)
 	frame:DisableRangeAlpha(false)
 end
 
--- While we're in combat, we don't care about the other events so we might as well unregister them
 function Fader:PLAYER_REGEN_ENABLED(frame, event)
 	self:Update(frame, event)
 	frame:RegisterNormalEvent("PLAYER_TARGET_CHANGED", self, "Update")
@@ -218,8 +213,7 @@ function Fader:Update(frame, event)
 		started = startFading(frame, "out")
 	end
 
-	-- Settled with the curves on, a health change still needs a fresh evaluation
 	if( not started and fader.healthAware and not fader:IsShown() ) then
 		applyHealthAlpha(frame)
 	end
-end
+end

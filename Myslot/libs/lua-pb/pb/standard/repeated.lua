@@ -1,12 +1,14 @@
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.repeated = {}
+
 local _M = ADDONSELF.luapb.repeated
+
 local concat = table.concat
 local setmetatable = setmetatable
 local rawset = rawset
-local repeated_tag = {}
 
+local repeated_tag = {}
 local function new_message_repeated(field)
 	local new = field.new
 	local mt = {
@@ -20,14 +22,16 @@ local function new_message_repeated(field)
 	mt.__index = mt
 	setmetatable(mt,{
 	__call = function(mt, data)
+
 		if data and data[repeated_tag] == field then return data end
+
 		local self = setmetatable({}, mt)
+
 		if not data then return self end
 
 		for i=1,#data do
 			self[i] = new(data[i])
 		end
-
 		return self
 	end
 	})
@@ -35,23 +39,19 @@ local function new_message_repeated(field)
 	function mt:Add(val)
 		val = val or new()
 		self[#self + 1] = val
-
 		return val
 	end
 
 	function mt:IsInitialized()
-
 		for i=1,#self do
 			local val = self[i]
 			local init, errmsg = val:IsInitialized()
 			if not init then return init, errmsg end
 		end
-
 		return true
 	end
 
 	function mt:Clear()
-
 		for i=1,#self do
 			self[i] = nil
 		end
@@ -59,12 +59,14 @@ local function new_message_repeated(field)
 
 	function mt:MergeFrom(src)
 		local idx = #self
-
 		for i=1,#src do
 			local msg2 = src[i]
+
 			local val = new()
+
 			idx = idx + 1
 			self[idx] = val
+
 			val:MergeFrom(msg2)
 		end
 	end
@@ -86,30 +88,31 @@ local function new_basic_repeated(field)
 	mt.__index = mt
 	setmetatable(mt,{
 	__call = function(mt, data)
+
 		if data and data[repeated_tag] == field then return data end
+
 		local self = setmetatable({}, mt)
+
 		if not data then return self end
 
 		for i=1,#data do
 			self[i] = data[i]
 		end
-
 		return self
 	end
 	})
 
 	function mt:Add(val)
 		self[#self + 1] = val
-
 		return val
 	end
 
 	function mt:IsInitialized()
+
 		return true
 	end
 
 	function mt:Clear()
-
 		for i=1,#self do
 			self[i] = nil
 		end
@@ -117,8 +120,8 @@ local function new_basic_repeated(field)
 
 	function mt:MergeFrom(src)
 		local idx = #self
-
 		for i=1,#src do
+
 			idx = idx + 1
 			self[idx] = src[i]
 		end
@@ -133,12 +136,10 @@ local function new_basic_repeated(field)
 end
 
 function _M.new(field)
-
 	if field.is_message then
 		return new_message_repeated(field)
 	elseif field.is_group then
 		return new_message_repeated(field)
 	end
-
 	return new_basic_repeated(field)
-end
+end

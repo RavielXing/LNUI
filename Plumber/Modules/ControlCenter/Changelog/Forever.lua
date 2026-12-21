@@ -1,8 +1,3 @@
--- DO NOT BOTHER TO TRANSLATE
--- DO NOT BOTHER TO TRANSLATE
--- DO NOT BOTHER TO TRANSLATE
-
-
 local _, addon = ...
 local L = addon.L;
 local changelogs = addon.ControlCenter.changelogs_Forever;
@@ -109,4 +104,4 @@ changelogs[10907] = {
 		type = "img",
 		dbKey = "PetFoodMenu",
 	},
-};
+};

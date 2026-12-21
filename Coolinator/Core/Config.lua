@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
@@ -18,7 +17,7 @@ local settings = {
   SHOW_GCD_SWIPE = {key = "show_gcd_swipe", default = false, refresh = {addonTable.Constants.RefreshReason.Design}},
 
   USE_MASQUE = {key = "use_masque", default = false, refresh = {addonTable.Constants.RefreshReason.Reload}},
-  
+
   PRESETS = {key = "presets", default = {migrated = 2, version = -1}, refresh = {addonTable.Constants.RefreshReason.Design}},
 
   SOUNDS = {key = "sounds", default = {abilities = {}, auras = {}}},
@@ -98,8 +97,6 @@ function addonTable.Config.Set(name, value)
   end
 end
 
--- Set multiple settings at once and after all are set fire the setting changed
--- events
 function addonTable.Config.MultiSet(nameValueMap)
   local changed = {}
   for name, value in pairs(nameValueMap) do
@@ -268,7 +265,7 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name)
-  -- This is ONLY if a config is asked for before variables are loaded
+
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.") == nil then

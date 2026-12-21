@@ -302,7 +302,6 @@ end
 -- 语言筛选、portal（大区门户）、脏话过滤都是玩家自己的客户端设置，插件不碰：
 -- 搜索时照读玩家那份语言筛选（见LfgService:Search），不替他改。
 
-
 -- 按挂牌记住的自动邀请开关；没记过返回nil，调用方沿用当前开关。
 function Profile:GetActivityAutoInvite(key)
     if type(key) ~= 'string' then
@@ -477,7 +476,6 @@ function Profile:SaveLastVersion()
     self.gdb.global.version = ADDON_VERSION
     self.cdb.profile.version = ADDON_VERSION
 end
-
 
 function Profile:GetFilters(categoryId)
     return self.gdb.global.filters[categoryId] or {}

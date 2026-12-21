@@ -7,7 +7,6 @@ local Mixin = Mixin
 local max = math.max
 local min = math.min
 
-
 local LEADING = UIKit_Enum.ScrollEdgeDirection.Leading
 local TRAILING = UIKit_Enum.ScrollEdgeDirection.Trailing
 

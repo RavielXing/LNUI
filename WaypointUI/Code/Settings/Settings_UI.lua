@@ -6,7 +6,7 @@ local UIAnim = env.modules:Import("packages\\ui-anim")
 local UICCommon = env.modules:Import("packages\\uic-common")
 local Settings_Preload = env.modules:Import("@\\Settings\\Preload")
 
-do -- Setting
+do
     local name = Settings_Preload.FRAME_NAME
     local id = Settings_Preload.FRAME_NAME
 
@@ -61,7 +61,7 @@ do -- Setting
     _G[name] = frame
 end
 
-do -- Prompt
+do
     local name = Settings_Preload.FRAME_NAME
     local id = Settings_Preload.FRAME_NAME
 
@@ -76,7 +76,7 @@ do -- Prompt
     _G[Settings_Preload.FRAME_NAME].Prompt = frame
 end
 
-do -- Selection Menu
+do
     local name = Settings_Preload.FRAME_NAME
     local id = Settings_Preload.FRAME_NAME
 
@@ -88,4 +88,4 @@ do -- Selection Menu
 
     frame:Hide()
     _G[Settings_Preload.FRAME_NAME].SelectionMenu = frame
-end
+end

@@ -1,6 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
--- Check source can be contained in target when its available
+
 local function CheckFromTo(bagChecks, source, target)
   return not bagChecks.checks[target.bagID] or bagChecks.checks[target.bagID](source)
 end
@@ -24,7 +23,6 @@ local function GetSwap(bagChecks, source, targets, stackLimit)
     end
   end
 
-  -- Combine non-full stacks to maximise quantity transferred
   if matchIndex then
     local item = targets[matchIndex]
     table.remove(targets, matchIndex)
@@ -34,26 +32,23 @@ local function GetSwap(bagChecks, source, targets, stackLimit)
   return nil, false
 end
 
--- Runs one step of the transfer operation. Returns a value indicating if this
--- needs to be run again on a later frame.
--- bagIDs: The IDs of bags involved with receiving items
--- toMove: Items requested to move {itemID: number, bagID: number, slotID: number}
--- targets: Slots for the items to move to (all empty)
 function addonTable.Transfers.FromBagsToBags(toMove, bagIDs, targets)
-  if InCombatLockdown() then -- Transfers breaks during combat due to Blizzard restrictions
+  if InCombatLockdown() then
     return addonTable.Constants.SortStatus.Complete
   end
   if Syndicator.API.IsBagEventPending() then
     return addonTable.Constants.SortStatus.WaitingMove
   end
 
+  local lockedManually = addonTable.LockItemsManager.slots
+  toMove = tFilter(toMove, function(a) return not lockedManually[a.bagID] or not lockedManually[a.bagID][a.slotID] end, true)
+
   local bagChecks = addonTable.Sorting.GetBagUsageChecks(bagIDs)
 
-  -- Prioritise special bags
   targets = addonTable.Transfers.SortChecksFirst(bagChecks, targets)
 
   local locked, moved, infoPending = false, false, false
-  -- Move items if possible
+
   for _, item in ipairs(toMove) do
     local stackLimit = C_Item.GetItemMaxStackSizeByID(item.itemID)
     if stackLimit == nil then

@@ -1,10 +1,7 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
-
 function addonTable.CustomiseDialog.Initialize()
-  -- Create shortcut to open Baganator options from the Bliizzard addon options
-  -- panel
+
   local optionsFrame = CreateFrame("Frame")
 
   local instructions = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge3")
@@ -42,4 +39,4 @@ function addonTable.CustomiseDialog.Initialize()
   local category = Settings.RegisterCanvasLayoutCategory(optionsFrame, addonTable.Locales.PLATYNATOR)
   category.ID = addonTable.Locales.PLATYNATOR
   Settings.RegisterAddOnCategory(category)
-end
+end

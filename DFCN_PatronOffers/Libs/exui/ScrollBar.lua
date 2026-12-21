@@ -1,6 +1,7 @@
 local _, T = ...
 local XU, ScrollBar, iSB, type = T.exUI, {}, {}, type
 local assert, getWidgetData, newWidgetData, setWidgetData, AddObjectMethods, CallObjectScript = XU:GetImpl()
+
 local HOLD_ACTION_DELAY, PAGE_DELAY, STEPPER_REPEAT_DELAY = 0.15, 0.25, 1/3
 local MIN_ANIMATION_FRAMERATE, ANIMATION_TARGET_DURATION = 45, 0.2
 local STYLES, DEFAULT_STYLE = {}, "minimal" do
@@ -75,29 +76,24 @@ local ScrollBarData, scrollBarProps = {}, {
 }
 AddObjectMethods({"ScrollBar"}, scrollBarProps)
 
+-- Public ScrollBar Widget API
 function ScrollBar:GetValue()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.val
 end
-
 function ScrollBar:SetValue(value, forceNotify)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(type(value) == "number", 'Syntax: ScrollBar:SetValue(value[, forceNotify])')
-
 	if d.val ~= value then
 		iSB.SetValue(d, value, false, true)
 	elseif forceNotify then
 		iSB.NotifyValueChanged(d, false, false)
 	end
 end
-
 function ScrollBar:GetMinMaxValues()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.min, d.max
 end
-
 function ScrollBar:SetMinMaxValues(minValue, maxValue)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(type(minValue) == 'number' and type(maxValue) == 'number', 'Syntax: ScrollBar:SetMinMaxValues(minValue, maxValue)')
@@ -108,13 +104,10 @@ function ScrollBar:SetMinMaxValues(minValue, maxValue)
 	iSB.UpdateThumbSizeAndPosition(d)
 	CallObjectScript(d.self, "OnMinMaxChanged", minValue, maxValue)
 end
-
 function ScrollBar:GetWindowRange()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.win
 end
-
 function ScrollBar:SetWindowRange(range)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	if d.win == range then return end
@@ -123,25 +116,19 @@ function ScrollBar:SetWindowRange(range)
 	iSB.UpdateThumbSizeAndPosition(d)
 	iSB.SetInteractionState(d, "NONE")
 end
-
 function ScrollBar:GetValueStep()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.step
 end
-
 function ScrollBar:SetValueStep(step)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(type(step) == "number" and step >= 0, 'Syntax: ScrollBar:SetValueStep(step)')
 	d.step = step
 end
-
 function ScrollBar:GetStepsPerPage()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.stepsPerPage, d.stepsPerWheel
 end
-
 function ScrollBar:SetStepsPerPage(steps, ...)
 	local d, ws = assert(getWidgetData(self, ScrollBarData), "Invalid object type"), ...
 	assert(type(steps) == "number" and steps >= 1 and
@@ -149,13 +136,10 @@ function ScrollBar:SetStepsPerPage(steps, ...)
 	       'Syntax: ScrollBar:SetStepsPerPage(stepsPerPage[, stepsPerWheel])')
 	d.stepsPerPage, d.stepsPerWheel = steps, ws or select("#", ...) == 0 and d.stepsPerWheel or nil
 end
-
 function ScrollBar:GetStepperButtonsShown()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.StepUp:IsShown()
 end
-
 function ScrollBar:SetStepperButtonsShown(shown)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	d.StepUp:SetShown(shown)
@@ -165,58 +149,44 @@ function ScrollBar:SetStepperButtonsShown(shown)
 	iSB.UpdateTrackTextures(d)
 	iSB.UpdateThumbSizeAndPosition(d)
 end
-
 function ScrollBar:Step(delta, allowAnimation)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(type(delta) == "number" and (allowAnimation == nil or type(allowAnimation) == "boolean"), 'Syntax: ScrollBar:Step(delta[, allowAnimation])')
-
 	if d.interactionState ~= "THUMB_DRAG" then
 		iSB.Step(d, delta, false, allowAnimation)
 	end
 end
-
 function ScrollBar:IsValueAtRest()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.animTarget == nil and d.interactionState ~= "THUMB_DRAG"
 end
-
 function ScrollBar:IsEnabled()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.enabled
 end
-
 function ScrollBar:SetEnabled(enabled)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	enabled = not not enabled
-
 	if d.enabled ~= enabled then
 		d.enabled = enabled
 		iSB.SetInteractionState(d, "NONE")
 	end
 end
-
 function ScrollBar:Enable()
 	return ScrollBar.SetEnabled(self, true)
 end
-
 function ScrollBar:Disable()
 	return ScrollBar.SetEnabled(self, false)
 end
-
 function ScrollBar:GetStyle()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.userStyle, d.style
 end
-
 function ScrollBar:SetStyle(style)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(type(style) == "string", 'Syntax: ScrollBar:SetStyle("style")')
 	iSB.ApplyStyle(d, style)
 end
-
 function ScrollBar:SetCoverTarget(widget, insetLeft, insetRight, insetTop, insetBottom)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(widget == nil or
@@ -228,16 +198,13 @@ function ScrollBar:SetCoverTarget(widget, insetLeft, insetRight, insetTop, inset
 	d.coverTarget, d.coverIL, d.coverIR, d.coverIT, d.coverIB = widget, insetLeft or 0, insetRight or 0, insetTop or 0, insetBottom or 0
 	iSB.UpdateCover(d)
 end
-
 function ScrollBar:GetCoverTarget()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	local t = d.coverTarget
-
 	if t then
 		return t, d.coverIL, d.coverIR, d.coverIT, d.coverIB
 	end
 end
-
 function ScrollBar:SetWheelScrollTarget(widget, insetLeft, insetRight, insetTop, insetBottom)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(widget == nil or
@@ -249,52 +216,40 @@ function ScrollBar:SetWheelScrollTarget(widget, insetLeft, insetRight, insetTop,
 	d.wheelTarget, d.wheelIL, d.wheelIR, d.wheelIT, d.wheelIB = widget, insetLeft or 0, insetRight or 0, insetTop or 0, insetBottom or 0
 	iSB.UpdateWheelCapture(d)
 end
-
 function ScrollBar:GetWheelScrollTarget()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	if d.wheelTarget then
 		return d.wheelTarget, d.wheelIL, d.wheelIR, d.wheelIT, d.wheelIB
 	end
 end
-
 function ScrollBar:SetAnimationMaxSteps(limit)
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
 	assert(limit == nil or type(limit) == "number", 'Syntax: ScrollBar:SetAnimationMaxSteps(limit|nil)')
 	d.maxAnimSteps = limit or math.huge
 end
-
 function ScrollBar:GetAnimationMaxSteps()
 	local d = assert(getWidgetData(self, ScrollBarData), "Invalid object type")
-
 	return d.maxAnimSteps
 end
 
 local confTexture, confTextureS do
 	local p0, p1, p2
-
 	local function p(k)
 		local s = p0 and p0[k] ~= nil and p0 or
 		          p1 and p1[k] ~= nil and p1 or
 		          p2 and p2[k] ~= nil and p2
-
 		return (s or nil) and s[k]
 	end
-
 	local function readpack(t, ...)
-
 		if t then
 			return unpack(t)
 		end
-
 		return ...
 	end
-
-	function confTextureS(tex, sz, ...)
+	function confTextureS(tex, sz, ...) -- (tex, sz, p0, p1, p2)
 		p0, p1, p2 = ...
 		local at, av, w, h, blend, desat, tc, vc = p(1), p(2), p("w"), p("h"), p("blend"), p("desat"), p("tc"), p("vc")
 		local asize, hcB, hcT, cutB, cutT = at == "a" and p("asize"), p("hcB"), p("hcT"), 0, 0
-
 		if at == "a" then
 			tex:SetAtlas(av, not not asize)
 		elseif at == "t" then
@@ -305,33 +260,27 @@ local confTexture, confTextureS do
 			a, r, g, b = (a - a % 1)/255, (r - r % 1)/255, (g - g % 1)/255, (b - b % 1)/255
 			tex:SetColorTexture(r, g, b, a)
 		end
-
 		if sz and hcB and sz < hcB then
 			local cut = 1-sz/hcB
 			h, cutB, cutT = h - hcB + sz, hcT and 0 or cut, hcT and cut or 0
 		end
-
 		if not asize then
 			tex:SetSize(w or 0, h or 0)
 		end
-
 		tex:SetBlendMode(blend or "BLEND")
 		tex:SetDesaturated(desat or false)
 		tex:SetTexCoord(readpack(tc, 0,1, cutB,1-cutT))
 		tex:SetVertexColor(readpack(vc, 1,1,1,1))
 	end
-
 	function confTexture(tex, ...)
 		return confTextureS(tex, nil, ...)
 	end
 end
-
 local function anchorTexTrio(t, useAbsoluteOffsets, ofsStart, ofsEnd, xShift, yShift)
 	local oy, ox, a,b,c = yShift or 0, xShift or 0, t[1], t[2], t[3]
 	a:SetPoint("TOP", ox, oy)
 	c:SetPoint("BOTTOM", ox, oy)
 	b:ClearAllPoints()
-
 	if useAbsoluteOffsets then
 		b:SetPoint("TOP", ox, oy - (ofsStart or 0))
 		b:SetPoint("BOTTOM", ox, oy + (ofsEnd or 0))
@@ -340,7 +289,6 @@ local function anchorTexTrio(t, useAbsoluteOffsets, ofsStart, ofsEnd, xShift, yS
 		b:SetPoint("BOTTOMRIGHT", c, "TOPRIGHT", 0, -(ofsEnd or 0))
 	end
 end
-
 local function createTexTrio(parent, layer)
 	return XU:Create("ObjectGroup",
 		parent:CreateTexture(nil, layer, nil, 0),
@@ -353,74 +301,58 @@ function iSB.NotifyValueChanged(d, isInternalChange, onlyOnRestStart)
 	local isAtRest = d.animTarget == nil and d.interactionState ~= "THUMB_DRAG"
 	local wasNotAtRest = onlyOnRestStart and d.lastValueChangeNotAtRest
 	d.lastValueChangeNotAtRest = not isAtRest
-
 	if not onlyOnRestStart or (wasNotAtRest and isAtRest) then
 		CallObjectScript(d.self, "OnValueChanged", d.val, isInternalChange)
 	end
 end
-
 function iSB.SetInteractionState(d, state)
 	local val, enabled = d.val, d.enabled
 	d.interactionState = state
 	d.ThumbTexN:SetShown(state ~= "THUMB_DRAG")
 	d.ThumbTexP:SetShown(state == "THUMB_DRAG")
 	d.Thumb:EnableMouseMotion(enabled and state ~= "THUMB_DRAG")
-
 	if d.mouseDown and state ~= "THUMB_DRAG" and state ~= "TRACK_HELD" then
 		d.mouseDown, d.mouseDownX, d.mouseDownY, d.mouseDownS, d.mouseDownV, d.mouseDownOnThumb = nil
 		d.Track:SetScript("OnUpdate", state == "ANIMATING_VALUE" and iSB.OnTrackUpdate or nil)
 	end
-
 	if d.stepperHeld == d.StepUp and state ~= "STEP_UP_HELD" or
 	   d.stepperHeld == d.StepDown and state ~= "STEP_DOWN_HELD" then
 		d.stepperHeldTime, d.stepperHeld = nil
 	end
-
 	d.StepUpH:SetShown(state ~= "STEP_UP_HELD")
 	d.StepDownH:SetShown(state ~= "STEP_DOWN_HELD")
 	d.StepUp:SetEnabled(enabled and val > d.min)
 	d.StepDown:SetEnabled(enabled and val < d.max)
-
 	if state ~= "ANIMATING_VALUE" and state ~= "STEP_UP_HELD" and state ~= "STEP_DOWN_HELD" and state ~= "TRACK_HELD" then
 		d.animStart, d.animTarget, d.animEnd, d.animDur = nil
 	end
-
 	iSB.UpdateCover(d)
 	iSB.NotifyValueChanged(d, true, true)
 end
-
 function iSB.SetValue(d, candValue, isInternalChange, visualUpdate, allowInteraction)
 	local vlo, vhi, enabled = d.min, d.max, d.enabled
 	local ov, nv = d.val, candValue < vlo and vlo or candValue > vhi and vhi or candValue
 	d.StepUp:SetEnabled(enabled and nv > vlo)
 	d.StepDown:SetEnabled(enabled and nv < vhi)
 	d.val = nv
-
 	if visualUpdate then
 		iSB.UpdateThumbPosition(d)
 	end
-
 	if nv ~= ov then
 		if visualUpdate and not allowInteraction then
 			iSB.SetInteractionState(d, "NONE")
 		end
-
 		iSB.NotifyValueChanged(d, isInternalChange)
-
 		return true
 	end
 end
-
 function iSB.UpdateThumbPosition(d)
 	local om = d.ThumbOffsetMul
-
 	if not om then
 		return iSB.UpdateThumbSizeAndPosition(d)
 	end
-
 	d.Thumb:SetPoint("TOP", 0, (d.val - d.min)*om)
 end
-
 function iSB.UpdateThumbSizeAndPosition(d)
 	local sty, vrange, urange = STYLES[d.style], d.max - d.min, d.Track:GetHeight()
 	d.Thumb:SetShown(vrange > 0)
@@ -433,28 +365,22 @@ function iSB.UpdateThumbSizeAndPosition(d)
 	iSB.UpdateThumbTextures(d, tsz)
 	iSB.UpdateThumbPosition(d)
 end
-
 function iSB.PerformTrackPageStep(d, isFirstStep)
 	local thumb, _mouseX, mouseY = d.Thumb, GetCursorPosition()
 	local dsign = mouseY/thumb:GetEffectiveScale() >= thumb:GetTop() and -1 or 1
-
 	if iSB.IsCursorOverThumb(d) then
-		d.mouseDownS, d.mouseDown = nil
+		d.mouseDownS, d.mouseDown = nil -- Stop tracking, as MinimalScrollBar does
 	elseif isFirstStep or dsign == d.mouseDownS then
 		d.mouseDownS = dsign
-
 		return iSB.Step(d, d.stepsPerPage*dsign, true)
 	end
 end
-
 function iSB:OnTrackUpdate()
 	local d, now = getWidgetData(self, ScrollBarData), GetTime()
 	if not d then return end
 	local atv, md, state = d.animTarget, d.mouseDown, d.interactionState
-
 	if atv then
 		local sv, et, ad, p = d.animStart, d.animEnd, d.animDur, nil
-
 		if not (sv and atv and et and ad) then
 		elseif et <= now then
 			iSB.SetValue(d, atv, true, true, true)
@@ -464,7 +390,6 @@ function iSB:OnTrackUpdate()
 			p = p*p*(3-2*p)
 			iSB.SetValue(d, sv + (atv-sv)*p, true, true, true)
 		end
-
 		if p == nil then
 			d.animStart, d.animTarget, d.animEnd, d.animDur = nil
 			iSB.UpdateCover(d)
@@ -474,18 +399,14 @@ function iSB:OnTrackUpdate()
 		if state ~= "STEP_UP_HELD" and state ~= "STEP_DOWN_HELD" and state ~= "NONE" then
 			iSB.SetInteractionState(d, "NONE")
 		end
-
 		return self:SetScript("OnUpdate", nil)
 	end
-
 	if not (md and d.ThumbOffsetMul) then return end
 	local doNothing = d.mouseDown + HOLD_ACTION_DELAY > now
-
 	if doNothing and d.mouseDownOnThumb then
 		local _mx, my = GetCursorPosition()
 		doNothing = (my-d.mouseDownY)^2 < 5
 	end
-
 	if doNothing then
 	elseif d.mouseDownOnThumb then
 		local ts, _mx, my = self:GetEffectiveScale(), GetCursorPosition()
@@ -496,7 +417,6 @@ function iSB:OnTrackUpdate()
 		d.mouseDown = now + PAGE_DELAY - HOLD_ACTION_DELAY
 	end
 end
-
 function iSB:OnTrackMouseDown(button)
 	local d = button == "LeftButton" and getWidgetData(self, ScrollBarData)
 	if not (d and d.enabled and d.min < d.max) then return end
@@ -504,30 +424,24 @@ function iSB:OnTrackMouseDown(button)
 	d.mouseDownV, d.mouseDownX, d.mouseDownY = d.val, GetCursorPosition()
 	iSB.SetInteractionState(d, d.mouseDownOnThumb and "THUMB_DRAG" or "TRACK_HELD")
 	d.Track:SetScript("OnUpdate", iSB.OnTrackUpdate)
-
 	if d.mouseDownOnThumb then
 		PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
 	else
 		iSB.PerformTrackPageStep(d, true)
 	end
 end
-
 function iSB:OnTrackMouseUp(button)
 	local d = button == "LeftButton" and getWidgetData(self, ScrollBarData)
-
 	if d and d.mouseDown then
 		iSB.SetInteractionState(d, d.interactionState == "TRACK_HELD" and d.animTarget and "ANIMATING_VALUE" or "NONE")
 	end
 end
-
 function iSB:OnMouseWheel(delta)
 	local d = getWidgetData(self, ScrollBarData)
-
 	if d.enabled and d.interactionState ~= "THUMB_DRAG" then
 		iSB.Step(d, -delta*(d.stepsPerWheel or d.stepsPerPage), true)
 	end
 end
-
 function iSB:OnShow()
 	local d = getWidgetData(self, ScrollBarData)
 	iSB.SetInteractionState(d, "NONE")
@@ -536,52 +450,41 @@ function iSB:OnShow()
 	iSB.UpdateCover(d)
 	iSB.UpdateWheelCapture(d)
 end
-
 function iSB.Step(d, steps, isInternalChange, allowAnimation)
 	local sign, dstep = steps < 0 and -1 or steps > 0 and 1 or 0, d.step
 	allowAnimation = allowAnimation == true or (allowAnimation == nil and d.maxAnimSteps >= sign*steps)
 	local delta, at = steps * (dstep > 0 and dstep or 1), allowAnimation and d.animTarget
 	local sval = at and (delta == 0 or ((at - d.val) < 0) == (delta < 0)) and at or d.val
 	local nv = iSB.AdjustValueToStep(d, sval + delta, sign)
-
 	if allowAnimation then
 		return iSB.SetValueAnimated(d, nv, isInternalChange, ANIMATION_TARGET_DURATION)
 	end
-
 	return iSB.SetValue(d, nv, isInternalChange, true, true)
 end
-
 function iSB.AdjustValueToStep(d, candValue, dsign)
 	local dstep, lo, hi = d.step, d.min, d.max
 	local fv = dstep > 0 and candValue % dstep or 0
 	dsign = dsign == 0 and (fv > 0.5 and 1 or -1) or dsign
-
 	if fv > 0 then
 		candValue = candValue - fv + (fv+fv > dstep and dstep or 0)
 	end
-
 	return candValue < lo and lo or candValue > hi and hi or candValue
 end
-
 function iSB.SetValueAnimated(d, nv, isInternalChange, targetDuration)
 	local at = d.animTarget
-
 	if nv == d.val then
 		d.animStart, d.animDur, d.animTarget, d.animEnd = nil
 		iSB.UpdateCover(d)
-
 		return
 	elseif at == nv then
 		return true
 	elseif GetFramerate() < MIN_ANIMATION_FRAMERATE and not at then
 		return iSB.SetValue(d, nv, isInternalChange, true, true)
 	end
-
 	local et, ad, sv, now = d.animEnd, d.animDur, d.val, GetTime()
 	local r0, r1 = et and (at-d.animStart), nv - sv
 	d.animTarget, d.animEnd = nv, now + targetDuration - 1/60
 	d.Track:SetScript("OnUpdate", iSB.OnTrackUpdate)
-
 	if et == nil or et <= now or (r0 < 0) ~= (r1 < 0) or r1 == 0 then
 		d.animStart, d.animDur = at or sv, targetDuration
 		iSB.OnTrackUpdate(d.Track)
@@ -594,12 +497,9 @@ function iSB.SetValueAnimated(d, nv, isInternalChange, targetDuration)
 		local d1 = p1*(nv-sv)/(1-p1)
 		d.animStart, d.animDur = sv-d1, targetDuration/(1-x1)
 	end
-
 	iSB.UpdateCover(d)
-
 	return true
 end
-
 function iSB:OnStepButtonDown(button)
 	local d = button == "LeftButton" and getWidgetData(self, ScrollBarData)
 	local isUpStep = d and self == d.StepUp
@@ -610,10 +510,8 @@ function iSB:OnStepButtonDown(button)
 	self:SetScript("OnUpdate", iSB.OnStepButtonHeld)
 	PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
 end
-
 function iSB:OnStepButtonHeld()
 	local d = getWidgetData(self:GetParent(), ScrollBarData)
-
 	if not d then
 	elseif d.stepperHeld ~= self then
 		self:SetScript("OnUpdate", nil)
@@ -621,27 +519,21 @@ function iSB:OnStepButtonHeld()
 		iSB.OnStepButtonDown(self, "LeftButton")
 	end
 end
-
 function iSB:OnStepButtonUp(button)
 	local d = button == "LeftButton" and getWidgetData(self, ScrollBarData)
 	if not d then return end
 	self:SetScript("OnUpdate", nil)
-
 	if d.stepperHeld == self then
 		d.stepperHeldTime, d.stepperHeld = nil
 	end
-
 	if d.interactionState == (self == d.StepUp and "STEP_UP_HELD" or "STEP_DOWN_HELD") then
 		iSB.SetInteractionState(d, d.animTarget and "ANIMATING_VALUE" or "NONE")
 	end
 end
-
 function iSB.IsCursorOverThumb(d)
 	local _l, _r, t, b = d.Thumb:GetHitRectInsets()
-
 	return d.Thumb:IsMouseOver(-t, b, -9000, 9000)
 end
-
 function iSB.UpdateTrackTextures(d)
 	local bg, sty = d.TrackBG, STYLES[d.style]
 	local isBare = not d.StepUp:IsShown()
@@ -649,7 +541,6 @@ function iSB.UpdateTrackTextures(d)
 	confTexture(bg[2], sty.trackMid)
 	confTexture(bg[3], isBare and sty.trackBotBare, sty.trackBot)
 end
-
 function iSB.UpdateThumbTextures(d, tsz)
 	local sty, n, h, p, m = STYLES[d.style], d.ThumbTexN, d.ThumbTexH, d.ThumbTexP, d.ThumbTexM
 	local stt, sth, mct, sbot = sty.smallThumbThreshold
@@ -672,7 +563,6 @@ function iSB.UpdateThumbTextures(d, tsz)
 	anchorTexTrio(d.ThumbTexH, isAbs, st, sb, ox, oy)
 	anchorTexTrio(d.ThumbTexP, isAbs, st, sb, ox, oy)
 end
-
 function iSB:UpdateStepButtonTextures(variant, sty)
 	local bv = variant == "TOP" and "stepUp" or variant == "BOTTOM" and "stepDown" or error('invalid variant')
 	local ns, bs = sty[bv], sty.step
@@ -681,7 +571,6 @@ function iSB:UpdateStepButtonTextures(variant, sty)
 	confTexture(self:GetPushedTexture(), sty[bv .. "P"], ns, bs)
 	confTexture(self:GetDisabledTexture(), sty[bv .. "D"], ns, bs)
 end
-
 function iSB.ApplyStyle(d, style)
 	local sty = d.style ~= style and STYLES[style]
 	d.userStyle, d.style = style, sty and style or d.style
@@ -699,35 +588,29 @@ function iSB.ApplyStyle(d, style)
 	local etw = (d.Track:GetWidth()-d.Thumb:GetWidth())/2
 	d.Thumb:SetHitRectInsets(-etw, -etw, 0, 0)
 	d.TrackBG[4]:SetShown(not not stb)
-
 	if stb then
 		confTexture(d.TrackBG[4], stb)
 		d.TrackBG[4]:SetPoint("TOPLEFT", d.TrackBG[1], stb.insetL or stb.insetH or 0, -(stb.insetT or stb.insetV or 0))
 		d.TrackBG[4]:SetPoint("BOTTOMRIGHT", d.TrackBG[3], -(stb.insetR or stb.insetH or 0), stb.insetB or stb.insetV or 0)
 	end
-
 	iSB.UpdateTrackTextures(d)
 	iSB.UpdateThumbTextures(d)
 	iSB.UpdateThumbSizeAndPosition(d)
 end
-
 function iSB.ApplyTrackAnchors(d, showSteppers)
 	local sty, bg = STYLES[d.style], d.TrackBG
 	showSteppers = showSteppers == nil and d.StepUp:IsShown() or showSteppers
 	d.Track:SetPoint("TOP", 0, showSteppers and -sty.stepperReserve or -1)
 	d.Track:SetPoint("BOTTOM", 0, showSteppers and sty.stepperReserve or 1)
 	anchorTexTrio(bg, false, nil, nil, nil, 1)
-
 	if showSteppers and sty.stepperTrack then
 		bg[1]:SetPoint("TOP", d.StepUp, 0, 1)
 		bg[3]:SetPoint("BOTTOM", d.StepDown, 0, -1)
 	end
 end
-
 function iSB.UpdateCover(d)
 	local cov, state, ct = d.Cover, d.interactionState
 	ct = (d.animTarget or state == "THUMB_DRAG" or state == "TRACK_HELD") and d.coverTarget
-
 	if ct and not cov then
 		cov = CreateFrame("Frame", nil, d.self)
 		cov:EnableMouseMotion(true)
@@ -735,17 +618,14 @@ function iSB.UpdateCover(d)
 	elseif not ct then
 		return cov and cov:Hide()
 	end
-
 	cov:ClearAllPoints()
 	cov:SetPoint("TOPLEFT", ct, d.coverIL, -d.coverIT)
 	cov:SetPoint("BOTTOMRIGHT", ct, -d.coverIR, d.coverIB)
 	cov:SetFrameLevel(math.min(9900, ct:GetFrameLevel()+1000))
 	cov:Show()
 end
-
 function iSB.UpdateWheelCapture(d)
 	local ct, w = d.wheelTarget, d.WheelCapture
-
 	if ct and not w then
 		w = CreateFrame("Frame", nil, d.self)
 		w:SetScript("OnMouseWheel", iSB.OnMouseWheel)
@@ -754,7 +634,6 @@ function iSB.UpdateWheelCapture(d)
 	elseif not ct then
 		return w and w:Hide()
 	end
-
 	w:ClearAllPoints()
 	w:SetPoint("TOPLEFT", ct, d.wheelIL, -d.wheelIT)
 	w:SetPoint("BOTTOMRIGHT", ct, -d.wheelIR, d.wheelIB)
@@ -773,17 +652,14 @@ local function createStepButton(parent, d)
 	t:SetPushedTexture('')
 	t:SetDisabledTexture('')
 	local a,b,c,d = t:GetNormalTexture(), t:GetHighlightTexture(), t:GetPushedTexture(), t:GetDisabledTexture()
-
 	for i=1,4 do
 		a:ClearAllPoints()
 		a:SetPoint("CENTER")
 		a:SetShown(i < 3)
 		a,b,c,d=b,c,d,a
 	end
-
 	return t, b
 end
-
 local function CreateScrollBar(name, parent, outerTemplate, id)
 	local f, d, t = CreateFrame("Frame", name, parent, outerTemplate, id)
 	d = newWidgetData(f, ScrollBarData, scrollBarProps)
@@ -808,7 +684,6 @@ local function CreateScrollBar(name, parent, outerTemplate, id)
 	d.TrackBG = createTexTrio(d.Track, "BACKGROUND")
 	d.TrackBG[4] = d.Track:CreateTexture(nil, "BACKGROUND", nil, -2)
 	iSB.ApplyStyle(d, DEFAULT_STYLE)
-
 	return f
 end
 

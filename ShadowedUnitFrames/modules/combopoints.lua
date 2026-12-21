@@ -25,10 +25,9 @@ function Combo:GetComboPointType()
 end
 
 function Combo:GetPoints(unit)
-	-- Forever binds combo points to the target, UnitPower keeps the last value across a target swap
+
 	if( ShadowUF.isForever ) then return GetComboPoints("player", "target") end
 
-	-- For Malygos dragons, they also self cast their CP on themselves, which is why we check CP on ourself
 	if( UnitHasVehicleUI("player") and UnitHasVehiclePlayerFrameUI("player") ) then
 		local points = GetComboPoints("vehicle", "target")
 		if( points == 0 ) then
@@ -47,4 +46,4 @@ function Combo:Update(frame, event, unit, powerType)
 	elseif( not event or ( unit == frame.unitSUF or unit == frame.vehicleUnit or unit == "player" or unit == "vehicle" ) ) then
 		ShadowUF.ComboPoints.Update(self, frame, event, unit, powerType)
 	end
-end
+end

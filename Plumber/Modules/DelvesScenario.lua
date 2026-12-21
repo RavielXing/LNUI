@@ -13,7 +13,6 @@ local UIParent = UIParent;
 
 local DELVES_SEASON_FACTION;
 
-
 local EL = CreateFrame("Frame");
 EL.handlers = {};
 EL:SetScript("OnEvent", function(self, event, ...)
@@ -56,12 +55,11 @@ function EL:ProcessOnNextCycle(func, delay)
 	table.insert(self.queuedFuncs, func);
 end
 
-
 local BonusObjectiveTrackerMixin = {};
-do  --Show Enemy Group Count bellow affix spell on the ScenarioHeaderDelves
+do
 	local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 
-	local NEMESIS_SPELL_ID = 1270179;   --/dump GetMouseFoci()[1].spellID
+	local NEMESIS_SPELL_ID = 1270179;
 	local CURRENCY_AFFIX_ACTIVE = 3103;
 	local CURRENCY_AFFIX_MAXIMUM = 3104;
 
@@ -70,7 +68,7 @@ do  --Show Enemy Group Count bellow affix spell on the ScenarioHeaderDelves
 	end
 
 	function BonusObjectiveTrackerMixin:OnEvent(event, ...)
-		--Fire CURRENCY_DISPLAY_UPDATE 1/2 times After killing one group, 3103 changed to 0 then the actual number
+
 		if event == "CURRENCY_DISPLAY_UPDATE" then
 			local currencyID = ...
 			if currencyID and (currencyID == CURRENCY_AFFIX_ACTIVE or currencyID == CURRENCY_AFFIX_MAXIMUM) then
@@ -117,7 +115,7 @@ do  --Show Enemy Group Count bellow affix spell on the ScenarioHeaderDelves
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
 		if not widgets then return end;
 
-		local TYPE_ID = 29;    --Enum.UIWidgetVisualizationType.ScenarioHeaderDelves
+		local TYPE_ID = 29;
 		local widgetID;
 
 		for _, widgetInfo in ipairs(widgets) do
@@ -204,16 +202,14 @@ do  --Show Enemy Group Count bellow affix spell on the ScenarioHeaderDelves
 end
 
 local SeasonTracker = {};
-do  --Seasonal Journey Progress
-	--Currently can't track it on the ReputationBar by C_Reputation.SetWatchedFactionByID (C_Reputation.IsMajorFaction returns true but no C_MajorFactions.GetMajorFactionData)
+do
 
 	local FADEOUT_DELAY = 4;
-	local MAJOR_CITY_MAP_ID = 2393;    --Only listen FACTION_STANDING_CHANGED in Delves and Dornogal (Weekly Quest Turn-in)
+	local MAJOR_CITY_MAP_ID = 2393;
 
 	local ProgressBar;
 	local BonusObjectiveTracker;
 	local ZoneTriggerModule;
-
 
 	local function ProgressBar_Init()
 		if ProgressBar then return end;
@@ -330,7 +326,7 @@ do  --Seasonal Journey Progress
 	end
 
 	function SeasonTracker:SnapShotSeasonalProgress()
-		--Assume the amount of renown required to gain 1 level is a constant (4200)
+
 		local level, earned, threshold = self:GetProgress();
 
 		local deltaLevel, deltaEarned;
@@ -355,8 +351,6 @@ do  --Seasonal Journey Progress
 		self.renownReputationEarned = earned;
 		self.renownLevelThreshold = threshold;
 
-		--print(level, earned, threshold);
-
 		local reachMaxLevel = (not threshold) or threshold <= 0;
 
 		if deltaEarned and deltaEarned > 0 then
@@ -365,23 +359,20 @@ do  --Seasonal Journey Progress
 	end
 
 	local function UpdateInDelveStatus()
-		--Seasonal Progress changes after looting a chest in the end
-		--To reduce usage, we start listening FACTION_STANDING_CHANGED after the scenario is completed (the event fires after killing the final boss) (Companion level is also a faction)
-		--If player resets UI after scenario completion, we won't show the progress bar
-		--C_DelvesUI.HasActiveDelve doesn't change immediately after PLAYER_MAP_CHANGED
+
 		if IsInDelves() then
 			EL:RegisterEvent("SCENARIO_COMPLETED");
 			EL:RegisterEvent("PLAYER_MAP_CHANGED");
 			BonusObjectiveTracker_Init();
 			BonusObjectiveTracker:RequestUpdate(true);
-			--print("IN Delve");
+
 			return true
 		else
 			EL:UnregisterEvent("SCENARIO_COMPLETED");
 			EL:UnregisterEvent("PLAYER_MAP_CHANGED");
 			EL:UnregisterEvent("FACTION_STANDING_CHANGED");
 			BonusObjectiveTracker_Hide();
-			--print("NOT in Delve");
+
 			return false
 		end
 	end
@@ -407,7 +398,7 @@ do  --Seasonal Journey Progress
 		local anyChange, level, earned, threshold, deltaEarned, levelUp, reachMaxLevel = SeasonTracker:SnapShotSeasonalProgress();
 		if anyChange then
 			if addon.GetDBBool("LootUI") and addon.GetDBBool("LootUI_ShowReputation") then
-				--Suppress this UI if Loot Window: Show Reputation Changes is enabled
+
 				return
 			end
 
@@ -424,7 +415,6 @@ do  --Seasonal Journey Progress
 			EL:ProcessOnNextCycle(OnFactionUpdated);
 		end
 	end);
-
 
 	local function ZoneTriggerModule_Enable(state)
 		if state then
@@ -457,7 +447,7 @@ do  --Seasonal Journey Progress
 
 	function SeasonTracker:SetEnabled(state)
 		if state then
-			EL:RegisterEvent("WALK_IN_DATA_UPDATE");   --Always registered
+			EL:RegisterEvent("WALK_IN_DATA_UPDATE");   
 			self:SnapShotSeasonalProgress();
 			OnDelveEntered();
 		else
@@ -470,10 +460,7 @@ do  --Seasonal Journey Progress
 	end
 end
 
-
-
-
-do  --Module Registry: Delves_SeasonProgress
+do
 	local function EnableModule(state)
 		SeasonTracker:SetEnabled(state);
 	end

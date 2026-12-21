@@ -11,7 +11,7 @@ MDT.mapInfo[dungeonIndex] = {
 };
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 542, 601, 602 },
-  subzoneAreaIDs = { 6988 }, -- Skyreach
+  subzoneAreaIDs = { 6988 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {
@@ -1110,4 +1110,4 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
   },
-};
+};

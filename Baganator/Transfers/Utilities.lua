@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 function addonTable.Transfers.GetBagsSlots(bags, bagIDs)
   local filledSlots = {}
@@ -48,7 +47,6 @@ function addonTable.Transfers.GetGuildSlots(tab, tabIndex)
   return slots
 end
 
--- Prioritise items in special bags
 function addonTable.Transfers.SortChecksFirst(bagChecks, items)
   local indexes = {}
   for i = 1, #items do
@@ -56,7 +54,7 @@ function addonTable.Transfers.SortChecksFirst(bagChecks, items)
   end
 
   table.sort(indexes, function(a, b)
-    -- Group existing stacks
+
     if items[a].itemID and not items[b].itemID then
       return true
     elseif items[b].itemID and not items[a].itemID then

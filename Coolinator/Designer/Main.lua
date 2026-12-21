@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.GenerateEditable(callback)
@@ -71,7 +70,7 @@ function addonTable.Designer.GetActiveAbilities(design)
   elseif design.kind == "icon" and design.resource.kind == "ability" then
     result[C_Spell.GetBaseSpell(design.resource.spellID)] = true
   end
-  
+
   return result
 end
 
@@ -84,7 +83,7 @@ function addonTable.Designer.GetActiveAbilityCharges(design)
   elseif design.kind == "bar" and design.resource.kind == "abilityCharge" then
     result[C_Spell.GetBaseSpell(design.resource.spellID)] = true
   end
-  
+
   return result
 end
 
@@ -136,7 +135,7 @@ function addonTable.Designer.Initialize()
 end
 
 function addonTable.Designer.ConvertAnchorToCorner(targetCorner, frame, parent)
-  local _ = frame:GetRect() -- Force evaluation of the position of the frame
+  local _ = frame:GetRect()
   if targetCorner == "TOPLEFT" then
     return "TOPLEFT", frame:GetLeft(), frame:GetTop() - parent:GetTop()/frame:GetScale()
   elseif targetCorner == "TOPRIGHT" then

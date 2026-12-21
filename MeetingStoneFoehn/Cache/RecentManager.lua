@@ -86,7 +86,6 @@ function RecentManager:GetUnit(name)
     end
 end
 
-
 function RecentManager:IteratePlayers()
     return pairs(self.players)
 end

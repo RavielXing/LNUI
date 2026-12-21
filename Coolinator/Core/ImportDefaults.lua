@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -53,7 +52,6 @@ function addonTable.Core.GenerateStackOfAurasFromCDMInfo(info)
   return nil
 end
 
---- Copies default CDM layout for current spec
 function addonTable.Core.GenerateDefaultCDMLayout()
   local spellEssential = C_CooldownViewer.GetCooldownViewerCategorySet(Enum.CooldownViewerCategory.Essential, true)
   local spellUtility = C_CooldownViewer.GetCooldownViewerCategorySet(Enum.CooldownViewerCategory.Utility, true)
@@ -220,7 +218,6 @@ function addonTable.Core.GenerateDefaultCDMLayout()
   return final
 end
 
---- Copies default CDM layout for current spec
 function addonTable.Core.GenerateDefaultActionBarAuras()
   local allAbilities = C_CooldownViewer.GetCooldownViewerCategorySet(Enum.CooldownViewerCategory.Essential, true)
   tAppendAll(allAbilities, C_CooldownViewer.GetCooldownViewerCategorySet(Enum.CooldownViewerCategory.Utility, true))

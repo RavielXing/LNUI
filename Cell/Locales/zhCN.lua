@@ -9,9 +9,6 @@ L["RESET_CHARACTER"] = "从过旧的版本更新，需要重置Cell的角色配�
 L["RESET_INCLUDES"] = "这仅包括点击施法与布局自动切换"
 L["RESET_YES_NO"] = "|cff22ff22是|r - 重置Cell\n|cffff2222否|r - 我自己搞定"
 
--------------------------------------------------
--- slash command
--------------------------------------------------
 L["Available slash commands"] = "可用的斜杠命令"
 L["show Cell options frame"] = "打开Cell选项界面"
 L["create a \"Healers\" indicator"] = "创建一个 “Healers” 指示器"
@@ -24,23 +21,14 @@ L["reset all Code Snippets"] = "重置所有代码片段"
 L["reset Quick Assist for current spec"] = "重置快速协助（当前专精）"
 L["reset all Cell settings"] = "重置所有Cell设置"
 
--------------------------------------------------
--- buttons
--------------------------------------------------
 L["Options"] = "选项"
 L["Raid"] = "团队"
 
--------------------------------------------------
--- mouse
--------------------------------------------------
 L["Left-Click"] = "左键"
 L["Right-Click"] = "右键"
 L["Left-Drag"] = "左键拖动"
 L["Right-Drag"] = "右键拖动"
 
--------------------------------------------------
--- raid roster
--------------------------------------------------
 L["Instant Mode"] = "即时模式"
 L["Premade Mode"] = "预编排模式"
 L["Waiting for combat to end..."] = "等待战斗结束…"
@@ -51,9 +39,6 @@ L["discard changes"] = "放弃改动"
 L["raidRosterTips"] = "[右键] 助理，[Alt+右键] 移除。"
 L["You don't have permission to do this"] = "你没有权限这样做"
 
--------------------------------------------------
--- status text
--------------------------------------------------
 L["AFK"] = "暂离"
 L["FEIGN"]= "假死"
 L["DEAD"] = "死亡"
@@ -64,9 +49,6 @@ L["ACCEPTED"] = "已接受"
 L["DECLINED"] = "已拒绝"
 L["DRINKING"] = "喝水"
 
--------------------------------------------------
--- options
--------------------------------------------------
 L["Can't change options in combat"] = "无法在战斗中更改设置"
 L["Yes"] = "是"
 L["No"] = "否"
@@ -77,16 +59,10 @@ L["Confirm"] = "确认"
 L["Reset"] = "重置"
 L["Reset All"] = "全部重置"
 
--------------------------------------------------
--- refresh
--------------------------------------------------
 L["refresh unit buttons"] = "刷新单位按钮"
 L["Unit buttons refreshed (%s)."] = "单位按钮已刷新（%s）。"
 L["Refreshing unit buttons (%s)..."] = "正在刷新单位按钮（%s）…"
 
--------------------------------------------------
--- general
--------------------------------------------------
 L["General"] = "常规"
 L["Blizzard Frames"] = "暴雪框体"
 L["Hide Blizzard Party"] = "隐藏暴雪小队"
@@ -134,9 +110,6 @@ L["Faster Health Updates"] = "快速血条刷新"
 L["Use CLEU events to increase health update rate"] = "使用战斗记录事件来增加血条刷新速率"
 L["Translit Cyrillic to Latin"] = "将俄文转写为英文"
 
--------------------------------------------------
--- nickname
--------------------------------------------------
 L["Nickname Options"] = "昵称选项"
 L["Name or Name-Server"] = "角色名 或 角色名-服务器名"
 L["Nickname"] = "昵称"
@@ -149,9 +122,6 @@ L["Target a player to autofill the name"] = "选中玩家可以自动填入名�
 L["Nickname Blacklist"] = "昵称黑名单"
 L["Blacklist Target Player"] = "将目标加入黑名单"
 
--------------------------------------------------
--- appearance
--------------------------------------------------
 L["Appearance"] = "外观"
 L["Scale"] = "缩放"
 L["Apply Recommended Scale"] = "应用推荐缩放"
@@ -211,9 +181,6 @@ L["Disease"] = "疾病"
 L["Magic"] = "魔法"
 L["Bleed"] = "流血"
 
--------------------------------------------------
--- click-castings
--------------------------------------------------
 L["Click-Castings"] = "点击施法"
 L["Click-Casting Hints"] = "鼠标施法提示"
 L["CLICK_CASTING_HINTS_TIPS"] = "把鼠标点击施法设置的法术排成一列显示在画面上，附上按键与冷却。默认附着在单位框体旁边；取消附着后可以解锁自由拖动。"
@@ -226,9 +193,6 @@ L["Frame Distance"] = "与框体距离"
 L["ATTACH_SIDE_TIPS"] = "提示条贴在单位框体的哪一边。起点跟着布局锚点的那一角，中间遇到 Cell 的菜单方块或战复计时就自动往后让开。"
 L["auto"] = "自动"
 
--------------------------------------------------
--- party targets
--------------------------------------------------
 L["Quest"] = "任务"
 L["Elite Type"] = "精英类型"
 L["Reaction"] = "阵营"
@@ -257,6 +221,14 @@ L["Compact Row"] = "一排小格"
 L["Large Frames"] = "大框"
 L["PET_COMPACT_TIPS"] = "只显示名字和血量，颜色跟主人的职业一样。接在队伍或团队框的下方，放不下时改放上方。勾选「分离」就可以自己决定位置。"
 L["PET_RAID_TIPS"] = "一排小格：接在团队框旁边。大框：显示在单独的窗口，可以在「预览」模式中移动。"
+-- 布局设置页的排列示意图：图下方的提示、队内顺序的切换按钮
+L["ARRANGEMENT_CORNER_TIPS"] = "点击四个角，选择 1 队的位置"
+L["Member Order"] = "队内顺序"
+L["MEMBER_ORDER_DOWN"] = "从上到下"
+L["MEMBER_ORDER_UP"] = "从下到上"
+L["MEMBER_ORDER_RIGHT"] = "从左到右"
+L["MEMBER_ORDER_LEFT"] = "从右到左"
+L["Groups Per Line"] = "每排队伍数"
 -- 队伍目标设置页：样式名称与滑块
 L["Same Size"] = "并排"
 L["Shorter"] = "矮一截"
@@ -320,9 +292,6 @@ L["Shift+Enter: add a new line"] = "Shift+Enter：添加新行"
 L["Enter: apply\nESC: discard"] = "Enter：应用\nESC：取消"
 L["Press Key to Bind"] = "点击按键以绑定"
 
--------------------------------------------------
--- layouts
--------------------------------------------------
 L["Layouts"] = "布局"
 L["Layout"] = "布局"
 -- L["Currently Enabled"] = "当前启用"
@@ -337,12 +306,10 @@ L["Default layout"] = "默认布局"
 L["Inherit: "] = "继承："
 L["Tip: Every layout has its own position setting"] = "提示：每个布局都有其单独的位置设置"
 
--- layout preview
 L["Party"] = "小队"
 L["Pets"] = "宠物"
 L["Friendly NPC Frame"] = "友方 NPC 框体"
 
--- layout auto switch
 L["Layout Auto Switch"] = "布局自动切换"
 L["Role"] = "职责"
 L["Spec"] = "专精"
@@ -354,10 +321,8 @@ L["Arena"] = "竞技场"
 L["BG 1-15"] = "战场 1-15"
 L["BG 16-40"] = "战场 16-40"
 
--- group filters
 L["Group Filters"] = "队伍过滤"
 
--- layout setup
 L["Layout Setup"] = "布局设置"
 L["Main"] = "主框体"
 L["Pet"] = "宠物"
@@ -426,19 +391,14 @@ L["Layout renamed: %s to %s."] = "重命名布局 %s 为 %s。"
 -- L["NPC Button"] = "NPC 按钮"
 -- L["Other Frames"] = "其他框体"
 
--- bar orientation
 L["Bar Orientation"] = "条方向"
 L["Rotate Texture"] = "旋转材质"
 
--- misc
 L["Misc"] = "其他"
 L["Power Bar Filters"] = "能量条过滤"
 L["PET"] = "宠物"
 L["VEHICLE"] = "载具"
 
--------------------------------------------------
--- send/receive
--------------------------------------------------
 L["To transfer across realm, you need to be in the same group"] = "跨服传输数据需要在同一个队伍里"
 L["It will be renamed if this layout name already exists"] = "如果该布局名已存在，将自动重命名"
 L["built-in(s)"] = "内置"
@@ -450,9 +410,6 @@ L["From: "] = "来自："
 L["Request"] = "请求"
 L["Cancel"] = "取消"
 
--------------------------------------------------
--- import/export
--------------------------------------------------
 L["Import"] = "导入"
 L["Export"] = "导出"
 L["Overwrite Layout"] = "覆盖布局"
@@ -462,9 +419,6 @@ L["|cffff1A1ANo|r - Create New"] = "|cffff1A1A否|r - 新建"
 L["Error"] = "错误"
 L["Incompatible Version"] = "版本不兼容"
 
--------------------------------------------------
--- indicators
--------------------------------------------------
 L["Sync With"] = "同步"
 L["Sync Status"] = "同步状态"
 L["Indicator Sync"] = "指示器同步"
@@ -658,7 +612,7 @@ L["dispellableByMe"] = "只显示我能驱散的减益"
 L["excludeImportant"] = "排除重要减益"
 L["bossBadge"] = "首领技能感叹号"
 L["bossBadgeTips"] = "“首领/职责减益”这一类的图标，|左上角会加一个黑边的黄色小感叹号。"
--- fix from MiliUI: debuff lists that match friendly debuffs by spell ID
+
 L["SECRET_DEBUFF_LIST_TIPS"] = "12.1 起游戏对插件隐藏了队友身上大部分的首领与副本减益：首领战、史诗钥石、竞技场中这个指示器不会更新，ID 标成橙色的减益也不一定认得到。这些请改用“%s”“%s”或“%s”。"
 L["SECRET_DEBUFF_BLACKLIST_TIPS"] = "ID 标成橙色的减益被游戏对插件隐藏，这份列表不一定挡得掉。"
 L["SECRET_DEBUFF_MATCH"] = "游戏对插件隐藏了这个减益，这个指示器不一定认得到。"
@@ -715,9 +669,6 @@ L["Display a gradient texture when the unit receives a heal from your certain he
 
 L["Would you like Cell to create a \"Healers\" indicator (icons)?"] = "需要 Cell 为你创建一个 “Healers” 指示器（图标组）？"
 
--------------------------------------------------
--- raid debuffs
--------------------------------------------------
 L["Raid Debuffs"] = "副本减益"
 L["Show Current Instance"] = "显示当前副本"
 L["RAID_DEBUFFS_TIPS"] = "提示：[拖动]减益可以调整顺序，[双击]副本名可以打开地下城手册，[Shift+左键]副本名或首领名可以分享减益，[Alt+左键]副本名或首领名可以重置减益。常规减益的优先级比首领减益的优先级更高。"
@@ -760,15 +711,9 @@ L["Want to help improve Raid Debuffs?"] = "想要帮忙完善副本减益么？"
 L["Use %s addon"] = "用这个插件 %s"
 L["Then create a PR or submit a ticket on GitHub"] = "然后在GitHub上提交PR或Issue就可以啦"
 
--------------------------------------------------
--- utilities
--------------------------------------------------
 L["Utilities"] = "工具"
 L["Spotlight frames are not supported"] = "不支持特别关注框体"
 
--------------------------------------------------
--- raid tools
--------------------------------------------------
 L["Tools"] = "工具"
 L["Raid Tools"] = "团队工具"
 L["only in group"] = "仅在队伍中"
@@ -820,9 +765,6 @@ L["%s unlock %s from %s."] = "%s将%s从%s解锁。"
 L["You"] = "你"
 -- L["Pull Timer"] = "开怪倒数"
 
--------------------------------------------------
--- spell request
--------------------------------------------------
 L["Glows"] = "发光"
 L["Type"] = "类型"
 L["Glow"] = "发光"
@@ -859,9 +801,6 @@ L["The spell is required to apply a buff on the target"] = "要求添加的法�
 L["Spell already exists."] = "法术已存在。"
 L["Delete spell?"] = "删除法术？"
 
--------------------------------------------------
--- dispel request
--------------------------------------------------
 L["Dispel Request"] = "驱散请求"
 L["DISPEL"] = "驱散"
 L["Dispellable By Me"] = "仅当我能驱散时"
@@ -870,9 +809,6 @@ L["Respond to specific dispellable debuffs"] = "仅响应指定的可驱散减�
 L["IDs separated by whitespaces"] = "用空格分隔多个法术ID"
 L["Text Options"] = "文本选项"
 
--------------------------------------------------
--- quick assist
--------------------------------------------------
 L["Quick Assist"] = "快速协助"
 L["Setup"] = "设置"
 L["Style"] = "样式"
@@ -896,9 +832,6 @@ L["Buffs"] = "增益"
 L["Casts"] = "施法"
 L["Reset Offensive Spells"] = "重置爆发法术"
 
--------------------------------------------------
--- quick cast
--------------------------------------------------
 L["Quick Cast"] = "快捷施法"
 L["Create several buttons for quick casting and buff monitoring"] = "创建几个快捷施法按钮，并具有简单的增益监控功能"
 L["These settings are spec-specific"] = "这些设置是每个专精独立的"
@@ -918,9 +851,6 @@ L["Glow Casts"] = "施法发光"
 L["Tip: right-click to delete"] = "提示：右键删除"
 L["You can't do that while in combat."] = "你不可以在战斗中这么做。"
 
--------------------------------------------------
--- about
--------------------------------------------------
 L["About"] = "关于"
 L["Author"] = "作者"
 L["Special Thanks"] = "特别感谢"
@@ -943,30 +873,18 @@ L["Delete backup"] = "删除备份"
 L["BACKUP_TIPS"] = "备份并不总是可靠，尤其当它们的年代过于久远时。推荐时常备份你的配置。当分享配置时，这些备份不包含在内。"
 L["BACKUP_TIPS2"] = "怀旧服玩家请注意：备份不包含其他角色的点击施法与布局自动切换"
 
--------------------------------------------------
--- code snippets
--------------------------------------------------
 L["Code Snippets"] = "代码片段"
 L["SNIPPETS_TIPS"] = "[双击]改名，[Shift+左键]删除。所有已勾选的代码片段将会在 Cell 初始化阶段的最后自动执行（即 ADDON_LOADED 事件中）。"
 L["Run"] = "执行"
 L["unnamed"] = "未命名"
 L["All snippets have been disabled, due to the version update"] = "由于版本更新，所有的代码片段已被禁用"
 
--------------------------------------------------
--- CHANGELOGS
--------------------------------------------------
 L["Changelogs"] = "更新记录"
 L["Click to view recent changelogs"] = "点击查看近期更新记录"
 L["Click to view older changelogs"] = "点击查看远古更新记录"
 
--- <h1>About the M+ Afflicted Souls</h1>
--- <p>I've received some requests about showing Afflicted Souls on Cell. Simply put, due to the limitation of the plugin API, it is not possible. I can make them display on Cell, but these buttons will not be clickable, so there is no need. It is better to use WA.</p>
--- <br/>
 -- <h1>关于受难之魂</h1>
 -- <p>最近收到些“让Cell显示受难之魂”的请求。简单地说就是，由于插件API的限制，做不了。让Cell“显示”它们是可行的，但这些按钮是不可交互的，因此没有必要做，不如用WA。</p>
--- <br/>
-
-
 
 --[[
 r25-release
@@ -1066,7 +984,6 @@ r3-alpha
 中文化基本完成，修复debuff刷新的bug
 ]]
 
--- fix from MiliUI: per-indicator cooldown animation style / icon ring colour
 L["Cooldown Animation"] = "冷却动画"
 L["Border Countdown"] = "边框倒数"
 L["Clock Sweep"] = "时钟扫描"

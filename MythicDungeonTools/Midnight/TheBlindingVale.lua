@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2413, 2500 },
-  subzoneAreaIDs = { 15933 }, -- The Blinding Bloom
+  subzoneAreaIDs = { 15933 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {
@@ -2272,4 +2272,4 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
   },
-};
+};

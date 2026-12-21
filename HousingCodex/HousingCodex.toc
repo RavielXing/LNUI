@@ -14,7 +14,7 @@
 ## Notes-ruRU: Ищите декор для дома, рассматривайте его в 3D и узнавайте, где его получить.
 ## Notes-zhCN: 查找住宅装饰，查看 3D 预览并了解获取方式。
 ## Author: Daev
-## Version: 3.9.0
+## Version: 3.9.1
 ## SavedVariables: HousingCodexDB
 ## AddonCompartmentFunc: HousingCodex_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: HousingCodex_OnAddonCompartmentEnter
@@ -34,6 +34,7 @@ Core\Fonts.lua
 Core\Localization.lua
 Locales\enUS.lua
 Locales\zhCN.lua
+Locales\zhTW.lua
 
 # Data layer
 Core\Data.lua

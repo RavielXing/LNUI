@@ -1,8 +1,11 @@
 local _, ADDONSELF = ...
 ADDONSELF.luapb.unknown = {}
+
 local _M = ADDONSELF.luapb.unknown
+
 local concat = table.concat
 local setmetatable = setmetatable
+
 local mt = {}
 mt.__index = mt
 
@@ -33,11 +36,11 @@ end
 function mt:addGroup(tag)
 	local field = new(tag)
 	self:addField(tag, 3, field)
-
 	return field
 end
 
 _M.new = new
+
 setmetatable(_M, {
 __call = function(_) return new() end
-})
+})

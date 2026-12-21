@@ -1,11 +1,7 @@
--- Kudos to gifLeo (https://github.com/Peterodox/Plumber/issues/426)
-
-
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
-
 
 local SubModule = GameTooltipItemManager:CreateSubModule("TooltipVendorLocation");
 local ItemData = {};
@@ -126,7 +122,6 @@ do
 	end
 end
 
-
 do
 	local function EnableModule(state)
 		SubModule:SetEnabled(state);
@@ -149,45 +144,36 @@ do
 	addon.ControlCenter:AddModule(moduleData);
 end
 
-
 ItemData = {
-	-- [itemID] = {};
-	---- name: NPC Name
-	---- pos = {x, y}
-	---- instructionOnly (optional): if true, only show <Ctrl+Click to set a pin>. Because the npc's name and location are already in the tooltip
 
-	-- MID
-	[264882] = {npc = 259722, name = "Andra", pos = {0.418, 0.666}, uiMapID = 2393, instructionOnly = true}, -- Finery Funds
-	[267051] = {npc = 255473, name = "Maren Silverwing", pos = {0.48, 0.492}, uiMapID = 2393, instructionOnly = true}, -- Dark Particle
-	[259361] = {object = 539047, name = "Abandoned Ritual Skull", localizedName = L["Location Note Inside Cave"], pos = {0.444, 0.436}, uiMapID = 2437}, -- Vile Essence
-	[245937] = {npc = 245976, name = "Deminos Darktrance", pos = {0.388, 0.816}, uiMapID = 2444, instructionOnly = true}, -- Void-Tainted Remains
-	[248944] = {npc = 249098, name = "Balaak the Twice-Exiled", pos = {0.536, 0.52}, uiMapID = 2444, instructionOnly = true}, -- Ethereal Energy
+	[264882] = {npc = 259722, name = "Andra", pos = {0.418, 0.666}, uiMapID = 2393, instructionOnly = true}, 
+	[267051] = {npc = 255473, name = "Maren Silverwing", pos = {0.48, 0.492}, uiMapID = 2393, instructionOnly = true}, 
+	[259361] = {object = 539047, name = "Abandoned Ritual Skull", localizedName = L["Location Note Inside Cave"], pos = {0.444, 0.436}, uiMapID = 2437}, 
+	[245937] = {npc = 245976, name = "Deminos Darktrance", pos = {0.388, 0.816}, uiMapID = 2444, instructionOnly = true}, 
+	[248944] = {npc = 249098, name = "Balaak the Twice-Exiled", pos = {0.536, 0.52}, uiMapID = 2444, instructionOnly = true}, 
 
-	-- TWW
-	[225557] = {npc = 226205, name = "Cendvin", pos = {0.744, 0.452}, uiMapID = 2248}, -- Sizzling Cinderpollen
-	[212493] = {npc = 225166, name = "Middles", pos = {0.4336, 0.352}, uiMapID = 2214, instructionOnly = true}, -- Odd Glob of Wax
-	[224642] = {npc = 216164, name = "Gnawbles", pos = {0.436, 0.352}, uiMapID = 2214}, -- Firelight Ruby
-	[238920] = {area = 15335, name = "Morgaen\'s Tears", pos = {0.282, 0.56}, uiMapID = 2215}, -- Radiant Emblem of Service
-	[227673] = {npc = 226994, name = "Blair Bass", pos = {0.342, 0.716}, uiMapID = 2346}, -- "Gold" Fish
-	[233246] = {npc = 234776, name = "Angelo Rustbin", pos = {0.258, 0.381}, uiMapID = 2346, instructionOnly = true}, -- Gunk-Covered Thingy
-	[234741] = {entries = { -- Miscellaneous Mechanica
-		{npc = 228286, name = "Skedgit Cinderbangs", pos = {0.432, 0.828}, uiMapID = 2346, label = L["ItemType Mounts"]}, -- Skedgit Cinderbangs (Mount)
-		{npc = 236411, name = "Ditty Fuzeboy", pos = {0.354, 0.412}, uiMapID = 2346, label = L["ItemType Pets"]}, -- Ditty Fuzeboy (Pet)
+	[225557] = {npc = 226205, name = "Cendvin", pos = {0.744, 0.452}, uiMapID = 2248}, 
+	[212493] = {npc = 225166, name = "Middles", pos = {0.4336, 0.352}, uiMapID = 2214, instructionOnly = true}, 
+	[224642] = {npc = 216164, name = "Gnawbles", pos = {0.436, 0.352}, uiMapID = 2214}, 
+	[238920] = {area = 15335, name = "Morgaen\'s Tears", pos = {0.282, 0.56}, uiMapID = 2215}, 
+	[227673] = {npc = 226994, name = "Blair Bass", pos = {0.342, 0.716}, uiMapID = 2346}, 
+	[233246] = {npc = 234776, name = "Angelo Rustbin", pos = {0.258, 0.381}, uiMapID = 2346, instructionOnly = true}, 
+	[234741] = {entries = {
+		{npc = 228286, name = "Skedgit Cinderbangs", pos = {0.432, 0.828}, uiMapID = 2346, label = L["ItemType Mounts"]}, 
+		{npc = 236411, name = "Ditty Fuzeboy", pos = {0.354, 0.412}, uiMapID = 2346, label = L["ItemType Pets"]}, 
 	}},
-	[245510] = {npc = 245348, name = "Ba\'choso", pos = {0.42, 0.224}, uiMapID = 2371}, -- Loombeast Silk
+	[245510] = {npc = 245348, name = "Ba\'choso", pos = {0.42, 0.224}, uiMapID = 2371}, 
 
-	-- DF
-	[205188] = {npc = 204693, name = "Ponzo", pos = {0.58, 0.538}, uiMapID = 2133}, -- Barter Boulder
-	[204715] = {npc = 203602, name = "Spinsoa", pos = {0.558, 0.554}, uiMapID = 2133}, -- Unearthed Fragrant Coin
-	[211376] = {npc = 212797, name = "Talisa Whisperbloom", pos = {0.498, 0.62}, uiMapID = 2200}, -- Seedbloom
+	[205188] = {npc = 204693, name = "Ponzo", pos = {0.58, 0.538}, uiMapID = 2133}, 
+	[204715] = {npc = 203602, name = "Spinsoa", pos = {0.558, 0.554}, uiMapID = 2133}, 
+	[211376] = {npc = 212797, name = "Talisa Whisperbloom", pos = {0.498, 0.62}, uiMapID = 2200}, 
 
-	-- Class Set Curios
-	[249367] = {npc = 254436, name = "Kirana", pos = {0.556, 0.878}, uiMapID = 2424, instructionOnly = true}, -- Chiming Void Curio
-	[237602] = {npc = 248304, name = "Acquirer Ba\'theom", pos = {0.42, 0.224}, uiMapID = 2371, instructionOnly = true}, -- Hungering Void Curio
-	[228819] = {npc = 231824, name = "Kari Bridgeblaster", localizedName = L["Location Note Second Floor"], pos = {0.439, 0.498}, uiMapID = 2346, area = 15388}, -- Excessively Bejeweled Curio
-	[225634] = {npc = 227003, name = "Kir\'xal", pos = {0.566, 0.458}, uiMapID = 2216, instructionOnly = true}, -- Web-Wrapped Curio (City of Threads - Lower)
-	[210947] = {npc = 213278, name = "Kirasztia", pos = {0.366, 0.334}, uiMapID = 2200, instructionOnly = true}, -- Flame-Warped Curio
-	[206046] = {npc = 205675, name = "Kaitalla", pos = {0.52, 0.256}, uiMapID = 2133, instructionOnly = true}, -- Void-Touched Curio
+	[249367] = {npc = 254436, name = "Kirana", pos = {0.556, 0.878}, uiMapID = 2424, instructionOnly = true}, 
+	[237602] = {npc = 248304, name = "Acquirer Ba\'theom", pos = {0.42, 0.224}, uiMapID = 2371, instructionOnly = true}, 
+	[228819] = {npc = 231824, name = "Kari Bridgeblaster", localizedName = L["Location Note Second Floor"], pos = {0.439, 0.498}, uiMapID = 2346, area = 15388}, 
+	[225634] = {npc = 227003, name = "Kir\'xal", pos = {0.566, 0.458}, uiMapID = 2216, instructionOnly = true}, 
+	[210947] = {npc = 213278, name = "Kirasztia", pos = {0.366, 0.334}, uiMapID = 2200, instructionOnly = true}, 
+	[206046] = {npc = 205675, name = "Kaitalla", pos = {0.52, 0.256}, uiMapID = 2133, instructionOnly = true}, 
 };
 
-ItemData[204985] = ItemData[205188]; -- Barter Brick
+ItemData[204985] = ItemData[205188];

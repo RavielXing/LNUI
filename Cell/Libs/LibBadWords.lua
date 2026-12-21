@@ -1,22 +1,12 @@
----------------------------------------------------------------------
--- File: LibBadWords.lua
--- Author: enderneko (enderneko-dev@outlook.com)
--- Created : 2024-10-05 16:04 +08:00
--- Modified: 2024-10-05 17:31 +08:00
----------------------------------------------------------------------
-
 local MAJOR, MINOR = "LibBadWords", 1
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
-if not lib then return end -- already loaded
+if not lib then return end
 
 lib.callbacks = LibStub("CallbackHandler-1.0"):New(lib)
 if not lib.callbacks then error(MAJOR.." requires CallbackHandler") end
 
 local BAD_WORDS
 
----------------------------------------------------------------------
--- contains
----------------------------------------------------------------------
 function lib.ContainsBadWords(text)
     text = strlower(text)
     for _, bad in pairs(BAD_WORDS) do
@@ -26,9 +16,6 @@ function lib.ContainsBadWords(text)
     end
 end
 
----------------------------------------------------------------------
--- bad words list
----------------------------------------------------------------------
 BAD_WORDS = {
     "4r5e",
     "5h1t",

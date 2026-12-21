@@ -166,7 +166,6 @@ function MainPanel:OnInitialize()
     PVEFrame:UnregisterEvent('AJ_PVE_LFG_ACTION')
     PVEFrame:UnregisterEvent('AJ_PVP_LFG_ACTION')
 
-
     self.GameTooltip = UI:GetClass('Tooltip'):New(self)
 end
 
@@ -195,4 +194,3 @@ function MainPanel:AJ_PVE_LFG_ACTION()
     Addon:ShowModule('MainPanel')
     MainPanel:SelectPanel(BrowsePanel)
 end
-

@@ -1,7 +1,9 @@
 local _, ADDONSELF = ...
 local require = ADDONSELF.luapb.require
 ADDONSELF.luapb.dump = {}
+
 local _M = ADDONSELF.luapb.dump
+
 local assert = assert
 local pairs = pairs
 local print = print
@@ -12,16 +14,18 @@ local setmetatable = setmetatable
 local type = type
 local sformat = string.format
 local char = string.char
+
 local mod_path = string.match(...,".*%.") or ''
+
 local buffer = require(mod_path .. "buffer")
 local new_buffer = buffer.new
+
 local bit = require'bit'
 local tohex = bit.tohex
 
 local function append(buf, off, data)
 	off = off + 1
 	buf[off] = data
-
 	return off
 end
 
@@ -30,82 +34,69 @@ local function indent(buf, off, depth)
 end
 
 local escapes = {}
-
 for i=0,255 do
 	escapes[char(i)] = sformat('\\%03o', i)
 end
-
 escapes['"'] = '\\"'
 escapes["'"] = "\\'"
 escapes["\\"] = "\\\\"
 escapes["\r"] = "\\r"
 escapes["\n"] = "\\n"
 escapes["\t"] = "\\t"
-local safe = [=[`~!@#$%^&*()_-+={}[]|:;<>,.?/]=]
 
+local safe = [=[`~!@#$%^&*()_-+={}[]|:;<>,.?/]=]
 for i=1,#safe do
 	local c = safe:sub(i,i)
 	escapes[c] = c
 end
-
 local function safe_string(data)
 	return data:gsub([[([^%w ])]], escapes)
 end
 
 local to_hex = {}
-
 for i=0,255 do
 	to_hex[char(i)] = sformat('%02X', i)
 end
 
 local function append_raw64(buf, off, fmt, val)
 	local t = type(val)
-
 	if t == 'number' then
 		return append(buf, off, sformat(fmt, val))
 	end
 
 	if t == 'string' then
 		off = append(buf, off, "0x")
-
 		return append(buf, off, val:gsub('.', to_hex))
 	end
 
 	off = append(buf, off, "0x")
 	off = append(buf, off, tohex(tonumber(val / 0x100000000), -8))
-
 	return append(buf, off, tohex(tonumber(val % 0x100000000), -8))
 end
 
 local basic = {
+
 int32 = function(buf, off, val)
 	return append(buf, off, sformat("%d", val))
 end,
-
 int64 = function(buf, off, val)
 	return append_raw64(buf, off, "%d", val)
 end,
-
 sint32 = function(buf, off, val)
 	return append(buf, off, sformat("%d", val))
 end,
-
 sint64 = function(buf, off, val)
 	return append_raw64(buf, off, "%d", val)
 end,
-
 uint32 = function(buf, off, val)
 	return append(buf, off, sformat("%u", val))
 end,
-
 uint64 = function(buf, off, val)
 	return append_raw64(buf, off, "%u", val)
 end,
-
 bool = function(buf, off, val)
 	return append(buf, off, (val == 0) and "false" or "true")
 end,
-
 enum = function(buf, off, val)
 	return append(buf, off, val)
 end,
@@ -113,11 +104,9 @@ end,
 fixed64 = function(buf, off, val)
 	return append_raw64(buf, off, "%u", val)
 end,
-
 sfixed64 = function(buf, off, val)
 	return append_raw64(buf, off, "%d", val)
 end,
-
 double = function(buf, off, val)
 	return append(buf, off, tostring(val))
 end,
@@ -125,64 +114,52 @@ end,
 string = function(buf, off, val)
 	off = append(buf, off, '"')
 	off = append(buf, off, safe_string(val))
-
 	return append(buf, off, '"')
 end,
-
 bytes = function(buf, off, val)
 	off = append(buf, off, '"')
 	off = append(buf, off, safe_string(val))
-
 	return append(buf, off, '"')
 end,
 
 fixed32 = function(buf, off, val)
 	return append(buf, off, sformat("%u", val))
 end,
-
 sfixed32 = function(buf, off, val)
 	return append(buf, off, sformat("%d", val))
 end,
-
 float = function(buf, off, val)
 	return append(buf, off, sformat("%.8g", val))
 end,
 }
+
 local dump_fields
 local dump_unknown_fields
+
 local wire_types = {
 [0] = function(buf, off, val, depth)
 	return append(buf, off, sformat(": %d", val))
 end,
-
 [1] = function(buf, off, val, depth)
 	return append(buf, off, sformat(": 0x%016x", val))
 end,
-
 [2] = function(buf, off, val, depth)
-
 	if type(val) == 'table' then
 		off = append(buf, off, " {\n")
 		off = dump_unknown_fields(buf, off, val, depth + 1)
 		off = indent(buf, off, depth)
-
 		return append(buf, off, "}")
 	end
-
 	off = append(buf, off, ': "')
 	off = append(buf, off, safe_string(val))
-
 	return append(buf, off, '"')
 end,
-
 [3] = function(buf, off, val, depth)
 	off = append(buf, off, " {\n")
 	off = dump_unknown_fields(buf, off, val, depth + 1)
 	off = indent(buf, off, depth)
-
 	return append(buf, off, "}")
 end,
-
 [4] = nil,
 [5] = function(buf, off, val, depth)
 	return append(buf, off, sformat(": 0x%08x", val))
@@ -190,10 +167,12 @@ end,
 }
 
 local function dump_field(buf, off, field, val, depth)
-	off = indent(buf, off, depth)
-	off = append(buf, off, field.name)
-	local dump = field.dump
 
+	off = indent(buf, off, depth)
+
+	off = append(buf, off, field.name)
+
+	local dump = field.dump
 	if dump then
 		if field.is_enum then
 			off = append(buf, off, ": ")
@@ -211,47 +190,43 @@ local function dump_field(buf, off, field, val, depth)
 	end
 
 	off = append(buf, off, "\n")
-
 	return off
 end
 
 local function dump_repeated(buf, off, field, arr, depth)
-
 	for i=1, #arr do
 		off = dump_field(buf, off, field, arr[i], depth)
 	end
-
 	return off
 end
 
 function _M.dump_unknown_fields(buf, off, unknowns, depth)
-
 	for i=1,#unknowns do
 		local field = unknowns[i]
-		off = indent(buf, off, depth)
-		off = append(buf, off, tostring(field.tag))
-		local dump = wire_types[field.wire]
 
+		off = indent(buf, off, depth)
+
+		off = append(buf, off, tostring(field.tag))
+
+		local dump = wire_types[field.wire]
 		if not dump then
 			error("Invalid unknown field wire_type=" .. tostring(field.wire))
 		end
-
 		off = dump(buf, off, field.value, depth)
+
 		off = append(buf, off, "\n")
 	end
-
 	return off
 end
 
 local function dump_fields(buf, off, msg, fields, depth)
 	local data = msg['.data']
-
 	for i=1,#fields do
 		local field = fields[i]
 		local val = data[field.name]
-
 		if val then
 			if field.is_repeated then
+
 				off = dump_repeated(buf, off, field, val, depth)
 			else
 				off = dump_field(buf, off, field, val, depth)
@@ -260,7 +235,6 @@ local function dump_fields(buf, off, msg, fields, depth)
 	end
 
 	local unknowns = data.unknown_fields
-
 	if unknowns then
 		return dump_unknown_fields(buf, off, unknowns, depth)
 	end
@@ -269,10 +243,12 @@ local function dump_fields(buf, off, msg, fields, depth)
 end
 
 local function group(buf, off, msg, fields, depth)
+
 	return dump_fields(buf, off, msg, fields, depth)
 end
 
 local function message(buf, off, msg, fields, depth)
+
 	return dump_fields(buf, off, msg, fields, depth)
 end
 
@@ -282,6 +258,7 @@ local function get_type_dump(mt)
 	local dump = mt.dump
 
 	if not dump then
+
 		if mt.is_enum then
 			dump = basic.enum
 		elseif mt.is_message then
@@ -289,31 +266,28 @@ local function get_type_dump(mt)
 			dump = function(buf, off, msg, depth)
 				return message(buf, off, msg, fields, depth)
 			end
-
 			register_fields(mt, fields, dump)
 		elseif mt.is_group then
 			local fields = mt.fields
 			dump = function(buf, off, msg, depth)
 				return group(buf, off, msg, fields, depth)
 			end
-
 			register_fields(mt, fields, dump)
 		end
 
 		mt.dump = dump
 	end
-
 	return dump
 end
 
 function register_fields(mt, fields, dump)
+
 	if mt.dump then return end
 	mt.dump = dump
-
 	for i=1,#fields do
 		local field = fields[i]
-		local user_type_mt = field.user_type_mt
 
+		local user_type_mt = field.user_type_mt
 		if user_type_mt then
 			field.dump = get_type_dump(user_type_mt)
 		end
@@ -322,14 +296,16 @@ end
 
 function _M.register_msg(mt)
 	local fields = mt.fields
+
 	get_type_dump(mt)
 
 	return function(msg, depth)
 		local buf = new_buffer()
+
 		local off = message(buf, 0, msg, fields, depth or 0)
+
 		local data = buf:pack(1, off, true)
 		buf:release()
-
 		return data
 	end
-end
+end

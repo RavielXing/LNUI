@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local legacyMode = addonTable.Assets.Mode
@@ -49,7 +48,6 @@ addonTable.Assets.BarBordersSlicedLegacy = {
   ["blizzard-classic"] = "Platy: Blizzard Classic",
 }
 
--- Kept around ONLY to convert old saves into new ones
 addonTable.Assets.BarBordersLegacy = {
   ["tall/transparent"] = {mode = legacyMode.Percent200, tag = "transparent"},
   ["175/transparent"] = {mode = legacyMode.Percent175, tag = "transparent"},
@@ -315,4 +313,4 @@ addonTable.Assets.BarBordersSliced = {
   ["Platy: Blizzard Metal"] = true,
   ["Platy: Blizzard Gray Inset"] = true,
   ["Platy: Blizzard Glow"] = true,
-}
+}

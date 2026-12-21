@@ -44,7 +44,7 @@ function UIKit_Utils:ProcessColor(color)
     return color
 end
 
-do -- Protected event util
+do
     local dirty = {}
     local dirtyFrame = {}
 
@@ -68,4 +68,4 @@ do -- Protected event util
         tinsert(dirtyFrame, frame)
         Wash()
     end
-end
+end

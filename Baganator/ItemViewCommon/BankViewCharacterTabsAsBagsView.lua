@@ -1,5 +1,3 @@
-
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin = {}
@@ -7,8 +5,8 @@ BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin = {}
 function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:OnLoad()
   self.bankType = Enum.BankType.Character
 
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -130,8 +128,8 @@ function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:DoSort(isRe
       indexesToUse,
       bagChecks,
       isReverse,
-      false,
-      0
+      addonTable.Config.Get(addonTable.Config.Options.SORT_IGNORE_SLOTS_AT_END),
+      addonTable.Config.Get(addonTable.Config.Options.SORT_IGNORE_BANK_SLOTS_COUNT)
     )
     self.sortManager:Apply(status, DoSortInternal, function() end)
   end
@@ -196,7 +194,6 @@ function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:RemoveSearc
   end)
 end
 
--- Used to ensure translated button text doesn't cause buttons to overlap
 function BaganatorItemViewCommonBankViewCharacterTabsAsBagsViewMixin:GetButtonsWidth(sideSpacing)
   return addonTable.Constants.ButtonFrameOffset + sideSpacing - 2
 end

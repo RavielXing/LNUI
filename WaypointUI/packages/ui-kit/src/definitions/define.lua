@@ -13,10 +13,9 @@ UIKit_Define.Fit = Struct{
 }
 
 UIKit_Define.Fill = Struct{
-    -- Uniform padding
+
     delta  = nil,
 
-    -- Per-side padding
     left   = nil,
     right  = nil,
     top    = nil,
@@ -55,15 +54,14 @@ UIKit_Define.Texture_Backdrop = Struct{
 }
 
 UIKit_Define.Texture_Atlas = Struct{
-    -- Atlas
+
     path      = nil,
     inset     = nil,
     scale     = nil,
     sliceMode = nil,
 
-    -- Texture coordinates (optional)
     left      = nil,
     top       = nil,
     right     = nil,
     bottom    = nil
-}
+}

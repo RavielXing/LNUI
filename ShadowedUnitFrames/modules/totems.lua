@@ -17,7 +17,6 @@ function Totems:SecureLockable()
 	return MAX_TOTEMS > 1
 end
 
--- Totem slot shown by each bar, left to right
 local function slotPriorities(frame)
 	local stored = ShadowUF.isForever and ShadowUF.db.profile.units[frame.unitType].totemBar.slotOrder
 	return stored or (playerClass == "SHAMAN") and SHAMAN_TOTEM_PRIORITIES or STANDARD_TOTEM_PRIORITIES
@@ -77,7 +76,6 @@ function Totems:OnLayoutApplied(frame)
 	local barWidth = (frame.totemBar:GetWidth() - (MAX_TOTEMS - 1)) / MAX_TOTEMS
 	local config = ShadowUF.db.profile.units[frame.unitType].totemBar
 
-	-- A dismiss button cannot take another slot in combat, a new order waits for a layout pass out of combat
 	if( ShadowUF.isForever and not InCombatLockdown() ) then
 		local priorities = slotPriorities(frame)
 		for index, totem in ipairs(frame.totemBar.totems) do
@@ -129,8 +127,6 @@ function Totems:OnLayoutApplied(frame)
 	self:Update(frame)
 end
 
--- The bar fill is timer-driven, this tick only keeps the timer text fresh.
--- Expiry cleanup happens in Update via PLAYER_TOTEM_UPDATE, which fires with a plain slot index.
 local function totemMonitor(self, elapsed)
 	self.fontString:UpdateTags()
 end
@@ -147,7 +143,6 @@ function Totems:UpdateVisibility(frame)
 	end
 end
 
--- An empty slot yields nil despite the doc's Nilable = false.
 local function slotDuration(id)
 	local duration = GetTotemDuration(id)
 	if not duration then return nil end
@@ -156,8 +151,6 @@ local function slotDuration(id)
 	return duration, false
 end
 
--- GetTotemInfo returns are secret under combat restrictions, so activity is read from GetTotemDuration instead.
--- On secret slots the occupancy boolean routes into SetAlphaFromBoolean, empty slots turn invisible without ever being branched on.
 function Totems:Update(frame)
 	local numSlots = GetNumTotemSlots and GetNumTotemSlots() or MAX_TOTEMS
 	local totalActive = 0
@@ -182,7 +175,7 @@ function Totems:Update(frame)
 			local have, _, _, _, icon = GetTotemInfo(foundSlot)
 
 			if( ShadowUF.db.profile.units[frame.unitType].totemBar.icon ) then
-				-- the icon may be secret, SetTexture accepts it
+
 				indicator.background:SetTexture(icon)
 				indicator.background:Show()
 			end
@@ -196,7 +189,7 @@ function Totems:Update(frame)
 
 			if secretSlot then
 				anySecret = true
-				-- GetTotemInfo may return nothing, and type() reads through secrets
+
 				if type(have) == "boolean" then
 					indicator:SetAlphaFromBoolean(have)
 				else
@@ -234,4 +227,4 @@ function Totems:Update(frame)
 			ShadowUF.Layout:SetBarVisibility(frame, "totemBar", totalActive > 0 or anySecret)
 		end
 	end
-end
+end

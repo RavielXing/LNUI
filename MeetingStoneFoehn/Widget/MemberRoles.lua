@@ -130,7 +130,7 @@ local RoleIconTextures = {
 local classNameToSpecIcon = {}
 local classNameToSpecId = {}
 for classID = 1, 13 do
-	local classFile = select(2, GetClassInfo(classID)) -- "WARRIOR"
+	local classFile = select(2, GetClassInfo(classID))
 	if classFile then
 		for specIndex = 1, 4 do
 			local specId, localizedSpecName, _, icon = GetSpecializationInfoForClassID(classID, specIndex)
@@ -343,7 +343,7 @@ local function CheckShowIcons(frame)
         if frame == LFGListFrame then
             isLFGList = true
             break
-        -- There is no such frame named MeetingStoneFrame
+
         elseif frame == nil then
             isLFGList = false
             break
@@ -355,7 +355,7 @@ local function CheckShowIcons(frame)
         if not Profile:GetShowClassIco() then
             return "orig"
         elseif IsAddOnLoaded("ElvUI_WindTools") and Profile:GetShowWindClassIco() then
-            -- Module LFGList does not initialize when PremadeGroupsFilter is loaded
+
             if not IsAddOnLoaded("PremadeGroupsFilter") and IsWindRoleIconEnabled() then
                 return "wind"
             else
@@ -425,7 +425,7 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
     end
 
 	local flagCheckShowSpecIcon = Profile:GetShowSpecIco()
-	local flagCheckShowSmRoleIcon = Profile:GetShowSmRoleIco()  
+	local flagCheckShowSmRoleIcon = Profile:GetShowSmRoleIco()
 
     local cachedRows, cachedActivity = FindCachedMemberRows(self)
     if not UpdateGroupRoles(self, cachedRows, cachedActivity) then

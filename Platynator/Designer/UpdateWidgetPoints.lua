@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local pixelStep = 0.5
@@ -60,9 +59,5 @@ function addonTable.Designer.UpdateWidgetPoints(preview, w, snapping, offsetX, o
     snapY = RoundPixel(y) - y
   end
 
-  -- snapX, snapY used to offset other widgets to keep them all consistent to each other
-  -- xLock, yLock used to prevent a widget shifting because its been centered on an axis
-  -- (this prevents infinite loops from the shifts bouncing around)
   return snapX, snapY, xLock, yLock
-end
-
+end

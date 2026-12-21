@@ -1,9 +1,3 @@
--- self == L
--- rawset(t, key, value)
--- Sets the value associated with a key in a table without invoking any metamethods
--- t - A table (table)
--- key - A key in the table (cannot be nil) (value)
--- value - New value to set for the key (value)
 select(2, ...).L = setmetatable({
     ["target"] = "Target",
     ["focus"] = "Focus",
@@ -30,12 +24,12 @@ select(2, ...).L = setmetatable({
     ["dispelBadge"] = "Mark dispellable debuffs with \"+\"",
     ["dispelBadgeTips"] = "Debuffs your current spec can dispel get a small white \"+\"|with a black outline in the top-right corner.|Applies to every category shown here.",
     ["showTooltipTips"] = "Hover an icon to see that aura's tooltip.|Drawn by the game itself, so it works in combat too.|The icons stay click-through.",
-    -- fix from MiliUI: debuff lists that match friendly debuffs by spell ID
+
     ["SECRET_DEBUFF_LIST_TIPS"] = "Since 12.1 the game hides most boss and dungeon debuffs on group members from addons. This indicator doesn't update during boss fights, Mythic+ or arenas, and can't reliably track debuffs with an orange ID. Use %s, %s or %s for those.",
     ["SECRET_DEBUFF_BLACKLIST_TIPS"] = "The game hides debuffs with an orange ID from addons, so this list can't reliably filter them out.",
     ["SECRET_DEBUFF_MATCH"] = "The game hides this debuff from addons, so this indicator can't reliably track it.",
     ["SECRET_DEBUFF_BLACKLIST"] = "The game hides this debuff from addons, so the blacklist can't reliably filter it out.",
-    -- fix from MiliUI: Important Debuffs duration options
+
     ["shortDebuffsTips"] = "NPC debuffs Blizzard left out of every category above\nthat last no longer than the set seconds (bomb markers and the like).\nShown first, one icon at most.\nThe Debuffs indicator keeps showing them too.",
     ["durationLimitTips"] = "Boss/Role and Priority debuffs lasting longer than the set seconds,\nor with no duration, are left out of this indicator.\nCrowd controls and dispellable debuffs are never limited.\nWhile on, the Debuffs indicator shows every Boss/Role and Priority debuff.",
     ["showDispelTypeIcons"] = "Show dispel type icons",
@@ -44,12 +38,12 @@ select(2, ...).L = setmetatable({
     ["trackByName"] = "Track by name",
     ["showDuration"] = "Show duration text",
     ["showAnimation"] = "Show animation",
-    -- fix from MiliUI: per-indicator cooldown animation style
+
     ["Cooldown Animation"] = "Cooldown Animation",
     ["Border Countdown"] = "Border countdown",
     ["Clock Sweep"] = "Clock sweep",
     ["Falling Shadow"] = "Falling shadow",
-    -- fix from MiliUI: per-indicator icon ring colour
+
     ["By Aura Type"] = "By aura type",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",
@@ -61,7 +55,7 @@ select(2, ...).L = setmetatable({
     ["hideInCombat"] = "Hide in combat",
     ["stackFont"] = "Stack Font",
     ["durationFont"] = "Duration Font",
-    -- fix from MiliUI: section titles for the paired "text / font" settings
+
     ["stackText"] = "Stack Text",
     ["durationText"] = "Duration Text",
     ["fadeOut"] = "Fade out over time",
@@ -105,7 +99,6 @@ select(2, ...).L = setmetatable({
     ["cleuAurasTips"] = "Check CLEU events for invisible auras",
     ["raidRosterTips"] = "[Right-Click] promote/demote (assistant). [Alt+Right-Click] uninvite.",
 
-    -- fix from MiliUI: click-casting hints
     ["Click-Casting Hints"] = "Click-Casting Hints",
     ["CLICK_CASTING_HINTS_TIPS"] = "Shows the spells bound in Click-Castings as an on-screen bar with their keys and cooldowns. It attaches beside the unit frames by default; untick the attach box to place it freely.",
     ["CLICK_CASTING_HINTS_JUMP_TIPS"] = "Click to open Utilities > Click-Casting Hints, where the bindings below can be shown on screen as a bar.",
@@ -157,6 +150,12 @@ select(2, ...).L = setmetatable({
     ["PET_COMPACT_TIPS"] = "Name and health only, in the colour of the owner's class. Docked below the group, or above it where there is no room below. Tick \"Detached\" to place it yourself.",
     ["PET_RAID_TIPS"] = "Compact Row: docked to the raid frames. Large Frames: in a separate frame you can move in Preview mode.",
 
+    ["ARRANGEMENT_CORNER_TIPS"] = "Click a corner to place group 1",
+    ["MEMBER_ORDER_DOWN"] = "Down",
+    ["MEMBER_ORDER_UP"] = "Up",
+    ["MEMBER_ORDER_RIGHT"] = "Right",
+    ["MEMBER_ORDER_LEFT"] = "Left",
+
     ["RAID_DEBUFFS_TIPS"] = "Tips: [Drag & Drop] to change debuff order. [Double-Click] on instance name to open Encounter Journal. [Shift+Left Click] on instance/boss name to share debuffs. [Alt+Left Click] on instance/boss name to reset debuffs. The priority of General Debuffs is higher than Boss Debuffs.",
     ["SNIPPETS_TIPS"] = "[Double-Click] to rename. [Shift-Click] to delete. All checked snippets will be automatically invoked at the end of Cell initialization process (in ADDON_LOADED event).",
     ["BACKUP_TIPS"] = "Backups are not always reliable, especially when they are too old. It is recommended to backup often. When sharing profiles, backups are not included.",
@@ -165,7 +164,6 @@ select(2, ...).L = setmetatable({
     ["Open the chat edit box first (press Enter), then click Share."] = "Open the chat edit box first (press Enter), then click Share.",
     -- fix from MiliUI: 除錯主控台裡「戰鬥中」的行首標記
     ["DEBUG_COMBAT_MARK"] = "C",
-
 
 }, {
     __index = function(self, Key)

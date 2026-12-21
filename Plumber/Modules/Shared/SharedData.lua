@@ -2,26 +2,20 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
-
-do  --Item Upgrade Track
+do
 	local ItemUpgradeConstant = {
-		BaseCurrencyID = 3008,      --Flightstones (This type of currency is retired in Midnight)
-		CatalystCurrencyID = 3378;  --Item conversion   /dump ItemInteractionFrame.currencyTypeId
+		BaseCurrencyID = 3008,
+		CatalystCurrencyID = 3378;
 		DelveWeeklyStashCurrencyID = 3347,
-		RadiantEchoItemID = 246771, --Retired in Midnight
+		RadiantEchoItemID = 246771,
 
 		Crests = {
-			--Universal Upgrade System (Crests)
-			--convert to string for hybrid process
-			--CategoryID ~= 142
-			--From high tier to low
 
-			--12.0.1
-			3347,   --Myth
-			3345,   --Hero    (M, M7+)
-			3343,   --Champion     (H, M2)
-			3341,   --Veteran    (N, M0)
-			3383,   --Adventurer (LFR, H)
+			3347,
+			3345,
+			3343,
+			3341,
+			3383,
 		},
 
 		CrestSources = {
@@ -34,7 +28,7 @@ do  --Item Upgrade Track
 	};
 
 	if addon.IS_12_1_0 then
-		ItemUpgradeConstant.CatalystCurrencyID = 3465; -- Venomblight Manaflux
+		ItemUpgradeConstant.CatalystCurrencyID = 3465;
 
 		ItemUpgradeConstant.Crests = {
 			3446,
@@ -44,7 +38,6 @@ do  --Item Upgrade Track
 			3442,
 		};
 	end
-
 
 	addon.ItemUpgradeConstant = ItemUpgradeConstant;
 
@@ -63,91 +56,90 @@ do  --Item Upgrade Track
 	CrestNameAbbreviation = nil;
 end
 
-
-do  --Weekly Caches (Meta quest rewards)
+do
 	local WeeklyRewardsConstant = {
-		MajorChests = { --Change every season
-			244842,     --Fabled Veteran's Cache
-			244865,     --Pinnacle Cache
-			245611,     --Wriggling Pinnacle Cache
-			255676,     --Phase Diver's Cache
+		MajorChests = {
+			244842,
+			244865,
+			245611,
+			255676,
 		},
 
 		MinorChests = {
-			245280,     --Seasoned Khaz Algar Adventurer's Cache
-			250763,     --Theater Troupe's Trove
-			250765,     --Awakened Mechanical Cache
-			250766,     --Radiant Cache
-			250767,     --The General's War Chest
-			250768,     --The Vizier's Capital
-			250769,     --The Weaver's Gratuity
-			250764,     --Nanny's Surge Dividends
-			244883,     --Seasoned Undermine Adventurer's Cache
+			245280,
+			250763,
+			250765,
+			250766,
+			250767,
+			250768,
+			250769,
+			250764,
+			244883,
 		},
 
 		ChestSources = {
 			[244842] = {
 				quests = {
-					89293,  --Special Assignment: Overshadowed
-					89294,  --Special Assignment: Aligned Views
+					89293,
+					89294,
 				},
 			},
 
 			[244865] = {
-				questMap = 2339,    --Dornogal Meta Quest
+				questMap = 2339,
 			},
 
 			[245611] = {
 				quests = {
-					85460,  --Ecological Succession
+					85460,
 				},
 			},
 
 			[255676] = {
 				quests = {
-					91093,  --More Than Just a Phase
+					91093,
 				},
 			},
 
 			[250763] = {
 				quests = {
-					83240,  --The Theater Troupe
+					83240,
 				},
 			},
 
 			[250764] = {
 				quests = {
-					86775,  --Urge to Surge
+					86775,
 				},
 			},
 
 			[250765] = {
 				quests = {
-					83333,  --Gearing Up for Trouble
+					83333,
 				},
 			},
 
 			[250766] = {
 				quests = {
-					76586,  --Speading the Light
+					76586,
 				},
 			},
 
 			[250767] = {
 				quests = {
-					80671,  --Blade of the General
+					80671,
 				},
 			},
 
 			[250768] = {
 				quests = {
-					80672,  --Hand of the Vizier
+					80672,
 				},
 			},
 
 			[250769] = {
 				quests = {
-					80670,  --Eyes of the Weaver
+					80670,
 				},
 			},
 		},
@@ -161,7 +153,7 @@ do  --Weekly Caches (Meta quest rewards)
 		},
 
 		DelvesGreatVaultItemLevel = {
-			--Hardcode this because BLZ API is unreliable in 11.2.0
+
 			279,
 			282,
 			285,
@@ -170,7 +162,7 @@ do  --Weekly Caches (Meta quest rewards)
 
 			295,
 			298,
-			305,    --Tier 8 Max
+			305,
 			305,
 			305,
 
@@ -182,15 +174,10 @@ do  --Weekly Caches (Meta quest rewards)
 		GreatVaultWorldActivityMaxLevel = 13,
 	};
 
-
 	addon.WeeklyRewardsConstant = WeeklyRewardsConstant;
 
+	local USE_HARDCODED_ITEM_LEVEL = true;
 
-	local USE_HARDCODED_ITEM_LEVEL = true; -- Disable this when new season starts where the levels are not settled.
-	--- Use a hardcoded list to fix the occasional wrong item level issue.
-	---@param tier number
-	---@param id number activityInfo.id
-	---@param getNextTierItemLevel boolean?
 	function API.GetDelvesGreatVaultItemLevel(tier, id, getNextTierItemLevel)
 		if USE_HARDCODED_ITEM_LEVEL then
 			return WeeklyRewardsConstant.DelvesGreatVaultItemLevel[tier];
@@ -204,87 +191,15 @@ do  --Weekly Caches (Meta quest rewards)
 	end
 end
 
+do
 
-do	--Prey System
---[[
-do	--Debug Output
-	function GenerateQuestXAchievement()
-		local difficultyKeys = {"Normal", "Hard", "Nightmare"};
-		local GetQuestName = addon.API.GetQuestName;
-		local allNameCached = true;
-		local numQuests = 0;
+addon.PreyQuestData = {
 
-		for i, k in ipairs(difficultyKeys) do
-			for _, questID in ipairs(addon.PreyTargetQuests[k]) do
-				numQuests = numQuests + 1;
-				if not GetQuestName(questID) then
-					allNameCached = false;
-				end
-			end
-		end
+[95021] = {3, 115704},
+[95022] = {3, 115705},
+[95023] = {3, 115706},
+[95024] = {3, 115707},
 
-		if not allNameCached then
-			print("Quest Name Pending...");
-			return
-		end
-
-		local DifficultyCriteria = {};
-
-		for i, achievementID in ipairs(PreyTargetListAchivements) do
-			local numCriteria = GetAchievementNumCriteria(achievementID);
-			print(difficultyKeys[i], numCriteria);
-			for index = 1, numCriteria do
-				local criteriaString, criteriaType, completed, quantity, reqQuantity, charName, flags, assetID, quantityString, criteriaID = GetAchievementCriteriaInfo(achievementID, index);
-				if not DifficultyCriteria[i] then
-					DifficultyCriteria[i] = {};
-				end
-				DifficultyCriteria[i][criteriaID] = criteriaString;
-			end
-		end
-
-		local tbl = {};
-		local numMatch = 0;
-
-		for i, k in ipairs(difficultyKeys) do
-			for _, questID in ipairs(addon.PreyTargetQuests[k]) do
-				local questName = GetQuestName(questID);
-				local matchFound = false;
-				questName = questName:gsub("Jan\'alai", "Janali");	--Quest Name, Criteria Mismatch
-
-				for criteriaID, criteriaString in pairs(DifficultyCriteria[i]) do
-					if string.find(questName, criteriaString, 1, true) then
-						numMatch = numMatch + 1;
-						matchFound = true;
-						tbl[questID] = {i, criteriaID};
-						break;
-					end
-				end
-
-				if not matchFound then
-					print("Missing: ", questName);
-				end
-			end
-		end
-
-		print(string.format("Match: %s/%s", numMatch, numQuests));
-
-		if not PlumberDevData then
-			PlumberDevData = {};
-		end
-
-		PlumberDevData.PreyQuestData = tbl;
-	end
-end
---]]
-
-addon.PreyQuestData = {	--[questID] = {difficulty, criteriaID};
--- 12.1.0 --
-[95021] = {3, 115704}, -- Janoa the Fang
-[95022] = {3, 115705}, -- Kursak the Coiled
-[95023] = {3, 115706}, -- Batani the Scaled
-[95024] = {3, 115707}, -- Kadani the Claw
-
--- Pre 12.1.0 --
 [91098] = {
 1,
 105915,
@@ -646,4 +561,4 @@ addon.PreyQuestData = {	--[questID] = {difficulty, criteriaID};
 105918,
 },
 };
-end
+end

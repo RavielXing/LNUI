@@ -8,7 +8,6 @@ local max = math.max
 local min = math.min
 local IsShiftKeyDown = IsShiftKeyDown
 
-
 local STOP_EPSILON = 0.05
 
 function UIKit_Primitives_ScrollBase.UpdateContentExtentEvents(container)
@@ -62,7 +61,6 @@ function UIKit_Primitives_ScrollBase.MouseWheelHandler(scrollFrame, delta)
         container:SetVerticalScroll(currentScroll - container.__stepSize * delta)
     end
 end
-
 
 local ScrollContainerBaseMixin = {}
 UIKit_Primitives_ScrollBase.Mixin = ScrollContainerBaseMixin

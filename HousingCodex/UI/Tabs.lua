@@ -1,8 +1,3 @@
---[[
-    Housing Codex - Tabs.lua
-    Horizontal tab navigation in title bar (DaevTools pattern)
-]]
-
 local _, addon = ...
 
 local COLORS = addon.CONSTANTS.COLORS
@@ -12,33 +7,25 @@ local HTAB_GAP = addon.CONSTANTS.HTAB_GAP
 local HTAB_PADDING_X = addon.CONSTANTS.HTAB_PADDING_X
 local ICON_CROP_COORDS = addon.CONSTANTS.ICON_CROP_COORDS
 
--- Truncation levels: full text, then progressively shorter (6..2 chars + "...")
--- Each tab only truncates if its full text exceeds the char limit
 local TRUNCATE_CHAR_LIMITS = { 6, 5, 4, 3, 2 }
 local ICON_ONLY_LEVEL = #TRUNCATE_CHAR_LIMITS + 1
 
--- SelectBar slide animation
--- "Stretch & Settle": the bar first stretches toward the target, then contracts onto it.
--- Long jumps cap the stretch (no bar flashing across the whole strip) and leave a
--- short gold-to-titlebar-gray gradient trail along the traveled path instead.
-local TAB_STRETCH_DURATION = 0.13     -- phase 1: expand toward the new tab
-local TAB_SETTLE_DURATION = 0.16      -- phase 2: contract onto the new tab
-local TAB_MAX_STRETCH_FACTOR = 2      -- stretch cap = (old + new tab width) * this
-local TAB_TRAIL_LENGTH_FRAC = 0.2     -- trail length as fraction of the travel distance
-local TAB_TRAIL_ALPHA = 0.2           -- trail opacity at its gold end
-local TAB_TRAIL_FADE_START = 0.55     -- settle progress at which the trail starts fading
-                                      -- (fully gone when the bar lands — no after-fade)
+local TAB_STRETCH_DURATION = 0.13
+local TAB_SETTLE_DURATION = 0.16
+local TAB_MAX_STRETCH_FACTOR = 2
+local TAB_TRAIL_LENGTH_FRAC = 0.2
+local TAB_TRAIL_ALPHA = 0.2
+local TAB_TRAIL_FADE_START = 0.55
 
 local function EaseOutQuad(t)
     return 1 - (1 - t) * (1 - t)
 end
 
--- Animation state
-local slideDriver       -- child frame for OnUpdate
-local curBarX = 0       -- current bar x offset (container-relative)
-local curBarW = 0       -- current bar width
-local sharedSelectBar   -- the single gold texture
-local sharedTrail       -- gradient trail texture behind the moving bar
+local slideDriver
+local curBarX = 0
+local curBarW = 0
+local sharedSelectBar
+local sharedTrail
 
 local function ApplyBarPosition(x, w)
     curBarX = x
@@ -59,8 +46,6 @@ local function CancelSlide()
     sharedTrail:Hide()
 end
 
--- Orient the trail gradient: gold at the bar's trailing edge, fading into the
--- titlebar gray along the traveled path
 local function ConfigureTrail(movingRight)
     local gold = COLORS.GOLD
     local bg = COLORS.TITLEBAR_BG
@@ -73,7 +58,6 @@ local function ConfigureTrail(movingRight)
     end
 end
 
--- Position the trail behind the bar's trailing edge, clamped to the start tab
 local function UpdateTrail(movingRight, startX, startW, trailLen, alphaMul)
     if trailLen < 1 then return end
 
@@ -106,13 +90,10 @@ local function SlideBarTo(btn)
     local targetW = btn:GetWidth()
     local movingRight = targetX >= startX
 
-    -- Stretch phase target: span both tabs, capped so long jumps elongate
-    -- modestly instead of flashing a bar across the whole strip. For adjacent
-    -- tabs the cap is never hit, so the full-span stretch is unchanged.
     local spanX = math.min(startX, targetX)
     local spanW = math.max(startX + startW, targetX + targetW) - spanX
     local stretchW = math.min(spanW, (startW + targetW) * TAB_MAX_STRETCH_FACTOR)
-    -- While stretching, the bar stays anchored on its trailing side
+
     local stretchX = movingRight and startX or (startX + startW - stretchW)
 
     local trailLen = math.abs(targetX - startX) * TAB_TRAIL_LENGTH_FRAC
@@ -139,8 +120,6 @@ local function SlideBarTo(btn)
                 stretchW + (targetW - stretchW) * e
             )
 
-            -- Trail fades out over the tail of the settle, so it is gone the
-            -- moment the bar lands — no lingering after-fade
             local fade = 1
             if t > TAB_TRAIL_FADE_START then
                 fade = 1 - (t - TAB_TRAIL_FADE_START) / (1 - TAB_TRAIL_FADE_START)
@@ -173,11 +152,9 @@ local Tabs = addon.Tabs
 Tabs.buttons = {}
 Tabs.currentTab = nil
 Tabs.container = nil
-Tabs.currentTruncLevel = 0  -- 0 = full, 1..5 = truncated at TRUNCATE_CHAR_LIMITS[level], ICON_ONLY_LEVEL = iconOnly
-Tabs.levelWidths = {}       -- total width for each truncation level
+Tabs.currentTruncLevel = 0
+Tabs.levelWidths = {}
 
--- Truncate text to N chars + "..." if longer than N chars
--- At 2 chars (last level before icon-only), drop the ellipsis
 local function TruncateText(fullText, charLimit)
     local chars = addon.SplitUTF8Chars(fullText)
     if #chars <= charLimit then
@@ -196,13 +173,11 @@ local function CreateTabButton(parent, tabConfig)
     local btn = CreateFrame(frameType, nil, parent)
     btn:SetHeight(HTAB_HEIGHT)
 
-    -- Background texture
     local bg = btn:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(unpack(COLORS.TAB_NORMAL))
     btn.bg = bg
 
-    -- Icon (supports both atlas and texture paths)
     local icon = btn:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("LEFT", btn, "LEFT", HTAB_PADDING_X, 0)
     local iconSize
@@ -217,7 +192,6 @@ local function CreateTabButton(parent, tabConfig)
     icon:SetSize(iconSize, iconSize)
     btn.icon = icon
 
-    -- Label
     local label = addon:CreateFontString(btn, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", icon, "RIGHT", 6, 0)
     local fullText = addon.L[tabConfig.labelKey] or tabConfig.key
@@ -225,7 +199,6 @@ local function CreateTabButton(parent, tabConfig)
     btn.label = label
     btn.fullText = fullText
 
-    -- Calculate button width based on content
     local labelWidth = label:GetStringWidth()
     local totalWidth = HTAB_PADDING_X + iconSize + 6 + labelWidth + HTAB_PADDING_X
     btn:SetWidth(totalWidth)
@@ -233,14 +206,13 @@ local function CreateTabButton(parent, tabConfig)
     btn.fullWidth = totalWidth
     btn.iconOnlyWidth = HTAB_PADDING_X + iconSize + HTAB_PADDING_X
 
-    -- Pre-compute truncated widths (6..2 chars)
     btn.truncWidths = {}
     btn.truncTexts = {}
     for i, charLimit in ipairs(TRUNCATE_CHAR_LIMITS) do
         local truncText = TruncateText(fullText, charLimit)
         btn.truncTexts[i] = truncText
         if truncText == fullText then
-            -- No truncation needed at this level — same as full
+
             btn.truncWidths[i] = totalWidth
         else
             label:SetText(truncText)
@@ -250,26 +222,24 @@ local function CreateTabButton(parent, tabConfig)
     end
     label:SetText(fullText)
 
-    -- Store config
     btn.tabKey = tabConfig.key
     btn.enabled = tabConfig.enabled
 
-    -- Visual states
     if not tabConfig.enabled then
-        -- Disabled state (visual-only; plain frame so it does not swallow mouse input)
+
         icon:SetDesaturated(true)
         icon:SetAlpha(0.5)
-        label:SetTextColor(0.35, 0.35, 0.35, 1)  -- Dimmer than TEXT_DISABLED
+        label:SetTextColor(0.35, 0.35, 0.35, 1)
     else
-        -- Enabled but not selected - set initial color (dimmed from TEXT_TERTIARY)
+
         label:SetTextColor(unpack(COLORS.TAB_TEXT_INACTIVE))
         icon:SetAlpha(COLORS.TAB_ICON_ALPHA_INACTIVE)
-        -- Enable hover effects + tooltip
+
         btn:SetScript("OnEnter", function(self)
             if not Tabs:IsSelected(tabConfig.key) then
                 bg:SetColorTexture(unpack(COLORS.TAB_HOVER))
             end
-            -- Show tooltip when truncated or icon-only
+
             if Tabs.currentTruncLevel > 0 then
                 GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
                 GameTooltip:SetText(addon.L[tabConfig.labelKey])
@@ -294,19 +264,16 @@ local function CreateTabButton(parent, tabConfig)
 end
 
 function Tabs:Create(titleBar, anchorAfter)
-    if self.container then return end  -- Already created
+    if self.container then return end
 
-    -- Create container frame for tabs (positioned after title text)
     local container = CreateFrame("Frame", nil, titleBar)
     container:SetHeight(HTAB_HEIGHT)
     container:SetPoint("LEFT", anchorAfter, "RIGHT", 16, 0)
     self.container = container
 
-    -- Create tab buttons and compute total widths for each truncation level
     local xOffset = 0
     local gapTotal = (#TAB_CONFIG - 1) * HTAB_GAP
 
-    -- Accumulators: level 0 = full, 1..5 = truncated, ICON_ONLY_LEVEL = iconOnly
     local levelSums = {}
 
     for i, config in ipairs(TAB_CONFIG) do
@@ -317,35 +284,30 @@ function Tabs:Create(titleBar, anchorAfter)
         self.buttons[i] = btn
         self.buttons[config.key] = btn
 
-        -- Level 0: full width
         levelSums[0] = (levelSums[0] or 0) + btn.fullWidth
-        -- Levels 1..5: truncated widths
+
         for lvl = 1, #TRUNCATE_CHAR_LIMITS do
             levelSums[lvl] = (levelSums[lvl] or 0) + btn.truncWidths[lvl]
         end
-        -- Icon-only level
+
         levelSums[ICON_ONLY_LEVEL] = (levelSums[ICON_ONLY_LEVEL] or 0) + btn.iconOnlyWidth
 
         xOffset = xOffset + btn:GetWidth() + HTAB_GAP
     end
 
-    -- Store total widths including gaps
     for lvl = 0, ICON_ONLY_LEVEL do
         self.levelWidths[lvl] = levelSums[lvl] + gapTotal
     end
 
-    -- Set initial container width (full mode until UpdateLayout fires)
     container:SetWidth(self.levelWidths[0])
     self.currentTruncLevel = 0
 
-    -- Shared selection indicator bar (animated slide between tabs)
     local bar = container:CreateTexture(nil, "OVERLAY")
     bar:SetHeight(3)
     bar:SetColorTexture(unpack(COLORS.GOLD))
     bar:Hide()
     sharedSelectBar = bar
 
-    -- Gradient trail left behind the moving bar (below the bar's sublayer)
     local trail = container:CreateTexture(nil, "OVERLAY", nil, -1)
     trail:SetHeight(3)
     trail:SetTexture("Interface\\Buttons\\WHITE8x8")
@@ -354,7 +316,6 @@ function Tabs:Create(titleBar, anchorAfter)
 
     slideDriver = CreateFrame("Frame", nil, container)
 
-    -- Always start on DECOR tab (skip save to avoid overwriting user's last session)
     self:SelectTab("DECOR", true)
 
     addon:Debug("Created " .. #TAB_CONFIG .. " horizontal tabs")
@@ -363,9 +324,7 @@ end
 function Tabs:UpdateLayout(availableWidth)
     if not self.container then return end
 
-    -- Find the best truncation level that fits
-    -- Level 0 = full, 1..5 = truncated at 6/5/4/3/2 chars, ICON_ONLY_LEVEL = iconOnly
-    local newLevel = ICON_ONLY_LEVEL  -- default to icon-only
+    local newLevel = ICON_ONLY_LEVEL
     for lvl = 0, ICON_ONLY_LEVEL do
         if availableWidth >= self.levelWidths[lvl] then
             newLevel = lvl
@@ -373,11 +332,9 @@ function Tabs:UpdateLayout(availableWidth)
         end
     end
 
-    -- Skip redundant relayout
     if newLevel == self.currentTruncLevel then return end
     self.currentTruncLevel = newLevel
 
-    -- Cancel in-flight slide (button positions are about to change)
     CancelSlide()
 
     local isIconOnly = (newLevel == ICON_ONLY_LEVEL)
@@ -410,7 +367,6 @@ function Tabs:UpdateLayout(availableWidth)
 
     self.container:SetWidth(xOffset - HTAB_GAP)
 
-    -- Re-snap shared bar to current tab's new position after relayout
     if self.currentTab and self.buttons[self.currentTab] then
         SnapBarTo(self.buttons[self.currentTab])
     end
@@ -423,7 +379,6 @@ function Tabs:SelectTab(tabKey, skipSave, skipAnim)
 
     local previousTab = self.currentTab
 
-    -- Deselect current
     if previousTab and self.buttons[previousTab] then
         local oldBtn = self.buttons[previousTab]
         oldBtn.bg:SetColorTexture(unpack(COLORS.TAB_NORMAL))
@@ -431,12 +386,10 @@ function Tabs:SelectTab(tabKey, skipSave, skipAnim)
         oldBtn.icon:SetAlpha(COLORS.TAB_ICON_ALPHA_INACTIVE)
     end
 
-    -- Select new
     btn.bg:SetColorTexture(unpack(COLORS.TAB_SELECTED))
     btn.label:SetTextColor(unpack(COLORS.TEXT_PRIMARY))
     btn.icon:SetAlpha(1.0)
 
-    -- Animated: snap on first selection or skipAnim, slide otherwise
     if not previousTab or skipAnim then
         SnapBarTo(btn)
     else
@@ -449,12 +402,10 @@ function Tabs:SelectTab(tabKey, skipSave, skipAnim)
         addon.MainFrame:InitializeContentAreaForTab(tabKey)
     end
 
-    -- Save selection
     if not skipSave and addon.db and addon.db.browser then
         addon.db.browser.lastTab = tabKey
     end
 
-    -- Fire event
     addon:FireEvent("TAB_CHANGED", tabKey)
 
     addon:Debug("Selected tab: " .. tabKey)
@@ -469,21 +420,19 @@ function Tabs:IsSelected(tabKey)
 end
 
 function Tabs:RestoreSavedTab()
-    -- One-shot: only restore once
+
     if self.tabRestored then return false end
 
     local savedTab = addon.db and addon.db.browser and addon.db.browser.lastTab
     if not savedTab then return false end
 
-    -- Validate saved tab key against enabled tabs
     local btn = self.buttons[savedTab]
     if not btn or not btn.enabled then return false end
 
     self.tabRestored = true
 
-    -- Already on this tab (DECOR default from Create) — no-op
     if self.currentTab == savedTab then return false end
 
     self:SelectTab(savedTab, false, true)
     return true
-end
+end

@@ -1,7 +1,6 @@
 local addonTable = select(2, ...)
 
 local function GetItemName(details)
-
   if details.itemName then
     return
   end
@@ -19,23 +18,19 @@ local function GetItemName(details)
 end
 
 local GetClassSubClass
-
 if addonTable.Constants.IsEra then
   GetClassSubClass = function(details)
-
     if details.classID then
       return
     end
 
     local override = addonTable.Search.Constants.TypeOverridesMap[details.itemID]
-
     if override then
       details.classID = override.classID
       details.subClassID = override.subClassID
     else
       local _
       _, _, _, details.invType, _, details.classID, details.subClassID = C_Item.GetItemInfoInstant(details.itemID)
-
       if details.invType == "INVTYPE_CLOAK" then
         details.subClassID = 0
       end
@@ -43,7 +38,6 @@ if addonTable.Constants.IsEra then
   end
 else
   GetClassSubClass = function(details)
-
     if details.classID then
       return
     end
@@ -56,22 +50,18 @@ else
     else
       local _
       _, _, _, details.invType, _, details.classID, details.subClassID = C_Item.GetItemInfoInstant(details.itemID)
-
       if details.invType == "INVTYPE_CLOAK" then
         details.subClassID = 0
       end
     end
   end
 end
-
 addonTable.Search.GetClassSubClass = GetClassSubClass
 
 local function GetInvType(details)
-
   if details.invType then
     return
   end
-
   local _
   _, _, _, details.invType = C_Item.GetItemInfoInstant(details.itemID)
   details.invType = details.invType or "NONE"
@@ -79,12 +69,10 @@ end
 
 local function PetCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Battlepet or (details.classID == Enum.ItemClass.Miscellaneous and details.subClassID == Enum.ItemMiscellaneousSubclass.CompanionPet)
 end
 
 local ReagentCheck
-
 if addonTable.Constants.IsClassic then
   ReagentCheck = function(details)
     GetClassSubClass(details)
@@ -99,7 +87,6 @@ end
 
 local function SpellReagentCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Reagent and details.subClassID == Enum.ItemReagentSubclass.Reagent
     or details.classID == Enum.ItemClass.Miscellaneous and details.subClassID == Enum.ItemMiscellaneousSubclass.Reagent
 end
@@ -117,111 +104,90 @@ local function EngravedCheck(details)
 end
 
 local function RefundableCheck(details)
-
   if details.refundable == nil and details.itemLocation and C_Item.DoesItemExist(details.itemLocation) then
     details.refundable = C_Item.CanBeRefunded(details.itemLocation)
   elseif details.refundable == nil then
     details.refundable = false
   end
-
   return details.refundable, details.refundable
 end
 
 local function EquipmentCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Armor or details.classID == Enum.ItemClass.Weapon
 end
 
 local function FoodCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Consumable and details.subClassID == 5
 end
 
 local function PotionCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Consumable and (details.subClassID == 1 or details.subClassID == 2 or details.subClassID == 3)
 end
 
 local function CosmeticCheck(details)
-
   if not details.itemLink:match("item:") then
     return false
   end
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
-
   details.isCosmetic = C_Item.IsCosmeticItem(details.itemLink)
-
   return details.isCosmetic
 end
 
 local function AxeCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Weapon and (details.subClassID == Enum.ItemWeaponSubclass.Axe2H or details.subClassID == Enum.ItemWeaponSubclass.Axe1H)
 end
 
 local function MaceCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Weapon and (details.subClassID == Enum.ItemWeaponSubclass.Mace2H or details.subClassID == Enum.ItemWeaponSubclass.Mace1H)
 end
 
 local function SwordCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Weapon and (details.subClassID == Enum.ItemWeaponSubclass.Sword2H or details.subClassID == Enum.ItemWeaponSubclass.Sword1H)
 end
 
 local function RingCheck(details)
   GetInvType(details)
-
   return details.invType == "INVTYPE_FINGER"
 end
 
 local function StaffCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Weapon and (details.subClassID == 10)
 end
 
 local function MountCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Miscellaneous and details.subClassID == Enum.ItemMiscellaneousSubclass.Mount
 end
 
 local function RelicCheck(details)
   GetClassSubClass(details)
-
   return details.classID == Enum.ItemClass.Gem and details.subClassID == Enum.ItemGemSubclass.Artifactrelic
 end
 
 local function StackableCheck(details)
-
   if details.isStackable ~= nil then
     return details.isStackable
   end
 
   local stackCount = C_Item.GetItemMaxStackSizeByID(details.itemID)
-
   if stackCount ~= nil then
     details.isStackable = stackCount > 1
   end
-
   return details.isStackable
 end
 
 local function SocketedCheck(details)
   local gem1, gem2, gem3, gem4 = details.itemLink:match("item:%d+:[^:]*:(%d*):(%d*):(%d*):(%d*):")
-
   if tonumber(gem1) or tonumber(gem2) or tonumber(gem3) or tonumber(gem4) then
     return true
   else
@@ -230,37 +196,26 @@ local function SocketedCheck(details)
 end
 
 local baseKnowledgeSpell, baseKnowledgeName = 384372, nil
-
 local function KnowledgeCheck(details)
-
   if baseKnowledgeName == nil then
     if not C_Spell.IsSpellDataCached(baseKnowledgeSpell) then
       C_Spell.RequestLoadSpellData(baseKnowledgeSpell)
-
       return nil
     end
-
     baseKnowledgeName = C_Spell.GetSpellInfo(baseKnowledgeSpell).name
   end
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
-
   local spellName, spellID = C_Item.GetItemSpell(details.itemID)
-
   if spellID == nil then
     return false
   end
-
   if spellID and (not spellName or not C_Spell.IsSpellDataCached(spellID)) then
     C_Spell.RequestLoadSpellData(spellID)
-
     return nil
   end
-
   local spellInfo = C_Spell.GetSpellInfo(spellID)
 
   return spellName == baseKnowledgeName and (spellInfo.iconID == 236225 or spellInfo.iconID == 136175)
@@ -272,28 +227,22 @@ local function EnsembleCheck(details)
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
   if details.classID == Enum.ItemClass.Consumable and details.invType == "INVTYPE_NON_EQUIP_IGNORE" and (C_Item.IsDressableItemByID or IsDressableItem)(details.itemID) then
     if details.setSources == nil then
       local setID = C_Item.GetItemLearnTransmogSet(details.itemLink)
-
       if setID then
         details.setSources = C_Transmog.GetAllSetAppearancesByID(setID)
       end
     end
-
     if not details.setSources then
       return true
     end
-
     local invSlot = details.setSources[1].invSlot + 1
-
     return invSlot ~= 16 and invSlot ~= 17
   end
-
   return false
 end
 
@@ -303,50 +252,39 @@ local function ArsenalCheck(details)
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
   if details.classID == Enum.ItemClass.Consumable and details.invType == "INVTYPE_NON_EQUIP_IGNORE" and (C_Item.IsDressableItemByID or IsDressableItem)(details.itemID) then
     if details.setSources == nil then
       local setID = C_Item.GetItemLearnTransmogSet(details.itemLink)
-
       if setID then
         details.setSources = C_Transmog.GetAllSetAppearancesByID(setID)
       end
     end
-
     if not details.setSources then
       return false
     end
-
     local invSlot = details.setSources[1].invSlot + 1
-
     return invSlot == 16 or invSlot == 17
   end
-
   return false
 end
 
 local function GetSourceID(itemLink)
   local _, sourceID = C_TransmogCollection.GetItemInfo(itemLink)
-
   if sourceID then
     return sourceID
   end
-
   _, sourceID = C_TransmogCollection.GetItemInfo((C_Item.GetItemInfoInstant(itemLink)))
-
   if sourceID then
     return sourceID
   end
-
   return addonTable.Search.RecoverTransmogInfo(itemLink)
 end
 
 local function IsTMogCollectedCompletionist(itemLink)
   local sourceID = GetSourceID(itemLink)
-
   if not sourceID or not select(2, C_TransmogCollection.AccountCanCollectSource(sourceID)) then
     return nil
   else
@@ -356,55 +294,44 @@ end
 
 local function IsTMogCollectedUnique(itemLink)
   local sourceID = GetSourceID(itemLink)
-
   if not sourceID or not select(2, C_TransmogCollection.AccountCanCollectSource(sourceID)) then
     return
   else
     local subClass = select(7, C_Item.GetItemInfoInstant(itemLink))
     local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID)
     local allSources = C_TransmogCollection.GetAllAppearanceSources(sourceInfo.visualID)
-
     if #allSources == 0 then
       allSources = {sourceID}
     end
-
     local anyCollected = false
-
     for _, alternateSourceID in ipairs(allSources) do
       local altInfo = C_TransmogCollection.GetSourceInfo(alternateSourceID)
       local altSubClass = select(7, C_Item.GetItemInfoInstant(altInfo.itemID))
-
       if altInfo.isCollected and altSubClass == subClass then
         anyCollected = true
         break
       end
     end
-
     return anyCollected
   end
 end
 
 local function IsPetCollected(itemLink)
   local speciesID = tonumber((itemLink:match("battlepet:(%d+)")))
-
   if speciesID == nil then
     return
   end
-
   local numCollected = C_PetJournal.GetNumCollectedInfo(speciesID)
-
   return numCollected > 0
 end
 
 local function IsToyCollected(itemID)
   local hasToy = PlayerHasToy(itemID)
-
   return hasToy
 end
 
 local function IsMountCollected(itemID)
   local mountID = C_MountJournal.GetMountFromItem(itemID)
-
   if mountID then
     return (select(11, C_MountJournal.GetMountInfoByID(mountID)))
   end
@@ -412,25 +339,20 @@ end
 
 local function IsDecorCollected(itemID)
   local catalogInfo = C_HousingCatalog.GetCatalogEntryInfoByItem(itemID)
-
   if catalogInfo == nil then
     return nil
   end
-
   local possessed = catalogInfo.totalNumPlaced + catalogInfo.remainingRedeemable + catalogInfo.totalNumStored
-
   return possessed ~= 0
 end
 
 local function CollectedCheck(details)
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
-
   GetClassSubClass(details)
+
   local result = nil
 
   if C_TransmogCollection and addonTable.Utilities.IsEquipment(details.itemLink) then
@@ -440,19 +362,15 @@ local function CollectedCheck(details)
       result = IsTMogCollectedUnique(details.itemLink)
     end
   end
-
   if C_PetJournal and details.itemID == addonTable.Constants.BattlePetCageID then
     result = IsPetCollected(details.itemLink)
   end
-
   if C_ToyBox and C_ToyBox.GetToyInfo(details.itemID) ~= nil then
     result = IsToyCollected(details.itemID)
   end
-
   if C_MountJournal and C_MountJournal.GetMountFromItem(details.itemID) then
     result = IsMountCollected(details.itemID)
   end
-
   if C_HousingCatalog and details.classID == Enum.ItemClass.Housing and details.subClassID == Enum.ItemHousingSubclass.Decor then
     result = IsDecorCollected(details.itemID)
   end
@@ -461,14 +379,12 @@ local function CollectedCheck(details)
 end
 
 local function UncollectedCheck(details)
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
-
   GetClassSubClass(details)
+
   local result = nil
 
   if C_TransmogCollection and addonTable.Utilities.IsEquipment(details.itemLink) then
@@ -478,19 +394,15 @@ local function UncollectedCheck(details)
       result = IsTMogCollectedUnique(details.itemLink)
     end
   end
-
   if C_PetJournal and details.itemID == addonTable.Constants.BattlePetCageID then
     result = IsPetCollected(details.itemLink)
   end
-
   if C_ToyBox and C_ToyBox.GetToyInfo(details.itemID) ~= nil then
     result = IsToyCollected(details.itemID)
   end
-
   if C_MountJournal and C_MountJournal.GetMountFromItem(details.itemID) then
     result = IsMountCollected(details.itemID)
   end
-
   if C_HousingCatalog and details.classID == Enum.ItemClass.Housing and details.subClassID == Enum.ItemHousingSubclass.Decor then
     result = IsDecorCollected(details.itemID)
   end
@@ -503,14 +415,12 @@ local function UncollectedCheck(details)
 end
 
 local function CatalystCheck(details)
-
   if not TransmogUpgradeMaster_API then
     return false
   end
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
@@ -522,14 +432,12 @@ local function CatalystCheck(details)
 end
 
 local function CatalystUpgradeCheck(details)
-
   if not TransmogUpgradeMaster_API then
     return false
   end
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
@@ -541,14 +449,12 @@ local function CatalystUpgradeCheck(details)
 end
 
 local function TransmogUpgradeCheck(details)
-
   if not TransmogUpgradeMaster_API then
     return false
   end
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
@@ -567,7 +473,6 @@ local alwaysMatchClass = {
 }
 
 local function MyClassCheck(details)
-
   if not EquipmentCheck(details) then
     return false
   end
@@ -585,27 +490,22 @@ local function MyClassCheck(details)
       classGear[details.classID][details.subClassID][details.invType]) then
     return true
   end
-
   return false
 end
 
 local function GetTooltipInfoLink(details)
-
   if details.tooltipInfoLink then
     return
   end
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return
   end
 
   local _, spellID = C_Item.GetItemSpell(details.itemID)
-
   if spellID and not C_Spell.IsSpellDataCached(spellID) then
     C_Spell.RequestLoadSpellData(spellID)
-
     return
   end
 
@@ -619,22 +519,18 @@ local function GetTooltipInfoLink(details)
 end
 
 local function GetTooltipInfoSpell(details)
-
   if details.tooltipInfoSpell then
     return
   end
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return
   end
 
   local _, spellID = C_Item.GetItemSpell(details.itemID)
-
   if spellID and not C_Spell.IsSpellDataCached(spellID) then
     C_Spell.RequestLoadSpellData(spellID)
-
     return
   end
 
@@ -643,8 +539,8 @@ end
 
 addonTable.Search.GetTooltipInfoLink = GetTooltipInfoLink
 addonTable.Search.GetTooltipInfoSpell = GetTooltipInfoSpell
-local SELL_PATTERN = "^" .. SELL_PRICE
 
+local SELL_PATTERN = "^" .. SELL_PRICE
 local function VendorCheck(details)
   GetTooltipInfoSpell(details)
 
@@ -654,13 +550,11 @@ local function VendorCheck(details)
         return true
       end
     end
-
     return false
   end
 end
 
 local function JunkCheck(details)
-
   if details.isJunk ~= nil then
     return details.isJunk
   end
@@ -673,16 +567,13 @@ local function JunkCheck(details)
 end
 
 local function UpgradeCheck(details)
-
   if details.isUpgrade ~= nil then
     return details.isUpgrade
   end
-
   return false
 end
 
 local function BindOnEquipCheck(details)
-
   if details.isBound or (not addonTable.Utilities.IsEquipment(details.itemLink) and details.classID ~= Enum.ItemClass.Container) then
     return false
   end
@@ -695,13 +586,11 @@ local function BindOnEquipCheck(details)
         return true
       end
     end
-
     return false
   end
 end
 
 local function BindOnAccountCheck(details)
-
   if details.accountBound ~= nil then
     return details.accountBound
   end
@@ -710,7 +599,6 @@ local function BindOnAccountCheck(details)
 
   if details.tooltipInfoSpell then
     details.accountBound = false
-
     for _, row in ipairs(details.tooltipInfoSpell.lines) do
       if tIndexOf(addonTable.Constants.AccountBoundTooltipLines, row.leftText) ~= nil or
           (not details.isBound and tIndexOf(addonTable.Constants.AccountBoundTooltipLinesNotBound, row.leftText) ~= nil) then
@@ -718,7 +606,6 @@ local function BindOnAccountCheck(details)
         break
       end
     end
-
     return details.accountBound
   end
 end
@@ -734,13 +621,11 @@ local function WarboundUntilEquippedCheck(details)
         end
       end
     end
-
     return false
   end
 end
 
 local function BindOnUseCheck(details)
-
   if details.isBound then
     return false
   end
@@ -757,13 +642,11 @@ local function BindOnUseCheck(details)
         return true
       end
     end
-
     return false
   end
 end
 
 local function SoulboundCheck(details)
-
   if not details.isBound then
     return false
   end
@@ -779,8 +662,8 @@ end
 
 local function UseCheck(details)
   GetTooltipInfoSpell(details)
-  local usableSeen = false
 
+  local usableSeen = false
   if details.tooltipInfoSpell then
     for _, row in ipairs(details.tooltipInfoSpell.lines) do
       if row.leftColor.r == 0 and row.leftColor.g == 1 and row.leftColor.b == 0 and row.leftText:match("^" .. ITEM_SPELL_TRIGGER_ONUSE) then
@@ -789,7 +672,6 @@ local function UseCheck(details)
         return false
       end
     end
-
     return usableSeen
   end
 end
@@ -802,12 +684,10 @@ local function UsableCheck(details)
       if row.leftColor.r == 1 and row.leftColor.g < 0.2 and row.leftColor.b < 0.2 and row.leftText ~= SPELL_FAILED_NOT_HERE  then
         return false
       end
-
       if row.rightColor and row.rightColor.r == 1 and row.rightColor.g < 0.2 and row.rightColor.b < 0.2 then
         return false
       end
     end
-
     return true
   end
 end
@@ -822,7 +702,6 @@ local function CheckBonusIDs(itemLink)
   local _, main = LinkUtil.ExtractLink(itemLink)
   local entries = {strsplit(":", main)}
   local bonusIDCount = tonumber(entries[13])
-
   if bonusIDCount and bonusIDCount > 0 then
     for i = 14, 13 + bonusIDCount do
       if currentSeasonBonusIDs[tonumber(entries[i])] then
@@ -830,28 +709,21 @@ local function CheckBonusIDs(itemLink)
       end
     end
   end
-
   return false
 end
 
 local function ActiveSeasonCheck(details)
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return
   end
-
   if not addonTable.Utilities.IsEquipment(details.itemLink) then
     return false
   end
-
   if CheckBonusIDs(details.itemLink) then
     return true
   end
-
   local upgradeInfo = C_Item.GetItemUpgradeInfo(details.itemLink)
-
   if not upgradeInfo or not upgradeInfo.trackString then
     return false
   end
@@ -860,30 +732,24 @@ local function ActiveSeasonCheck(details)
 
   if details.tooltipInfoSpell then
     local seen = false
-
     for index = 1, math.min(#details.tooltipInfoSpell.lines, 4) do
       local row = details.tooltipInfoSpell.lines[index]
       local r, g, b = math.floor(row.leftColor.r * 100), math.floor(row.leftColor.g * 100), math.floor(row.leftColor.b * 100)
-
       if r == g and g == b and r < 60 then
         return false
       end
-
       seen = seen or row.leftText:match(UPGRADE_PATH_PATTERN) ~= nil
     end
-
     return seen
   end
 end
 
 local function CurrentExpansionCheck(details)
   details.expacID = details.expacID or addonTable.Search.GetExpansion(details)
-
   return details.expacID and details.expacID == LE_EXPANSION_LEVEL_CURRENT
 end
 
 local function OpenCheck(details)
-
   if not details.itemLink:find("item:", nil, true) then
     return false
   end
@@ -896,13 +762,11 @@ local function OpenCheck(details)
         return true
       end
     end
-
     return false
   end
 end
 
 local function ReadCheck(details)
-
   if not details.itemLink:find("item:", nil, true) then
     return false
   end
@@ -915,7 +779,6 @@ local function ReadCheck(details)
         return true
       end
     end
-
     return false
   end
 end
@@ -927,10 +790,8 @@ end
 local GetItemStats = C_Item.GetItemStats or GetItemStats
 
 local function SaveGearStats(details)
-
   if not addonTable.Utilities.IsEquipment(details.itemLink) then
     details.itemStats = {}
-
     return
   end
 
@@ -939,25 +800,20 @@ end
 
 local function SocketCheck(details)
   SaveGearStats(details)
-
   if not details.itemStats then
     return nil
   end
-
   for key in pairs(details.itemStats) do
     if key:find("EMPTY_SOCKET", nil, true) then
       return true
     end
   end
-
   return false
 end
 
 local function ToyCheck(details)
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
@@ -967,7 +823,6 @@ end
 local TRADEABLE_LOOT_PATTERN = BIND_TRADE_TIME_REMAINING:gsub("([^%w])", "%%%1"):gsub("%%%%s", ".*")
 
 local function IsTradeableLoot(details)
-
   if not details.isBound then
     return false
   end
@@ -983,7 +838,6 @@ local function IsTradeableLoot(details)
       return true
     end
   end
-
   return false
 end
 
@@ -999,8 +853,20 @@ local function UniqueCheck(details)
       return true
     end
   end
-
   return false
+end
+
+local function LibraryBookCheck(details)
+  local isUnique = UniqueCheck(details)
+  if isUnique ~= true then
+    return isUnique
+  end
+  local isSoulbound = SoulboundCheck(details)
+  if isSoulbound ~= true then
+    return isSoulbound
+  end
+  GetClassSubClass(details)
+  return details.classID == Enum.ItemClass.Reagent and details.subClassID == Enum.ItemReagentSubclass.Reagent
 end
 
 local function QuestCheck(details)
@@ -1015,7 +881,6 @@ local function QuestCheck(details)
       return true
     end
   end
-
   return false
 end
 
@@ -1031,14 +896,11 @@ local function ConjuredCheck(details)
       return true
     end
   end
-
   return false
 end
 
 local PVP_PATTERN = PVP_ITEM_LEVEL_TOOLTIP:gsub("%%d", ".*")
-
 local function PvPCheck(details)
-
   if not addonTable.Utilities.IsEquipment(details.itemLink) then
     return false
   end
@@ -1054,7 +916,6 @@ local function PvPCheck(details)
       return true
     end
   end
-
   return false
 end
 
@@ -1063,7 +924,6 @@ local function AnimaCheck(details)
 end
 
 local function LockedCheck(details)
-
   if not details.hasLoot then
     return false
   end
@@ -1079,12 +939,10 @@ local function LockedCheck(details)
       return true, true
     end
   end
-
   return false
 end
 
 local CraftedCheck
-
 if addonTable.Constants.IsEra then
   local craftedClasses = {
     [Enum.ItemClass.Armor] = true,
@@ -1094,7 +952,6 @@ if addonTable.Constants.IsEra then
   }
   CraftedCheck = function(details)
     local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(details.itemID)
-
     return craftedClasses[classID] ~= nil and CraftInfoAnywhere ~= nil and CraftInfoAnywhere.Data.ItemsToRecipes[details.itemID] ~= nil
   end
 else
@@ -1104,14 +961,12 @@ else
 end
 
 local function SetBonusCheck(details)
-
   if not addonTable.Utilities.IsEquipment(details.itemLink) then
     return false
   end
 
   if C_Item.IsCosmeticItem then
     local result = CosmeticCheck(details)
-
     if result then
       return false
     elseif result == nil then
@@ -1121,7 +976,6 @@ local function SetBonusCheck(details)
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
@@ -1130,7 +984,6 @@ local function SetBonusCheck(details)
       return true
     end
   end
-
   return false
 end
 
@@ -1147,7 +1000,6 @@ local function TierTokenCheck(details)
 
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return nil
   end
 
@@ -1165,19 +1017,15 @@ local function TierTokenCheck(details)
         return true
       end
     end
-
     return false
   end
 end
 
 local function UseATTInfo(details)
-
   if details.ATTInfoAcquired or not ATTC or not ATTC.SearchForField then
     return
   end
-
   local ATTSearch = ATTC.SearchForField("itemIDAsCost", details.itemID)
-
   for _, entry in ipairs(ATTSearch) do
     if entry.itemID then
       details.isCurrency = true
@@ -1187,19 +1035,16 @@ local function UseATTInfo(details)
       break
     end
   end
-
   details.ATTInfoAcquired = true
 end
 
 local function CurrencyCheck(details)
   UseATTInfo(details)
-
   return details.isCurrency == true
 end
 
 local function QuestObjectiveCheck(details)
   UseATTInfo(details)
-
   return details.isQuestObjectiveItem == true
 end
 
@@ -1210,17 +1055,14 @@ local KEYWORD_AND_CATEGORY_ENGLISH = {}
 function addonTable.Search.CleanKeyword(keyword)
   return keyword:gsub("[()&|~!]", " "):gsub("%s+", " "):gsub(" $", "")
 end
-
 local function AddKeywordInternal(keyword, check)
   keyword = addonTable.Search.CleanKeyword(keyword)
   local old = KEYWORDS_TO_CHECK[keyword]
-
   if old then
     KEYWORDS_TO_CHECK[keyword] = function(...) return old(...) or check(...) end
   else
     KEYWORDS_TO_CHECK[keyword] = check
   end
-
   KEYWORDS_TO_CHECK["_" .. keyword .. "_"] = KEYWORDS_TO_CHECK[keyword]
   KEYWORDS_TO_CHECK[keyword:gsub(" ", "-")] = KEYWORDS_TO_CHECK[keyword]
 
@@ -1235,7 +1077,6 @@ end
 
 local function AddKeywordLocalised(key, check, group)
   local keyword = AddKeywordInternal(addonTable.Locales[key], check)
-
   if keyword ~= addonTable.AllLocales.enUS[key] then
     local englishKeyword = AddKeywordInternal(addonTable.AllLocales.enUS[key], check)
     table.insert(KEYWORD_AND_CATEGORY_ENGLISH, {keyword = englishKeyword, group = group or ""})
@@ -1246,7 +1087,6 @@ end
 
 local function AddKeywordManual(keywordLocalised, keywordEnglish, check, group)
   local keyword = AddKeywordInternal(keywordLocalised, check)
-
   if keywordLocalised ~= keywordEnglish then
     assert(GetLocale() ~= "enUS", keywordLocalised, keywordEnglish)
     local englishKeyword = AddKeywordInternal(keywordEnglish, check)
@@ -1272,6 +1112,7 @@ AddKeywordLocalised("KEYWORD_STAFF", StaffCheck, addonTable.Locales.GROUP_WEAPON
 AddKeywordLocalised("KEYWORD_RING", RingCheck, addonTable.Locales.GROUP_ARMOR_TYPE)
 AddKeywordLocalised("KEYWORD_REAGENT", ReagentCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordLocalised("KEYWORD_SPELL_REAGENT", SpellReagentCheck, addonTable.Locales.GROUP_ITEM_TYPE)
+AddKeywordLocalised("KEYWORD_LIBRARY_BOOK", LibraryBookCheck, addonTable.Locales.GROUP_ITEM_DETAIL)
 AddKeywordLocalised("KEYWORD_FOOD", FoodCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordLocalised("KEYWORD_DRINK", FoodCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordLocalised("KEYWORD_POTION", PotionCheck, addonTable.Locales.GROUP_ITEM_TYPE)
@@ -1322,13 +1163,11 @@ if addonTable.Constants.IsRetail then
   AddKeywordLocalised("KEYWORD_CATALYST_UPGRADE", CatalystUpgradeCheck, addonTable.Locales.GROUP_ITEM_DETAIL)
   AddKeywordLocalised("KEYWORD_TRANSMOG_UPGRADE", TransmogUpgradeCheck, addonTable.Locales.GROUP_ITEM_DETAIL)
   AddKeywordLocalised("KEYWORD_ACTIVE_SEASON", ActiveSeasonCheck, addonTable.Locales.GROUP_ITEM_DETAIL)
-
   if addonTable.Constants.WarbandBankActive then
     AddKeywordManual(ITEM_ACCOUNTBOUND:lower(), "warbound", BindOnAccountCheck, addonTable.Locales.GROUP_BINDING_TYPE)
     AddKeywordManual(ITEM_ACCOUNTBOUND_UNTIL_EQUIP:lower(), "warbound until equipped", WarboundUntilEquippedCheck, addonTable.Locales.GROUP_BINDING_TYPE)
     AddKeywordLocalised("KEYWORD_WUE", WarboundUntilEquippedCheck, addonTable.Locales.GROUP_BINDING_TYPE)
   end
-
   AddKeywordLocalised("KEYWORD_VENDOR", VendorCheck, addonTable.Locales.GROUP_ITEM_DETAIL)
 end
 
@@ -1359,15 +1198,12 @@ end
 
 for key, english in pairs(sockets) do
   local global = _G[key]
-
   if global then
     AddKeywordManual(global:lower(), english, function(details)
       SaveGearStats(details)
-
       if details.itemStats then
         return details.itemStats[key] ~= nil
       end
-
       return nil
     end, addonTable.Locales.GROUP_SOCKET)
   end
@@ -1408,15 +1244,14 @@ local inventorySlots = {
 
 for slot, english in pairs(inventorySlots) do
   local text = _G[slot]
-
   if text ~= nil then
     AddKeywordManual(text:lower(), english, function(details) GetInvType(details) return details.invType == slot end, addonTable.Locales.GROUP_SLOT)
   end
 end
+
 do
   AddKeywordLocalised("KEYWORD_OFF_HAND", function(details)
     GetInvType(details)
-
     return details.invType == "INVTYPE_HOLDABLE" or details.invType == "INVTYPE_SHIELD"
   end, addonTable.Locales.GROUP_SLOT)
 end
@@ -1469,30 +1304,24 @@ local TextToExpansion = {
 }
 
 function addonTable.Search.GetExpansion(details)
-
   if details.itemID == addonTable.Constants.BattlePetCageID then
     return -1
   end
 
   local major = addonTable.Search.GetExpansionInfo(details.itemID)
-
   if major then
     return major - 1
   end
-
   if not addonTable.Constants.IsRetail then
     return -1
   else
     local _, _, _, _, _, _, _, _, _, _, _, _, _, _, xpac = C_Item.GetItemInfo(details.itemID)
-
     return xpac
   end
 end
-
 for key, expansionID in pairs(TextToExpansion) do
   AddKeywordDirect(key, function(details)
     details.expacID = details.expacID or addonTable.Search.GetExpansion(details)
-
     return details.expacID and details.expacID == expansionID
   end, addonTable.Locales.GROUP_EXPANSION)
 end
@@ -1508,20 +1337,16 @@ local qualityToEnglish = {
   [7] = "heirloom",
   [8] = "wow token",
 }
-
 for _, quality in pairs(Enum.ItemQuality) do
   local term = _G["ITEM_QUALITY" .. quality .. "_DESC"]
-
   if term then
     AddKeywordManual(term:lower(), qualityToEnglish[quality], function(details) return details.quality == quality end, addonTable.Locales.GROUP_QUALITY)
   end
 end
 
 local keyringBagFamily = bit.lshift(1, 9 - 1)
-
 local function KeyringCheck(details)
   local itemFamily = C_Item.GetItemFamily(details.itemID)
-
   if itemFamily == nil then
     return
   else
@@ -1531,11 +1356,11 @@ end
 
 AddKeywordLocalised("KEYWORD_KEY", KeyringCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordManual(KEYRING:lower(), "keyring", KeyringCheck, addonTable.Locales.GROUP_ITEM_TYPE)
+
 local fishingBagFamily = bit.lshift(1, 16 - 1)
 AddKeywordLocalised("KEYWORD_FISH", function(details)
   GetClassSubClass(details)
   local itemFamily = C_Item.GetItemFamily(details.itemID)
-
   if itemFamily == nil then
     return
   else
@@ -1546,7 +1371,6 @@ end, addonTable.Locales.GROUP_TRADE_GOODS)
 local function GetGearStatCheck(statKey)
   return function(details)
     SaveGearStats(details)
-
     if not details.itemStats then
       return
     end
@@ -1556,7 +1380,6 @@ local function GetGearStatCheck(statKey)
         return true
       end
     end
-
     return false
   end
 end
@@ -1564,15 +1387,11 @@ end
 if C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityByItemInfo then
   for tier = 1, 5 do
     AddKeywordManual(addonTable.Locales.KEYWORD_RX:format(tier), addonTable.AllLocales.enUS["KEYWORD_RX"]:format(tier), function(details)
-
       if not C_Item.IsItemDataCachedByID(details.itemID) then
         C_Item.RequestLoadItemDataByID(details.itemID)
-
         return nil
       end
-
       local craftedQuality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(details.itemID) or C_TradeSkillUI.GetItemCraftedQualityByItemInfo(details.itemLink)
-
       return craftedQuality == tier
     end, addonTable.Locales.GROUP_QUALITY)
   end
@@ -1581,7 +1400,6 @@ end
 local function GetGemStatCheck(statKey)
   local PATTERN1 = "%+%d+%% " .. statKey 
   local PATTERN2 = "%+%d+ " .. statKey 
-
   return function(details)
     GetClassSubClass(details)
 
@@ -1597,7 +1415,6 @@ local function GetGemStatCheck(statKey)
           return true
         end
       end
-
       return false
     end
   end
@@ -1605,7 +1422,6 @@ end
 
 local function GetResistanceStatCheck(stat)
   return function(details)
-
     if not addonTable.Utilities.IsEquipment(details.itemLink) then
       return false
     end
@@ -1618,7 +1434,6 @@ local function GetResistanceStatCheck(stat)
           return true
         end
       end
-
       return false
     end
   end
@@ -1739,15 +1554,12 @@ end
 
 for s, english in pairs(stats) do
   local keyword = _G["ITEM_MOD_" .. s .. "_SHORT"] or _G["ITEM_MOD_" .. s]
-
   if keyword ~= nil then
     AddKeywordManual(keyword:lower(), english, GetGearStatCheck(s), addonTable.Locales.GROUP_STAT)
     AddKeywordManual(keyword:lower(), english, GetGemStatCheck(keyword), addonTable.Locales.GROUP_STAT)
   end
 end
-
 AddKeywordLocalised("KEYWORD_ARMOR_STAT", GetGemStatCheck(STAT_ARMOR), addonTable.Locales.GROUP_STAT)
-
 if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   local resistances = {
     "holy resistance",
@@ -1758,10 +1570,8 @@ if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
     "arcane resistance",
     [0] = "armor",
   }
-
   for i, english in pairs(resistances) do
     local keyword = _G["RESISTANCE" .. i .. "_NAME"]
-
     if keyword ~= nil then
       AddKeywordManual(keyword:lower(), english, GetResistanceStatCheck(keyword), addonTable.Locales.GROUP_STAT)
     end
@@ -1798,14 +1608,11 @@ local function GetDamageType(details)
     if spellSchools[match] then
       details.damageTypes[spellSchools[match]] = true
     end
-
     if spellSchools[match2] then
       details.damageTypes[spellSchools[match2]] = true
     end
-
     local match3 = line.leftText:match(DAMAGE_PATTERN3)
     local match4 = line.leftText:match(DAMAGE_PATTERN4)
-
     if match3 or match4 then
       details.damageTypes["physical"] = true
     end
@@ -1814,7 +1621,6 @@ end
 
 for localised, english in pairs(spellSchools) do
   AddKeywordManual(localised:lower(), english, function(details)
-
     if not addonTable.Utilities.IsEquipment(details.itemID) then
       return false
     end
@@ -1834,11 +1640,9 @@ local sortedKeywords = {}
 local function BinarySmartSearch(text)
   local startIndex, endIndex = 1, #sortedKeywords
   local middle
-
   while startIndex < endIndex do
     local middleIndex = math.floor((endIndex + startIndex)/2)
     middle = sortedKeywords[middleIndex]
-
     if middle < text then
       startIndex = middleIndex + 1
     else
@@ -1847,21 +1651,19 @@ local function BinarySmartSearch(text)
   end
 
   local allKeywords = {}
-
   while startIndex <= #sortedKeywords and sortedKeywords[startIndex]:sub(1, #text) == text do
     table.insert(allKeywords, sortedKeywords[startIndex])
     startIndex = startIndex + 1
   end
-
   return allKeywords
 end
 
 local GetItemLevel
 
 if addonTable.Constants.IsRetail then
+
   local ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)")
   GetItemLevel = function(details)
-
     if details.itemID == addonTable.Constants.BattlePetCageID then
       if details.itemLevel then
         return
@@ -1886,10 +1688,8 @@ if addonTable.Constants.IsRetail then
 
     for _, line in ipairs(details.tooltipInfoSpell.lines) do
       local level = line.leftText:match(ITEM_LEVEL_PATTERN)
-
       if level then
         details.itemLevel = tonumber(level)
-
         return true
       end
     end
@@ -1915,12 +1715,12 @@ else
 end
 
 local function ItemLevelPatternCheck(details, text)
-
   if GetItemLevel(details) == false then
     return false
   end
 
   local operator, value = text:match("([><=]?)(%d+)")
+
   local wantedItemLevel = tonumber(value)
 
   if operator == "" or operator == "=" then
@@ -1935,35 +1735,27 @@ local function ItemLevelPatternCheck(details, text)
 end
 
 local function ItemLevelRangePatternCheck(details, text)
-
   if GetItemLevel(details) == false then
     return false
   end
 
   local minText, maxText = text:match("(%d+)%-(%d+)")
-
   return details.itemLevel and details.itemLevel >= tonumber(minText) and details.itemLevel <= tonumber(maxText)
 end
 
 local function GetAuctionValue(details)
-
   if details.auctionValue then
     return details.auctionValue >= 0
   end
-
   BindOnAccountCheck(details)
-
   if details.accountBound == true or details.isBound then
     details.auctionValue = -1
-
     return false
   elseif details.accountBound == nil then
     return
   end
-
   if not C_Item.IsItemDataCachedByID(details.itemID) then
     C_Item.RequestLoadItemDataByID(details.itemID)
-
     return
   end
 
@@ -1973,14 +1765,13 @@ local function GetAuctionValue(details)
 end
 
 local function AHValuePatternCheck(details, text)
-
   if GetAuctionValue(details) == false then
     return details.auctionValue == -2
   end
 
   local operator, value, scale = text:match("^([><=]?)(%d+)([gsc])$")
-  local wantedAuctionValue = tonumber(value)
 
+  local wantedAuctionValue = tonumber(value)
   if scale == "g" then
     wantedAuctionValue = wantedAuctionValue * 10000
   elseif scale == "s" then
@@ -2000,7 +1791,6 @@ end
 
 local function ExactKeywordCheck(details, text)
   local keyword = text:match("^#(.*)$")
-
   if KEYWORDS_TO_CHECK[keyword] ~= nil then
     return KEYWORDS_TO_CHECK[keyword](details)
   else
@@ -2011,20 +1801,23 @@ end
 local patterns = {
   ["^[><=]?%d+$"] = ItemLevelPatternCheck,
   ["^%d+%-%d+$"] = ItemLevelRangePatternCheck,
+
   ["^[><=]?%d+[gsc]$"] = AHValuePatternCheck,
   ["^%d+[gsc]%-%d+[gsc]$"] = AHValueRangePatternCheck,
+
   ["^%#.*$"] = ExactKeywordCheck,
 }
+
 local EXCLUSIVE_KEYWORDS_NO_TOOLTIP_TEXT = {
   [addonTable.Locales.KEYWORD_USE] = true,
   [addonTable.AllLocales.enUS["KEYWORD_USE"]] = true,
   [addonTable.Locales.KEYWORD_EQUIPMENT] = true,
   [addonTable.AllLocales.enUS["KEYWORD_EQUIPMENT"]] = true,
 }
+
 local REQUIRES_PATTERN = ITEM_REQ_SKILL:gsub("%s", "(.*)")
 
 local function GetTooltipSpecialTerms(details)
-
   if details.searchKeywords then
     return
   end
@@ -2042,12 +1835,11 @@ local function GetTooltipSpecialTerms(details)
 
     for _, line in ipairs(details.tooltipInfoSpell.lines) do
       local term = line.leftText:match("^|cFF......(.*)|r$")
-
       if term then
+
         table.insert(details.searchKeywords, (term:lower():gsub("\226\128\147", "-"):gsub("\194\160", " ")))
       else
         local match = line.leftText:match("^" .. ITEM_SPELL_TRIGGER_ONUSE .. ".*") or line.leftText:match("^" .. ITEM_SPELL_TRIGGER_ONEQUIP .. ".*") or (UPGRADE_PATH_PATTERN and line.leftText:match(UPGRADE_PATH_PATTERN)) or line.leftText:match(REQUIRES_PATTERN)
-
         if details.classID ~= Enum.ItemClass.Recipe and match then
           table.insert(details.searchKeywords, (match:lower():gsub("\226\128\147", "-"):gsub("\194\160", " ")))
         end
@@ -2056,7 +1848,6 @@ local function GetTooltipSpecialTerms(details)
 
     if #details.tooltipInfoSpell.lines > 1 then
       local color = details.tooltipInfoSpell.lines[2].leftColor
-
       if color ~= nil and math.floor(color.r * 100) == 52 and math.floor(color.g * 100) == 67 and color.b == 1 then
         table.insert(details.searchKeywords, (details.tooltipInfoSpell.lines[2].leftText:lower():gsub("\226\128\147", "-"):gsub("\194\160", " ")))
       end
@@ -2084,7 +1875,6 @@ local function MatchesText(details, searchString)
       return true
     end
   end
-
   return false
 end
 
@@ -2103,7 +1893,6 @@ local function MatchesTextExclusive(details, searchString)
 end
 
 local function PatternSearch(searchString)
-
   for pat, check in pairs(patterns) do
     if searchString:match(pat) then
       return function(...)
@@ -2114,19 +1903,17 @@ local function PatternSearch(searchString)
 end
 
 local savedMatches = {}
+
 local savedRejects = {}
 
 local function ApplyKeyword(searchString)
   local savedCheck = savedMatches[searchString]
-
   if savedCheck then
     return savedCheck
   elseif not savedRejects[searchString] then
     local keywords = BinarySmartSearch(searchString)
-
     if #keywords > 0 then
       local matchesTextToUse = MatchesText
-
       for _, k in ipairs(keywords) do
         if EXCLUSIVE_KEYWORDS_NO_TOOLTIP_TEXT[k] then
           matchesTextToUse = MatchesTextExclusive
@@ -2137,7 +1924,6 @@ local function ApplyKeyword(searchString)
       local check = function(details)
         local matches = matchesTextToUse(details, searchString)
         local finalDoNotCache = false
-
         if matches == nil then
           return nil
         elseif matches then
@@ -2147,19 +1933,16 @@ local function ApplyKeyword(searchString)
         if not details.keywordMatchInfo then
           details.keywordMatchInfo = {}
         end
-
         local miss = false
-
         for _, k in ipairs(keywords) do
           if details.keywordMatchInfo[k] == nil then
+
             local result, doNotCache = KEYWORDS_TO_CHECK[k](details, searchString)
             finalDoNotCache = doNotCache or finalDoNotCache
-
             if result then
               if not doNotCache then
                 details.keywordMatchInfo[k] = true
               end
-
               return true, finalDoNotCache
             elseif result ~= nil then
               if not doNotCache then
@@ -2169,27 +1952,23 @@ local function ApplyKeyword(searchString)
               miss = true
             end
           elseif details.keywordMatchInfo[k] then
+
             return true, finalDoNotCache
           end
         end
-
         if miss then
           return nil
         else
           return false, finalDoNotCache
         end
       end
-
       savedMatches[searchString] = check
-
       return check
     end
 
     local patternChecker = PatternSearch(searchString)
-
     if patternChecker then
       savedMatches[searchString] = patternChecker
-
       return function(details)
         return patternChecker(details, searchString)
       end
@@ -2197,50 +1976,41 @@ local function ApplyKeyword(searchString)
 
     savedRejects[searchString] = true
   end
-
   return MatchesText
 end
 
 local function BlendOperations(checks, checkPart, operator)
-
   if operator == "|" and #checks > 1 then
     return function(details)
       local finalDoNotCache = false
-
       for index, check in ipairs(checks) do
         local result, doNotCache = check(details, checkPart[index])
         finalDoNotCache = doNotCache or finalDoNotCache
-
         if result then
           return true, finalDoNotCache
         elseif result == nil then
           return nil
         end
       end
-
       return false, finalDoNotCache
     end
   elseif operator == "&" and #checks > 1 then
     return function(details)
       local finalDoNotCache = false
-
       for index, check in ipairs(checks) do
         local result, doNotCache = check(details, checkPart[index])
         finalDoNotCache = doNotCache or finalDoNotCache
-
         if result == false then
           return false, finalDoNotCache
         elseif result == nil then
           return nil, finalDoNotCache
         end
       end
-
       return true, finalDoNotCache
     end
   elseif (operator == "~" or operator == "!") and #checks > 0 then
     return function(details)
       local result, doNotCache = checks[1](details, checkPart[1])
-
       if result ~= nil then
         return not result, doNotCache
       else
@@ -2269,19 +2039,15 @@ local function ApplyTokens(tokens, startIndex)
   local checkPart = {}
 
   local function ScanBack(newLevel)
-
     while level > newLevel do
       local oldLevel = level
       level = level - 1
       local scanIndex = #checks
-
       while scanIndex > 0 and checkLevel[scanIndex] > level do
         scanIndex = scanIndex - 1
       end
-
       local checksTmp = {}
       local checkPartTmp = {}
-
       for i = #checks, scanIndex + 1, -1 do
         local c = checks[i]
         local cPart = checkPart[i]
@@ -2291,20 +2057,15 @@ local function ApplyTokens(tokens, startIndex)
         table.insert(checksTmp, c)
         checkPartTmp[#checksTmp] = cPart
       end
-
       table.insert(checks, BlendOperations(checksTmp, checkPartTmp, levelToOp[oldLevel]))
       table.insert(checkLevel, level)
     end
-
     level = newLevel
   end
-
   local index = startIndex
-
   while index < #tokens do
     index = index + 1
     local t = tokens[index]
-
     if t == "~" or t == "!" then
       level = 2
     elseif t == "&" then
@@ -2333,34 +2094,30 @@ end
 
 local function ProcessTerms(text)
   text = text:gsub("^%s*(.-)%s*$", "%1") 
-  local index = text:find("[~&|()!]")
 
+  local index = text:find("[~&|()!]")
   if index == nil then
     return ApplyKeyword(text)
   else
     local tokens = {}
+
     index = 1
     text = text:gsub("||", "|")
-
     while index < #text do
-      local opIndexStart, opIndexEnd, op = text:find("%s*([%~%&%|%(%)%!])%s*", index)
 
+      local opIndexStart, opIndexEnd, op = text:find("%s*([%~%&%|%(%)%!])%s*", index)
       if op then
         local lead = text:sub(index, opIndexStart - 1)
-
         if lead ~= "" then
           table.insert(tokens, lead)
         end
-
         table.insert(tokens, op)
         index = opIndexEnd + 1
       else
         break
       end
     end
-
     local tail = text:sub(index, #text)
-
     if tail ~= "" then
       table.insert(tokens, tail)
     end
@@ -2378,13 +2135,11 @@ end
 function addonTable.Search.CheckItem(details, searchString)
   details.fullMatchInfo = details.fullMatchInfo or {}
   local result = details.fullMatchInfo[searchString]
-
   if result ~= nil then
     return details.fullMatchInfo[searchString]
   end
 
   local check = savedMatches[searchString]
-
   if not check then
     check = ProcessTerms(searchString)
     savedMatches[searchString] = check
@@ -2392,15 +2147,12 @@ function addonTable.Search.CheckItem(details, searchString)
 
   local doNotCache
   result, doNotCache = check(details, searchString)
-
   if result == nil and details.classID == -1 then
     result = false
   end
-
   if not doNotCache then
     details.fullMatchInfo[searchString] = result
   end
-
   return result
 end
 
@@ -2416,13 +2168,16 @@ function addonTable.Search.InitializeSearchEngine()
     [2] = "weapon",
     [3] = "gem",
     [4] = "armor",
+
     [6] = "projectile",
     [7] = "tradeskill",
     [8] = "item enhancement",
     [9] = "recipe",
+
     [11] = "quiver",
     [12] = "quest",
     [13] = "key",
+
     [15] = "miscellaneous",
     [16] = "glyph",
     [17] = "battle pets",
@@ -2430,24 +2185,19 @@ function addonTable.Search.InitializeSearchEngine()
     [19] = "profession",
     [20] = "housing",
   }
-
   if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
     classesToCheck[7] = "trade goods"
     classesToCheck[8] = nil
   end
-
   if addonTable.Constants.IsEra or addonTable.Constants.IsForever then
     classesToCheck[3] = nil
   end
-
   for i, english in pairs(classesToCheck) do
     local name = C_Item.GetItemClassInfo(i)
-
     if name then
       local classID = i
       AddKeywordManual(name:lower(), english, function(details)
         GetClassSubClass(details)
-
         return details.classID == classID
       end, addonTable.Locales.GROUP_ITEM_TYPE)
     end
@@ -2468,28 +2218,22 @@ function addonTable.Search.InitializeSearchEngine()
       [18] = "optional reagents",
       [19] = "finishing reagents",
     }
-
     if addonTable.Constants.IsClassic then
       tradeGoodsToCheck[2] = "explosives"
       tradeGoodsToCheck[3] = "devices"
     end
-
     if addonTable.Constants.IsForever then
       tradeGoodsToCheck[2] = nil
       tradeGoodsToCheck[3] = nil
     end
-
     if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath or addonTable.Constants.IsCata then
       tradeGoodsToCheck[8] = "meat"
     end
-
     for subClass, english in pairs(tradeGoodsToCheck) do
       local keyword = C_Item.GetItemSubClassInfo(7, subClass)
-
       if keyword ~= nil then
         AddKeywordManual(keyword:lower(), english, function(details)
           GetClassSubClass(details)
-
           return details.classID == 7 and details.subClassID == subClass
         end, addonTable.Locales.GROUP_TRADE_GOODS)
       end
@@ -2507,23 +2251,21 @@ function addonTable.Search.InitializeSearchEngine()
       [10] = "ELEMENTAL",
       [12] = "ENCHANTING",
     }
-
     for subClass, localeString in pairs(tradeGoodsToCheck) do
       AddKeywordLocalised("KEYWORD_SUBCLASS_" .. localeString, function(details)
         GetClassSubClass(details)
-
         return details.classID == 7 and details.subClassID == subClass
       end, addonTable.Locales.GROUP_TRADE_GOODS)
     end
   end
 
   local armorTypesToCheck = {
+
     [2] = "leather",
     [3] = "mail",
     [4] = "plate",
     [6] = "shields",
   }
-
   if addonTable.Constants.IsEra then
     for subClass, english in pairs({
         [7] = "librams",
@@ -2535,14 +2277,11 @@ function addonTable.Search.InitializeSearchEngine()
       armorTypesToCheck[subClass] = english
     end
   end
-
   for subClass, english in pairs(armorTypesToCheck) do
     local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Armor, subClass)
-
     if keyword ~= nil then
       AddKeywordManual(keyword:lower(), english, function(details)
         GetClassSubClass(details)
-
         return details.classID == Enum.ItemClass.Armor and details.subClassID == subClass
       end, addonTable.Locales.GROUP_ARMOR_TYPE)
     end
@@ -2550,14 +2289,13 @@ function addonTable.Search.InitializeSearchEngine()
 
   AddKeywordManual(C_Item.GetItemSubClassInfo(Enum.ItemClass.Armor, 1):lower(), "cloth", function(details)
     GetClassSubClass(details)
-
     return details.classID == Enum.ItemClass.Armor and details.subClassID == Enum.ItemArmorSubclass.Cloth
   end, addonTable.Locales.GROUP_ARMOR_TYPE)
   AddKeywordLocalised("KEYWORD_MISCELLANEOUS_ARMOR", function(details)
     GetClassSubClass(details)
-
     return details.classID == Enum.ItemClass.Armor and details.subClassID == 0
   end, addonTable.Locales.GROUP_ARMOR_TYPE)
+
   local weaponTypesToCheck = {
     [1] = "two-handed axes",
     [2] = "bows",
@@ -2572,6 +2310,7 @@ function addonTable.Search.InitializeSearchEngine()
     [11] = "bear claws",
     [12] = "catclaws",
     [13] = "fist weapons",
+
     [15] = "daggers",
     [16] = "thrown",
     [17] = "spears",
@@ -2580,34 +2319,29 @@ function addonTable.Search.InitializeSearchEngine()
     [20] = "fishing poles",
     [0] = "one-handed axes",
   }
-
   if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
     weaponTypesToCheck[9] = nil
     weaponTypesToCheck[11] = "one-handed exotics"
     weaponTypesToCheck[12] = "two-handed exotics"
   end
-
   if addonTable.Constants.IsEra or addonTable.Constants.IsForever then
     weaponTypesToCheck[20] = "fishing pole"
   end
 
   for subClass, english in pairs(weaponTypesToCheck) do
     local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon, subClass)
-
     if keyword ~= nil then
       AddKeywordManual(keyword:lower(), english, function(details)
         GetClassSubClass(details)
-
         return details.classID == Enum.ItemClass.Weapon and details.subClassID == subClass
       end, addonTable.Locales.GROUP_WEAPON_TYPE)
     end
   end
-
   AddKeywordLocalised("KEYWORD_MISCELLANEOUS_WEAPON", function(details)
     GetClassSubClass(details)
-
     return details.classID == Enum.ItemClass.Armor and details.subClassID == 14
   end, addonTable.Locales.GROUP_WEAPON_TYPE)
+
   local recipeTypesToCheck = {
     "leatherworking",
     "tailoring",
@@ -2621,14 +2355,11 @@ function addonTable.Search.InitializeSearchEngine()
     "jewelcrafting",
     "inscription",
   }
-
   for subClass, english in pairs(recipeTypesToCheck) do
     local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Recipe, subClass)
-
     if keyword ~= nil then
       AddKeywordManual(keyword:lower(), english, function(details)
         GetClassSubClass(details)
-
         return details.classID == Enum.ItemClass.Recipe and details.subClassID == subClass
       end, addonTable.Locales.GROUP_RECIPE)
     end
@@ -2647,10 +2378,8 @@ function addonTable.Search.InitializeSearchEngine()
       "mechanical",
       [0] = "humanoid",
     }
-
     for subClass, english in pairs(petsToCheck) do
       local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Battlepet, subClass)
-
       if keyword ~= nil then
         AddKeywordManual(keyword:lower(), english, function(details)
         GetClassSubClass(details)
@@ -2674,14 +2403,11 @@ function addonTable.Search.InitializeSearchEngine()
     "druid",
     "demon hunter",
   }
-
   for subClass, english in pairs(glyphsToCheck) do
     local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Glyph, subClass)
-
     if keyword ~= nil then
       AddKeywordManual(keyword:lower(), english, function(details)
         GetClassSubClass(details)
-
         return details.classID == Enum.ItemClass.Glyph and details.subClassID == subClass
       end, addonTable.Locales.GROUP_GLYPH)
     end
@@ -2702,7 +2428,6 @@ function addonTable.Search.InitializeSearchEngine()
       "combat curio",
       [0] = "explosives and devices",
     }
-
     if addonTable.Constants.IsClassic then
       consumablesToCheck[0] = nil
       consumablesToCheck[1] = "potion"
@@ -2714,19 +2439,15 @@ function addonTable.Search.InitializeSearchEngine()
       consumablesToCheck[10] = nil
       consumablesToCheck[11] = nil
     end
-
     if addonTable.Constants.IsForever then
       consumablesToCheck[0] = "explosives"
       consumablesToCheck[3] = "flasks"
     end
-
     for subClass, english in pairs(consumablesToCheck) do
       local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Consumable, subClass)
-
       if keyword ~= nil then
         AddKeywordManual(keyword:lower(), english, function(details)
           GetClassSubClass(details)
-
           return details.classID == Enum.ItemClass.Consumable and details.subClassID == subClass
         end, addonTable.Locales.GROUP_CONSUMABLE)
       end
@@ -2741,18 +2462,15 @@ function addonTable.Search.InitializeSearchEngine()
       [6] = "ITEM_ENHANCEMENT",
       [8] = "BANDAGES",
     }
-
     for subClass, localeString in pairs(consumablesToCheck) do
       AddKeywordLocalised("KEYWORD_SUBCLASS_" .. localeString, function(details)
         GetClassSubClass(details)
-
         return details.classID == Enum.ItemClass.Consumable and details.subClassID == subClass
       end, addonTable.Locales.GROUP_CONSUMABLE)
     end
   end
 
   local mount = C_Item.GetItemSubClassInfo(Enum.ItemClass.Miscellaneous, Enum.ItemMiscellaneousSubclass.Mount)
-
   if mount ~= nil then
     AddKeywordManual(mount:lower(), "mount", MountCheck, addonTable.Locales.GROUP_ITEM_TYPE)
   end
@@ -2766,14 +2484,11 @@ function addonTable.Search.InitializeSearchEngine()
       [4] = "exterior customization",
       [5] = "service item",
     }
-
     for subClass, english in pairs(decorToCheck) do
       local keyword = C_Item.GetItemSubClassInfo(20, subClass)
-
       if keyword ~= nil then
         AddKeywordManual(keyword:lower(), english, function(details)
           GetClassSubClass(details)
-
           return details.classID == 20 and details.subClassID == subClass
         end, addonTable.Locales.GROUP_HOUSING)
       end
@@ -2797,14 +2512,11 @@ function addonTable.Search.InitializeSearchEngine()
       "inscription",
       "archaeology",
     }
-
     for subClass, english in pairs(professionToolsToCheck) do
       local keyword = C_Item.GetItemSubClassInfo(Enum.ItemClass.Profession, subClass)
-
       if keyword ~= nil then
         AddKeywordManual(keyword:lower(), english, function(details)
           GetClassSubClass(details)
-
           return details.classID == Enum.ItemClass.Profession and details.subClassID == subClass
         end, addonTable.Locales.GROUP_PROFESSION_TOOL)
       end
@@ -2815,11 +2527,9 @@ function addonTable.Search.InitializeSearchEngine()
 end
 
 function addonTable.Search.RebuildKeywordList()
-
   for key in pairs(KEYWORDS_TO_CHECK) do
     table.insert(sortedKeywords, key)
   end
-
   table.sort(sortedKeywords)
 end
 

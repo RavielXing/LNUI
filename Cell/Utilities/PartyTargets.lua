@@ -4,62 +4,28 @@ local F = Cell.funcs
 local B = Cell.bFuncs
 local P = Cell.pixelPerfectFuncs
 
--------------------------------------------------
--- party targets
--------------------------------------------------
---! Settings only. The buttons themselves live in RaidFrames/Groups/PartyFrame.lua, next to
---! the pet buttons, because they have to be created as children of the secure group header's
---! own children and handed out their unit token from the header's secure snippet -- the
---! roster resorts in combat, and Lua may not set an attribute on a protected frame then.
---!
---! Nothing here reads a unit. The buttons are plain CellUnitButtonTemplates, so the 12.1
---! secret-value handling (a target can be an NPC nobody is allowed to identify: secret name,
---! secret reaction, secret GUID) is whatever Cell already does for a Spotlight bound to
---! "XXtarget". See .claude/notes/wow-121-unit-api-secrets.md.
-
--------------------------------------------------
--- defaults
--------------------------------------------------
---! ⚠ ONE copy of these values, here, because two things read them: Core's per-key top-up
---! (which fills whatever a saved database is missing) and the "restore defaults" button.
---! Written out twice they drift, and the drift is invisible.
---! Read at ADDON_LOADED, which fires after every file in the addon has run, so Core can use
---! it even though this file loads long after Core.lua.
 Cell.defaults.partyTargets = {
     ["enabled"] = false,
-    -- which side of the party button the target sits on. Rotated by the party frame's own
-    -- orientation, because left/right on a sideways party frame lands on the next member:
-    -- vertical -> left | right, horizontal -> above | below.
+
     ["side"] = "right",
-    --! Which look (Cell.partyTargetStyles below), or "custom" for the five numbers under it.
-    --! A style is kept as its NAME and worked out from the main button every time, so it fits
-    --! a 66x46 layout as well as a 100x50 one; the numbers only count once the player has
-    --! moved something. What they mean is F.GetPartyTargetGeometry's business (PartyFrame.lua).
+
     ["style"] = "arrow",
-    ["spacing"] = 3, -- away from the member; negative overlaps it
-    ["offset"] = 0, -- along the member's edge; 0 = centred on it
-    ["width"] = 0, -- 0 = as wide as the main button
-    ["height"] = 0, -- 0 = as high as the main button
-    ["arrow"] = false, -- in the gap, pointing from the member to the target
-    --! Health bar colours. The shipped values are the pack's nameplate palette (they are the
-    --! reaction + eliteType layers of MiliUI/Config/Luxthos_Platynator.lua), so a target on
-    --! this row reads the same as the nameplate over the same mob -- but they are SETTINGS,
-    --! not constants: the nameplate addon keeps its copy in its own saved variables and
-    --! offers no way to ask, so the two can only be kept together by hand.
-    --! Read in RaidFrames/UnitButton.lua; the two lists there decide which one wins.
+    ["spacing"] = 3, 
+    ["offset"] = 0, 
+    ["width"] = 0, 
+    ["height"] = 0, 
+    ["arrow"] = false, 
+
     ["colors"] = {
-        -- a mob that still owes you an objective. Open world only: the tooltip it is read
-        -- from does not exist for a unit you may not identify, which is everything indoors.
+
         ["quest"]      = {1, 0.5882353, 0.1607843},
-        -- by reaction, anywhere
-        ["tapped"]     = {0.4313725, 0.4313725, 0.4313725}, -- someone else's kill
+
+        ["tapped"]     = {0.4313725, 0.4313725, 0.4313725}, 
         ["hostile"]    = {0.7294118, 0.1411765, 0.1686275},
         ["unfriendly"] = {1, 0.5058824, 0},
         ["neutral"]    = {0.8588236, 0.7176471, 0.3176471},
         ["friendly"]   = {0.2745098, 0.8862746, 0.3372549},
-        -- by kind, inside dungeons and raids only, and never over a neutral. Wins over the
-        -- reaction colours above: in there everything is hostile, so "what kind is it" is
-        -- the question worth a colour.
+
         ["boss"]       = {0.7372549, 0.1098039, 0},
         ["miniboss"]   = {0.5647059, 0, 0.7372549},
         ["caster"]     = {0, 0.6431373, 1},
@@ -68,9 +34,6 @@ Cell.defaults.partyTargets = {
     },
 }
 
---! The looks, in the order the cards are drawn. width / height are shares of the main button,
---! 1 = follow it. Every one describes all five numbers (offset is 0 in all of them): a style is
---! a complete look, not a tweak on the last one.
 Cell.partyTargetStyles = {
     {id = "beside", label = "Same Size", width = 1, height = 1, spacing = 3},
     {id = "shorter", label = "Shorter", width = 0.8, height = 0.72, spacing = 6},
@@ -81,11 +44,6 @@ for _, style in ipairs(Cell.partyTargetStyles) do
     Cell.partyTargetStyles[style.id] = style
 end
 
---! One-time step for a database from before there were styles (no "style" key), called by Core
---! ahead of its top-up. A row nobody ever shaped moves to the new default look; the side and
---! the colours are the player's and stay. A row whose spacing or size was changed keeps its
---! numbers: that was a choice.
---! The missing key is the marker, so there is nothing to bump and nothing to run twice.
 function F.MigratePartyTargets(t)
     if type(t["style"]) == "string" then return end
     local untouched = (t["spacing"] or 3) == 3 and (t["offset"] or 0) == 0
@@ -93,59 +51,40 @@ function F.MigratePartyTargets(t)
     t["style"] = untouched and Cell.defaults.partyTargets["style"] or "custom"
 end
 
---! The palette, grouped the way the settings pane draws it and in the order the colours are
---! consulted: quest wins over kind, kind wins over reaction.
 Cell.partyTargetColorGroups = {
     {["heading"] = "Quest", ["keys"] = {"quest"}},
     {["heading"] = "Elite Type", ["keys"] = {"boss", "miniboss", "caster", "melee", "trivial"}},
     {["heading"] = "Reaction", ["keys"] = {"tapped", "hostile", "unfriendly", "neutral", "friendly"}},
 }
 
--------------------------------------------------
--- callbacks
--------------------------------------------------
 local function UpdateTools(which)
     if not which or which == "partyTargets" then
-        --! straight to the party frame rather than through Cell.Fire("UpdateLayout", ...):
-        --! three UpdateLayout listeners ignore `which` and rebuild a preview button on every
-        --! fire, and the sliders below fire once per step while being dragged.
+
         if F.UpdatePartyTargets then F.UpdatePartyTargets() end
     end
 end
 Cell.RegisterCallback("UpdateTools", "PartyTargets_UpdateTools", UpdateTools)
 
--------------------------------------------------
--- settings pane
--------------------------------------------------
---! Three ways into the same five numbers, in the order most people need them: a style card
---! (one click, done), dragging in the preview, sliders for an exact value. Everything goes
---! through Apply() and everything is read back by Refresh(), so none of them can drift.
 local ptPane, enabledCB, sideLabel, arrowCB
 local sideButtons, styleCards, sliders, colorPickers = {}, {}, {}, {}
 local HighlightSide, HighlightStyle
 local preview
---! forward declarations: CreatePane's closures use them, and a GLOBAL here would be shared
---! with every other utility that names a function the same -- last file loaded wins
+
 local RestoreDefaults, Refresh, RefreshPreview
 
 local MIN_WIDTH, MAX_WIDTH, MIN_HEIGHT, MAX_HEIGHT = 30, 200, 16, 100
 local MIN_SPACING, MAX_SPACING, MAX_OFFSET = -50, 100, 60
 local DEFAULT_SPACING, ARROW_SPACING = 3, 16
-local SNAP = 3 -- how near (in layout units) a drag has to come before it catches
+local SNAP = 3
 
 local function GetDB()
     return CellDB["tools"]["partyTargets"]
 end
 
---! The row only exists beside the party frame. Switching it on alone (or in a raid) changes
---! nothing on screen, which reads as broken -- so the page says so, on a line of its own.
 local function IsInParty()
     return Cell.vars.groupType == "party"
 end
 
---! The layout whose numbers the page shows. Solo, the active layout is the solo one -- and
---! there is no party frame on screen to look at either, which is what the preview is for --
---! so it goes by the layout this character gets in a party.
 local function GetLayout()
     if not IsInParty() then
         local name = Cell.vars.layoutAutoSwitch and Cell.vars.layoutAutoSwitch["party"]
@@ -156,7 +95,6 @@ end
 
 local SHAPE_KEYS = {"width", "height", "spacing", "offset", "arrow"}
 
---! The style a set of numbers amounts to in this layout, if any.
 local function MatchStyle(layout, db)
     local g = F.GetPartyTargetGeometry(layout, db)
     for _, style in ipairs(Cell.partyTargetStyles) do
@@ -169,11 +107,6 @@ local function MatchStyle(layout, db)
     end
 end
 
---! One write for a whole gesture: the real row is rebuilt once per Fire.
---! Touching one number of a style writes out all five first, so the other four stay where they
---! were on screen. Numbers that land on a style ARE that style again, and follow the layout.
---! A size equal to the main button's is stored as 0, "follow the main button": that is what
---! matching it means, and it stays matched when the layout's size changes later.
 local function Apply(changes)
     local db, layout = GetDB(), GetLayout()
     local shaped = false
@@ -198,10 +131,8 @@ local function Apply(changes)
     Refresh()
 end
 
--- styles ---------------------------------------------------------------------------------
 local function Round(value) return floor(value + 0.5) end
 
---! the target's rect, x to the right and y up from the member's top left corner
 local function TargetRect(g)
     if g.vertical then
         return g.before and -(g.spacing + g.width) or g.mainWidth + g.spacing, g.offset - g.inset
@@ -218,8 +149,6 @@ local function CreateStyleCard(parent, style)
     card.fs:ClearAllPoints()
     card.fs:SetPoint("BOTTOM", 0, P.Scale(5))
 
-    --! border and fill as two textures per box: a backdrop would need a frame for each, and
-    --! frames would take the mouse from the card
     local function Box(layer)
         local box = {}
         box.edge = card:CreateTexture(nil, "ARTWORK", nil, layer)
@@ -272,12 +201,6 @@ local function UpdateStyleCard(card, layout)
     end
 end
 
--- preview --------------------------------------------------------------------------------
---! Real unit buttons (the preview template the other tabs use), placed by F.PlacePartyTarget
---! and written on by B.LayoutPartyTargetText -- the functions the party frame itself uses.
---! Only the units are made up: two members, what each is hitting, and how hurt that is.
---! ⚠ "PreviewButton" has to be in the names: that is how the indicators know not to build
---! aura containers on them (Built-in.lua, IsPreviewButton).
 local PREVIEW_WIDTH, PREVIEW_HEIGHT, PREVIEW_HINT = 412, 152, 18
 local PREVIEW_MARGIN = 8
 
@@ -340,7 +263,7 @@ local function PaintPreviewUnit(b, layout, name, health, r, g, b2, nameR, nameG,
                 indicator:SetFormat(t["format"])
                 indicator:SetValue(health, 100, 0, 0)
                 indicator:SetColor(nameR, nameG, nameB)
-                -- the target row always shows it, whatever the layout says
+
                 indicator:SetShown(target or t["enabled"])
             end
         end
@@ -368,8 +291,6 @@ local function CreatePreview(parent)
 
     local r, g, b = Cell.GetAccentColorRGB()
 
-    -- the line a drag has caught on
-    -- (on a frame of its own: a texture of the stage would be drawn under the buttons)
     local guideFrame = CreateFrame("Frame", nil, stage)
     guideFrame:SetFrameLevel(preview.targets[1]:GetFrameLevel() + 40)
     guideFrame:SetAllPoints()
@@ -378,7 +299,6 @@ local function CreatePreview(parent)
     guide:Hide()
     preview.guide = guide
 
-    -- the handles, over the first target only: the second one shows that all rows move alike
     local mover = CreateFrame("Frame", nil, stage, "BackdropTemplate")
     mover:SetAllPoints(preview.targets[1])
     mover:SetFrameLevel(preview.targets[1]:GetFrameLevel() + 30)
@@ -415,8 +335,6 @@ local function CreatePreview(parent)
         return value, caught
     end
 
-    --! Distances are turned into "away from the member" and "along its edge" first, so the
-    --! rest does not care which side the target is on or which way the party frame runs.
     local function OnUpdate()
         local x, y = GetCursorPosition()
         local dx, dy = (x - start.x) / start.scale, (y - start.y) / start.scale
@@ -432,7 +350,7 @@ local function CreatePreview(parent)
         if start.moving then
             local spacing = Clamp(Round(g.spacing + away), MIN_SPACING, MAX_SPACING)
             local offset = Clamp(Round(g.offset + along), -MAX_OFFSET, MAX_OFFSET)
-            -- flush with either end of the member, or centred on it
+
             local free = g.vertical and g.mainHeight - g.height or g.mainWidth - g.width
             local first = g.vertical and g.inset or -g.inset
             local last = g.vertical and g.inset - free or free - g.inset
@@ -445,8 +363,7 @@ local function CreatePreview(parent)
             changes["spacing"] = Catch(spacing, DEFAULT_SPACING)
             changes["offset"] = offset
         else
-            -- the far corner follows the cursor. The target stays centred while it grows, so
-            -- along the edge every unit the corner moves is two units of size
+
             local width = g.vertical and g.width + away or g.width + along * 2
             local height = g.vertical and g.height - along * 2 or g.height + away
             local caughtWidth, caughtHeight
@@ -471,7 +388,6 @@ local function CreatePreview(parent)
             end
         end
 
-        -- only a real step is worth rebuilding the row for
         local db = F.GetPartyTargetGeometry(GetLayout())
         for key, value in pairs(changes) do
             if db[key] ~= value then
@@ -515,10 +431,6 @@ local function CreatePreview(parent)
     return preview
 end
 
---! Where the stage sits and how big it is drawn. Laid out around the DEFAULT target, so the
---! members stay put while the sliders move; only a target that would leave the box takes the
---! whole picture along.
---! ⚠ Not while dragging: shifting the stage under a held cursor would feed back into the drag.
 local function FitPreview(layout, g)
     local default = F.GetPartyTargetGeometry(layout, {["side"] = GetDB()["side"], ["spacing"] = ARROW_SPACING})
     local stepX = g.vertical and 0 or g.mainWidth + layout["main"]["spacingX"]
@@ -565,13 +477,11 @@ local function PaintPreview(layout, g)
         local r, gr, b = F.GetClassColor(unit[3])
         PaintPreviewUnit(member, layout, unit[1], unit[2], r, gr, b, r, gr, b)
         r, gr, b = unpack(GetDB()["colors"][unit[4]])
-        -- a class-coloured name is green on anything that is not a player
+
         PaintPreviewUnit(target, layout, L[unit[4]], unit[5], r, gr, b, 0, 1, 0.2)
     end
 end
 
---! `repaint`: the layout, the appearance or a colour may have changed. A drag or a slider
---! only moves things, and swaps no textures on every step.
 function RefreshPreview(repaint)
     local db = GetDB()
     local layout = GetLayout()
@@ -582,7 +492,6 @@ function RefreshPreview(repaint)
         F.PlacePartyTarget(target, preview.members[i], layout)
     end
 
-    -- the corner that moves away from the member
     preview.sizer:ClearAllPoints()
     local corner = (not g.vertical and g.before) and "TOPRIGHT" or (g.vertical and g.before) and "BOTTOMLEFT" or "BOTTOMRIGHT"
     preview.sizer:SetPoint("CENTER", preview.mover, corner)
@@ -608,13 +517,11 @@ function RefreshPreview(repaint)
     end
 end
 
--- pane -----------------------------------------------------------------------------------
 local function CreatePane()
     ptPane = Cell.CreateTitledPane(Cell.frames.utilitiesTab, L["Party Targets"], 422, 190)
     ptPane:SetPoint("TOPLEFT", 5, -5)
     ptPane:SetPoint("BOTTOMRIGHT", -5, 5)
 
-    -- enabled, side, arrow ---------------------------------------------------------------
     enabledCB = Cell.CreateCheckButton(ptPane, L["Party Targets"], function(checked)
         Apply({["enabled"] = checked})
     end, L["Party Targets"], L["PARTY_TARGETS_TIPS"])
@@ -639,16 +546,14 @@ local function CreatePane()
 
     arrowCB = Cell.CreateCheckButton(ptPane, L["Arrow"], function(checked)
         local changes = {["arrow"] = checked}
-        -- make room for it, rather than switching on something that cannot be seen
+
         if checked and F.GetPartyTargetGeometry(GetLayout()).spacing < ARROW_SPACING then changes["spacing"] = ARROW_SPACING end
         Apply(changes)
     end, L["Arrow"], L["PARTY_TARGETS_ARROW_TIPS"])
     P.Point(arrowCB, "LEFT", sideButtons[2], "RIGHT", 20, 0)
 
-    -- preview ----------------------------------------------------------------------------
     P.Point(CreatePreview(ptPane), "TOPLEFT", enabledCB, "BOTTOMLEFT", 0, -9)
 
-    -- styles -----------------------------------------------------------------------------
     local styles = Cell.partyTargetStyles
     for i, style in ipairs(styles) do
         local card = CreateStyleCard(ptPane, style)
@@ -667,7 +572,6 @@ local function CreatePane()
         card:SetBackdropBorderColor(0, 0, 0, 1)
     end)
 
-    -- sliders ----------------------------------------------------------------------------
     for i, t in ipairs({
         {"width", L["Width"], MIN_WIDTH, MAX_WIDTH},
         {"height", L["Height"], MIN_HEIGHT, MAX_HEIGHT},
@@ -679,18 +583,13 @@ local function CreatePane()
             Apply({[key] = value})
         end)
         P.Point(slider, "TOPLEFT", styleCards[1], "BOTTOMLEFT", (i - 1) * 108, -25)
-        -- four in a row leaves 88 each: the stock 48 wide box would sit on the two end labels
+
         P.ClearPoints(slider.currentEditBox)
         P.Width(slider.currentEditBox, 34)
         P.Point(slider.currentEditBox, "TOPLEFT", slider, "BOTTOMLEFT", 27, -1)
         sliders[key] = slider
     end
 
-    -- colours ----------------------------------------------------------------------------
-    --! One row per group, headed by the group's name. Five to a row at 80pt: the widest
-    --! label in any group is three characters, so the last swatch still lands inside the
-    --! pane. Widen a label and check this before shipping -- there is no wrapping, the
-    --! fifth one just walks off the edge.
     local anchor, yOffset = sliders["width"], -42
     for _, group in ipairs(Cell.partyTargetColorGroups) do
         local text = ptPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -701,7 +600,7 @@ local function CreatePane()
             local cp = Cell.CreateColorPicker(ptPane, L[key], false, function(r, g, b)
                 local c = GetDB()["colors"][key]
                 c[1], c[2], c[3] = r, g, b
-                --! not Apply(): the table is edited in place, so there is nothing to assign
+
                 Cell.Fire("UpdateTools", "partyTargets")
                 for _, card in ipairs(styleCards) do UpdateStyleCard(card, GetLayout()) end
                 RefreshPreview(true)
@@ -713,7 +612,6 @@ local function CreatePane()
         anchor, yOffset = text, -42
     end
 
-    -- restore defaults -------------------------------------------------------------------
     local tips = ptPane:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     tips:SetText("|cffababab" .. L["PARTY_TARGETS_PANE_TIPS"])
     tips:SetPoint("BOTTOMLEFT")
@@ -721,9 +619,6 @@ local function CreatePane()
     tips:SetJustifyH("LEFT")
     tips:SetSpacing(2)
 
-    --! no confirmation popup, unlike the click-casting hints pane: there are a few cosmetic
-    --! numbers behind this button and nothing hand-typed, so a popup would cost more than
-    --! the mistake it is guarding against
     local resetBtn = Cell.CreateButton(ptPane, L["Restore Defaults"], "red-hover", {110, 20})
     P.Point(resetBtn, "BOTTOMRIGHT", tips, "TOPRIGHT", 0, 4)
     resetBtn:SetScript("OnClick", function()
@@ -740,12 +635,10 @@ function Refresh(repaint)
     enabledCB:SetChecked(enabled)
     arrowCB:SetChecked(g.arrow)
 
-    -- named after where the target ends up, which turns with the party frame
-    --! L["LEFT"] / L["RIGHT"], not L["Left"] / L["Right"]: on zhCN the latter pair is
     --! translated as the MOUSE buttons ("左键" / "右键"), not as directions
     sideButtons[1]:SetText(g.vertical and L["LEFT"] or L["TOP"])
     sideButtons[2]:SetText(g.vertical and L["RIGHT"] or L["BOTTOM"])
-    -- nothing is lit while the tool is off: a bright choice on a dead page reads as live
+
     HighlightSide(enabled and db["side"])
 
     for _, card in ipairs(styleCards) do
@@ -754,7 +647,6 @@ function Refresh(repaint)
     end
     HighlightStyle(enabled and MatchStyle(layout, db))
 
-    -- a main button outside the usual range still has to be reachable
     sliders["width"]:UpdateMinMaxValues(min(MIN_WIDTH, g.mainWidth), max(MAX_WIDTH, g.mainWidth))
     sliders["height"]:UpdateMinMaxValues(min(MIN_HEIGHT, g.mainHeight), max(MAX_HEIGHT, g.mainHeight))
     sliders["width"]:SetValue(g.width)
@@ -774,8 +666,6 @@ function Refresh(repaint)
     RefreshPreview(repaint)
 end
 
---! Everything except `enabled`. The master switch is not part of "how it looks", and a reset
---! that makes the buttons disappear reads as a bug rather than as a reset.
 function RestoreDefaults()
     local t = GetDB()
     local enabled = t["enabled"]
@@ -807,7 +697,6 @@ local function ShowUtilitySettings(which)
 end
 Cell.RegisterCallback("ShowUtilitySettings", "PartyTargets_ShowUtilitySettings", ShowUtilitySettings)
 
--- joining a party (or switching the layout) with the page open changes what it is about
 Cell.RegisterCallback("UpdateLayout", "PartyTargets_UpdateLayout", function()
     if ptPane and ptPane:IsVisible() and not preview.dragging then Refresh(true) end
 end)

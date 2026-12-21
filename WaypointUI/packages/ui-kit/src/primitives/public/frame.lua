@@ -14,7 +14,6 @@ local tinsert = table.insert
 local tremove = table.remove
 local huge = math.huge
 
-
 local FrameProps = {}
 UIKit_Primitives_Frame.FrameProps = FrameProps
 local FrameMixin = {}

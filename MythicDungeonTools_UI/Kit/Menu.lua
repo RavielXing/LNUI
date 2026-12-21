@@ -10,8 +10,6 @@ local GLYPH_SIZE = 8
 local TITLE_HEIGHT = 18
 local SEPARATOR_HEIGHT = 7
 
----One kit menu for dropdowns, button menus, right-click menus and the route switcher. Rows are list kinds.
----@class MDT.UI.MenuApi
 local Menu = {}
 UI.Menu = Menu
 
@@ -94,7 +92,6 @@ end
 
 function SeparatorRow:Bind() end
 
----@type table<string, MDT.UI.ListKind>
 Menu.rowKinds = {
   action = { height = "sm", mixin = ItemRow },
   choice = { height = "sm", mixin = ItemRow },
@@ -106,9 +103,6 @@ Menu.rowKinds = {
 
 local measure
 
----The width a row needs to show its whole label, detail and trailing text, using the same insets as ItemRow:Bind.
----@param item MDT.UI.MenuItem
----@return number
 local function itemWidth(item)
   if item.kind == "separator" then return 0 end
   if not measure then
@@ -126,25 +120,12 @@ local function itemWidth(item)
   local leading = (item.kind == "choice" or item.kind == "toggle") and GLYPH_SIZE + 2 or (item.icon and ICON_SIZE) or 0
   local width = pad * 2 + textWidth(item.text, item.kind == "title" and "small" or "body")
   if leading > 0 then width = width + leading + gap end
-  -- ItemRow keeps a gap before the detail and another before the trailing text even when they are empty.
+
   width = width + gap * 2 + textWidth(item.detail, "small") + textWidth(item.trailing, "small")
   if item.kind == "submenu" then width = width + gap + GLYPH_SIZE end
   return width
 end
 
----@class MDT.UI.MenuSpec
----@field items MDT.UI.MenuItem[]|fun(): MDT.UI.MenuItem[]
----@field anchor table|"cursor"
----@field prefer "below"|"above"|"right"|"left"?
----@field width number? default: wide enough for the longest item, at least the anchor and 160, at most 360
----@field value any? marks the matching choice item
----@field search boolean?
----@field onSelect fun(item: MDT.UI.MenuItem)? fires after the item's own onSelect
----@field onClose fun(reason: string)?
----@field submenu boolean? internal: stacks under the parent menu
-
----@param spec MDT.UI.MenuSpec
----@return MDT.UI.Control? popover, nil when the item list is empty
 function Menu.Open(spec)
   local items = MenuModel.Normalize(spec.items, spec.value)
   if #items == 0 then return nil end
@@ -227,10 +208,6 @@ function Menu.Open(spec)
   return popover
 end
 
----Right-click menu at the cursor.
----@param items MDT.UI.MenuItem[]|fun(): MDT.UI.MenuItem[]
----@param owner table?
----@return MDT.UI.Control?
 function Menu.OpenContext(items, owner)
   return Menu.Open({ items = items, anchor = "cursor", owner = owner })
 end
@@ -239,7 +216,6 @@ function Menu.Close()
   Overlay.PopAll("menu", "api")
 end
 
----@return boolean
 function Menu.IsOpen()
   return Overlay.Top("menu") ~= nil
-end
+end

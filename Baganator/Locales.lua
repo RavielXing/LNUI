@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -123,6 +122,7 @@ L["DONATE"] = "Donate"
 L["LINK"] = "Link"
 
 L["NO_STACK_TO_SPLIT"] = "No stack to split"
+L["ITEM_IS_LOCKED"] = "Item is locked"
 
 L["DEPOSIT_REAGENTS"] = "Deposit Reagents"
 L["BUY_REAGENT_BANK"] = "Buy Reagent Bank"
@@ -881,7 +881,6 @@ L["XS_BANK"] = "%s 的銀行"
 L["XS_BANK_AND_BAGS"] = "%s 的銀行和背包"
 L["XS_GUILD_BANK"] = "%s 的公會銀行"
 
-
 local L = Locales.zhCN
 L["ACCOUNT_GOLD_X"] = "帐号金币：%s"
 L["ACTION_TO_TRACK_TEXT"] = "按住 Shift-点击 货币或掉落物品"
@@ -1299,4 +1298,4 @@ L["X_LOGS"] = "%s：记录"
 L["XS_BAGS"] = "%s 的背包"
 L["XS_BANK"] = "%s 的银行"
 L["XS_BANK_AND_BAGS"] = "%s 的银行和背包"
-L["XS_GUILD_BANK"] = "%s 的公会银行"
+L["XS_GUILD_BANK"] = "%s 的公会银行"

@@ -39,14 +39,6 @@ local function openMenu(self)
   })
 end
 
----@class MDT.UI.DropdownSpec : MDT.UI.CommonSpec
----@field label string?
----@field items MDT.UI.MenuItem[] choice items; UI.MenuModel.FromList builds them from a map
----@field value any?
----@field placeholder string?
----@field search boolean? default: true when more than 12 items
----@field disabled boolean?
----@field onChange fun(value: any, item: MDT.UI.MenuItem, self: MDT.UI.Control)?
 UI.Define({
   name = "Dropdown", frameType = "Frame", mixins = { Methods },
   props = {
@@ -78,4 +70,4 @@ UI.Define({
     if self.kitProps.label then height = height + LABEL_HEIGHT + Theme.Space("xs") end
     return self.kitProps.width or math.min(availW, NATURAL_WIDTH), height
   end,
-})
+})

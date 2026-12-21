@@ -9,7 +9,7 @@ UIFont.Enum = UIFont_Enum
 UIFont.CustomFont = UIFont_CustomFont
 UIFont.FontUtil = UIFont_FontUtil
 
-do -- Fonts
+do
     local UI_FONT_SCHEMATIC = {
         8, 10, 11, 12, 13, 14, 16, 18
     }
@@ -35,4 +35,4 @@ do -- Fonts
     for _, fontHeight in ipairs(UI_FONT_SCHEMATIC) do
         UIFont["UIFontObjectNormal" .. fontHeight] = UIFont.CreateUIFontObjectNormal(fontHeight)
     end
-end
+end

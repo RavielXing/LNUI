@@ -2,9 +2,6 @@ local _, Cell = ...
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
 
------------------------------------------
--- Tooltip
------------------------------------------
 local function CreateTooltip(name, hasIcon)
     local tooltip = CreateFrame("GameTooltip", name, CellParent, "CellTooltipTemplate,BackdropTemplate")
     tooltip:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = 1})
@@ -41,46 +38,30 @@ local function CreateTooltip(name, hasIcon)
     end
 
     if Cell.isRetail then
-        -- Only listen for TOOLTIP_DATA_UPDATE while the tooltip is visible.
-        -- Prevents stale tainted data from causing RefreshData crashes in combat
-        -- when the tooltip isn't even shown (Midnight secret value taint).
-        --! fix from MiliUI: the unregister used to be a HookScript("OnHide"), and the
-        --! SetScript("OnHide") further down replaced it -- so after the first show the event
-        --! stayed registered for good. It now lives in that OnHide.
+
         tooltip:HookScript("OnShow", function()
             tooltip:RegisterEvent("TOOLTIP_DATA_UPDATE")
         end)
         tooltip:SetScript("OnEvent", function(_, _, dataInstanceID)
             if Cell.isMidnight and InCombatLockdown() then return end
-            --! fix from MiliUI: this event fires for every tooltip in the game. Rebuild only when
-            --! the update is about what WE are showing -- the same test GameTooltipDataMixin:OnEvent
-            --! makes. Rebuilding on someone else's update re-queried our data from tainted code
-            --! (35x "attempt to index local 'color' (a secret table value)" in GameTooltip_AddColoredLine).
+
             if dataInstanceID and not tooltip:HasDataInstanceID(dataInstanceID) then return end
             tooltip:RefreshData()
         end)
     end
 
     tooltip:SetScript("OnTooltipCleared", function()
-        -- reset border color
+
         tooltip:SetBackdropBorderColor(Cell.GetAccentColorRGB())
     end)
-
-    -- tooltip:SetScript("OnTooltipSetItem", function()
-    --     -- color border with item quality color
-    --     tooltip:SetBackdropBorderColor(_G[name.."TextLeft1"]:GetTextColor())
-    -- end)
 
     tooltip:SetScript("OnHide", function()
         if Cell.isRetail then
             tooltip:UnregisterEvent("TOOLTIP_DATA_UPDATE")
-            --! fix from MiliUI: forget what was shown, as GameTooltip_OnHide does -- this template
-            --! does not inherit it. Otherwise infoList outlives the tooltip and RefreshData rebuilds
-            --! a spell nobody is looking at.
+
             tooltip:ClearHandlerInfo()
         end
 
-        -- SetX with invalid data may or may not clear the tooltip's contents.
         tooltip:ClearLines()
 
         if hasIcon then
@@ -102,7 +83,6 @@ end
 
 CreateTooltip("CellTooltip")
 CreateTooltip("CellSpellTooltip", true)
--- CreateTooltip("CellScanningTooltip")
 
 function F.ShowSpellTooltips(tooltip, spellID)
     local tooltipInfo = CreateBaseTooltipInfo("GetSpellByID", spellID)
@@ -132,7 +112,7 @@ function F.ShowTooltips(anchor, tooltipType, unit, aura, filter)
     if tooltipType == "unit" then
         GameTooltip:SetUnit(unit)
     elseif tooltipType == "spell" and unit and aura then
-        -- GameTooltip:SetSpellByID(aura)
+
         GameTooltip:SetUnitAura(unit, aura, filter)
     elseif tooltipType == "aura" and unit and aura then
         if filter == "HARMFUL" then

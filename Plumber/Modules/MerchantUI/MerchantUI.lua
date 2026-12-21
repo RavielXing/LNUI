@@ -3,15 +3,12 @@ local API = addon.API;
 local MerchantUIUtil = addon.MerchantUIUtil;
 local DataProvider = MerchantUIUtil.DataProvider;
 
-
 local CreateFrame = CreateFrame;
-
 
 local MainFrame = CreateFrame("Frame", nil, UIParent);
 MainFrame:Hide();
 
 local MerchantUI_Load;
-
 
 local Constants = {
 	ItemListButtonWidth = 336,
@@ -22,7 +19,6 @@ local Constants = {
 	HeaderHeight = 96,
 	FooterHeight = 96,
 };
-
 
 local EL = CreateFrame("Frame");
 do
@@ -84,7 +80,6 @@ do
 	end
 end
 
-
 local ItemListButton = {};
 do
 	local C_Item_GetItemInfo = C_Item.GetItemInfo;
@@ -102,14 +97,13 @@ do
 		tooltip:SetMerchantItem(self.itemIndex);
 		tooltip:Show();
 
-		--Cost Info
 		local merchantItemInfo = DataProvider:GetItemInfo(self.itemIndex);
 		if merchantItemInfo.price > 0 or merchantItemInfo.hasExtendedCost then
 			local tooltipInfo = API.CreateAppendTooltipInfo();
 
 			if merchantItemInfo.price > 0 then
 				local fontHeight = 14;
-				--local lineText = C_CurrencyInfo.GetCoinTextureString(merchantItemInfo.price, fontHeight);
+
 				local lineText = API.GenerateCoinTextureString(merchantItemInfo.price, fontHeight);
 				tooltipInfo:AddLine(lineText, 1, 1, 1, false);
 			end
@@ -119,13 +113,12 @@ do
 				if costInfo then
 					local textIconFormat = "%s |T%s:14:14|t";
 					for i, v in ipairs(costInfo) do
-						--v (table): itemValue, itemTexture, itemLink
+
 						tooltipInfo:AddLine(textIconFormat:format(BreakUpLargeNumbers(v[1]), v[2]), 1, 1, 1, false);
 					end
 				end
 			end
 
-			--debug
 			local function AddLabelAndValue(label, value)
 				tooltipInfo:AddLine(string.format("%s: %s", label, tostring(value)), 1, 1, 1, false);
 			end
@@ -151,15 +144,6 @@ do
 				if transmogSetID then
 					AddLabelAndValue("TransmogSetID", transmogSetID);
 				end
-
-				--[[
-				local _, _, unitClassID = UnitClass("player");
-				local specIndex = C_SpecializationInfo.GetSpecialization() or 1;
-				local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex);
-				if C_Item.DoesItemContainSpec(self.link, unitClassID, specID) then  --useless?
-					tooltipInfo:AddLine("DoesItemContainSpec: True", 1, 1, 1, false);
-				end
-				--]]
 
 			end
 
@@ -231,7 +215,7 @@ do
 	function ItemListButton:UpdateTooltipInfo()
 		self.dataInstanceID = nil;
 		self.dataInstanceID, self.hasRestrictions = DataProvider:GetMerchantItemRestrictions(self.itemIndex);
-		if self.hasRestrictions then    --self.isPurchasable
+		if self.hasRestrictions then
 			self.RightIcon:SetTexture("Interface/AddOns/Plumber/Art/MerchantUI/RedAlert.png");
 			self.RightIcon:Show();
 		else
@@ -257,7 +241,6 @@ do
 		if index then
 			local info = DataProvider:GetItemInfo(index);
 			if info then
-				--price, stackCount, numAvailable, isPurchasable, isUsable, spellID, isQuestStartItem
 
 				if info.currencyID then
 					info.name, info.texture = API.GetCurrencyContainerInfo(info.currencyID, info.numAvailable, info.name, info.texture);
@@ -313,9 +296,8 @@ do
 	end
 end
 
-
 local SubheaderFrameMixin = {};
-do  --SubheaderFrameMixin
+do
 	function SubheaderFrameMixin:OnEnter()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT", 4, 0);
@@ -331,8 +313,7 @@ do  --SubheaderFrameMixin
 	end
 end
 
-
-do  --MerchantUI
+do
 	local MerchantUIMixin = {};
 
 	function MerchantUIMixin:UpdateAll()
@@ -473,7 +454,7 @@ do  --MerchantUI
 		MainFrame = f;
 		f:Hide();
 		API.Mixin(f, MerchantUIMixin);
-		--f:SetSize(336, 444);
+
 		f:SetPoint("LEFT", UIParent, "LEFT", 0, 0);
 		f:SetSize(Constants.FrameWidth, UIParent:GetHeight());
 		f:SetFrameStrata("HIGH");
@@ -483,11 +464,9 @@ do  --MerchantUI
 		f:SetScript("OnShow", f.OnShow);
 		f:SetScript("OnHide", f.OnHide);
 
-
 		local Background = f:CreateTexture(nil, "BACKGROUND");
 		Background:SetAllPoints(true);
 		Background:SetColorTexture(0, 0, 0, 0.9);
-
 
 		local ScrollView = API.CreateScrollView(f);
 		f.ScrollView = ScrollView;
@@ -498,7 +477,6 @@ do  --MerchantUI
 		ScrollView:SetBottomOvershoot(Constants.ItemListButtonHeight);
 		ScrollView:EnableMouseBlocker(true);
 
-
 		local HL = CreateFrame("Frame", nil, ScrollView);
 		f.ItemListButtonHighlight = HL;
 		HL:Hide();
@@ -508,7 +486,6 @@ do  --MerchantUI
 		HL.Background:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/HorizontalButtonHighlight");
 		HL.Background:SetBlendMode("ADD");
 		HL.Background:SetVertexColor(0.25, 0.25, 0.25);
-
 
 		local function ItemListButton_Create()
 			local obj = CreateFrame("Button", nil, ScrollView, "PlumberMerchantUIListButtonTemplate");
@@ -528,7 +505,6 @@ do  --MerchantUI
 		end
 
 		ScrollView:AddTemplate("ItemListButton", ItemListButton_Create, ItemListButton_OnAcquired, ItemListButton_OnRemoved);
-
 
 		local function Subheader_Create()
 			local obj = CreateFrame("Frame", nil, ScrollView);
@@ -553,5 +529,4 @@ do  --MerchantUI
 	end
 end
 
-
-EL:EnableModule(true);  --debug
+EL:EnableModule(true);

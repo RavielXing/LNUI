@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -169,7 +168,7 @@ local function BarTextsv13(group)
       color = GetColor("cfcfcf"),
       visible = true,
       widthLimit = 0.6,
-      display = {"elapsed", "duration"}, -- elapsed/remaining and duration, with duration being optional
+      display = {"elapsed", "duration"}, 
     },
     duration = {
       anchor = {"RIGHT", -8, 0},

@@ -1,12 +1,10 @@
 local Combat = {}
 ShadowUF:RegisterModule(Combat, "combatText", ShadowUF.L["Combat text"])
 
--- Size multipliers against the base font, the frame scale carries them so the string itself is never stretched
 local flagScales = {CRITICAL = 1.5, CRUSHING = 1.5, GLANCING = 0.75}
 local actionScales = {IMMUNE = 0.75, BLOCK = 0.75}
 local zeroWoundScales = {ABSORB = 0.75, BLOCK = 0.75, RESIST = 0.75}
 
--- The amount is secret, so nothing compares it and nothing measures the string built from it, size and color come from the plain action and flags
 local function showHit(self)
 	local action, flags, amount, schoolMask = self.hitAction, self.hitFlags, self.hitAmount, self.hitSchoolMask
 	self.hitAction = nil
@@ -14,7 +12,7 @@ local function showHit(self)
 	local text, scale = "", 1
 	local r, g, b = 1, 1, 1
 	if( action == "WOUND" ) then
-		-- The zero damage words are only reachable while the amount is plain
+
 		if( issecretvalue(amount) or amount ~= 0 ) then
 			scale = flagScales[flags] or 1
 			if( schoolMask ~= Enum.Damageclass.MaskPhysical ) then b = 0 end
@@ -42,7 +40,6 @@ local function showHit(self)
 	self.feedbackText:Show()
 end
 
--- Only the last hit received before a rendered frame can be seen, so hits store their payload and the text is built here
 local function onUpdate(self, elapsed)
 	if( self.hitAction ) then
 		showHit(self)

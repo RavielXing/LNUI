@@ -11,11 +11,8 @@ local GRIP_SIZE = 10
 local LIFT_LEVELS = 10
 local LIFT_SLOP = 4
 
----Rows are pooled per kind, shared by every list that uses that kind.
----@type table<MDT.UI.ListKind, table>
 local rowPools = setmetatable({}, { __mode = "k" })
 
--- A row back in the pool has no list; hiding it can still fire its OnLeave.
 local function rowClick(row, button) if row.kitList then row.kitList:kitRowClick(row, button) end end
 local function rowEnter(row) if row.kitList then row.kitList:kitRowHover(row, true) end end
 local function rowLeave(row) if row.kitList then row.kitList:kitRowHover(row, false) end end
@@ -28,7 +25,6 @@ local function rowWheel(row, delta)
   if row.kitList then row.kitList:SetOffset(row.kitList:GetOffset() - delta * WHEEL_STEP) end
 end
 
--- The grip covers part of its row, so hovering it keeps the row hovered.
 local function handleDown(handle, button)
   local row = handle.kitRow
   if button == "LeftButton" and row.kitList then row.kitList:kitHandleDragStart(row) end
@@ -52,7 +48,7 @@ local function handleLeave(handle)
   if row.kitList then row.kitList:kitRowHover(row, false) end
 end
 local function handleWheel(handle, delta) rowWheel(handle.kitRow, delta) end
--- A right-click on the grip acts like one on its row: it cancels a drag or opens the row's menu.
+
 local function handleClick(handle, button) rowClick(handle.kitRow, button) end
 
 local function createHandle(row)
@@ -74,7 +70,6 @@ local function createHandle(row)
   row.kitHandle = handle
 end
 
----@param kind MDT.UI.ListKind
 local function poolFor(kind)
   local pool = rowPools[kind]
   if pool then return pool end
@@ -105,7 +100,7 @@ local function releaseRow(row)
   if row.kitKind.mixin.OnUnbind then row.kitKind.mixin.OnUnbind(row) end
   UI.Tooltip.Hide(row)
   if row.kitHandle then UI.Tooltip.Hide(row.kitHandle) end
-  -- Hiding a hovered row fires its OnLeave, which still needs its list and item.
+
   row:Hide()
   row.kitItem, row.kitIndex, row.kitKey, row.kitSig, row.kitList, row.kitHovered = nil, nil, nil, nil, nil, nil
   row:ClearAllPoints()
@@ -118,7 +113,6 @@ local Methods = {}
 
 function Methods:GetOffset() return self.kitOffset end
 
----@param offset number
 function Methods:SetOffset(offset)
   local maxOffset = math.max(0, self.kitTotal - self.kitViewport:GetHeight())
   self.kitOffset = math.max(0, math.min(maxOffset, offset))
@@ -126,8 +120,6 @@ function Methods:SetOffset(offset)
   self:kitRefresh()
 end
 
----Replaces the items. A row rebinds only where kind, key or sig changed, so fresh item tables with the same sig keep it; the scroll offset is kept. During a drag the call waits for the drop.
----@param items MDT.UI.ListItem[]
 function Methods:SetItems(items)
   if self.kitDrag then
     self.kitPendingItems = items
@@ -138,30 +130,23 @@ function Methods:SetItems(items)
   self:SetOffset(self.kitOffset)
 end
 
----@param selection integer[]
 function Methods:SetSelection(selection)
   self.kitProps.selection = selection
   for _, row in pairs(self.kitRows) do self:kitPaintRow(row) end
 end
 
----@param index integer
----@param align "nearest"|"top"|"center"?
 function Methods:ScrollTo(index, align)
   self:SetOffset(ListMath.ScrollTo(self.kitTops, self.kitHeights, self.kitOffset, self.kitViewport:GetHeight(), index, align))
 end
 
----@param fn fun(row: table, item: MDT.UI.ListItem, index: integer)
 function Methods:ForEachRow(fn)
   for index, row in pairs(self.kitRows) do fn(row, row.kitItem, index) end
 end
 
----@param index integer
----@return table? row currently bound to that index
 function Methods:GetRow(index) return self.kitRows[index] end
 
 function Methods:IsDragging() return self.kitDrag ~= nil end
 
----A pooled list placed at the same size as before gets no OnSizeChanged, so the layout tells it directly.
 function Methods:kitPlaced() self:kitRefresh() end
 
 function Methods:kitMeasure()
@@ -217,12 +202,10 @@ function Methods:kitBind(row, item, index)
   self:kitPaintRow(row)
 end
 
----The row that started a drag stays bound and placed until the drop, even when it scrolls out of the viewport.
 function Methods:kitIsDragOrigin(row)
   return self.kitDrag ~= nil and self.kitDrag.row == row
 end
 
----Anchors a row at its content offset, or where a handle drag has slid it.
 function Methods:kitPlaceRow(row, index)
   local drag = self.kitDrag
   local top = drag and drag.lift and drag.shown[index] or self.kitTops[index]
@@ -230,7 +213,6 @@ function Methods:kitPlaceRow(row, index)
   row:SetPoint("TOPLEFT", self.kitViewport, "TOPLEFT", 0, -(top - self.kitOffset))
 end
 
----Virtualization pass: releases rows outside the visible range, binds rows for new indices, repositions the rest.
 function Methods:kitRefresh()
   local items, kinds = self.kitProps.items, self.kitProps.kinds
   local viewport = self.kitViewport
@@ -318,14 +300,12 @@ local function ghostFor(list)
   return ghost
 end
 
----A handle drag: the held row follows the cursor within its group, and the others ease toward the spots they take
----if it is dropped now.
 local function liftUpdate(self, drag, elapsed, cursorY)
   local tops, heights, members, held = self.kitTops, self.kitHeights, drag.members, drag.index
   local first, last = members[1], members[#members]
   local height = heights[held]
   local y = math.max(tops[first], math.min(tops[last] + heights[last] - height, cursorY + self.kitOffset - drag.grab))
-  -- A row swaps places once the held row's leading edge crosses its middle.
+
   local position, order = 1, {}
   for _, index in ipairs(members) do
     if index ~= held then
@@ -362,7 +342,7 @@ local function dragUpdate(self, elapsed)
   local _, cursorY = GetCursorPosition()
   local localY = viewport:GetTop() - cursorY / viewport:GetEffectiveScale()
   local viewH = viewport:GetHeight()
-  -- A row picked up by its grip near an edge waits for the cursor to move before the list scrolls under it.
+
   if drag.lift and not drag.moved then drag.moved = math.abs(localY - drag.startY) > LIFT_SLOP end
   local speed = (drag.lift and not drag.moved) and 0
     or ListMath.AutoScroll(localY, viewH, Theme.data.motion.dragEdge, Theme.data.motion.dragScrollMax)
@@ -430,10 +410,6 @@ function Methods:kitDragStart(row)
   dragUpdate(self, 0)
 end
 
----The keys and sigs of a drag group's items, to tell whether items set during a drag changed it.
----@param items MDT.UI.ListItem[]
----@param dragGroup any
----@return string
 local function groupSignature(items, dragGroup)
   local parts = {}
   for _, item in ipairs(items) do
@@ -442,7 +418,6 @@ local function groupSignature(items, dragGroup)
   return table.concat(parts, "\1")
 end
 
----Picks up a row by its grip. It moves among the adjacent items that share its dragGroup.
 function Methods:kitHandleDragStart(row)
   local item, index = row.kitItem, row.kitIndex
   if self.kitDrag or not item or item.dragGroup == nil or not self.kitProps.onReorder then return end
@@ -475,7 +450,6 @@ function Methods:kitHandleDragStart(row)
   dragUpdate(self, 0)
 end
 
----@param commit boolean
 function Methods:kitDragFinish(commit)
   local drag = self.kitDrag
   if not drag then return end
@@ -493,7 +467,7 @@ function Methods:kitDragFinish(commit)
   self.kitDrag = nil
   local pending = self.kitPendingItems
   if pending then
-    -- A grip drop is a slot within the group as it was; if the group changed meanwhile, the drop is dropped.
+
     if drag.lift and groupSignature(pending, drag.dragGroup) ~= drag.group then commit = false end
     self.kitPendingItems = nil
     self:SetItems(pending)
@@ -504,18 +478,6 @@ function Methods:kitDragFinish(commit)
   if commit and drag.slot and not drag.noop then self:Emit("onReorder", drag.keys, drag.slot) end
 end
 
----@class MDT.UI.ListSpec : MDT.UI.CommonSpec
----@field kinds table<string, MDT.UI.ListKind>
----@field items MDT.UI.ListItem[]?
----@field selection integer[]? controlled by the caller; the list only paints it
----@field gap MDT.UI.Space|number?
----@field scrollbar boolean? default true
----@field onSelect fun(selection: integer[], clicked: integer, mods: MDT.UI.ClickMods)? proposed selection from the pure click semantics
----@field onActivate fun(item: MDT.UI.ListItem, index: integer, mods: MDT.UI.ClickMods)?
----@field onContext fun(item: MDT.UI.ListItem, index: integer, mods: MDT.UI.ClickMods): MDT.UI.MenuItem[]? returned items open at the cursor
----@field onReorder fun(keys: (string|number)[], slot: integer)? slot is the insert-before position, 1..n+1, among the draggable rows, or for a handle drag among the rows of the dragged item's dragGroup
----@field onHover fun(item: MDT.UI.ListItem, index: integer, row: table)?
----@field onHoverEnd fun(item: MDT.UI.ListItem, index: integer, row: table)?
 UI.Define({
   name = "List", frameType = "Frame", mixins = { Methods },
   props = {
@@ -565,4 +527,4 @@ UI.Define({
     self.kitOffset = 0
   end,
   Measure = function(self, availW) return self.kitProps.width or availW, self:GetHeight() end,
-})
+})

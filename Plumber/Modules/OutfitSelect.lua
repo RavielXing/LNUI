@@ -3,7 +3,6 @@ local L = addon.L;
 local API = addon.API;
 local SetSpellCooldown = addon.CooldownUtil.SetSpellCooldown;
 
-
 local Def = {
 	MainKeys = {
 		"HelpPlateButton", "CharacterPreview", "WardrobeCollection", "Bg",
@@ -50,7 +49,6 @@ local Def = {
 	SecureButttonPrivateKey = "EquipOutfit",
 };
 
-
 local EL = CreateFrame("Frame");
 local Mod = {};
 local AcquireOutfitMacro;
@@ -60,12 +58,10 @@ local CreateExtraFrame;
 local RepositionFrame;
 local CreateRepositionFrame;
 
+local USE_STANDALONE_UI = false;
+local ToggleOutfitSelectFrame;
 
-local USE_STANDALONE_UI = false;	-- Users started to notice the missing Lock Appearance function, so we cannot use our own UI until Blizzard add an API to achieve that.
-local ToggleOutfitSelectFrame;	-- For 12.0.5+
-
-
-do  -- DragButton On TransmogFrame
+do
 	local DragButton;
 
 	local DragButtonMixin = {};
@@ -154,7 +150,6 @@ do  -- DragButton On TransmogFrame
 		Right:SetAlpha(alpha);
 		Center:SetAlpha(alpha);
 
-
 		DragButton = CreateFrame("Button", nil, f);
 		DragButton:SetSize(240, 30);
 		DragButton:SetPoint("CENTER", f, "CENTER", 16, 0);
@@ -171,8 +166,7 @@ do  -- DragButton On TransmogFrame
 	end
 end
 
-
-do  -- Drag to repostion TransmogFrame (For Minimized Mode)
+do
 	local RepositionFrameMixin = {};
 
 	function RepositionFrameMixin:OnDragStart()
@@ -253,8 +247,7 @@ do  -- Drag to repostion TransmogFrame (For Minimized Mode)
 	end
 end
 
-
-do  -- Outfit Macro    #plumber:outfit
+do
 	local function WriteFunc_outfit(body)
 		local header = "#plumber:"..Def.PlumberMacroCommand;
 		local icon = Def.MacroIcon;
@@ -287,8 +280,7 @@ do  -- Outfit Macro    #plumber:outfit
 	addon.AddPlumberMacro(OutfitCommand);
 end
 
-
-do  -- Blizzard Frame Modification
+do
 	local function SetWidgetShown(state)
 		local f = TransmogFrame;
 
@@ -369,8 +361,7 @@ do  -- Blizzard Frame Modification
 	end
 end
 
-
-do  --SecureHandler
+do
 	ClickHandler = CreateFrame("Button", Def.ClickHandlerName, nil, "SecureHandlerClickTemplate");
 	ClickHandler:RegisterForClicks("AnyUp");
 	ClickHandler:SetFrameRef("UIParent", UIParent);
@@ -435,7 +426,7 @@ do  --SecureHandler
 	end
 
 	ClickHandler:SetScript("OnEvent", function(self, event)
-		--Load Initial Position
+
 		if event == "PLAYER_ENTERING_WORLD" then
 			self:UnregisterEvent(event);
 			if InCombatLockdown() then
@@ -454,8 +445,7 @@ do  --SecureHandler
 	ClickHandler:RegisterEvent("PLAYER_ENTERING_WORLD");
 end
 
-
-do  --EL Event Listener
+do
 	function EL:OnEvent(event, ...)
 		if event == "PLAYER_REGEN_DISABLED" then
 			self:ListenEvents(false);
@@ -496,8 +486,7 @@ do  --EL Event Listener
 	end
 end
 
-
-do	--OutfitEntryMixin
+do
 	PlumberOutfitSelectOutfitEntryMixin = {};
 
 	function PlumberOutfitSelectOutfitEntryMixin:OnLoad()
@@ -554,12 +543,12 @@ do	--OutfitEntryMixin
 		if selected then
 			self.Border:SetTexCoord(0, 96/512, 128/512, 224/512);
 			self.Background:SetTexCoord(96/512, 1, 128/512, 224/512);
-			--self.BorderHighlight:SetAlpha(0);
+
 			self.Name:SetTextColor(1, 1, 1);
 		else
 			self.Border:SetTexCoord(0, 96/512, 32/512, 128/512);
 			self.Background:SetTexCoord(96/512, 1, 32/512, 128/512);
-			--self.BorderHighlight:SetAlpha(1);
+
 			self.Name:SetTextColor(1, 0.82, 0);
 		end
 	end
@@ -637,38 +626,16 @@ do	--OutfitEntryMixin
 	end
 
 	function PlumberOutfitSelectOutfitEntryMixin:Init(elementData)
-		--[[
-		self.IconButton:SetScript("OnClick", function(_button, buttonName)
-			local toggleLock = false;
-
-			if buttonName == "RightButton" then
-				toggleLock = true;
-			end
-		end);
-		--]]
 
 		self.Icon:SetTexture(elementData.icon);
 		self.Name:SetText(elementData.name);
 		self:SetActive(elementData.isActive);
 		self:UpdateLocked(elementData.outfitID);
 
-		--[[
-		local situationText = "";
-		if elementData.situationCategories then
-			for index, situationCategory in ipairs(elementData.situationCategories) do
-				situationText = situationText..situationCategory;
-
-				if index ~= #elementData.situationCategories then
-					situationText = situationText..TRANSMOG_SITUATION_CATEGORY_LIST_SEPARATOR;
-				end
-			end
-		end
-		--]]
 	end
 end
 
-
-do	--12.0.5 Change
+do
 	local MainFrame;
 
 	local OutfitSelectFrameMixin = {};
@@ -727,7 +694,7 @@ do	--12.0.5 Change
 		self.ClearTransmogFrame:UpdateLocked(self.ClearTransmogFrame.outfitID);
 
 		if scrollToActive and activeDataIndex then
-			local alignment = ScrollBoxConstants.AlignNearest;	--AlignBegin
+			local alignment = ScrollBoxConstants.AlignNearest;
 			local offset = 0;
 			local noInterpolation = true;
 			self.OutfitList.ScrollBox:ScrollToElementDataIndex(activeDataIndex, alignment, offset, noInterpolation);
@@ -786,7 +753,6 @@ do	--12.0.5 Change
 				ResetCursor();
 			end);
 
-
 			local frameGap = Def.OutfitEntry.FrameGap;
 			local layoutSize = Def.OutfitEntry.IconButtonWidth + frameGap;
 			local listHeight = 10 * layoutSize - frameGap;
@@ -821,7 +787,7 @@ do	--12.0.5 Change
 			local padLeft = 20;
 			local padRight = 0;
 			local spacing = frameGap;
-			view:SetPadding(padV, padV, padLeft, padRight, spacing);	--top, bottom, left, right, spacing
+			view:SetPadding(padV, padV, padLeft, padRight, spacing);
 			view:SetElementStretchDisabled(true);
 
 			ScrollUtil.InitScrollBoxListWithScrollBar(f.OutfitList.ScrollBox, f.OutfitList.ScrollBar, view);
@@ -845,8 +811,7 @@ do	--12.0.5 Change
 	end
 end
 
-
-do  --Module Registry
+do
 	local function EnableModule(state)
 		if state and not EL.enabled then
 			EL.enabled = true;
@@ -876,4 +841,4 @@ do  --Module Registry
 			Def.MacroIcon = 135025;
 		end
 	end
-end
+end

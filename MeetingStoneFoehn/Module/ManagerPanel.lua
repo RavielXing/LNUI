@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 ManagerPanel = Addon:NewModule(CreateFrame('Frame'), 'ManagerPanel', 'AceEvent-3.0', 'AceBucket-3.0')
@@ -37,7 +36,6 @@ function ManagerPanel:OnInitialize()
 
     MainPanel:RegisterPanel(L['管理队伍'], self, 5, 70)
 
-    -- frames
     local FullBlocker = Addon:GetClass('Cover'):New(self) do
         FullBlocker:SetPoint('TOPLEFT', -3, 3)
         FullBlocker:SetPoint('BOTTOMRIGHT', 3, -3)

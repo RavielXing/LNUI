@@ -25,7 +25,6 @@ local function CreateCustomNicknamesFrame()
         newItem:Hide()
     end)
 
-    -- custom
     customCB = Cell.CreateCheckButton(customNicknamesFrame, L["Custom Nicknames"], function(checked, self)
         CellDB["nicknames"]["custom"] = checked
         Cell.Fire("UpdateNicknames", "custom", checked)
@@ -51,7 +50,6 @@ local function CreateCustomNicknamesFrame()
         CellTooltip:Hide()
     end)
 
-    -- list
     list = Cell.CreateFrame(nil, customNicknamesFrame)
     list:SetPoint("TOPLEFT", customCB, "BOTTOMLEFT", 0, -10)
     list:SetPoint("BOTTOMRIGHT", -10, 10)
@@ -60,7 +58,6 @@ local function CreateCustomNicknamesFrame()
     Cell.CreateMask(list, L["Disabled"])
     list.mask:Hide()
 
-    -- list new
     newItem = Cell.CreateFrame(nil, list)
     newItem:SetFrameLevel(list:GetFrameLevel() + 10)
     newItem:SetAllPoints(list)
@@ -157,7 +154,6 @@ local function CreateCustomNicknamesFrame()
     newItem.tip:SetText(L["Target a player to autofill the name"])
     newItem.tip:SetTextColor(0.7, 0.7, 0.7, 1)
 
-    -- list scroll
     Cell.CreateScrollFrame(list)
     list.scrollFrame:SetScrollStep(19)
 
@@ -177,9 +173,6 @@ local function CreateCustomNicknamesFrame()
     end)
 end
 
--------------------------------------------------
--- functions
--------------------------------------------------
 LoadList = function()
     list.scrollFrame:Reset()
 
@@ -192,71 +185,29 @@ LoadList = function()
         if not customs[i] then
             customs[i] = Cell.CreateButton(list.scrollFrame.content, "", "accent-hover", {20, 20})
 
-            -- playerName
             customs[i].playerName = customs[i]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
             customs[i].playerName:SetPoint("LEFT", 5, 0)
             customs[i].playerName:SetPoint("RIGHT", customs[i], "CENTER", -5, 0)
             customs[i].playerName:SetJustifyH("LEFT")
             customs[i].playerName:SetWordWrap(false)
 
-            -- separator1
             customs[i].separator1 = customs[i]:CreateTexture(nil, "ARTWORK")
             customs[i].separator1:SetPoint("TOP")
             customs[i].separator1:SetPoint("BOTTOM")
             customs[i].separator1:SetColorTexture(0, 0, 0, 1)
             P.Size(customs[i].separator1, 1, 1)
 
-            -- nickname
             customs[i].nickname = customs[i]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
             customs[i].nickname:SetPoint("LEFT", customs[i], "CENTER", 5, 0)
             customs[i].nickname:SetPoint("RIGHT", -5, 0)
             customs[i].nickname:SetJustifyH("LEFT")
             customs[i].nickname:SetWordWrap(false)
 
-            -- separator2
-            -- customs[i].separator2 = customs[i]:CreateTexture(nil, "ARTWORK")
-            -- customs[i].separator2:SetPoint("RIGHT", -17, 0)
-            -- customs[i].separator2:SetColorTexture(0, 0, 0, 1)
-            -- P.Size(customs[i].separator2, 1, 20)
-
-            -- del
-            -- customs[i].del = Cell.CreateButton(customs[i], "", "none", {18, 20}, true, true)
-            -- customs[i].del:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\delete", {16, 16}, {"CENTER", 0, 0})
-            -- customs[i].del:SetPoint("RIGHT")
-            -- customs[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
-            -- customs[i].del:SetScript("OnEnter", function()
-            --     customs[i]:GetScript("OnEnter")(customs[i])
-            --     customs[i].del.tex:SetVertexColor(1, 1, 1, 1)
-            -- end)
-            -- customs[i].del:SetScript("OnLeave",  function()
-            --     customs[i]:GetScript("OnLeave")(customs[i])
-            --     customs[i].del.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
-            -- end)
-
-            -- edit
-            -- customs[i].edit = Cell.CreateButton(customs[i], "", "none", {18, 20}, true, true)
-            -- customs[i].edit:SetPoint("RIGHT", customs[i].del, "LEFT", 1, 0)
-            -- customs[i].edit:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\info", {16, 16}, {"CENTER", 0, 0})
-            -- customs[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
-            -- customs[i].edit:SetScript("OnEnter", function()
-            --     customs[i]:GetScript("OnEnter")(customs[i])
-            --     customs[i].edit.tex:SetVertexColor(1, 1, 1, 1)
-            -- end)
-            -- customs[i].edit:SetScript("OnLeave",  function()
-            --     customs[i]:GetScript("OnLeave")(customs[i])
-            --     customs[i].edit.tex:SetVertexColor(0.6, 0.6, 0.6, 1)
-            -- end)
         end
 
         local playerName, nickname = strsplit(":", v, 2)
         customs[i].playerName:SetText(playerName)
         customs[i].nickname:SetText(nickname)
-
-        -- customs[i].del:SetScript("OnClick", function()
-        --     tremove(CellDB["nicknames"]["list"], i)
-        --     Cell.Fire("UpdateNicknames", "list-delete", playerName)
-        --     LoadList()
-        -- end)
 
         customs[i]:SetScript("OnClick", function(self, button)
             if IsShiftKeyDown() then

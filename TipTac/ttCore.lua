@@ -5,6 +5,16 @@ local LibDataBroker = LibStub:GetLibrary("LibDataBroker-1.1");
 local LibDBIcon = LibStub:GetLibrary("LibDBIcon-1.0");
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 local original_FormatNumber = LibFroznFunctions.FormatNumber
+local numberAbbrevOptions;
+
+-- 一万以下保持原样，一万到十万保留两位小数，十万及以上（含亿）保留一位小数
+-- 小数位按截断处理，和暴雪 AbbreviateNumbers 一致，不做四舍五入进位
+local function truncateByDivisor(value, divisor, decimals)
+	local factor = 10 ^ decimals;
+	local truncated = math.floor(math.abs(value) * factor / divisor) / factor;
+
+	return value < 0 and -truncated or truncated;
+end
 
 function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
     local realNumber = tonumber(number);
@@ -19,18 +29,25 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
                         [1] = {
                             breakpoint = BILLION_NUMBER,
                             abbreviation = LOCALE_zhCN and "亿" or "億",
-                            significandDivisor = BILLION_NUMBER / 100,
-                            fractionDivisor = 100,
+                            significandDivisor = BILLION_NUMBER / 10,
+                            fractionDivisor = 10,
                             abbreviationIsGlobal = false
                         },
                         [2] = {
+                            breakpoint = 100000,
+                            abbreviation = LOCALE_zhCN and "万" or "萬",
+                            significandDivisor = 1000,
+                            fractionDivisor = 10,
+                            abbreviationIsGlobal = false
+                        },
+                        [3] = {
                             breakpoint = 10000,
                             abbreviation = LOCALE_zhCN and "万" or "萬",
                             significandDivisor = 100,
                             fractionDivisor = 100,
                             abbreviationIsGlobal = false
                         },
-                        [3] = {
+                        [4] = {
                             breakpoint = 0.1,
                             abbreviation = "",
                             significandDivisor = 1,
@@ -47,11 +64,14 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
             local abbreviatedRealNumber, abbreviatedFormat;
 
             if (absRealNumber >= BILLION_NUMBER) then
-                abbreviatedFormat = LOCALE_zhCN and "0.1f亿" or "0.1f億";
-                abbreviatedRealNumber = realNumber / BILLION_NUMBER;
+                abbreviatedFormat = LOCALE_zhCN and "%.1f亿" or "%.1f億";
+                abbreviatedRealNumber = truncateByDivisor(realNumber, BILLION_NUMBER, 1);
+            elseif (absRealNumber >= 100000) then
+                abbreviatedFormat = LOCALE_zhCN and "%.1f万" or "%.1f萬";
+                abbreviatedRealNumber = truncateByDivisor(realNumber, 10000, 1);
             elseif (absRealNumber >= 10000) then
-                abbreviatedFormat = LOCALE_zhCN and "%.0f万" or "%.0f萬";
-                abbreviatedRealNumber = realNumber / 10000;
+                abbreviatedFormat = LOCALE_zhCN and "%.2f万" or "%.2f萬";
+                abbreviatedRealNumber = truncateByDivisor(realNumber, 10000, 2);
             else
                 abbreviatedFormat = "%.0f";
                 abbreviatedRealNumber = realNumber;

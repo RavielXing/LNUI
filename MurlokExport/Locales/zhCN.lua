@@ -1,9 +1,9 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("MurlokExport", "zhCN")
-
 if ( not L ) then
     return
 end
 
+-- Reviewed and completed by 枫聖御雷
 L["MURLOKEXPORT_CATEGORY_CONSUMABLES"] = "消耗品"
 L["MURLOKEXPORT_CATEGORY_EQUIPMENT"] = "装备"
 L["MURLOKEXPORT_CATEGORY_STATS"] = "属性"
@@ -53,4 +53,4 @@ L["MURLOKEXPORT_WHATSNEW_1_7_0"] = "消耗品：每个专精推荐的合剂、�
 L["MURLOKEXPORT_WHATSNEW_COPY"] = "复制"
 L["MURLOKEXPORT_WHATSNEW_COPY_HINT"] = "按 Ctrl+C 复制链接。"
 L["MURLOKEXPORT_WHATSNEW_GORLOC"] = "推荐数据来自独立的免费插件 Gorloc Consumables。从 CurseForge 安装后即可查看："
-L["MURLOKEXPORT_WHATSNEW_TITLE"] = "%s 版本更新内容"
+L["MURLOKEXPORT_WHATSNEW_TITLE"] = "%s 版本更新内容"

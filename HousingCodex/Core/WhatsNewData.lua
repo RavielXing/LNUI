@@ -1,11 +1,5 @@
---[[
-    Housing Codex - WhatsNewData.lua
-    Feature highlight data for What's New and Welcome popups
-]]
-
 local _, addon = ...
 
--- Version-specific feature highlights (newest first)
 addon.WhatsNewVersions = {
     {
         version = "1.5.0",
@@ -30,7 +24,6 @@ addon.WhatsNewVersions = {
     },
 }
 
--- Welcome screen feature highlights (shown to new users)
 addon.WelcomeFeatures = {
     {
         titleKey = "WELCOME_F1_TITLE",
@@ -56,4 +49,4 @@ addon.WelcomeFeatures = {
         titleKey = "WELCOME_F6_TITLE",
         descKey = "WELCOME_F6_DESC",
     },
-}
+}

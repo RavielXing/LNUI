@@ -17,11 +17,9 @@ local function AddToCurrencyTooltip(tooltip, currencyID)
 end
 
 local function InitializeSavedVariables()
-
   if BAGANATOR_DATA ~= nil and SYNDICATOR_DATA == nil then
     SYNDICATOR_DATA = BAGANATOR_DATA
   end
-
   if SYNDICATOR_DATA == nil then
     SYNDICATOR_DATA = {
       Version = 2,
@@ -29,13 +27,10 @@ local function InitializeSavedVariables()
       Guilds = {},
     }
   end
-
   SYNDICATOR_DATA.Warband = SYNDICATOR_DATA.Warband or { { bank = {}, money = 0 } }
-
   if SYNDICATOR_DATA.Warband.bank then
     SYNDICATOR_DATA.Warband = { { bank = SYNDICATOR_DATA.Warband.bank } }
   end
-
   SYNDICATOR_DATA.Warband[1].money = SYNDICATOR_DATA.Warband[1].money or 0
   SYNDICATOR_DATA.Warband[1].details = SYNDICATOR_DATA.Warband[1].details or {gold = true, inventory = true}
 
@@ -65,7 +60,6 @@ local function InitializeSavedVariables()
 end
 
 local currentCharacter
-
 local function InitCurrentCharacter()
   currentCharacter = addonTable.Utilities.GetCharacterFullName()
 
@@ -113,11 +107,17 @@ end
 
 local function SetupDataProcessing()
   addonTable.Utilities.CacheConnectedRealms()
+
   SetupCacheMixin(SyndicatorBagCacheMixin, "BagCache")
+
   SetupCacheMixin(SyndicatorMailCacheMixin, "MailCache")
+
   SetupCacheMixin(SyndicatorEquippedCacheMixin, "EquippedCache")
+
   SetupCacheMixin(SyndicatorCurrencyCacheMixin, "CurrencyCache")
+
   SetupCacheMixin(SyndicatorVoidCacheMixin, "VoidCache")
+
   SetupCacheMixin(SyndicatorGuildCacheMixin, "GuildCache")
 
   if addonTable.Constants.IsLegacyAH then
@@ -135,16 +135,15 @@ local function SetupItemSummaries()
 end
 
 local function SetupTooltips()
-
   if TooltipDataProcessor and C_TooltipInfo then
     local function ValidateTooltip(tooltip)
       return tooltip == GameTooltip or tooltip == GameTooltipTooltip or tooltip == ItemRefTooltip or tooltip == GarrisonShipyardMapMissionTooltipTooltip or (not tooltip:IsForbidden() and (tooltip:GetName() or ""):match("^NotGameTooltip"))
     end
 
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
-
       if ValidateTooltip(tooltip) and addonTable.ItemSummaries then
         local _, itemLink = TooltipUtil.GetDisplayedItem(tooltip)
+
         local info = tooltip.processingInfo
 
         if not info or info.excludeLines then
@@ -153,26 +152,23 @@ local function SetupTooltips()
 
         if info and info.getterName == "GetHyperlink" then
           local _, newItemLink = C_Item.GetItemInfo(info.getterArgs[1])
-
           if newItemLink ~= nil then
             itemLink = newItemLink
           end
+
         elseif info and info.getterName == "GetItemKey" then
           local itemID = info.getterArgs[1]
           local _, newItemLink = C_Item.GetItemInfo(itemID)
-
           if newItemLink ~= nil and itemID ~= C_Item.GetItemInfoInstant(itemLink) then
             itemLink = newItemLink
           end
         elseif info and info.getterName == "GetGuildBankItem" then
           local newItemLink = GetGuildBankItemLink(info.getterArgs[1], info.getterArgs[2])
-
           if newItemLink ~= nil then
             itemLink = newItemLink
           end
         elseif info and info.getterName == "GetMerchantItem" then
           local newItemLink = GetMerchantItemLink(info.getterArgs[1])
-
           if newItemLink ~= nil then
             itemLink = newItemLink
           end
@@ -183,12 +179,9 @@ local function SetupTooltips()
         end
       end
     end)
-
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Currency, function(tooltip)
-
       if ValidateTooltip(tooltip) and addonTable.ItemSummaries then
         local data = tooltip:GetPrimaryTooltipData()
-
         if AddCurrencyCheck() then
           AddToCurrencyTooltip(tooltip, data.id)
         end
@@ -198,54 +191,41 @@ local function SetupTooltips()
     local function SetItemTooltipHandler(tooltip)
       local ready = true
       tooltip:HookScript("OnTooltipSetItem", function()
-
         if not ready or not addonTable.ItemSummaries then
           return
         end
-
         local _, itemLink = tooltip:GetItem()
-
         if AddItemCheck() then
           AddToItemTooltip(tooltip, addonTable.ItemSummaries, itemLink)
         end
-
         ready = false
       end)
-
       tooltip:HookScript("OnTooltipCleared", function()
         ready = true
       end)
     end
-
     SetItemTooltipHandler(GameTooltip)
     SetItemTooltipHandler(ItemRefTooltip)
-
     local function CurrencyTooltipHandler(tooltip, index)
       local link = C_CurrencyInfo.GetCurrencyListLink(index)
-
       if link ~= nil then
         local currencyID = tonumber((link:match("|Hcurrency:(%d+)")))
-
         if currencyID ~= nil and AddCurrencyCheck() then
           AddToCurrencyTooltip(tooltip, currencyID)
         end
       end
     end
-
     hooksecurefunc(GameTooltip, "SetCurrencyToken", CurrencyTooltipHandler)
     hooksecurefunc(ItemRefTooltip, "SetCurrencyToken", CurrencyTooltipHandler)
-
     if GameTooltip.SetCurrencyByID then
       hooksecurefunc(GameTooltip, "SetCurrencyByID", AddToCurrencyTooltip)
     end
-
     if ItemRefTooltip.SetCurrencyByID then
       hooksecurefunc(ItemRefTooltip, "SetCurrencyByID", AddToCurrencyTooltip)
     end
 
     if GameTooltip.SetCraftItem then
       hooksecurefunc(GameTooltip, "SetCraftItem", function(_, recipeIndex, reagentIndex)
-
         if AddItemCheck() then
           AddToItemTooltip(GameTooltip, addonTable.ItemSummaries, GetCraftReagentItemLink(recipeIndex, reagentIndex))
         end
@@ -255,29 +235,25 @@ local function SetupTooltips()
 
   if BattlePetToolTip_Show then
     local function PetTooltipShow(tooltip, speciesID, level, breedQuality, maxHealth, power, speed)
-
       if not AddItemCheck() or not addonTable.ItemSummaries then
         return
       end
 
       local name = C_PetJournal.GetPetInfoBySpeciesID(speciesID)
       local itemString = "battlepet"
-
       for _, part in ipairs({speciesID, level, breedQuality, maxHealth, power, speed}) do
         itemString = itemString .. ":" .. part
       end
 
       local quality = ITEM_QUALITY_COLORS[breedQuality].color
       local itemLink = quality:WrapTextInColorCode("|H" .. itemString .. "|h[" .. name .. "]|h")
+
       AddToItemTooltip(tooltip, addonTable.ItemSummaries, itemLink)
     end
-
     hooksecurefunc("BattlePetToolTip_Show", function(...)
       PetTooltipShow(BattlePetTooltip, ...)
     end)
-
     hooksecurefunc("FloatingBattlePet_Toggle", function(...)
-
       if FloatingBattlePetTooltip:IsShown() then
         PetTooltipShow(FloatingBattlePetTooltip, ...)
       end
@@ -287,6 +263,7 @@ end
 
 function addonTable.Tracking.Initialize()
   local frame = CreateFrame("Frame")
+
   frame:RegisterEvent("PLAYER_LOGIN")
   frame:SetScript("OnEvent", function()
     frame:UnregisterEvent("PLAYER_LOGIN")
@@ -294,12 +271,12 @@ function addonTable.Tracking.Initialize()
     InitCurrentCharacter()
     SetupDataProcessing()
     SetupItemSummaries()
+
     addonTable.CallbackRegistry:TriggerEvent("Ready")
     addonTable.Tracking.isReady = true
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("CharacterDeleted", function(_, name)
-
     if name == currentCharacter then
       InitCurrentCharacter()
     end

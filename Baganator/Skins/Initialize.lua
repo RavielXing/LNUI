@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.Skins.availableSkins = {}
@@ -108,4 +107,4 @@ function addonTable.Skins.RegisterSkin(label, key, initializer, skinner, constan
   }
 end
 
-Baganator.Skins = { AddFrame = addonTable.Skins.AddFrame }
+Baganator.Skins = { AddFrame = addonTable.Skins.AddFrame }

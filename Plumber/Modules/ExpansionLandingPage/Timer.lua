@@ -3,13 +3,11 @@ local API = addon.API;
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 
-
 local format = string.format;
 local SecondsToTime = API.SecondsToTime;
 local SecondsToClock = API.SecondsToClock;
 
-
-do  --TimerFrame
+do
 	local TimerFrameMixin = {};
 
 	function TimerFrameMixin:SetTimeGetter(getterFunc)
@@ -25,7 +23,7 @@ do  --TimerFrame
 	end
 
 	function TimerFrameMixin:SetShownThreshold(thresholdSeconds)
-		--Show frame if seconds < threshold (countdown mode)
+
 		self.thresholdSeconds = thresholdSeconds;
 	end
 
@@ -86,30 +84,28 @@ do  --TimerFrame
 		end
 	end
 
-
 	local DisplayTimeMethods = {};
 	do
 		function DisplayTimeMethods.SimpleText(self)
-			--1 hours, 2 mins, 8 seconds
+
 			self.Text:SetText(self:WrapTextInColor(SecondsToTime(self.seconds, true, true)));
 		end
 
 		function DisplayTimeMethods.SimpleClock(self)
-			--1:02:08
+
 			self.Text:SetText(self:WrapTextInColor(SecondsToClock(self.seconds)));
 		end
 
 		function DisplayTimeMethods.FormattedText(self)
-			--Label: 1 hours, 2 mins, 8 seconds
+
 			self.Text:SetText(format(self.timeTextFormat, self:WrapTextInColor(SecondsToTime(self.seconds, true, true))));
 		end
 
 		function DisplayTimeMethods.FormattedClock(self)
-			--Label: 1:02:08
+
 			self.Text:SetText(format(self.timeTextFormat, self:WrapTextInColor(SecondsToClock(self.seconds))));
 		end
 	end
-
 
 	function TimerFrameMixin:SetDisplayStyle(style)
 		local method = style and DisplayTimeMethods[style] or DisplayTimeMethods.SimpleClock;
@@ -130,7 +126,7 @@ do  --TimerFrame
 	end
 
 	function TimerFrameMixin:DisplayTime()
-		--Override
+
 	end
 
 	function TimerFrameMixin:OnShow()
@@ -197,4 +193,4 @@ do  --TimerFrame
 
 		return f
 	end
-end
+end

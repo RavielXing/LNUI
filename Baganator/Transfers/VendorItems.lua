@@ -1,11 +1,8 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
--- Used to delay vendoring the next set of items until they'll probably succeed
 local waitingOnMoney = 0
 local lastTime = 0
--- Persist Shift down status across successive vendoring for the same set of
--- items
+
 local shiftLock = false
 local shiftTime = 0
 
@@ -16,6 +13,9 @@ function addonTable.Transfers.VendorItems(toSell)
   elseif GetTimePreciseSec() - shiftTime >= 1 then
     shiftLock = false
   end
+
+  local lockedManually = addonTable.LockItemsManager.slots
+  toSell = tFilter(toSell, function(a) return not lockedManually[a.bagID] or not lockedManually[a.bagID][a.slotID] end, true)
 
   local sold = 0
   local breakIndex

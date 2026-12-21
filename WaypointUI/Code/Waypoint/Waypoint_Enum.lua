@@ -37,4 +37,3 @@ Waypoint_Enum.WaypointSystemType = {
     Waypoint = 2,
     Pinpoint = 3
 }
-

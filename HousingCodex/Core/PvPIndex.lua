@@ -1,15 +1,7 @@
---[[
-    Housing Codex - PvPIndex.lua
-    PvP-to-decor index building. Aggregates PvP items from existing
-    AchievementData, VendorData, and DropData into a unified hierarchy.
-    No data duplication — scans existing sources at runtime.
-]]
-
 local _, addon = ...
 local L = addon.L
 local PVP_ACHIEVEMENT_CATEGORY_ID = addon.CONSTANTS.PVP_ACHIEVEMENT_CATEGORY_ID
 
--- PvP source category display info
 local PVP_SOURCE_CATEGORY_INFO = {
     ["achievements"] = {
         icon = "Interface\\Icons\\Achievement_General",
@@ -28,24 +20,15 @@ local PVP_SOURCE_CATEGORY_INFO = {
     },
 }
 
--- PvP vendor NPC IDs (manually curated)
--- Brawler's Guild vendors (Symmes/Dershway/Paul North) are NOT PvP — they sell Brawl'gar renown rewards
--- (see RenownData.lua:518-540). Keep this list for rated PvP / Honor vendors only.
 local PVP_VENDOR_NPC_IDS = {
-    [254603] = true,  -- Riica (Stormwind, Honor)
-    [254606] = true,  -- Joruh (Orgrimmar, Honor / Mark of Honor)
-    [219217] = true,  -- Velerd (Dornogal, Honor)
-    [13217]  = true,  -- Thanthaldis Snowgleam (Hillsbrad, Stormpike AV faction)
+    [254603] = true,
+    [254606] = true,
+    [219217] = true,
+    [13217]  = true,
 }
 
--- Drop source keywords that identify PvP drops.
--- Intentionally empty: previous entries (Voidscar Arena, Stormarion) classified PvE
--- content as PvP — Voidscar Arena is a Midnight dungeon; Stormarion Assault is a
--- cooperative world event / Tower Defense in Voidstorm. Add only rated-PvP,
--- battleground, or arena source-name substrings here.
 local PVP_DROP_KEYWORDS = {}
 
--- Runtime data structures
 addon.pvpHierarchy = {}
 addon.pvpIndexBuilt = false
 addon.pvpCategoryProgressCache = {}
@@ -64,8 +47,6 @@ local function SortBySourceName(a, b)
     return (a.npcId or a.achievementID or a.sourceKey) < (b.npcId or b.achievementID or b.sourceKey)
 end
 
--- Resolve once before sorting. A name arriving during table.sort must not
--- change the comparison order, or the raw source key used for selection.
 function addon:RefreshPvPVendorNames()
     local vendors = self.pvpHierarchy.vendors
     if not vendors then return false, false end
@@ -110,7 +91,6 @@ function addon:BuildPvPIndex()
 
     local sourceCount, decorCount = 0, 0
 
-    -- 1. Scan AchievementSourceData for PvP category achievements
     local achievementSources = {}
     for achievementId, achievementData in pairs(self.AchievementSourceData) do
         local wowCategoryId = self:GetWoWAchievementCategory(achievementId)
@@ -134,9 +114,8 @@ function addon:BuildPvPIndex()
         self.pvpHierarchy["achievements"] = { sources = achievementSources }
     end
 
-    -- 2. Scan VendorSourceData for PvP vendor NPC IDs
     local vendorSources = {}
-    local vendorSeen = {}  -- Deduplicate by npcId (vendors appear in multiple zones)
+    local vendorSeen = {}
 
     if self.VendorSourceData then
         for _, zones in pairs(self.VendorSourceData) do
@@ -166,7 +145,6 @@ function addon:BuildPvPIndex()
         self:RefreshPvPVendorNames()
     end
 
-    -- 3. Scan DropSourceData["encounter"] and ["drop"] for PvP drop keywords
     local dropSources = {}
 
     for _, dropCategory in ipairs({"encounter", "drop"}) do
@@ -268,10 +246,6 @@ function addon:GetPvPSourceCount()
     return count
 end
 
---------------------------------------------------------------------------------
--- Event Handlers
---------------------------------------------------------------------------------
-
 addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
     wipe(addon.pvpCategoryProgressCache)
-end)
+end)

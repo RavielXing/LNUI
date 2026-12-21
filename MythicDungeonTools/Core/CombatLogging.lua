@@ -92,7 +92,7 @@ end
 
 function MDT:CombatLogging_ShouldLogInstance()
   local contentType = self:CombatLogging_GetCurrentInstanceContentType()
-  -- Capture the opening combatant info before the keystone changes the difficulty.
+
   if contentType == contentTypes.MYTHIC_DUNGEON and self:CombatLogging_IsContentEnabled(contentTypes.MYTHIC_PLUS) then
     return true
   end
@@ -146,7 +146,7 @@ hooksecurefunc("LoggingCombat", function(state)
   local message = state and MDT.L["combatLoggingRequestedOn"] or MDT.L["combatLoggingRequestedOff"]
   print("|cffffd100MDT:|r "..message:format(caller))
   if state or LoggingCombat() then return end
-  -- Archon's stop hook restarts unconditionally, even if an earlier hook already did.
+
   if C_AddOns.IsAddOnLoaded("!ArchonLogger") then
     C_Timer.After(0, restoreCombatLog)
   else
@@ -159,4 +159,4 @@ eventFrame:SetScript("OnEvent", scheduleInstanceCheck)
 if getSettings().enabled then MDT:CombatLogging_SetEnabled(true) end
 
 MDT:ExportAPI("CombatLogging_SetEnabled")
-MDT:ExportAPI("CombatLogging_SetContentEnabled")
+MDT:ExportAPI("CombatLogging_SetContentEnabled")

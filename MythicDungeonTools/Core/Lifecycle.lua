@@ -69,7 +69,7 @@ end)
 
 local last = 0
 function MDT.GROUP_ROSTER_UPDATE()
-  --check not more than once per second (blizzard event spam)
+
   local now = GetTime()
   if last < now - 1 then
     if not MDT.main_frame then return end
@@ -85,7 +85,6 @@ function MDT:StartMainFrameInitialization()
   MDT:RegisterErrorHandledFunctions()
   MDT:CheckSeenDungeonLists()
 
-  -- request spell info for all teleports, so icons are instantly working
   for _, mapInfo in pairs(MDT.mapInfo) do
     if mapInfo.teleportId then
       C_Spell.RequestLoadSpellData(mapInfo.teleportId)
@@ -93,4 +92,4 @@ function MDT:StartMainFrameInitialization()
   end
 
   MDT:InitializeMainFrame()
-end
+end

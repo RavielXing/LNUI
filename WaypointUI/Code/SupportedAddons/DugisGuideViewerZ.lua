@@ -8,7 +8,6 @@ local function IsModuleEnabled() return Config.DBGlobal:GetVariable("DugisSuppor
 
 local DugisWaypointInfo = { name = nil, mapID = nil, x = nil, y = nil }
 
-
 local function HandleAccept()
     SupportedAddons_DugisGuideViewerZ.PlaceWaypointAtSession()
 end
@@ -28,7 +27,6 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 
 function SupportedAddons_DugisGuideViewerZ.PlaceWaypointAtSession()
     MapPin.NewUserNavigation({

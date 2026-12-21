@@ -4,10 +4,7 @@ local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 local GetSwatchMarkup = addon.Housing.GetSwatchMarkup;
 local GetDyesByPigmentItemID = addon.Housing.GetDyesByPigmentItemID;
 
-
 local ItemSubModule = {};
-
-
 
 local function ProcessItemTooltip(tooltip, itemID, itemLink)
 	local dyes = GetDyesByPigmentItemID(itemID);
@@ -23,11 +20,11 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink)
 				if i % 5 == 1 then
 					tooltip:AddLine(" ");
 				end
-				--tooltip:AddLine(lineText, 1, 0.82, 0);
+
 				if numOwned > 0 then
 					r, g, b = 1, 1, 1;
 				else
-					r, g, b = 0.4, 0.4, 0.4;    --Darker than 0.5. Showing zeros as line guide
+					r, g, b = 0.4, 0.4, 0.4;
 				end
 				tooltip:AddDoubleLine(lineText, numOwned, 1, 0.82, 0, r, g, b);
 			end
@@ -40,14 +37,12 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink)
 			ItemSubModule.altModeState = 0;
 		end
 
-
 		return true
 	end
 	return false
 end
 
-
-do  --ItemSubModule
+do
 	ItemSubModule.hasAltMode = true;
 
 	function ItemSubModule:ProcessData(tooltip, itemID)
@@ -71,7 +66,6 @@ do  --ItemSubModule
 		return self.enabled == true
 	end
 end
-
 
 do
 	local function EnableModule(state)

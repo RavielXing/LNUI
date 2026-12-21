@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local SetSV, GetSV = addonTable.Utilities.SetSV, addonTable.Utilities.GetSV
@@ -444,7 +443,7 @@ local TabSetups = {
   {callback = SetupGeneral, name = addonTable.Locales.GENERAL},
   {callback = SetupDesigner, name = addonTable.Locales.DESIGNER},
   {callback = SetupBehaviour, name = addonTable.Locales.BEHAVIOUR},
-  --{callback = addonTable.CustomiseDialog.GetSounds, name = addonTable.Locales.SOUNDS},
+
   {callback = SetupFont, name = addonTable.Locales.FONT},
 }
 

@@ -53,7 +53,6 @@ function Stagger:Update(frame)
 
 	frame.staggerBar:SetValue(stagger)
 
-	-- Either value can come back secret (War Mode for one), the color then keeps its last state
 	local maxHealth = frame.staggerBar.maxHealth
 	if( issecretvalue(stagger) or issecretvalue(maxHealth) ) then return end
 
@@ -63,4 +62,4 @@ function Stagger:Update(frame)
 		local c = ShadowUF.db.profile.powerColors[state]
 		frame:SetBarColor("staggerBar", c.r, c.g, c.b)
 	end
-end
+end

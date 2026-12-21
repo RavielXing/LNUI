@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local offsetSize = addonTable.Constants.nativeSize - 4
@@ -59,7 +58,7 @@ function addonTable.Display.GroupMixin:ApplySize(width, height)
       for index, w in ipairs(self.children) do
         if w.ApplySize then
           local bonus = 0
-          -- Spread the extra out
+
           if stepsLeft < 0 then
             bonus = math.max(stepsLeft, bonusStep)
             stepsLeft = math.min(0, stepsLeft - bonusStep)
@@ -101,7 +100,7 @@ function addonTable.Display.GroupMixin:ApplySize(width, height)
       for index, w in ipairs(self.children) do
         if w.ApplySize then
           local bonus = 0
-          -- Spread the extra out
+
           if stepsLeft < 0 then
             bonus = math.max(stepsLeft, bonusStep)
             stepsLeft = math.min(0, stepsLeft + bonusStep)

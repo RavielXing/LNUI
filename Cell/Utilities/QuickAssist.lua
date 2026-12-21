@@ -14,7 +14,6 @@ local UnitGUID = UnitGUID
 local GetAuraSlots = C_UnitAuras.GetAuraSlots
 local GetAuraDataBySlot = C_UnitAuras.GetAuraDataBySlot
 
---! AI followers, wrong value returned by UnitClassBase
 local UnitClassBase = function(unit)
     return select(2, UnitClass(unit))
 end
@@ -29,9 +28,6 @@ local offensiveBuffs, offensiveCasts = {}, {}
 local offensivesEnabled, offensiveIconGlowType, offensiveIconGlowColor, buffsGlowType
 local tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY
 
--- ----------------------------------------------------------------------- --
---                            quick assist frame                           --
--- ----------------------------------------------------------------------- --
 local quickAssistFrame = CreateFrame("Frame", "CellQuickAssistFrame", Cell.frames.mainFrame, "SecureFrameTemplate")
 Cell.frames.quickAssistFrame = quickAssistFrame
 
@@ -45,7 +41,6 @@ hoverFrame:SetPoint("TOP", anchorFrame, 0, 1)
 hoverFrame:SetPoint("BOTTOM", anchorFrame, 0, -1)
 hoverFrame:SetPoint("LEFT", anchorFrame, -1, 0)
 hoverFrame:SetPoint("RIGHT", anchorFrame, 1, 0)
--- Cell.StylizeFrame(hoverFrame, {1,0,0,0.3}, {0,0,0,0})
 
 A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
 
@@ -112,37 +107,11 @@ local function UpdateAnchor()
     end
 end
 
--- ----------------------------------------------------------------------- --
---                           apply click-castings                          --
--- ----------------------------------------------------------------------- --
--- local function ClearClickCastings(b)
---     for i = 1, 5 do
---         b:SetAttribute("type"..i, nil)
---     end
--- end
-
--- local function ApplyClickCastings(b)
---     for i, t in pairs(spellTable["mine"]["clickCastings"]) do
---         if t[1] == 0 then
---             b:SetAttribute("type"..i, "target")
---         elseif t[1] ~= -1 then
---             local spellName = F.GetSpellInfo(t[1])
-
---             b:SetAttribute("type"..i, "macro")
---             b:SetAttribute("macrotext"..i, "/cast [@mouseover] "..spellName)
---         end
---     end
--- end
-
--------------------------------------------------
--- aura tables
--------------------------------------------------
 local function InitAuraTables(self)
-    -- vars
+
     self._casts = {}
     self._timers = {}
 
-    -- for icon animation only
     self._buffs_cache = {}
     self._buffs_count_cache = {}
 end
@@ -154,18 +123,15 @@ local function ResetAuraTables(self)
     wipe(self._buffs_count_cache)
 end
 
--------------------------------------------------
--- ForEachAura
--------------------------------------------------
 local function ForEachAuraHelper(button, func, continuationToken, ...)
-    -- continuationToken is the first return value of UnitAuraSlots()
+
     local n = select('#', ...)
     for i = 1, n do
         local slot = select(i, ...)
         local auraInfo = GetAuraDataBySlot(button.unit, slot)
         local done = func(button, auraInfo, i)
         if done then
-            -- if func returns true then no further slots are needed, so don't return continuationToken
+
             return nil
         end
     end
@@ -175,27 +141,17 @@ local function ForEachAura(button, filter, func)
     ForEachAuraHelper(button, func, GetAuraSlots(button.unit, filter))
 end
 
--- ----------------------------------------------------------------------- --
---                                functions                                --
--- ----------------------------------------------------------------------- --
 local function HandleBuff(self, auraInfo)
     local auraInstanceID = auraInfo.auraInstanceID
     local name = auraInfo.name
     local icon = auraInfo.icon
     local count = auraInfo.applications
-    -- local debuffType = auraInfo.isHarmful and auraInfo.dispelName
+
     local expirationTime = auraInfo.expirationTime or 0
     local duration = auraInfo.duration
     local source = auraInfo.sourceUnit
     local spellId = auraInfo.spellId
-    -- local attribute = auraInfo.points[1] -- UnitAura:arg16
 
-    -- 12.1: nothing below survives a secret aura -- every branch either does arithmetic on the
-    -- temporal fields, compares source, looks name/spellId up in a table, or keys the caches by
-    -- auraInstanceID, and all of those are immediate Lua errors on a secret. The global
-    -- ShouldAurasBeSecret bail in QuickAssist_UpdateAuras does NOT cover this: outside
-    -- restricted content the global state is clear while individual auras still come back
-    -- secret. Skip the aura instead.
     if Cell.isMidnight and (
         not F.IsValueNonSecret(auraInstanceID)
         or not F.IsValueNonSecret(name)
@@ -251,10 +207,6 @@ local function QuickAssist_UpdateAuras(self, updateInfo)
 
     local buffsChanged
 
-    -- 12.1: secret UNIT_AURA payload can neither be diffed nor rescanned via GetAuraSlots.
-    -- The CanDiffAuraPayload guard only covers INCREMENTAL updates; a FULL update
-    -- (updateInfo == nil) reaches ForEachAura -> GetAuraSlots below, which Lua-errors while
-    -- auras are secret. Bail on the secret state so both paths keep the last known state.
     if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then return end
 
     if updateInfo ~= nil and not F.CanDiffAuraPayload(updateInfo) then return end
@@ -272,7 +224,7 @@ local function QuickAssist_UpdateAuras(self, updateInfo)
 
         if updateInfo.updatedAuraInstanceIDs then
             for _, auraInstanceID in pairs(updateInfo.updatedAuraInstanceIDs) do
-                -- 12.1: a secret ID cannot index the cache at all, not even to test membership
+
                 if F.IsValueNonSecret(auraInstanceID) and self._buffs_cache[auraInstanceID] then
                     buffsChanged = true
                 end
@@ -282,7 +234,7 @@ local function QuickAssist_UpdateAuras(self, updateInfo)
         if updateInfo.removedAuraInstanceIDs then
             for _, auraInstanceID in pairs(updateInfo.removedAuraInstanceIDs) do
                 if not F.IsValueNonSecret(auraInstanceID) then
-                    -- skip
+
                 elseif self._buffs_cache[auraInstanceID] then
                     self._buffs_cache[auraInstanceID] = nil
                     self._buffs_count_cache[auraInstanceID] = nil
@@ -303,24 +255,20 @@ local function QuickAssist_UpdateAuras(self, updateInfo)
 
         self.offensiveGlow:Hide()
 
-        -- update myBuffs_icon and offensiveBuffs
         ForEachAura(self, "HELPFUL", HandleBuff)
         self.buffIcons:UpdateSize(self._buffIconsFound)
         self.buffBars:UpdateSize(self._buffBarsFound)
 
-        -- update offensiveCasts
         if offensivesEnabled then
             for spellId, start in pairs(self._casts) do
                 local duration = offensiveCasts[spellId][1]
-                -- if start + duration <= GetTime() then
-                --     self._casts[spellId] = nil
-                -- else
+
                     if self._offensivesFound < 5 then
                         self._offensivesFound = self._offensivesFound + 1
                         self.offensiveIcons[self._offensivesFound]:SetCooldown(start, duration, nil, offensiveCasts[spellId][2], 0, false, offensiveIconGlowColor, offensiveIconGlowType)
                         self.offensiveGlow:SetCooldown(start, duration)
                     end
-                -- end
+
             end
         end
         self.offensiveIcons:UpdateSize(self._offensivesFound)
@@ -329,7 +277,7 @@ end
 
 local function QuickAssist_UpdateCasts(self, spellId)
     if not self.unit then return end
-    -- Midnight 12.0.0+: spellId from UNIT_SPELLCAST_SUCCEEDED is secret during restricted contexts
+
     if not F.IsValueNonSecret(spellId) then return end
     if not offensiveCasts[spellId] then return end
 
@@ -338,7 +286,7 @@ local function QuickAssist_UpdateCasts(self, spellId)
 
     if self._timers[spellId] then self._timers[spellId]:Cancel() end
     self._timers[spellId] = C_Timer.NewTimer(offensiveCasts[spellId][1], function()
-        -- print("TIMER:QuickAssist_UpdateAuras", spellId)
+
         self._timers[spellId] = nil
         self._casts[spellId] = nil
         QuickAssist_UpdateAuras(self)
@@ -358,7 +306,7 @@ end
 local function QuickAssist_UpdateNameColor(self)
     if not self.unit then return end
 
-    self.class = UnitClassBase(self.unit) --! update class or it may be nil
+    self.class = UnitClassBase(self.unit)
 
     if not styleTable then
         self.nameText:SetTextColor(1, 1, 1)
@@ -383,7 +331,6 @@ local function GetHealthColor(r, g, b)
 
     local hpR, hpG, hpB, lossR, lossG, lossB
 
-    -- hp
     if styleTable["hpColor"][1] == "class_color" then
         hpR, hpG, hpB = r, g, b
     elseif styleTable["hpColor"][1] == "class_color_dark" then
@@ -394,7 +341,6 @@ local function GetHealthColor(r, g, b)
         hpB = styleTable["hpColor"][2][3]
     end
 
-    -- bg
     if styleTable["lossColor"][1] == "class_color" then
         lossR, lossG, lossB = r, g, b
     elseif styleTable["lossColor"][1] == "class_color_dark" then
@@ -405,7 +351,6 @@ local function GetHealthColor(r, g, b)
         lossB = styleTable["lossColor"][2][3]
     end
 
-    -- alpha
     hpA =  styleTable["hpColor"][1] == "custom" and styleTable["hpColor"][2][4] or 1
     lossA =  styleTable["lossColor"][1] == "custom" and styleTable["lossColor"][2][4] or 1
 
@@ -415,7 +360,7 @@ end
 local function QuickAssist_UpdateHealthColor(self)
     if not self.unit then return end
 
-    self.class = UnitClassBase(self.unit) --! update class or it may be nil
+    self.class = UnitClassBase(self.unit)
 
     local hpR, hpG, hpB
     local lossR, lossG, lossB
@@ -434,14 +379,13 @@ end
 
 local function QuickAssist_UpdateHealthMax(self)
     if not self.unit then return end
-    -- StatusBar:SetMinMaxValues accepts secret-wrapped values on Midnight (see UnitButton.lua:2398).
+
     self.healthBar:SetMinMaxValues(0, UnitHealthMax(self.unit))
 end
 
 local function QuickAssist_UpdateHealth(self)
     if not self.unit then return end
 
-    -- StatusBar:SetValue accepts secret-wrapped values on Midnight.
     self.healthBar:SetValue(UnitHealth(self.unit))
 
     if UnitIsDeadOrGhost(self.unit) then
@@ -461,22 +405,12 @@ local function QuickAssist_UpdateTarget(self)
     end
 end
 
--- ONE range path, whether the answer came from UNIT_IN_RANGE_UPDATE or from the sweep.
---
--- There used to be two: an event version that faded on EVERY call (no edge check, so it
--- re-ran the animation whenever the event repeated) and a tick version that only acted on a
--- change. The event version was also unreachable -- its registration was commented out --
--- which is why the sweep was carrying the whole feature.
---
--- ⚠ The event only exists for GROUP members, and upstream's "FIXME: BLIZZARD, IT'S BUGGY!"
--- sat right here, so the sweep stays as the correction net. It just runs at half the rate now.
 local IsInRange = F.IsInRange
 local function QuickAssist_UpdateInRange(self, ir)
     if not self.unit then return end
 
     local inRange
-    -- secret test FIRST, then the nil test: `ir ~= nil` is still a comparison and the payload
-    -- can arrive secret for an identity-restricted teammate
+
     if F.IsValueNonSecret(ir) and ir ~= nil then
         local visible = UnitIsVisible(self.unit)
         if F.IsValueNonSecret(visible) and not visible then
@@ -514,11 +448,6 @@ local function QuickAssist_UpdateAll(self)
     QuickAssist_UpdateAuras(self)
 end
 
--- Everything QuickAssist_OnEvent handles inside its `self.unit == unit` branch, so the
--- engine can filter in C instead of waking every button for every unit in the world.
--- UNIT_SPELLCAST_SUCCEEDED is the one that really hurt: with plain RegisterEvent it fires for
--- EVERY cast by EVERY unit in range, into every QuickAssist button.
--- (No displayedUnit here -- QuickAssist has no vehicle handling, so one token is the whole story.)
 local QA_SCOPED_EVENTS = {
     "UNIT_HEALTH", "UNIT_MAXHEALTH",
     "UNIT_AURA", "UNIT_SPELLCAST_SUCCEEDED",
@@ -526,8 +455,6 @@ local QA_SCOPED_EVENTS = {
     "UNIT_IN_RANGE_UPDATE",
 }
 
--- ⚠ Gated on _eventsRegistered: the secure header assigns units to HIDDEN buttons too, and
--- registering there would resurrect events OnHide had just torn down.
 local function QuickAssist_RegisterScopedEvents(self)
     if not self._eventsRegistered then return end
     if type(self.unit) ~= "string" then return end
@@ -541,7 +468,6 @@ local function QuickAssist_RegisterEvents(self)
     self:RegisterEvent("GROUP_ROSTER_UPDATE")
     self:RegisterEvent("PLAYER_TARGET_CHANGED")
 
-    -- the unit-filtered ones, pointed at this button's token
     QuickAssist_RegisterScopedEvents(self)
 
     if quickAssistReady then
@@ -591,18 +517,17 @@ local function QuickAssist_OnEvent(self, event, unit, arg, arg2)
     end
 end
 
--- Shared tick driver membership; defined with the driver, below QuickAssist_OnTick.
 local QuickAssist_StartTicking, QuickAssist_StopTicking
 
 local function QuickAssist_OnShow(self)
-    -- print(GetTime(), "OnShow", self:GetName())
-    self._updateRequired = nil -- prevent QuickAssist_UpdateAll twice. when convert party <-> raid, GROUP_ROSTER_UPDATE fired.
+
+    self._updateRequired = nil
     QuickAssist_RegisterEvents(self)
     QuickAssist_StartTicking(self)
 end
 
 local function QuickAssist_OnHide(self)
-    -- print(GetTime(), "OnHide", self:GetName())
+
     QuickAssist_UnregisterEvents(self)
     QuickAssist_StopTicking(self)
     ResetAuraTables(self)
@@ -619,9 +544,9 @@ local function QuickAssist_OnLeave(self)
 end
 
 local function QuickAssist_OnTick(self)
-    -- print(GetTime(), "OnTick", self._updateRequired, self:GetAttribute("refreshOnUpdate"), self:GetName())
+
     local e = (self.__tickCount or 0) + 1
-    if e >= 2 then -- every 0.5 second
+    if e >= 2 then
         e = 0
 
         if self.unit then
@@ -635,8 +560,6 @@ local function QuickAssist_OnTick(self)
 
     self.__tickCount = e
 
-    -- Range SWEEP, every other tick (0.5s): group members are already event-driven, this is
-    -- the correction net. See QuickAssist_UpdateInRange.
     if e == 0 then
         QuickAssist_UpdateInRange(self)
     end
@@ -647,14 +570,6 @@ local function QuickAssist_OnTick(self)
     end
 end
 
--- One shared 0.25s ticker for every shown button, instead of an OnUpdate on each of them --
--- the same change as the raid frames' shared tick driver, and for the same reason: the old
--- shape paid a Lua call per button per FRAME just to accumulate elapsed, while the body it
--- gated only ever ran four times a second. Membership rides OnShow/OnHide; the ticker cancels
--- itself when the last button leaves, so a hidden QuickAssist costs nothing.
---
--- ⚠ Each button under pcall: a shared loop has none of the per-button failure isolation an
--- individual OnUpdate gave away for free.
 local qaTicking = {}
 local qaTicker
 
@@ -692,8 +607,7 @@ local function QuickAssist_OnAttributeChanged(self, name, value)
     if name == "unit" then
         if self.unit ~= value then
             self.unit = value
-            -- every scoped registration is still pointed at the PREVIOUS occupant; no-op
-            -- while hidden, OnShow registers from scratch
+
             QuickAssist_RegisterScopedEvents(self)
             ResetAuraTables(self)
         end
@@ -704,34 +618,23 @@ local function QuickAssist_OnAttributeChanged(self, name, value)
     end
 end
 
--- ----------------------------------------------------------------------- --
---                                  OnLoad                                 --
--- ----------------------------------------------------------------------- --
 function CellQuickAssist_OnLoad(button)
     InitAuraTables(button)
 
-    -- ping system
     Mixin(button, PingableType_UnitFrameMixin)
     button:SetAttribute("ping-receiver", true)
-    -- fix from MiliUI: no GetTargetPingGUID override. It is the 10.1 interface nobody calls
-    -- any more, and addon Lua anywhere in the ping path is what 12.1 punishes -- a secret
-    -- GUID handed through it becomes inaccessible to PingManager (hard error, stuck
-    -- listener). The mixin resolves the target from the "unit" attribute on its own.
 
-    -- healthBar
     local healthBar = CreateFrame("StatusBar", nil, button)
     button.healthBar = healthBar
 
     healthBar:SetStatusBarTexture(Cell.vars.texture)
     healthBar:SetFrameLevel(button:GetFrameLevel()+1)
 
-    -- heathLoss
     local healthLoss = healthBar:CreateTexture(nil, "ARTWORK", nil , -7)
     button.healthLoss = healthLoss
     healthLoss:SetPoint("TOPLEFT", healthBar:GetStatusBarTexture(), "TOPRIGHT")
     healthLoss:SetPoint("BOTTOMRIGHT")
 
-    -- dead texture
     local deadTex = healthBar:CreateTexture(nil, "OVERLAY")
     button.deadTex = deadTex
     deadTex:SetAllPoints(healthBar)
@@ -739,7 +642,6 @@ function CellQuickAssist_OnLoad(button)
     deadTex:SetGradient("VERTICAL", CreateColor(0.545, 0, 0, 1), CreateColor(0, 0, 0, 1))
     deadTex:Hide()
 
-    -- nameText
     local nameText = healthBar:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     button.nameText = nameText
     nameText.width = {"percentage", 0.75}
@@ -762,80 +664,40 @@ function CellQuickAssist_OnLoad(button)
 
         F.UpdateTextWidth(nameText, name, nameText.width, button)
 
-        -- nameText:SetSize(nameText:GetWidth(), nameText:GetHeight())
     end
 
-    -- targetHighlight
     local targetHighlight = CreateFrame("Frame", nil, button, "BackdropTemplate")
     button.targetHighlight = targetHighlight
     targetHighlight:SetIgnoreParentAlpha(true)
     targetHighlight:SetFrameLevel(button:GetFrameLevel()+2)
     targetHighlight:Hide()
 
-    -- mouseoverHighlight
     local mouseoverHighlight = CreateFrame("Frame", nil, button, "BackdropTemplate")
     button.mouseoverHighlight = mouseoverHighlight
     mouseoverHighlight:SetIgnoreParentAlpha(true)
     mouseoverHighlight:SetFrameLevel(button:GetFrameLevel()+3)
     mouseoverHighlight:Hide()
 
-    -- overlayFrame
-    -- local overlayFrame = CreateFrame("Frame", button:GetName().."OverlayFrame", button)
-    -- button.overlayFrame = overlayFrame
-    -- overlayFrame:SetFrameLevel(button:GetFrameLevel()+10)
-    -- overlayFrame:SetAllPoints(button)
-
-    -- indicatorFrame
     local indicatorFrame = CreateFrame("Frame", button:GetName().."IndicatorFrame", button)
     button.indicatorFrame = indicatorFrame
     indicatorFrame:SetFrameLevel(button:GetFrameLevel()+10)
     indicatorFrame:SetAllPoints(button)
 
-    -- script
-    button:SetScript("OnAttributeChanged", QuickAssist_OnAttributeChanged) -- init
+    button:SetScript("OnAttributeChanged", QuickAssist_OnAttributeChanged) 
     button:HookScript("OnShow", QuickAssist_OnShow)
-    button:HookScript("OnHide", QuickAssist_OnHide) -- click-castings: _onhide
-    button:HookScript("OnEnter", QuickAssist_OnEnter) -- click-castings: _onenter
-    button:HookScript("OnLeave", QuickAssist_OnLeave) -- click-castings: _onleave
-    -- no OnUpdate: one shared C_Timer ticks every shown button (see QuickAssist_StartTicking)
+    button:HookScript("OnHide", QuickAssist_OnHide) 
+    button:HookScript("OnEnter", QuickAssist_OnEnter) 
+    button:HookScript("OnLeave", QuickAssist_OnLeave) 
+
     button:SetScript("OnSizeChanged", QuickAssist_OnSizeChanged)
     button:SetScript("OnEvent", QuickAssist_OnEvent)
     button:RegisterForClicks("AnyDown")
 end
 
--- ----------------------------------------------------------------------- --
---                              create header                              --
--- ----------------------------------------------------------------------- --
 local header = CreateFrame("Frame", "CellQuickAssistHeader", quickAssistFrame, "SecureGroupHeaderTemplate")
-
--- function header:UpdateButtonUnit(bName, unit)
---     local b = _G[bName]
---     b.unit = unit
---     b:RegisterUnitEvent("UNIT_IN_RANGE_UPDATE", unit)
---     ResetAuraTables(b)
-
---     if not unit then return end
-
---     Cell.unitButtons.quickAssist.units[unit] = b
--- end
-
--- header:SetAttribute("_initialAttributeNames", "refreshUnitChange")
--- header:SetAttribute("_initialAttribute-refreshUnitChange", [[
---     self:GetParent():CallMethod("UpdateButtonUnit", self:GetName(), self:GetAttribute("unit"))
--- ]])
-
--- header:SetAttribute("initialConfigFunction", [[
---     local header = self:GetParent()
---     self:SetWidth(header:GetAttribute("minWidth") or 70)
---     self:SetHeight(header:GetAttribute("minHeight") or 25)
--- ]])
 
 header:SetAttribute("template", "CellQuickAssistButtonTemplate")
 
--- header:SetAttribute("showRaid", true)
--- header:SetAttribute("showParty", true)
-
---! to make needButtons == 40 cheat configureChildren in SecureGroupHeaders.lua
 header:SetAttribute("startingIndex", -39)
 header:Show()
 header:SetAttribute("startingIndex", 1)
@@ -844,7 +706,6 @@ for i, b in ipairs(header) do
     Cell.unitButtons.quickAssist[i] = b
 end
 
--- update mover
 header[1]:HookScript("OnShow", function()
     UpdateAnchor()
 end)
@@ -852,9 +713,6 @@ header[1]:HookScript("OnHide", function()
     UpdateAnchor()
 end)
 
--- ----------------------------------------------------------------------- --
---                                   glow                                  --
--- ----------------------------------------------------------------------- --
 local function ShowGlow(indicator, glowType, glowColor)
     if glowType == "Normal" then
         LCG.PixelGlow_Stop(indicator)
@@ -865,19 +723,19 @@ local function ShowGlow(indicator, glowType, glowColor)
         LCG.ButtonGlow_Stop(indicator)
         LCG.AutoCastGlow_Stop(indicator)
         LCG.ProcGlow_Stop(indicator)
-        -- color, N, frequency, length, thickness
+
         LCG.PixelGlow_Start(indicator, glowColor, 7, 0.5, 4, 1)
     elseif glowType == "Shine" then
         LCG.ButtonGlow_Stop(indicator)
         LCG.PixelGlow_Stop(indicator)
         LCG.ProcGlow_Stop(indicator)
-        -- color, N, frequency, scale
+
         LCG.AutoCastGlow_Start(indicator, glowColor, 7, 0.5, 0.7)
     elseif glowType == "Proc" then
         LCG.ButtonGlow_Stop(indicator)
         LCG.PixelGlow_Stop(indicator)
         LCG.AutoCastGlow_Stop(indicator)
-        -- color, duration
+
         LCG.ProcGlow_Start(indicator, {color=glowColor, duration=0.6, startAnim=false})
     else
         LCG.ButtonGlow_Stop(indicator)
@@ -887,9 +745,6 @@ local function ShowGlow(indicator, glowType, glowColor)
     end
 end
 
--- ----------------------------------------------------------------------- --
---                               spec filter                               --
--- ----------------------------------------------------------------------- --
 local specFrame = CreateFrame("Frame")
 
 local specFilter
@@ -903,11 +758,11 @@ local function GetPriority(class, specId)
 
     local priority
     for ci, ct in pairs(specFilter[2]) do
-        if class == ct[1] then  -- class
+        if class == ct[1] then
             priority = ci*10
             for si, st in pairs(ct[2]) do
-                if specId == st[1] then  -- spec
-                    if st[2] then -- enabled
+                if specId == st[1] then
+                    if st[2] then
                         priority = priority + si
                     else
                         priority = nil
@@ -938,7 +793,7 @@ local function UpdateAllUnits()
             local info = LGI:GetCachedInfo(guid)
             if info then
                 nameToPriority[name] = GetPriority(info.class, info.specId)
-                -- print(name, nameToPriority[name], info.class, info.specId)
+
             end
             if nameToPriority[name] then
                 tinsert(nameList, name)
@@ -946,13 +801,11 @@ local function UpdateAllUnits()
         end
     end
 
-    -- check hide self
     if specFilter[3] then
         F.TRemove(nameList, Cell.vars.playerNameShort)
         nameToPriority[Cell.vars.playerNameShort] = nil
     end
 
-    -- sort by class, spec, name
     sort(nameList, function(a, b)
         if nameToPriority[a] ~= nameToPriority[b] then
             return nameToPriority[a] < nameToPriority[b]
@@ -960,9 +813,6 @@ local function UpdateAllUnits()
             return a < b
         end
     end)
-
-    -- texplore(nameList)
-    -- texplore(nameToPriority)
 
     header:SetAttribute("groupingOrder", "")
     header:SetAttribute("groupFilter", nil)
@@ -991,9 +841,6 @@ local function EnableSpecFilter(enable)
     end
 end
 
--- ----------------------------------------------------------------------- --
---                                callbacks                                --
--- ----------------------------------------------------------------------- --
 local function UpdatePosition()
     if not layoutTable then return end
 
@@ -1018,7 +865,7 @@ local function UpdatePosition()
             quickAssistFrame:SetPoint("TOPRIGHT", anchorFrame, "BOTTOMRIGHT", 0, -4)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "TOPRIGHT", 0, 3
         end
-    else -- left_right
+    else
         P.Size(anchorFrame, 10, 20)
 
         if anchor == "BOTTOMLEFT" then
@@ -1091,7 +938,7 @@ local function UpdateQuickAssist(which)
         local width, height = layoutTable["size"][1], layoutTable["size"][2]
         P.Size(quickAssistFrame, width, height)
 
-        header:SetAttribute("_ignore", true) --! NOTE: prevent multi-invoke SecureGroupHeader_OnAttributeChanged
+        header:SetAttribute("_ignore", true) 
 
         header:SetAttribute("minWidth", P.Scale(width))
         header:SetAttribute("minHeight", P.Scale(height))
@@ -1154,16 +1001,9 @@ local function UpdateQuickAssist(which)
         header:SetAttribute("columnSpacing", P.Scale(groupSpacing))
         header:SetAttribute("maxColumns", layoutTable["maxColumns"])
 
-        header:SetAttribute("_ignore", false) --! NOTE: restore SecureGroupHeader_OnAttributeChanged
+        header:SetAttribute("_ignore", false) 
         header:SetAttribute("unitsPerColumn", layoutTable["unitsPerColumn"])
 
-        -- C_Timer.After(0.5, function()
-        --     for i = 1, 40 do
-        --         header[i]:ClearAllPoints()
-        --     end
-        --     header:SetAttribute("_ignore", false)
-        --     header:SetAttribute("unitsPerColumn", layoutTable["unitsPerColumn"])
-        -- end)
     end
 
     if not which or which == "filter" then
@@ -1172,7 +1012,7 @@ local function UpdateQuickAssist(which)
         EnableSpecFilter(false)
         specFilter = nil
 
-        if selectedFilter == 0 then -- hide
+        if selectedFilter == 0 then
             header:SetAttribute("showRaid", false)
             header:SetAttribute("showParty", false)
             header:SetAttribute("showPlayer", false)
@@ -1227,18 +1067,13 @@ local function UpdateQuickAssist(which)
 
     if not which or which == "style" then
         for i = 1, 40 do
-            -- if header[i]:IsVisible() then
-            --     QuickAssist_UpdateInRange(header[i], IsInRange(header[i].unit))
-            -- end
 
-            -- color ----------------------------------------------------------------- --
             local tex = F.GetBarTextureByName(styleTable["texture"])
             header[i].healthBar:SetStatusBarTexture(tex)
             header[i].healthLoss:SetTexture(tex)
             QuickAssist_UpdateHealthColor(header[i])
             QuickAssist_UpdateNameColor(header[i])
 
-            -- update nameText ------------------------------------------------------- --
             header[i].nameText:ClearAllPoints()
             header[i].nameText:SetPoint(unpack(styleTable["name"]["position"]))
 
@@ -1267,12 +1102,10 @@ local function UpdateQuickAssist(which)
             header[i].nameText.width = styleTable["name"]["width"]
             header[i].nameText:UpdateName()
 
-            -- update highlights ----------------------------------------------------- --
             local targetHighlight = header[i].targetHighlight
             local mouseoverHighlight = header[i].mouseoverHighlight
             local size = styleTable["highlightSize"]
 
-            -- update point
             if size == 0 then
                 targetHighlight:Hide()
                 mouseoverHighlight:Hide()
@@ -1296,11 +1129,9 @@ local function UpdateQuickAssist(which)
                 QuickAssist_UpdateTarget(header[i])
             end
 
-            -- update thickness
             targetHighlight:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(size)})
             mouseoverHighlight:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(size)})
 
-            -- update color
             targetHighlight:SetBackdropBorderColor(unpack(styleTable["targetColor"]))
             mouseoverHighlight:SetBackdropBorderColor(unpack(styleTable["mouseoverColor"]))
         end
@@ -1316,17 +1147,13 @@ local function UpdateQuickAssist(which)
                 if spellName then
                     if t[2] == "icon" then
                         myBuffs_icon[spellName] = t[3]
-                    else -- bar
+                    else
                         myBuffs_bar[spellName] = t[3]
                     end
                 end
             end
         end
 
-        -- for i = 1, 40 do
-        --     ClearClickCastings(header[i])
-        --     ApplyClickCastings(header[i])
-        -- end
     end
 
     if not which or which == "mine-indicator" then
@@ -1336,29 +1163,28 @@ local function UpdateQuickAssist(which)
         local bbt = spellTable["mine"]["bar"]
 
         for i = 1, 40 do
-            -- icon
+
             local indicator = header[i].buffIcons
-            -- point
+
             P.ClearPoints(indicator)
             P.Point(indicator, bit["position"][1], header[i], bit["position"][2], bit["position"][3], bit["position"][4])
-            -- size
+
             P.Size(indicator, bit["size"][1], bit["size"][2])
-            -- orientation
+
             indicator:SetOrientation(bit["orientation"])
-            -- font
+
             indicator:SetFont(unpack(bit["font"]))
             indicator:ShowDuration(bit["showDuration"])
             indicator:ShowAnimation(bit["showAnimation"])
             indicator:ShowStack(bit["showStack"])
 
-            -- bar
             indicator = header[i].buffBars
-            -- point
+
             P.ClearPoints(indicator)
             P.Point(indicator, bbt["position"][1], header[i], bbt["position"][2], bbt["position"][3], bbt["position"][4])
-            -- size
+
             P.Size(indicator, bbt["size"][1], bbt["size"][2])
-            -- orientation
+
             indicator:SetOrientation(bbt["orientation"])
         end
     end
@@ -1383,22 +1209,21 @@ local function UpdateQuickAssist(which)
         local ogt = spellTable["offensives"]["glow"]
 
         for i = 1, 40 do
-            -- icon
+
             local indicator = header[i].offensiveIcons
-            -- point
+
             P.ClearPoints(indicator)
             P.Point(indicator, oit["position"][1], header[i], oit["position"][2], oit["position"][3], oit["position"][4])
-            -- size
+
             P.Size(indicator, oit["size"][1], oit["size"][2])
-            -- orientation
+
             indicator:SetOrientation(oit["orientation"])
-            -- font
+
             indicator:SetFont(unpack(oit["font"]))
             indicator:ShowDuration(oit["showDuration"])
             indicator:ShowAnimation(oit["showAnimation"])
             indicator:ShowStack(oit["showStack"])
 
-            -- glow
             indicator = header[i].offensiveGlow
             indicator:SetFadeOut(ogt["fadeOut"])
             indicator:SetupGlow(ogt["options"])
@@ -1414,11 +1239,11 @@ end
 Cell.RegisterCallback("UpdateQuickAssist", "UpdateQuickAssist", UpdateQuickAssist)
 
 local function QuickAssist_CreateIndicators(button)
-    -- buffs indicator (icon)
+
     local buffIcons = I.CreateAura_Icons(button:GetName().."BuffIcons", button.indicatorFrame, 5)
     button.buffIcons = buffIcons
     buffIcons:Show()
-    -- indicator color
+
     for i = 1, 5 do
         if buffIcons[i].cooldown:IsObjectType("StatusBar") then
             buffIcons[i].cooldown:GetStatusBarTexture():SetAlpha(1)
@@ -1427,21 +1252,16 @@ local function QuickAssist_CreateIndicators(button)
 
             hooksecurefunc(buffIcons[i], "SetCooldown", function(self, _, _, _, _, _, _, color, glow)
                 self.tex:SetColorTexture(unpack(color))
-                -- self.spark:SetColorTexture(color[1], color[2], color[3], 1) -- ignore alpha
-                -- elseif self.cooldown:IsObjectType("Cooldown") then
-                --     self.cooldown:SetSwipeTexture(0)
-                --     self.cooldown:SetSwipeColor(unpack(color))
+
                 ShowGlow(self, glow, color)
             end)
         end
     end
 
-    -- buffs indicator (bar)
     local buffBars = I.CreateAura_QuickAssistBars(button:GetName().."BuffBars", button.indicatorFrame, 5)
     button.buffBars = buffBars
     buffBars:Show()
 
-    -- offensives indicator (icon)
     local offensiveIcons = I.CreateAura_Icons(button:GetName().."OffensiveIcons", button.indicatorFrame, 5)
     button.offensiveIcons = offensiveIcons
     offensiveIcons:Show()
@@ -1451,7 +1271,6 @@ local function QuickAssist_CreateIndicators(button)
         end)
     end
 
-    -- offensives indicator (glow)
     local offensiveGlow = I.CreateAura_Glow(button:GetName().."OffensiveGlow", button)
     button.offensiveGlow = offensiveGlow
 end
@@ -1477,9 +1296,6 @@ local function UpdatePixelPerfect()
 end
 Cell.RegisterCallback("UpdatePixelPerfect", "QuickAssist_UpdatePixelPerfect", UpdatePixelPerfect)
 
--- ----------------------------------------------------------------------- --
---                            filter auto switch                           --
--- ----------------------------------------------------------------------- --
 local delayedFrame = CreateFrame("Frame")
 delayedFrame:SetScript("OnEvent", function()
     delayedFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")

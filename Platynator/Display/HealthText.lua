@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local curve = addonTable.Display.Utilities.Get01HiddenCurve()
@@ -20,7 +19,7 @@ function addonTable.Display.HealthTextMixin:PostInit()
     self.abbreviateData = significantFiguresCaches[self.details.significantFigures]
   end
 
-  self.abbreviateAbsolute = self.details.abbreviate and AbbreviateNumbers or BreakUpLargeNumbers
+  self.abbreviateAbsolute = self.details.abbreviate and addonTable.Display.Utilities.AbbreviateNumbers or BreakUpLargeNumbers
   if self.details.showPercentSymbol then
     self.percentTail = "%"
   else

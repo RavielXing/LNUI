@@ -32,17 +32,15 @@ local function CreateQuickAssistImportExportFrame()
         Cell.frames.quickAssistTab.mask:Hide()
     end
 
-    -- close
     local closeBtn = Cell.CreateButton(importExportFrame, "×", "red", {18, 18}, false, false, "CELL_FONT_SPECIAL", "CELL_FONT_SPECIAL")
     closeBtn:SetPoint("TOPRIGHT", P.Scale(-5), P.Scale(-1))
     closeBtn:SetScript("OnClick", function() importExportFrame:Hide() end)
 
-    -- import
     importBtn = Cell.CreateButton(importExportFrame, L["Import"], "green", {57, 18})
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
-        -- lower frame level
+
         importExportFrame:SetFrameLevel(Cell.frames.quickAssistTab:GetFrameLevel() + 25)
 
         local popup = Cell.CreateConfirmPopup(Cell.frames.quickAssistTab, 200, L["Overwrite Quick Assist"].."?", function(self)
@@ -52,26 +50,24 @@ local function CreateQuickAssistImportExportFrame()
         textArea.eb:ClearFocus()
     end)
 
-    -- title
     title = importExportFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     title:SetPoint("TOPLEFT", 5, -5)
 
-    -- textArea
     textArea = Cell.CreateScrollEditBox(importExportFrame, function(eb, userChanged)
         if userChanged then
             if isImport then
                 imported = {}
                 local text = eb:GetText()
-                -- check
+
                 local version, data = string.match(text, "^!CELL:(%d+):QUICKASSIST!(.+)$")
                 version = tonumber(version)
 
                 if version and data then
                     if version >= Cell.MIN_QUICKASSIST_VERSION then
                         local success
-                        data = LibDeflate:DecodeForPrint(data) -- decode
-                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) -- decompress
-                        success, data = Serializer:Deserialize(data) -- deserialize
+                        data = LibDeflate:DecodeForPrint(data)
+                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+                        success, data = Serializer:Deserialize(data)
 
                         if success and data then
                             imported = data
@@ -80,7 +76,7 @@ local function CreateQuickAssistImportExportFrame()
                             title:SetText(L["Import"]..": |cffff2222"..L["Error"])
                             importBtn:SetEnabled(false)
                         end
-                    else -- incompatible version
+                    else
                         title:SetText(L["Import"]..": |cffff2222"..L["Incompatible Version"])
                         importBtn:SetEnabled(false)
                     end
@@ -99,7 +95,6 @@ local function CreateQuickAssistImportExportFrame()
     textArea:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-20))
     textArea:SetPoint("BOTTOMRIGHT", P.Scale(-5), P.Scale(5))
 
-    -- highlight text
     textArea.eb:SetScript("OnEditFocusGained", function() textArea.eb:HighlightText() end)
     textArea.eb:SetScript("OnMouseUp", function()
         if not isImport then
@@ -112,12 +107,12 @@ local function CreateQuickAssistImportExportFrame()
         isImport = false
         exported = ""
         imported = {}
-        -- hide mask
+
         Cell.frames.quickAssistTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
-        -- raise frame level
+
         importExportFrame:SetFrameLevel(Cell.frames.quickAssistTab:GetFrameLevel() + 50)
         Cell.frames.quickAssistTab.mask:Show()
     end)
@@ -157,9 +152,9 @@ function F.ShowQuickAssistExportFrame(quickAssistTable)
 
     local prefix = "!CELL:"..Cell.versionNum..":QUICKASSIST!"
 
-    exported = Serializer:Serialize(quickAssistTable) -- serialize
-    exported = LibDeflate:CompressDeflate(exported, deflateConfig) -- compress
-    exported = LibDeflate:EncodeForPrint(exported) -- encode
+    exported = Serializer:Serialize(quickAssistTable)
+    exported = LibDeflate:CompressDeflate(exported, deflateConfig)
+    exported = LibDeflate:EncodeForPrint(exported)
     exported = prefix..exported
 
     textArea:SetText(exported)

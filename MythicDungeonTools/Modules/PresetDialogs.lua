@@ -12,7 +12,6 @@ local function currentPresetName()
   return db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].text
 end
 
----@param cancelCallback fun()? runs when the share warning is dismissed without sharing
 function MDT:CheckPresetSize(callback, cancelCallback)
   local presetSize = #self:TableToString(self:GetCurrentPreset())
   if presetSize > 3500 then
@@ -22,7 +21,7 @@ function MDT:CheckPresetSize(callback, cancelCallback)
       text = string.format(L["LargePresetWarning"], timeToSend, "\n", "\n", ""),
       confirm = { text = L["Share"], onClick = callback },
       cancel = cancelCallback and { onClick = cancelCallback },
-      -- Confirm skips cancel when the window hides; a live session waiting on this answer must still end.
+
       onClose = function(_, reason)
         if reason == "hidden" and cancelCallback then cancelCallback() end
       end,
@@ -32,7 +31,6 @@ function MDT:CheckPresetSize(callback, cancelCallback)
   end
 end
 
--- Reports and warnings MDT raises on its own stay open when a page or another dialog opens.
 local keepOnHideAll = { errors = true, hardReset = true, addonConflict = true, prePatchWarning = true }
 
 function MDT:HideAllDialogs()
@@ -40,15 +38,12 @@ function MDT:HideAllDialogs()
   if MDT.copyHelper then MDT.copyHelper:SmartHide() end
 end
 
--- Rename, delete and reset act on the current route when confirmed, so each closes once its route stops being current.
 local routeDialogPresets = {}
 
----@param open fun(spec: table): MDT.UI.Control UI.Dialogs.Confirm or UI.Dialogs.Prompt
----@param spec table
 local function openForCurrentRoute(open, spec)
   local preset = MDT:GetCurrentPreset()
   local onConfirm = spec.confirm.onClick
-  -- The sidebar closes these dialogs a few frames after a switch; a confirm in between must not hit the new route.
+
   spec.confirm.onClick = function(...)
     if MDT:GetCurrentPreset() == preset then onConfirm(...) end
   end
@@ -125,7 +120,6 @@ function MDT:OpenImportPresetDialog()
   })
 end
 
----@param startingPointIdx integer? preselects "use as a starting point" with that preset, for Duplicate
 function MDT:OpenNewPresetDialog(startingPointIdx)
   initializeDB()
   MDT:HideAllDialogs()
@@ -157,7 +151,7 @@ function MDT:OpenNewPresetDialog(startingPointIdx)
         onChange = function(value) startingPoint = value end,
       })
     end,
-    -- A route added on top while the dialog is open moves the others down, so the starting point is looked up again.
+
     confirm = { text = L["Create"], onClick = function(text)
       local sourceIdx = 0
       for index, preset in ipairs(db.presets[db.currentDungeonIdx]) do
@@ -184,7 +178,6 @@ function MDT:OpenRenamePresetDialog()
   })
 end
 
----A read-only string with Select all and the copy hint; Ctrl+C closes the dialog.
 local function buildExportString(content, dialog, label, text)
   local box
   box = UI.EditBox(content, {
@@ -205,9 +198,6 @@ local function buildExportString(content, dialog, label, text)
   end })
 end
 
----Shows a read-only string with Select all and the copy hint; Ctrl+C closes it.
----@param label string
----@param text string
 function MDT:OpenExportStringDialog(label, text)
   MDT:HideAllDialogs()
   local dialog = UI.Dialogs.Open({
@@ -218,7 +208,6 @@ function MDT:OpenExportStringDialog(label, text)
   MDT.copyHelper:SmartShow(dialog, 0, 0)
 end
 
--- The export dialog opens on the tab used last, until the next reload.
 local exportTab = "current"
 
 function MDT:OpenExportDialog()
@@ -281,4 +270,4 @@ function MDT:OpenClearPresetDialog()
       end
     end },
   })
-end
+end

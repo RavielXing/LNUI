@@ -9,7 +9,6 @@ local math_max = math.max
 local math_huge = math.huge
 local UIKit_Define_Fit = UIKit_Define.Fit
 
-
 local dummy = CreateFrame("Frame"):CreateFontString(); dummy:Hide()
 local Method_SetText = getmetatable(dummy).__index.SetText
 local Method_SetFormattedText = getmetatable(dummy).__index.SetFormattedText

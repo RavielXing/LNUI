@@ -15,7 +15,6 @@ local TomTomWaypointInfo = { name = nil, mapID = nil, x = nil, y = nil }
 
 SupportedAddons_TomTom.ignoredWaypoint = { mapID = nil, x = nil, y = nil }
 
-
 local function HandleAccept()
     SupportedAddons_TomTom.PlaceWaypointAtSession()
 end
@@ -35,7 +34,6 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 
 function SupportedAddons_TomTom.PlaceWaypointAtSession()
     if not TomTomWaypointInfo or not TomTomWaypointInfo.mapID or not TomTomWaypointInfo.x or not TomTomWaypointInfo.y then return end
@@ -87,11 +85,10 @@ HandleCrazyArrowTimer:SetAction(function()
         return
     end
 
-    -- Skip prompt if auto-replace is enabled or already tracking a TomTom waypoint
     if Config.DBGlobal:GetVariable("TomTomAutoReplaceWaypoint") == true or (not C_SuperTrack.IsSuperTrackingAnything() or (MapPin.IsUserNavigationFlagged("TomTom_Waypoint"))) then
         SupportedAddons_TomTom.PlaceWaypointAtSession()
         return
-    elseif SupportedAddons_TomTom.IsUserSetCrazyArrow() then -- Show prompt only for explicit TomTom waypoint tracking
+    elseif SupportedAddons_TomTom.IsUserSetCrazyArrow() then
         WUISharedPrompt:Open(REPLACE_PROMPT_INFO, TomTomWaypointInfo.name)
     end
 end)
@@ -147,4 +144,4 @@ local function OnAddonLoad()
     end)
 end
 
-SupportedAddons.Add("TomTom", OnAddonLoad)
+SupportedAddons.Add("TomTom", OnAddonLoad)

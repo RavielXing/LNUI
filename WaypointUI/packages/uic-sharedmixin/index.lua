@@ -12,7 +12,7 @@ local function TriggerHooks(hooks, ...)
     end
 end
 
-do -- Button
+do
     local ButtonMixin = {}
     UICSharedMixin.ButtonMixin = ButtonMixin
 
@@ -195,7 +195,7 @@ do -- Button
     end
 end
 
-do -- Selection Menu Remote
+do
     local SelectionMenuRemoteMixin = {}
     UICSharedMixin.SelectionMenuRemoteMixin = SelectionMenuRemoteMixin
 
@@ -257,7 +257,7 @@ do -- Selection Menu Remote
     end
 end
 
-do -- Check Button
+do
     local CheckButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
     UICSharedMixin.CheckButtonMixin = CheckButtonMixin
 
@@ -316,7 +316,7 @@ do
     end
 end
 
-do -- Input
+do
     local InputMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
     UICSharedMixin.InputMixin = InputMixin
 
@@ -369,7 +369,7 @@ do -- Input
     end
 end
 
-do -- Color Input
+do
     local ColorInputMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
     UICSharedMixin.ColorInputMixin = ColorInputMixin
 
@@ -424,4 +424,4 @@ do -- Color Input
     function ColorInputMixin:GetColor()
         return self.color
     end
-end
+end

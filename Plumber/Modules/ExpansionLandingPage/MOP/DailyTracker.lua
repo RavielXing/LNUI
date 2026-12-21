@@ -1,10 +1,7 @@
--- Log active dailies when speaking with the NPC
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-
 
 local ipairs = ipairs;
 local time = time;
@@ -19,7 +16,6 @@ local GetSecondsUntilDailyReset = C_DateAndTime.GetSecondsUntilDailyReset;
 local GetAvailableQuests = C_GossipInfo.GetAvailableQuests;
 local GetActiveQuests = C_GossipInfo.GetActiveQuests;
 
-
 local function GetDailyResetStartTime()
 	local current = time();
 	local countdown = GetSecondsUntilDailyReset();
@@ -29,38 +25,30 @@ end
 local DailyUtil = {};
 addon.DailyUtil = DailyUtil;
 
-
 local QuestStatus = {
-	--[questID] = 0 (not found), 1 (not completed), 2 (completed)
+
 };
 
 local AugustCelestialQuests = {
-	--[questID] = 1 Chiji, 2 Yulon, 3 Niuzao, 4 Xuen
 
-	--Challenge at the Temple of the Red Crane
 	[31378] = 1,
 	[31379] = 1,
 
-	--Attack At The Temple of the Jade Serpent
 	[31376] = 2,
 	[31377] = 2,
 
-	--Defense At Niuzao Temple
 	[31382] = 3,
 	[31383] = 3,
 
-	--Trial at the Temple of the White Tiger
 	[31380] = 4,
 	[31381] = 4,
 };
-
 
 for questID in pairs(AugustCelestialQuests) do
 	QuestStatus[questID] = 0;
 end
 
-
-local SV = {};  --SavedVariables
+local SV = {};
 do
 	function SV:LoadSavedVariables()
 		local wipeOldData = false;
@@ -79,12 +67,12 @@ do
 		self.CompletedDailyQuests = PlumberDB_PC.CompletedDailyQuests or {};
 
 		if wipeOldData or (not PlumberDB.DailyQuestStatus_A) then
-			--Alliance
+
 			PlumberDB.DailyQuestStatus_A = {};
 		end
 
 		if wipeOldData or (not PlumberDB.DailyQuestStatus_H) then
-			--Horde
+
 			PlumberDB.DailyQuestStatus_H = {};
 		end
 
@@ -145,7 +133,6 @@ do
 	end
 end
 
-
 local EL = CreateFrame("Frame");
 do
 	EL:RegisterEvent("PLAYER_ENTERING_WORLD");
@@ -156,7 +143,7 @@ do
 		self:RegisterEvent("GOSSIP_SHOW");
 		self:RegisterEvent("QUEST_DETAIL");
 		self:RegisterEvent("QUEST_TURNED_IN");
-		--self:RegisterEvent("QUEST_GREETING");
+
 		self:SetScript("OnEvent", EL.OnEvent);
 	end);
 
@@ -167,8 +154,7 @@ do
 			self:HandleQuestDetail();
 		elseif event == "QUEST_TURNED_IN" then
 			self:HandleQuestTurnedIn(...);
-		--elseif event == "QUEST_GREETING" then
-			--self:HandleQuestGreeting();
+
 		end
 	end
 
@@ -196,7 +182,7 @@ do
 	end
 
 	function EL:HandleQuestGreeting()
-		--Unused, no APIs to get questID in Clasic
+
 		local title, questID;
 
 		for i = 1, GetNumAvailableQuests() do
@@ -217,8 +203,7 @@ do
 	end
 end
 
-
-do  --DailyUtil
+do
 	function DailyUtil.AddQuestPool(quests)
 		for _, questID in ipairs(quests) do
 			QuestStatus[questID] = 0;
@@ -253,12 +238,12 @@ do  --DailyUtil
 	end
 
 	function DailyUtil.IsQuestActive(questID)
-		--IsQuestActiveFromCache
+
 		return QuestStatus[questID] == 1 or QuestStatus[questID] == 2
 	end
 
 	function DailyUtil.IsQuestCompleted(questID)
-		--IsQuestCompletedFromCache
+
 		return QuestStatus[questID] == 2
 	end
 
@@ -302,4 +287,4 @@ do  --DailyUtil
 	function DailyUtil.TryGetActiveAugustCelestial()
 		return PlumberDB.activeAugustCelestial
 	end
-end
+end

@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 BaseActivity = Addon:NewClass('BaseActivity', Object)

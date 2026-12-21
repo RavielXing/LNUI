@@ -8,11 +8,10 @@ local PAGE_BOTTOM = 15
 local SWATCH_WIDTH = 56
 
 local LSM = LibStub("LibSharedMedia-3.0")
----MDT's own font in LibSharedMedia, where other addons can pick it too.
+
 local DEFAULT_FONT = "Archivo Narrow Bold"
 LSM:Register("font", DEFAULT_FONT, UI.Fonts.defaultFile)
 
----The palette the user colors themselves.
 local CUSTOM_PALETTE = 6
 local paletteItems = UI.MenuModel.FromList({
   [1] = L["Rainbow"],
@@ -37,7 +36,7 @@ local enemyForcesTooltipItems = UI.MenuModel.FromList({
 
 local db
 local page
----@type {control: MDT.UI.Control, value: (fun(): any)?, disabled: (fun(): boolean)?, hidden: (fun(): boolean)?}[]
+
 local bindings = {}
 
 local function sync()
@@ -69,15 +68,10 @@ local function recolorPulls(force)
   MDT:DrawAllHulls(nil, force)
 end
 
----The user's font pick, else Archivo. A pick whose addon is missing stays picked and shows here: MDT draws in Archivo
----meanwhile and goes back to the pick once its addon returns. Nothing but the user's own pick changes it.
----@return string
 local function currentFont()
   return db.font or DEFAULT_FONT
 end
 
----Every font in LibSharedMedia, each name drawn in its font. LibSharedMedia only lists fonts made for the client's
----alphabet, so Archivo joins on other clients, and so does a pick whose addon is missing.
 local function fontItems()
   local names = CopyTable(LSM:List("font"))
   if not tContains(names, DEFAULT_FONT) then table.insert(names, 1, DEFAULT_FONT) end
@@ -90,8 +84,6 @@ local function fontItems()
   return items
 end
 
----Saves the font pick. MDT builds its fonts once as it loads, so another font shows after a reload.
----@param name string
 local function pickFont(name)
   db.font = name ~= DEFAULT_FONT and name or nil
   local file = name == DEFAULT_FONT and UI.Fonts.defaultFile or LSM:Fetch("font", name, true)
@@ -122,7 +114,7 @@ end
 
 local function buildGeneral(column)
   UI.Heading(column, { text = L["General"] })
-  -- Applied on release: rescaling the page under the cursor while dragging would move the slider away.
+
   bind(UI.Slider(column, {
     id = "uiScale", label = L["MDT Scale"], min = 0.5, max = 3, step = 0.05, value = db.uiScale,
     format = function(value) return ("%d%%"):format(math.floor(value * 100 + 0.5)) end,
@@ -144,7 +136,7 @@ local function buildGeneral(column)
     MDT:RefreshSidebar()
     MDT:DrawAllHulls()
   end)
-  -- Counts have no decimals, so this only matters while the percentages show.
+
   checkbox(column, "preciseForcesPercent", L["preciseForcesPercent"], function() return db.preciseForcesPercent == true end, function(value)
     db.preciseForcesPercent = value
     MDT:RefreshSidebar()
@@ -190,7 +182,7 @@ local function buildGeneral(column)
     value = db.fadeOutAlpha, disabled = fadeOutDisabled(),
     onChange = function(value) db.fadeOutAlpha = value end,
   }), function() return db.fadeOutAlpha end, fadeOutDisabled)
-  -- April Fools: only on April 1st, the one day it does anything.
+
   checkbox(column, "hideAprilFools", L["hideAprilFools"], function() return db.hideAprilFools == true end, function(value)
     MDT:SetAprilFoolsHidden(value)
   end, nil, function() return not MDT:IsAprilFirst() end)
@@ -218,7 +210,7 @@ local function buildColors(column)
     db.colorPaletteInfo.forceColorBlindMode = value
     recolorPulls(true)
   end, function()
-    -- Routes keep their own auto coloring, so a mode that is on must stay switchable off.
+
     return not db.colorPaletteInfo.autoColoring and not db.colorPaletteInfo.forceColorBlindMode
   end)
   bind(UI.Dropdown(column, {
@@ -229,7 +221,7 @@ local function buildColors(column)
       sync()
     end,
   }), function() return db.colorPaletteInfo.colorPaletteIdx end)
-  -- Re-applies the palette to an imported route without toggling auto coloring or switching palettes back and forth.
+
   UI.Button(column, {
     id = "applyToPreset", text = L["Apply to preset"],
     onClick = function()
@@ -239,7 +231,6 @@ local function buildColors(column)
     end,
   })
 
-  -- Only for the custom palette, the one these colors make up.
   local customHidden = function() return db.colorPaletteInfo.colorPaletteIdx ~= CUSTOM_PALETTE end
   local custom = bind(UI.Stack(column, { id = "customPalette", gap = "md", hidden = customHidden() }), nil, nil, customHidden)
   UI.Heading(custom, { text = L["Custom Color Palette"] })
@@ -270,7 +261,6 @@ MDT:RegisterNavigationSection({
   end,
 })
 
----Re-reads every setting from the saved variables. Call after changing one outside the settings page.
 function MDT:Settings_Refresh()
   if page then sync() end
 end
@@ -292,4 +282,4 @@ function MDT:MakeSettingsFrame(frame)
     buildGeneral(columns[1])
     buildColors(columns[2])
   end)
-end
+end

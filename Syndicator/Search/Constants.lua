@@ -1,5 +1,7 @@
 local addonTable = select(2, ...)
+
 addonTable.Search.Constants = {}
+
 local ClassData = {
   [1] = {
     {4, 4},
@@ -143,16 +145,13 @@ if addonTable.Constants.IsRetail then
 end
 
 addonTable.Search.Constants.AllClassSpecializations = {}
-
 for classID in ipairs(ClassData) do
   local index = 1
   local id
-
   while true do
     id = GetSpecializationInfoForClassID(classID, index)
     index = index + 1
     table.insert(addonTable.Search.Constants.AllClassSpecializations, id)
-
     if id == nil then
       break
     end
@@ -160,14 +159,14 @@ for classID in ipairs(ClassData) do
 end
 
 addonTable.Search.Constants.ClassGear = {}
+
 local currentClass = select(3, UnitClass("player"))
+
 addonTable.Search.Constants.ClassGear = {}
 local classDetails = ClassData[currentClass]
-
 for _, typeDetails in ipairs(classDetails) do
   addonTable.Search.Constants.ClassGear[typeDetails[1]] = addonTable.Search.Constants.ClassGear[typeDetails[1]] or {}
   addonTable.Search.Constants.ClassGear[typeDetails[1]][typeDetails[2]] = addonTable.Search.Constants.ClassGear[typeDetails[1]][typeDetails[2]] or {}
-
   if typeDetails[3] then
     addonTable.Search.Constants.ClassGear[typeDetails[1]][typeDetails[2]][typeDetails[3]] = true
   end
@@ -178,17 +177,21 @@ addonTable.Search.Constants.KeywordGroupOrder = {
   addonTable.Locales.GROUP_ITEM_DETAIL,
   addonTable.Locales.GROUP_BINDING_TYPE,
   addonTable.Locales.GROUP_QUALITY,
+
   addonTable.Locales.GROUP_SLOT,
   addonTable.Locales.GROUP_WEAPON_TYPE,
   addonTable.Locales.GROUP_ARMOR_TYPE,
   addonTable.Locales.GROUP_STAT,
   addonTable.Locales.GROUP_DAMAGE_TYPE,
   addonTable.Locales.GROUP_SOCKET,
+
   addonTable.Locales.GROUP_TRADE_GOODS,
   addonTable.Locales.GROUP_RECIPE,
   addonTable.Locales.GROUP_GLYPH,
   addonTable.Locales.GROUP_CONSUMABLE,
+
   addonTable.Locales.GROUP_PROFESSION_TOOL,
+
   addonTable.Locales.GROUP_EXPANSION,
   addonTable.Locales.GROUP_BATTLE_PET,
   addonTable.Locales.GROUP_HOUSING,
@@ -392,8 +395,8 @@ if addonTable.Constants.IsEra then
       [0] = { 232077 },
     }
   }
-  addonTable.Search.Constants.TypeOverridesMap = {}
 
+  addonTable.Search.Constants.TypeOverridesMap = {}
   for classID, subClasses in pairs(addonTable.Search.Constants.TypeOverrides) do
     for subClassID, items in pairs(subClasses) do
       for _, itemID in ipairs(items) do

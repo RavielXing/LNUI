@@ -12,7 +12,7 @@ MDT.mapInfo[dungeonIndex] = {
 
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2437, 2513, 2514, 2564 },
-  subzoneAreaIDs = { 16189 }, -- Nalorakk's Prowl
+  subzoneAreaIDs = { 16189 },
 })
 
 MDT.dungeonMaps[dungeonIndex] = {
@@ -2072,4 +2072,4 @@ MDT.dungeonEnemies[dungeonIndex] = {
       },
     },
   },
-};
+};

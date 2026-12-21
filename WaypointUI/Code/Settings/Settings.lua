@@ -10,8 +10,6 @@ local SettingFrame = _G[Settings_Preload.FRAME_NAME]
 local SettingsCanvas = SettingsPanel.Container.SettingsCanvas
 local IsAddonLoaded = C_AddOns.IsAddOnLoaded
 
-
-
 local isElvUILoaded = false
 local selectedTabIndex = nil
 local categoryId = nil
@@ -56,8 +54,6 @@ function Setting:OpenTabByIndex(index)
     end
 end
 
-
-
 local SettingFrameAnchor = CreateFrame("Frame", nil, UIParent)
 local SettingFrameInset = 8
 local isInitialized = false
@@ -78,8 +74,6 @@ local function SetupSettingUI()
 
     Setting:OpenTabByIndex(1)
 end
-
-
 
 local function OnShow(self)
     if not isElvUILoaded then isElvUILoaded = IsAddonLoaded("ElvUI") end
@@ -123,8 +117,6 @@ SettingFrameAnchor:HookScript("OnShow", OnShow)
 SettingFrameAnchor:HookScript("OnHide", OnHide)
 CallbackRegistry.Add("WoWClient.OnUIScaleChanged", RenderUI)
 SavedVariables.OnChange(Settings_Preload.DB_GLOBAL_NAME, "fontPath", RenderUI, 10)
-
-
 
 local function OnAddonLoaded()
     SettingFrameAnchor:Hide()

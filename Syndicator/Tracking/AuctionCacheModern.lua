@@ -5,6 +5,7 @@ if addonTable.Constants.IsLegacyAH then
 end
 
 SyndicatorAuctionCacheModernMixin = {}
+
 local AUCTIONS_UPDATED_EVENTS = {
   "PLAYER_INTERACTION_MANAGER_FRAME_SHOW",
   "OWNED_AUCTIONS_UPDATED",
@@ -19,6 +20,7 @@ local AUCTIONS_UPDATED_EVENTS = {
 local function FindMatchingKeys(originalLocation)
   local bags = Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bags
   local queue = {}
+
   local startingKey = C_AuctionHouse.GetItemKeyFromItem(originalLocation)
   local startingData = bags[tIndexOf(addonTable.Constants.AllBagIndexes, originalLocation.bagID)][originalLocation.slotIndex]
 
@@ -41,7 +43,6 @@ local function FindMatchingKeys(originalLocation)
       if (location.bagID ~= originalLocation.bagID or location.slotIndex ~= originalLocation.slotIndex) and
           C_Item.DoesItemExist(location) then
         local itemKey = C_AuctionHouse.GetItemKeyFromItem(location)
-
         if itemKey.itemID == startingKey.itemID and itemKey.itemSuffix == startingKey.itemSuffix and itemKey.itemLevel == itemKey.itemLevel and itemKey.battlePetSpeciesID == startingKey.battlePetSpeciesID then
           local data = bags[index][slotID]
 
@@ -72,16 +73,15 @@ local durationToTime = {
 function SyndicatorAuctionCacheModernMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, AUCTIONS_UPDATED_EVENTS)
   self.currentCharacter = addonTable.Utilities.GetCharacterFullName()
+
   hooksecurefunc(C_AuctionHouse, "PostItem", function(itemLocation, duration)
     self:ClearAuctionPending()
     self.lastPostedItem = FindMatchingKeys(itemLocation)
     local expirationTime = time() + durationToTime[duration]
-
     for _, item in ipairs(self.lastPostedItem) do
       item.expirationTime = expirationTime
     end
   end)
-
   hooksecurefunc(C_AuctionHouse, "PostCommodity", function(itemLocation, duration, itemCount)
     self:ClearAuctionPending()
     self.postedCommodity = {
@@ -107,7 +107,6 @@ function SyndicatorAuctionCacheModernMixin:OnLoad()
     if not C_Item.IsItemDataCachedByID(auctionInfo.itemKey.itemID) then
       addonTable.Utilities.LoadItemData(auctionInfo.itemKey.itemID, function()
         auctionInfo = C_AuctionHouse.GetAuctionInfoByID(auctionID)
-
         if not auctionInfo then
           if self.purchasedItem.auctionInfo.itemLink then
             self.purchasedItem.auctionInfo.itemLink = select(2, C_Item.GetItemInfo(self.purchasedItem.auctionInfo.itemLink))
@@ -119,7 +118,6 @@ function SyndicatorAuctionCacheModernMixin:OnLoad()
       end)
     end
   end)
-
   hooksecurefunc(C_AuctionHouse, "ConfirmCommoditiesPurchase", function(itemID, itemCount)
     self.purchasedCommodity = {
       itemID = itemID,
@@ -164,74 +162,72 @@ function SyndicatorAuctionCacheModernMixin:AddAuction(auctionInfo, itemCount)
     SYNDICATOR_DATA.Characters[self.currentCharacter].auctions,
     item
   )
-
   addonTable.CallbackRegistry:TriggerEvent("AuctionsCacheUpdate", self.currentCharacter)
 end
 
 function SyndicatorAuctionCacheModernMixin:RemoveAuctionByID(auctionID, addToMail)
-
   for index, item in ipairs(SYNDICATOR_DATA.Characters[self.currentCharacter].auctions) do
     if item.auctionID == auctionID then
       table.remove(SYNDICATOR_DATA.Characters[self.currentCharacter].auctions, index)
       addonTable.CallbackRegistry:TriggerEvent("AuctionsCacheUpdate", self.currentCharacter)
       item.auctionID = nil
-
       if addToMail then
         self:AddToMail(item)
       end
-
       break
     end
   end
 end
 
 function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
-
   if eventName == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
     local interactType = ...
-
     if interactType == Enum.PlayerInteractionType.Auctioneer then
+
       self:RegisterEvent("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
     end
   elseif eventName == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
     C_AuctionHouse.QueryOwnedAuctions({})
     self:UnregisterEvent("AUCTION_HOUSE_THROTTLED_SYSTEM_READY")
+
   elseif eventName == "OWNED_AUCTIONS_UPDATED" then
     self:ClearAuctionPending()
-    SYNDICATOR_DATA.Characters[self.currentCharacter].auctions = {}
 
+    SYNDICATOR_DATA.Characters[self.currentCharacter].auctions = {}
     for index = 1, C_AuctionHouse.GetNumOwnedAuctions() do
       local auctionInfo = C_AuctionHouse.GetOwnedAuctionInfo(index)
-
       if auctionInfo.status == Enum.AuctionStatus.Active then
         if C_Item.IsItemDataCachedByID(auctionInfo.itemKey.itemID) then
           self:AddAuction(auctionInfo, auctionInfo.quantity)
         else
           addonTable.Utilities.LoadItemData(auctionInfo.itemKey.itemID, function()
             auctionInfo = C_AuctionHouse.GetOwnedAuctionInfo(index)
-
             if not auctionInfo then
               return
             end
-
             self:AddAuction(auctionInfo, auctionInfo.quantity)
           end)
         end
       end
     end
+
   elseif eventName == "AUCTION_HOUSE_AUCTION_CREATED" then
     local auctionID = ...
     self:ProcessAuctionCreated(auctionID)
+
   elseif eventName == "AUCTION_HOUSE_AUCTIONS_EXPIRED" or eventName == "AUCTION_CANCELED" then
+
     local auctionID = ...
     self:RemoveAuctionByID(auctionID, true)
+
   elseif eventName == "AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION" then
     local notification, _, auctionID = ...
-
     if notification == Enum.AuctionHouseNotification.AuctionSold or notification == Enum.AuctionHouseNotification.AuctionExpired then
       self:RemoveAuctionByID(auctionID, notification ~= Enum.AuctionHouseNotification.AuctionSold)
     end
+
   elseif eventName == "AUCTION_HOUSE_PURCHASE_COMPLETED" then
+
     local auctionID = ...
     self:ProcessItemPurchase(auctionID)
   elseif eventName == "COMMODITY_PURCHASE_SUCCEEDED" then
@@ -240,12 +236,12 @@ function SyndicatorAuctionCacheModernMixin:OnEvent(eventName, ...)
 end
 
 function SyndicatorAuctionCacheModernMixin:ProcessItemPurchase(auctionID)
-
   if not self.purchasedItem or not self.purchasedItem.auctionInfo or self.purchasedItem.auctionInfo.auctionID ~= auctionID then
     return
   end
 
   local auctionInfo = self.purchasedItem.auctionInfo
+
   local itemCount = self.purchasedItem.itemCount
 
   if C_Item.IsItemDataCachedByID(auctionInfo.itemKey.itemID) then
@@ -262,7 +258,6 @@ function SyndicatorAuctionCacheModernMixin:ProcessItemPurchase(auctionID)
 end
 
 function SyndicatorAuctionCacheModernMixin:ProcessCommodityPurchase()
-
   if not self.purchasedCommodity or not self.purchasedCommodity.itemID then
     return
   end
@@ -272,7 +267,6 @@ function SyndicatorAuctionCacheModernMixin:ProcessCommodityPurchase()
 
   local function GetItem()
     local itemInfo = {C_Item.GetItemInfo(itemID)}
-
     return {
       itemID = itemID,
       itemCount = itemCount,
@@ -297,7 +291,6 @@ function SyndicatorAuctionCacheModernMixin:ProcessCommodityPurchase()
 end
 
 function SyndicatorAuctionCacheModernMixin:ProcessAuctionCreated(auctionID)
-
   if self.postedCommodity then
     local itemCount = self.postedCommodity.itemCount
     local itemID = self.postedCommodity.itemID
@@ -318,7 +311,6 @@ function SyndicatorAuctionCacheModernMixin:ProcessAuctionCreated(auctionID)
         SYNDICATOR_DATA.Characters[self.currentCharacter].auctions,
         item
       )
-
       self.postedCommodity = nil
       addonTable.CallbackRegistry:TriggerEvent("AuctionsCacheUpdate", self.currentCharacter)
     end
@@ -337,11 +329,9 @@ function SyndicatorAuctionCacheModernMixin:ProcessAuctionCreated(auctionID)
       SYNDICATOR_DATA.Characters[self.currentCharacter].auctions,
       item
     )
-
     if #self.lastPostedItem == 0 then
       self.lastPostedItem = nil
     end
-
     addonTable.CallbackRegistry:TriggerEvent("AuctionsCacheUpdate", self.currentCharacter)
   end
 end

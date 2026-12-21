@@ -7,13 +7,13 @@ local sqrt = math.sqrt
 local pi = math.pi
 local HALF_PI = pi * 0.5
 
-do -- Linear
+do
     function UIAnim_Easing.Linear(t)
         return t
     end
 end
 
-do -- Sine
+do
     function UIAnim_Easing.SineIn(t)
         return 1 - cos(t * HALF_PI)
     end
@@ -27,7 +27,7 @@ do -- Sine
     end
 end
 
-do -- Quadratic
+do
     function UIAnim_Easing.QuadIn(t)
         return t * t
     end
@@ -45,7 +45,7 @@ do -- Quadratic
     end
 end
 
-do -- Cubic
+do
     function UIAnim_Easing.CubicIn(t)
         return t * t * t
     end
@@ -64,7 +64,7 @@ do -- Cubic
     end
 end
 
-do -- Quartic
+do
     function UIAnim_Easing.QuartIn(t)
         local t2 = t * t
         return t2 * t2
@@ -88,7 +88,7 @@ do -- Quartic
     end
 end
 
-do -- Quintic
+do
     function UIAnim_Easing.QuintIn(t)
         local t2 = t * t
         return t2 * t2 * t
@@ -112,7 +112,7 @@ do -- Quintic
     end
 end
 
-do -- Exponential
+do
     function UIAnim_Easing.ExpoIn(t)
         if t <= 0 then return 0 end
         return 2 ^ (10 * t - 10)
@@ -133,7 +133,7 @@ do -- Exponential
     end
 end
 
-do -- Circular
+do
     function UIAnim_Easing.CircIn(t)
         return 1 - sqrt(1 - t * t)
     end
@@ -153,7 +153,7 @@ do -- Circular
     end
 end
 
-do -- Back (overshoot)
+do
     local c1 = 1.70158
     local c2 = c1 * 1.525
     function UIAnim_Easing.BackIn(t)
@@ -175,7 +175,7 @@ do -- Back (overshoot)
     end
 end
 
-do -- Elastic
+do
     local c4 = (2 * pi) / 3
     local c5 = (2 * pi) / 4.5
     function UIAnim_Easing.ElasticIn(t)
@@ -200,9 +200,9 @@ do -- Elastic
     end
 end
 
-do -- Bounce
+do
     local function BounceOut(t)
-        --Robert Penner's Bounce ease out
+
         if t < 1 / 2.75 then
             return 7.5625 * t * t
         elseif t < 2 / 2.75 then
@@ -233,7 +233,7 @@ do -- Bounce
     end
 end
 
-do -- Smooth step variants
+do
     function UIAnim_Easing.SmoothStep(t)
         return t * t * (3 - 2 * t)
     end
@@ -245,4 +245,4 @@ do -- Smooth step variants
         local t5 = t4 * t
         return 6 * t5 - 15 * t4 + 10 * t3
     end
-end
+end

@@ -501,7 +501,6 @@ function SettingPanel:OnInitialize()
     UI:Embed(self, 'Owner')
     MainPanel:RegisterPanel(L['设置'], self, 3)
 
-
     local order
     do
         local index = 0

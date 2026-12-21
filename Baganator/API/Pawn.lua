@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 if not Syndicator then
   return
@@ -29,16 +28,14 @@ addonTable.Utilities.OnAddonLoaded("Pawn", function()
     return classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Weapon
   end
 
-  -- Level up
   do
     local frame = CreateFrame("Frame")
     frame:RegisterEvent("PLAYER_LEVEL_UP")
     frame:SetScript("OnEvent", PostRefresh)
   end
 
-  -- Spec change
   hooksecurefunc("PawnInvalidateBestItems", PostRefresh)
-  -- Settings change
+
   hooksecurefunc("PawnResetTooltips", PostRefresh)
 
   local limit = 2 / 60 / 4
@@ -115,4 +112,4 @@ addonTable.Utilities.OnAddonLoaded("Pawn", function()
 
     return result
   end)
-end)
+end)

@@ -8,7 +8,7 @@
 ## Category: 管理工具
 ## Category-zhCN: 管理工具
 ## Category-zhTW: 管理工具
-## Version: 1.7.3
+## Version: 1.7.4
 ## Notes: Simple addon to display Murlok.io rated Mythic+ or PvP data
 ## Author: Alexandrix (EU - Teldrassil), maintained by Tevoll
 ## X-Credits: Big thanks to |cff00ccffMurlok.io|r team for providing rated data
@@ -28,7 +28,9 @@ Frames\ConsumablesList.xml
 Frames\EquipmentsList.xml
 Core\Core.xml
 Frames\WhatsNew.xml
-Frames\AuctionHouse.xml
 
 Core\MinimapButton.lua
 Core\Init.lua
+
+## todos: 
+## pvp talents all from bnet

@@ -1,81 +1,31 @@
 local _, MDT = ...
 
----Where each pull's label goes on the map. Pure: no frames, no WoW API; scripts/test_kit.lua loads it with a stub MDT.
----
----A label starts at the area center of its pull's outline and walks outwards along a spiral, the way word clouds place
----words (Wordle, d3-cloud). The spiral is stretched sideways by the label's width, since labels are wider than tall.
----A spot is out when the label would leave the bounds, cover a pin or a label placed before it, or reach far into an
----enemy's portrait. Every other spot gets a cost, and the cheapest wins:
----  - fully inside the pull's own outline is best, the nearer its center the better
----  - partly inside costs more the less of the label is inside
----  - outside costs more again, growing with the gap to the outline
----  - covering the edge of an enemy's portrait adds to that, the deeper the more
----  - on another pull's outline line, or inside another pull while outside its own, adds to that
----So a label sits in its pull, between the enemies when they leave little room, rather than beside it, and beside it
----rather than far away. The search stops once no spot further out could be cheaper than the best one found. A label
----with no spot at all stays on the area center.
----
----Points are {x, y} in any orientation; MDT's map runs from 0 down to negative y.
----@class MDT.PullLabelLayout
 local Layout = {}
 MDT.PullLabelLayout = Layout
 
 local abs, cos, sin, sqrt, max, min, pi = math.abs, math.cos, math.sin, math.sqrt, math.max, math.min, math.pi
 
----@class MDT.PullLabelRequest
----@field key any comes back as the placement's key
----@field outline number[][] the pull's outline as drawn, a convex polygon
----@field width number
----@field height number
----@field previous {x: number, y: number, cost: number}? where the label was, to keep it there while that is still about as good
-
----@class MDT.PullLabelPlacement
----@field x number the label's center
----@field y number
----@field anchorX number the outline's area center, where the search started
----@field anchorY number
----@field cost number what the spot cost; math.huge when no spot was free
----@field leaderX number? where a leader line from the label meets the outline; nil when the label is on or beside it
----@field leaderY number?
----@field path number[]? with opts.paths, the spiral the search walked from the area center to the spot, as x1, y1, x2,
----y2, ...; nil when the label kept its previous spot or stayed on the center
-
----@class MDT.PullLabelOptions
----@field pad number? free space kept around each label
----@field bounds {left: number, right: number, top: number, bottom: number}? labels stay inside; top > bottom
----@field pins number[][]? {x, y, radius} of points of interest and notes, which labels never cover
----@field reach number? how far past its outline a label may go, in label heights (default 6)
----@field leaderGap number? a label further than this from its outline gets a leader line, in label heights (default 0.75)
----@field pause fun()? called now and then during the search, so a caller in a coroutine can yield
----@field paths boolean? return the spiral each search walked, as placement.path
-
----Costs, in label heights where they grow with distance.
 local COST = {
-  ---Per label height from the center, fully inside the own outline; capped below every spot that is not fully inside.
+
   insidePerHeight = 0.25, insideMax = 0.9,
-  ---Partly inside: this, plus the outside share of the label times partlyOutside.
+
   partly = 1, partlyOutside = 1.5,
-  ---Outside the own outline, plus per label height of gap to it.
+
   outside = 2, outsidePerHeight = 1.5,
-  ---Per enemy, times how deep the label reaches into its portrait, as a share of the portrait's radius.
+
   coverEnemy = 2,
-  ---On another pull's outline line, or on the own line from outside.
+
   crossesLine = 1,
-  ---Inside another pull: a little when inside the own outline too (nested pulls), a lot when outside it, where the label
-  ---would pass for the other pull's.
+
   insideOtherNested = 0.3, insideOther = 3,
 }
----A label may reach this far into an enemy's portrait, as a share of its radius; it never covers the enemy's face.
+
 local MAX_COVER = 0.45
----A previous spot stays while it costs at most this much more than it did.
+
 local KEEP_SLACK = 0.25
----How many spots are tested between calls to opts.pause.
+
 local PAUSE_EVERY = 250
 
----The area-weighted center of a polygon. Unlike the average of its points, a dense group of points does not pull it
----towards itself. Polygons with no area (one or two points) use the average.
----@param poly number[][]
----@return number x, number y
 function Layout.AreaCenter(poly)
   local n = #poly
   local area, cx, cy = 0, 0, 0
@@ -92,11 +42,6 @@ function Layout.AreaCenter(poly)
   return sx / n, sy / n
 end
 
----Whether a convex polygon, wound either way, holds a point. Points on the edge count as inside.
----@param poly number[][]
----@param x number
----@param y number
----@return boolean
 function Layout.Contains(poly, x, y)
   local n = #poly
   if n < 3 then return false end
@@ -116,11 +61,6 @@ function Layout.Contains(poly, x, y)
   return true
 end
 
----The point on a polygon's outline closest to x, y.
----@param poly number[][]
----@param x number
----@param y number
----@return number x, number y
 function Layout.NearestOnOutline(poly, x, y)
   local n = #poly
   local bestX, bestY, best = poly[1][1], poly[1][2], math.huge
@@ -149,7 +89,6 @@ local function boxesTouch(a, left, right, bottom, top)
   return a.left <= right and a.right >= left and a.bottom <= top and a.top >= bottom
 end
 
----Whether the segment from x1, y1 to x2, y2 touches a box (Liang-Barsky clipping).
 local function segmentTouchesBox(x1, y1, x2, y2, left, right, bottom, top)
   local dx, dy = x2 - x1, y2 - y1
   local t0, t1 = 0, 1
@@ -180,7 +119,6 @@ local function segmentTouchesBox(x1, y1, x2, y2, left, right, bottom, top)
   return true
 end
 
----The edges of the given outlines that reach into a box, as {x1, y1, x2, y2, left, right, bottom, top}.
 local function edgesNear(polys, left, right, bottom, top)
   local edges = {}
   for _, poly in ipairs(polys) do
@@ -205,11 +143,6 @@ local function crossesLine(edges, l, r, b, t)
   return false
 end
 
----Places labels in the order given; earlier labels get the better spots.
----@param requests MDT.PullLabelRequest[]
----@param enemies number[][] {x, y, radius} of every enemy's portrait
----@param opts MDT.PullLabelOptions?
----@return table<any, MDT.PullLabelPlacement> placements by request key
 function Layout.Place(requests, enemies, opts)
   opts = opts or {}
   local pad, bounds = opts.pad or 0, opts.bounds
@@ -229,7 +162,6 @@ function Layout.Place(requests, enemies, opts)
     local stretch = sqrt(max(1, min(3, width / height)))
     local ownBox, halfDiagonal = boxes[i], sqrt(halfW * halfW + halfH * halfH)
 
-    -- Only what the search can reach is tested.
     local near = reach * stretch + halfW + halfH + pad
     local nearLeft, nearRight, nearBottom, nearTop = anchorX - near, anchorX + near, anchorY - near, anchorY + near
     local nearEnemies, nearPins, others, otherPolys = {}, {}, {}, {}
@@ -252,8 +184,6 @@ function Layout.Place(requests, enemies, opts)
     local otherEdges = edgesNear(otherPolys, nearLeft, nearRight, nearBottom, nearTop)
     local ownEdges = edgesNear({ own }, nearLeft, nearRight, nearBottom, nearTop)
 
-    ---What a spot costs; nil when the label cannot go there. r is the spot's distance along the spiral. A spot that
-    ---cannot beat limit comes back as soon as that is clear, without the costs it would add on top.
     local function cost(x, y, r, limit)
       tested = tested + 1
       if opts.pause and tested % PAUSE_EVERY == 0 then opts.pause() end
@@ -272,7 +202,7 @@ function Layout.Place(requests, enemies, opts)
         insideOwn = true
         value = min(COST.insidePerHeight * r / height, COST.insideMax)
       elseif touchesOwn and (corners > 0 or Layout.Contains(own, x, y) or crossesLine(ownEdges, l, rr, b, t)) then
-        -- Partly inside: the share of a grid of points over the label that the outline holds.
+
         insideOwn = Layout.Contains(own, x, y)
         local held, samples = 0, 0
         for column = 0, 4 do
@@ -283,7 +213,7 @@ function Layout.Place(requests, enemies, opts)
         end
         value = COST.partly + COST.partlyOutside * (1 - held / samples)
       else
-        -- No point of the outline is further than ownRadius from the center, which bounds the gap from below.
+
         local nearest = max(0, sqrt((x - anchorX) ^ 2 + (y - anchorY) ^ 2) - ownRadius - halfDiagonal)
         if limit and COST.outside + COST.outsidePerHeight * nearest / height >= limit then return limit end
         local lx, ly = Layout.NearestOnOutline(own, x, y)
@@ -324,12 +254,10 @@ function Layout.Place(requests, enemies, opts)
       return value
     end
 
-    ---The least a spot at spiral distance r or further out can cost.
     local function cheapestFrom(r)
       local outsideGap = max(0, r - ownRadius - halfDiagonal)
       local outside = COST.outside + COST.outsidePerHeight * outsideGap / height
-      -- A spiral point is at least r from the center, so past the outline's radius none is fully inside it, and past
-      -- that plus the label's reach none is partly inside.
+
       if r > ownRadius + halfDiagonal then return outside end
       if r > ownRadius then return min(COST.partly, outside) end
       return min(COST.insidePerHeight * r / height, outside)
@@ -339,11 +267,11 @@ function Layout.Place(requests, enemies, opts)
     local previous = request.previous
     if previous then
       local value = cost(previous.x, previous.y, sqrt(((previous.x - anchorX) / stretch) ^ 2 + (previous.y - anchorY) ^ 2))
-      -- The kept spot stays measured against its cost when it was found, so small rises cannot add up over redraws.
+
       if value and value <= previous.cost + KEEP_SLACK then x, y, best = previous.x, previous.y, min(value, previous.cost) end
     end
     if not x then
-      -- An Archimedean spiral, its turns and its points about step apart.
+
       local step = height / 2
       local theta, r = 0, 0
       local walked, bestAt = opts.paths and {}, 0
@@ -357,7 +285,7 @@ function Layout.Place(requests, enemies, opts)
         theta = theta + (r < step and 0.8 or step / r)
         r = step * theta / (2 * pi)
       end
-      -- The spots tested past the one chosen are left out.
+
       if walked and bestAt > 2 then
         for j = #walked, bestAt + 1, -1 do walked[j] = nil end
         path = walked
@@ -378,4 +306,4 @@ function Layout.Place(requests, enemies, opts)
     if opts.pause then opts.pause() end
   end
   return placements
-end
+end

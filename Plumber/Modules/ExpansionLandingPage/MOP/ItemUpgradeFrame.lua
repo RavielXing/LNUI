@@ -3,10 +3,8 @@ local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
 local CreateButton = LandingPageUtil.CreateItemUpgradeButton;
 
-
 local BUTTON_WIDTH, BUTTON_HEIGHT = 36, 40;
 local ItemUpgradeFrame;
-
 
 local ItemUpgradeFrameMixin = {};
 do
@@ -27,12 +25,11 @@ do
 	end
 end
 
-
 local Currencies = {
-	395,    --Justice Points
-	396,    --Valor Points
-	Constants.CurrencyConsts.CLASSIC_HONOR_CURRENCY_ID,     --Honor 1901
-	Constants.CurrencyConsts.CONQUEST_POINTS_CURRENCY_ID,   --Conquests 390
+	395,
+	396,
+	Constants.CurrencyConsts.CLASSIC_HONOR_CURRENCY_ID,
+	Constants.CurrencyConsts.CONQUEST_POINTS_CURRENCY_ID,
 };
 
 function LandingPageUtil.CreateItemUpgradeFrame(parent)
@@ -75,5 +72,4 @@ function LandingPageUtil.CreateItemUpgradeFrame(parent)
 	f.buttons = buttons;
 
 	return f, height
-end
-
+end

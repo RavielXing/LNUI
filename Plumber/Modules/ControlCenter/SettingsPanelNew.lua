@@ -6,11 +6,9 @@ local API = addon.API;
 local ControlCenter = addon.ControlCenter;
 local GetDBBool = addon.GetDBBool;
 
-
 local Mixin = Mixin;
 local CreateFrame = CreateFrame;
 local DisableSharpening = API.DisableSharpening;
-
 
 local Def = {
 	TextureFile = "Interface/AddOns/Plumber/Art/ControlCenter/SettingsPanel.png";
@@ -20,15 +18,13 @@ local Def = {
 	CategoryGap = 40,
 	TabButtonHeight = 40,
 
-
 	ChangelogLineSpacing = 4,
 	ChangelogParagraphSpacing = 16,
 	ChangelogLineBreakHeight = 32,
-	ChangelogIndent = 16,   -- 22 to match Checkbox Label. Equal to a "- " in markdown
-	ChangelogIndent2 = 32,	-- Equal to a "  - " in markdown
+	ChangelogIndent = 16,
+	ChangelogIndent2 = 32,
 	ChangelogImageSize = 240,
 	ChangelogImageSizeLarge = 300,
-
 
 	TextColorNormal = {215/255, 192/255, 163/255},
 	TextColorHighlight = {1, 1, 1},
@@ -36,7 +32,6 @@ local Def = {
 	TextColorDisabled = {0.5, 0.5, 0.5},
 	TextColorReadable = {163/255, 157/255, 147/255},
 };
-
 
 local MainFrame = CreateFrame("Frame", nil, UIParent, "PlumberSettingsPanelLayoutTemplate");
 ControlCenter.SettingsPanel = MainFrame;
@@ -50,7 +45,6 @@ local SearchBox;
 local FilterButton;
 local CategoryHighlight;
 local ActiveCategoryInfo = {};
-
 
 local function SkinObjects(obj, texture)
 	if obj.SkinnableObjects then
@@ -96,7 +90,6 @@ local function CreateDivider(frame, width)
 	SetTexCoord(div, 416, 672, 16, 64);
 	return div
 end
-
 
 local MakeFadingObject;
 do
@@ -169,7 +162,6 @@ do
 		obj.alpha = 1;
 	end
 end
-
 
 local CreateSearchBox;
 do
@@ -310,7 +302,6 @@ do
 		addon.LandingPageUtil.PlayUISound("CheckboxOff");
 	end
 
-
 	function CreateSearchBox(parent)
 		local f = CreateFrame("EditBox", nil, parent, "PlumberEditBoxArtTemplate");
 		Mixin(f, SearchBoxMixin);
@@ -350,7 +341,6 @@ do
 	end
 end
 
-
 local MenuInfo = {};
 do
 	function MenuInfo.InfoGetter_ModuleFilter()
@@ -363,7 +353,6 @@ do
 		local widgets = {
 			{type = "Header", text = CLUB_FINDER_SORT_BY},
 		};
-
 
 		local selectedIndex = ControlCenter:UpdateCurrentSortMethod();
 		for i = 1, ControlCenter:GetNumFilters() do
@@ -379,14 +368,12 @@ do
 			});
 		end
 
-
 		tinsert(widgets, {type = "Divider"});
 		tinsert(widgets, {type = "Header", text = L["Module Control"]});
 		tinsert(widgets, {type = "Checkbox", text = L["ModuleName EnableNewByDefault"], tooltip = L["ModuleDescription EnableNewByDefault"], closeAfterClick = false,
 			selected = GetDBBool("EnableNewByDefault"),
 			onClickFunc = function() addon.FlipDBBool("EnableNewByDefault") end,
 		});
-
 
 		if ControlCenter:AnyNewFeatureMarker() then
 			tinsert(widgets, {type = "Divider"});
@@ -401,7 +388,6 @@ do
 			});
 		end
 
-
 		tbl.widgets = widgets;
 		return tbl
 	end
@@ -414,7 +400,6 @@ do
 		local widgets = {
 			{type = "Header", text = L["Font Size"]},
 		};
-
 
 		local selectedIndex = PlumberDB and PlumberDB.SettingsPanel_ChangelogFontSize or 1;
 		local sizes = {12, 14};
@@ -437,7 +422,6 @@ do
 	end
 end
 
-
 local CreateSquareButton;
 do
 	local SqaureButtonMixin = {};
@@ -454,7 +438,6 @@ do
 	function SqaureButtonMixin:OnClick(button)
 		self.onClickFunc(self, button);
 	end
-
 
 	function CreateSquareButton(parent)
 		local f = CreateFrame("Button", nil, parent, "PlumberSquareButtonArtTemplate");
@@ -474,7 +457,6 @@ do
 		return f
 	end
 end
-
 
 local CreateCategoryButton;
 do
@@ -566,7 +548,6 @@ do
 	end
 end
 
-
 local OptionToggleMixin = {};
 do
 	function OptionToggleMixin:OnEnter()
@@ -610,7 +591,6 @@ do
 		self.isPlumberSettingsPanelToggle = true;
 	end
 end
-
 
 local CreateSettingsEntry;
 do
@@ -668,7 +648,7 @@ do
 			end
 
 			if self:IsMouseMotionFocus() then
-				--Some module descriptions change with enable states
+
 				if not self.isChangelogButton then
 					MainFrame:ShowFeaturePreview(self.data, self.parentDBKey);
 				end
@@ -679,12 +659,10 @@ do
 	end
 
 	function EntryButtonMixin:UpdateState()
-		-- "disabled" means the button is not clickable
-		-- "overrideState" determines if the checkmark should be shown
 
 		local overrideState;
 		if self.data.getOverrideState then
-			---overrideState: true (Always On) | false (Always OFF) | nil (No Override)
+
 			overrideState = self.data.getOverrideState();
 		end
 
@@ -753,7 +731,7 @@ do
 		SetTextColor(f.Label, Def.TextColorNormal);
 
 		f.Box.useTrilinearFilter = true;
-		--f.OptionToggle.Texture.useTrilinearFilter = true;
+
 		SkinObjects(f, Def.TextureFile);
 
 		f.NewTag = CreateNewFeatureMark(f);
@@ -765,7 +743,6 @@ do
 	end
 end
 
-
 local CreateSettingsHeader;
 do
 	local HeaderMixin = {};
@@ -773,7 +750,6 @@ do
 	function HeaderMixin:SetText(text)
 		self.Label:SetText(text)
 	end
-
 
 	function CreateSettingsHeader(parent)
 		local f = CreateFrame("Frame", nil, parent, "PlumberSettingsPanelHeaderTemplate");
@@ -788,7 +764,6 @@ do
 	end
 end
 
-
 local CreateSelectionHighlight;
 do
 	local SelectionHighlightMixin = {};
@@ -799,7 +774,7 @@ do
 		self:SetAlpha(0);
 		self.t = 0;
 		self.alpha = 0;
-		--self:UpdateSize();
+
 		self:SetScript("OnUpdate", self.OnUpdate);
 		self:Show();
 	end
@@ -821,46 +796,6 @@ do
 		self.Mask2:SetPoint("CENTER", self, "CENTER", -self.fromX, -self.fromY);
 	end
 
-	--[[
-	function SelectionHighlightMixin:OnUpdate(elapsed)
-		self.t = self.t + elapsed;
-
-		if self.isFading then
-			self.alpha = self.alpha + 5 * elapsed;
-			if self.alpha > 1 then
-				self.alpha = 1;
-				self.isFading = nil;
-			end
-			self:SetAlpha(self.alpha);
-		end
-
-		if self.t > self.t4 then
-			self.t = self.t - self.t4;
-		end
-
-		if self.t > self.t3 then
-			self.a = (self.t - self.t3)/(self.t4 - self.t3);
-			self.x = self.fromX;
-			self.y =  -(1-self.a)*self.fromY + self.a*self.fromY;
-		elseif self.t > self.t2 then
-			self.a = (self.t - self.t2)/(self.t3 - self.t2);
-			self.x = -(1-self.a)*self.fromX +self.a*self.fromX;
-			self.y = -self.fromY;
-		elseif self.t > self.t1 then
-			self.a = (self.t - self.t1)/(self.t2 - self.t1);
-			self.x = -self.fromX;
-			self.y = (1-self.a)*self.fromY - self.a*self.fromY;
-		else
-			self.a = self.t/self.t1;
-			self.x = (1-self.a)*self.fromX -self.a*self.fromX;
-			self.y = self.fromY;
-		end
-
-		self.Mask1:SetPoint("CENTER", self, "CENTER", self.x, self.y);
-		self.Mask2:SetPoint("CENTER", self, "CENTER", -self.x, -self.y);
-	end
-	--]]
-
 	function SelectionHighlightMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
 
@@ -874,15 +809,6 @@ do
 			self:SetAlpha(self.alpha);
 		end
 
-		--[[
-		self.x = outQuart(self.t, self.fromX - 160, self.fromX, self.d);
-		self.Mask1:SetPoint("CENTER", self, "CENTER", self.x, self.fromY);
-		self.Mask2:SetPoint("CENTER", self, "CENTER", -self.x, -self.fromY -20);
-		if self.t > self.d then
-			self.t = 0;
-			self:SetScript("OnUpdate", nil);
-		end
-		--]]
 	end
 
 	function SelectionHighlightMixin:OnHide()
@@ -900,15 +826,6 @@ do
 		SetTexCoord(f.Center, 32, 160, 80, 160);
 		SetTexCoord(f.Right, 160, 192, 80, 160);
 
-		--[[
-		SetTexCoord(f.Border1Left, 192, 224, 80, 160);
-		SetTexCoord(f.Border2Left, 192, 224, 80, 160);
-		SetTexCoord(f.Border1Center, 224, 352, 80, 160);
-		SetTexCoord(f.Border2Center, 224, 352, 80, 160);
-		SetTexCoord(f.Border1Right, 352, 384, 80, 160);
-		SetTexCoord(f.Border2Right, 352, 384, 80, 160);
-		--]]
-
 		f.d = 0.6;
 		f:Hide();
 		f:SetScript("OnHide", f.OnHide);
@@ -917,8 +834,7 @@ do
 	end
 end
 
-
-do  --Left Section
+do
 	function MainFrame:HighlightButton(button)
 		CategoryHighlight:Hide();
 		CategoryHighlight:ClearAllPoints();
@@ -931,8 +847,7 @@ do  --Left Section
 	end
 end
 
-
-do  --Right Section
+do
 	function MainFrame:ShowFeaturePreview(moduleData, parentDBKey)
 		self.previewedModuleData = moduleData;
 		self.previewedParentDBKey = parentDBKey;
@@ -976,8 +891,7 @@ do  --Right Section
 	addon.CallbackRegistry:Register("SettingsPanel.RefreshPreview", MainFrame.RefreshPreview, MainFrame);
 end
 
-
-do  --Search
+do
 	function MainFrame:RunSearch(text)
 		if text and text ~= "" then
 			self.listGetter = function()
@@ -1004,8 +918,7 @@ do  --Search
 	end
 end
 
-
-do  --Centeral
+do
 	function MainFrame:RefreshFeatureList()
 		local top, bottom;
 		local n = 0;
@@ -1024,7 +937,7 @@ do  --Centeral
 
 		local sortedModule = self.listGetter and self.listGetter() or ControlCenter:GetSortedModules();
 
-		for index, categoryInfo in ipairs(sortedModule) do   --ControlCenter:GetValidModules()
+		for index, categoryInfo in ipairs(sortedModule) do
 			n = n + 1;
 			top = offsetY;
 			bottom = offsetY + buttonHeight + buttonGap;
@@ -1116,8 +1029,6 @@ do  --Centeral
 	end
 end
 
-
-
 local function CreateUI()
 	local pageHeight = Def.PageHeight;
 
@@ -1134,7 +1045,6 @@ local function CreateUI()
 	MainFrame.FrameContainer:SetScript("OnMouseWheel", function(self, delta)
 	end);
 
-
 	local baseFrameLevel = MainFrame:GetFrameLevel();
 
 	local LeftSection = MainFrame.LeftSection;
@@ -1145,13 +1055,10 @@ local function CreateUI()
 	LeftSection:SetWidth(sideSectionWidth);
 	RightSection:SetWidth(sideSectionWidth);
 
-
-	--LeftSection
 	do
 		SearchBox = CreateSearchBox(Tab1);
 		SearchBox:SetPoint("TOPLEFT", LeftSection, "TOPLEFT", Def.WidgetGap, -Def.WidgetGap);
 		SearchBox:SetWidth(sideSectionWidth - Def.ButtonSize - 3 * Def.WidgetGap);
-
 
 		FilterButton = CreateSquareButton(Tab1);
 		FilterButton:SetPoint("LEFT", SearchBox, "RIGHT", Def.WidgetGap, 0);
@@ -1170,12 +1077,10 @@ local function CreateUI()
 
 		FilterButton:OnMouseUp();
 
-
 		local leftListFromY = 2*Def.WidgetGap + Def.ButtonSize;
 
 		local DivH = CreateDivider(Tab1, sideSectionWidth - 0.5*Def.WidgetGap);
 		DivH:SetPoint("CENTER", LeftSection, "TOP", 0, -leftListFromY);
-
 
 		leftListFromY = leftListFromY + Def.WidgetGap;
 		local categoryButtonWidth = sideSectionWidth - 2*Def.WidgetGap;
@@ -1199,12 +1104,9 @@ local function CreateUI()
 		MainFrame.primaryCategoryPool.leftListFromY = -leftListFromY;
 		MainFrame.primaryCategoryPool.offsetX = Def.WidgetGap;
 
-
 		CategoryHighlight = CreateSelectionHighlight(Tab1);
 		CategoryHighlight:SetSize(categoryButtonWidth, Def.ButtonSize);
 
-
-		-- 6-piece Background
 		local function CreatePiece(point, relativeTo, relativePoint, offsetX, offsetY, l, r, t, b)
 			local tex = MainFrame.SideTab:CreateTexture(nil, "BORDER");
 			tex:SetTexture(Def.TextureFile);
@@ -1229,8 +1131,7 @@ local function CreateUI()
 		l2:SetPoint("BOTTOMRIGHT", l3, "TOPRIGHT", 0, 0);
 	end
 
-
-	do  --RightSection
+	do
 		local previewSize = sideSectionWidth - 2*Def.WidgetGap;
 
 		local preview = Tab1:CreateTexture(nil, "OVERLAY");
@@ -1244,8 +1145,7 @@ local function CreateUI()
 		mask:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/PreviewMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE");
 		preview:AddMaskTexture(mask);
 
-
-		local description = Tab1:CreateFontString(nil, "OVERLAY", "GameTooltipText"); --GameFontNormal (ObjectiveFont), GameTooltipTextSmall
+		local description = Tab1:CreateFontString(nil, "OVERLAY", "GameTooltipText"); 
 		MainFrame.FeatureDescription = description;
 		SetTextColor(description, Def.TextColorReadable);
 		description:SetJustifyH("LEFT");
@@ -1257,7 +1157,6 @@ local function CreateUI()
 		description:SetShadowColor(0, 0, 0);
 		description:SetShadowOffset(1, -1);
 
-
 		local rightPadding = 16;
 		local FooterTexture = Tab1:CreateTexture(nil, "OVERLAY");
 		MainFrame.FooterTexture = FooterTexture;
@@ -1268,13 +1167,11 @@ local function CreateUI()
 		FooterTexture:Hide();
 	end
 
-
-	do  --CentralSection
+	do
 		local Background = CentralSection:CreateTexture(nil, "BACKGROUND");
 		Background:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/SettingsPanelBackground");
 		Background:SetPoint("TOPLEFT", CentralSection, "TOPLEFT", -8, 0);
 		Background:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", 0, 0);
-
 
 		local ScrollBar = ControlCenter.CreateScrollBarWithDynamicSize(Tab1);
 		ScrollBar:SetPoint("TOP", CentralSection, "TOPRIGHT", 0, -0.5*Def.WidgetGap)
@@ -1282,7 +1179,6 @@ local function CreateUI()
 		ScrollBar:SetFrameLevel(20);
 		MainFrame.ModuleTab.ScrollBar = ScrollBar;
 		ScrollBar:UpdateThumbRange();
-
 
 		local ScrollView = API.CreateScrollView(Tab1, ScrollBar);
 		MainFrame.ModuleTab.ScrollView = ScrollView;
@@ -1297,10 +1193,8 @@ local function CreateUI()
 		ScrollView:SetShowNoContentAlert(true);
 		ScrollView:SetNoContentAlertText(CATALOG_SHOP_NO_SEARCH_RESULTS);
 
-
 		local centerButtonWidth = API.Round(centralSectionWidth - 2*Def.ButtonSize);
 		Def.centerButtonWidth = centerButtonWidth;
-
 
 		local function EntryButton_Create()
 			local obj = CreateSettingsEntry(ScrollView);
@@ -1309,7 +1203,6 @@ local function CreateUI()
 		end
 
 		ScrollView:AddTemplate("Entry", EntryButton_Create);
-
 
 		local function Header_Create()
 			local obj = CreateSettingsHeader(ScrollView);
@@ -1320,7 +1213,6 @@ local function CreateUI()
 		ScrollView:AddTemplate("Header", Header_Create);
 	end
 
-
 	local NineSlice = addon.LandingPageUtil.CreateExpansionThemeFrame(MainFrame.FrameContainer, 10);
 	MainFrame.NineSlice = NineSlice;
 	NineSlice:CoverParent(-24);
@@ -1329,7 +1221,6 @@ local function CreateUI()
 	NineSlice:SetFrameLevel(baseFrameLevel + 20);
 	NineSlice:ShowCloseButton(true);
 	NineSlice:SetCloseButtonOwner(MainFrame);
-
 
 	Tab1:SetScript("OnShow", function()
 		MainFrame:RefreshFeatureList();
@@ -1351,7 +1242,6 @@ function MainFrame:UpdateLayout()
 		self.ChangelogTab.ScrollBar:OnSizeChanged();
 	end
 end
-
 
 local CreateChangelogVersionButton;
 do
@@ -1425,15 +1315,14 @@ do
 	end
 end
 
-
 local InitChangelogTab;
-do  --ChangelogTab
+do
 	local Formatter = {};
 	Formatter.ChangelogTextWidth = 363;
 
 	Formatter.TagFonts = {
-		["h1"] = "ObjectiveTrackerFont16",  --PlumberFont_16
-		["p"] = "GameFontNormal",   --GameFontNormal
+		["h1"] = "ObjectiveTrackerFont16",  
+		["p"] = "GameFontNormal",   
 	};
 
 	function Formatter:GetTextHeight(fontTag, text, textWidthShrink)
@@ -1473,7 +1362,6 @@ do  --ChangelogTab
 		local CentralSection = MainFrame.CentralSection;
 		local Tab2 = MainFrame.ChangelogTab;
 
-
 		local scrollBarOffsetX = 12;
 		local ScrollBar = ControlCenter.CreateScrollBarWithDynamicSize(Tab2);
 		ScrollBar:SetPoint("TOP", MainFrame, "TOPRIGHT", -scrollBarOffsetX, -32);
@@ -1481,7 +1369,6 @@ do  --ChangelogTab
 		ScrollBar:SetFrameLevel(20);
 		Tab2.ScrollBar = ScrollBar;
 		ScrollBar:UpdateThumbRange();
-
 
 		local ScrollView = API.CreateScrollView(Tab2, ScrollBar);
 		Tab2.ScrollView = ScrollView;
@@ -1493,8 +1380,7 @@ do  --ChangelogTab
 		ScrollView:EnableMouseBlocker(true);
 		ScrollView:SetBottomOvershoot(Def.CategoryGap);
 		ScrollView:SetAlwaysShowScrollBar(false);
-		ScrollView.renderAllObjects = true;     --debug
-
+		ScrollView.renderAllObjects = true;
 
 		local function CreateFontString()
 			local obj = ScrollView:CreateFontString(nil, "OVERLAY", "GameFontNormal");
@@ -1515,7 +1401,6 @@ do  --ChangelogTab
 
 		ScrollView:AddTemplate("FontString", CreateFontString, RemoveFontString, OnAcquireFontString);
 
-
 		local function EntryButton_Create()
 			local obj = CreateSettingsEntry(ScrollView);
 			obj:SetSize(Def.centerButtonWidth + 6, Def.ButtonSize);
@@ -1524,7 +1409,6 @@ do  --ChangelogTab
 		end
 
 		ScrollView:AddTemplate("Entry", EntryButton_Create);
-
 
 		local function CreateTextureObject()
 			local texture = ScrollView:CreateTexture(nil, "OVERLAY");
@@ -1542,10 +1426,8 @@ do  --ChangelogTab
 
 		ScrollView:AddTemplate("Texture", CreateTextureObject, RemoveTextureObject);
 
-
 		local sideSectionWidth = LeftSection:GetWidth();
 		local widgetWidth = sideSectionWidth - 2*Def.WidgetGap;
-
 
 		local MenuButton = CreateSquareButton(Tab2);
 		MenuButton:SetPoint("TOPRIGHT", LeftSection, "TOPRIGHT", -Def.WidgetGap, -Def.WidgetGap);
@@ -1563,7 +1445,6 @@ do  --ChangelogTab
 		end
 
 		MenuButton:OnMouseUp();
-
 
 		local DivBottom = CreateDivider(Tab2, sideSectionWidth - 0.5*Def.WidgetGap);
 		DivBottom:SetPoint("CENTER", LeftSection, "BOTTOM", 0, 2*Def.WidgetGap + Def.ButtonSize);
@@ -1594,7 +1475,6 @@ do  --ChangelogTab
 			GameTooltip:Hide();
 		end);
 
-
 		local VersionTitle = Tab2:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		VersionTitle:SetJustifyH("LEFT");
 		VersionTitle:SetPoint("LEFT", LeftSection, "TOPLEFT", Def.WidgetGap + 9 + 2, -Def.WidgetGap - 0.5 * Def.ButtonSize);
@@ -1612,7 +1492,6 @@ do  --ChangelogTab
 		end
 
 		Tab2.VersionButtonPool = addon.LandingPageUtil.CreateObjectPool(VerisonButton_Create);
-
 
 		MainFrame:ShowLatestChangelog();
 	end
@@ -1632,13 +1511,12 @@ do  --ChangelogTab
 	end
 
 	function MainFrame:ShowChangelog(versionID)
-		--Format Changelog
+
 		local changelog = GetChangelogs(versionID);
 		if not changelog then return end;
 
 		Formatter:LoadUserFont();
 		self.currentVersionID = versionID;
-
 
 		if not self.redactorPool then
 			local function Redactor_Create()
@@ -1650,7 +1528,6 @@ do  --ChangelogTab
 		end
 		self.redactorPool:ReleaseAll();
 
-
 		local top, bottom;
 		local n = 0;
 		local objectWidth = Formatter.ChangelogTextWidth;
@@ -1660,7 +1537,7 @@ do  --ChangelogTab
 		local content = {};
 		local objectHeight;
 		local postfixNewFeature = " ("..L["New Feature Abbr"]..")";
-		local maxImageWidth = math.floor(self.ChangelogTab.ScrollView:GetWidth() - 2 * leftOffset - 12); -- account for the slider
+		local maxImageWidth = math.floor(self.ChangelogTab.ScrollView:GetWidth() - 2 * leftOffset - 12);
 
 		for i, info in ipairs(changelog) do
 			top = offsetY;
@@ -1756,7 +1633,6 @@ do  --ChangelogTab
 					if info.type == "h1" then
 						content[n].offsetX = leftOffset;
 
-						--Add Keywords
 						if info.dbKey then
 							local _text = ControlCenter:GetModuleCategoryName(info.dbKey);
 							if _text then
@@ -1804,7 +1680,7 @@ do  --ChangelogTab
 								setupFunc = function(obj)
 									obj:SetSize(20, 20);
 									obj:SetTexture(Def.TextureFile);
-									SetTexCoord(obj, 904, 944, 80, 120); --864, 904, 80, 120
+									SetTexCoord(obj, 904, 944, 80, 120);
 									local color = Def.TextColorReadable;
 									local a = info.bullet == 2 and 0.6 or 1;
 									obj:SetVertexColor(a * color[1], a * color[2], a * color[3]);
@@ -1918,7 +1794,6 @@ do  --ChangelogTab
 						end;
 					};
 
-					--HorizontalLine
 					top = bottom + Def.ChangelogLineSpacing;
 					bottom = top + Def.ChangelogParagraphSpacing + 2*Def.ChangelogLineSpacing;
 					n = n + 1;
@@ -1986,13 +1861,11 @@ do  --ChangelogTab
 	end
 end
 
-
-do  --Tab Buttons
+do
 	local TabInfo = {
 		{name = L["Modules"], tabKey = "ModuleTab"},
 		{name = L["Release Notes"], tabKey = "ChangelogTab", initFunc = InitChangelogTab},
 	};
-
 
 	local TabButtonMixin = {};
 
@@ -2049,7 +1922,6 @@ do  --Tab Buttons
 		return buttonWidth
 	end
 
-
 	local function CreateTabButton(parent)
 		local f = CreateFrame("Button", nil, parent, "PlumberTabButtonTemplate");
 		Mixin(f, TabButtonMixin);
@@ -2067,7 +1939,6 @@ do  --Tab Buttons
 
 		return f
 	end
-
 
 	function MainFrame:UpdateTabButtons()
 		if not self.tabButtonPool then
@@ -2122,8 +1993,7 @@ do  --Tab Buttons
 	end
 end
 
-
-do  --MainFrame Minimize UI while certain module options are shown
+do
 	function MainFrame:OnShow()
 		addon.CallbackRegistry:Register("SettingsPanel.ModuleOptionClosed", self.Maximize, self);
 		addon.CallbackRegistry:Trigger("SettingsPanel.Show");
@@ -2138,30 +2008,6 @@ do  --MainFrame Minimize UI while certain module options are shown
 		addon.CallbackRegistry:Trigger("SettingsPanel.Hide");
 	end
 	MainFrame:SetScript("OnHide", MainFrame.OnHide);
-
-	--[[    --Not applied. Anim Transition is distracting.
-	local easingFunc = addon.EasingFunctions.outQuint;
-
-	local function MinimizedFrame_OnUpdate(self, elapsed)
-		self.alpha = self.alpha + 8 * elapsed;
-		if self.alpha >= 1 then
-			self.alpha = 1;
-		end
-		self.t = self.t + elapsed;
-		local width = easingFunc(self.t, self.fromWidth, self.toWidth, self.duration);
-		local height = easingFunc(self.t, self.fromHeight, self.toHeight, self.duration);
-		if self.t >= self.duration then
-			width = self.toWidth;
-			height = self.toHeight;
-			self:SetScript("OnUpdate", nil);
-			self.alpha = 1;
-			self.t = 0;
-		end
-		self:SetSize(width, height);
-		self:SetAlpha(self.alpha);
-		MainFrame:SetAlpha(1 - self.alpha);
-	end
-	--]]
 
 	function MainFrame:Minimize()
 		if (self.mode == "blizzard") or self.minimized then return end;
@@ -2233,7 +2079,6 @@ do  --MainFrame Minimize UI while certain module options are shown
 	end
 end
 
-
 function MainFrame:ShowUI(mode)
 	if CreateUI then
 		CreateUI();
@@ -2263,4 +2108,4 @@ function MainFrame:HandleEscape()
 	end
 
 	return reshowCloseDummy
-end
+end

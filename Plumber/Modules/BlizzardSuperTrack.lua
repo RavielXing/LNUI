@@ -1,6 +1,5 @@
 local _, addon = ...
 local API = addon.API;
---local L = addon.L;
 
 local SecondsToClock = API.SecondsToClock;
 local TimeLeftTextToSeconds = API.TimeLeftTextToSeconds;
@@ -9,9 +8,6 @@ local GetSuperTrackedMapPin = C_SuperTrack.GetSuperTrackedMapPin;
 local GetBestMapForUnit = C_Map.GetBestMapForUnit;
 local GetAreaPOIInfo = C_AreaPoiInfo.GetAreaPOIInfo;
 local GetTextWithStateWidgetVisualizationInfo = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo;
-
---C_AreaPoiInfo.IsAreaPOITimed
-
 
 local EL = CreateFrame("Frame");
 
@@ -23,11 +19,11 @@ end
 
 local function GetTimeLeftFromWidget(widgetID)
 	local info = GetTextWithStateWidgetVisualizationInfo(widgetID);
-	--print(widgetInfo.widgetType, info.text, info.hasTimer, info.shownState, info.enabledState)
-	if info and info.shownState == 1 and info.enabledState ~= 0 then  --info.hasTimer can be false
+
+	if info and info.shownState == 1 and info.enabledState ~= 0 then
 		local seconds = TimeLeftTextToSeconds(info.text);
 		if seconds > 0 then
-			--print(widgetID, info.text, info.hasTimer, SecondsToClock(seconds));
+
 			return seconds
 		end
 	end
@@ -36,17 +32,17 @@ end
 function EL:OnSuperTrackingChanged()
 	local timeLeft, timerWidgetID;
 	local type, id = GetSuperTrackedMapPin();
-	--if type then print(type, id) end;   --debug
-	if type and type == 0 and id then  --Enum.SuperTrackingMapPinType.AreaPOI
+
+	if type and type == 0 and id then
 		local uiMapID = GetBestMapForUnit("player");
 		local info = GetAreaPOIInfo(uiMapID, id);
 		if info then
-			--print(info.name);
+
 			if info.tooltipWidgetSet and info.tooltipWidgetSet ~= 0 then
 				local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(info.tooltipWidgetSet);
 				local seconds;
 				for _, widgetInfo in ipairs(widgets) do
-					if widgetInfo.widgetType == 8 then  --TextWithState
+					if widgetInfo.widgetType == 8 then
 						seconds = GetTimeLeftFromWidget(widgetInfo.widgetID);
 						if seconds then
 							timeLeft = seconds;
@@ -76,7 +72,7 @@ function EL:HideTimer()
 end
 
 local function TimerFrame_OnUpdate(self, elapsed)
-	--Count down internally, sync every other x seconds
+
 	self.interval = self.interval + elapsed;
 	if self.interval >= 1 then
 		self.seconds = self.seconds - self.interval;
@@ -136,7 +132,7 @@ function EL:InitTimerFrame()
 	f.owner = SuperTrackedFrame;
 	self.TimerFrame = f;
 	f:SetSize(12, 12);
-	--f:SetPoint("TOP", SuperTrackedFrame, "BOTTOM", 0, 0);
+
 	f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
 	f.Text:SetPoint("TOP", f, "TOP", 0, 0);
 	f.Text:SetJustifyH("CENTER");
@@ -152,7 +148,7 @@ function EL:InitTimerFrame()
 	end
 
 	function f:DisplaySeconds(seconds)
-		if seconds and seconds < 900 then   --Hide text when remaining time > 15min
+		if seconds and seconds < 900 then
 			f.Text:SetText(SecondsToClock(seconds));
 		else
 			f.Text:SetText(nil);
@@ -211,7 +207,6 @@ function EL:EnableModule(state)
 	end
 end
 
-
 do
 	local function EnableModule(state)
 		EL:EnableModule(state);
@@ -229,4 +224,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

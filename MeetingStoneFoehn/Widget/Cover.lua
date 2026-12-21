@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 -- 列表刷新时盖在面板上的遮罩：转圈或动画，加一段富文本说明。
@@ -67,7 +66,6 @@ function Cover:SetText(text, hideIcon)
 
     self.Html:SetHeight(height)
     self.Html:SetText(text)
-
 
     if height < 40 then
         self.Html:SetPoint('CENTER', 0, 20)

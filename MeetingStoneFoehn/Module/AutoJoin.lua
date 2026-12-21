@@ -22,7 +22,6 @@ function BrowsePanel:InitAutoJoin()
         AutoJoinCheckBox:SetTooltipAnchor("ANCHOR_BOTTOMRIGHT")
     end
 
-
     -- 职责确认框只能HookScript，别SetScript：暴雪自己的OnShow（LFDRoleCheckPopup_OnShow）管提示音、闪任务栏和乱斗事件，
     -- 覆盖掉以后不管开没开自动进组这些都没了，切出游戏的人会错过确认、超时作废。
     -- 勾选状态不用我们管：暴雪在LFG_ROLE_CHECK_SHOW里先刷勾选再弹框。

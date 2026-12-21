@@ -13,7 +13,6 @@ local function IsModuleEnabled() return Config.DBGlobal:GetVariable("ZygorSuppor
 local Zygor = nil
 local ZygorWaypointInfo = {}
 
-
 local function HandleAccept()
     SupportedAddons_Zygor.PlaceWaypointAtSession()
 end
@@ -33,7 +32,6 @@ local REPLACE_PROMPT_INFO = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 
 local function ResetWaypointInfo()
     wipe(ZygorWaypointInfo)

@@ -1,15 +1,12 @@
 local _, addon = ...
 local L = addon.L;
 
-
 local MODULE_ENABLED = false;
-
 
 local Backups = {};
 
 local ModifiedStaticPopupInfo = {
 	CONFIRM_PURCHASE_NONREFUNDABLE_ITEM = {
-		--Added a brief delay, make the warning text stand out
 
 		text = L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"],
 
@@ -20,14 +17,11 @@ local ModifiedStaticPopupInfo = {
 		acceptDelay = 0.5,
 	},
 
-
 	ITEM_INTERACTION_CONFIRMATION_DELAYED = {
-		--Reduce delay by half
-		--Load after Blizzard_ItemInteractionUI
+
 		acceptDelay = 2.5,
 	},
 };
-
 
 local function ModifyDialogs()
 	local StaticPopupDialogs = StaticPopupDialogs;
@@ -80,7 +74,6 @@ local function EnableModule(state)
 	end
 end
 
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName StaticPopup_Confirm"],
@@ -95,4 +88,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

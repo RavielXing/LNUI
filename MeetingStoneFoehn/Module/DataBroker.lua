@@ -1,4 +1,3 @@
-
 BuildEnv(...)
 
 DataBroker = Addon:NewModule('DataBroker', 'AceEvent-3.0')

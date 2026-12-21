@@ -28,7 +28,7 @@ local UIDEF = {
     UIRangeThumb_Disabled           = UICCommonPreload.ATLAS{ left = 200/1024, right = 236/1024, top = 376/512, bottom = 412/512 }
 }
 
-do -- Stepper
+do
     local StepperButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function StepperButtonMixin:UpdateAnimation()
@@ -103,7 +103,7 @@ do -- Stepper
     end)
 end
 
-do -- Range
+do
     local THUMB_SIZE = 16
     local STEPPER_SIZE = 16
     local WIDTH = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 28 }
@@ -213,7 +213,7 @@ do -- Range
     end)
 end
 
-do -- Range with Text
+do
     local TEXT_COLOR = GenericEnum.UIColorRGB.NORMAL_FONT_COLOR
     local TEXT_WIDTH = UIKit.Define.Percentage{ value = 34, operator = "-", delta = 5 }
     local RANGE_WIDTH = UIKit.Define.Percentage{ value = 66 }
@@ -259,4 +259,4 @@ do -- Range with Text
 
         return frame
     end)
-end
+end

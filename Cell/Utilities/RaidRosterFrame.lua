@@ -14,17 +14,16 @@ local LoadRoster, UpdateRoster
 local UpdateMode
 local PremadeSwap, PremadeSet, PremadeApply, ProcessNext
 
-local groups = {} -- contains girds
-local changes = {} -- store subgroup changed member indices
+local groups = {}
+local changes = {}
 local queue
--- local premadeGroups = {} -- contains member nums of each sub group
 
 local isInstantMode = true
 local isProcessing = false
 local modeBtn, assistantCB, processingFrame, progressBar, combatTips
 
 local function Reset(reload)
-    -- print("RESET", reload)
+
     queue = nil
     isInstantMode = true
     isProcessing = false
@@ -36,21 +35,18 @@ local function Reset(reload)
     end
 end
 
--------------------------------------------------
--- raid roster frame
--------------------------------------------------
 local raidRosterFrame = Cell.CreateFrame("CellRaidRosterFrame", Cell.frames.mainFrame, 405, 230)
 Cell.frames.raidRosterFrame = raidRosterFrame
 raidRosterFrame:SetFrameStrata("DIALOG")
 raidRosterFrame:SetFrameLevel(5)
 
 local function CreateWidgets()
-    -- mode
+
     modeBtn = Cell.CreateButton(raidRosterFrame, L["Instant Mode"], "accent", {127, 17})
     modeBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\instant", {13, 13}, {"LEFT", 4, 0})
     modeBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     modeBtn:SetScript("OnClick", function(self, button)
-        if button == "LeftButton" then -- switch mode / apply changes
+        if button == "LeftButton" then 
             if isInstantMode then
                 isInstantMode = false
                 UpdateMode()
@@ -61,7 +57,7 @@ local function CreateWidgets()
                 end
             end
 
-        else -- discard changes
+        else
             if isProcessing then
                 processingFrame:Hide()
             else
@@ -78,7 +74,6 @@ local function CreateWidgets()
         "|cffffb5c5"..L["Right-Click"]..":|r "..L["discard changes"]
     )
 
-    -- SetEveryoneIsAssistant
     assistantCB = Cell.CreateCheckButton(raidRosterFrame, "|TInterface\\GroupFrame\\UI-Group-AssistantIcon:16:16|t", function(checked)
         SetEveryoneIsAssistant(checked)
     end)
@@ -104,7 +99,7 @@ local function UpdateModeBtnPosition()
 end
 
 UpdateMode = function()
-    -- update button
+
     if isInstantMode then
         raidRosterFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
         modeBtn:SetText(L["Instant Mode"])
@@ -119,7 +114,7 @@ UpdateMode = function()
 end
 
 local function CreateProcessingFrame()
-    -- processing
+
     processingFrame = CreateFrame("Frame", nil, raidRosterFrame, "BackdropTemplate")
     processingFrame:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
     processingFrame:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
@@ -149,12 +144,10 @@ local function CreateProcessingFrame()
 
     A.CreateFadeOut(processingFrame, 1, 0, 0.5, 0.5)
 
-    -- progress bar
     progressBar = Cell.CreateStatusBar(nil, processingFrame, 1, 1, 100, true, nil, true, "Interface\\AddOns\\Cell\\Media\\statusbar", Cell.GetAccentColorTable())
     progressBar:SetPoint("TOPLEFT", 10, -103)
     progressBar:SetPoint("BOTTOMRIGHT", -10, 102)
 
-    -- combat tips
     combatTips = processingFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     combatTips:SetPoint("TOP", progressBar, "BOTTOM", 0, -5)
     combatTips:SetTextColor(1, 0.2, 0.2)
@@ -162,12 +155,9 @@ local function CreateProcessingFrame()
     combatTips:Hide()
 end
 
--------------------------------------------------
--- premade
--------------------------------------------------
 PremadeSwap = function(grid1, grid2)
     if grid1.subgroup == grid2.subgroup and grid1._subgroup == grid2._subgroup then
-        -- NOTE: in same group, don't swap
+
         return
     end
 
@@ -219,14 +209,12 @@ PremadeSwap = function(grid1, grid2)
 end
 
 PremadeSet = function(grid, emptyGrid)
-    -- premadeGroups[grid._subgroup or grid.subgroup] = premadeGroups[grid._subgroup or grid.subgroup] - 1
-    -- premadeGroups[emptyGrid._subgroup or emptyGrid.subgroup] = premadeGroups[emptyGrid._subgroup or emptyGrid.subgroup] + 1
 
     PremadeSwap(grid, emptyGrid)
 end
 
 ProcessNext = function()
-    -- print("ProcessNext", queue and queue[1] or nil)
+
     if queue and queue[1] then
         local noAction = true
 
@@ -234,16 +222,14 @@ ProcessNext = function()
         local fromIndex, fromSubgroup = F.GetRaidInfoByName(next)
 
         local targetSubgroup = changes[next][1]
-        local targetIndex = changes[next][2] -- index in subgroup, not raidIndex
+        local targetIndex = changes[next][2]
         local targetPlayer = changes[next][3]
 
-        if fromIndex then -- "next" still in raid
+        if fromIndex then
             local targetPlayerTarget = changes[targetPlayer] and changes[targetPlayer][3] or nil
             local toIndex, toName = F.GetRaidInfoBySubgroupIndex(targetSubgroup, targetIndex)
 
-            -- print(next, "raidIndex:", fromIndex, "subgroup:", fromSubgroup.."->"..targetSubgroup, "targetIndex:", targetIndex, "targetPlayer:", targetPlayer, targetPlayerTarget)
-
-            if toIndex and targetPlayerTarget == next then -- NOTE: unit to be swapped with exists, and requires a swap with "next"
+            if toIndex and targetPlayerTarget == next then
                 if fromIndex ~= toIndex then
                     if not InCombatLockdown() then
                         noAction = false
@@ -254,7 +240,7 @@ ProcessNext = function()
                         return
                     end
                 end
-            else  -- NOTE: non-full subgroup, set
+            else
                 if fromSubgroup ~= targetSubgroup and F.GetNumSubgroupMembers(targetSubgroup) < 5 then
                     if not InCombatLockdown() then
                         noAction = false
@@ -272,7 +258,6 @@ ProcessNext = function()
         progressBar.value = progressBar.value + 1
         progressBar:SetSmoothedValue(progressBar.value)
 
-        -- NOTE: run next immediately
         if noAction then
             ProcessNext()
         end
@@ -288,16 +273,13 @@ PremadeApply = function()
         progressBar:SetMaxValue(n)
         progressBar:SetValue(0)
         progressBar.value = 0
-        -- texplore(queue)
+
         processingFrame:Show()
     else
         Reset(true)
     end
 end
 
--------------------------------------------------
--- roster
--------------------------------------------------
 local movingGrid
 local function CreateRaidRosterGrid(parent, index)
     local grid = CreateFrame("Button", parent:GetName().."Unit"..index, parent, "BackdropTemplate")
@@ -323,7 +305,6 @@ local function CreateRaidRosterGrid(parent, index)
     nameText:SetWordWrap(false)
     nameText:SetJustifyH("LEFT")
 
-    -- click
     grid:RegisterForClicks("RightButtonDown")
     grid:SetScript("OnClick", function()
         if IsAltKeyDown() then
@@ -341,7 +322,6 @@ local function CreateRaidRosterGrid(parent, index)
         end
     end)
 
-    -- drag
     grid:SetMovable(true)
     grid:RegisterForDrag("LeftButton")
     grid:SetScript("OnDragStart", function()
@@ -369,7 +349,6 @@ local function CreateRaidRosterGrid(parent, index)
         grid.isMoving = nil
     end)
 
-    -- swap
     grid:SetScript("OnShow", function()
         grid:RegisterEvent("GLOBAL_MOUSE_UP")
     end)
@@ -381,7 +360,7 @@ local function CreateRaidRosterGrid(parent, index)
             if isInstantMode then
                 if not InCombatLockdown() then
                     if self.hasUnit then
-                        -- print("SWAP "..self:GetName().." WITH "..movingGrid:GetName())
+
                         SwapRaidSubgroup(movingGrid.raidIndex, self.raidIndex)
                     else
                         SetRaidSubgroup(movingGrid.raidIndex, self.subgroup)
@@ -398,7 +377,6 @@ local function CreateRaidRosterGrid(parent, index)
         end
     end)
 
-    -- onupdate
     grid:SetScript("OnUpdate", function()
         if not grid.isMoving then
             if grid:IsMouseOver() then
@@ -433,7 +411,7 @@ local function CreateRaidRosterGrid(parent, index)
     function grid:Reset()
         F.RemoveElementsByKeys(grid,
             "hasUnit", "raidIndex", "unit", "fullName", "name", "role", "isLeader", "isAssistant",
-            "_subgroup", "_index", "_point1", "_point2", "_anchor" -- premade temps
+            "_subgroup", "_index", "_point1", "_point2", "_anchor" 
         )
         grid.color[1], grid.color[2], grid.color[3] = 0.5, 0.5, 0.5
 
@@ -454,17 +432,14 @@ local function CreateRaidRosterGrid(parent, index)
         local name, _, subgroup, _, _, classFileName, _, _, _, _, _, combatRole = GetRaidRosterInfo(raidIndex)
 
         if not name then
-            -- unknown target, retry
+
             C_Timer.After(0.5, function()
                 grid:Set(raidIndex)
             end)
             return
         end
 
-
-
-        -- save
-        grid.fullName = name -- contains server name for cross-realm players
+        grid.fullName = name
 
         if string.find(name, "-") then
             name = strsplit("-", name)
@@ -483,7 +458,6 @@ local function CreateRaidRosterGrid(parent, index)
         grid.isLeader = UnitIsGroupLeader(grid.unit)
         grid.isAssistant = UnitIsGroupAssistant(grid.unit)
 
-        -- update
         grid:Update()
         grid:EnableMouse(true)
     end
@@ -543,25 +517,20 @@ local function CreateRosterContainer()
     end
 end
 
--------------------------------------------------
--- functions
--------------------------------------------------
 LoadRoster = function()
     if movingGrid then
         movingGrid:GetScript("OnDragStop")()
     end
 
-    -- reset
     for i = 1, 8 do
         groups[i]:Reset()
-        -- premadeGroups[i] = 0
+
     end
 
-    -- insert
     for i = 1, GetNumGroupMembers() do
         local subgroup = select(3, GetRaidRosterInfo(i))
         groups[subgroup]:Insert(i)
-        -- premadeGroups[subgroup] = premadeGroups[subgroup] + 1
+
     end
 end
 
@@ -569,9 +538,6 @@ UpdateRoster = function()
 
 end
 
--------------------------------------------------
--- scripts
--------------------------------------------------
 local function CheckPermission()
     if UnitIsGroupLeader("player") or UnitIsGroupAssistant("player") then
         if raidRosterFrame.mask then raidRosterFrame.mask:Hide() end
@@ -598,9 +564,6 @@ raidRosterFrame:SetScript("OnHide", function()
     Reset()
 end)
 
--------------------------------------------------
--- callbacks
--------------------------------------------------
 local function GroupTypeChanged(groupType)
     raidRosterFrame:Hide()
 end
@@ -622,9 +585,6 @@ local function UpdateLayout(layout, which)
 end
 Cell.RegisterCallback("UpdateLayout", "RaidRosterFrame_UpdateLayout", UpdateLayout)
 
--------------------------------------------------
--- show
--------------------------------------------------
 local init
 function F.ShowRaidRosterFrame()
     if not init then
@@ -640,6 +600,6 @@ function F.ShowRaidRosterFrame()
         raidRosterFrame:Hide()
     else
         raidRosterFrame:Show()
-        -- texplore(changes)
+
     end
 end

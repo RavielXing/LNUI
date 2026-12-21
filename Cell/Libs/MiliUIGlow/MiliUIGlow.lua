@@ -46,23 +46,22 @@ ns.MiliUIGlow = lib
 local Masque = _G.LibStub and _G.LibStub("Masque", true)
 local AnimateTexCoords = (TextureUtil and TextureUtil.AnimateTexCoords) or _G.AnimateTexCoords
 
--------------------------------------------------------------------------------
 --  共用動畫 driver
---
+
 --  一支 OnUpdate 跑全部發光，整個派送閘在 ~60fps。發光是「一圈點在跑」，60fps 以上
 --  肉眼分不出來，以下才會看得出在跳。
---
+
 --  ⚠ 累積的 dt 整份往下傳，而且累積器歸零（不是減掉 GATE）—— 傳出去的 dt 總和等於
 --    真實經過時間，動畫速度才會跟逐幀呼叫完全一樣。
---
+
 --  ⚠ 可見度閘是**還原**上游行為，不是新增的最佳化：原本一個發光各自掛 OnUpdate，
 --    frame 或它任何一層祖先被隱藏時就自動不跑了。共用 driver 沒有這個性質，要自己補。
 --    註冊留著不動，所以重新顯示時會自己接回去。
---
+
 --  ⚠ 可見度探測包 pcall：12.1 之後，位於引擎光環按鈕子樹裡的 frame 其可見度是秘密值，
 --    對它做布林測試會直接拋錯 —— 而一個會拋錯的訂閱者會讓**整輪派送**中斷，
 --    排在它後面的發光全部凍住。拋錯就永久踢掉（那個分割區不會恢復）。
--------------------------------------------------------------------------------
+
 local GATE = 1 / 60
 
 local _reg, _regFn, _regIndex, _regCount = {}, {}, {}, 0
@@ -143,8 +142,6 @@ local function DriverAdd(f, fn)
         _driver:Show()
     end
 end
-
--- luacheck: globals CreateFromMixins ObjectPoolMixin CreateTexturePool CreateFramePool
 
 local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local textureList = {
@@ -281,7 +278,7 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
                 f.textures[i]:SetBlendMode("ADD")
             end
         end
-        -- Handle both array format {r,g,b,a} and Color objects (for WoW 12.0 secret values)
+
         if type(color) == "table" and color.GetRGBA then
             f.textures[i]:SetVertexColor(color:GetRGBA())
         else
@@ -295,8 +292,6 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
     end
 end
 
-
---Pixel Glow Functions--
 local pCalc1 = function(progress,s,th,p)
     local c
     if progress>p[3] or progress<p[0] then
@@ -497,8 +492,6 @@ table.insert(lib.glowList, "Pixel Glow")
 lib.startList["Pixel Glow"] = lib.PixelGlow_Start
 lib.stopList["Pixel Glow"] = lib.PixelGlow_Stop
 
-
---Autocast Glow Functions--
 local function acUpdate(self,elapsed)
     local width,height
     if self.info.fixedW then
@@ -507,7 +500,7 @@ local function acUpdate(self,elapsed)
         width,height = self:GetSize()
     end
     if width ~= self.info.width or height ~= self.info.height then
-        if width*height == 0 then return end -- Avoid division by zero
+        if width*height == 0 then return end
         self.info.width = width
         self.info.height = height
         self.info.perimeter = 2*(width+height)
@@ -599,7 +592,6 @@ table.insert(lib.glowList, "Autocast Shine")
 lib.startList["Autocast Shine"] = lib.AutoCastGlow_Start
 lib.stopList["Autocast Shine"] = lib.AutoCastGlow_Stop
 
---Action Button Glow--
 local function ButtonGlowResetter(framePool,frame)
     DriverRemove(frame)
     local parent = frame:GetParent()
@@ -624,6 +616,16 @@ local function CreateScaleAnim(group, target, order, duration, x, y, delay)
     end
 end
 
+-- 貼圖的尺寸就是終點（穩態），動畫從 from 倍縮放回 1 倍
+local function CreateScaleFromAnim(group, target, order, duration, from)
+    local scale = group:CreateAnimation("Scale")
+    scale:SetChildKey(target)
+    scale:SetOrder(order)
+    scale:SetDuration(duration)
+    scale:SetScaleFrom(from, from)
+    scale:SetScaleTo(1, 1)
+end
+
 local function CreateAlphaAnim(group, target, order, duration, fromAlpha, toAlpha, delay, appear)
     local alpha = group:CreateAnimation("Alpha")
     alpha:SetChildKey(target)
@@ -641,42 +643,24 @@ local function CreateAlphaAnim(group, target, order, duration, fromAlpha, toAlph
     end
 end
 
-local function AnimIn_OnPlay(group)
-    local frame = group:GetParent()
-    local frameWidth, frameHeight = frame:GetSize()
-    frame.spark:SetSize(frameWidth, frameHeight)
-    frame.spark:SetAlpha(not(frame.color) and 1.0 or 0.3*frame.color[4])
-    frame.innerGlow:SetSize(frameWidth / 2, frameHeight / 2)
-    frame.innerGlow:SetAlpha(not(frame.color) and 1.0 or frame.color[4])
-    frame.innerGlowOver:SetAlpha(not(frame.color) and 1.0 or frame.color[4])
-    frame.outerGlow:SetSize(frameWidth * 2, frameHeight * 2)
-    frame.outerGlow:SetAlpha(not(frame.color) and 1.0 or frame.color[4])
-    frame.outerGlowOver:SetAlpha(not(frame.color) and 1.0 or frame.color[4])
-    frame.ants:SetSize(frameWidth * 0.85, frameHeight * 0.85)
-    frame.ants:SetAlpha(0)
-    frame:Show()
-end
-
-local function AnimIn_OnFinished(group)
-    local frame = group:GetParent()
-    local frameWidth, frameHeight = frame:GetSize()
-    frame.spark:SetAlpha(0)
-    frame.innerGlow:SetAlpha(0)
-    frame.innerGlow:SetSize(frameWidth, frameHeight)
-    frame.innerGlowOver:SetAlpha(0.0)
-    frame.outerGlow:SetSize(frameWidth, frameHeight)
-    frame.outerGlowOver:SetAlpha(0.0)
-    frame.outerGlowOver:SetSize(frameWidth, frameHeight)
-    frame.ants:SetAlpha(not(frame.color) and 1.0 or frame.color[4])
-end
-
-local function AnimIn_OnStop(group)
-    local frame = group:GetParent()
-    local frameWidth, frameHeight = frame:GetSize()
-    frame.spark:SetAlpha(0)
-    frame.innerGlow:SetAlpha(0)
-    frame.innerGlowOver:SetAlpha(0.0)
-    frame.outerGlowOver:SetAlpha(0.0)
+-- 穩態（進場動畫播完之後的長相）：外圈整框、螞蟻線 0.85 框，其餘三張 alpha 0。
+-- Start 當下就寫好，**不靠動畫的回呼**。以前外圈的最終尺寸是 OnFinished 才縮回來的
+-- （OnPlay 先放成 2 倍、內圈半格），動畫只要沒正常播完——框在讀取畫面期間不可見、
+-- 祖先被藏——就永遠停在那個起始畫面：一個比圖示大兩倍的光框（玩家回報 2026-12-19，
+-- 爐石回城後）。現在進場動畫只做「從放大／縮小的狀態回到穩態」，動畫組結束（不管怎麼結束）
+-- 引擎就把貼圖還原成這裡寫的值。width／height ＝ 發光框自己的大小（宿主的 1.4 倍）。
+local function ButtonGlowRest(f, width, height)
+    local alpha = f.color and f.color[4] or 1
+    f.spark:SetSize(width, height)
+    f.spark:SetAlpha(0)
+    f.innerGlow:SetSize(width, height)
+    f.innerGlow:SetAlpha(0)
+    f.innerGlowOver:SetAlpha(0)
+    f.outerGlow:SetSize(width, height)
+    f.outerGlow:SetAlpha(alpha)
+    f.outerGlowOver:SetAlpha(0)
+    f.ants:SetSize(width * 0.85, height * 0.85)
+    f.ants:SetAlpha(alpha)
 end
 
 local function bgHide(self)
@@ -704,14 +688,12 @@ local function configureButtonGlow(f,alpha)
     f.spark:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
     f.spark:SetTexCoord(0.00781250, 0.61718750, 0.00390625, 0.26953125)
 
-    -- inner glow
     f.innerGlow = f:CreateTexture(nil, "ARTWORK")
     f.innerGlow:SetPoint("CENTER")
     f.innerGlow:SetAlpha(0)
     f.innerGlow:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
     f.innerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 
-    -- inner glow over
     f.innerGlowOver = f:CreateTexture(nil, "ARTWORK")
     f.innerGlowOver:SetPoint("TOPLEFT", f.innerGlow, "TOPLEFT")
     f.innerGlowOver:SetPoint("BOTTOMRIGHT", f.innerGlow, "BOTTOMRIGHT")
@@ -719,14 +701,12 @@ local function configureButtonGlow(f,alpha)
     f.innerGlowOver:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
     f.innerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 
-    -- outer glow
     f.outerGlow = f:CreateTexture(nil, "ARTWORK")
     f.outerGlow:SetPoint("CENTER")
     f.outerGlow:SetAlpha(0)
     f.outerGlow:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
     f.outerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 
-    -- outer glow over
     f.outerGlowOver = f:CreateTexture(nil, "ARTWORK")
     f.outerGlowOver:SetPoint("TOPLEFT", f.outerGlow, "TOPLEFT")
     f.outerGlowOver:SetPoint("BOTTOMRIGHT", f.outerGlow, "BOTTOMRIGHT")
@@ -734,7 +714,6 @@ local function configureButtonGlow(f,alpha)
     f.outerGlowOver:SetTexture([[Interface\SpellActivationOverlay\IconAlert]])
     f.outerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 
-    -- ants
     f.ants = f:CreateTexture(nil, "OVERLAY")
     f.ants:SetPoint("CENTER")
     f.ants:SetAlpha(0)
@@ -743,21 +722,31 @@ local function configureButtonGlow(f,alpha)
     f.animIn = f:CreateAnimationGroup()
     f.animIn.appear = {}
     f.animIn.fade = {}
+    -- 時間軸跟上游一樣（0.5 秒），差別只在貼圖的基準值是穩態：
+    --   內圈：半格 → 整框，亮著 0.3 秒再淡掉（穩態 alpha 0 ⇒ 前 0.3 秒要一支 alpha→alpha 的撐住）
+    --   外圈：2 倍 → 整框（穩態 alpha 就是亮的，不用動）
+    --   螞蟻線：前 0.3 秒壓在 0（0→0 撐住），再淡入到穩態
     CreateScaleAnim(f.animIn, "spark",          1, 0.2, 1.5, 1.5)
     CreateAlphaAnim(f.animIn, "spark",          1, 0.2, 0, alpha, nil, true)
-    CreateScaleAnim(f.animIn, "innerGlow",      1, 0.3, 2, 2)
-    CreateScaleAnim(f.animIn, "innerGlowOver",  1, 0.3, 2, 2)
+    CreateScaleFromAnim(f.animIn, "innerGlow",     1, 0.3, 0.5)
+    CreateScaleFromAnim(f.animIn, "innerGlowOver", 1, 0.3, 0.5)
     CreateAlphaAnim(f.animIn, "innerGlowOver",  1, 0.3, alpha, 0, nil, false)
-    CreateScaleAnim(f.animIn, "outerGlow",      1, 0.3, 0.5, 0.5)
-    CreateScaleAnim(f.animIn, "outerGlowOver",  1, 0.3, 0.5, 0.5)
+    CreateScaleFromAnim(f.animIn, "outerGlow",     1, 0.3, 2)
+    CreateScaleFromAnim(f.animIn, "outerGlowOver", 1, 0.3, 2)
     CreateAlphaAnim(f.animIn, "outerGlowOver",  1, 0.3, alpha, 0, nil, false)
     CreateScaleAnim(f.animIn, "spark",          1, 0.2, 2/3, 2/3, 0.2)
     CreateAlphaAnim(f.animIn, "spark",          1, 0.2, alpha, 0, 0.2, false)
+    CreateAlphaAnim(f.animIn, "innerGlow",      1, 0.3, alpha, alpha, nil, true)
+    f.animIn.fade[#f.animIn.fade + 1] = f.animIn.appear[#f.animIn.appear]   -- 撐住的那支起訖都跟著 alpha
     CreateAlphaAnim(f.animIn, "innerGlow",      1, 0.2, alpha, 0, 0.3, false)
+    local hold = f.animIn:CreateAnimation("Alpha")                         -- 螞蟻線前 0.3 秒壓在 0（不進 appear／fade）
+    hold:SetChildKey("ants")
+    hold:SetOrder(1)
+    hold:SetDuration(0.3)
+    hold:SetFromAlpha(0)
+    hold:SetToAlpha(0)
     CreateAlphaAnim(f.animIn, "ants",           1, 0.2, 0, alpha, 0.3, true)
-    f.animIn:SetScript("OnPlay", AnimIn_OnPlay)
-    f.animIn:SetScript("OnStop", AnimIn_OnStop)
-    f.animIn:SetScript("OnFinished", AnimIn_OnFinished)
+    -- 沒有 OnPlay／OnFinished／OnStop：穩態由 ButtonGlowRest 在 Start 當下寫好
 
     f.animOut = f:CreateAnimationGroup()
     f.animOut.appear = {}
@@ -796,7 +785,9 @@ local function noZero(num)
     end
 end
 
-function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
+-- noAnim（上游沒有）：不播進場動畫，直接是穩態。給「狀態型」的發光用——亮不亮跟著狀態走、
+-- 排版或讀取畫面後會被重新點燈的那種，每次重點都閃一下進場是多餘的。
+function lib.ButtonGlow_Start(r,color,frequency,frameLevel,noAnim)
     if not r then
         return
     end
@@ -835,11 +826,10 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
                 end
             end
         end
-		AnimIn_OnFinished(f.animIn)
-        f.outerGlow:SetAlpha(alpha)
+        ButtonGlowRest(f, width * 1.4, height * 1.4)
         if f.animOut:IsPlaying() then
             f.animOut:Stop()
-            f.animIn:Play()
+            if not noAnim then f.animIn:Play() end
         end
         f.throttle = throttle
     else
@@ -875,9 +865,11 @@ function lib.ButtonGlow_Start(r,color,frequency,frameLevel)
             end
         end
         f.throttle = throttle
+        ButtonGlowRest(f, width * 1.4, height * 1.4)
+        f:Show()
         DriverAdd(f, bgUpdate)
 
-        f.animIn:Play()
+        if not noAnim then f.animIn:Play() end
 
         if Masque and Masque.UpdateSpellAlert then
             Masque:UpdateSpellAlert(r, f)
@@ -888,7 +880,7 @@ end
 function lib.ButtonGlow_Stop(r)
     if r._ButtonGlow then
         if r._ButtonGlow.animOut:IsPlaying() then
-            -- Do nothing the animOut finishing will release
+
         elseif r._ButtonGlow.animIn:IsPlaying() then
             r._ButtonGlow.animIn:Stop()
             ButtonGlowPool:Release(r._ButtonGlow)
@@ -903,9 +895,6 @@ end
 table.insert(lib.glowList, "Action Button Glow")
 lib.startList["Action Button Glow"] = lib.ButtonGlow_Start
 lib.stopList["Action Button Glow"] = lib.ButtonGlow_Stop
-
-
--- ProcGlow
 
 local function ProcGlowResetter(framePool, frame)
     frame:Hide()
@@ -993,7 +982,7 @@ local function InitProcGlow(f)
 end
 
 local function SetupProcGlow(f, options)
-    f.key = "_ProcGlow" .. options.key -- for resetter
+    f.key = "_ProcGlow" .. options.key 
     f:SetScript("OnHide", function(self)
         if self.ProcStartAnim:IsPlaying() then
             self.ProcStartAnim:Stop()
@@ -1005,12 +994,7 @@ local function SetupProcGlow(f, options)
     f:SetScript("OnShow", function(self)
         if self.startAnim then
             if not self.ProcStartAnim:IsPlaying() and not self.ProcLoopAnim:IsPlaying() then
-                --[[
-to future me:
-i wish you'r ok, if you wonder where are this constants coming from, check:
-https://github.com/Gethe/wow-ui-source/blob/eb4459c679a1bd8919cad92934ea83c4f5e77e8b/Interface/FrameXML/ActionButton.lua#L816
-https://github.com/Gethe/wow-ui-source/blob/d8e8ebf572c3b28237cf83e8fc5c0583b5453a2b/Interface/FrameXML/ActionButtonTemplate.xml#L5-L14
-                ]]
+
                 local width, height = self:GetSize()
                 self.ProcStart:SetSize((width / 42 * 150) / 1.4, (height / 42 * 150) / 1.4)
                 self.ProcStart:Show()
@@ -1092,15 +1076,13 @@ table.insert(lib.glowList, "Proc Glow")
 lib.startList["Proc Glow"] = lib.ProcGlow_Start
 lib.stopList["Proc Glow"] = lib.ProcGlow_Stop
 
-
--------------------------------------------------------------------------------
 --  Attach API：caller 自備框（第三處差別，2026-09-29；同日改成宣告式動畫組）
---
+
 --  12.1 引擎光環按鈕（AuraButton）的子樹規矩：region 只能在 initializeFrame 視窗內建；
 --  不能把既有的 widget reparent 進去；光環是秘密值時（副本／首領戰）子樹拒絕腳本——
 --  子樹裡的 OnUpdate 不跑，外部 driver 對子樹貼圖的 SetPoint／SetTexCoord 第一次就被拒。
 --  Start 系列全靠池化框 reparent ＋ driver 推座標，一條都過不了。Attach 系列反過來：
---
+
 --    - caller 在視窗內建好一個乾淨的子框 f（錨好、Show 好）交進來，這裡只在 f 底下建
 --      **全新**貼圖／遮罩／子框／動畫組，永遠不 reparent 任何東西，也不用池。
 --    - 尺寸由 caller 給（width／height ＝ f 自己的大小）。子樹裡 GetSize 讀回來可能是
@@ -1113,17 +1095,17 @@ lib.stopList["Proc Glow"] = lib.ProcGlow_Stop
 --        Proc 的循環：REPEAT 的 FlipBook，同樣自己播
 --        一般的入場閃光：一次性，回傳給 caller 交給引擎播（AddAuraShownAnimation 等），
 --        這裡不 Play
---
+
 --  重複呼叫（改顏色的 restyle）只改顏色；週期變了才 Stop→改 Duration→Play；幾何（尺寸、
 --  數量、線長、粗細、方向）變了才建新的動畫組（舊的 Stop 掉留在原處——動畫組刪不掉）。
 --  貼圖／子框／動畫組只在缺的時候建（視窗外建不了，會被 caller 的 pcall 吃掉）。
 --  Glow_Suspend／Resume 對 Attach 型是 no-op：停放的宿主底下動畫組照播，成本可忽略。
---
+
 --  f._glowEngineShown（caller 在 Attach **之前**設）：f 底下的貼圖**可能**被逐顆交給引擎
 --  控顯示（AddPandemicRegion 的退路；首選是整個 f 交出去，那樣貼圖的 Shown 仍歸這裡）。
 --  交出去的貼圖 Shown 是 secret aspect，所以旗標開著時一律不再 Show／Hide 貼圖，要「藏」
 --  改寫 alpha。要交哪些貼圖用 Glow_Regions(f) 取。
--------------------------------------------------------------------------------
+
 local LOOP_EPS = 0.0001
 
 local function AttachColor(t, color)
@@ -1287,7 +1269,7 @@ local function PeriodOf(frequency, default)
 end
 
 -- 跟 PixelGlow_Start 同一組參數（少了 offset／key／frameLevel，多了尺寸）；border 固定畫。
---
+
 -- 每條線 ＝ 一橫一直兩顆貼圖，各一個動畫組（週期相同、同一次呼叫裡 Play，所以永遠同相）：
 --   直的（th × L）在左邊往上、右邊往下走，整條離開框時 alpha 0、在框外橫移到對邊；
 --   橫的（L × th）在上邊往右、下邊往左走，整條離開框時 alpha 0、在框外直移到對邊。
@@ -1427,7 +1409,7 @@ function lib.AutoCastGlow_Attach(f, color, N, frequency, scale, width, height)
     PlayAnims(f)
 end
 
--- ButtonGlow 的穩態（AnimIn_OnFinished 之後的長相）：outerGlow 整框、螞蟻線 0.85 框。
+-- ButtonGlow 的穩態（同 ButtonGlowRest）：outerGlow 整框、螞蟻線 0.85 框。
 -- 螞蟻線是 IconAlertAnts（256² 的檔案，48² 一格、5×5 用 22 格）上的 REPEAT FlipBook，
 -- 一圈 22 × throttle 秒，跟上游 AnimateTexCoords 同速；貼圖不先 SetTexCoord（FlipBook
 -- 自己切格，這張是檔案不是 atlas，所以格寬高給 48）。入場閃光另做成一個**沒有 script**
@@ -1598,11 +1580,8 @@ function lib.Glow_Detach(f)
     if f.ProcLoop then f.ProcLoop:SetAlpha(0) end
 end
 
--------------------------------------------------------------------------------
 --  BarGlow：長條（施法條這種扁長的框）用的三款發光。上游沒有。
---
---      lib.BarGlow_Start(host, style, color, opts)      lib.BarGlow_Stop(host)
---
+
 --  style ＝ "halo" 光暈（一圈柔光呼吸）｜"sweep" 流光（一道亮帶橫掃過整條）｜"pulse" 脈衝（光圈一波一波往外擴）
 --          （清單在 lib.BarGlowStyles；不認得的當 halo）
 --  color ＝ { r, g, b, a }
@@ -1610,13 +1589,13 @@ end
 --                        這包不帶圖檔——路徑跟著插件資料夾走）,
 --             width／height ＝ host 的大小（流光的位移量、各款的粗細都從這裡算；**不讀 host 的幾何**）,
 --             px ＝ host 座標裡的一個實體像素（亮邊是 2 個實體像素；沒給當 1） }
---
+
 --  跟 Attach 系列同一條規矩：**對 host 只寫不讀、會動的全是宣告式 AnimationGroup**（不經過 driver）。
 --  所以 host 的 alpha 可以是秘密值——消費者把「要不要看得到」的秘密布林餵給 host 的 SetAlphaFromBoolean，
 --  發光本身永遠開著（專注目標施法條的「可斷法才亮」就是這樣用的）。host 是消費者自己的框（不是引擎光環按鈕的子樹：
 --  這裡會在自己建的框上掛 OnShow，祖先藏過再顯示時把動畫接回去）。
 --  同一個 host 一次只亮一款；重複 Start 同一款只在顏色／尺寸變了才重排（動畫從頭播）。框建了就留著（frame 刪不掉）。
--------------------------------------------------------------------------------
+
 do
     local SOLID = "Interface\\Buttons\\WHITE8X8"
     local STYLES = { halo = true, sweep = true, pulse = true }

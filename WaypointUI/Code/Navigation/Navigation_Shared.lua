@@ -12,9 +12,7 @@ local GetPlayerMapPosition = C_Map.GetPlayerMapPosition
 local tonumber = tonumber
 local math_abs = math.abs
 
-
 local PATH_STEP_COMPLETION_DISTANCE = 55
-
 
 function Navigation_Shared.IsProviderAvailable(provider)
     if not provider then return false end

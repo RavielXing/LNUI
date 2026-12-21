@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local generator = {
@@ -11,6 +10,7 @@ local generator = {
   guild = "BaganatorGuildBankButtonTemplate",
   swap = "BaganatorSwapButtonTemplate",
   toggleGrouping = "BaganatorGroupButtonTemplate",
+  lockItems = "BaganatorLockItemsButtonTemplate",
 }
 
 addonTable.ItemViewCommon.ButtonsMixin = {}

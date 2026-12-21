@@ -1,19 +1,9 @@
--- Unused Module
-
--- Adjust Subtitle Font size, position, etc.
--- "MovieSubtitleFont" is also used by LossOfControlFrame, so we don't modify this FontObject
--- Instead, we SetFont on SubtitlesFrame.Subtitles (type: table) (Currently only one entry "Subtitle1")
-
--- Default Height: 22, (25 zhCN)
-
 local DEFAULT_SPACING = 0;
 local DEFAULT_COLOR = {1, 0.82, 0};
 local DEFAULT_FONTSTRING_HEIGHT = 138;
 
-
 local _, addon = ...
 local CUSTOM_FONT_HEIGHT = 16;
-
 
 local EL = CreateFrame("Frame");
 
@@ -60,7 +50,7 @@ function EL:SubtitleSetFont(font, height, flags)
 end
 
 function EL:SetFontStringHeight(height)
-	--height is the black bar's height
+
 	self:ModifySubtitles("SetHeight", height);
 end
 
@@ -111,11 +101,4 @@ function EL:ShowBlackBar(state)
 			self.LowerBlackBar:Hide();
 		end
 	end
-end
-
-
---function EL:OnEvent(event, ...)
---    if event == "SHOW_SUBTITLE" then
---
---    end
---end
+end

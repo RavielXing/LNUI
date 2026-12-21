@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
@@ -73,9 +72,10 @@ local settings = {
 
   BUTTONS = {key = "buttons", default = {
     bank = "default", guild = "hide", allCharacters = "default", bagSlots = "default",
-    lockItems = addonTable.Constants.IsClassic and "default" or "hide", swap = "hide",
-    toggleGrouping = "hide", transfer = "default", sort = "default", customise = "default"}
-  },
+    lockItems = "default", swap = "hide", toggleGrouping = "hide", transfer = "default",
+    sort = "default", customise = "default"
+  } },
+  BUTTONS_MIGRATION = {key = "buttons_migration", default = 0 },
 
   DEBUG_TIMERS = {key = "debug_timers", default = false},
   DEBUG_KEYWORDS = {key = "debug_keywords", default = false},
@@ -195,8 +195,6 @@ function addonTable.Config.Set(name, value)
   end
 end
 
--- Set multiple settings at once and after all are set fire the setting changed
--- events
 function addonTable.Config.MultiSet(nameValueMap)
   local changed = {}
   for name, value in pairs(nameValueMap) do
@@ -370,10 +368,8 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
   addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", refreshState)
 end
 
--- characterName is optional, only use if need a character specific setting for
--- a character other than the current one.
 function addonTable.Config.Get(name, characterName)
-  -- This is ONLY if a config is asked for before variables are loaded
+
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.") == nil then

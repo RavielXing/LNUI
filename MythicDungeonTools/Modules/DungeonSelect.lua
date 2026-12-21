@@ -3,19 +3,6 @@ local UI = MDT.UI
 local db
 local L = MDT.L
 
--- The idea here is to redo the dungeon select dropdown to be more user friendly.
--- This was necesarry as the old implementation did not allow for a dungeon to be part of multiple dungeon sets.
--- Additional dungeon lists just need to be added to seasonList and dungeonSelectionToIndex.
-
--- How to find the dungeon map files:
--- Add launch option "-console" to wow
--- Unsync your Config.wtf from wow servers: SET synchronizeConfig "0"
--- Add the following to the Config.wtf: SET ConsoleKey "F10" (or whatever key you want)
--- Go to character selection screen and press your console key
--- Run ExportInterfaceFiles art
--- Open the folder BlizzardInterfaceArt in VSCode and search for the dungeon name
--- To get names of dungeons: https://wow.tools/maps/ (search for dungeon name and then check the url)
-
 MDT.seasonList = {}
 MDT.dungeonSelectionToIndex = {}
 
@@ -118,22 +105,17 @@ end
 
 local dungeonButtons = {}
 local BUTTON_SIZE = 40
--- Zoom dungeon icons by 20%: show the centered 1/1.2 of the texture.
+
 local ICON_CROP = (1 - 1 / 1.2) / 2
 local DROPDOWN_WIDTH = 180
 local seasonDropdown, sublevelDropdown
 
----Choice items for a list of names, valued by their index.
----@param names string[]
----@return MDT.UI.MenuItem[]
 local function indexChoices(names)
   local items = {}
   for index, name in ipairs(names) do items[index] = { kind = "choice", value = index, text = name } end
   return items
 end
 
----@param parent table
----@param onChange fun(value: integer)
 local function makeDropdown(parent, onChange)
   local dropdown = UI.Dropdown(parent, { width = DROPDOWN_WIDTH, height = "md", hidden = true, search = false, onChange = onChange })
   dropdown:SetFrameStrata("HIGH")
@@ -178,11 +160,11 @@ local formatTime = function(time)
     local timeMin = math.floor(time / 60)
     local timeSec = math.floor(time - (timeMin * 60))
     if timeMin < 10 then
-      ---@diagnostic disable-next-line: cast-local-type
+
       timeMin = ("0%d"):format(timeMin)
     end
     if timeSec < 10 then
-      ---@diagnostic disable-next-line: cast-local-type
+
       timeSec = ("0%d"):format(timeSec)
     end
     return ("%s:%s"):format(timeMin, timeSec)
@@ -254,7 +236,6 @@ function MDT:UpdateDungeonDropDown()
   MDT:UpdateDungeonSelectVisibility()
 end
 
----Floor picker for dungeons with more than one map, under the dungeon buttons.
 function MDT:CreateSublevelDropdown(frame)
   db = MDT:GetDB()
   sublevelDropdown = makeDropdown(frame, function(sublevel)
@@ -264,9 +245,6 @@ function MDT:CreateSublevelDropdown(frame)
   sublevelDropdown:SetPoint("TOPLEFT", frame, "TOPLEFT", 4, -(BUTTON_SIZE + 4))
 end
 
----The dungeon's icon: its own, else its teleport spell's, else a question mark.
----@param dungeonIdx integer
----@return number|string
 function MDT:GetDungeonIcon(dungeonIdx)
   local mapInfo = MDT.mapInfo[dungeonIdx] or {}
   return mapInfo.iconId or (mapInfo.teleportId and C_Spell.GetSpellTexture(mapInfo.teleportId)) or 134400
@@ -275,7 +253,7 @@ end
 function MDT:SetDungeonList(key, dungeonIdx)
   db = MDT:GetDB()
   if dungeonIdx then
-    -- find an index, first one should be the correct one
+
     for listIdx, list in ipairs(MDT.dungeonSelectionToIndex) do
       for _, dIdx in ipairs(list) do
         if dungeonIdx == dIdx and key == nil then
@@ -286,14 +264,12 @@ function MDT:SetDungeonList(key, dungeonIdx)
     end
   end
   if not key then return end
-  -- make sure we don't go out of bounds
-  -- this probably happens if dropdown is being spammed (?)
+
   local index = math.min(#dungeonSelectionToIndex, key)
   db.selectedDungeonList = index
   if seasonDropdown then seasonDropdown:SetValue(index) end
 end
 
----Season picker in the top left of the title bar; absent when there is only one season.
 function MDT:CreateSeasonDropdown(frame)
   if #seasonList == 1 then return end
   db = MDT:GetDB()
@@ -307,9 +283,6 @@ function MDT:CreateSeasonDropdown(frame)
   seasonDropdown:SetPoint("LEFT", frame.topPanel, "LEFT", 4, 0)
 end
 
----Test access to the season ("season") and floor ("sublevel") dropdowns.
----@param id "season"|"sublevel"
----@return MDT.UI.Control?
 function MDT:GetDungeonSelectControl(id)
   if id == "season" then return seasonDropdown end
   if id == "sublevel" then return sublevelDropdown end
@@ -321,7 +294,7 @@ function MDT:CheckSeenDungeonLists()
   local latestDungeon = defaultSavedVars.currentDungeonIdx
   local latestSeen = db.latestDungeonSeen
   if latestSeen ~= latestDungeon then
-    -- find list
+
     for listIndex, list in pairs(MDT.dungeonSelectionToIndex) do
       for _, dngIdx in pairs(list) do
         if dngIdx == latestDungeon then
@@ -333,4 +306,4 @@ function MDT:CheckSeenDungeonLists()
       end
     end
   end
-end
+end

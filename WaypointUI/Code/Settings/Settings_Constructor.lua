@@ -11,8 +11,6 @@ local Settings_Constructor = env.modules:New("@\\Settings\\Constructor")
 local tinsert = table.insert
 local ipairs = ipairs
 
-
-
 Settings_Constructor.Tabs = {}
 Settings_Constructor.TabButtons = {}
 
@@ -33,8 +31,6 @@ local function ResolveValueThatIsFunctionOrValue(value)
     end
     return value
 end
-
-
 
 local WidgetMixin = {}
 
@@ -67,7 +63,6 @@ function WidgetMixin:OnLoad(widgetInfo, root, tab)
     if not isTitle and widgetTransparent then self:SetTransparent(widgetTransparent) end
     if not isWidgetElement then return end
 
-    -- Element-specific attributes
     self.__key = nil
     self.__currentValue = nil
     self.__handlerRefresh = nil
@@ -152,11 +147,9 @@ function WidgetMixin:GetLocalValue()
     return self.__currentValue
 end
 
-
-
 local Build = {}
 
-do -- Tab
+do
     local function TabButton_OnClick(self)
         Setting:OpenTabByIndex(self.__index)
     end
@@ -186,7 +179,6 @@ do -- Tab
 
         tab.__children = {}
 
-        -- Add to tab list
         tinsert(Settings_Constructor.Tabs, tab)
         tinsert(Settings_Constructor.TabButtons, tabButton)
 
@@ -218,7 +210,7 @@ do -- Tab
     end
 end
 
-do -- Title
+do
     function Build.Title(widgetInfo, parent, root, tab)
         local name = widgetInfo.widgetName or ""
         local titleInfo = widgetInfo.widgetTitle_info
@@ -235,7 +227,7 @@ do -- Title
     end
 end
 
-do -- Container
+do
     function Build.Container(widgetInfo, parent, root, tab)
         local name = widgetInfo.widgetName or ""
         local isNested = widgetInfo.widgetContainer_isNested
@@ -253,11 +245,10 @@ do -- Container
     end
 end
 
-do -- Text
+do
     function Build.Text(widgetInfo, parent, root, tab)
         local name = widgetInfo.widgetName or ""
 
-        -- Create Widget
         local widget = Settings_Widgets.ElementText()
         widget:parent(parent)
 
@@ -268,7 +259,7 @@ do -- Text
     end
 end
 
-do -- Range
+do
     local function Range_NormalizeValue(self, value)
         local min = ResolveValueThatIsFunctionOrValue(self.__min)
         local max = ResolveValueThatIsFunctionOrValue(self.__max)
@@ -287,7 +278,6 @@ do -- Range
         local max = self.__max
         local step = self.__step
 
-        -- Re-apply dynamic min/max/step values
         if min and type(min) == "function" and max and type(max) == "function" then
             self:GetRange():SetMinMaxValues(min(), max())
         end
@@ -308,7 +298,6 @@ do -- Range
 
         local text = tostring(value)
 
-        -- Format text using provided formatter
         if textFormattingFunc then
             text = tostring(textFormattingFunc(value))
         elseif textFormatting then
@@ -352,7 +341,6 @@ do -- Range
         assert(step, "Range step is required!")
         assert(key, "Range key is required!")
 
-
         local widget = Settings_Widgets.ElementRange()
         local range = widget:GetRange()
         widget:parent(parent)
@@ -361,7 +349,6 @@ do -- Range
         widget:SetUserInteractableObject(widget:GetRange())
         range:SetMinMaxValues(ResolveValueThatIsFunctionOrValue(min), ResolveValueThatIsFunctionOrValue(max))
         range:SetValueStep(ResolveValueThatIsFunctionOrValue(step))
-
 
         widget:SetDBKey(key)
         widget:PullDBKeyToLocalValue()
@@ -382,7 +369,7 @@ do -- Range
     end
 end
 
-do -- Button
+do
     local function Button_OnClick(self)
         local setFunc = self.__widgetRef.__setFunc
         if setFunc then
@@ -404,14 +391,12 @@ do -- Button
 
         assert(buttonText, "Button text is required!")
 
-
         local widget = Settings_Widgets.ElementButton()
         local button = widget:GetButton()
         widget:parent(parent)
         Mixin(widget, WidgetMixin)
         widget:OnLoad(widgetInfo, root, tab)
         widget:SetUserInteractableObject(widget:GetButton())
-
 
         button.__widgetRef = widget
         widget.__setFunc = set
@@ -424,7 +409,7 @@ do -- Button
     end
 end
 
-do -- Binding Button
+do
     local function BindingButton_Refresh(self)
         local options = self.__bindingOptions
         local device = options.getDevice()
@@ -486,7 +471,7 @@ do -- Binding Button
     end
 end
 
-do -- Check Button
+do
     local function CheckButton_Refresh(self, force)
         if not force and HasDBKeyValueChanged(self) == false then return end
 
@@ -515,7 +500,6 @@ do -- Check Button
         local key = widgetInfo.key
         local set = widgetInfo.set
 
-
         local widget = Settings_Widgets.ElementCheckButton()
         local checkButton = widget:GetCheckButton()
         widget:parent(parent)
@@ -523,7 +507,6 @@ do -- Check Button
         Mixin(widget, WidgetMixin)
         widget:OnLoad(widgetInfo, root, tab)
         widget:SetUserInteractableObject(widget:GetCheckButton())
-
 
         widget:SetDBKey(key)
         widget:PullDBKeyToLocalValue()
@@ -539,7 +522,7 @@ do -- Check Button
     end
 end
 
-do -- Selection Menu
+do
     local function SelectionMenu_Refresh(self, force)
         if not HasDBKeyValueChanged(self) and not force then return end
 
@@ -584,14 +567,12 @@ do -- Selection Menu
         local selectionMenuSet = widgetInfo.widgetSelectionMenu_set
         local selectionMenuData = widgetInfo.widgetSelectionMenu_data
 
-
         local widget = Settings_Widgets.ElementSelectionMenu()
         local selectionMenuButton = widget:GetSelectionMenuButton()
         widget:parent(parent)
         Mixin(widget, WidgetMixin)
         widget:OnLoad(widgetInfo, root, tab)
         widget:SetUserInteractableObject(widget:GetSelectionMenuButton())
-
 
         widget:SetDBKey(key)
         widget:PullDBKeyToLocalValue()
@@ -611,7 +592,7 @@ do -- Selection Menu
     end
 end
 
-do -- Color Input
+do
     local function ColorInput_Refresh(self, force)
         if not force and HasDBKeyValueChanged(self) == false then return end
 
@@ -648,14 +629,12 @@ do -- Color Input
         local key = widgetInfo.key
         local set = widgetInfo.set
 
-
         local widget = Settings_Widgets.ElementColorInput()
         local colorInput = widget:GetColorInput()
         widget:parent(parent)
         Mixin(widget, WidgetMixin)
         widget:OnLoad(widgetInfo, root, tab)
         widget:SetUserInteractableObject(widget:GetColorInput())
-
 
         widget:SetDBKey(key)
         widget:PullDBKeyToLocalValue()
@@ -666,7 +645,7 @@ do -- Color Input
             r = nil,
             g = nil,
             b = nil
-        } -- Use local copy to avoid reference issues from HookColorChange
+        }
 
         colorInput:SetColor(widget:GetLocalValue())
         colorInput:HookColorChange(ColorInput_OnColorChange)
@@ -676,7 +655,7 @@ do -- Color Input
     end
 end
 
-do -- Input
+do
     local function Input_Refresh(self, force)
         if not force and HasDBKeyValueChanged(self) == false then return end
 
@@ -710,14 +689,12 @@ do -- Input
 
         local widgetInput_placeholder = widgetInfo.widgetInput_placeholder
 
-
         local widget = Settings_Widgets.ElementInput()
         local input = widget:GetInput()
         widget:parent(parent)
         Mixin(widget, WidgetMixin)
         widget:OnLoad(widgetInfo, root, tab)
         widget:SetUserInteractableObject(widget:GetInput())
-
 
         widget:SetDBKey(key)
         widget:PullDBKeyToLocalValue()
@@ -733,8 +710,6 @@ do -- Input
         return widget
     end
 end
-
-
 
 local BUILD_MAP = {
     [Settings_Enum.WidgetType.Tab]           = Build.Tab,
@@ -775,8 +750,6 @@ local function TraverseAndBuildWidgetsFromTable(widgetTable, parent, root, curre
     end
 end
 
-
-
 function Settings_Constructor:SetBuildTargetFrame(frame)
     buildTarget = frame
 end
@@ -789,4 +762,4 @@ end
 
 function Settings_Constructor:Refresh(force)
     CallbackRegistry.Trigger("Setting.Refresh", force)
-end
+end

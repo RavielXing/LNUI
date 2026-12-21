@@ -2,9 +2,6 @@ local _, Cell = ...
 local F = Cell.funcs
 local A = Cell.animations
 
--------------------------------------------------
--- pool
--------------------------------------------------
 local pool
 
 local function creationFunc()
@@ -22,7 +19,6 @@ local function creationFunc()
         end
     end)
 
-    -- in -------------------------------------------------------------------- --
     local in_t = ag:CreateAnimation("Translation")
     in_t:SetOrder(1)
     in_t:SetDuration(0.3)
@@ -46,7 +42,6 @@ local function creationFunc()
     in_spinning:SetDuration(0.5)
     in_spinning:SetEndDelay(0.5)
 
-    -- main ------------------------------------------------------------------ --
     local main_s1 = ag:CreateAnimation("Scale")
     main_s1:SetOrder(2)
     main_s1:SetScaleTo(1.25, 1.25)
@@ -85,7 +80,6 @@ local function creationFunc()
     main_t4:SetStartDelay(0.1)
     main_t4:SetEndDelay(0.5)
 
-    -- out ------------------------------------------------------------------- --
     local out_s = ag:CreateAnimation("Scale")
     out_s:SetOrder(4)
     out_s:SetScaleTo(0, 0)
@@ -129,20 +123,16 @@ pool = CreateObjectPool(creationFunc, resetterFunc)
 local function Display(b)
     local f = pool:Acquire()
     f:SetParent(b.widgets.indicatorFrame)
-    -- f:SetFrameLevel(b:GetFrameLevel()+200)
+
     f:SetPoint("CENTER", b, "BOTTOMLEFT")
 
     local size = max(min(b:GetHeight(), b:GetWidth()), 64)
     f:SetSize(size, size)
 
     f:Display(ceil(b:GetWidth()/2), ceil(b:GetHeight()/2))
-    -- f:FadeIn()
-    -- C_Timer.After(3, f.FadeOut)
+
 end
 
--------------------------------------------------
--- mvp pool
--------------------------------------------------
 local mvpPool = CreateObjectPool(function(pool)
     local f = CreateFrame("Frame")
     f:Hide()
@@ -199,9 +189,6 @@ local function DisplayMVP(b)
     f:FadeIn()
 end
 
--------------------------------------------------
--- goat pool
--------------------------------------------------
 local goatPool = CreateObjectPool(function(pool)
     local f = CreateFrame("Frame")
     f:Hide()
@@ -258,9 +245,6 @@ local function DisplayGOAT(b)
     f:FadeIn()
 end
 
--------------------------------------------------
--- events
--------------------------------------------------
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("FIRST_FRAME_RENDERED")
 
@@ -274,8 +258,6 @@ local function Check()
     pool:ReleaseAll()
     mvpPool:ReleaseAll()
     goatPool:ReleaseAll()
-
-    -- Cell.wowSupporters[Cell.vars.playerNameFull] = true
 
     if IsInGroup() then
         for unit in F.IterateGroupMembers() do

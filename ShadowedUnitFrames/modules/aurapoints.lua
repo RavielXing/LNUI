@@ -1,7 +1,7 @@
 local AuraPoints = setmetatable({
 	isComboPoints = true,
 	spells = {
-		--["MAGE"] = {max = 4, name = C_Spell.GetSpellName(36032), filter = "HARMFUL"},
+
 	}
 }, {__index = ShadowUF.ComboPoints})
 
@@ -26,4 +26,4 @@ end
 
 function AuraPoints:GetPoints(unit)
 	return select(3, ShadowUF.UnitAuraBySpell("player", trackSpell.name, trackSpell.filter)) or 0
-end
+end

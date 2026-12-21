@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown, ForceSelection, ToggleSelection, StartMovingSelection)
@@ -58,7 +57,7 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
         local types = w.details.displayTypes
         local percentTail = w.details.showPercentSymbol and "%" or ""
         local values = {
-          absolute = AbbreviateNumbers(71255),
+          absolute = addonTable.Display.Utilities.AbbreviateNumbers(71255),
           percentage = "71" .. percentTail
         }
         if w.details.significantFigures > 0 then
@@ -72,7 +71,7 @@ function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown,
           display = addonTable.Locales.NO_VALUE_UPPER
         end
       elseif w.details.kind == "damageAbsorb" then
-        display = "+" .. AbbreviateNumbers(10290)
+        display = "+" .. addonTable.Display.Utilities.AbbreviateNumbers(10290)
       elseif w.details.kind == "creatureName" or w.details.kind == "guild" or w.details.kind == "target" or w.details.kind == "castTarget" or w.details.kind == "castInterrupter" then
         if w.details.kind == "guild" then
           display = "Surge of Awesome"
@@ -309,4 +308,4 @@ function addonTable.Designer.UpdateRegions(regionWidgets, widgets)
     w:SetShown(shouldShowRegions)
     table.insert(widgets, w)
   end
-end
+end

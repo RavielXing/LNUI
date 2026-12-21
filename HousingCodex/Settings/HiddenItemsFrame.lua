@@ -1,8 +1,3 @@
---[[
-    Housing Codex - HiddenItemsFrame.lua
-    Settings-accessible manager for user-hidden decor.
-]]
-
 local _, addon = ...
 local L = addon.L
 local CONSTS = addon.CONSTANTS
@@ -269,4 +264,4 @@ addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     if HiddenItemsFrame.frame and HiddenItemsFrame.frame:IsShown() then
         HiddenItemsFrame:Refresh()
     end
-end)
+end)

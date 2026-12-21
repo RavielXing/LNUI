@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local classicBorderFrames = {
@@ -13,7 +12,7 @@ local function UpdateButtonFrameVisuals(frame)
   frame.Bg:SetAlpha(alpha)
   frame.TopTileStreaks:SetAlpha(alpha)
 
-  if frame.NineSlice then -- retail
+  if frame.NineSlice then
     frame.NineSlice:SetAlpha(alpha)
     frame.NineSlice:SetShown(not noFrameBorders)
     if noFrameBorders then
@@ -29,7 +28,7 @@ local function UpdateButtonFrameVisuals(frame)
         frame[key]:SetShown(not noFrameBorders)
       end
     end
-  elseif frame.TitleBg then -- older classic builds
+  elseif frame.TitleBg then
     frame.TitleBg:SetAlpha(alpha)
     for _, key in ipairs(classicBorderFrames) do
       frame[key]:SetAlpha(alpha)
@@ -135,4 +134,4 @@ addonTable.Skins.RegisterSkin(addonTable.Locales.BLIZZARD, "blizzard", LoadSkin,
     option = "empty_slot_background",
     default = false,
   },
-}, false)
+}, false)

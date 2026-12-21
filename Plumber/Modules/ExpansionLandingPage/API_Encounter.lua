@@ -3,7 +3,6 @@ local L = addon.L;
 local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
 
-
 local ipairs = ipairs;
 local EJ_SelectInstance = EJ_SelectInstance;
 local EJ_SelectEncounter = EJ_SelectEncounter;
@@ -12,7 +11,6 @@ local EJ_GetInstanceInfo = EJ_GetInstanceInfo;
 local EJ_SetDifficulty = EJ_SetDifficulty;
 local EJ_GetEncounterInfoByIndex = EJ_GetEncounterInfoByIndex;
 local IsLegacyDifficulty = IsLegacyDifficulty;
-
 
 local EL = CreateFrame("Frame");
 
@@ -28,9 +26,8 @@ function EL:OnUpdate(elapsed)
 	end
 end
 
-
 local function NullifyEJEvents()
-	--Pause default EncounterJournal updating
+
 	local f = EncounterJournal;
 	if f then
 		f:UnregisterEvent("EJ_LOOT_DATA_RECIEVED");
@@ -59,8 +56,7 @@ local function SelectInstanceAndEncounter(journalInstanceID, journalEncounterID)
 end
 API.SelectInstanceAndEncounter = SelectInstanceAndEncounter;
 
-
-do  --Derivative of Blizzard_EncounterJournal.lua
+do
 	local DifficultyUtil = DifficultyUtil;
 
 	local EJ_DIFFICULTIES = {
@@ -98,8 +94,7 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 		DifficultyUtil.ID.Raid40,
 	};
 
-	local ALL_DIFFICULTY_ID = -1;   --If so, track all available difficulties
-
+	local ALL_DIFFICULTY_ID = -1;
 
 	local function GetEJDifficultySize(difficultyID)
 		if difficultyID ~= DifficultyUtil.ID.RaidTimewalker and not DifficultyUtil.IsPrimaryRaid(difficultyID) then
@@ -123,14 +118,7 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 	end
 	API.GetRaidDifficultyString = GetEJDifficultyString;
 
-	---Get a list of valid difficulties for an instance
-	---@param difficultyPool table The difficulties to iterate
-	---@param journalInstanceID number journalInstanceID
-	---@param encounterID number? If not nil, return the valid difficulties for a specific encounter
-	---@param showAllDifficulties boolean? If true, Show an "All Difficulties" as an entry.
 	local function GetValidDifficulties(difficultyPool, journalInstanceID, encounterID, showAllDifficulties)
-		-- A derivative of "EncounterJournal_SetupDifficultyDropdown"
-		-- Interface/AddOns/Blizzard_EncounterJournal/Mainline/Blizzard_EncounterJournal.lua
 
 		SelectInstanceAndEncounter(journalInstanceID, encounterID);
 
@@ -151,7 +139,7 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 			if EJ_IsValidInstanceDifficulty(difficultyID) then
 				local baseDifficultyID = C_EncounterJournal.GetBaseDifficultyID(difficultyID);
 				if (baseDifficultyID ~= difficultyID) and EJ_IsValidInstanceDifficulty(baseDifficultyID) then
-					-- This difficulty has a base so we will skip it in the loop below regardless.
+
 					difficultiesOverridden[difficultyID] = true;
 
 					if C_EncounterJournal.InstanceHasDifficultyID(difficultyID) then
@@ -162,7 +150,6 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 			end
 		end
 
-		-- Add all regular difficulties that didn't have a base or were not the base of one already overridden.
 		for index, difficultyID in ipairs(difficultyPool) do
 			if EJ_IsValidInstanceDifficulty(difficultyID) and not difficultiesOverridden[difficultyID] then
 				AddDifficulty(difficultyID);
@@ -189,7 +176,7 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 	API.GetValidDifficultiesForInstance = GetValidDifficultiesForInstance;
 
 	function API.GetInstanceInfoForSelector(journalInstanceID)
-		--For Instance Difficulty Selector
+
 		local tbl = {};
 
 		local instanceName, description, bgImage, buttonImage1, loreImage, buttonImage2, dungeonAreaMapID, link, shouldDisplayDifficulty, mapID, covenantID, isRaid = EJ_GetInstanceInfo(journalInstanceID);
@@ -214,7 +201,7 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 
 		local encounters = {};
 		local i = 1;
-		local bossName, description, journalEncounterID, _, _, _, dungeonEncounterID = EJ_GetEncounterInfoByIndex(i, journalInstanceID);    --No dungeonEncounterID in Classic
+		local bossName, description, journalEncounterID, _, _, _, dungeonEncounterID = EJ_GetEncounterInfoByIndex(i, journalInstanceID);
 
 		while journalEncounterID do
 			if not dungeonEncounterID then
@@ -285,4 +272,4 @@ do  --Derivative of Blizzard_EncounterJournal.lua
 		return valid, bestDifficultyID
 	end
 	API.IsDifficultyValidForInstance = IsDifficultyValidForInstance;
-end
+end

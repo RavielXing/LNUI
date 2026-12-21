@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local dialogsBySkin = {}
@@ -107,4 +106,4 @@ function addonTable.CustomiseDialog.ShowImportDialog(callback)
   dialog.callback = callback
   dialog:Show()
   dialog.editBox:SetFocus()
-end
+end

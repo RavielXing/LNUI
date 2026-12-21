@@ -6,9 +6,9 @@ BrowsePanel = Addon:NewModule(CreateFrame('Frame'), 'BrowsePanel', 'AceEvent-3.0
 -- 从加载起就是表，不用等BrowseFilter先跑。
 BrowsePanel.IgnoreWithTitle, BrowsePanel.IgnoreWithLeader, BrowsePanel.IgnoreLeaderOnly = Profile:GetBlockMaps()
 
--- 工具栏那排按钮（队友钥石、刷新、大秘境/团队副本/PvP、通用过滤），见PlaceRefreshButton。
--- 没有赛季按钮时，刷新按钮右边离主窗右边多远（右边还有一个通用过滤）。
-local TOOLBAR_RIGHT = 90
+-- 工具栏那排按钮（队友钥石、大秘境/团队副本/PvP、通用过滤、刷新），见PlaceRefreshButton。
+-- 刷新在最右，右边离主窗右边的边距；旧布局里通用过滤在最右，其右边缘距右边 90-83=7。
+local TOOLBAR_RIGHT = 7
 -- 银框按钮贴图（UI-Silver-Button-Up）最下面2个单位是投影，银线在投影上面：按钮框要比搜索框底边多伸下去这么多，
 -- 看到的银线才和搜索框底边一样高。活动下拉框用的是同一张贴图，想改成和下拉框的银线对齐就填0。
 local TOOLBAR_BUTTON_SHADOW = 2
@@ -893,7 +893,7 @@ local function CreateToolbarButtons(self)
     local AdvButton = UI:CreatePressButton(self)
     do
         AdvButton:SetSize(83, 31)
-        AdvButton:SetPoint('LEFT', RefreshButton, 'RIGHT', 0, 0)
+        AdvButton:SetPoint('RIGHT', RefreshButton, 'LEFT', 0, 0)
         AdvButton:SetText(L['通用过滤'])
         AdvButton:SetNormalFontObject('GameFontNormal')
         AdvButton:SetHighlightFontObject('GameFontHighlight')
@@ -1027,11 +1027,9 @@ function BrowsePanel:OnInitialize()
     local AdvFilterPanel, ResetFilterButton = CreateAdvFilterPanel(self, ActivityList)
     local RefreshButton, AdvButton = CreateToolbarButtons(self)
 
-
     -- 双击加入的开关在设置页“其他”，账号存档；这里只把值读进内存，并同步旧存档键（别的分叉还在读MEETINGSTONE_UI_E_POINTS.QuickJoin）。
     self:SetQuickJoin(Profile:GetGlobalOption('quickJoin') == true)
     self:InitAutoJoin()
-
 
     local ActivityTotals = CreateFooter(self)
 
@@ -1411,8 +1409,6 @@ function BrowsePanel:LFG_LIST_APPLICATION_STATUS_UPDATED()
         self:UpdateSignUpButton(self.ActivityList:GetSelectedItem())
     end
 end
-
-
 
 -- 暴雪的LFGListApplicationDialog_Show一上来就拿GetSearchResultInfo(id).activityIDs[1]去比较：
 -- 表没了（队伍撤了）或受限场景里是secret，由插件调起的这段执行就报错、申请框打不开。先自己读一遍，读不到就提示，不调它。
@@ -1988,7 +1984,7 @@ end
 -- 拿它比会把“从英雄放宽到英雄+普通”当成没变，放宽就永远不提示。
 -- 头一下有变化就提示并开FILTER_COOLDOWN秒冷却，基准另记一份（filterCooldownBase）；冷却里只记shownPush、不再提示，
 -- 到点再比一次（OnFilterCooldown）。参数没变的不提示也不开冷却；没有shownPush（还没搜过、刚接过任务搜索）时这一下只记基准，从下一次变化起才比。
---
+
 -- 被节流的退避冷却里（throttleCooldown）这一下搜不出去、按钮灰着也不闪（见Search）：参数变了就记一笔throttleFilterHint，
 -- 冷却结束时再看要不要闪（OnRefreshTimer）。
 -- 改回了最后一次真搜的那份（sentPush）：撤掉过滤引起的闪和想搜、退避期间那笔（UndoFilterHint），不再提示也不开冷却。
@@ -2102,8 +2098,6 @@ function BrowsePanel:GetFilters()
     end
     return filters
 end
-
-
 
 -- 对外接口
 -- 给外部（整合包这类宿主、皮肤、排障脚本）直接拿模块用。这个接口一直有，算对外接口，别删。

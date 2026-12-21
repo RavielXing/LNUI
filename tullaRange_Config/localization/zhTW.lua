@@ -1,5 +1,4 @@
-﻿-- tullaRange localized strings - zhTW by Masini
-local AddonName, Addon = ...
+﻿local AddonName, Addon = ...
 local L = Addon.L
 
 L.Blue = '藍'
@@ -10,4 +9,4 @@ L.Green = '綠'
 L.oom = '魔力不足'
 L.oor = '超出距離'
 L.Red = '紅'
-L.unusable = '不穩定'
+L.unusable = '不穩定'

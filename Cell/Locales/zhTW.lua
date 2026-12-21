@@ -138,7 +138,7 @@ L["clear unit"] = "清空單位"
 L["cleuAurasTips"] = "通過戰鬥記錄事件找出看不到的法術效果"
 L["Click to preview"] = "點一下預覽"
 L["Click-Castings"] = "滑鼠點擊施法"
--- fix from MiliUI: click-casting hints
+
 L["Click-Casting Hints"] = "滑鼠施法提示"
 L["CLICK_CASTING_HINTS_TIPS"] = "把滑鼠點擊施法設定的法術排成一列顯示在畫面上，附上按鍵與冷卻。預設附著在單位框架旁邊；取消附著後可以解鎖自由拖動。"
 L["CLICK_CASTING_HINTS_JUMP_TIPS"] = "點一下前往「工具 > 滑鼠施法提示」，可以把下面這些設定顯示成畫面上的一列圖示。"
@@ -243,7 +243,7 @@ L["dispellableByMe"] = "只顯示我能驅散的減益"
 L["excludeImportant"] = "排除重要減益"
 L["bossBadge"] = "首領技能驚嘆號"
 L["bossBadgeTips"] = "「首領／職責減益」這一類的圖示，|左上角會加一個黑邊的黃色小驚嘆號。"
--- fix from MiliUI: debuff lists that match friendly debuffs by spell ID
+
 L["SECRET_DEBUFF_LIST_TIPS"] = "12.1 起遊戲對插件隱藏了隊友身上大部分的首領與副本減益：首領戰、傳奇鑰石、競技場中這個指示器不會更新，ID 標成橘色的減益也不一定認得到。這些請改用「%s」「%s」或「%s」。"
 L["SECRET_DEBUFF_BLACKLIST_TIPS"] = "ID 標成橘色的減益被遊戲對插件隱藏，這份清單不一定擋得掉。"
 L["SECRET_DEBUFF_MATCH"] = "遊戲對插件隱藏了這個減益，這個指示器不一定認得到。"
@@ -525,6 +525,16 @@ L["Compact Row"] = "一排小格"
 L["Large Frames"] = "大框"
 L["PET_COMPACT_TIPS"] = "只顯示名字和血量，顏色跟主人的職業一樣。接在隊伍或團隊框的下方，放不下時改放上方。勾選「分離」就可以自己決定位置。"
 L["PET_RAID_TIPS"] = "一排小格：接在團隊框旁邊。大框：顯示在單獨的視窗，可以在「預覽」模式中移動。"
+-- 版面設定頁的排列示範圖：圖下方的提示、隊內順序的切換鈕
+L["ARRANGEMENT_CORNER_TIPS"] = "點四個角落，選第 1 隊的位置"
+L["Member Order"] = "隊內順序"
+L["MEMBER_ORDER_DOWN"] = "由上往下"
+L["MEMBER_ORDER_UP"] = "由下往上"
+L["MEMBER_ORDER_RIGHT"] = "由左往右"
+L["MEMBER_ORDER_LEFT"] = "由右往左"
+L["Groups Per Line"] = "每排隊伍數"
+-- 寵物／NPC／特別關注頁的錨點下拉（「Anchor Point」在指示器設定裡是「自己的…對齊到…」那句話的前半）
+L["LAYOUT_ANCHOR_POINT"] = "起點"
 -- 隊伍目標設定頁：樣式名稱與滑桿
 L["Same Size"] = "並排"
 L["Shorter"] = "矮一截"
@@ -682,12 +692,12 @@ L["Show while in a raid"] = "在團隊中時顯示"
 L["Show while not in a group"] = "不在隊伍中時顯示"
 L["showAllSpells"] = "顯示所有法術"
 L["showAnimation"] = "顯示冷卻動畫效果"
--- fix from MiliUI: per-indicator cooldown animation style
+
 L["Cooldown Animation"] = "冷卻動畫"
 L["Border Countdown"] = "外框倒數"
 L["Clock Sweep"] = "時鐘掃描"
 L["Falling Shadow"] = "陰影下落"
--- fix from MiliUI: per-indicator icon ring colour
+
 L["By Aura Type"] = "依光環類型"
 L["showBackground"] = "顯示背景"
 L["showDuration"] = "顯示持續時間文字"

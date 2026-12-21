@@ -2,9 +2,8 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 
-
 PlumberReloadHelperMixin = {};
-do	-- Create a clickable instruction: You must [reload the UI] to undo the changes.
+do
 	function PlumberReloadHelperMixin:OnLoad()
 		if self.textFontObject then
 			self.Instruction:SetFontObject(_G[self.textFontObject]);
@@ -23,7 +22,6 @@ do	-- Create a clickable instruction: You must [reload the UI] to undo the chang
 		local textHeight = self.Instruction:GetHeight();
 		self:SetHeight(textHeight);
 
-		-- If the fontObject/size changes, the numLines may not be accurate until later
 	end
 
 	function PlumberReloadHelperMixin:OnHyperlinkClick()
@@ -42,4 +40,4 @@ do	-- Create a clickable instruction: You must [reload the UI] to undo the chang
 	function PlumberReloadHelperMixin:OnHyperlinkLeave()
 		GameTooltip:Hide();
 	end
-end
+end

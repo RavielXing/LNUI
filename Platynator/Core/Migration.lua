@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -922,6 +921,18 @@ local function UpgradeDesignv34(design)
   end
 end
 
+local function UpgradeDesignv35(design)
+  for _, auras in ipairs(design.auras) do
+    if auras.kind == "buffs" then
+      auras.limit = math.min(3, auras.limit)
+    elseif auras.kind == "debuffs" then
+      auras.limit = math.min(10, auras.limit)
+    elseif auras.kind == "crowdControl" then
+      auras.limit = math.min(2, auras.limit)
+    end
+  end
+end
+
 local designUpgrades = {
   UpgradeDesignv1,
   UpgradeDesignv2,
@@ -958,7 +969,8 @@ local designUpgrades = {
   UpgradeDesignv32,
   UpgradeDesignv33,
   UpgradeDesignv34,
-  UpgradeDesignv33, -- rerun
+  UpgradeDesignv33,
+  UpgradeDesignv35,
 }
 
 function addonTable.Core.UpgradeDesign(design)
@@ -1081,7 +1093,7 @@ local function MigrateSettingsv2()
 end
 
 local function MigrateSettingsv3()
-  -- Removed migration as its not needed anymore
+
 end
 
 local function MigrateSettingsv4()
@@ -1105,7 +1117,7 @@ local function MigrateSettingsv5()
 end
 
 local function MigrateSettingsv6()
-  -- Removed as this was the wrong place
+
 end
 
 local function MigrateSettingsv7()

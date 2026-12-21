@@ -1,17 +1,15 @@
 local _, addon = ...
-local LootUI = addon.LootUI; ---@class LootUISystem
+local LootUI = addon.LootUI;
 
 local IS_PLAYER_MASTER_LOOTER = false;
-
 
 function LootUI.IsMasterLooter()
 	return IS_PLAYER_MASTER_LOOTER;
 end
 
 function LootUI.UpdateMasterLooter()
-	-- Override
-end
 
+end
 
 local LOOT_METHOD_MASTER = Enum.LootMethod.Masterlooter;
 local IS_MASTER_LOOT_AVAILABLE = false;
@@ -62,4 +60,4 @@ local EL = CreateFrame("Frame");
 EL:RegisterEvent("PARTY_LOOT_METHOD_CHANGED");
 EL:SetScript("OnEvent", function(self, event, ...)
 	UpdateMasterLooter();
-end);
+end);

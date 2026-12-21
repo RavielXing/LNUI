@@ -36,7 +36,6 @@ local floor = math.floor
 local sqrt = math.sqrt
 local format = string.format
 
-
 local ROUTE_UPDATE_INTERVAL = 1
 local ROUTE_TIMEOUT = 20
 local MIN_POINT_AHEAD = 5
@@ -49,7 +48,6 @@ local Navigation_DataProvider = nil
 local Session = nil
 
 Navigation_Pathlab.managesRoute = true
-
 
 local function IsNear(x, y, targetX, targetY, radius)
     local dx, dy = x - targetX, y - targetY
@@ -497,7 +495,6 @@ local function UpdateRoute()
     end
     Session.updating = false
 end
-
 
 function Navigation_Pathlab.IsAvailable()
     local api = _G.PathlabAPI

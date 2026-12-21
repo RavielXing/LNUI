@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 addonTable.Locales = addonTable.AllLocales[GetLocale()]
 for key, translation in pairs(addonTable.AllLocales.enUS) do

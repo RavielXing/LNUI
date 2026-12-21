@@ -6,19 +6,17 @@ local API = addon.API;
 local InCombatLockdown = InCombatLockdown;
 local CreateFrame = CreateFrame;
 local GetCurrentDelvesSeasonNumber = C_DelvesUI.GetCurrentDelvesSeasonNumber;
---local IsDelveInProgress = C_PartyInfo.IsDelveInProgress;
+
 local IsPlayerAtMaxLevel = API.IsPlayerAtMaxLevel;
 
 local ITEMBUTTON_WIDTH, ITEMBUTTON_HEIGHT = 156, 40;
 
 local GreatVaultFrame = CreateFrame("Frame", nil);
 
-
 local function HasActiveSeason()
 	local season = GetCurrentDelvesSeasonNumber();
 	return season and season > 0
 end
-
 
 local GreatVaultItemButtonMixin = {};
 do
@@ -95,7 +93,7 @@ do
 		GreatVaultFrame:HighlightButton(self);
 		self:ShowPreviewItemTooltip();
 		API.AddRecentDelvesRecordsToTooltip(GameTooltip, self.threshold);
-		--self:AppendOpenGVInstruction(GameTooltip);
+
 		GameTooltip:Show();
 	end
 
@@ -111,14 +109,12 @@ do
 	end
 end
 
-
 local CrestProgressBarMixin = {};
-do  --Gilded Stash: 3 per week, 7 Gilded Crests each
+do
 	local CREST_SPELL = 1216211;
 
 	local WidgetIDs = {
-		--Search in UiWidget https://wago.tools/db2/UiWidget?filter%5BWidgetTag%5D=delveDifficultyScaling&filter%5BOrderIndex%5D=6&page=1&sort%5BWidgetTag%5D=asc
-		--WidgetTag = delveDifficultyScaling, OrderIndex = 6
+
 		6659,
 		6718,
 		6719,
@@ -145,13 +141,13 @@ do  --Gilded Stash: 3 per week, 7 Gilded Crests each
 	local Getter = C_UIWidgetManager.GetSpellDisplayVisualizationInfo;
 
 	local function GetCrestStashTooltip()
-		--This widget info is only available in Khaz Algar, outside Delves
+
 		local info;
 		for _, widgetID in ipairs(WidgetIDs) do
 			info = Getter(widgetID);
 			if info then
 				if info.spellInfo and info.spellInfo.spellID == CREST_SPELL and info.spellInfo.shownState == 1 then
-					--print(widgetID, info.shownState, info.enabledState, info.spellInfo.shownState)
+
 					return info.spellInfo.tooltip
 				end
 			end
@@ -171,7 +167,6 @@ do  --Gilded Stash: 3 per week, 7 Gilded Crests each
 			end
 		end
 	end
-
 
 	function CrestProgressBarMixin:OnLoad()
 		local title = C_Spell.GetSpellName(CREST_SPELL);
@@ -218,7 +213,6 @@ do  --Gilded Stash: 3 per week, 7 Gilded Crests each
 		self:SetScript("OnUpdate", self.OnUpdate);
 	end
 
-
 	function CrestProgressBarMixin:OnEvent(event, ...)
 		if event == "UPDATE_UI_WIDGET" then
 			local widgetInfo = ...
@@ -242,10 +236,9 @@ do  --Gilded Stash: 3 per week, 7 Gilded Crests each
 			tooltip:AddLine(L["Delve Crest Stash Requirement"], 1, 0.82, 0, true);
 			tooltip:AddLine(" ");
 			tooltip:AddLine(tooltipText, 1, 0.82, 0, true);
-			--tooltip:SetSpellByID(CREST_SPELL);    --wrong progress number
 
 			local info = C_CurrencyInfo.GetCurrencyInfo(addon.ItemUpgradeConstant.DelveWeeklyStashCurrencyID);
-			if info then    --Add total and season max
+			if info then
 				tooltip:AddLine(" ");
 				local r, g, b = C_Item.GetItemQualityColor(info.quality);
 				tooltip:AddLine(info.name, r, g, b, true);
@@ -301,9 +294,8 @@ do  --Gilded Stash: 3 per week, 7 Gilded Crests each
 	end
 end
 
-
 local function CreateThreeSliceBackground(f)
-	local a = 0.8;  --scale
+	local a = 0.8;
 
 	f.Left = f:CreateTexture(nil, "BACKGROUND");
 	f.Left:SetSize(24*a, 64*a);
@@ -351,11 +343,6 @@ local function CreateGreatVaultItemButton(parent)
 
 	return f
 end
-
---[[
-	DelvesDashboardFrame.ButtonPanelLayoutFrame.GreatVaultButtonPanel.GreatVaultButton
---]]
-
 
 do
 	function GreatVaultFrame:Init()
@@ -416,7 +403,6 @@ do
 			button:SetPoint("TOP", self, "TOP", 0, fromOffsetY + (buttonHeight + gap) * (1 - i));
 		end
 
-
 		local CrestProgressBar = CreateFrame("Frame", nil, ButtonContainer);
 		self.CrestProgressBar = CrestProgressBar;
 		local barWidth = 174;
@@ -430,7 +416,6 @@ do
 		CrestProgressBar.Title:SetPoint("BOTTOM", CrestProgressBar, "TOP", 0, 4);
 		CrestProgressBar.Title:SetJustifyH("CENTER");
 		CrestProgressBar:OnLoad();
-
 
 		local errorOffset = 16;
 
@@ -550,18 +535,6 @@ do
 		local requery = false;
 
 		for i, activityInfo in ipairs(activities) do
-			--[[
-			itemLink, upgradeItemLink = C_WeeklyRewards.GetExampleRewardItemHyperlinks(activityInfo.id);
-			itemLevel, upgradeItemLevel = nil, nil;
-
-			if itemLink then
-				itemLevel = C_Item.GetDetailedItemLevelInfo(itemLink);
-			end
-
-			if upgradeItemLink then
-				upgradeItemLevel = C_Item.GetDetailedItemLevelInfo(upgradeItemLink);
-			end
-			--]]
 
 			tier = activityInfo.level;
 			itemLevel = API.GetDelvesGreatVaultItemLevel(activityInfo.level);
@@ -591,7 +564,7 @@ do
 					frame.progressDelta = progressDelta;
 				end
 			end
-			--print(activityInfo.progress, "/", activityInfo.threshold, tier, itemLevel, upgradeItemLevel)
+
 		end
 
 		self.CrestProgressBar:Update();
@@ -621,7 +594,6 @@ do
 		self:ListenEvents(false);
 	end
 end
-
 
 local Module = {};
 do
@@ -672,9 +644,6 @@ do
 	end
 end
 
-
-
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName Delves_Dashboard"],
@@ -690,4 +659,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

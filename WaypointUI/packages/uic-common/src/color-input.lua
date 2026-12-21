@@ -17,7 +17,7 @@ local UIDEF = {
     UIColorInputFill_Disabled = UICCommonPreload.ATLAS{ left = 382/1024, right = 472/1024, top = 243/512, bottom = 282/512 }
 }
 
-do --Color Input
+do
     local ColorInputMixin = CreateFromMixins(UICSharedMixin.ColorInputMixin)
 
     function ColorInputMixin:OnLoad()
@@ -81,4 +81,4 @@ do --Color Input
 
         return frame
     end)
-end
+end

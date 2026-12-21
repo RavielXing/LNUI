@@ -4,10 +4,15 @@ local Locales = {
   zhTW = {},
   zhCN = {},
 }
+
 addonTable.AllLocales = Locales
+
 local L = Locales.enUS
+
 L["SYNDICATOR"] = "Syndicator"
+
 L["VERSION_COLON_X"] = "Version: %s"
+
 L["SHOW_INVENTORY"] = "Show inventory"
 L["TOOLTIP_SETTINGS"] = "Tooltip Settings"
 L["HOLD_SHIFT_TO_DISPLAY"] = "Hold shift to display"
@@ -30,7 +35,9 @@ L["GUILDS"] = "Guilds"
 L["SHOW_BLANK_LINE_BEFORE_INVENTORY"] = "Add a blank line before inventory"
 L["SHOW_TOTAL_LINE_AFTER_CHARACTERS"] = "Show total quantity after all characters (not before)"
 L["AUCTION_VALUE_SOURCE"] = "Auction value source"
+
 L["ALL_CHARACTERS_COLON"] = "All Characters:"
+
 L["INVENTORY"] = "Inventory"
 L["TOTAL_X"] = "Total: %s"
 L["BAGS_X"] = "Bags: %s"
@@ -41,8 +48,10 @@ L["VOID_X"] = "Void: %s"
 L["AUCTIONS_X"] = "Auctions: %s"
 L["GUILD_X"] = "Guild: %s"
 L["WARBAND"] = "Warband"
+
 L["KEYWORD_REAGENT"] = "reagent"
 L["KEYWORD_SPELL_REAGENT"] = "spell reagent"
+L["KEYWORD_LIBRARY_BOOK"] = "library book"
 L["KEYWORD_PET"] = "pet"
 L["KEYWORD_BATTLE_PET"] = "battle pet"
 L["KEYWORD_SOULBOUND"] = "soulbound"
@@ -136,6 +145,7 @@ L["KEYWORD_ARMOR_STAT"] = "armor stat"
 L["KEYWORD_CURRENT_EXPANSION"] = "current expansion"
 L["KEYWORD_QUEST"] = "quest"
 L["KEYWORD_VENDOR"] = "vendor"
+
 L["GROUP_ARMOR_TYPE"] = "Armor Type"
 L["GROUP_HOUSING"] = "Housing"
 L["GROUP_BATTLE_PET"] = "Battle Pet Type"
@@ -154,6 +164,7 @@ L["GROUP_CONSUMABLE"] = "Consumable"
 L["GROUP_BINDING_TYPE"] = "Binding Type"
 L["GROUP_PROFESSION_TOOL"] = "Profession Tool"
 L["GROUP_DAMAGE_TYPE"] = "Damage Type"
+
 L["SEARCHED_EVERYWHERE_COLON"] = "Searched Everywhere:"
 L["CANNOT_SEARCH_BY_ITEM_LINK"] = "Cannot search by item link"
 L["NO_RESULTS_FOUND"] = "No results found"
@@ -165,6 +176,7 @@ L["VOID_LOWER"] = "void"
 L["AUCTIONS_LOWER"] = "auctions"
 L["GUILD_LOWER"] = "guild"
 L["WARBAND_LOWER"] = "warband"
+
 L["ANY_TOOLTIP_TEXT"] = "Any entry is valid"
 L["ALL_TOOLTIP_TEXT"] = "All the entries apply"
 L["NOT_TOOLTIP_TEXT"] = "Not this entry"
@@ -186,6 +198,7 @@ L["ITEM_LEVEL_RANGE"] = "Range, -"
 L["ITEM_LEVEL_EQUALS"] = "Equal to, ="
 L["AUCTION_LOWER"] = "auction"
 L["AUCTION_VALUE"] = "Auction value"
+
 local L = Locales.zhTW
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["ALL_TOOLTIP_TEXT"] = "全部條目都適用"
@@ -366,6 +379,7 @@ L["WARBAND"] = "戰隊"
 L["WARBAND_LOWER"] = "戰隊"
 L["WRAP_WITH"] = "包裹"
 L["X_CHARACTERS_SHOWN"] = "%s 角色顯示"
+
 local L = Locales.zhCN
 L["ALL_CHARACTERS_COLON"] = "全部角色："
 L["ALL_TOOLTIP_TEXT"] = "所有条件均需匹配"
@@ -545,4 +559,4 @@ L["VOID_X"] = "虚空仓库：%s"
 L["WARBAND"] = "战团"
 L["WARBAND_LOWER"] = "战团"
 L["WRAP_WITH"] = "包裹"
-L["X_CHARACTERS_SHOWN"] = "显示 %s 个角色"
+L["X_CHARACTERS_SHOWN"] = "显示 %s 个角色"

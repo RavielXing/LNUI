@@ -1,10 +1,3 @@
----------------------------------------------------------------------
--- File: Cell\RaidDebuffs\RaidDebuffs_Legion.lua
--- Author: enderneko (enderneko-dev@outlook.com)
--- Created : 2022-08-05 16:05:39 +08:00
--- Modified: 2025-02-20 16:08 +08:00
----------------------------------------------------------------------
-
 local _, Cell = ...
 local F = Cell.funcs
 

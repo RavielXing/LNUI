@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.Display.Utilities = {}
@@ -26,6 +25,29 @@ end
 
 function addonTable.Display.Utilities.IsTappedUnit(unit)
   return not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)
+end
+
+-- 中文客户端：一万以下保持原样，一万到十万保留两位小数，十万及以上（含亿）保留一位小数
+-- 小数位由 AbbreviateNumbers 截断，和暴雪默认行为一致，不做四舍五入进位
+do
+  local locale = GetLocale()
+  local numberAbbrevOptions
+  if (locale == "zhCN" or locale == "zhTW") and CreateAbbreviateConfig then
+    numberAbbrevOptions = {
+      config = CreateAbbreviateConfig({
+        {breakpoint = 100000000, abbreviation = LOCALE_zhCN and "亿" or "億", significandDivisor = 10000000, fractionDivisor = 10, abbreviationIsGlobal = false},
+        {breakpoint = 100000, abbreviation = LOCALE_zhCN and "万" or "萬", significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false},
+        {breakpoint = 10000, abbreviation = LOCALE_zhCN and "万" or "萬", significandDivisor = 100, fractionDivisor = 100, abbreviationIsGlobal = false},
+      })
+    }
+  end
+
+  function addonTable.Display.Utilities.AbbreviateNumbers(number)
+    if numberAbbrevOptions then
+      return AbbreviateNumbers(number, numberAbbrevOptions)
+    end
+    return AbbreviateNumbers(number)
+  end
 end
 
 if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
@@ -105,9 +127,9 @@ local interruptMap
 if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   interruptMap = {
     ["DEATHKNIGHT"] = {47528},
-    ["WARRIOR"] = {1672, --[[Shield Bash, ranks 3-1]] 1671, 72, 6552},
+    ["WARRIOR"] = {1672,  1671, 72, 6552},
     ["WARLOCK"] = {19647, 89766},
-    ["SHAMAN"] = {57994, --[[Earth Shock, ranks 10-1:]] 49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
+    ["SHAMAN"] = {57994,  49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
     ["ROGUE"] = {1769, 1768, 1767, 1766},
     ["PRIEST"] = {15487},
     ["PALADIN"] = {31935, 96231},
@@ -135,38 +157,37 @@ else
 end
 
 local executeMap = {
-  -- Hunter
-  [5331] = 0.2,
-  -- Warrior (Retail)
-  [163201] = 0.2, -- (Arms/Prot)
-  [5308] = 0.2, -- (Fury)
-  [281001] = 0.35, -- (Massacre, Arms/Prot)
-  [206315] = 0.35, -- (Massacre, Fury)
-  -- Monk (Retail)
-  [322109] = 0.15,
-  --Priest (Retail)
-  [32379] = 0.2,
-  [392507] = 0.35, -- (Deathspeaker)
-  -- Death Knight (Retail)
-  [343294] = 0.35,
-  -- Rogue
-  [328085] = 0.35,
-  -- Warlock
-  [388667] = 0.2, -- Drain soul
-  [17877] = 0.2, -- Shadowburn
-  [234876] = 0.35, -- Death's Embrace
 
-  --Warrior (Classic ranks)
+  [5331] = 0.2,
+
+  [163201] = 0.2,
+  [5308] = 0.2,
+  [281001] = 0.35,
+  [206315] = 0.35,
+
+  [322109] = 0.15,
+
+  [32379] = 0.2,
+  [392507] = 0.35,
+
+  [343294] = 0.35,
+
+  [328085] = 0.35,
+
+  [388667] = 0.2,
+  [17877] = 0.2,
+  [234876] = 0.35,
+
   [20658] = 0.2,
   [20661] = 0.2,
   [20662] = 0.2,
-  -- Hunter (Classic ranks)
+
   [53351] = 0.2,
   [61005] = 0.2,
   [61006] = 0.2,
-  -- Monk (MoP)
+
   [115080] = 0.1,
-  -- Paladin (Classic ranks)
+
   [24275] = 0.2,
   [24274] = 0.2,
   [24239] = 0.2,
@@ -176,7 +197,7 @@ local executeMap = {
 }
 
 if addonTable.Constants.IsRetail then
-  executeMap[2948] = 0.3 -- Mage: Scorch (critical strike)
+  executeMap[2948] = 0.3
 end
 
 local sootheSpells = {
@@ -185,7 +206,6 @@ local sootheSpells = {
   19801,
   5938,
 
-  -- Arcane Torrent (Blood Elf Racial)
   28730, 25046, 202719, 129597, 80483, 69179, 155145, 50613, 232633
 }
 
@@ -421,7 +441,7 @@ do
   local GetPlayerRole
   if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
     GetPlayerRole = function()
-      -- we're in classic
+
       local form = GetShapeshiftForm()
       if (playerClass == "WARRIOR" and form == 2) or (playerClass == "DRUID" and form == 1) then
         return roleType.Tank
@@ -481,8 +501,6 @@ do
     end
     local newHarmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange)
     local newHarmMeleeChecker = RangeCheck:GetHarmMaxChecker(RangeCheck.MeleeRange)
-
-    -- Avoid overwriting harm checker when changing zone
 
     if newHarmChecker or not isPEW and not newHarmChecker or not harmChecker then
       harmChecker = newHarmChecker or function() return false end
@@ -640,6 +658,7 @@ do
   end
 
   local maxLevel = GetMaxLevelForExpansionLevel(GetMaximumExpansionLevel())
+  local SetSV, GetSV = addonTable.Utilities.SetSV, addonTable.Utilities.GetSV
 
   local instanceTracker = CreateFrame("Frame")
   instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -654,21 +673,21 @@ do
     local inDelve = addonTable.Display.Utilities.IsInRelevantInstance({delve = true})
 
     local _, _, _, _, _, _, _, _, _, lfgDungeonID = GetInstanceInfo()
-    if addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE") == nil
-      or inInstance ~= addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE").inInstance
-      or addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE").lastLFGInstanceID ~= lfgDungeonID
+    if GetSV("PLATYNATOR_LAST_INSTANCE") == nil
+      or inInstance ~= GetSV("PLATYNATOR_LAST_INSTANCE").inInstance
+      or GetSV("PLATYNATOR_LAST_INSTANCE").lastLFGInstanceID ~= lfgDungeonID
       or not inInstance then
-      addonTable.Utilities.SetSV("PLATYNATOR_LAST_INSTANCE", {
+      SetSV("PLATYNATOR_LAST_INSTANCE", {
         lastLFGInstanceID = lfgDungeonID,
         inInstance = inInstance,
         inRaid = inRaid,
         inDelve = inDelve,
         inDungeon = inDungeon,
       })
-      if lfgDungeonID and addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true}) then
-        addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE").level = maxLevel
+      if lfgDungeonID and inDungeon then
+        GetSV("PLATYNATOR_LAST_INSTANCE").level = maxLevel
       else
-        addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE").level = UnitEffectiveLevel("player")
+        GetSV("PLATYNATOR_LAST_INSTANCE").level = UnitEffectiveLevel("player")
       end
     end
   end)
@@ -700,7 +719,7 @@ do
         local level = UnitLevel(unit)
         local prev = addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE").level
         if level < prev and level > 0 then
-          addonTable.Utilities.GetSV("PLATYNATOR_LAST_INSTANCE").level = level
+          GetSV("PLATYNATOR_LAST_INSTANCE").level = level
           addonTable.CallbackRegistry:TriggerEvent("DungeonLevelUpdate")
         end
       end
@@ -871,14 +890,14 @@ do
   local showEnergy = true
 
   local encountersForNoEnergy = {
-    -- Midnight: Magister's Terrace
-    [3073] = true, -- Gemellus
-    [3074] = true, -- Degentrius
-    -- Midnight: Maisara Caverns
-    [3212] = true, -- Muro'jin
-    [3213] = true, -- Vordaza
-    -- Draenor: Skyreach
-    [1698] = true, -- Ranjit
+
+    [3073] = true,
+    [3074] = true,
+
+    [3212] = true,
+    [3213] = true,
+
+    [1698] = true,
   }
 
   local encounterTracker = CreateFrame("Frame")

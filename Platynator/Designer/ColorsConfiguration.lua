@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb)
@@ -1383,4 +1382,4 @@ addonTable.Designer.ColorsConfigOrder = {
   "uninterruptableCast",
   "cast",
   "fixed",
-}
+}

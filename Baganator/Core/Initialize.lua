@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
 addonTable.CallbackRegistry:OnLoad()
@@ -18,6 +17,10 @@ function addonTable.Core.MigrateSettings()
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_SORT_METHOD, sortMethod)
     end
     addonTable.Config.Set(addonTable.Config.Options.MIGRATED_SORT_METHOD, true)
+  end
+  if addonTable.Config.Get(addonTable.Config.Options.BUTTONS_MIGRATION) == 0 then
+    addonTable.Config.Set(addonTable.Config.Options.BUTTONS_MIGRATION, 1)
+    addonTable.Config.Get(addonTable.Config.Options.BUTTONS).lockItems = "default"
   end
 
   addonTable.CategoryViews.SetupData()
@@ -68,7 +71,7 @@ addonTable.Utilities.OnAddonLoaded("Baganator", function()
     frame:RegisterEvent("PLAYER_LOGIN")
     frame:SetScript("OnEvent", function()
       frame:UnregisterEvent("PLAYER_LOGIN")
-      -- Show after Syndicator has started
+
       C_Timer.After(0, function()
         addonTable.ShowWelcome()
       end)

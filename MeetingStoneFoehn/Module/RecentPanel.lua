@@ -344,7 +344,6 @@ function RecentPanel:BatchDelete()
     end
 end
 
-
 function RecentPanel:ToggleUnitMenu(anchor, player)
     UI:ToggleMenu(anchor, {
         {

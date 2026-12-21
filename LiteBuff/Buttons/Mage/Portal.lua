@@ -21,6 +21,7 @@ local hordeSpells = {
     {tele = 395277, portal = 395289},   -- 瓦德拉肯
     {tele = 446540, portal = 446534},   -- 多恩诺嘉尔
     {tele = 1259190, portal = 1259194}, -- 银月城
+    {tele = 120145, portal = 120146},   -- 远古传送门：达拉然
 }
 -- 联盟：传送ID / 传送门ID
 local allianceSpells = {
@@ -41,6 +42,7 @@ local allianceSpells = {
     {tele = 395277, portal = 395289},   -- 瓦德拉肯
     {tele = 446540, portal = 446534},   -- 多恩诺嘉尔
     {tele = 1259190, portal = 1259194}, -- 银月城
+    {tele = 120145, portal = 120146},   -- 远古传送门：达拉然
 }
 local button = addon:CreateActionButton('MagePortal', '传送门', nil, nil, 'DUAL')
 local _scrollSnippet = [[

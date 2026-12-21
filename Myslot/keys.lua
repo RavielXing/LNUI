@@ -1,4 +1,5 @@
 local _, MySlot = ...
+
 local MYSLOT_BINDS = {
     ["MOVEANDSTEER"] = 1,
     ["MOVEFORWARD"] = 2,
@@ -437,6 +438,7 @@ local MYSLOT_BINDS = {
     ["WOWLABS_SWAP_UTLITIES"] = 435,
     ["LOOTLEFT"] = 436,
 }
+
 local MYSLOT_KEYS ={
     ["KEYCODE"] = 0,
     ["F1"] = 1,
@@ -569,6 +571,7 @@ local MYSLOT_KEYS ={
     ["SHIFT"] = 128,
     ["PRINTSCREEN"] = 129,
 }
+
 local MYSLOT_MOD_KEYS = {
     ["SHIFT"] = 1,
     ["CTRL"] = 2,
@@ -595,62 +598,50 @@ local MYSLOT_MOD_KEYS = {
     ["CTRL-SHIFT-META"] = 121,
     ["CUSTOM"] = 255,
 }
+
 local MOD_BITS = { ALT = 1, CTRL = 2, SHIFT = 4, META = 8 }
 local MOD_ORDER = { "ALT", "CTRL", "SHIFT", "META" } 
 
 local function MaskToModString(mask)
-
     if mask == 0 then
         return "NONE"
     end
-
     local parts = {}
-
     for _, name in ipairs(MOD_ORDER) do
         if bit.band(mask, MOD_BITS[name]) ~= 0 then
             table.insert(parts, name)
         end
     end
-
     return table.concat(parts, "-")
 end
 
 function MySlot:EncodeModKey(mod)
     local mask = 0
-
     if mod ~= "NONE" then
         for name in string.gmatch(mod, "[^-]+") do
             local b = MOD_BITS[name]
-
             if not b or bit.band(mask, b) ~= 0 then
                 return nil
             end
-
             mask = bit.bor(mask, b)
         end
-
         if mask == 0 then
             return nil
         end
     end
 
     local code = MYSLOT_MOD_KEYS[mod] or MYSLOT_MOD_KEYS[MaskToModString(mask)] or MYSLOT_MOD_KEYS["CUSTOM"]
-
     return code, mask
 end
 
 function MySlot:DecodeModKey(code, mask)
-
     if mask then
         if mask < 0 or mask > 15 then
             return nil
         end
-
         return MaskToModString(mask)
     end
-
     local mod = MySlot.R_MOD_KEYS[code]
-
     if mod ~= "CUSTOM" then
         return mod
     end
@@ -658,17 +649,16 @@ end
 
 local function r(d)
     local t = {}
-
     for k,v in pairs(d) do
         t[v] = k
     end
-
     return t
 end
 
 MySlot.BINDS = MYSLOT_BINDS
 MySlot.KEYS = MYSLOT_KEYS
 MySlot.MOD_KEYS = MYSLOT_MOD_KEYS
+
 MySlot.R_BINDS = r(MYSLOT_BINDS)
 MySlot.R_KEYS = r(MYSLOT_KEYS)
-MySlot.R_MOD_KEYS = r(MYSLOT_MOD_KEYS)
+MySlot.R_MOD_KEYS = r(MYSLOT_MOD_KEYS)

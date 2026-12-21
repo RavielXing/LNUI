@@ -3,15 +3,12 @@ local L = addon.L;
 local API = addon.API;
 local Housing = addon.Housing;
 
-
 local Controller = CreateFrame("Frame");
 Housing.HouseEditorController = Controller;
 Controller.modeHandlers = {};
 Controller.alwaysOnHandlers = {};
 
-
 local IsHouseEditorActive = C_HouseEditor.IsHouseEditorActive;
-
 
 function Controller.AddSubModule(modeHandler)
 	if modeHandler.alwaysOn then
@@ -28,8 +25,6 @@ function Controller.AddSubModule(modeHandler)
 end
 
 local function Blizzard_HouseEditor_OnLoaded()
-	--parentKey="SelectInstruction" inherits="HouseEditorInstructionTemplate" parentArray="UnselectedInstructions"
-	--HouseEditorInstructionTemplate, InstructionText
 
 	Controller.blizzardAddOnLoaded = true;
 
@@ -37,10 +32,6 @@ local function Blizzard_HouseEditor_OnLoaded()
 		modeHandler:BlizzardHouseEditorLoaded();
 	end
 
-
-	--CustomizeMode
-	--local CustomizeModeFrame = HouseEditorFrame.CustomizeModeFrame;
-	--hooksecurefunc(CustomizeModeFrame, "ShowDecorInstanceTooltip", CustomizeModeModule.ShowDecorInstanceTooltip);
 end
 
 function Controller:InitSubModules()
@@ -129,8 +120,7 @@ function Controller:RequestUpdate()
 	end
 end
 
-
-do  --Create Handler
+do
 	local HanlderSharedMixin = {};
 
 	function HanlderSharedMixin:Activate()
@@ -175,7 +165,6 @@ do  --Create Handler
 		Controller:RequestUpdate();
 	end
 
-
 	local function CreateModeHandler(editMode)
 		local handler = CreateFrame("Frame");
 		Mixin(handler, HanlderSharedMixin);
@@ -188,4 +177,4 @@ do  --Create Handler
 		return handler
 	end
 	Controller.CreateModeHandler = CreateModeHandler;
-end
+end

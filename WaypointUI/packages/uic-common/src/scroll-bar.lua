@@ -16,7 +16,7 @@ local UIDEF = {
     UIScrollBarThumb_Pushed      = UICCommonPreload.ATLAS{ inset = 12, left = 52 / 1024, right = 76 / 1024, top = 376 / 512, bottom = 501 / 512 }
 }
 
-do --Scroll Bar
+do
     local ScrollBarMixin = CreateFromMixins(UICSharedMixin.SliderButtonMixin)
 
     function ScrollBarMixin:OnLoad()
@@ -85,4 +85,4 @@ do --Scroll Bar
 
         return frame
     end)
-end
+end

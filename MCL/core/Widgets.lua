@@ -18,12 +18,19 @@ function W:GetStatusBarTexture()
         if ok and media then MCLcore.media = media end
     end
 
-    if MCL_SETTINGS and MCL_SETTINGS.statusBarTexture and MCLcore.media then
-        local custom = MCLcore.media:Fetch("statusbar", MCL_SETTINGS.statusBarTexture)
-        if custom then tex = custom end
+    if not MCLcore.media then
+
+        return tex
     end
 
-    return tex
+    local name = (MCL_SETTINGS and MCL_SETTINGS.statusBarTexture) or C.TEXTURES.STATUS_BAR_DEFAULT
+    local custom = MCLcore.media:Fetch("statusbar", name)
+
+    if not custom and name ~= C.TEXTURES.STATUS_BAR_DEFAULT then
+        custom = MCLcore.media:Fetch("statusbar", C.TEXTURES.STATUS_BAR_DEFAULT)
+    end
+
+    return custom or tex
 end
 
 function W:CreateCheckbox(opts)

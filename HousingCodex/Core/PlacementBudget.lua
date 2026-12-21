@@ -1,8 +1,3 @@
---[[
-    Housing Codex - PlacementBudget.lua
-    Decor placement budget snapshots for the Progress sidebar.
-]]
-
 local _, addon = ...
 
 local CONTEXT_INTERIOR = "interior"
@@ -215,12 +210,6 @@ local function GetCurrentContext()
     return nil
 end
 
--- Blizzard uses a negative plotID to mean "we failed to fetch this house's info
--- from the server" (Blizzard_HousingHouseSettings.lua checks == -1;
--- Blizzard_HousingCornerstone.lua gates its whole HasData predicate on < 0).
--- Never build a persisted identity from that sentinel: two unfetched houses in
--- one neighborhood would share an identity key and prune each other in
--- SyncKnownPlots. Read-back stays permissive so legacy rows still load.
 local function IsValidPlotID(plotID)
     return type(plotID) == "number" and plotID >= 0
 end
@@ -304,12 +293,7 @@ local function IsVisitingAnotherPlayersHousing()
     end
 
     local insideHouseCheck = C_Housing and C_Housing.IsInsideHouse
-    -- 12.1 added IsInsideOwnedHouse; IsInsideOwnHouse is absent from the
-    -- generated docs but still resolves in game -- only because
-    -- Blizzard_Deprecated/Mainline/Deprecated_12_1_0.lua aliases it, and that
-    -- whole file early-returns unless the CVar loadDeprecationFallbacks is set.
-    -- So the fallback is a courtesy, not a second real API: prefer the
-    -- documented name, which is always present.
+
     local insideOwnHouseCheck = C_Housing
         and (C_Housing.IsInsideOwnedHouse or C_Housing.IsInsideOwnHouse)
     return type(insideHouseCheck) == "function"
@@ -321,7 +305,6 @@ end
 local function GetOwnedBudgetContext()
     if not C_Housing then return false, nil, nil, "housing API unavailable" end
 
-    -- Prefer the ownership-specific combined check added in 12.1, and fall back to the broader check where it is absent.
     local ownedContextCheck = C_Housing.IsInsideOwnedHouseOrPlot
     if type(ownedContextCheck) == "function" then
         local isOwned = SafeCall(ownedContextCheck)
@@ -569,25 +552,16 @@ MigratePlacementBudgetIdentity = function(db, quarantine)
                 claim.plotInfo.budgets, sourceKey, targetKey, legacyHouseKey
             ) or HasConflictingSnapshotIdentity(sourceSnapshot, sourceKey, targetKey, legacyHouseKey)
                 or HasConflictingSnapshotIdentity(targetSnapshot, sourceKey, targetKey, legacyHouseKey)
-            -- A composite source key is already durable provenance. If its
-            -- identity conflicts with the row fields, neither side can safely
-            -- win; moving it would turn corruption into an apparently valid row.
+
             if IsCompositePlotKey(sourceKey) and sourceKey ~= targetKey then
                 QuarantineClaim(claim, "conflicting_stable_source_identity")
-            -- The legacy house key and its corroborating metadata are two
-            -- independent stored observations. A disagreement is not proof
-            -- that either one names this occupancy.
+
             elseif HasConflictingLegacyHouseIdentity(sourceKey, claim.plotInfo) then
                 QuarantineClaim(claim, "conflicting_legacy_house_identity")
-            -- Snapshot identity is provenance too. Only an unstamped snapshot,
-            -- the source, the derived target, or this row's corroborating
-            -- legacy house key may be normalized; any other stable identity
-            -- makes the whole occupancy ambiguous.
+
             elseif snapshotIdentityConflict then
                 QuarantineClaim(claim, "conflicting_snapshot_identity")
-            -- Two mirrors mean both the old and target identities already hold
-            -- data. Quarantine the whole occupancy so embedded row budgets do
-            -- not remain displayable after the ambiguous mirrors are removed.
+
             elseif sourceValid and targetValid and not sourceMirrorAmbiguous then
                 local entry = QuarantineClaim(claim, "conflicting_plot_mirrors")
                 entry.plotSnapshots = {
@@ -1010,8 +984,6 @@ local function SaveHouseLevelSnapshotByGUID(houseGUID, snapshot)
     return changed
 end
 
--- Currently stored spent value for this identity/context, or nil when nothing
--- is stored yet. Checks the same targets CaptureBudget writes to.
 local function GetStoredBudgetSpent(db, context, plotKey, knownPlots)
     local function SpentFor(snapshot)
         if type(snapshot) ~= "table" then return nil end
@@ -1040,46 +1012,8 @@ local function GetStoredBudgetSpent(db, context, plotKey, knownPlots)
     return nil
 end
 
--- Observed in game 2026-08-24: on login inside an owned house, the first
--- captures read spent = 0 while max already read 3500, then corrected to 94.
--- Blizzard_Deprecated/Mainline/Deprecated_12_1_0.lua rewrites
--- GetSpentPlacementBudget as `original() or 0`, masking a nil return as a plain
--- zero. That file early-returns unless the loadDeprecationFallbacks CVar is set,
--- and it IS set: verified in game 2026-08-24, where
--- GetCVarBool("loadDeprecationFallbacks") returned true and
--- C_Housing.IsInsideOwnHouse == C_Housing.IsInsideOwnedHouse confirmed the same
--- file's alias is live. So the masking wrapper is installed for real users, and
--- an unpopulated nil is indistinguishable from a genuine zero here. Note the
--- documented nil condition ("not in an owned house or plot") is already excluded
--- upstream, so the exact trigger is still unproven -- but max read 3500 while
--- spent read 0, so the two getters demonstrably diverge. C_HousingDecor exposes
--- no readiness predicate, so a zero has to earn the right to replace a stored
--- non-zero value.
--- Last signals behind a zero refusal, for the debug line only. The docs do not
--- say whether GetAllSpentPlacementBudgets returns nil or a zero-filled table
--- while a house interior is still streaming, so log both readings and settle it
--- from a real capture rather than guessing.
 local lastZeroSignals = { unmasked = nil, placed = nil }
 
--- Elapsed wall-clock time is NOT evidence that a reading settled, and keying the
--- confirmation off it was a rubber stamp. A house interior streams its decor in
--- over roughly a second while the shimmed spend getter reads a masked zero
--- throughout, and the old 0.2s window was crossed by the very next scheduled
--- capture at 0.25s (Core/Init.lua BUDGET_CAPTURE_RETRY_SHORT), so any zero
--- surviving one capture was confirmed and persisted. Observed in game
--- 2026-08-24: a stored interior spend of 94 was overwritten with 0, then with a
--- still-streaming 22. No API bounds the load time, so a longer window would only
--- lower the odds rather than close the hole.
---
--- The unmasked reading closes it instead. C_HousingDecor.GetSpentPlacementBudget
--- became nilable in 12.1 ("not in an owned House or Plot"), but
--- Blizzard_Deprecated/Mainline/Deprecated_12_1_0.lua wraps it as `original() or 0`
--- and loadDeprecationFallbacks is on by default, so its zero cannot be told apart
--- from an unavailable read. GetAllSpentPlacementBudgets is new in 12.1 and is one
--- of the getters that file does NOT wrap, so its documented nil survives to us.
---   true  = the budget is readable and the decor bucket genuinely reads zero
---   false = the budget is not readable, so a zero is a masked nil
---   nil   = cannot tell (API or enum unavailable)
 local function ReadUnmaskedZeroSpend(context)
     local getAllSpent = C_HousingDecor and C_HousingDecor.GetAllSpentPlacementBudgets
     if type(getAllSpent) ~= "function" then return nil end
@@ -1090,10 +1024,6 @@ local function ReadUnmaskedZeroSpend(context)
     local ok, interiorSpent, exteriorSpent = pcall(getAllSpent)
     if not ok then return nil end
 
-    -- Explicit branch, not `context == CONTEXT_INTERIOR and interiorSpent or
-    -- exteriorSpent`: both returns are documented Nilable, and that idiom falls
-    -- through to the exterior table whenever the interior one is nil -- reading
-    -- the plot's spend as if it were the interior's.
     local spentByType
     if context == CONTEXT_INTERIOR then
         spentByType = interiorSpent
@@ -1107,15 +1037,6 @@ local function ReadUnmaskedZeroSpend(context)
     return decorSpent == 0
 end
 
--- true  = nothing is placed, so a zero spend is consistent with the world
--- false = decor is placed, so the read is not settled
--- nil   = cannot tell
--- GetNumDecorPlaced is documented as "NOT the value used in placement budget
--- calculations", and it is Nilable = false so it cannot say "not loaded yet" --
--- which is why it corroborates the unmasked read rather than deciding alone.
--- Nothing in the 12.1 catalog or decor structs describes budget-exempt decor, so
--- inside an owned house a placed count above zero alongside a zero spend means
--- the read has not settled.
 local function IsZeroSpendPlausible()
     local getNumPlaced = C_HousingDecor and C_HousingDecor.GetNumDecorPlaced
     if type(getNumPlaced) ~= "function" then return nil end
@@ -1124,12 +1045,6 @@ local function IsZeroSpendPlausible()
     return numPlaced == 0
 end
 
--- A zero may replace a stored non-zero only on agreement from three independent
--- checks: the unmasked getter says the budget is readable and really is zero,
--- nothing is placed, and a previous capture already saw the same zero. Refusing
--- is cheap -- the stored value stands and any real reading overwrites it, and
--- HOUSING_NUM_DECOR_PLACED_CHANGED reschedules a capture as the world settles --
--- while confirming wrongly destroys a value only a physical visit can restore.
 local function IsZeroReadConfirmed(plotKey, context, maxBudget)
     local unmaskedZero = ReadUnmaskedZeroSpend(context)
     local nothingPlaced = IsZeroSpendPlausible()
@@ -1182,8 +1097,7 @@ local function CaptureBudget()
     if not addon.db or not C_Housing then return false end
     local isOwnedContext, houseInfo, ownedHouseKey, blockReason = GetOwnedBudgetContext()
     if not isOwnedContext then
-        -- Drop any half-confirmed zero: leaving and re-entering the same house
-        -- must not let a stale first sighting instantly confirm a new one.
+
         pendingZeroConfirmation = nil
         DebugBudgetCaptureBlock(blockReason)
         return false
@@ -1313,9 +1227,6 @@ local function CaptureBudget()
         end
     end
 
-    -- ShouldSaveSnapshot also compares updatedAt (GetServerTime, one-second
-    -- resolution), so `changed` reports elapsed time as much as a real change.
-    -- Key the log off the value instead.
     if storedSpent ~= spent then
         addon:Debug("Placement budget captured: " .. context .. " "
             .. tostring(spent) .. "/" .. tostring(maxBudget) .. " for " .. tostring(plotKey))
@@ -1406,10 +1317,7 @@ local function RequestCurrentHouseInfo()
 end
 
 local function OnHousePlotEntered()
-    -- Entering a plot always invalidates a half-confirmed zero. Clearing only
-    -- inside CaptureBudget is not enough: an on-foot exit fires no capture and
-    -- no loading screen, so a pending sighting from the end of the last visit
-    -- would still be older than the confirmation window on re-entry.
+
     pendingZeroConfirmation = nil
     RequestCurrentHouseInfo()
     ScheduleCaptureBudget()
@@ -1539,11 +1447,7 @@ local function SyncKnownPlots(houseInfos)
     local seen = {}
     local changed = normalizedChanged == true
     for _, houseInfo in ipairs(houseInfos) do
-        -- Mark seen from the house identity itself, independently of whether
-        -- RememberHouseInfo accepted the row. It declines an unfetched
-        -- (negative) plotID, and without this the server still lists the house
-        -- while its stored row looks unseen -- which would let the prune below
-        -- delete a real owned house's cached metadata.
+
         local identityKey = GetHouseKey(houseInfo)
         if identityKey then
             seen[identityKey] = true
@@ -1589,9 +1493,6 @@ end
 local function RequestPlayerOwnedHouses()
     if not C_Housing or type(C_Housing.GetPlayerOwnedHouses) ~= "function" then return end
 
-    -- The generated docs expose no direct return or completion cross-link, so
-    -- use fast retries followed by a low-frequency recovery request without
-    -- ever opening the ownership gate speculatively.
     ownedHouseListRequestGeneration = ownedHouseListRequestGeneration + 1
     local generation = ownedHouseListRequestGeneration
     CancelOwnedHouseListRetry()
@@ -1684,4 +1585,4 @@ addon:RegisterWoWEvent("HOUSE_LEVEL_CHANGED", function(newHouseLevelInfo)
     RequestPlayerOwnedHouses()
     ScheduleCaptureBudget()
 end)
-addon:RegisterWoWEvent("HOUSE_PLOT_EXITED", NotifyBudgetUpdated)
+addon:RegisterWoWEvent("HOUSE_PLOT_EXITED", NotifyBudgetUpdated)

@@ -1,13 +1,10 @@
 local _, addon = ...
 local API = addon.API;
-local LandingPageUtil = addon.LandingPageUtil; ---@class LandingPageUtil
-
+local LandingPageUtil = addon.LandingPageUtil;
 
 local BUTTON_WIDTH, BUTTON_HEIGHT = 36, 40;
 
-
 local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
-
 
 local CurrencyButtonMixin = {};
 do
@@ -39,7 +36,6 @@ do
 		API.ToggleBlizzardTokenUIIfWarbandCurrency(self.currencyID);
 	end
 end
-
 
 local function CreateButton(parent)
 	local f = CreateFrame("Button", nil, parent, "PlumberStrikethroughNumberTemplate");

@@ -1,7 +1,7 @@
 -- 申请人的自动邀请、自动拒绝：两本邀请账（在途、试过）、拒过的账、到期补跑和排队的定时器、被暴雪拦下时停。
 -- 列表（ApplicantPanel）只管显示；这里要发邀请、发拒绝、读创建面板的勾选（自动邀请经存档，停止人数经CreatePanel:GetAutoInviteStopAt），所以放在Module。
 -- 成员取法跟列表共用ApplicantPanel:ReadMembers（同一个GetMembers和只读缓存），不另抄一份。
---
+
 -- 什么时候重判：
 --   ApplicantPanel重建完列表后发MEETINGSTONE_APPLICANTS_SETTLED（名单事件、受限解除、数据锁解除、过滤条件改了），这里收到再判；
 --   先后由列表重建的代码顺序定，不靠两边注册事件的先后；锁解除时先重建列表，再重判自动邀请、自动拒绝；
@@ -476,7 +476,7 @@ function ApplicantAuto:CheckCanInvite(id)
     local numMembers = applicantInfo.numMembers
     if issecretvalue(numMembers) then numMembers = 1 end
     if issecretvalue(status) then status = "" end
-    
+
     -- 活动可能已经解散或过期，拿不到人数上限就当这次不能邀请。
     local numAllowed = ListingMaxPlayers(CurrentActivity:GetActive())
     if not numAllowed then

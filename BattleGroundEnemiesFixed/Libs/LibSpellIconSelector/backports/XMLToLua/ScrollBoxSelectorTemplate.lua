@@ -1,6 +1,5 @@
 local AddonName, Data = ...
 
-
 Data.Templates = Data.Templates or {}
 Data.Templates.ScrollBoxSelectorTemplate = function(parent)
 	local frame = Data.Templates.SelectorTemplate(parent)
@@ -20,4 +19,3 @@ Data.Templates.ScrollBoxSelectorTemplate = function(parent)
 	frame:SetScript("OnShow", frame.OnShow)
 	return frame
 end
-

@@ -1,4 +1,3 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local E
@@ -56,7 +55,7 @@ local skinners = {
     if frame.JunkIcon then
       frame.JunkIcon:SetAtlas('bags-junkcoin', true)
     end
-    -- Fix search overlay being removed by ElvUI in classic
+
     if Baganator.Constants.IsClassic then
       frame.searchOverlay:SetColorTexture(0, 0, 0, 0.8)
     end
@@ -69,7 +68,7 @@ local skinners = {
       hooksecurefunc(frame, "BGRUpdateQuests", function()
         if questTexture:IsShown() then
           local textureID = questTexture:GetTexture()
-          if textureID == 368362 then -- quest border only
+          if textureID == 368362 then
             questTexture:SetTexture(E.Media.Textures.BagQuestIcon)
           else
             questTexture:Hide()
@@ -226,4 +225,4 @@ if addonTable.Skins.IsAddOnLoading("ElvUI") then
       default = false,
     },
   }, true)
-end
+end

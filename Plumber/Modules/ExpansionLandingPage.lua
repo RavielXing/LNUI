@@ -76,12 +76,10 @@ do
 	end
 end
 
-
 local function IsFactionWatched(factionID)
 	local factionData = C_Reputation.GetFactionDataByID(factionID);
 	return factionData and factionData.isWatched
 end
-
 
 local CreateFactionProgress;
 do
@@ -108,7 +106,7 @@ do
 			isParagon = true;
 			local paragonTimes;
 			currentValue, maxValue, paragonTimes = GetParagonValuesAndLevel(self.factionID);
-			self.reputationType = 2;    --Friendship
+			self.reputationType = 2;
 		else
 			isParagon = false;
 			local info = API.GetReputationProgress(self.factionID);
@@ -129,7 +127,6 @@ do
 				self.ProgressBar.ValueText:SetText(level);
 			end
 		end
-
 
 		self.ProgressBar:SetValue(currentValue, maxValue);
 		self.currentValue = currentValue;
@@ -190,7 +187,7 @@ do
 	function FactionProgressMixin:OnMouseDown(button)
 		if button == "LeftButton" and IsShiftKeyDown() then
 			local watchedFactionID = (IsFactionWatched(self.factionID) and 0) or self.factionID;
-			C_Reputation.SetWatchedFactionByID(watchedFactionID);       --Trigger UPDATE_FACTION
+			C_Reputation.SetWatchedFactionByID(watchedFactionID);
 			GameTooltip:Hide();
 		end
 	end
@@ -232,24 +229,23 @@ do
 	addon.CreateFactionProgress = CreateFactionProgress;
 end
 
-
 local MajorFactionButtonMod = {};
 MajorFactionButtonMod.Containers = {};
 do
 	local SubFactionData = {
-		--[MajorFactionID] = {SubFactionID, iconType (1:CreatureDisplayID, 2:TextureFileID)}
-		[2600] = {  --2600 The Severed Threads
-			{2601, 1, 116208},     --Weaver
-			{2605, 1, 114775},     --General Anub'azal
-			{2607, 1, 114268},     --Vizier
+
+		[2600] = {
+			{2601, 1, 116208},
+			{2605, 1, 114775},
+			{2607, 1, 114268},
 		},
 
-		[2653] = {  --2653 The Cartels of Undermine  --interface/icons/inv_1115_reputationcurrencies_
-			{2669, 2, 6439629, criteria = function() return C_QuestLog.IsQuestFlaggedCompletedOnAccount(86961) end}, --Darkfuse Solutions unlocked after completed "Diversified Investments"
-			{2673, 2, 6439627},     --Bilgewater Cartel 6383479
-			{2677, 2, 6439630},     --Steamwheedle Cartel 6383482
-			{2675, 2, 6439628},     --Blackwater Cartel 6383480
-			{2671, 2, 6439631},     --Venture Co. 6383483
+		[2653] = {
+			{2669, 2, 6439629, criteria = function() return C_QuestLog.IsQuestFlaggedCompletedOnAccount(86961) end},
+			{2673, 2, 6439627},
+			{2677, 2, 6439630},
+			{2675, 2, 6439628},
+			{2671, 2, 6439631},
 		},
 	};
 
@@ -277,10 +273,6 @@ do
 			frame = self:GetFactionButton(factionID)
 			if frame then
 				local button = frame.UnlockedState;
-
-				--HiddenObjectUtil:AddObject(button.Title);
-				--HiddenObjectUtil:AddObject(button.RenownLevel);
-				--HiddenObjectUtil:FadeOutObjects(1);
 
 				local barSize = FACTION_FRAME_WIDTH;
 				local barGap = 0;
@@ -311,7 +303,7 @@ do
 							widget = CreateFactionProgress(container);
 							container.widgets[n] = widget;
 							widget:SetPoint("LEFT", container, "LEFT", (n - 1) * (barSize + barGap), 0);
-							widget:SetHitRectInsets(shrinkAll, shrinkAll, shrinkTop, 0);     --hopefully reduce our influence on the FactionButton
+							widget:SetHitRectInsets(shrinkAll, shrinkAll, shrinkTop, 0);
 						end
 						subFactionID = data[1];
 						if widget.factionID ~= subFactionID then
@@ -402,7 +394,7 @@ do
 					widget = CreateFactionProgress(container);
 					container.widgets[n] = widget;
 					widget:SetPoint("LEFT", container, "LEFT", (n - 1) * (barSize + barGap), 0);
-					widget:SetHitRectInsets(shrinkAll, shrinkAll, shrinkTop, 0);     --hopefully reduce our influence on the FactionButton
+					widget:SetHitRectInsets(shrinkAll, shrinkAll, shrinkTop, 0);
 				end
 				subFactionID = data[1];
 				if widget.factionID ~= subFactionID then
@@ -465,8 +457,6 @@ do
 		if not self.factionEventListener then
 			local LandingOverlay = ExpansionLandingPage and ExpansionLandingPage.Overlay and ExpansionLandingPage.Overlay.WarWithinLandingOverlay;
 			if LandingOverlay then
-				--LandingOverlay may not be loaded in some cases
-				--e.g. Player logged in pre-TWW area
 
 				local factionEventListener = CreateFrame("Frame", nil, LandingOverlay);
 				self.factionEventListener = factionEventListener;
@@ -505,7 +495,6 @@ do
 	end
 
 	function MajorFactionButtonMod.EnableModule(state)
-		--ExpansionLandingPage is not loaded when this file is loaded
 
 		local self = MajorFactionButtonMod;
 		self:WatchOverlayChanged(state);
@@ -524,28 +513,25 @@ do
 	end
 end
 
+do
 
-do  --Custom List Insert
-	--expansionFilter = LE_EXPANSION_WAR_WITHIN
 	local ForceShownFactions = {
-		--[majorFactionID] = true
+
 		[2685] = true,
 	};
 
 	local FactionDataOverride = {
 		[2685] = {
-			uiPriority = 15.5,      --Gallagio Loyalty Rewards Club (15 is Cartels of Undermine)
+			uiPriority = 15.5,
 		},
 		[2688] = {
-			uiPriority = 16.5,      --Flame's Radiance (0 by default, intentional?)
+			uiPriority = 16.5,
 		},
 	};
 
 	local FactionAtlasOverride = {
 		[2685] = "thewarwithin-landingpage-renownbutton-rocket",
 	};
-
-
 
 	local UnlockedStateMixinOverride = {};
 	function UnlockedStateMixinOverride:OnClick(button)
@@ -556,14 +542,12 @@ do  --Custom List Insert
 	end
 
 	function UnlockedStateMixinOverride:RefreshUnlockState(majorFactionData)
-		--Override ProgressBar to display Paragon
 
 		self.Title:SetText(majorFactionData.name or "");
 		self.Title:SetPoint("BOTTOMLEFT", self.RenownProgressBar, "RIGHT", 8, 0);
 
 		local factionID = majorFactionData.factionID;
 		C_Reputation.RequestFactionParagonPreloadRewardData(factionID);
-
 
 		local isCapped = C_MajorFactions.HasMaximumRenown(factionID);
 		local isParagon = C_Reputation.IsFactionParagon(factionID);
@@ -601,7 +585,6 @@ do  --Custom List Insert
 
 		MajorFactionButtonMod:SetupSubFaction(self:GetParent());
 	end
-
 
 	function MajorFactionListOverride:IsModificationNeeded()
 		for majorFactionID in pairs(ForceShownFactions) do
@@ -663,7 +646,6 @@ do  --Custom List Insert
 	end
 end
 
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName ExpansionLandingPage"],
@@ -679,4 +661,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

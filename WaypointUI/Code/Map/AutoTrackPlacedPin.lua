@@ -33,7 +33,7 @@ CallbackRegistry.Add("Map.AutoTrackPlacedPin.SuppressNextUpdate", function()
     DelayTimer:Stop()
 end)
 
-do -- Settings
+do
     local function UpdateToMatchSetting()
         if IsModuleEnabled() then
             f:RegisterEvent("USER_WAYPOINT_UPDATED")
@@ -44,4 +44,4 @@ do -- Settings
 
     SavedVariables.OnChange("WaypointDB_Global", "AutoTrackPlacedPinEnabled", UpdateToMatchSetting)
     CallbackRegistry.Add("Preload.DatabaseReady", UpdateToMatchSetting)
-end
+end

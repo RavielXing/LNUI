@@ -1,4 +1,3 @@
-
 -- 活动下拉菜单的数据：按分类、版本、副本拼菜单项，外加“未归类”兜底和历史记录那几张表。
 BuildEnv(...)
 
@@ -12,7 +11,7 @@ local activityCodeCaches
 
 do
     local function f()
-        return { --
+        return {
             [ACTIVITY_FILTER_BROWSE] = {},
             [ACTIVITY_FILTER_CREATE] = {},
             [ACTIVITY_FILTER_OTHER] = {},
@@ -38,7 +37,7 @@ end
 
 -- 拼菜单项：单个活动、整个group、版本桶、未归类兜底、整个分类
 local function MakeActivityMenuTable(activityId, baseFilter, menuType)
-	
+
 	local activityInfo = GetActivityInfo(activityId);
 	-- 活动被暴雪下架后拿不到定义表，不判空下面读字段就报错。
 	-- 必须写return nil，不能裸return：调用方都是tinsert(menuTable, MakeActivityMenuTable(...))，
@@ -57,7 +56,7 @@ local function MakeActivityMenuTable(activityId, baseFilter, menuType)
         -- 只认带单位的“10层”：光换10会把副本名里别处的10也换掉。
         -- 这两串要跟客户端给的名字对齐，别包L[...]，翻译了就匹配不上。
         fullName = string.gsub(fullName , '10层' , '11层')
-    end 
+    end
 
     local data = {}
 
@@ -297,7 +296,7 @@ local function MakeVersionMenuTable(categoryId, versionId, baseFilter, menuType,
     for _, activityId in ipairs(C_LFGList.GetAvailableActivities(categoryId)) do
 		local activityInfo = GetActivityInfo(activityId);
 		-- 下架的活动拿不到定义表，跳过这一条就行，别让整张菜单建不出来。
-		local groupId = activityInfo and activityInfo.groupFinderActivityGroupID;	
+		local groupId = activityInfo and activityInfo.groupFinderActivityGroupID;
         if groupId and bucket.activities[activityId] and groupId == 0 then
             tinsert(menuTable, MakeActivityMenuTable(activityId, baseFilter, menuType))
         end
@@ -364,7 +363,7 @@ end
 local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
     local categoryInfo = C_LFGList.GetLfgCategoryInfo(categoryId);
 	local name = categoryInfo.name
-	
+
     local data = {}
     data.text = name
     data.categoryId = categoryId
@@ -425,7 +424,7 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
 end
 
 -- 合并分类（PvP那几个桶按开关并成一项）
-local PACKED_CATEGORYS = { --
+local PACKED_CATEGORYS = {
     ['PvP'] = {4, 7, 8, 9, key = 'packedPvp'},
 }
 
@@ -559,7 +558,6 @@ function RefreshHistoryMenuTable(menuType)
 
     return menuTable
 end
-
 
 -- “当前赛季地下城”那一组：每个地下城取一个活动，难度按史诗钥石、史诗、英雄、普通的先后挑，同一档有多个取最后一个。
 function ListOfDungeons(menuType)

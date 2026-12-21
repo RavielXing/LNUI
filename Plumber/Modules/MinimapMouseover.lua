@@ -26,7 +26,6 @@ for _, method in ipairs(Methods) do
 	MinimapOverlay[method] = Dummy;
 end
 
-
 local SubModule = {};
 
 function SubModule:ProcessData(tooltip, leftText)
@@ -107,8 +106,7 @@ function SubModule:RequestRemoveOverlay()
 	end
 end
 
-
-do  --Overlay
+do
 	MinimapOverlay.inCombat = true;
 
 	function MinimapOverlay:SetTargetName(targetName)
@@ -165,7 +163,6 @@ do  --Overlay
 	end
 end
 
-
 do
 	local function EnableModule(state)
 		if state then
@@ -187,4 +184,4 @@ do
 	};
 
 	addon.ControlCenter:AddModule(moduleData);
-end
+end

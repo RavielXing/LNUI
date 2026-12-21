@@ -1,21 +1,12 @@
---[[
-    Housing Codex - ContainerOverlay.lua
-    Container decor indicators - shows HC icon on items in bags, bank, and warband bank
-    that are housing decor, with green checkmark for items already owned
-]]
-
 local _, addon = ...
 local ContainerOverlay = {}
 addon.ContainerOverlay = ContainerOverlay
 
--- Stable classification cache: recordID = decor, false = not decor, nil = not queried.
--- Ownership remains live in addon records/indexes and is never cached here.
 local itemDecorCache = {}
 
--- State
 local initialized = false
-local trackedButtons = setmetatable({}, { __mode = "k" })  -- button => addon-owned overlay
-local dirty = false         -- full refresh pending (set when ownership/visibility changes while hidden)
+local trackedButtons = setmetatable({}, { __mode = "k" })  
+local dirty = false
 local pendingBagUpdates = {}
 local bagRefreshScheduled = false
 
@@ -56,7 +47,6 @@ local function IsSafeAnchor(frame)
     return IsSafeValue(frame)
 end
 
--- Look up the stable decor record ID for an itemID (with caching)
 local function GetDecorRecordID(itemID)
     if not IsSafeValue(itemID) then return nil end
 
@@ -80,7 +70,6 @@ local function IsDecorRecordOwned(recordID)
         and addon.indexes.collected[recordID] == true
 end
 
--- Get or create addon-owned overlay textures for a Blizzard item button.
 function ContainerOverlay:GetOrCreateOverlay(button)
     local overlay = trackedButtons[button]
     if overlay then
@@ -89,10 +78,8 @@ function ContainerOverlay:GetOrCreateOverlay(button)
 
     local frame = addon.CreateItemButtonOverlayFrame("HousingCodexContainerItemButtonOverlayTemplate")
 
-    -- HC icon with shadow (sizes and anchors are defined in XML)
     local hcIcon, hcShadow = addon.SetupIconWithShadow(frame.HCIcon, frame.HCShadow)
 
-    -- Owned checkmark with shadow (sizes are defined in XML; the shadow is anchored in SetupOwnedCheckmark)
     local checkmark, checkShadow = addon.SetupOwnedCheckmark(frame.Checkmark, frame.CheckShadow)
 
     overlay = {
@@ -108,7 +95,6 @@ function ContainerOverlay:GetOrCreateOverlay(button)
     return overlay
 end
 
--- Hide overlay on a single button (if it has one)
 local function HideButtonOverlay(button)
     local overlay = button and trackedButtons[button]
     if overlay then
@@ -120,9 +106,6 @@ local function HideButtonOverlay(button)
     end
 end
 
--- Read the existing Items array without consulting Blizzard's lazy size cache.
--- Normal bag generation sets that cache before Show; this is defensive only.
--- BankPanel uses a separate iterator that yields the button first.
 function ContainerOverlay:HideContainerFrameOverlays(frame)
     if not frame or not frame.EnumerateItems then return end
 
@@ -131,14 +114,12 @@ function ContainerOverlay:HideContainerFrameOverlays(frame)
     end
 end
 
--- Update a single button with decor overlay
 function ContainerOverlay:UpdateButton(button, itemID)
     if not button or not addon.db then return end
 
     local showDecorIcon = addon.db.settings.showContainerDecorIndicators
     local showOwnedCheckmark = addon.db.settings.showContainerOwnedCheckmark
 
-    -- Early exit if both settings are off
     if not ShouldShowAnyContainerOverlay() then
         HideButtonOverlay(button)
         return
@@ -179,7 +160,6 @@ function ContainerOverlay:UpdateButton(button, itemID)
     overlay.frame:Show()
 end
 
--- Update all buttons in a container frame
 function ContainerOverlay:UpdateContainerFrame(frame, changedBagID)
     if not addon.IsFrameShown(frame) then return end
     if not frame.EnumerateItems then return end
@@ -204,7 +184,6 @@ function ContainerOverlay:UpdateContainerFrame(frame, changedBagID)
     end
 end
 
--- Check if any container frame is currently visible (combined bags mode first, then individual)
 local function AreBagsVisible()
     if addon.IsFrameShown(ContainerFrameCombinedBags) then
         return true
@@ -217,11 +196,10 @@ local function AreBagsVisible()
 end
 
 local function IsBankPanelVisible()
-    -- A child's own IsShown flag can stay true while its parent is hidden.
+
     return addon.IsFrameShown(BankFrame) and addon.IsFrameShown(BankFrame.BankPanel)
 end
 
--- Update all visible container frames (individual bags + combined view)
 function ContainerOverlay:UpdateAllContainerFrames()
     for i = 1, NUM_CONTAINER_FRAMES do
         self:UpdateContainerFrame(_G["ContainerFrame"..i])
@@ -240,16 +218,12 @@ function ContainerOverlay:UpdateVisibleBag(bagID)
     self:UpdateVisibleBankPanel(bagID)
 end
 
--- Hide all overlays on every tracked button
 function ContainerOverlay:HideAllOverlays()
     for button in pairs(trackedButtons) do
         HideButtonOverlay(button)
     end
 end
 
--- Read active bank slots and update only our overlays. Calling Blizzard's
--- RefreshAllItemsForSelectedTab would rewrite its button state in addon context.
--- BankFrame.BankPanel hosts both character and account (warband) bank tabs.
 function ContainerOverlay:UpdateVisibleBankPanel(changedBagID)
     local bankPanel = BankFrame and BankFrame.BankPanel
     if not IsBankPanelVisible() or not bankPanel.EnumerateValidItems then return end
@@ -260,7 +234,6 @@ function ContainerOverlay:UpdateVisibleBankPanel(changedBagID)
         if not IsSafeValue(selectedTabID) or selectedTabID ~= changedBagID then return end
     end
 
-    -- Unlike the container iterator, this reads the active pool without GetBagSize.
     for itemButton in bankPanel:EnumerateValidItems() do
         HideButtonOverlay(itemButton)
         if ShouldShowAnyContainerOverlay() and addon.IsFrameShown(itemButton) then
@@ -299,7 +272,6 @@ local function RefreshAll()
     end
 end
 
-
 local function FlushPendingBagUpdates()
     bagRefreshScheduled = false
     for bagID in pairs(pendingBagUpdates) do
@@ -323,15 +295,10 @@ local function IsBankInteraction(interactionType)
         or interactionType == Enum.PlayerInteractionType.AccountBanker
 end
 
--- Initialize hooks and events
 function ContainerOverlay:Initialize()
     if initialized then return end
     initialized = true
 
-    -- Hook ContainerFrame_OnShow (global function called by all container frame
-    -- types: individual bags, backpack, and combined bags). Items render via
-    -- async ContinueOnLoad inside Update(), which completes synchronously for
-    -- cached bag items. A one-frame delay ensures UpdateItems() has finished.
     hooksecurefunc("ContainerFrame_OnShow", function(frame)
         C_Timer.After(0, function()
             if addon.IsFrameShown(frame) then
@@ -352,10 +319,6 @@ function ContainerOverlay:Initialize()
         addon:Debug("ContainerOverlay: Hooked ContainerFrame_OnHide")
     end
 
-    -- Hook bank button refresh on each tab's item button instances.
-    -- BankFrame tabs are created on demand, so hook the Refresh method
-    -- on BankPanelItemButtonMixin — bank buttons are created AFTER addon load
-    -- (when the bank panel opens), so mixin-level hook works here.
     if BankPanelItemButtonMixin then
         hooksecurefunc(BankPanelItemButtonMixin, "Refresh", function(button)
             local itemID = button.itemInfo and button.itemInfo.itemID
@@ -364,7 +327,6 @@ function ContainerOverlay:Initialize()
         addon:Debug("ContainerOverlay: Hooked BankPanelItemButtonMixin.Refresh")
     end
 
-    -- WoW events
     self.eventFrame = CreateFrame("Frame")
     self.eventFrame:RegisterEvent("BAG_UPDATE")
     self.eventFrame:RegisterEvent("HOUSING_MARKET_AVAILABILITY_UPDATED")
@@ -396,7 +358,6 @@ function ContainerOverlay:Initialize()
         end
     end)
 
-    -- Ownership is read live from addon records; classification remains stable.
     addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID, collectionStateChanged)
         if not collectionStateChanged then return end
         RefreshAll()
@@ -405,7 +366,6 @@ function ContainerOverlay:Initialize()
     addon:Debug("ContainerOverlay initialized")
 end
 
--- Register for DATA_LOADED
 addon:RegisterInternalEvent("DATA_LOADED", function()
     ClearCache()
     ContainerOverlay:Initialize()
@@ -414,4 +374,4 @@ end)
 
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     RefreshAll()
-end)
+end)

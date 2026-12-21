@@ -73,7 +73,6 @@ function XP:OnLayoutApplied(frame)
 	end
 end
 
--- Format 5000 into 5,000
 local function formatNumber(number)
 	local found
 	while( true ) do
@@ -92,7 +91,6 @@ function XP:UpdateRep(frame)
 		return
 	end
 
-	-- Blizzard stores faction info related to Exalted, not your current level, so get more mathier to find the current reputation using the current standing tier
 	local min, max, current = factionData.currentReactionThreshold, factionData.nextReactionThreshold, factionData.currentStanding
 	current = math.abs(min - current)
 	max = math.abs(min - max)
@@ -107,7 +105,7 @@ function XP:UpdateRep(frame)
 end
 
 function XP:UpdateXP(frame)
-	-- At the level cap or XP is disabled, or the pet is actually a vehicle right now, swap to reputation bar (or hide it)
+
 	if( UnitLevel(frame.unitOwner) == GetMaxLevelForPlayerExpansion() or IsXPUserDisabled() or ( frame.unitOwner == "pet" and UnitExists("vehicle") ) ) then
 		frame.xpBar.xp:Hide()
 		return
@@ -159,4 +157,4 @@ function XP:Update(frame)
 		frame.xpBar.xp:SetHeight(frame.xpBar:GetHeight())
 		frame.xpBar.tooltip = frame.xpBar.xp.tooltip
 	end
-end
+end

@@ -78,6 +78,7 @@ C.PROGRESS_THRESHOLDS = {
 C.TEXTURES = {
     WHITE8x8       = "Interface\\Buttons\\WHITE8x8",
     STATUS_BAR     = "Interface\\TargetingFrame\\UI-StatusBar",
+    STATUS_BAR_DEFAULT = "123",
     TOOLTIP_BORDER = "Interface\\Tooltips\\UI-Tooltip-Border",
     CHECKBOX       = "Interface\\Buttons\\UI-CheckBox-Check",
     PIN_ICON       = "Interface\\AddOns\\MCL\\icons\\pin",

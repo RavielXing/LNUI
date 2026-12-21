@@ -1,16 +1,16 @@
 local addonTable = select(2, ...)
+
 SyndicatorItemSummariesMixin = {}
+
 local CharacterUpdates = {
   All = 1,
   Bags = 2,
 }
 
 function SyndicatorItemSummariesMixin:OnLoad()
-
   if BAGANATOR_SUMMARIES ~= nil and SYNDICATOR_SUMMARIES == nil then
     SYNDICATOR_SUMMARIES = BAGANATOR_SUMMARIES
   end
-
   if SYNDICATOR_SUMMARIES ~= nil and SYNDICATOR_SUMMARIES.Version == 4 then
     SYNDICATOR_SUMMARIES.Version = 5
     SYNDICATOR_SUMMARIES.Warband = {
@@ -18,7 +18,6 @@ function SyndicatorItemSummariesMixin:OnLoad()
       Pending = { true },
     }
   end
-
   if SYNDICATOR_SUMMARIES == nil or SYNDICATOR_SUMMARIES.Version < 5 then
     SYNDICATOR_SUMMARIES = {
       Version = 5,
@@ -35,37 +34,33 @@ function SyndicatorItemSummariesMixin:OnLoad()
         Pending = { true },
       },
     }
-
     for character, _ in pairs(SYNDICATOR_DATA.Characters) do
       SYNDICATOR_SUMMARIES.Characters.Pending[character] = true
     end
-
     for guild, _ in pairs(SYNDICATOR_DATA.Guilds) do
       SYNDICATOR_SUMMARIES.Guilds.Pending[guild] = true
     end
   end
-
   self.SV = SYNDICATOR_SUMMARIES
-  addonTable.CallbackRegistry:RegisterCallback("BagCacheUpdate", function(_, characterName, updates)
 
+  addonTable.CallbackRegistry:RegisterCallback("BagCacheUpdate", function(_, characterName, updates)
     if next(updates.bags) and not next(updates.bank) and not self.SV.Characters.Pending[characterName] and updates.containerBags and not updates.containerBags.bags and not updates.containerBags.bank then
       self.SV.Characters.Pending[characterName] = CharacterUpdates.Bags
     else
       self.SV.Characters.Pending[characterName] = CharacterUpdates.All
     end
   end)
-
   addonTable.CallbackRegistry:RegisterCallback("WarbandBankCacheUpdate", self.WarbandCacheUpdate, self)
   addonTable.CallbackRegistry:RegisterCallback("MailCacheUpdate", self.CharacterCacheUpdate, self)
   addonTable.CallbackRegistry:RegisterCallback("GuildCacheUpdate", self.GuildCacheUpdate, self)
   addonTable.CallbackRegistry:RegisterCallback("EquippedCacheUpdate", self.CharacterCacheUpdate, self)
   addonTable.CallbackRegistry:RegisterCallback("VoidCacheUpdate", self.CharacterCacheUpdate, self)
   addonTable.CallbackRegistry:RegisterCallback("AuctionsCacheUpdate", self.CharacterCacheUpdate, self)
+
   self:Cleanup()
 end
 
 function SyndicatorItemSummariesMixin:Cleanup()
-
   for realm, realmData in pairs(self.SV.Characters.ByRealm) do
     for character in pairs(realmData) do
       if not SYNDICATOR_DATA.Characters[character .. "-" .. realm] then
@@ -73,7 +68,6 @@ function SyndicatorItemSummariesMixin:Cleanup()
       end
     end
   end
-
   for realm, realmData in pairs(self.SV.Guilds.ByRealm) do
     for guild in pairs(realmData) do
       if not SYNDICATOR_DATA.Guilds[guild .. "-" .. realm] then
@@ -107,17 +101,14 @@ function SyndicatorItemSummariesMixin:GenerateCharacterSummary(characterName, st
   end
 
   local summary = {}
-
   if state == CharacterUpdates.Bags then
     summary = self.SV.Characters.ByRealm[details.details.realmNormalized][details.details.character] or summary
-
     for _, summaryDetails in pairs(summary) do
       summaryDetails.bags = 0
     end
   end
 
   local function GenerateBase(key)
-
     if not summary[key] then
       summary[key] = {
         bags = 0,
@@ -246,13 +237,11 @@ function SyndicatorItemSummariesMixin:GenerateGuildSummary(guildName)
       for _, item in pairs(tab.slots) do
         if item.itemLink then
           local key = addonTable.Utilities.GetItemKey(item.itemLink)
-
           if not summary[key] then
             summary[key] = {
               bank = 0,
             }
           end
-
           summary[key].bank = summary[key].bank + item.itemCount
         end
       end
@@ -262,7 +251,6 @@ function SyndicatorItemSummariesMixin:GenerateGuildSummary(guildName)
   if not self.SV.Guilds.ByRealm[details.details.realm] then
     self.SV.Guilds.ByRealm[details.details.realm] = {}
   end
-
   self.SV.Guilds.ByRealm[details.details.realm][details.details.guild] = summary
 end
 
@@ -274,11 +262,9 @@ function SyndicatorItemSummariesMixin:GenerateWarbandSummary()
     for _, item in ipairs(tab.slots) do
       if item.itemLink then
         local key = addonTable.Utilities.GetItemKey(item.itemLink)
-
         if not summary[key] then
           summary[key] = 0
         end
-
         summary[key] = summary[key] + item.itemCount
       end
     end
@@ -289,45 +275,36 @@ function SyndicatorItemSummariesMixin:GenerateWarbandSummary()
 end
 
 function SyndicatorItemSummariesMixin:GetTooltipInfo(key, sameConnectedRealm, sameFaction)
-
   if next(self.SV.Characters.Pending) then
     local start = debugprofilestop()
-
     for character in pairs(self.SV.Characters.Pending) do
       local state = self.SV.Characters.Pending[character]
       self.SV.Characters.Pending[character] = nil
       self:GenerateCharacterSummary(character, state)
     end
-
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       print("summaries char", debugprofilestop() - start)
     end
   end
-
   if next(self.SV.Guilds.Pending) then
     local start = debugprofilestop()
-
     for guild in pairs(self.SV.Guilds.Pending) do
       self.SV.Guilds.Pending[guild] = nil
       self:GenerateGuildSummary(guild)
     end
-
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       print("summaries guild", debugprofilestop() - start)
     end
   end
-
   if self.SV.Warband.Pending[1] then
     local start = debugprofilestop()
     self:GenerateWarbandSummary()
-
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       print("summaries warband", debugprofilestop() - start)
     end
   end
 
   local realms = {}
-
   if sameConnectedRealm then
     for _, r in ipairs(addonTable.Utilities.GetConnectedRealms()) do
       realms[r] = true
@@ -336,7 +313,6 @@ function SyndicatorItemSummariesMixin:GetTooltipInfo(key, sameConnectedRealm, sa
     for r in pairs(self.SV.Characters.ByRealm) do
       realms[r] = true
     end
-
     for r in pairs(self.SV.Guilds.ByRealm) do
       realms[r] = true
     end
@@ -347,16 +323,15 @@ function SyndicatorItemSummariesMixin:GetTooltipInfo(key, sameConnectedRealm, sa
     guilds = {},
     warband = { 0 },
   }
+
   local currentFaction = UnitFactionGroup("player")
 
   for r in pairs(realms) do
     local charactersByRealm = self.SV.Characters.ByRealm[r]
-
     if charactersByRealm then
       for char, summary in pairs(charactersByRealm) do
         local byKey = summary[key]
         local characterDetails = Syndicator.API.GetCharacter(char .. (r ~= "" and "-" .. r or "")).details
-
         if byKey ~= nil and characterDetails.show.inventory and (not sameFaction or characterDetails.faction == currentFaction) then
           table.insert(result.characters, {
             character = characterDetails.character,
@@ -374,14 +349,11 @@ function SyndicatorItemSummariesMixin:GetTooltipInfo(key, sameConnectedRealm, sa
         end
       end
     end
-
     local guildsByRealm = self.SV.Guilds.ByRealm[r]
-
     if guildsByRealm then
       for guild, summary in pairs(guildsByRealm) do
         local byKey = summary[key]
         local guildDetails = SYNDICATOR_DATA.Guilds[guild .. "-" .. r].details
-
         if byKey ~= nil and guildDetails.show.inventory and (not sameFaction or guildDetails.faction == currentFaction) then
           table.insert(result.guilds, {
             guild = guildDetails.guild,
@@ -394,16 +366,12 @@ function SyndicatorItemSummariesMixin:GetTooltipInfo(key, sameConnectedRealm, sa
   end
 
   local currentGuild = Syndicator.API.GetCurrentGuild()
-
   if currentGuild then
     local currentGuildDetails = Syndicator.API.GetGuild(currentGuild).details
-
     if not FindInTableIf(result.guilds, function(a) return a.guild == currentGuildDetails.guild and a.realmNormalized == currentGuildDetails.realm end) and self.SV.Guilds.ByRealm[currentGuildDetails.realm] then
       local summary = self.SV.Guilds.ByRealm[currentGuildDetails.realm][currentGuildDetails.guild]
-
       if summary then
         local byKey = summary[key]
-
         if byKey ~= nil and currentGuildDetails.show.inventory and (not sameFaction or currentGuildDetails.faction == currentFaction) then
           table.insert(result.guilds, {
             guild = currentGuildDetails.guild,

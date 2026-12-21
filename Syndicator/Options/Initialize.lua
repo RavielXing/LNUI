@@ -1,4 +1,5 @@
 local addonName, addonTable = ...
+
 local TOOLTIP_OPTIONS = {
   {
     type = "header",
@@ -77,16 +78,16 @@ local TOOLTIP_OPTIONS = {
     option = "tooltips_character_limit",
   },
 }
+
 local hiddenColor = CreateColor(1, 0, 0)
+
 local inventoryIcon = "banker"
 local goldIcon = "coin-gold"
-
 if C_Texture.GetAtlasInfo(goldIcon) == nil then
   goldIcon = "auctionhouse-icon-coin-gold"
 end
 
 local function MakeCharacterEditor(parent)
-
   local function SetShowInventoryButton(frame)
     frame.ShowInventoryButton = CreateFrame("Button", nil, frame)
     frame.ShowInventoryButton:SetNormalAtlas(inventoryIcon)
@@ -97,20 +98,16 @@ local function MakeCharacterEditor(parent)
       GameTooltip:Hide()
       frame:UpdateHideVisual()
     end)
-
     frame.ShowInventoryButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(frame.ShowInventoryButton, "ANCHOR_RIGHT")
-
       if Syndicator.API.GetCharacter(frame.fullName).details.show.inventory then
         GameTooltip:SetText(addonTable.Locales.HIDE_IN_INVENTORY_TOOLTIPS)
       else
         GameTooltip:SetText(addonTable.Locales.SHOW_IN_INVENTORY_TOOLTIPS)
       end
-
       GameTooltip:Show()
       frame.ShowInventoryButton:SetAlpha(0.5)
     end)
-
     frame.ShowInventoryButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       frame.ShowInventoryButton:SetAlpha(1)
@@ -132,20 +129,16 @@ local function MakeCharacterEditor(parent)
       GameTooltip:Hide()
       frame:UpdateHideVisual()
     end)
-
     frame.ShowGoldButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(frame.ShowGoldButton, "ANCHOR_RIGHT")
-
       if Syndicator.API.GetCharacter(frame.fullName).details.show.gold then
         GameTooltip:SetText(addonTable.Locales.HIDE_IN_GOLD_SUMMARY)
       else
         GameTooltip:SetText(addonTable.Locales.SHOW_IN_GOLD_SUMMARY)
       end
-
       GameTooltip:Show()
       frame.ShowGoldButton:SetAlpha(0.5)
     end)
-
     frame.ShowGoldButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       frame.ShowGoldButton:SetAlpha(1)
@@ -160,14 +153,12 @@ local function MakeCharacterEditor(parent)
     frame.DeleteButton:SetScript("OnClick", function()
       Syndicator.API.DeleteCharacter(frame.fullName)
     end)
-
     frame.DeleteButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(frame.DeleteButton, "ANCHOR_RIGHT")
       GameTooltip:SetText(addonTable.Locales.DELETE_CHARACTER)
       GameTooltip:Show()
       frame.DeleteButton:SetAlpha(0.5)
     end)
-
     frame.DeleteButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       frame.DeleteButton:SetAlpha(1)
@@ -181,6 +172,7 @@ local function MakeCharacterEditor(parent)
   end
 
   local container = CreateFrame("Frame", nil, parent, "InsetFrameTemplate")
+
   local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   scrollBar:SetPoint("TOPRIGHT", -10, -5)
   scrollBar:SetPoint("BOTTOMRIGHT", -10, 5)
@@ -190,7 +182,6 @@ local function MakeCharacterEditor(parent)
 
   local function UpdateList()
     local allCharacters = {}
-
     for _, character in ipairs(Syndicator.API.GetAllCharacters()) do
       local info = Syndicator.API.GetCharacter(character)
       table.insert(allCharacters, {
@@ -201,16 +192,13 @@ local function MakeCharacterEditor(parent)
         realm = info.details.realm,
       })
     end
-
     table.sort(allCharacters, function(a, b)
-
       if a.realm == b.realm then
         return a.fullName < b.fullName
       else
         return a.realm < b.realm
       end
     end)
-
     scrollBox:SetDataProvider(CreateDataProvider(allCharacters), true)
   end
 
@@ -229,58 +217,48 @@ local function MakeCharacterEditor(parent)
     frame:SetHighlightAtlas("search-highlight")
     frame:SetNormalFontObject(GameFontHighlight)
     frame.fullName = elementData.fullName
-
     if not frame.RaceIcon then
       SetRaceIcon(frame)
       SetShowInventoryButton(frame)
       SetShowGoldButton(frame)
       SetDeleteButton(frame)
     end
-
     if elementData.race then
       frame.RaceIcon:SetText(addonTable.Utilities.GetCharacterIcon(elementData.race, elementData.sex))
     else
       frame.RaceIcon:SetText("")
     end
-
     frame:SetText(frame.fullName)
     frame:GetFontString():SetPoint("LEFT", 66, 0)
     frame:GetFontString():SetPoint("RIGHT", -20, 0)
     frame:GetFontString():SetJustifyH("LEFT")
-
     if elementData.className then
       local classColor = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[elementData.className]
       frame:GetFontString():SetTextColor(classColor.r, classColor.g, classColor.b)
     else
       frame:GetFontString():SetTextColor(1, 1, 1)
     end
-
     frame.UpdateHideVisual = function()
-
       if Syndicator.API.GetCharacter(frame.fullName).details.show.inventory then
         frame.ShowInventoryButton:GetNormalTexture():SetVertexColor(1, 1, 1)
       else
         frame.ShowInventoryButton:GetNormalTexture():SetVertexColor(hiddenColor.r, hiddenColor.g, hiddenColor.b)
       end
-
       if Syndicator.API.GetCharacter(frame.fullName).details.show.gold then
         frame.ShowGoldButton:GetNormalTexture():SetVertexColor(1, 1, 1)
       else
         frame.ShowGoldButton:GetNormalTexture():SetVertexColor(hiddenColor.r, hiddenColor.g, hiddenColor.b)
       end
     end
-
     frame.DeleteButton:SetShown(frame.fullName ~= Syndicator.API.GetCurrentCharacter())
     frame:UpdateHideVisual()
   end)
-
   ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
 
   return container
 end
 
 local function MakeGuildEditor(parent)
-
   local function SetShowInventoryButton(frame)
     frame.ShowInventoryButton = CreateFrame("Button", nil, frame)
     frame.ShowInventoryButton:SetNormalAtlas(inventoryIcon)
@@ -291,20 +269,16 @@ local function MakeGuildEditor(parent)
       GameTooltip:Hide()
       frame:UpdateHideVisual()
     end)
-
     frame.ShowInventoryButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(frame.ShowInventoryButton, "ANCHOR_RIGHT")
-
       if Syndicator.API.GetGuild(frame.fullName).details.show.inventory then
         GameTooltip:SetText(addonTable.Locales.HIDE_IN_INVENTORY_TOOLTIPS)
       else
         GameTooltip:SetText(addonTable.Locales.SHOW_IN_INVENTORY_TOOLTIPS)
       end
-
       GameTooltip:Show()
       frame.ShowInventoryButton:SetAlpha(0.5)
     end)
-
     frame.ShowInventoryButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       frame.ShowInventoryButton:SetAlpha(1)
@@ -326,20 +300,16 @@ local function MakeGuildEditor(parent)
       GameTooltip:Hide()
       frame:UpdateHideVisual()
     end)
-
     frame.ShowGoldButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(frame.ShowGoldButton, "ANCHOR_RIGHT")
-
       if Syndicator.API.GetGuild(frame.fullName).details.show.gold then
         GameTooltip:SetText(addonTable.Locales.HIDE_IN_GOLD_SUMMARY)
       else
         GameTooltip:SetText(addonTable.Locales.SHOW_IN_GOLD_SUMMARY)
       end
-
       GameTooltip:Show()
       frame.ShowGoldButton:SetAlpha(0.5)
     end)
-
     frame.ShowGoldButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       frame.ShowGoldButton:SetAlpha(1)
@@ -354,14 +324,12 @@ local function MakeGuildEditor(parent)
     frame.DeleteButton:SetScript("OnClick", function()
       Syndicator.API.DeleteGuild(frame.fullName)
     end)
-
     frame.DeleteButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(frame.DeleteButton, "ANCHOR_RIGHT")
       GameTooltip:SetText(addonTable.Locales.DELETE_GUILD)
       GameTooltip:Show()
       frame.DeleteButton:SetAlpha(0.5)
     end)
-
     frame.DeleteButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       frame.DeleteButton:SetAlpha(1)
@@ -376,6 +344,7 @@ local function MakeGuildEditor(parent)
   end
 
   local container = CreateFrame("Frame", nil, parent, "InsetFrameTemplate")
+
   local scrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   scrollBar:SetPoint("TOPRIGHT", -10, -5)
   scrollBar:SetPoint("BOTTOMRIGHT", -10, 5)
@@ -385,7 +354,6 @@ local function MakeGuildEditor(parent)
 
   local function UpdateList()
     local allGuilds = {}
-
     for _, guild in ipairs(Syndicator.API.GetAllGuilds()) do
       local info = Syndicator.API.GetGuild(guild)
       table.insert(allGuilds, {
@@ -394,16 +362,13 @@ local function MakeGuildEditor(parent)
         realm = info.details.realm or guild,
       })
     end
-
     table.sort(allGuilds, function(a, b)
-
       if a.realm == b.realm then
         return a.fullName < b.fullName
       else
         return a.realm < b.realm
       end
     end)
-
     scrollBox:SetDataProvider(CreateDataProvider(allGuilds), true)
   end
 
@@ -427,31 +392,26 @@ local function MakeGuildEditor(parent)
     frame:GetFontString():SetPoint("RIGHT", -20, 0)
     frame:GetFontString():SetJustifyH("LEFT")
     frame.UpdateHideVisual = function()
-
       if Syndicator.API.GetGuild(frame.fullName).details.show.inventory then
         frame.ShowInventoryButton:GetNormalTexture():SetVertexColor(1, 1, 1)
       else
         frame.ShowInventoryButton:GetNormalTexture():SetVertexColor(hiddenColor.r, hiddenColor.g, hiddenColor.b)
       end
-
       if Syndicator.API.GetGuild(frame.fullName).details.show.gold then
         frame.ShowGoldButton:GetNormalTexture():SetVertexColor(1, 1, 1)
       else
         frame.ShowGoldButton:GetNormalTexture():SetVertexColor(hiddenColor.r, hiddenColor.g, hiddenColor.b)
       end
     end
-
     if not frame.ShowInventoryButton then
       SetShowInventoryButton(frame)
       SetShowGoldButton(frame)
       SetDeleteButton(frame)
       SetGuildIcon(frame)
     end
-
     frame.DeleteButton:SetShown(frame.fullName ~= Syndicator.API.GetCurrentGuild())
     frame:UpdateHideVisual()
   end)
-
   ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
 
   return container
@@ -460,16 +420,21 @@ end
 function addonTable.Options.Initialize()
   local optionsFrame = CreateFrame("Frame")
   optionsFrame:Hide()
+
   local header = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
   header:SetPoint("TOPLEFT", optionsFrame, 15, -10)
   header:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.SYNDICATOR))
+
   local version = C_AddOns.GetAddOnMetadata(addonName, "Version")
   local versionText = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   versionText:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -5)
   versionText:SetText(WHITE_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.VERSION_COLON_X:format(version)))
+
   local lastItem = versionText
+
   local yOffset = 0
   local spacing = 2
+
   do
     local dropdownWrapper = CreateFrame("Frame", nil, optionsFrame)
     dropdownWrapper:SetHeight(30)
@@ -484,23 +449,19 @@ function addonTable.Options.Initialize()
     dropdown:SetupMenu(function(_, rootDescription)
       local entries = {}
       table.insert(entries, {label = NONE, value = "none"})
-
       if Auctionator then
         table.insert(entries, {label = "Auctionator", value = "auctionator-latest"})
       end
-
       if TSM_API then
         table.insert(entries, {label = "TradeSkillMaster DBMarket", value = "tradeskillmaster-dbmarket"})
         table.insert(entries, {label = "TradeSkillMaster DBRecent", value = "tradeskillmaster-dbrecent"})
         table.insert(entries, {label = "TradeSkillMaster DBRegionMarketAvg", value = "tradeskillmaster-dbregionmarketavg"})
         table.insert(entries, {label = "TradeSkillMaster DBRegionSaleAvg", value = "tradeskillmaster-dbregionsaleavg"})
       end
-
       if OEMarketInfo then
         table.insert(entries, {label = "Undermine Exchange Realm", value = "undermineexchange-realm"})
         table.insert(entries, {label = "Undermine Exchange Region", value = "undermineexchange-region"})
       end
-
       if RECrystallize_PriceCheck then
         table.insert(entries, {label = "Recrystallize", value = "recrystallize"})
       end
@@ -514,7 +475,6 @@ function addonTable.Options.Initialize()
         end)
       end
     end)
-
     lastItem = dropdownWrapper
   end
 
@@ -531,30 +491,24 @@ function addonTable.Options.Initialize()
         checkButton:SetScript("OnClick", function(self)
           addonTable.Config.Set(entry.option, self:GetChecked())
         end)
-
         checkButton:SetScript("OnShow", function(self)
           self:SetChecked(addonTable.Config.Get(entry.option))
         end)
-
         checkButton:SetScript("OnHide", function(self)
           self:UnlockHighlight()
         end)
-
         local text = checkButton:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         text:SetText(entry.text)
         text:SetPoint("LEFT", checkButton, "RIGHT", 5, 2)
         text:SetScript("OnMouseUp", function()
           checkButton:Click()
         end)
-
         text:SetScript("OnEnter", function()
           checkButton:LockHighlight()
         end)
-
         text:SetScript("OnLeave", function()
           checkButton:UnlockHighlight()
         end)
-
         lastItem = checkButton
       elseif entry.type == "slider" then
         local sliderWrapper = CreateFrame("Frame", nil, optionsFrame)
@@ -576,26 +530,21 @@ function addonTable.Options.Initialize()
         slider.Low:SetText(entry.lowText)
         slider:SetValueStep(1)
         slider:SetObeyStepOnDrag(true)
+
         slider:SetScript("OnValueChanged", function()
           local value = slider:GetValue()
-
           if entry.scale then
             value = value / entry.scale
           end
-
           addonTable.Config.Set(entry.option, value)
           slider.Text:SetText(entry.valuePattern:format(math.floor(slider:GetValue())))
         end)
-
         slider:SetScript("OnShow", function(self)
           self:SetValue(addonTable.Config.Get(entry.option) * (entry.scale or 1))
         end)
-
         lastItem = sliderWrapper
       end
-
       yOffset = 0
-
       if entry.type == "spacing" then
         yOffset = -17
       end
@@ -605,18 +554,21 @@ function addonTable.Options.Initialize()
   optionsFrame.OnCommit = function() end
   optionsFrame.OnDefault = function() end
   optionsFrame.OnRefresh = function() end
+
   local characterEditor = MakeCharacterEditor(optionsFrame)
   characterEditor:SetPoint("TOPRIGHT", optionsFrame, -15, -115)
   characterEditor:SetSize(320, 210)
   local characterHeader = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   characterHeader:SetPoint("BOTTOMLEFT", characterEditor, "TOPLEFT", 0, 5)
   characterHeader:SetText(addonTable.Locales.CHARACTERS)
+
   local guildEditor = MakeGuildEditor(optionsFrame)
   guildEditor:SetPoint("TOPRIGHT", optionsFrame, -15, -360)
   guildEditor:SetSize(320, 130)
   local guildHeader = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   guildHeader:SetPoint("BOTTOMLEFT", guildEditor, "TOPLEFT", 0, 5)
   guildHeader:SetText(addonTable.Locales.GUILDS)
+
   Syndicator.OptionsCategory = Settings.RegisterCanvasLayoutCategory(optionsFrame, addonTable.Locales.SYNDICATOR)
   Settings.RegisterAddOnCategory(Syndicator.OptionsCategory)
-end
+end

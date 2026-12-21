@@ -7,10 +7,9 @@ local LABEL_HEIGHT = 14
 local LINE_HEIGHT = 14
 local NATURAL_WIDTH = 160
 local WHEEL_STEP = 28
--- Ctrl+C still counts when Ctrl comes up shortly before C does, as people often release both at once.
+
 local COPY_GRACE = 0.5
 
----OnUpdate of a focused box with onCopy: remembers when Ctrl was last held.
 local function trackCtrl(edit)
   if IsControlKeyDown() then edit.kitCtrlAt = GetTime() end
 end
@@ -20,7 +19,7 @@ function Methods:GetValue() return self.kitProps.value end
 function Methods:Focus() self.kitEdit:SetFocus() end
 function Methods:ClearFocus() self.kitEdit:ClearFocus() end
 function Methods:SelectAll() self.kitEdit:HighlightText(0, -1) end
----@param position integer
+
 function Methods:SetCursor(position) self.kitEdit:SetCursorPosition(position) end
 
 local function repaint(self)
@@ -62,13 +61,11 @@ local function fieldHeight(self)
   return Theme.Size("md")
 end
 
----A multiline edit box must be as tall as its text: at a fixed one-line height the client cuts the text after the
----first line and ends it with "...". A hidden copy of the text measures the height.
 local function fitHeight(self)
   if not self.kitProps.multiline then return end
   local measure = self.kitTextMeasure
   measure:SetWidth(math.max(1, self.kitEdit:GetWidth()))
-  -- A trailing newline still holds the cursor on a new line.
+
   measure:SetText((self.kitEdit:GetText() or ""):gsub("\n$", "\n ").." ")
   local height = math.max(self.kitScroll:GetHeight(), math.ceil(measure:GetStringHeight()) + 2)
   if math.abs(self.kitEdit:GetHeight() - height) > 0.5 then self.kitEdit:SetHeight(height) end
@@ -96,7 +93,6 @@ local function setValue(self, text)
   repaint(self)
 end
 
----@param source "enter"|"blur"
 local function commit(self, source)
   local text = self.kitEdit:GetText()
   if source == "blur" and text == self.kitLastCommit then return end
@@ -112,7 +108,6 @@ local function flushPaste(self)
   self:Emit("onPaste", text, self)
 end
 
----Collects a keystroke burst outside the field. The field holds one byte meanwhile, so a huge paste costs no layout.
 local function bufferChar(self, char)
   if not self.kitProps.onPaste then return end
   if not self.kitPaste then
@@ -123,28 +118,6 @@ local function bufferChar(self, char)
   self.kitPaste[#self.kitPaste + 1] = char
 end
 
----@class MDT.UI.EditBoxSpec : MDT.UI.CommonSpec
----@field value string?
----@field label string?
----@field placeholder string?
----@field multiline boolean?
----@field lines number? visible lines when multiline
----@field numeric boolean?
----@field maxLetters number?
----@field maxBytes number?
----@field readOnly boolean? text can be selected and copied but not changed
----@field selectAllOnFocus boolean?
----@field autoFocus boolean? focus right after creation
----@field disabled boolean?
----@field font MDT.UI.FontRole?
----@field justify "LEFT"|"CENTER"|"RIGHT"? default "LEFT"
----@field onChange fun(text: string, self: MDT.UI.Control)? every user edit
----@field onCommit fun(text: string, self: MDT.UI.Control, source: "enter"|"blur")? every Enter; focus lost only when the text changed since the last commit
----@field onEscape fun(self: MDT.UI.Control)? after Escape restored the last committed text (reported through onChange) and dropped focus without committing
----@field onFocusLost fun(self: MDT.UI.Control)?
----@field onCopy fun(self: MDT.UI.Control)? Ctrl+C pressed while focused
----@field onWheel fun(delta: number, self: MDT.UI.Control)? mouse wheel over the field; replaces scrolling the text
----@field onPaste fun(text: string, self: MDT.UI.Control)? for boxes that take very long pastes (route strings): characters arriving within one frame are collected outside the field and delivered together on the next frame; the caller sets what the field shows
 UI.Define({
   name = "EditBox", frameType = "Frame", mixins = { Methods },
   props = {
@@ -286,8 +259,7 @@ UI.Define({
     end)
     UI.Script(self.kitEdit, "OnCursorChanged", function(edit, x, y, _, height)
       if not self.kitProps.multiline or not y then return end
-      -- The client also reports a cursor that did not move, after a layout pass for one. Following those would pull
-      -- the text back to the cursor while the user scrolls, to the bottom when all of it is selected.
+
       if x == self.kitCursorX and y == self.kitCursorY then return end
       self.kitCursorX, self.kitCursorY = x, y
       local offset = self.kitScroll:GetVerticalScroll()
@@ -316,4 +288,4 @@ UI.Define({
     if props.label and props.label ~= "" then height = height + LABEL_HEIGHT + Theme.Space("xs") end
     return props.width or math.min(availW, NATURAL_WIDTH), height
   end,
-})
+})

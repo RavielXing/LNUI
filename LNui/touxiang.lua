@@ -247,7 +247,9 @@ if not AbbreviateNumbers then
         if type(number) ~= "number" then return tostring(number) end
 
         if number >= 100000000 then
-            return string.format("%.2f亿", number / 100000000)
+            return string.format("%.1f亿", number / 100000000)
+        elseif number >= 100000 then
+            return string.format("%.1f万", number / 10000)
         elseif number >= 10000 then
             return string.format("%.2f万", number / 10000)
         else
@@ -2452,33 +2454,20 @@ C_Timer.After(1.5, HookToTFrame)
 HookMouseEvents(PlayerFrame)
 HookMouseEvents(TargetFrame)
 HookMouseEvents(FocusFrame)
+-- 一万以下保持原样，一万到十万保留两位小数，十万及以上（含亿）保留一位小数
 local numberFormatConfig = CreateAbbreviateConfig({
-    {
-        breakpoint = 1e10,
-        abbreviation = LOCALE_zhCN and "亿" or "億",
-        significandDivisor = 1e6,
-        fractionDivisor = 100,
-        abbreviationIsGlobal = false
-    },
-    {
-        breakpoint = 1e9,
-        abbreviation = LOCALE_zhCN and "亿" or "億",
-        significandDivisor = 1e6,
-        fractionDivisor = 100,
-        abbreviationIsGlobal = false
-    },
     {
         breakpoint = 1e8,
         abbreviation = LOCALE_zhCN and "亿" or "億",
-        significandDivisor = 1e6,
-        fractionDivisor = 100,
+        significandDivisor = 1e7,
+        fractionDivisor = 10,
         abbreviationIsGlobal = false
     },
     {
-        breakpoint = 1e7,
+        breakpoint = 1e5,
         abbreviation = LOCALE_zhCN and "万" or "萬",
-        significandDivisor = 1e2,
-        fractionDivisor = 100,
+        significandDivisor = 1e3,
+        fractionDivisor = 10,
         abbreviationIsGlobal = false
     },
     {
