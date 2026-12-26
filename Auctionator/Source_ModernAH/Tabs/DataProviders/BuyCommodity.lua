@@ -23,20 +23,22 @@ local SEARCH_PROVIDER_LAYOUT = {
     defaultHide = true,
   },
 }
+
 local SEARCH_EVENTS = {
   "COMMODITY_SEARCH_RESULTS_UPDATED",
 }
+
 AuctionatorBuyCommodityDataProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin)
 
 function AuctionatorBuyCommodityDataProviderMixin:OnLoad()
   AuctionatorDataProviderMixin.OnLoad(self)
+
   Auctionator.EventBus:Register(self, {
     Auctionator.Buying.Events.RefreshingCommodities,
   })
 end
 
 function AuctionatorBuyCommodityDataProviderMixin:ReceiveEvent(eventName, ...)
-
   if eventName == Auctionator.Buying.Events.RefreshingCommodities then
     self:Reset()
     self.onSearchStarted()
@@ -63,6 +65,7 @@ end
 
 function AuctionatorBuyCommodityDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
+
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)

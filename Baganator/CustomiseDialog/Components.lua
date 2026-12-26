@@ -142,7 +142,6 @@ function addonTable.CustomiseDialog.GetDraggable(callback, movedCallback)
   local frame = CreateFrame("Frame", nil, UIParent)
   frame:SetSize(80, 20)
   frame.background = frame:CreateTexture(nil, "OVERLAY", nil)
-
   frame.background:SetAtlas("auctionhouse-nav-button-highlight")
   frame.background:SetAllPoints()
   frame.text = frame:CreateFontString(nil, nil, "GameFontNormal")
@@ -251,7 +250,6 @@ function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-
   end
   frame.Label = label
   frame.DropDown = dropdown

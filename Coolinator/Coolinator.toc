@@ -8,7 +8,7 @@
 ## Category: 战斗界面
 ## Category-zhCN: 战斗界面
 ## Category-zhTW: 戰鬥介面
-## Version: 200
+## Version: 202
 ## Author: plusmouse
 ## OptionalDeps: Masque
 ## PrivateSavedVariables: 1

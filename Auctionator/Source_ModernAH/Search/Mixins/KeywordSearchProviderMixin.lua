@@ -1,4 +1,5 @@
 AuctionatorKeywordSearchProviderMixin = CreateFromMixins(AuctionatorMultiSearchMixin, AuctionatorSearchProviderMixin)
+
 local KEYWORD_SEARCH_EVENTS = {
   "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
   "AUCTION_HOUSE_BROWSE_RESULTS_ADDED",
@@ -24,7 +25,6 @@ end
 
 function AuctionatorKeywordSearchProviderMixin:HasCompleteTermResults()
   Auctionator.Debug.Message("AuctionatorKeywordSearchProviderMixin:HasCompleteTermResults()")
-
   return C_AuctionHouse.HasFullBrowseResults()
 end
 
@@ -44,6 +44,7 @@ end
 
 function AuctionatorKeywordSearchProviderMixin:ProcessSearchResults(addedResults)
   Auctionator.Debug.Message("AuctionatorKeywordSearchProviderMixin:ProcessSearchResults()")
+
   self:AddResults(addedResults)
 end
 

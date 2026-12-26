@@ -1,5 +1,4 @@
 local addonName, T = ...;
-
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
@@ -7,7 +6,6 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     OnAccept = function()
         return false;
     end,
-
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -16,20 +14,17 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
-
 if not T._LoadedFiles or not T._LoadedFiles["enUS.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (enUS.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
-
     return;
 end
-
 T._LoadedFiles["zhCN.lua"] = false;
+
 local L = LibStub("AceLocale-3.0"):NewLocale("Decursive", "zhCN");
 
 if not L then
-    T._LoadedFiles["zhCN.lua"] = "2.9.0-RC5";
-
+    T._LoadedFiles["zhCN.lua"] = "2.9.0-RC6";
     return;
 end;
 
@@ -478,4 +473,5 @@ L["TOO_MANY_ERRORS_ALERT"] = [=[你的用户界面（%d）有太多的 Lua 错�
 L["TOOFAR"] = "太远"
 L["UNITSTATUS"] = "单位状态："
 L["UNSTABLERELEASE"] = "不稳定版本"
-T._LoadedFiles["zhCN.lua"] = "2.9.0-RC5";
+
+T._LoadedFiles["zhCN.lua"] = "2.9.0-RC6";

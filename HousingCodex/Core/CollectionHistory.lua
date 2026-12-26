@@ -6,8 +6,7 @@ local pendingSnapshotRecords = {}
 local IsRoomRecord = addon.IsRoomRecord
 
 local function IsCollectedDecor(recordID)
-    if not recordID or not addon.GetRecord then return false end
-    local record = addon:GetRecord(recordID)
+    local record = recordID and addon.decorRecords and addon.decorRecords[recordID]
     return record
         and record.isCollected == true
         and not IsRoomRecord(record)
@@ -60,7 +59,6 @@ local function NormalizeHistoryDB(liveDay, liveCount, rebaseLiveDayLegacy)
                         existing.gain = gain
                         existing.metric = metric
                     elseif existing.metric == HISTORY_METRIC and metric ~= HISTORY_METRIC then
-
                     else
                         if shouldRebaseLegacy and existing.metric ~= HISTORY_METRIC then
                             local clampedCount = math.max(0, math.floor(liveCount))
@@ -208,7 +206,6 @@ end
 
 local historyTimer
 local function SnapshotDebounced(recordID, collectionStateChanged)
-
     if recordID ~= nil and collectionStateChanged and IsCollectedDecor(recordID)
         and not (addon.IsOwnershipResync and addon:IsOwnershipResync(recordID)) then
         pendingSnapshotRecords[recordID] = true
@@ -270,4 +267,4 @@ end
 addon:RegisterInternalEvent(addon.Events.DATA_LOADED, function()
     Snapshot(0)
 end)
-addon:RegisterInternalEvent(addon.Events.RECORD_OWNERSHIP_UPDATED, SnapshotDebounced)
+addon:RegisterInternalEvent(addon.Events.RECORD_OWNERSHIP_UPDATED, SnapshotDebounced)

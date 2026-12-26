@@ -1,4 +1,5 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.Config = {
     season         = 17,
     expansionName  = EXPANSION_NAME11,

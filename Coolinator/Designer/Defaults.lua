@@ -125,7 +125,7 @@ local castBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"elapsed", "total"}, 
+    display = {"elapsed", "total"},
   }
 }
 
@@ -148,7 +148,7 @@ local spellBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, 
+    display = {"remaining"},
   }
 }
 
@@ -163,7 +163,7 @@ local auraStacksTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, 
+    display = {"remaining"},
   }
 }
 

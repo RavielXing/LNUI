@@ -1,4 +1,5 @@
 local AddonName, KeystoneLoot = ...;
+
 local DB = KeystoneLoot.DB;
 local Upgrade = KeystoneLoot.Upgrade;
 local Favorites = KeystoneLoot.Favorites;
@@ -8,14 +9,17 @@ local Voidcore = KeystoneLoot.Voidcore;
 local Owned = KeystoneLoot.Owned;
 local CopyPopup = KeystoneLoot.CopyPopup;
 local L = KeystoneLoot.L;
+
 local OWNED_ICON_ALPHA = 0.3;
 local OWNED_TEXT_ALPHA = 0.7;
+
 local STAT_HIGHLIGHT_KEYS = {
     [0] = "crit",
     [1] = "haste",
     [2] = "mastery",
     [3] = "versatility"
 };
+
 local SLOT_NAMES = {
     ["INVTYPE_HEAD"] = L["Head"],
     ["INVTYPE_NECK"] = L["Neck"],
@@ -39,6 +43,7 @@ local SLOT_NAMES = {
     ["INVTYPE_FINGER"] = L["Ring"],
     ["INVTYPE_TRINKET"] = L["Trinket"]
 };
+
 local SECONDARY_STAT_NAMES = {
     [ITEM_MOD_CRIT_RATING_SHORT] = true,
     [ITEM_MOD_HASTE_RATING_SHORT] = true,
@@ -49,8 +54,8 @@ local SECONDARY_STAT_NAMES = {
 local function GetCopyItemIds(itemLink)
     local enchantId, gem1, gem2, gem3, gem4 = string.match(itemLink, "^item:%d+:(%d*):(%d*):(%d*):(%d*):(%d*)");
     local itemIds = {};
-    local enchantItemId = KeystoneLoot.EnchantDatabase[tonumber(enchantId)];
 
+    local enchantItemId = KeystoneLoot.EnchantDatabase[tonumber(enchantId)];
     if (enchantItemId) then
         table.insert(itemIds, enchantItemId);
     end
@@ -65,7 +70,6 @@ local function GetCopyItemIds(itemLink)
 end
 
 local function PreloadCopyItems(itemLink)
-
     for _, copyItemId in ipairs(GetCopyItemIds(itemLink)) do
         if (not C_Item.IsItemDataCachedByID(copyItemId)) then
             C_Item.RequestLoadItemDataByID(copyItemId);
@@ -78,7 +82,6 @@ local function AddCopyEntries(rootDescription, itemId)
 
     for _, copyItemId in ipairs(GetCopyItemIds(Upgrade:BuildItemLink(itemId))) do
         local name = C_Item.GetItemInfo(copyItemId);
-
         if (name) then
             table.insert(names, name);
         end
@@ -106,7 +109,6 @@ local function GenerateContextMenu(Button, rootDescription, specId, sourceId, cu
     end
 
     local function SetTierSelected(tier)
-
         if (currentTier > 0) then
             Favorites:SetTier(itemId, specId, tier);
         else
@@ -126,6 +128,7 @@ local function GenerateContextMenu(Button, rootDescription, specId, sourceId, cu
     if (currentTier > 0) then
         rootDescription:CreateButton(REMOVE, function()
             Favorites:Remove(itemId, specId);
+
             currentTier = 0;
             Button:UpdateFavoriteIcon();
         end);
@@ -151,13 +154,11 @@ end
 
 local function GetFavoritesSpecId()
     local info = Character:ParseKey(Character:GetSelectedKey());
-
     if (not info) then
         return 0;
     end
 
     local classId = DB:Get("filters.classId");
-
     if (classId ~= info.classId) then
         return 0;
     end
@@ -167,7 +168,6 @@ end
 
 local function IsItemValidForCharacter()
     local info = Character:ParseKey(Character:GetSelectedKey());
-
     if (not info) then
         return false;
     end
@@ -180,13 +180,11 @@ local function IsOwnCharacterSelected()
 end
 
 local function AddOwnedLineToTooltip(itemId)
-
     if (not DB:Get("settings.ownedTooltip") or not IsOwnCharacterSelected() or Owned:IsBagSyncLoaded()) then
         return;
     end
 
     local locations = Owned:GetLocations(itemId);
-
     if (#locations == 0) then
         return;
     end
@@ -201,7 +199,6 @@ end
 
 local function AddSpecLinesToTooltip(itemId)
     local info = Character:ParseKey(Character:GetSelectedKey());
-
     if (not info) then
         return;
     end
@@ -215,29 +212,24 @@ local function AddSpecLinesToTooltip(itemId)
     end
 
     local item = KeystoneLoot.ItemDatabase[itemId];
-
     if (not item or not item.classes[info.classId]) then
         return;
     end
 
     local specNames = {};
-
     for _, specId in ipairs(item.classes[info.classId]) do
         local name = Character:GetSpecName(specId);
-
         if (name ~= "") then
             table.insert(specNames, WHITE_FONT_COLOR:WrapTextInColorCode(name));
         end
     end
 
     local numSpecs = #specNames;
-
     if (numSpecs == 0) then
         return;
     end
 
     local line;
-
     if (numSpecs == 1) then
         line = string.format(FOR_SPECIALIZATION, specNames[1]);
     elseif (numSpecs == 2) then
@@ -259,25 +251,21 @@ end
 local function GetBaseItem(itemId)
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
     local baseItemId = catalystItem and Favorites:GetCatalystItemForSlot(catalystItem.slotId);
-
     if (not baseItemId) then
         return nil;
     end
 
     if (not C_Item.IsItemDataCachedByID(baseItemId)) then
         C_Item.RequestLoadItemDataByID(baseItemId);
-
         return nil;
     end
 
     local data = C_TooltipInfo.GetHyperlink(Upgrade:BuildItemLink(baseItemId));
-
     if (not data) then
         return nil;
     end
 
     local statLines = {};
-
     for _, lineData in ipairs(data.lines) do
         if (GetSecondaryStatName(lineData.leftText)) then
             table.insert(statLines, lineData.leftText);
@@ -293,13 +281,11 @@ end
 
 local function CountSecondaryStatLines(itemLink)
     local data = C_TooltipInfo.GetHyperlink(itemLink);
-
     if (not data) then
         return 0;
     end
 
     local count = 0;
-
     for _, lineData in ipairs(data.lines) do
         if (GetSecondaryStatName(lineData.leftText)) then
             count = count + 1;
@@ -314,14 +300,13 @@ local function SetCatalystTooltip(itemId, itemLink)
     local lastStatLine = CountSecondaryStatLines(itemLink);
     local Info = CreateBaseTooltipInfo("GetHyperlink", itemLink);
     local index = 0;
-    Info.linePreCall = function(Tooltip, lineData)
 
+    Info.linePreCall = function(Tooltip, lineData)
         if (not GetSecondaryStatName(lineData.leftText)) then
             return;
         end
 
         index = index + 1;
-
         if (index == 1) then
             Tooltip:AddLine(" ");
             Tooltip:AddLine(string.format("|cff9d5db8%s:|r", L["Tier token"]));
@@ -329,18 +314,17 @@ local function SetCatalystTooltip(itemId, itemLink)
     end;
 
     Info.linePostCall = function(Tooltip, lineData)
-
         if (index ~= lastStatLine or not GetSecondaryStatName(lineData.leftText)) then
             return;
         end
 
         local color = lineData.leftColor or NORMAL_FONT_COLOR;
+
         Tooltip:AddLine(" ");
         Tooltip:AddLine(string.format("|cff9d5db8%s:%s|r", L["Catalyst"], baseName and (" " .. baseName) or ""));
 
         if (not statLines) then
             Tooltip:AddLine(L["+Secondary stats of the base item"], color:GetRGB());
-
             return;
         end
 
@@ -361,8 +345,10 @@ end
 
 function KeystoneLootLootIconButtonMixin:Init(item)
     self:SetEnabled(item.itemId ~= 0);
+
     self.itemId = item.itemId;
     self.isHovered = false;
+
     self.Content.Icon:SetTexture(Query:GetItemIcon(item.itemId));
     self:UpdateFavoriteIcon();
     self:UpdateOwnedIcon();
@@ -372,10 +358,8 @@ function KeystoneLootLootIconButtonMixin:Init(item)
 end
 
 function KeystoneLootLootIconButtonMixin:UpdateSlotText()
-
     if (not self:IsEnabled() or not DB:Get("settings.slotName")) then
         self.Content.SlotText:Hide();
-
         return;
     end
 
@@ -384,7 +368,6 @@ function KeystoneLootLootIconButtonMixin:UpdateSlotText()
 
     if (not slotName or C_Item.IsCosmeticItem(self.itemId)) then
         self.Content.SlotText:Hide();
-
         return;
     end
 
@@ -393,13 +376,11 @@ function KeystoneLootLootIconButtonMixin:UpdateSlotText()
 end
 
 function KeystoneLootLootIconButtonMixin:UpdateHighlight()
-
     if (not self:IsEnabled()) then
         return;
     end
 
     local item = Query:GetItemInfo(self.itemId);
-
     if (not item) then
         return;
     end
@@ -412,7 +393,6 @@ function KeystoneLootLootIconButtonMixin:UpdateHighlight()
 
             for _, stat in ipairs(item.stats) do
                 local key = STAT_HIGHLIGHT_KEYS[stat];
-
                 if (key and not DB:Get("settings.highlighting." .. key)) then
                     highlighted = false;
                     break;
@@ -425,7 +405,6 @@ function KeystoneLootLootIconButtonMixin:UpdateHighlight()
         else
             for _, stat in ipairs(item.stats) do
                 local key = STAT_HIGHLIGHT_KEYS[stat];
-
                 if (key and DB:Get("settings.highlighting." .. key)) then
                     highlighted = true;
                     break;
@@ -439,10 +418,8 @@ function KeystoneLootLootIconButtonMixin:UpdateHighlight()
 end
 
 function KeystoneLootLootIconButtonMixin:UpdateFavoriteIcon()
-
     if (not self:IsEnabled()) then
         self.Content.FavoriteIcon:Hide();
-
         return;
     end
 
@@ -450,8 +427,8 @@ function KeystoneLootLootIconButtonMixin:UpdateFavoriteIcon()
     local isFavoritesSlot = slotId == -1;
     local info = Character:ParseKey(Character:GetSelectedKey());
     local classesMatch = info and DB:Get("filters.classId") == info.classId;
-    local tier;
 
+    local tier;
     if (isFavoritesSlot and not classesMatch) then
         tier = Favorites:GetAnyTier(self.itemId);
     else
@@ -474,16 +451,16 @@ end
 
 function KeystoneLootLootIconButtonMixin:UpdateOwnedIcon()
     local isOwned = self:IsEnabled() and IsOwnCharacterSelected() and Owned:HasTrack(self.itemId);
+
     self.Content.OwnedIcon:SetShown(isOwned);
+
     self.Content.Icon:SetAlpha(isOwned and OWNED_ICON_ALPHA or 1);
     self.Content.SlotText:SetAlpha(isOwned and OWNED_TEXT_ALPHA or 1);
 end
 
 function KeystoneLootLootIconButtonMixin:UpdateVoidcoreIcon()
-
     if (not self:IsEnabled() or not Voidcore:IsEligible(self.itemId)) then
         self.Content.VoidcoreIcon:Hide();
-
         return;
     end
 
@@ -495,7 +472,6 @@ function KeystoneLootLootIconButtonMixin:UpdateVoidcoreIcon()
 end
 
 function KeystoneLootLootIconButtonMixin:OnEnter()
-
     if (not self:IsEnabled()) then
         return;
     end
@@ -507,7 +483,9 @@ function KeystoneLootLootIconButtonMixin:OnEnter()
     end
 
     local itemLink = Upgrade:BuildItemLink(self.itemId);
+
     PreloadCopyItems(itemLink);
+
     GameTooltip.KeystoneLootOwned = true;
 
     if (KeystoneLoot.CatalystDatabase[self.itemId]) then
@@ -532,7 +510,6 @@ function KeystoneLootLootIconButtonMixin:OnEnter()
 end
 
 function KeystoneLootLootIconButtonMixin:OnLeave()
-
     if (not self:IsEnabled()) then
         return;
     end
@@ -540,13 +517,13 @@ function KeystoneLootLootIconButtonMixin:OnLeave()
     GameTooltip.KeystoneLootOwned = nil;
     GameTooltip:Hide();
     ResetCursor();
+
     self.isHovered = false;
     self.UpdateTooltip = nil;
     self:UpdateFavoriteIcon();
 end
 
 function KeystoneLootLootIconButtonMixin:OnClick()
-
     if (not self:IsEnabled()) then
         return;
     end
@@ -554,7 +531,6 @@ function KeystoneLootLootIconButtonMixin:OnClick()
     if (IsModifierKeyDown()) then
         local _, itemLink = C_Item.GetItemInfo(Upgrade:BuildItemLink(self.itemId));
         HandleModifiedItemClick(itemLink);
-
         return;
     end
 
@@ -567,15 +543,14 @@ function KeystoneLootLootIconButtonMixin:OnClick()
     end
 
     local sourceId = Query:GetItemSource(self.itemId);
-
     if (not sourceId) then
         return;
     end
 
     local info = Character:ParseKey(Character:GetSelectedKey());
     local classesMatch = info and DB:Get("filters.classId") == info.classId;
-    local currentTier;
 
+    local currentTier;
     if (isFavoritesSlot and not classesMatch) then
         currentTier = Favorites:GetAnyTier(self.itemId);
     else

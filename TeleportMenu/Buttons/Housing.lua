@@ -1,9 +1,11 @@
 local _, tpm = ...
 local Housing = {}
 tpm.Housing = Housing
+
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
+
 local housingButtonsPool = {}
 local activeHousingButtons = {}
 
@@ -17,25 +19,23 @@ local function setToolTip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_NONE")
 	local yOffset = globalHeight / 2
 	GameTooltip:SetPoint("BOTTOMLEFT", TeleportMeButtonsFrameRight, "TOPRIGHT", 0, yOffset)
+
 	local text = Housing:CanReturn() and _G.HOUSING_DASHBOARD_RETURN or _G.HOUSING_DASHBOARD_TELEPORT_TO_PLOT
 	GameTooltip:SetText(text, 1, 1, 1)
+
 	GameTooltip:Show()
 end
 
 local function createCooldownFrame(frame)
-
 	if frame.cooldownFrame then
 		return frame.cooldownFrame
 	end
-
 	local cooldownFrame = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
 	cooldownFrame:SetAllPoints()
 
 	function cooldownFrame:CheckCooldown()
-
 		if Housing:CanReturn() then
 			self:Clear()
-
 			return
 		end
 
@@ -43,7 +43,6 @@ local function createCooldownFrame(frame)
 		local start = cdInfo.startTime
 		local duration = cdInfo.duration
 		local enabled = cdInfo.isEnabled
-
 		if enabled and not tpm:IsSecret(duration) and duration > 0 then
 			self:SetCooldown(start, duration)
 		else
@@ -67,6 +66,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 		button = table.remove(housingButtonsPool)
 	else
 		button = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
+
 		button.text = button:CreateFontString(nil, "OVERLAY")
 		button.text:SetPoint("BOTTOM", button, "BOTTOM", 0, 5)
 		button.cooldownFrame = createCooldownFrame(button)
@@ -98,7 +98,6 @@ function Housing:CreateSecureHousingButton(tpInfo)
 		end)
 
 		button:SetScript("OnShow", function(self)
-
 			if not Housing:CanReturn() then
 				self.cooldownFrame:CheckCooldown()
 			end
@@ -131,6 +130,7 @@ function Housing:CreateSecureHousingButton(tpInfo)
 
 	button.cooldownFrame:CheckCooldown()
 	table.insert(activeHousingButtons, button)
+
 	local db = tpm:GetOptions()
 	local size = db["Button:Size"] or 40
 	button:SetSize(size, size)
@@ -139,16 +139,13 @@ function Housing:CreateSecureHousingButton(tpInfo)
 	if MasqueGroup then
 		MasqueGroup:AddButton(button, { Icon = button.icon, Cooldown = button.cooldownFrame, Highlight = button:GetHighlightTexture() })
 	end
-
 	return button
 end
 
 function Housing:RecycleHousingButtons()
-
 	for _, secureButton in ipairs(activeHousingButtons) do
 		secureButton:Recycle()
 	end
-
 	activeHousingButtons = {}
 end
 

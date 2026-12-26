@@ -1558,7 +1558,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 				end
 			end
 		end
-
 	end
 
 	if val14 then
@@ -1566,7 +1565,6 @@ function module.main.SPELL_DAMAGE(timestamp,event,hideCaster,sourceGUID,sourceNa
 	end
 end
 function module.main.SPELL_HEAL(timestamp,event,hideCaster,sourceGUID,sourceName,sourceFlags,sourceFlags2,destGUID,destName,destFlags,destFlags2,val1,val2,val3,val4,val5,val6,val7)
-
 	if val6 < 0 then return end
 
 	local sourceTable = fightData_heal[sourceGUID]
@@ -1769,7 +1767,6 @@ function module.main.SPELL_AURA_APPLIED(timestamp,event,hideCaster,sourceGUID,so
 			sourceGUID = module.db.reductionPowerWordBarrierCaster or sourceGUID
 		elseif spellID == 194384 then
 			reduction = reductionAtonement[sourceGUID] or 1
-
 		end
 
 		local destData = var_reductionCurrent[ destGUID ]
@@ -2631,7 +2628,7 @@ function BWInterfaceFrameLoad()
 					if id and unitType == "Creature" or unitType == "Vehicle" then
 						local spawnEpochOffset = bit.band(tonumber(string.sub(spawnID, 5), 16), 0x7fffff)
 						local spawnIndex = bit.rshift(bit.band(tonumber(string.sub(spawnID, 1, 5), 16), 0xffff8), 3)
-						
+
 						mobSpawnID2 = spawnEpochOffset
 						mobSpawnID3 = spawnIndex
 					end

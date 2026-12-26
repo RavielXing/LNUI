@@ -28,9 +28,9 @@ DEFAULT_CONFIG = {
         memberNameInTooltip = false,
         -- 队长、申请人右键菜单里的“复制英雄榜链接”。只管英雄榜，WCL那项始终有。开菜单时现读，改了不用重载。
         enableArmoryLink  = true,
-        -- 双击申请：按当前专精的职责申请。账号级；老存档的MEETINGSTONE_UI_E_POINTS.QuickJoin由Profile搬一次。
+        -- 双击申请：按职责小窗里勾的职责申请。账号级；老存档的MEETINGSTONE_UI_E_POINTS.QuickJoin由Profile搬一次。
         quickJoin         = true,
-        -- 浏览页地下城分类的“队友钥石”按钮。关了按钮和悬停提示都不出现，也不收发钥石消息（Logic/PartyKeystone.lua）。
+        -- 浏览页地下城分类的“队伍钥石”按钮。关了按钮和右侧窗都不出现，也不收发钥石消息（Logic/PartyKeystone.lua）。
         enablePartyKeystone = false,
         filters           = {},
         -- “39人停止”的老开关；保留默认值给老存档，但不再读、不再写。
@@ -145,6 +145,9 @@ DEFAULT_CONFIG = {
         BROKER_APPLICANT_SUMMARY = true,
         -- 设置页“界面”：平滑动画效果。悬浮窗申请摘要、右侧面板、下拉菜单展开收起时带过渡，关了就是瞬变。默认开，改了当场生效。
         SMOOTH_ANIMATIONS = true,
+        -- 设置页“界面”：使用文字版刷新按钮。查找队伍页搜索框右边的刷新按钮从方形图标换成带字的，默认关。
+        -- BrowsePanel收MEETINGSTONE_EXTRA_CHANGED当场换，不用重载。
+        TEXT_REFRESH_BUTTON = true,--lnui
         -- 设置页“界面”：使用其他字体（Module/Fonts.lua）。开关默认关；路径是空串时等于跟随游戏，关着时路径留着。改了当场生效。
         CUSTOM_FONT_ENABLED = false,
         CUSTOM_FONT_PATH = '',
@@ -171,8 +174,6 @@ DEFAULT_CONFIG = {
     fallback = {
         uiscale        = 1.0,
         lastSearchCode = '6-0-0-0',
-        -- 切到全账号共用位置时的初始位置。每次用都要复制一份，这张表本身别交出去
-        globalStorage  = { point = 'CENTER', x = 0, y = 0 },
     },
 }
 
@@ -329,7 +330,7 @@ function Addon:RunReadyHooks()
         -- 挂掉时界面上什么都不缺，只是功能不见了，从现象看不出是这里。
         local ok, err = pcall(hooks[i])
         if not ok then
-            local msg = format(L['有一项功能没能装上（第%d项），错误：%s'], i, tostring(err))
+            local msg = format(L['有一项功能没能装上（第%d项），错误:%s'], i, tostring(err))
             print('|cffff2020[' .. L['集合石'] .. ']|r ' .. msg)
             geterrorhandler()(err)
         end

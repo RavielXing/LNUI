@@ -105,11 +105,11 @@ addonTable.Constants.Events = {
 
   "BankViewChanged",
 
-  "ItemContextChanged", 
+  "ItemContextChanged",
   "ItemLockUpdate",
 
-  "ItemSpellTargeted", 
-  "ItemSpellUsed", 
+  "ItemSpellTargeted",
+  "ItemSpellUsed",
 }
 
 addonTable.Constants.SortStatus = {
@@ -121,7 +121,6 @@ addonTable.Constants.SortStatus = {
 
 if Syndicator then
   addonTable.Constants.KeywordGroupOrder = Syndicator.Search.Constants.KeywordGroupOrder or {
-
     Syndicator.Locales.GROUP_ITEM_TYPE,
     Syndicator.Locales.GROUP_ITEM_DETAIL,
     Syndicator.Locales.GROUP_QUALITY,
@@ -142,7 +141,6 @@ if Syndicator then
   }
 
   if Syndicator.Constants.WarbandBankActive then
-
     addonTable.Constants.BlizzardBankTabConstants = {
       Character = 1,
       Warband = 3,
@@ -203,16 +201,16 @@ addonTable.Constants.ContainerKeyToInfo = {
   reagentBag = {type = "atlas", value="Professions_Tracking_Herb", tooltipHeader = addonTable.Locales.REAGENTS},
   keyring = {type = "file", value="interface\\addons\\baganator\\assets\\bag_keys", tooltipHeader = addonTable.Locales.KEYS},
   [0] = nil,
-  [1] = {type = "file", value="interface\\addons\\baganator\\assets\\bag_soul_shard", tooltipHeader=addonTable.Locales.SOUL}, 
-  [2] = {type = "atlas", value="Mobile-Herbalism", tooltipHeader=addonTable.Locales.HERBALISM, size=50}, 
-  [3] = {type = "atlas", value="Mobile-Enchanting", tooltipHeader=addonTable.Locales.ENCHANTING, size=50}, 
-  [4] = {type = "atlas", value="Mobile-Enginnering", tooltipHeader=addonTable.Locales.ENGINEERING, size=50}, 
-  [5] = {type = "atlas", value="Mobile-Jewelcrafting", tooltipHeader=addonTable.Locales.GEMS, size=50}, 
-  [6] = {type = "atlas", value="Mobile-Mining", tooltipHeader=addonTable.Locales.MINING, size=50}, 
-  [7] = {type = "atlas", value="Mobile-Leatherworking", tooltipHeader=addonTable.Locales.LEATHERWORKING, size=50}, 
-  [8] = {type = "atlas", value="Mobile-Inscription", tooltipHeader=addonTable.Locales.INSCRIPTION, size=50}, 
-  [9] = {type = "atlas", value="Mobile-Fishing", tooltipHeader=addonTable.Locales.FISHING, size=50}, 
-  [10] = {type = "atlas", value="Mobile-Cooking", tooltipHeader=addonTable.Locales.COOKING, size=50}, 
+  [1] = {type = "file", value="interface\\addons\\baganator\\assets\\bag_soul_shard", tooltipHeader=addonTable.Locales.SOUL},
+  [2] = {type = "atlas", value="Mobile-Herbalism", tooltipHeader=addonTable.Locales.HERBALISM, size=50},
+  [3] = {type = "atlas", value="Mobile-Enchanting", tooltipHeader=addonTable.Locales.ENCHANTING, size=50},
+  [4] = {type = "atlas", value="Mobile-Enginnering", tooltipHeader=addonTable.Locales.ENGINEERING, size=50},
+  [5] = {type = "atlas", value="Mobile-Jewelcrafting", tooltipHeader=addonTable.Locales.GEMS, size=50},
+  [6] = {type = "atlas", value="Mobile-Mining", tooltipHeader=addonTable.Locales.MINING, size=50},
+  [7] = {type = "atlas", value="Mobile-Leatherworking", tooltipHeader=addonTable.Locales.LEATHERWORKING, size=50},
+  [8] = {type = "atlas", value="Mobile-Inscription", tooltipHeader=addonTable.Locales.INSCRIPTION, size=50},
+  [9] = {type = "atlas", value="Mobile-Fishing", tooltipHeader=addonTable.Locales.FISHING, size=50},
+  [10] = {type = "atlas", value="Mobile-Cooking", tooltipHeader=addonTable.Locales.COOKING, size=50},
 }
 addonTable.Constants.ContainerTypes = 13
 

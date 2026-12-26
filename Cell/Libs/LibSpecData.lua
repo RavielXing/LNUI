@@ -1,5 +1,4 @@
 local specData = {
-
     [250] = {
         ["name"] = {enUS = "Blood", deDE = "Blut", esES = "Sangre", esMX = "Sangre", frFR = "Sang", itIT = "Sangue", koKR = "혈기", ptBR = "Sangue", ruRU = "Кровь", zhCN = "鲜血", zhTW = "血魄"},
         ["role"] = "TANK",

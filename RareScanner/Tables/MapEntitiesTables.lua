@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.MAP_ENTITIES = {
 	[1] = {
 		[2] = {

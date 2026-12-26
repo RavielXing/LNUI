@@ -331,4 +331,4 @@ function addonTable.CustomiseDialog.GetAuraHighlights(parent)
   end)
 
   return container
-end
+end

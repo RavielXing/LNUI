@@ -714,4 +714,4 @@ function addonTable.Designer.GenerateOptionsTree(container, previewInset, titleT
   end
 
   return settingsFrames
-end
+end

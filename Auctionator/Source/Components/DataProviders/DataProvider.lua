@@ -7,11 +7,12 @@ function AuctionatorDataProviderMixin:OnLoad()
   self.entriesToProcess = {}
   self.processCountPerUpdate = 200
   self.presetSort = {key = nil, direction = nil}
+
   self.searchCompleted = false
+
   self.onEntryProcessed = function(_)
     self:NotifyCacheUsed()
   end
-
   self.onUpdate = function() end
   self.onSearchStarted = function() end
   self.onSearchEnded = function() end
@@ -20,7 +21,6 @@ function AuctionatorDataProviderMixin:OnLoad()
 end
 
 function AuctionatorDataProviderMixin:OnUpdate(elapsed)
-
   if elapsed >= 0 then
     self:CheckForEntriesToProcess()
   end
@@ -28,10 +28,12 @@ end
 
 function AuctionatorDataProviderMixin:Reset()
   self.cachedResults = self.cachedResults or self.results or {}
+
   self.results = {}
   self.insertedKeys = {}
   self.entriesToProcess = {}
   self.processingIndex = 0
+
   self.searchCompleted = false
   self:SetDirty()
 end
@@ -52,7 +54,6 @@ function AuctionatorDataProviderMixin:ClearSort()
   table.sort(self.results, function(left, right)
     return left.sortingIndex < right.sortingIndex
   end)
-
   self:SetDirty()
 end
 
@@ -69,6 +70,7 @@ function AuctionatorDataProviderMixin:GetRowTemplate()
 end
 
 function AuctionatorDataProviderMixin:GetEntryAt(index)
+
   return self.cachedResults[index]
 end
 
@@ -110,6 +112,7 @@ end
 
 function AuctionatorDataProviderMixin:AppendEntries(entries, isLastSetOfResults)
   Auctionator.Debug.Message("AuctionatorDataProviderMixin:AppendEntries()", #entries)
+
   self.searchCompleted = isLastSetOfResults
   self.announcedCompletion = false
 
@@ -119,7 +122,6 @@ function AuctionatorDataProviderMixin:AppendEntries(entries, isLastSetOfResults)
 end
 
 function AuctionatorDataProviderMixin:CheckForEntriesToProcess()
-
   if #self.entriesToProcess == 0 then
     if self.isDirty then
       self.cachedResults = self.results
@@ -131,26 +133,29 @@ function AuctionatorDataProviderMixin:CheckForEntriesToProcess()
       self.announcedCompletion = true
       self.onSearchEnded()
     end
-
     return
   end
 
   Auctionator.Debug.Message("AuctionatorDataProviderMixin:CheckForEntriesToProcess()")
+
   local processCount = 0
   local entry
   local key
+
   self.cacheUsedCount = 0
 
   while processCount < self.processCountPerUpdate + self.cacheUsedCount and self.processingIndex < #self.entriesToProcess do
     self.processingIndex = self.processingIndex + 1
     entry = self.entriesToProcess[self.processingIndex]
-    key = self:UniqueKey(entry)
 
+    key = self:UniqueKey(entry)
     if self.insertedKeys[key] == nil then
       processCount = processCount + 1
       self.insertedKeys[key] = entry
       table.insert(self.results, entry)
+
       entry.sortingIndex = #self.results
+
       self.onEntryProcessed(entry)
     end
   end
@@ -160,7 +165,6 @@ function AuctionatorDataProviderMixin:CheckForEntriesToProcess()
   end
 
   local resetQueue = false
-
   if self.processingIndex == #self.entriesToProcess then
     self.entriesToProcess = {}
     self.processingIndex = 0
@@ -178,7 +182,6 @@ function AuctionatorDataProviderMixin:CheckForEntriesToProcess()
 end
 
 local function WrapCSVParameter(parameter)
-
   if type(parameter) == "string" then
     return "\"" .. string.gsub(parameter, "\"", "") .. "\""
   else
@@ -187,12 +190,12 @@ local function WrapCSVParameter(parameter)
 end
 
 function AuctionatorDataProviderMixin:GetCSV(callback)
-
   if self:GetCount() == 0 then
     callback("")
   end
 
   local csvResult = ""
+
   local layout = self:GetTableLayout()
 
   for index, column in ipairs(layout) do
@@ -202,16 +205,14 @@ function AuctionatorDataProviderMixin:GetCSV(callback)
       csvResult = csvResult ..  ","
     end
   end
-
   csvResult = csvResult .. "\n"
 
   local function DoRows(start, finish)
     finish = math.min(finish, self:GetCount())
-    local index = start
 
+    local index = start
     while index <= finish do
       local row = self.results[index]
-
       for column, cell in ipairs(layout) do
         csvResult = csvResult .. WrapCSVParameter(row[cell.headerParameters[1]])
 

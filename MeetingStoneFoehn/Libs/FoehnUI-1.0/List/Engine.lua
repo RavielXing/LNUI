@@ -2,17 +2,14 @@
 -- 第i个可滚行固定由池里第(i-1)%池大小+1个行来画，行挂在行摞上第i行的位置，滚动时整摞一起挪。
 -- 往下滚一行，顶上那行出去、底下进来一行，进来的正好接上出去那行的槽位：只给它挂新位置、画一遍，
 -- 还露着的行内容和位置都不用动。
-
 -- 两条路：
 --   数据刷新（Refresh）：推迟到下一帧，判令牌→排序→过滤→对选中→量尺寸和滚动范围→摆行；
 --   滚动（滚轮、拖滑块、SetOffset）：推迟到下一帧，只摆行，不排序、不过滤、不重算滚动范围。
 -- 两条路都推迟到同一个OnUpdate里跑，同一帧里有数据刷新就只跑数据刷新（它本身也摆行）。
-
 -- 位置按像素算（top：滚动区顶边对着数据第几个像素）。对外仍是行号：offset是"顶上那一整行"，
 -- 业务调ScrollToRow/SetOffset、点箭头、滚轮都落在整行上；只有拖滚动条按像素停在哪算哪（pixelTop）。
--- 滚轮不一帧跳到位：drawTop是正在画的位置，每帧往目标挪一截（UI:Glide），这期间只挪行摞、同步滑块，
--- 有行进出才补画进来的那几行。
-
+-- 滚轮、点箭头、点滑槽都不一帧跳到位：drawTop是正在画的位置，每帧往目标挪一截（UI:Glide），这期间只挪行摞、
+-- 同步滑块，有行进出才补画进来的那几行。只有拖滑块是跟手的，不然滑块会落在光标后面。
 -- 一行换画另一条时，SetID、SetHeight、SetChecked、Show、FireFormat一个都不能省：
 -- 行的点击、提示框、双击报名都是拿GetID()去取数据的，省掉一次行号就停在上一条上。
 -- 量过数据（数据刷新、改尺寸）以后所有露着的行都重画，跟以前一样；分组列表有行进出时，
@@ -142,7 +139,7 @@ function TargetTop(self)
     return top
 end
 
--- 像素折回行号：贴底就是最后一档；没贴底取最近的整行，但不报最后一档（AtBottom按它判）。
+-- 像素折回行号：贴底就是最后一档；没贴底取最近的整行，但不报最后一档。
 local function RowOfTop(self, top)
     local maxOffset = self.maxOffset
     if top >= self.scrollRange then
@@ -162,12 +159,8 @@ end
 
 -- 从当前实际停的位置滚（SetOffset给过超出范围的值时，按夹过的位置算，不然要白滚几下才动）。
 -- 连着滚时目标一格一格往前加，画面追着最新的目标走，不排队。
-local function OnMouseWheel(self, delta)
-    local current = self.offset
-    if current > self.maxOffset then
-        current = self.maxOffset
-    end
-    local row = Round(current - delta * self:GetScrollStep())
+-- 往第row行滑过去：从正在画的位置起滑，滑的途中再来一下就接着往新目标滑。
+local function GlideToRow(self, row)
     if row < 1 then
         row = 1
     end
@@ -185,7 +178,15 @@ local function OnMouseWheel(self, delta)
     self:SetScript('OnUpdate', OnFrame)
 end
 
--- 上下箭头：按行步进、当场到位，跟改像素之前一样（暴雪模板的箭头按滑块值加减，滑块现在是像素，就不用它的了）。
+local function OnMouseWheel(self, delta)
+    local current = self.offset
+    if current > self.maxOffset then
+        current = self.maxOffset
+    end
+    GlideToRow(self, Round(current - delta * self:GetScrollStep()))
+end
+
+-- 上下箭头：按行步进，跟滚轮一样滑过去（暴雪模板的箭头按滑块值加减，滑块现在是像素，就不用它的了）。
 local function OnArrowClick(button)
     local bar = button:GetParent()
     local list = bar.list
@@ -198,7 +199,7 @@ local function OnArrowClick(button)
     if row > list.maxOffset then
         row = list.maxOffset
     end
-    list:ScrollToRow(row)
+    GlideToRow(list, row)
     PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
 end
 
@@ -269,7 +270,6 @@ function Engine:InitEngine()
     local stack = CreateFrame('Frame', nil, area)
     stack:SetHeight(1)
     self.rowStack = stack
-    self.stackShift = nil
 
     -- 冻结条挂在列表本体上，不挂滚动子体：跟滚动区完全脱钩，永远钉在列表顶部。
     local strip = CreateFrame('Frame', nil, self)
@@ -330,44 +330,6 @@ function Engine:SetGroupHandle(handle)
     if type(handle) == 'function' then
         self.groupHandle = handle
     end
-end
-
-function Engine:GetGroupHandle()
-    return self.groupHandle
-end
-
--- 只记着：分组优先，斑马纹是行类自己在SetID里画的，用到它的列表都设了分组。
-function Engine:SetSingularAdapter(flag)
-    self.singularAdapter = flag
-end
-
-function Engine:GetSingularAdapter()
-    return self.singularAdapter
-end
-
--- 只有一个引擎。业务已经不调这几个了，留着给外部脚本按老名字调不报错。
-function Engine:SetEngine()
-end
-
-function Engine:GetEngine()
-    return self
-end
-
-function Engine:GetEngineName()
-    return 'foehn'
-end
-
-function Engine:SetItemBoundRows()
-end
-
-function Engine:SetReverse(reverse)
-    if reverse then
-        error('FoehnUI: reversed lists are not supported', 2)
-    end
-end
-
-function Engine:GetReverse()
-    return nil
 end
 
 function Engine:GetScrollChild()
@@ -434,13 +396,33 @@ function Engine:GetScrollStep()
     return self.scrollStep or 1
 end
 
+-- 滚动条右边的偏移（各页自己定，默认0）：页面要单独挪滑条时用。
+function Engine:SetScrollBarRightOffset(offset)
+    self.scrollBarRightOffset = offset
+    local bar = self.ScrollBar
+    if bar then
+        bar:SetPoint('TOPRIGHT', self, 'TOPRIGHT', offset, -(self.scrollBarTopInset or SCROLLBAR_INSET))
+        bar:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', offset, SCROLLBAR_INSET)
+    end
+end
+
+-- 滚动条上端让出的高度：默认16，页面可以改（查找队伍页按表头顶对齐）。
+function Engine:SetScrollBarTopInset(inset)
+    self.scrollBarTopInset = inset
+    local bar = self.ScrollBar
+    if bar then
+        bar:SetPoint('TOPRIGHT', self, 'TOPRIGHT', 0, -inset)
+    end
+end
+
 -- 第一次需要滚动时才建滚动条；建了以后滚轮归列表。
 function Engine:GetScrollBar()
     local bar = self.ScrollBar
     if not bar then
         bar = UI:GetClass('ListScrollBar'):New(self)
-        bar:SetPoint('TOPRIGHT', self, 'TOPRIGHT', 0, -SCROLLBAR_INSET)
-        bar:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', 0, SCROLLBAR_INSET)
+        local rightOffset = self.scrollBarRightOffset or 0
+        bar:SetPoint('TOPRIGHT', self, 'TOPRIGHT', rightOffset, -(self.scrollBarTopInset or SCROLLBAR_INSET))
+        bar:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', rightOffset, SCROLLBAR_INSET)
         bar:SetScrollStep(PageStep(self))
         bar.ScrollUpButton:SetScript('OnClick', OnArrowClick)
         bar.ScrollDownButton:SetScript('OnClick', OnArrowClick)
@@ -478,8 +460,24 @@ function Engine:ScrollToRow(row)
     self:SetScript('OnUpdate', OnFrame)
 end
 
--- 玩家拖滑块：停在拖到的像素，不对整行；offset跟着折回最近的整行。
+-- 滑块的值被玩家改了：停在那个像素，不对整行；offset跟着折回最近的整行。
+-- 拖滑块当场跟手；点滑槽翻页是从正在画的位置滑过去，滑块先放回内容所在处，再跟着内容一起走。
 function Engine:OnScrollBarValue(top)
+    local bar = self.ScrollBar
+    if bar and not bar:IsDraggingThumb() then
+        local from = self.drawTop or self.layoutTop
+        self.pixelTop = top
+        self.offset = RowOfTop(self, top)
+        if TargetTop(self) ~= from then
+            self.drawTop = from
+            bar:SyncValue(Round(from))
+        else
+            self.drawTop = nil
+            self.pendingScroll = true
+        end
+        self:SetScript('OnUpdate', OnFrame)
+        return
+    end
     self.drawTop = nil
     self.pixelTop = top
     self.offset = RowOfTop(self, top)
@@ -489,26 +487,6 @@ end
 
 function Engine:SetOffset(offset)
     self:ScrollToRow(offset)
-end
-
-function Engine:ScrollToTop()
-    self.offset = 1
-    self.pixelTop, self.drawTop = nil, nil
-    self:Refresh()
-end
-
-function Engine:ScrollToBottom()
-    self.offset = self.maxOffset
-    self.pixelTop, self.drawTop = nil, nil
-    self:Refresh()
-end
-
-function Engine:AtTop()
-    return not self.ScrollBar or self.offset <= 1
-end
-
-function Engine:AtBottom()
-    return not self.ScrollBar or self.offset >= self.maxOffset
 end
 
 -- 滚动区一屏放得下几整行（滚动条的格数）。开着冻结时减掉冻结条。
@@ -824,8 +802,7 @@ function Engine:LayoutRows()
             shown = last - first + 1
         end
 
-        -- 行摞跟着top走（行挂在它上面固定的位置）；stackShift是不足一行的那段，用来还原滚动位置。
-        self.stackShift = top - (first - 1) * step
+        -- 行摞跟着top走（行挂在它上面固定的位置）。
         if top ~= self.stackTop then
             local stack = self.rowStack
             stack:ClearAllPoints()

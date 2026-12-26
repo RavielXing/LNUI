@@ -239,7 +239,6 @@ function MainFrame:CreateWishlistButton(titleBar)
             addon:Print(L["COMBAT_LOCKDOWN_MESSAGE"])
             return
         end
-
         MainFrame:Hide()
         if addon.WishlistFrame then
             addon.WishlistFrame:Show()
@@ -490,7 +489,6 @@ function MainFrame:RestorePreview()
 
     if not addon.Preview.frame then
         if self.previewCollapsed then
-
             addon.Preview:Create()
         else
             self.previewCollapsed = false
@@ -581,7 +579,6 @@ function MainFrame:SaveSize()
 
     local width, height = frame:GetSize()
     if width and height then
-
         if self.previewRegion and (self.previewRegion:IsShown() or self.previewCollapsed) then
             width = width - self:GetPreviewWidth()
         end
@@ -592,15 +589,11 @@ end
 function MainFrame:SetupESCHandling()
     local frame = self.frame
 
-    frame:SetScript("OnKeyDown", function(f, key)
-        if key == "ESCAPE" then
-            f:SetPropagateKeyboardInput(false)
-            MainFrame:Hide()
-        else
-            f:SetPropagateKeyboardInput(true)
-        end
+    addon:SetupEscapeClose(frame, function() MainFrame:Hide() end)
+
+    frame:HookScript("OnHide", function(f)
+        if not f:IsShown() then MainFrame:OnClosed() end
     end)
-    frame:EnableKeyboard(true)
 end
 
 function MainFrame:RestoreLayout()
@@ -769,7 +762,6 @@ function MainFrame:Show()
             if not self.frame or not self.frame:IsShown() then return end
             if addon.Preview then
                 addon.Preview:Show()
-
                 if addon.Tabs and addon.Tabs:GetCurrentTab() == "PROGRESS" then
                     MainFrame:CollapsePreview()
                 end
@@ -783,7 +775,12 @@ end
 function MainFrame:Hide()
     if not self.frame then return end
 
+    local wasVisible = self.frame:IsVisible()
     self.frame:Hide()
+    if not wasVisible then self:OnClosed() end
+end
+
+function MainFrame:OnClosed()
     addon:CancelPendingSearch()
 
     if addon.Preview then
@@ -803,4 +800,4 @@ end
 
 function MainFrame:IsShown()
     return self.frame and self.frame:IsShown()
-end
+end

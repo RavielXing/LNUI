@@ -21,7 +21,6 @@ local function Deserialize(encoded)
     end
     local decompressed = LibDeflate:DecompressDeflate(decoded)
     if not decompressed then
-
         F.Log("comm", "Error decompressing")
         return
     end
@@ -35,11 +34,8 @@ end
 
 local function IsCommRestricted()
     if not Cell.isMidnight then return false end
-
     if IsEncounterInProgress and IsEncounterInProgress() then return true end
-
     if C_MythicPlus and C_MythicPlus.IsRunActive and C_MythicPlus.IsRunActive() then return true end
-
     if C_PvP and C_PvP.IsActiveBattlefield and C_PvP.IsActiveBattlefield() then return true end
     return false
 end
@@ -77,7 +73,6 @@ eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 function eventFrame:GROUP_ROSTER_UPDATE()
     if not IsInGroup() then return end
     UpdateSendChannel()
-
     if IsCommRestricted() then return end
     eventFrame:UnregisterEvent("GROUP_ROSTER_UPDATE")
     Comm:SendCommMessage(VERSION_PREFIX, Cell.version, sendChannel, nil, "NORMAL")
@@ -143,17 +138,14 @@ end
 local t_check, t_send, t_update
 function F.CheckPriority()
     UpdatePriority()
-
     C_Timer.After(1, function()
         UpdateSendChannel()
-
         if IsCommRestricted() then
             F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_CPRIO chk)")
             return
         end
         Comm:SendCommMessage("CELL_CPRIO", "chk", sendChannel, nil, "ALERT")
     end)
-
 end
 
 Comm:RegisterComm("CELL_CPRIO", function(prefix, message, channel, sender)
@@ -163,7 +155,6 @@ Comm:RegisterComm("CELL_CPRIO", function(prefix, message, channel, sender)
     if t_send then t_send:Cancel() end
     t_send = C_Timer.NewTimer(2, function()
         UpdateSendChannel()
-
         if IsCommRestricted() then
             F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_PRIO)")
             return
@@ -189,12 +180,10 @@ Comm:RegisterComm("CELL_PRIO", function(prefix, message, channel, sender)
 end)
 
 local function CrossRealmSendCommMessage(prefix, message, playerName, priority, callbackFn)
-
     if IsCommRestricted() then
         F.Log("comm", "Cell: Comm suppressed - restricted context (CrossRealm:", prefix, ")")
         return
     end
-
     if UnitIsSameServer(playerName) then
         Comm:SendCommMessage(prefix, message, "WHISPER", playerName, priority, callbackFn)
     else
@@ -224,7 +213,6 @@ local function filterFunc(self, event, msg, player, arg1, arg2, arg3, flag, chan
         local layoutName, playerName = msg:match("%[Cell:Layout: (.+) %- ([^%s]+%-[^%s]+)%]")
         if layoutName and playerName then
             if layoutName == "default" then
-
                 layoutName = _G.DEFAULT
             end
             newMsg = "|Hgarrmission:cell-layout|h|cFFFF0066["..L[type]..": "..layoutName.." - "..playerName.."]|h|r"
@@ -331,7 +319,6 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
         end
     elseif type == "Layout" then
         if name1 == _G.DEFAULT then
-
             name1 = "default"
         end
         if name1 and CellDB["layouts"][name1] then
@@ -346,7 +333,6 @@ Comm:RegisterComm("CELL_REQ", function(prefix, message, channel, requester)
 
     if not requestData then return end
     CrossRealmSendCommMessage("CELL_SEND", Serialize(requestData), requester, "BULK", function(arg, done, total)
-
         CrossRealmSendCommMessage("CELL_SEND_PROG", done.."|"..total, requester, "ALERT")
     end)
 end)
@@ -361,7 +347,6 @@ local function ShowReceivingFrame(type, playerName, name1, name2)
 
     Cell.frames.receivingFrame:SetOnRequest(function(b)
         isRequesting = true
-
         CrossRealmSendCommMessage("CELL_REQ", type..":"..name1..":"..(name2 or ""), playerName, "ALERT")
     end)
 

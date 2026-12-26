@@ -14,7 +14,7 @@ local ITEM_ROW_HEIGHT = 22
 local HEADER_HEIGHT = 24
 local TITLE_BAR_HEIGHT = 28
 local ICON_SIZE = 20
-local PREVIEW_SIZE = 240
+local PREVIEW_SIZE = addon.CONSTANTS.HOVER_PREVIEW_SIZE
 local PADDING = 8
 local MAX_VISIBLE_ENTRIES = 10
 local COLLAPSED_HEIGHT = TITLE_BAR_HEIGHT - 6
@@ -54,10 +54,6 @@ local function GetOverlayFrameLevel()
     return topPinLevel + 1
 end
 
-local MODEL_SCENE_ID = addon.CONSTANTS.MODEL_SCENE_ID
-
-local ROTATION_SPEED = addon.CONSTANTS.CAMERA.ROTATION_SPEED
-
 local ARROW_COLLAPSED = math.pi / 2
 local ARROW_EXPANDED = 3 * math.pi / 2
 
@@ -70,7 +66,6 @@ local currentMapID = nil
 local frame = nil
 local contentFrame = nil
 local previewFrame = nil
-local previewModelScene = nil
 local expandedCategories = {}
 local lastCategoryMapID = nil
 
@@ -80,13 +75,11 @@ local ANIM_COLLAPSE_DURATION = 0.20
 local animDriver = nil
 local animating = false
 local animTargetW, animTargetH, animTargetTBH, animTargetCA, animTargetAA = 0, 0, 0, 0, 0
-
 local curWidth = PANEL_WIDTH_MINIMIZED
 local curHeight = COLLAPSED_HEIGHT
 local curTitleBarHeight = COLLAPSED_HEIGHT
 local curContentAlpha = 0
 local curArrowAngle = ARROW_COLLAPSED
-
 local lastMinimizedState = nil
 local pendingShowScrollBar = false
 local CancelAnimation
@@ -94,26 +87,6 @@ local CancelAnimation
 local function GetPreviewSize()
     local scale = addon.db and addon.db.settings.zoneOverlayPreviewScale or 1.0
     return RoundMin(PREVIEW_SIZE * scale)
-end
-
-local function GetPreviewIconSize(size)
-    return RoundMin(size - 16)
-end
-
-local function PlaceVendorWaypoint(npcId, npcName)
-    local L = addon.L
-    npcName = addon:GetLocalizedNPCName(npcId, npcName)
-    local point, locData, errorKey = addon.VendorsTab:GetVendorTrackPoint(npcId)
-    if not point then
-        addon:Print(L[errorKey or "VENDOR_NO_LOCATION"])
-        return
-    end
-
-    if not addon.Waypoints:Set(locData.uiMapId, locData.x / 100, locData.y / 100, npcName or L["VENDOR_FALLBACK_NAME"]) then
-        return
-    end
-
-    addon:Print(string.format(L["VENDOR_WAYPOINT_SET"], npcName or L["VENDOR_FALLBACK_NAME"]))
 end
 
 local function ScheduleMapUpdate()
@@ -126,42 +99,13 @@ end
 local function CreatePreviewFrame()
     if previewFrame then return end
 
-    local size = GetPreviewSize()
-
-    previewFrame = CreateFrame("Frame", nil, WorldMapFrame, "BackdropTemplate")
-    previewFrame:SetFrameStrata("DIALOG")
-    previewFrame:SetSize(size + 8, size + 8)
-    previewFrame:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        edgeSize = 10,
-        insets = { left = 2, right = 2, top = 2, bottom = 2 },
-    })
-    previewFrame:SetBackdropColor(0.08, 0.08, 0.1, 0.95)
-    previewFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
-    previewFrame:Hide()
-
-    local icon = previewFrame:CreateTexture(nil, "ARTWORK")
-    local iconSize = GetPreviewIconSize(size)
-    icon:SetSize(iconSize, iconSize)
-    icon:SetPoint("CENTER")
-    icon:SetTexCoord(unpack(addon.CONSTANTS.ICON_CROP_COORDS))
-    previewFrame.icon = icon
+    previewFrame = addon:CreateDecorHoverPreview(WorldMapFrame, "DIALOG", GetPreviewSize())
 end
 
-local function ShowPreview(itemRow, recordID)
+local function ShowPreview(recordID)
     CreatePreviewFrame()
 
-    local record = addon:GetRecord(recordID)
-    if not record then
-        previewFrame:Hide()
-        return
-    end
-
-    local size = GetPreviewSize()
-    previewFrame:SetSize(size + 8, size + 8)
-    local iconSize = GetPreviewIconSize(size)
-    previewFrame.icon:SetSize(iconSize, iconSize)
+    previewFrame:SetPreviewSize(GetPreviewSize())
 
     previewFrame:ClearAllPoints()
     local db = addon.db
@@ -171,45 +115,7 @@ local function ShowPreview(itemRow, recordID)
         previewFrame:SetPoint("TOPLEFT", frame, "TOPRIGHT", 4, 0)
     end
 
-    local useModel = record.modelAsset and record.modelAsset > 0
-    if useModel then
-        if not previewModelScene then
-            previewModelScene = CreateFrame("ModelScene", nil, previewFrame, "NonInteractableModelSceneMixinTemplate")
-            previewModelScene:TransitionToModelSceneID(MODEL_SCENE_ID,
-                addon.CONSTANTS.CAMERA.TRANSITION_IMMEDIATE,
-                addon.CONSTANTS.CAMERA.MODIFICATION_MAINTAIN, true)
-
-            local rotationDriver = CreateFrame("Frame", nil, previewModelScene)
-            previewModelScene.rotationDriver = rotationDriver
-            rotationDriver:SetScript("OnUpdate", function(self, elapsed)
-                local actor = self.actor
-                if actor then
-                    local yaw = actor:GetYaw() or 0
-                    actor:SetYaw(yaw + elapsed * ROTATION_SPEED)
-                end
-            end)
-        end
-        previewModelScene:ClearAllPoints()
-        previewModelScene:SetPoint("TOPLEFT", 4, -4)
-        previewModelScene:SetPoint("BOTTOMRIGHT", -4, 4)
-
-        local actor = previewModelScene:GetActorByTag("decor") or previewModelScene:GetActorByTag("item")
-        if actor then
-            previewModelScene.rotationDriver.actor = actor
-            actor:SetPreferModelCollisionBounds(true)
-            actor:SetModelByFileID(record.modelAsset)
-            actor:SetYaw(0)
-            previewModelScene:Show()
-            previewFrame.icon:Hide()
-            previewFrame:Show()
-            return
-        end
-    end
-
-    if previewModelScene then previewModelScene:Hide() end
-    addon:SetIcon(previewFrame.icon, record.icon or FALLBACK_ICON, record.iconType)
-    previewFrame.icon:Show()
-    previewFrame:Show()
+    previewFrame:ShowRecord(addon:GetRecord(recordID))
 end
 
 local function HidePreview()
@@ -372,7 +278,7 @@ local function CreateOverlayFrame()
                 else
                     if self.categoryKey ~= "vendors" or not self.sourceId then return end
                     if button == "LeftButton" then
-                        PlaceVendorWaypoint(self.sourceId, self.sourceName)
+                        addon.VendorsTab:SetWaypoint(self.sourceId, self.sourceName, nil, true)
                     elseif button == "RightButton" then
                         if InCombatLockdown() then
                             addon:Print(addon.L["COMBAT_LOCKDOWN_MESSAGE"])
@@ -385,7 +291,7 @@ local function CreateOverlayFrame()
 
             row:SetScript("OnEnter", function(self)
                 if self.isHeader or not self.recordID then return end
-                ShowPreview(self, self.recordID)
+                ShowPreview(self.recordID)
                 local tooltip = HousingCodexMapTooltip
                 tooltip:SetOwner(self, "ANCHOR_CURSOR_RIGHT")
                 local L = addon.L
@@ -434,7 +340,11 @@ local function CreateOverlayFrame()
             row.name:Show()
             row.isHeader = false
 
-            addon:SetIcon(row.icon, elementData.icon or FALLBACK_ICON, elementData.iconType)
+            local rowIcon = elementData.icon or FALLBACK_ICON
+            addon:SetIcon(row.icon, rowIcon, elementData.iconType)
+            if elementData.iconType ~= "atlas" then
+                row.icon:SetTexCoord(unpack(addon.CONSTANTS.ICON_CROP_COORDS))
+            end
 
             row.name:SetText(elementData.decorName or "")
             if elementData.isCollected then
@@ -515,7 +425,6 @@ local function StopAnimation()
 end
 
 local function StartAnimation(targetW, targetH, targetTBH, targetCA, targetAA, expanding)
-
     local startW, startH, startTBH = curWidth, curHeight, curTitleBarHeight
     local startCA, startAA = curContentAlpha, curArrowAngle
     animTargetW, animTargetH, animTargetTBH = targetW, targetH, targetTBH
@@ -551,11 +460,9 @@ local function StartAnimation(targetW, targetH, targetTBH, targetCA, targetAA, e
         if t >= 1 then
             self:SetScript("OnUpdate", nil)
             animating = false
-
             if animTargetCA == 0 then
                 contentFrame:Hide()
             end
-
             if pendingShowScrollBar then
                 frame.scrollBar:Show()
             end
@@ -622,10 +529,8 @@ function ZoneOverlay:RefreshLayout()
         local targetArrow = isBottomRight and ARROW_EXPANDED or ARROW_COLLAPSED
         pendingShowScrollBar = false
         if lastMinimizedState == false and IsFrameShown(frame) then
-
             StartAnimation(PANEL_WIDTH_MINIMIZED, COLLAPSED_HEIGHT, COLLAPSED_HEIGHT, 0, targetArrow, false)
         else
-
             contentFrame:Hide()
             ApplyLayout(PANEL_WIDTH_MINIMIZED, COLLAPSED_HEIGHT, COLLAPSED_HEIGHT, 0, targetArrow)
         end
@@ -679,7 +584,6 @@ function ZoneOverlay:RefreshLayout()
     local flatData = {}
     for _, section in ipairs(sections) do
         local isExpanded = expandedCategories[section.categoryKey] or false
-
         local headerLabel
         if section.categoryKey == "vendors" then
             headerLabel = section.uncollectedSourceCount .. " " .. section.label
@@ -727,10 +631,8 @@ function ZoneOverlay:RefreshLayout()
 
     local targetArrow = isBottomRight and ARROW_COLLAPSED or ARROW_EXPANDED
     if lastMinimizedState == true and IsFrameShown(frame) then
-
         StartAnimation(PANEL_WIDTH, targetH, TITLE_BAR_HEIGHT, 1, targetArrow, true)
     else
-
         contentFrame:Show()
         ApplyLayout(PANEL_WIDTH, targetH, TITLE_BAR_HEIGHT, 1, targetArrow)
         if showScrollBar then frame.scrollBar:Show() else frame.scrollBar:Hide() end
@@ -747,7 +649,6 @@ function ZoneOverlay:UpdatePosition()
     if pos == "bottomRight" then
         frame:SetPoint("BOTTOMRIGHT", WorldMapFrame.ScrollContainer, "BOTTOMRIGHT", -35, 5)
     else
-
         local groupID = currentMapID and C_Map.GetMapGroupID(currentMapID)
         local yOffset = groupID and -31 or -6
         frame:SetPoint("TOPLEFT", WorldMapFrame.ScrollContainer, "TOPLEFT", 7, yOffset)
@@ -763,11 +664,7 @@ function ZoneOverlay:UpdateAlpha()
 end
 
 function ZoneOverlay:UpdatePreviewSize()
-    if not previewFrame then return end
-    local size = GetPreviewSize()
-    previewFrame:SetSize(size + 8, size + 8)
-    local iconSize = GetPreviewIconSize(size)
-    previewFrame.icon:SetSize(iconSize, iconSize)
+    if previewFrame then previewFrame:SetPreviewSize(GetPreviewSize()) end
 end
 
 function ZoneOverlay:UpdateVisibility()
@@ -782,7 +679,6 @@ function ZoneOverlay:UpdateVisibility()
 end
 
 function ZoneOverlay:ScheduleUpdate(mapID)
-
     if mapID ~= currentMapID and addon.db then
         addon.db.settings.zoneOverlayMinimized = true
     end
@@ -826,7 +722,6 @@ local function InitializeOverlay()
 
     hooksecurefunc(WorldMapFrame, "Show", function()
         C_Timer.After(0, function()
-
             if frame then
                 frame:SetFrameLevel(GetOverlayFrameLevel())
             end
@@ -842,7 +737,6 @@ local function InitializeOverlay()
     end)
 
     addon:RegisterInternalEvent("ZONE_DECOR_CACHE_INVALIDATED", function()
-
         if not IsFrameShown(frame) or not IsFrameShown(WorldMapFrame) then return end
         if ownershipTimer then ownershipTimer:Cancel() end
         ownershipTimer = C_Timer.NewTimer(0.05, function()
@@ -861,7 +755,10 @@ local function InitializeOverlay()
 end
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
-    if initialized then return end
+    if initialized then
+        C_Timer.After(0, SyncWithMap)
+        return
+    end
 
     if WorldMapFrame and WorldMapFrame.ScrollContainer then
         InitializeOverlay()
@@ -876,4 +773,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
         end
         addon:RegisterWoWEvent("ADDON_LOADED", onAddonLoaded)
     end
-end)
+end)

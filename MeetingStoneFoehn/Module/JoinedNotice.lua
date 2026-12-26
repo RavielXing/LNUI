@@ -33,12 +33,12 @@ function JoinedNotice.Format(searchResultID, groupName)
     end
     local title = Readable(groupName)
 
-    local text = activityName and format(L['已进组：%s'], activityName) or L['已进组']
+    local text = activityName and format(L['已进组:%s'], activityName) or L['已进组']
     if leader then
-        text = text .. '  ' .. format(LFG_LIST_TOOLTIP_LEADER, leader)
+        text = text .. '  ' .. format(NarrowColon(LFG_LIST_TOOLTIP_LEADER), leader)
     end
     if title then
-        text = text .. '  ' .. format(L['标题：%s'], title)
+        text = text .. '  ' .. format(L['标题:%s'], title)
     end
     return text
 end

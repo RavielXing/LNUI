@@ -14,7 +14,6 @@ end
 function addonTable.Display.HealthBarMixin:SetUnit(unit)
   self.unit = unit
   if self.unit then
-
     local animate = self.animate
     self.animate = nil
     local currentState = addonTable.Cache:Get(self.unit, "health")
@@ -84,7 +83,7 @@ function addonTable.Display.HealthBarMixin:UpdateHealth(state)
   self.statusBarAbsorb:SetMinMaxValues(0, state.maxWithAbsorbs)
 
   self.statusBarAbsorb:SetValue(state.absorbs, self.animate)
-  self.absorbTexture:SetAlpha(state.absorbs)
+  self.absorbTexture:SetAlpha(state.absorbsAlpha)
   self.newHealth = state.absolute
   self.statusBar:SetValue(self.newHealth, self.animate)
 

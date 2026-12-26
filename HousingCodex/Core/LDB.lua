@@ -29,7 +29,7 @@ local function CreateBrokerPopup()
     title:SetTextColor(1, 0.82, 0, 1)
 
     local function CreatePopupCheckbox(parent, yOffset, label, settingsKey)
-        local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+        local check = addon:CreateCheckbox(parent)
         check:SetPoint("TOPLEFT", 12, yOffset)
         check.Text:SetFontObject(addon:GetFontObject("GameFontHighlightSmall"))
         addon:RegisterFontString(check.Text, "GameFontHighlightSmall")
@@ -67,7 +67,6 @@ local function ToggleBrokerPopup(anchorFrame)
     end
 
     local popup = CreateBrokerPopup()
-
     for _, check in ipairs(popup.checks) do
         check:SetChecked(addon.db.settings[check.settingsKey])
     end
@@ -159,7 +158,6 @@ function LDB:Initialize()
     if libDBIcon then
         addon.db.minimap = addon.db.minimap or {}
         libDBIcon:Register(ADDON_NAME, dataObject, addon.db.minimap)
-
         local showButton = addon.db.settings and addon.db.settings.showMinimapButton
         self:SetMinimapShown(showButton)
         addon:Debug("LibDBIcon registered")
@@ -253,4 +251,4 @@ end
 
 function HousingCodex_OnAddonCompartmentLeave()
     GameTooltip:Hide()
-end
+end

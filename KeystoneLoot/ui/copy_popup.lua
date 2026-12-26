@@ -1,11 +1,13 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.CopyPopup = {};
+
 local CopyPopup = KeystoneLoot.CopyPopup;
 local L = KeystoneLoot.L;
+
 local DIALOG_NAME = "KEYSTONELOOT_COPY_TEXT";
 
 local function OnKeyDown(EditBox, key)
-
     if (not IsControlKeyDown() or (key ~= "C" and key ~= "X")) then
         return;
     end
@@ -23,19 +25,19 @@ StaticPopupDialogs[DIALOG_NAME] = {
     maxLetters = 0,
     OnShow = function(self, data)
         local EditBox = self:GetEditBox();
+
         EditBox:SetText(data);
         EditBox:HighlightText();
         EditBox:SetFocus();
         EditBox:SetScript("OnKeyDown", OnKeyDown);
     end,
-
     OnHide = function(self)
         local EditBox = self:GetEditBox();
+
         EditBox:SetScript("OnKeyDown", nil);
         EditBox:SetText("");
         ChatFrameUtil.FocusActiveWindow();
     end,
-
     EditBoxOnEnterPressed = StaticPopup_StandardEditBoxOnEscapePressed,
     EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
     exclusive = true,

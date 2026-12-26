@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.CONTAINER_LOOT_CHANCE = {
 	[386158] = {[202395]=100};
 	[310709] = {[1707]=88,[2057]=95,[3678]=89,[7997]=94};

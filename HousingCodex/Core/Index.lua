@@ -2,7 +2,7 @@ local _, addon = ...
 
 addon.indexes = {
     collected = {},
-    byWord = {},
+    searchText = {},
 }
 
 addon.indexesBuilt = false
@@ -22,11 +22,6 @@ function addon:ResetAllIndexFlags()
     if self.ResetZoneIndex then
         self:ResetZoneIndex()
     end
-end
-
-local function AddToIndex(index, key, recordID)
-    index[key] = index[key] or {}
-    index[key][recordID] = true
 end
 
 local function StripSourceMarkup(text)
@@ -59,34 +54,43 @@ function addon:BuildCollectedIndex()
     self:Debug(string.format("Built collected index in %d ms", elapsedMs))
 end
 
+local unnamedVendors = {}
+
+local function AreNamesEnglish()
+    local locale = GetLocale()
+    return locale == "enUS" or locale == "enGB"
+end
+
 function addon:BuildWordIndex()
     if not self.dataLoaded then return end
     if self.byWordIndexBuilt then return end
 
     local startTime = debugprofilestop()
 
-    wipe(self.indexes.byWord)
-
-    local function TokenizeIntoIndex(text, recordID)
-        for word in string.gmatch(text, "%w+") do
-            if #word >= 2 then
-                AddToIndex(self.indexes.byWord, word, recordID)
-            end
+    local textsByRecord = {}
+    local function AddText(recordID, text)
+        if not text or text == "" then return end
+        local texts = textsByRecord[recordID]
+        if not texts then
+            texts = {}
+            textsByRecord[recordID] = texts
         end
+        texts[#texts + 1] = text
     end
 
     local function IndexRecord(recordID, record)
-        if record.name then
-            TokenizeIntoIndex(self:NormalizeSearchText(record.name), recordID)
-        end
+        AddText(recordID, record.name)
+
+        local vendorItem = self.VendorItemFallback and self.VendorItemFallback[recordID]
+        AddText(recordID, vendorItem and vendorItem.name)
+        AddText(recordID, self.DropDecorNames and self.DropDecorNames[recordID])
 
         if record.sourceText and record.sourceText ~= "" then
-            TokenizeIntoIndex(self:NormalizeSearchText(StripSourceMarkup(record.sourceText)), recordID)
+            AddText(recordID, StripSourceMarkup(record.sourceText))
         end
 
         if addon:IsPromoDecor(recordID) then
-            AddToIndex(self.indexes.byWord, "promo", recordID)
-            AddToIndex(self.indexes.byWord, "promotional", recordID)
+            AddText(recordID, "promotional")
         end
     end
 
@@ -100,13 +104,28 @@ function addon:BuildWordIndex()
         end
     end
 
-    if self.vendorIndexBuilt then
-        for _, vendorEntry in pairs(self.vendorIndex) do
-            if vendorEntry.npcName and vendorEntry.decorIds then
-                local nameLower = self:NormalizeSearchText(vendorEntry.npcName)
-                for _, decorId in ipairs(vendorEntry.decorIds) do
-                    TokenizeIntoIndex(nameLower, decorId)
+    for _, sources in pairs(self.DropSourceData or {}) do
+        for _, source in ipairs(sources) do
+            if self:GetLocalizedSourceName(source.sourceName) ~= source.sourceName then
+                for _, decorId in ipairs(source.decorIds or {}) do
+                    AddText(decorId, source.sourceName)
                 end
+            end
+        end
+    end
+
+    wipe(unnamedVendors)
+    if self.vendorIndexBuilt then
+        local namesAreEnglish = AreNamesEnglish()
+        for npcId, vendorEntry in pairs(self.vendorIndex) do
+            local localizedName
+            if not namesAreEnglish then
+                localizedName = self:GetLocalizedNPCName(npcId)
+                if not localizedName then unnamedVendors[npcId] = true end
+            end
+            for _, decorId in ipairs(vendorEntry.decorIds or {}) do
+                AddText(decorId, vendorEntry.npcName)
+                AddText(decorId, localizedName)
             end
         end
     end
@@ -116,20 +135,79 @@ function addon:BuildWordIndex()
         for decorId, sources in pairs(self.renownSourcesByDecorID or {}) do
             for _, source in ipairs(sources) do
                 local faction = source.faction
-                if faction and faction.label then
-                    TokenizeIntoIndex(self:NormalizeSearchText(faction.label), decorId)
-                end
-                if faction and faction.localizedLabel and faction.localizedLabel ~= faction.label then
-                    TokenizeIntoIndex(self:NormalizeSearchText(faction.localizedLabel), decorId)
+                if faction then
+                    AddText(decorId, faction.label)
+                    if faction.localizedLabel ~= faction.label then
+                        AddText(decorId, faction.localizedLabel)
+                    end
                 end
             end
         end
+    end
+
+    wipe(self.indexes.searchText)
+    for recordID, texts in pairs(textsByRecord) do
+        self.indexes.searchText[recordID] = self:NormalizeSearchText(table.concat(texts, "\n"))
     end
 
     self.byWordIndexBuilt = true
 
     local elapsedMs = math.floor(debugprofilestop() - startTime)
     self:Debug(string.format("Built word index in %d ms", elapsedMs))
+end
+
+local vendorNameAttempts = 0
+local vendorNameRetryScheduled = false
+local announcingVendorNames = false
+
+local function ScheduleVendorNameRetry()
+    local delay = addon.CONSTANTS.TIMER.NPC_NAME_RETRIES[vendorNameAttempts + 1]
+    if vendorNameRetryScheduled or not delay or not next(unnamedVendors) then return end
+    vendorNameRetryScheduled = true
+
+    C_Timer.After(delay, function()
+        vendorNameRetryScheduled = false
+        vendorNameAttempts = vendorNameAttempts + 1
+
+        local arrived = false
+        for npcId in pairs(unnamedVendors) do
+            if addon:GetLocalizedNPCName(npcId) then
+                unnamedVendors[npcId] = nil
+                arrived = true
+            end
+        end
+        if arrived then
+            addon.byWordIndexBuilt = false
+            announcingVendorNames = true
+            addon:FireEvent(addon.Events.VENDOR_NAMES_LOADED)
+            announcingVendorNames = false
+        end
+        ScheduleVendorNameRetry()
+    end)
+end
+
+function addon:RetryVendorNames()
+    if announcingVendorNames then return end
+    vendorNameAttempts = 0
+    ScheduleVendorNameRetry()
+end
+
+local askedForAllVendorNames = false
+
+function addon:RequestVendorNames()
+    if not self.vendorIndexBuilt or AreNamesEnglish() then return end
+    if not askedForAllVendorNames then
+        askedForAllVendorNames = true
+        for npcId in pairs(self.vendorIndex) do
+            if not self:GetLocalizedNPCName(npcId) then unnamedVendors[npcId] = true end
+        end
+    end
+    self:RetryVendorNames()
+end
+
+function addon:IsPatchVersionQuery(searchText)
+    return string.match(searchText, "^%d+%.%d+$") ~= nil
+        or string.match(searchText, "^%d+%.%d+%.%d+$") ~= nil
 end
 
 function addon:SearchByText(searchText)
@@ -139,7 +217,7 @@ function addon:SearchByText(searchText)
 
     local results = {}
     local searchLower = self:NormalizeSearchText(searchText)
-    if string.match(searchLower, "^%d+%.%d+$") or string.match(searchLower, "^%d+%.%d+%.%d+$") then
+    if self:IsPatchVersionQuery(searchLower) then
         for recordID, patch in pairs(self.DecorAddedPatchByRecordID or {}) do
             if patch == searchLower then
                 local record = self:ResolveRecord(recordID)
@@ -151,70 +229,22 @@ function addon:SearchByText(searchText)
         return results
     end
 
-    local words = {}
-
-    for word in string.gmatch(searchLower, "%w+") do
-        if #word >= 2 then
-            table.insert(words, word)
-        end
+    local words, hasLongWord = {}, false
+    for word in string.gmatch(searchLower, "[%w\128-\255]+") do
+        table.insert(words, word)
+        hasLongWord = hasLongWord or #word >= 2
     end
 
-    if #words == 0 then
-        return self:GetAllRecordIDs()
-    end
+    if not hasLongWord then return results end
 
-    local firstWord = words[1]
-    local candidates = {}
-    for indexWord, recordIDs in pairs(self.indexes.byWord) do
-        if string.find(indexWord, firstWord, 1, true) then
-            for recordID in pairs(recordIDs) do
-                candidates[recordID] = true
-            end
-        end
-    end
-
-    if not next(candidates) then return results end
-
-    local cleanedSourceCache = {}
-    local function getCleanedSource(record)
-        if not record.sourceText or record.sourceText == "" then return nil end
-        local cached = cleanedSourceCache[record]
-        if cached then return cached end
-        local lower = self:NormalizeSearchText(StripSourceMarkup(record.sourceText))
-        cleanedSourceCache[record] = lower
-        return lower
-    end
-
-    for recordID in pairs(candidates) do
+    for recordID, text in pairs(self.indexes.searchText) do
         local matchesAll = true
-
-        for i = 2, #words do
-            local word = words[i]
-            local found = false
-
-            if self.indexes.byWord[word] and self.indexes.byWord[word][recordID] then
-                found = true
-            else
-
-                local record = self:GetRecord(recordID)
-                if record then
-                    if record.name and string.find(self:NormalizeSearchText(record.name), word, 1, true) then
-                        found = true
-                    elseif record.sourceText then
-                        local cleanSource = getCleanedSource(record)
-                        if cleanSource and string.find(cleanSource, word, 1, true) then
-                            found = true
-                        end
-                    end
-                end
-            end
-
-            if not found then
+        for _, word in ipairs(words) do
+            if not string.find(text, word, 1, true) then
                 matchesAll = false
                 break
             end
         end
-
         if matchesAll then
             table.insert(results, recordID)
         end
@@ -292,4 +322,4 @@ end
 addon:RegisterInternalEvent("DATA_LOADED", function()
     addon.recordSourceSetsBuilt = false
     addon:BuildCollectedIndex()
-end)
+end)

@@ -1,5 +1,4 @@
 local addonTable = select(2, ...)
-
 function addonTable.Sorting.GetBagUsageChecks(bagIDs)
   local checks = {}
   local sortOrder = {}

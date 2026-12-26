@@ -52,7 +52,7 @@ end
 Cell.RegisterCallback("ShowMover", "RaidButtons_ShowMover", ShowMover)
 
 pullBtn = Cell.CreateStatusBarButton(buttonsFrame, L["Pull"], {60, 17}, 7, "SecureActionButtonTemplate")
-pullBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") 
+pullBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown")
 pullBtn:Hide()
 
 pullBtn:SetScript("OnEvent", function(self, event, ...)
@@ -106,12 +106,12 @@ local function Stop()
 end
 
 function pullBtn:CHAT_MSG_ADDON(prefix, text)
-    if prefix == "D4" then 
+    if prefix == "D4" then
         local pre, sec = strsplit("\t", text)
         sec = tonumber(sec)
-        if pre == "PT" and sec > 0 then 
+        if pre == "PT" and sec > 0 then
             Start(sec)
-        elseif pre == "PT" and sec  == 0 then 
+        elseif pre == "PT" and sec  == 0 then
             Stop()
         end
 
@@ -127,7 +127,6 @@ function pullBtn:START_TIMER(timerType, timeRemaining, totalTime)
 end
 
 readyBtn = Cell.CreateStatusBarButton(buttonsFrame, L["Ready"], {60, 17}, 35)
-
 readyBtn:Hide()
 
 readyBtn:RegisterForClicks("LeftButtonDown", "RightButtonDown")
@@ -218,7 +217,7 @@ local function UpdateStyle()
         pullBtn:UnregisterAllEvents()
         readyBtn:UnregisterAllEvents()
 
-        if CellDB["tools"]["readyAndPull"][2] == "icon_button_h" then 
+        if CellDB["tools"]["readyAndPull"][2] == "icon_button_h" then
             buttonsFrame:SetSize(P.Scale(40)+P.Scale(2), P.Scale(40))
             P.Size(pullBtn, 20, 20)
             P.Size(readyBtn, 20, 20)
@@ -299,7 +298,6 @@ local function UpdateTools(which)
             pullBtn:SetAttribute("macrotext2", "/pull 0")
         else
             if Cell.isRetail then
-
                 pullBtn:RegisterEvent("START_TIMER")
                 pullBtn:SetAttribute("macrotext1", "/cd "..CellDB["tools"]["readyAndPull"][3][2])
                 pullBtn:SetAttribute("macrotext2", "/cd 0")
@@ -339,7 +337,6 @@ end
 Cell.RegisterCallback("UpdateTools", "RaidButtons_UpdateTools", UpdateTools)
 
 local function UpdatePixelPerfect()
-
     readyBtn:UpdatePixelPerfect()
     pullBtn:UpdatePixelPerfect()
 end

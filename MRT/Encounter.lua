@@ -236,7 +236,7 @@ function module.options:Load()
 			for _,encounterData in pairs(encounters) do
 				sort(encounterData.firstBlood,function(a,b) return a.c > b.c end)
 				sort(encounterData.pullTable,function(a,b) return a.t < b.t end)
-				
+
 				local totalTime,isFK = 0
 				local legitPulls = 0
 

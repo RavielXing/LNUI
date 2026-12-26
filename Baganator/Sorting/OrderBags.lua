@@ -3,7 +3,6 @@ local addonTable = select(2, ...)
 local pickupSoundIDs = {567542, 567543, 567544, 567545, 567546, 567547, 567548, 567549, 567550, 567551, 567552, 567553, 567554, 567555, 567556, 567557, 567558, 567559, 567560, 567561, 567562, 567563, 567564, 567565, 567566, 567567, 567568, 567569, 567570, 567571, 567572, 567573, 567574, 567575, 567576, 567577, 2308876, 2308881, 2308889, 2308894, 2308901, 2308907, 2308914, 2308920, 2308925, 2308930, 2308935, 2308942, 2308948, 2308956, 2308962, 2308968, 2308974, 2308985, 2308992, 2309001, 2309006, 2309013, 2309025, 2309036, 2309051, 2309057, 2309070, 2309078, 2309089, 2309100, 2309109, 2309120, 2309126, 2309132, 2309137, 2309141}
 
 local function ConvertToOneList(bags, indexesToUse)
-
   local newBags = CopyTable(bags)
   local list = {}
   for bagIndex, bagContents in ipairs(newBags) do
@@ -66,7 +65,6 @@ end
 
 local function GetUsableBags(bagIDs, indexesToUse, bagChecks, isReverse)
   local sortedBagIndexes = {}
-
   for i = 1, #bagIDs do
     table.insert(sortedBagIndexes, i)
   end
@@ -148,7 +146,7 @@ local function RemoveIgnoredSlotsFromStores(bagStores, bagSizes, bagChecks, bagI
     for _, bagID in ipairs(regularBags) do
       if bagSizes[bagID] > left then
         local min = left + 1
-        for i = #bagStores[bagID], 1 do
+        for i = #bagStores[bagID], 1, -1 do
           if bagStores[bagID][i] < min then
             table.remove(bagStores[bagID], i)
           end
@@ -183,7 +181,7 @@ local function QueueSwap(item, bagID, slotID, bagIDs, moveQueue0, moveQueue1)
 end
 
 function addonTable.Sorting.ApplyBagOrdering(bags, bagIDs, indexesToUse, bagChecks, isReverse, ignoreAtEnd, ignoreCount)
-  if InCombatLockdown() or UnitIsDead("player") then 
+  if InCombatLockdown() or UnitIsDead("player") then
     return addonTable.Constants.SortStatus.Complete
   end
 

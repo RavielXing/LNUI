@@ -1,6 +1,8 @@
 local MAJOR, MINOR = "LibTime-1.0", tonumber((gsub("r41","r",""))) or 999;
 local lib = LibStub:NewLibrary(MAJOR, MINOR);
+
 if not lib then return; end
+
 local GetGameTime, date, time, _G = GetGameTime, date, time, _G;
 local RequestTimePlayed,strsplit,ipairs = RequestTimePlayed,strsplit,ipairs;
 local tonumber,tinsert,unpack = tonumber,tinsert,unpack;
@@ -10,7 +12,9 @@ local IsPlayerLoggedIn,IsPlayedTimeRequested = false,false;
 local playedTotal, playedLevel, playedSession;
 local realmTimeSyncTicker,chatFrames,UnregisterEvent,RegisterEvent
 local events = {};
+
 lib.countryLocalizedNames = {};
+
 local countries = {};
 local countryNames = {};
 local countryList = {
@@ -31,22 +35,17 @@ local countryList = {
 };
 
 local function toggleChatFramesTimePlayedMsgEvent()
-
 	if not UnregisterEvent then
 		local mt = getmetatable(_G["ChatFrame1"]).__index;
-
 		if mt and mt.UnregisterEvent then
 			UnregisterEvent = mt.UnregisterEvent;
 			RegisterEvent = mt.RegisterEvent;
 		end
 	end
-
 	if not chatFrames then
 		chatFrames = {};
-
 		for i=1, 10 do
 			local frame = _G["ChatFrame"..i];
-
 			if frame and frame.messageTypeList then
 				for _, group in ipairs(frame.messageTypeList) do
 					if group=="SYSTEM" then
@@ -62,19 +61,15 @@ local function toggleChatFramesTimePlayedMsgEvent()
 				RegisterEvent(_G["ChatFrame"..chatFrames[i]],"TIME_PLAYED_MSG");
 			end
 		end
-
 		chatFrames = nil
 	end
 end
 
 local function DoRequestTimePlayed()
-
 	if playedTotal then
 		return
 	end
-
 	toggleChatFramesTimePlayedMsgEvent();
-
 	if IsPlayerLoggedIn then
 		RequestTimePlayed();
 	end
@@ -82,7 +77,6 @@ end
 
 local function realmTimeSyncTickerFunc()
 	local hours, minutes, seconds = GetGameTime();
-
 	if minute~=minutes then
 		minute = nil;
 		local t = date("*t");
@@ -93,26 +87,22 @@ local function realmTimeSyncTickerFunc()
 end
 
 function events.PLAYER_LOGIN()
-
 	for index,data in ipairs(countryList) do
 		local name,shift,dst = strsplit(";",data);
 		countries[index] = {name=lib.countryLocalizedNames[name] or name,timeshift=tonumber(shift),dst=dst==1};
 		countryNames[index] = lib.countryLocalizedNames[name] or name;
 	end
-
 	countryList=nil;
+
 	local hours, minutes, seconds = GetGameTime();
 	playedSession = time();
-
 	if tonumber(seconds) then
 		lib.GetGameTime = GetGameTime;
 	else
 		minute = minutes;
 		realmTimeSyncTicker = C_Timer.NewTicker(0.5,realmTimeSyncTickerFunc);
 	end
-
 	IsPlayerLoggedIn=true;
-
 	if IsPlayedTimeRequested then
 		DoRequestTimePlayed()
 	end
@@ -120,16 +110,13 @@ end
 
 function events.TIME_PLAYED_MSG(...)
 	playedTotal, playedLevel = ...;
-
 	if chatFrames and #chatFrames>0 then
 		toggleChatFramesTimePlayedMsgEvent();
 	end
-
 	UIParent:UnregisterEvent("TIME_PLAYED_MSG");
 end
 
 UIParent:HookScript("OnEvent",function(self,event,...)
-
 	if events[event] then
 		events[event](...);
 		events[event]=nil;
@@ -141,28 +128,21 @@ UIParent:RegisterEvent("TIME_PLAYED_MSG");
 local function get_date(timeval,b24h,bUTC)
 	local datestr = (bUTC and "!" or "") .. (b24h and "%H:%M:%S" or "%I:%M:%S:%p");
 	local t = {strsplit(":",date(datestr,timeval))};
-
 	return tonumber(t[1]),tonumber(t[2]),tonumber(t[3]), t[4];
 end
 
 function lib.GetGameTime(b24hours,inSeconds)
-
 	if realmTime then
 		local t = time()-realmTime;
-
 		if inSeconds==true then
 			return t,(minute==nil);
 		end
-
 		local H,M,S,P = get_date(t,b24hours);
-
 		return H,M,S,P,(minute==nil)
 	end
-
 	if inSeconds==true then
 		return time();
 	end
-
 	return lib.GetLocalTime(b24hours);
 end
 
@@ -171,11 +151,9 @@ function lib.GetLocalTime(b24hours)
 end
 
 function lib.GetUTCTime(b24hours,inSeconds)
-
 	if inSeconds==true then
 		return time(date("!*t"));
 	end
-
 	return get_date(nil,b24hours,true);
 end
 
@@ -184,21 +162,16 @@ function lib.GetCountryTime(countryId,b24hours,inSeconds)
 	local country = countries[countryId];
 	local t = lib.GetUTCTime(true);
 	local l = date("*t");
-
 	if (l.isdst==true and country.dst==0) then
 		t = t - 3600;
 	elseif (l.isdst==false and country.dst==1) then
 		t = t + 3600;
 	end
-
 	t = t+(3600*country.timeshift);
-
 	if inSeconds==true then
 		return t, country.name;
 	end
-
 	local H,M,S,P = get_date(t,b24hours);
-
 	return H,M,S,P,country.name;
 end
 
@@ -208,20 +181,16 @@ end
 
 function lib.GetPlayedTime()
 	local session = time()-playedSession;
-
 	if (playedTotal) then
 		return playedTotal+session, playedLevel+session, session;
 	end
-
 	return 0, 0, session;
 end
 
 function lib.RequestPlayedTime()
-
 	if playedTotal then
 		return
 	end
-
 	if IsPlayerLoggedIn then
 		DoRequestTimePlayed();
 	else
@@ -231,20 +200,15 @@ end
 
 function lib.GetTimeString(name,b24hours,displaySeconds,countryId)
 	assert(lib["Get"..name],"Usage: <LibTime-1.0>.GetTimeString(<GameTime|LocalTime|UTCTime|CountryTime>[,<b24hours>[,<bDisplaySeconds>[,<iCountryId>]]])");
-
 	if b24hours==nil then
 		b24hours = true;
 	end
-
 	local params = {b24hours};
-
 	if countryId then
 		tinsert(params,1,countryId);
 	end
-
 	local h,m,s,p,synced = lib["Get"..name](unpack(params));
 	local suffix = p and " "..p or "";
-
 	if (displaySeconds==true) then
 		if name=="GameTime" and not synced then
 			suffix = ":−−"..suffix;
@@ -252,16 +216,15 @@ function lib.GetTimeString(name,b24hours,displaySeconds,countryId)
 			return hms:format(h,m,s)..suffix;
 		end
 	end
-
 	return hm:format(h,m)..suffix;
 end
 
 function lib.SuppressAllPlayedForSeconds()
 	print("LibTime-1.0:", " Warning. SuppressAllPlayedForSeconds function is deprecated. Will be removed soon.")
 end
+
 do
 	local L = lib.countryLocalizedNames;
-
 	if _G["LOCALE_deDE"] then
 		L["Afghanistan"] = "Afghanistan"
 		L["Alaska"] = "Alaska"

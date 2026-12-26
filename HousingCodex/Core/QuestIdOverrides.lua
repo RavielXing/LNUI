@@ -57,4 +57,4 @@ addon.QuestIdOverrides = {
     ["Two Tons of Metal and Holy Fire"] = 88700,
     ["Wey'nan's Ward"] = 88993,
     ["Work Disruption"] = 86531,
-}
+}

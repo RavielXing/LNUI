@@ -5,6 +5,7 @@ function AuctionatorBagItemSelectedMixin:SetItemInfo(info, ...)
   self.IconSelectedHighlight:Hide()
   self.IconBorder:SetShown(info ~= nil)
   self.Icon:SetAlpha(1)
+
   self.clickEventName = "BagUse.BagItemClicked"
 end
 
@@ -13,7 +14,6 @@ local seenBag, seenSlot
 function AuctionatorBagItemSelectedMixin:OnClick(button)
   local wasCursorItem = C_Cursor.GetCursorItem()
   self:ProcessCursor(function(check)
-
     if not check then
       if button == "LeftButton" and not wasCursorItem and self.itemInfo ~= nil and not IsModifiedClick("DRESSUP") and not IsModifiedClick("CHATLINK") then
         self:SearchInShoppingTab()
@@ -39,7 +39,6 @@ function AuctionatorBagItemSelectedMixin:ProcessCursor(callback)
   if not location then
     Auctionator.Debug.Message("nothing on cursor")
     callback(false)
-
     return
   end
 
@@ -51,18 +50,17 @@ function AuctionatorBagItemSelectedMixin:ProcessCursor(callback)
   if not C_Item.DoesItemExist(location) then
     Auctionator.Debug.Message("AuctionatorBagItemSelected", "not exists")
     callback(false)
-
     return
   end
 
   local itemLink = C_Item.GetItemLink(location)
+
   Auctionator.EventBus:RegisterSource(self, "BagItemSelected")
   Auctionator.Groups.CallbackRegistry:RegisterCallback("BagCacheUpdated", function(_, cache)
     Auctionator.Groups.CallbackRegistry:UnregisterCallback("BagCacheUpdated", self)
     Auctionator.Groups.CallbackRegistry:TriggerEvent("BagCacheOff")
     cache:CacheLinkInfo(itemLink, function()
       local info = Auctionator.Groups.Utilities.ToPostingItem(AuctionatorBagCacheFrame:GetByLinkInstant(itemLink, true))
-
       if info.location then
         callback(true)
         info.location = location

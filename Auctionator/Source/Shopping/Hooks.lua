@@ -1,5 +1,4 @@
 local function SearchItem(text)
-
   if text == nil or AuctionatorShoppingFrame == nil or not AuctionatorShoppingFrame:IsVisible() then
     return false
   end
@@ -9,7 +8,6 @@ local function SearchItem(text)
   end)
 
   local name;
-
   if ( strfind(text, "battlepet:") ) then
     local petName = strmatch(text, "%[(.+)%]");
     name = petName;
@@ -24,13 +22,11 @@ local function SearchItem(text)
   end
 
   local searchTerm
-
   if text:match("enchant:") then
     searchTerm = name
   else
     searchTerm = "\"" .. name .. "\""
   end
-
   AuctionatorShoppingFrame:DoSearch({searchTerm}, {})
   AuctionatorShoppingFrame.SearchOptions:SetSearchTerm(searchTerm)
   Auctionator.Shopping.Recents.Save(searchTerm)
@@ -39,7 +35,6 @@ local function SearchItem(text)
 end
 
 local function Callback(text)
-
   if GetCurrentKeyBoardFocus() == nil or GetCurrentKeyBoardFocus():GetName() == nil then
     SearchItem(text)
   end

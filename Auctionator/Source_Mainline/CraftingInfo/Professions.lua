@@ -1,15 +1,13 @@
 local addedFunctionality = false
-
 function Auctionator.CraftingInfo.InitializeProfessionsFrame()
-
   if addedFunctionality then
     return
   end
 
   if ProfessionsFrame then
     addedFunctionality = true
-    local craftingPageContainer = CreateFrame("Frame", "AuctionatorCraftingInfoProfessionsFrame", ProfessionsFrame.CraftingPage.SchematicForm, "AuctionatorCraftingInfoProfessionsFrameTemplate");
 
+    local craftingPageContainer = CreateFrame("Frame", "AuctionatorCraftingInfoProfessionsFrame", ProfessionsFrame.CraftingPage.SchematicForm, "AuctionatorCraftingInfoProfessionsFrameTemplate");
     if not Auctionator.Constants.IsForever then
       local ordersPageContainer = CreateFrame("Frame", "AuctionatorCraftingInfoProfessionsOrderFrame", ProfessionsFrame.OrdersPage.OrderView.OrderDetails.SchematicForm, "AuctionatorCraftingInfoProfessionsFrameTemplate");
       ordersPageContainer:SetDoNotShowProfit()
@@ -21,12 +19,18 @@ function Auctionator.CraftingInfo.DoTradeSkillReagentsSearch(schematicForm, quan
   local recipeInfo = schematicForm:GetRecipeInfo()
   local recipeID = recipeInfo.recipeID
   local recipeLevel = schematicForm:GetCurrentRecipeLevel()
+
   local recipeSchematic = C_TradeSkillUI.GetRecipeSchematic(recipeID, false, recipeLevel)
+
   local transaction = schematicForm:GetTransaction()
+
   local searchTerms = {}
+
   local possibleItems = {}
   local quantities = {}
+
   local continuableContainer = ContinuableContainer:Create()
+
   local outputLink = C_TradeSkillUI.GetRecipeOutputItemData(recipeID, transaction:CreateOptionalCraftingReagentInfoTbl(), transaction:GetAllocationItemGUID()).hyperlink
 
   if outputLink then
@@ -45,9 +49,9 @@ function Auctionator.CraftingInfo.DoTradeSkillReagentsSearch(schematicForm, quan
   for slotIndex, reagentSlotSchematic in ipairs(recipeSchematic.reagentSlotSchematics) do
     if reagentSlotSchematic.reagentType == Enum.CraftingReagentType.Basic and #reagentSlotSchematic.reagents > 0 then
       local itemID = reagentSlotSchematic.reagents[1].itemID
-
       if itemID ~= nil then
         continuableContainer:AddContinuable(Item:CreateFromItemID(itemID))
+
         table.insert(possibleItems, itemID)
         table.insert(quantities, reagentSlotSchematic.quantityRequired)
       end
@@ -55,10 +59,8 @@ function Auctionator.CraftingInfo.DoTradeSkillReagentsSearch(schematicForm, quan
   end
 
   local function OnItemInfoReady()
-
     for index, itemInfo in ipairs(possibleItems) do
       local itemInfo = {C_Item.GetItemInfo(itemInfo)}
-
       if not Auctionator.Utilities.IsBound(itemInfo) then
         table.insert(searchTerms, {searchString = itemInfo[1], isExact = true, quantity = quantities[index] * quantity})
       end
@@ -91,7 +93,6 @@ local function GetCheapestQualityTotal(schematicForm)
 end
 
 local CalculateProfitFromCosts
-
 if Auctionator.Constants.IsForever then
   CalculateProfitFromCosts = function(currentAH, toCraft, count)
     return currentAH * count * Auctionator.Constants.AfterAHCut - toCraft
@@ -103,14 +104,12 @@ else
 end
 
 local function GetItemIDByReagentQuality(possibleItemIDs, wantedQuality, allQualities)
-
   if #possibleItemIDs == 1 then
     return possibleItemIDs[1]
   end
 
   for _, itemID in ipairs(possibleItemIDs) do
     local quality = C_TradeSkillUI.GetItemReagentQualityByItemInfo(itemID)
-
     if allQualities[quality] == wantedQuality then
       return itemID
     end
@@ -122,19 +121,19 @@ local function GetEnchantProfit(schematicForm)
   local reagents = schematicForm:GetTransaction():CreateCraftingReagentInfoTbl()
   local allocationGUID = schematicForm:GetTransaction():GetAllocationItemGUID()
   local applyConcentration = schematicForm:GetTransaction():IsApplyingConcentration()
+
   local recipeLevel = schematicForm:GetCurrentRecipeLevel()
+
   local possibleOutputItemIDs = Auctionator.CraftingInfo.EnchantSpellsToItems[recipeID] or {}
   local itemID
-  local recipeSchematic = C_TradeSkillUI.GetRecipeSchematic(recipeID, false, recipeLevel)
 
+  local recipeSchematic = C_TradeSkillUI.GetRecipeSchematic(recipeID, false, recipeLevel)
   if recipeSchematic ~= nil and recipeSchematic.hasCraftingOperationInfo then
     local operationInfo = C_TradeSkillUI.GetCraftingOperationInfo(recipeID, reagents, allocationGUID, applyConcentration)
-
     if operationInfo ~= nil then
       itemID = GetItemIDByReagentQuality(possibleOutputItemIDs, operationInfo.guaranteedCraftingQualityID, C_TradeSkillUI.GetQualitiesForRecipe(recipeID))
     end
   end
-
   if itemID == nil then
     itemID = possibleOutputItemIDs[1]
   end
@@ -143,8 +142,10 @@ local function GetEnchantProfit(schematicForm)
     local currentAH = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID) or 0
     local age = Auctionator.API.v1.GetAuctionAgeByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
     local exact = Auctionator.API.v1.IsAuctionDataExactByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
+
     local vellumCost = Auctionator.API.v1.GetVendorPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, Auctionator.Constants.EnchantingVellumID) or 0
     local toCraft = GetSkillReagentsTotal(schematicForm) + vellumCost
+
     local count = schematicForm.recipeSchematic.quantityMin
 
     return CalculateProfitFromCosts(currentAH, toCraft, count), age, currentAH ~= 0, exact
@@ -158,6 +159,7 @@ local function GetAHProfit(schematicForm)
 
   if recipeInfo.isEnchantingRecipe then
     return GetEnchantProfit(schematicForm)
+
   else
     local operationInfo = C_TradeSkillUI.GetCraftingOperationInfo(
       recipeInfo.recipeID,
@@ -165,11 +167,9 @@ local function GetAHProfit(schematicForm)
       schematicForm:GetTransaction():GetAllocationItemGUID(),
       schematicForm:GetTransaction():IsApplyingConcentration()
     )
-
     local qualityOverride = operationInfo and recipeInfo.qualityIDs and recipeInfo.qualityIDs[operationInfo.craftingQuality]
     local qualitiesItemIDs = C_TradeSkillUI.GetRecipeQualityItemIDs(recipeInfo.recipeID)
     local recipeLink
-
     if not qualitiesItemIDs or #qualitiesItemIDs == 1 then
       local outputData = C_TradeSkillUI.GetRecipeOutputItemData(
         recipeInfo.recipeID,
@@ -177,7 +177,6 @@ local function GetAHProfit(schematicForm)
         schematicForm:GetTransaction():GetAllocationItemGUID(),
         qualityOverride
       )
-
       recipeLink = outputData and outputData.hyperlink
     else
       local qualityIDs = C_TradeSkillUI.GetQualitiesForRecipe(recipeInfo.recipeID)
@@ -189,7 +188,9 @@ local function GetAHProfit(schematicForm)
       local currentAH = Auctionator.API.v1.GetAuctionPriceByItemLink(AUCTIONATOR_L_REAGENT_SEARCH, recipeLink) or 0
       local age = Auctionator.API.v1.GetAuctionAgeByItemLink(AUCTIONATOR_L_REAGENT_SEARCH, recipeLink)
       local exact = Auctionator.API.v1.IsAuctionDataExactByItemLink(AUCTIONATOR_L_REAGENT_SEARCH, recipeLink)
+
       local toCraft = GetSkillReagentsTotal(schematicForm)
+
       local count = schematicForm.recipeSchematic.quantityMin
 
       return CalculateProfitFromCosts(currentAH, toCraft, count), age, currentAH ~= 0, exact
@@ -213,7 +214,6 @@ end
 
 local function ProfitString(profit)
   local price
-
   if profit >= 0 then
     price = WHITE_FONT_COLOR:WrapTextInColorCode(GetMoneyString(profit, true))
   else
@@ -221,17 +221,16 @@ local function ProfitString(profit)
   end
 
   return AUCTIONATOR_L_PROFIT_COLON .. " " .. price
+
 end
 
 function Auctionator.CraftingInfo.GetInfoText(schematicForm, showProfit)
   local result = ""
   local lines = 0
-
   if Auctionator.Config.Get(Auctionator.Config.Options.CRAFTING_INFO_SHOW_COST) then
     if lines > 0 then
       result = result .. "\n"
     end
-
     result = result .. CraftCostString(schematicForm)
     lines = lines + 1
   end
@@ -243,7 +242,6 @@ function Auctionator.CraftingInfo.GetInfoText(schematicForm, showProfit)
       if lines > 0 then
         result = result .. "\n"
       end
-
       result = result .. ProfitString(profit) .. Auctionator.CraftingInfo.GetProfitWarning(profit, age, anyPrice, exact)
       lines = lines + 1
     end
@@ -253,7 +251,6 @@ function Auctionator.CraftingInfo.GetInfoText(schematicForm, showProfit)
     if lines > 0 then
       result = result .. "\n"
     end
-
     result = result .. CheapestQualityCostString(schematicForm)
     lines = lines + 1
   end

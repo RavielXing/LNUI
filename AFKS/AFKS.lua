@@ -1271,6 +1271,115 @@ function AFKS:Init()
 	self.AFKMode.bottom.logo:SetSize(192, 192)  --lnui
 	self.AFKMode.bottom.logo:SetPoint("CENTER", self.AFKMode.bottom, "CENTER", 0, 40)  --lnui
 	self.AFKMode.bottom.logo:SetTexture("Interface/AddOns/!!!163UI!!!/Textures/UI2-logo")  --lnui
+
+	-- 老农 logo 常驻闪电：AFK 界面显示时自动亮起“活动”按钮同款闪电（1695 / 166337），退出 AFK 自动隐藏
+	do
+		local AFK_LIGHTNING_SCENE_ID = 1695
+		local AFK_LIGHTNING_MODEL_ID = 166337
+		local AFK_LIGHTNING_SCENE_SIZE = 540
+		local AFK_LIGHTNING_MODEL_SCALE = 2.0
+		local AFK_LIGHTNING_OFFSET_Y = -4
+		local AFK_ALPHA_MIN, AFK_ALPHA_MAX = 0.3, 0.85
+		local AFK_BREATH_PERIOD = 3.6
+
+		local afkFrame = self.AFKMode
+		local logoTex = self.AFKMode.bottom.logo
+		local scene, actor
+		local modelBroken = false
+		local fallbackTex, fallbackDriver
+		local elapsed = 0
+
+		local function EnsureAFKLightning()
+			if modelBroken or (scene and actor) or fallbackTex then return end
+
+			local ok = pcall(function()
+				scene = CreateFrame("ModelScene", nil, afkFrame, "NonInteractableModelSceneMixinTemplate")
+				scene:Hide()
+				scene:EnableMouse(false)
+				-- logo 在 afkFrame 的 OVERLAY 层，闪电放同层父框的 ARTWORK 层垫在 logo 下方
+				scene:SetDrawLayer("ARTWORK", 0)
+				scene:SetFrameStrata(afkFrame:GetFrameStrata())
+				scene:SetFrameLevel(afkFrame:GetFrameLevel())
+				scene:SetSize(AFK_LIGHTNING_SCENE_SIZE, AFK_LIGHTNING_SCENE_SIZE)
+				scene:SetPoint("CENTER", logoTex, "CENTER", 0, AFK_LIGHTNING_OFFSET_Y)
+				scene:TransitionToModelSceneID(AFK_LIGHTNING_SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_MAINTAIN)
+				actor = scene:GetActorByTag("target")
+			end)
+
+			if ok and actor then
+				local okModel = pcall(function()
+					actor:SetModelByFileID(AFK_LIGHTNING_MODEL_ID)
+					local scaleBefore = (actor.GetScale and actor:GetScale()) or 1
+					local reqBefore = actor.GetRequestedScale and actor:GetRequestedScale() or scaleBefore
+					local px, py, pz = actor:GetPosition()
+					if actor.SetRequestedScale then actor:SetRequestedScale(reqBefore * AFK_LIGHTNING_MODEL_SCALE) end
+					if actor.SetScale then actor:SetScale(scaleBefore * AFK_LIGHTNING_MODEL_SCALE) end
+					if px and py and pz and actor.SetPosition then
+						actor:SetPosition(px / AFK_LIGHTNING_MODEL_SCALE, py / AFK_LIGHTNING_MODEL_SCALE, pz / AFK_LIGHTNING_MODEL_SCALE)
+					end
+					actor:SetAlpha(AFK_ALPHA_MIN)
+				end)
+				if okModel then
+					scene:SetScript("OnUpdate", function(_, dt)
+						elapsed = elapsed + dt
+						local phase = (elapsed % AFK_BREATH_PERIOD) / AFK_BREATH_PERIOD
+						local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+						actor:SetAlpha(AFK_ALPHA_MIN + (AFK_ALPHA_MAX - AFK_ALPHA_MIN) * wave)
+					end)
+					return
+				end
+			end
+
+			if scene then scene:Hide() end
+			scene, actor = nil, nil
+			modelBroken = true
+
+			-- 3D 场景不可用时的兜底外圈光晕
+			local okTex, tex = pcall(function()
+				local t = afkFrame:CreateTexture(nil, "ARTWORK", nil, 0)
+				t:SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash")
+				t:SetBlendMode("ADD")
+				t:SetSize(AFK_LIGHTNING_SCENE_SIZE * 0.62, AFK_LIGHTNING_SCENE_SIZE * 0.62)
+				t:SetPoint("CENTER", logoTex, "CENTER", 0, AFK_LIGHTNING_OFFSET_Y)
+				t:Hide()
+				return t
+			end)
+			if okTex then
+				fallbackTex = tex
+				fallbackDriver = CreateFrame("Frame", nil, afkFrame)
+				fallbackDriver:Hide()
+				fallbackDriver:SetScript("OnUpdate", function(_, dt)
+					elapsed = elapsed + dt
+					local phase = (elapsed % AFK_BREATH_PERIOD) / AFK_BREATH_PERIOD
+					local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+					fallbackTex:SetAlpha(0.2 + 0.45 * wave)
+				end)
+			end
+		end
+
+		local function SyncAFKLightning()
+			if afkFrame:IsShown() then
+				EnsureAFKLightning()
+				elapsed = 0
+				if scene and actor then
+					scene:SetFrameStrata(afkFrame:GetFrameStrata())
+					scene:SetFrameLevel(afkFrame:GetFrameLevel())
+					scene:SetPoint("CENTER", logoTex, "CENTER", 0, AFK_LIGHTNING_OFFSET_Y)
+					scene:Show()
+				elseif fallbackTex and fallbackDriver then
+					fallbackTex:Show()
+					fallbackDriver:Show()
+				end
+			else
+				if scene then scene:Hide() end
+				if fallbackTex then fallbackTex:Hide() end
+				if fallbackDriver then fallbackDriver:Hide() end
+			end
+		end
+
+		afkFrame:HookScript("OnShow", SyncAFKLightning)
+		afkFrame:HookScript("OnHide", SyncAFKLightning)
+	end
 	self.AFKMode.chatminbar = CreateFrame("Frame", nil, self.AFKMode, BackdropTemplateMixin and "BackdropTemplate")
 	self.AFKMode.chatminbar:SetPoint("BOTTOMLEFT", self.AFKMode.bottom, "TOPLEFT", 0, 2)
 	self.AFKMode.chatminbar:SetSize(350, 20)

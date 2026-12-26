@@ -13,7 +13,6 @@ function AuctionatorBuyCommodityWidePriceRangeWarningDialogMixin:SetDetails(deta
       GetMoneyString(details.maxUnitPrice, true)
     )
   )
-
   self:Show()
 end
 
@@ -26,7 +25,6 @@ AuctionatorBuyCommodityFinalConfirmationDialogMixin = {}
 
 function AuctionatorBuyCommodityFinalConfirmationDialogMixin:OnHide()
   self:Hide()
-
   if self.purchasePending then
     C_AuctionHouse.CancelCommoditiesPurchase()
     self.purchasePending = false
@@ -41,7 +39,6 @@ function AuctionatorBuyCommodityFinalConfirmationDialogMixin:SetDetails(details)
       GetMoneyString(details.total, true)) .. "\n\n" ..
     AUCTIONATOR_L_BRACKETS_X_EACH:format(GetMoneyString(details.unitPrice, true))
     )
-
   self.purchasePending = true
   self:Show()
 end
@@ -56,7 +53,6 @@ AuctionatorBuyCommodityQuantityCheckConfirmationDialogMixin = {}
 
 function AuctionatorBuyCommodityQuantityCheckConfirmationDialogMixin:OnHide()
   self:Hide()
-
   if self.purchasePending then
     C_AuctionHouse.CancelCommoditiesPurchase()
   end
@@ -71,7 +67,6 @@ function AuctionatorBuyCommodityQuantityCheckConfirmationDialogMixin:SetDetails(
     .. "\n\n" ..
     AUCTIONATOR_L_ENTER_QUANTITY_TO_CONFIRM_PURCHASE:format(self.quantity)
     )
-
   self.QuantityInput:SetText("")
   self.purchasePending = true
   self:Show()
@@ -79,7 +74,6 @@ function AuctionatorBuyCommodityQuantityCheckConfirmationDialogMixin:SetDetails(
 end
 
 function AuctionatorBuyCommodityQuantityCheckConfirmationDialogMixin:ConfirmPurchase()
-
   if tonumber(self.QuantityInput:GetText()) == self.quantity then
     C_AuctionHouse.ConfirmCommoditiesPurchase(self.itemID, self.quantity)
     self.purchasePending = false

@@ -22,7 +22,8 @@ WhatsNew.selectedIndex = nil
 WhatsNew.checkboxChecked = false
 
 local twDriver
-local twFullText = ""   
+local twFullText = ""
+local twChars
 local twDescFS
 local twElapsed = 0
 local twActive = false
@@ -92,18 +93,13 @@ function WhatsNew:EnsureFrame()
     frame:SetBackdropColor(0, 0, 0, 0.95)
     frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
 
-    frame:SetScript("OnKeyDown", function(f, key)
-        if key == "ESCAPE" then
-            f:SetPropagateKeyboardInput(false)
-            WhatsNew:Close()
-        else
-            f:SetPropagateKeyboardInput(true)
-        end
-    end)
-    frame:EnableKeyboard(true)
+    addon:SetupEscapeClose(frame, function() WhatsNew:Close() end)
 
-    frame:SetScript("OnHide", function()
+    frame:SetScript("OnHide", function(f)
         StopTypewriter()
+        if InCombatLockdown() and not f:IsShown() then
+            WhatsNew:SaveDismissState()
+        end
         if WhatsNew.currentVariant == "welcome" and addon.db and addon.db.whatsNew then
             addon.db.whatsNew.hasSeenWelcome = true
         end
@@ -136,7 +132,7 @@ local function CreateHeader(frame)
     icon:SetTexture("Interface\\AddOns\\HousingCodex\\HC")
     frame.headerIcon = icon
 
-    local title = addon:CreateFontString(header, "OVERLAY", "GameFont_Gigantic") 
+    local title = addon:CreateFontString(header, "OVERLAY", "GameFont_Gigantic")
     title:SetPoint("LEFT", icon, "RIGHT", 14, 0)
     title:SetTextColor(0.9, 0.85, 0.5, 1)
     frame.headerTitle = title
@@ -290,7 +286,6 @@ local function CreateWelcomeFeatureGrid(parent)
         card:SetScript("OnLeave", function()
             card:SetBackdropColor(0.12, 0.12, 0.14, 0.95)
             card:SetBackdropBorderColor(0.25, 0.25, 0.25, 1)
-
             StopTypewriter()
         end)
 
@@ -310,7 +305,6 @@ local function CreateWelcomeFeatureGrid(parent)
         sweepDriver.elapsed = sweepDriver.elapsed + dt
         local t = sweepDriver.elapsed % SWEEP_TOTAL
         if t > SWEEP_DURATION then
-
             for _, card in ipairs(entries) do
                 card.accent:SetAlpha(MIN_ALPHA)
             end
@@ -320,10 +314,8 @@ local function CreateWelcomeFeatureGrid(parent)
         local sweepPos = (t / SWEEP_DURATION) * CARD_COUNT
 
         for idx, card in ipairs(entries) do
-
             local cardCenter = (idx - 1) + 0.5
             local dist = math.abs(sweepPos - cardCenter)
-
             local glow
             if dist < 0.6 then
                 glow = 1.0
@@ -356,8 +348,7 @@ local function CreateFooter(frame, variant)
     border:SetColorTexture(0.25, 0.25, 0.25, 1)
 
     if variant == "whatsnew" then
-
-        local check = CreateFrame("CheckButton", nil, footer, "UICheckButtonTemplate")
+        local check = addon:CreateCheckbox(footer)
         check:SetPoint("LEFT", 12, 0)
         check:SetSize(22, 22)
         check.Text:SetFontObject(addon:GetFontObject("GameFontNormalSmall"))
@@ -368,24 +359,17 @@ local function CreateFooter(frame, variant)
             WhatsNew.checkboxChecked = self:GetChecked()
         end)
 
-        local btn = CreateFrame("Button", nil, footer, "UIPanelButtonTemplate")
-        btn:SetPoint("RIGHT", -14, 0)
-        btn:SetSize(180, 28)
-        btn:SetText(L["WHATSNEW_EXPLORE"])
-        addon:RegisterButtonFont(btn, "GameFontNormal")
-        btn:SetScript("OnClick", function()
+        local btn = addon:CreateActionButton(footer, L["WHATSNEW_EXPLORE"], function()
             WhatsNew:OnExploreClick()
         end)
+        btn:SetFixedSize(180, 28)
+        btn:SetPoint("RIGHT", -14, 0)
     else
-
-        local btn = CreateFrame("Button", nil, footer, "UIPanelButtonTemplate")
-        btn:SetPoint("CENTER", 0, 0)
-        btn:SetSize(180, 32)
-        btn:SetText(L["WELCOME_START"])
-        addon:RegisterButtonFont(btn, "GameFontNormal")
-        btn:SetScript("OnClick", function()
+        local btn = addon:CreateActionButton(footer, L["WELCOME_START"], function()
             WhatsNew:OnStartExploringClick()
         end)
+        btn:SetFixedSize(180, 32)
+        btn:SetPoint("CENTER", 0, 0)
     end
 
     return footer
@@ -549,7 +533,6 @@ function WhatsNew:BuildWhatsNewContent(content)
 end
 
 function WhatsNew:BuildWelcomeContent(content)
-
     self.sweepDriver = CreateWelcomeFeatureGrid(content)
 
     CreateQuickSetupRow(content)
@@ -565,6 +548,7 @@ StopTypewriter = function()
     twActive = false
     twDescFS = nil
     twFullText = ""
+    twChars = nil
     twElapsed = 0
 end
 
@@ -577,14 +561,14 @@ local function TypewriterOnUpdate(_, dt)
     twElapsed = twElapsed + dt
     local charCount = math.floor(twElapsed * TW_CHARS_PER_SEC)
 
-    if charCount >= #twFullText then
+    if charCount >= #twChars then
         twDescFS:SetText(twFullText)
         twActive = false
         twDriver:SetScript("OnUpdate", nil)
         return
     end
 
-    twDescFS:SetText(twFullText:sub(1, charCount))
+    twDescFS:SetText(table.concat(twChars, "", 1, charCount))
 end
 
 StartTypewriter = function(descFontString, fullText)
@@ -598,6 +582,7 @@ StartTypewriter = function(descFontString, fullText)
 
     twDescFS = descFontString
     twFullText = fullText
+    twChars = addon.SplitUTF8Chars(fullText)
     twElapsed = 0
     twActive = true
 
@@ -606,7 +591,6 @@ StartTypewriter = function(descFontString, fullText)
 end
 
 function WhatsNew:SelectFeature(index)
-
     if self.selectedIndex == index then return end
 
     if self.selectedIndex and self.featureEntries[self.selectedIndex] then
@@ -697,6 +681,8 @@ function WhatsNew:Show(variant)
         self:Build(variant)
     end
 
+    self.dismissSaved = nil
+
     self.frame:SetAlpha(0)
     self.frame:Show()
 
@@ -724,11 +710,11 @@ function WhatsNew:Close()
 end
 
 function WhatsNew:SaveDismissState()
-    if not addon.db or not addon.db.whatsNew then return end
+    if self.dismissSaved or not addon.db or not addon.db.whatsNew then return end
+    self.dismissSaved = true
     local wn = addon.db.whatsNew
 
     if self.currentVariant == "welcome" then
-
         wn.hasSeenWelcome = true
         wn.lastSeenVersion = addon.version
         wn.dismissCount = 0
@@ -737,14 +723,11 @@ function WhatsNew:SaveDismissState()
     end
 
     if self.checkboxChecked then
-
         wn.dontShowForVersion = addon.version
         wn.lastSeenVersion = addon.version
     else
-
         wn.dismissCount = (wn.dismissCount or 0) + 1
         if wn.dismissCount >= WN.MAX_DISMISS_COUNT then
-
             wn.lastSeenVersion = addon.version
         end
     end
@@ -784,7 +767,6 @@ function WhatsNew:OnStartExploringClick()
 end
 
 function WhatsNew:ForceShow(variant)
-
     self:Show(variant or "whatsnew")
 end
 
@@ -795,7 +777,6 @@ end
 local autoShowScheduled = false
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
-
     if addon.db and addon.db.whatsNew then
         local wn = addon.db.whatsNew
         if wn.lastSeenVersion and wn.lastSeenVersion ~= addon.version then
@@ -813,4 +794,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
             WhatsNew:Show(variant)
         end
     end)
-end)
+end)

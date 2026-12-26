@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.CONTINENT_ZONE_IDS = {
 	[905] = { zonefilter = true, npcfilter = true, id = 9, zones = {830,882,885} };
 	[619] = { zonefilter = true, npcfilter = true, id = 8, zones = {630,646,790,634,680,641,649,650} };
@@ -14,20 +15,22 @@ private.CONTINENT_ZONE_IDS = {
 	[1550] = { zonefilter = true, npcfilter = true, id = 13, zones = {1409,1525,1533,1536,1543,1565,1961,1970} };
 	[1978] = { zonefilter = true, npcfilter = true, id = 14, zones = {2118,2022,2023,2024,2025,2085,2107,2133,2151,2199,2200,2239,2262} };
 	[2274] = { zonefilter = true, npcfilter = true, id = 15, zones = {2248,2215,2214,2255,2346,2369,2371,2472} };
-	[2537] = { zonefilter = true, npcfilter = true, id = 16, zones = {2393,2424,2395,2437,2405,2413,2512,2541}, current = { "all" } }; 
+	[2537] = { zonefilter = true, npcfilter = true, id = 16, zones = {2393,2424,2395,2437,2405,2413,2512,2541}, current = { "all" } };
 	[9999] = { zonefilter = true, npcfilter = true, zones = {276,378,627,629,672,734,702,695,747,739} };
-	[9998] = { zonefilter = true, npcfilter = true, zones = {407}, current = { "all" } }; 
+	[9998] = { zonefilter = true, npcfilter = true, zones = {407}, current = { "all" } };
 	[9997] = { zonefilter = true, npcfilter = true, zones = {11,16,184,219,229,237,243,251,274,279,280,301,302,306,310,317,318,476,601,616,677,703,706,710,713,731,733,749,751,761,845,897,903,974,1004,1010,1015,1038,1041,1490,1663,1666,1675,1669,1674,1677,1683,1692,2308,2303,2093,2095,2097,2387,2433,2449,2492,2500,2335,2501,2511,2522,2529,2565,2556,2574,2579,2580,2582,2588} };
 	[9996] = { zonefilter = true, npcfilter = true, zones = {366,508,764,850,909,2047,2166,2406} };
 	[9995] = { zonefilter = false, npcfilter = true, zones = {0} };
 	[9994] = { zonefilter = true, npcfilter = true, zones = {981,1022,1032,1033,1034,1035,1036,1037,1336,1337,1501,1502} };
 	[9993] = { zonefilter = true, npcfilter = true, zones = {2302,2310,2312,2249,2250,2251,2259,2269,2277,2301,2347,2348,2396,2420,2453,2502,2505,2506,2510,2504,2525,2528,2535,2545,2547,2585,2594,2633,2635,2647,2299,2575} };
 }
+
 private.SUBZONES_IDS = {
 	[672] = {719};
 	[276] = {725};
 	[627] = {628,629};
 }
+
 private.ZONES_WITHOUT_VIGNETTE = {
 	[77] = { 82 };
 	[10] = { 11 };
@@ -138,64 +141,66 @@ private.ZONES_WITHOUT_VIGNETTE = {
 	[2024] = { 1707 };
 	[2025] = { 1708 };
 }
+
 private.RESETABLE_KILLS_ZONE_IDS = {
-	[539] = { "all" }; 
-	[550] = { "all" }; 
-	[535] = { "all" }; 
-	[543] = { "all" }; 
-	[542] = { "all" }; 
-	[525] = { "all" }; 
-	[534] = { "all" }; 
-	[830] = { "all" }; 
-	[882] = { "all" }; 
-	[885] = { "all" }; 
-	[646] = { "all" }; 
-	[630] = { "all" }; 
-	[641] = { "all" }; 
-	[634] = { "all" }; 
-	[650] = { "all" }; 
-	[680] = { "all" }; 
-	[649] = { "all" }; 
+	[539] = { "all" };
+	[550] = { "all" };
+	[535] = { "all" };
+	[543] = { "all" };
+	[542] = { "all" };
+	[525] = { "all" };
+	[534] = { "all" };
+	[830] = { "all" };
+	[882] = { "all" };
+	[885] = { "all" };
+	[646] = { "all" };
+	[630] = { "all" };
+	[641] = { "all" };
+	[634] = { "all" };
+	[650] = { "all" };
+	[680] = { "all" };
+	[649] = { "all" };
 	[81] = { 962 };
-	[1462] = { "all" }; 
-	[1530] = { "all" }; 
-	[1527] = { "all" }; 
-	[1570] = { "all" }; 
-	[1571] = { "all" }; 
+	[1462] = { "all" };
+	[1530] = { "all" };
+	[1527] = { "all" };
+	[1570] = { "all" };
+	[1571] = { "all" };
 	[14] = { 1137 };
 	[62] = { 1176 };
-	[1533] = { "all" }; 
-	[1536] = { "all" }; 
-	[1565] = { "all" }; 
-	[1525] = { "all" }; 
-	[1543] = { "all" }; 
-	[1961] = { "all" }; 
-	[1970] = { "all" }; 
-	[2030] = { "all" }; 
-	[2022] = { "all" }; 
-	[2023] = { "all" }; 
-	[2024] = { "all" }; 
-	[2025] = { "all" }; 
-	[2118] = { "all" }; 
-	[2151] = { "all" }; 
-	[2133] = { "all" }; 
-	[2200] = { "all" }; 
-	[2248] = { "all" }; 
-	[2215] = { "all" }; 
-	[2214] = { "all" }; 
-	[2255] = { "all" }; 
-	[2213] = { "all" }; 
-	[2369] = { "all" }; 
-	[2346] = { "all" }; 
-	[2371] = { "all" }; 
-	[2472] = { "all" }; 
-	[2393] = { "all" }; 
-	[2432] = { "all" }; 
-	[2395] = { "all" }; 
-	[2437] = { "all" }; 
-	[2405] = { "all" }; 
-	[2413] = { "all" }; 
+	[1533] = { "all" };
+	[1536] = { "all" };
+	[1565] = { "all" };
+	[1525] = { "all" };
+	[1543] = { "all" };
+	[1961] = { "all" };
+	[1970] = { "all" };
+	[2030] = { "all" };
+	[2022] = { "all" };
+	[2023] = { "all" };
+	[2024] = { "all" };
+	[2025] = { "all" };
+	[2118] = { "all" };
+	[2151] = { "all" };
+	[2133] = { "all" };
+	[2200] = { "all" };
+	[2248] = { "all" };
+	[2215] = { "all" };
+	[2214] = { "all" };
+	[2255] = { "all" };
+	[2213] = { "all" };
+	[2369] = { "all" };
+	[2346] = { "all" };
+	[2371] = { "all" };
+	[2472] = { "all" };
+	[2393] = { "all" };
+	[2432] = { "all" };
+	[2395] = { "all" };
+	[2437] = { "all" };
+	[2405] = { "all" };
+	[2413] = { "all" };
 }
+
 private.PERMANENT_KILLS_ZONE_IDS = {
 	[525] = { "all" };
 	[539] = { "all" };
@@ -213,24 +218,27 @@ private.PERMANENT_KILLS_ZONE_IDS = {
 	[863] = { "all" };
 	[862] = { "all" };
 }
+
 private.MONSTER_EMOTE = {
-	["TR28"] = 153206; 
-	["TR35"] = 150342; 
-	["CC61"] = 154701; 
-	["CC73"] = 154739; 
-	["CC88"] = 152113; 
-	["JD41"] = 153200; 
-	["JD99"] = 153205; 
+	["TR28"] = 153206;
+	["TR35"] = 150342;
+	["CC61"] = 154701;
+	["CC73"] = 154739;
+	["CC88"] = 152113;
+	["JD41"] = 153200;
+	["JD99"] = 153205;
 	["As the earthen machinery turns, something begins to stir in the nearby lake."] = 220285;
 	["The shadow of a hungering beast moves over the city."] = 216046;
 	["La sombra de una bestia hambrienta se mueve sobre la ciudad."] = 216046;
 }
+
 private.MAP_RENOWN_IDS = {
 	[2413] = { factionID = 2704, containers = true, npcs = false };
 	[2576] = { factionID = 2704, containers = true, npcs = false };
 	[2594] = { factionID = 2792, containers = true, npcs = true };
 	[2647] = { factionID = 2836, containers = true, npcs = false };
 }
+
 private.SPELL_IDS_ENTITY = {
 	[1269521] = { id = 540505, isContainer = true, isNpc = false };
 	[1235378] = { id = 540505, isContainer = true, isNpc = false };

@@ -21,17 +21,44 @@ local function NormalizeSearchText(text)
     return trimmed
 end
 
+local SEARCH_BOX_HEIGHT = 20
+local SEARCH_BOX_LEFT_BLEED = 5
+local SEARCH_TEXT_INSET_LEFT = 22 - SEARCH_BOX_LEFT_BLEED
+local SEARCH_TEXT_INSET_RIGHT = 22
+
+function addon:CreateSearchBox(parent, name)
+    local box = CreateFrame("EditBox", name, parent, "SearchBoxNineSliceTemplate")
+    box:SetHeight(SEARCH_BOX_HEIGHT)
+    box:SetAutoFocus(false)
+
+    if box.Background then
+        box.Background:ClearAllPoints()
+        box.Background:SetPoint("TOPLEFT", box, "TOPLEFT", -SEARCH_BOX_LEFT_BLEED, 0)
+        box.Background:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", 0, 0)
+    end
+    if box.searchIcon then
+        box.searchIcon:ClearAllPoints()
+        box.searchIcon:SetPoint("LEFT", box, "LEFT", 4 - SEARCH_BOX_LEFT_BLEED, -1)
+    end
+    if box.Instructions then
+        box.Instructions:ClearAllPoints()
+        box.Instructions:SetPoint("TOPLEFT", box, "TOPLEFT", SEARCH_TEXT_INSET_LEFT, 0)
+        box.Instructions:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -SEARCH_TEXT_INSET_RIGHT, 0)
+        box.Instructions:SetWordWrap(false)
+    end
+    box:SetTextInsets(SEARCH_TEXT_INSET_LEFT, SEARCH_TEXT_INSET_RIGHT, 0, 0)
+
+    return box
+end
+
 function SearchBox:Create(parent)
     if self.frame then return self.frame end
 
-    local frame = CreateFrame("EditBox", "HousingCodexSearchBox", parent, "SearchBoxTemplate")
-    frame:SetHeight(22)
-    frame:SetAutoFocus(false)
+    local frame = addon:CreateSearchBox(parent, "HousingCodexSearchBox")
     self.frame = frame
 
     if frame.Instructions then
         frame.Instructions:SetText(addon.L["SEARCH_PLACEHOLDER"])
-        frame.Instructions:SetWordWrap(false)
     end
 
     frame:HookScript("OnTextChanged", function(editBox, userInput)
@@ -124,10 +151,6 @@ function SearchBox:ApplySearch(text, force)
     end)
 
     addon:FireEvent("SEARCH_TEXT_CHANGED", searchText)
-
-    if addon.Filters then
-        addon.Filters:SaveState()
-    end
 end
 
 function SearchBox:Clear()
@@ -155,4 +178,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
         addon:Debug("SearchBox: Re-applying visible search after data load")
         SearchBox:ApplySearch(visibleText, true)
     end
-end)
+end)

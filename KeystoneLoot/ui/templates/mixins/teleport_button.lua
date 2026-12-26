@@ -1,4 +1,5 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLootTeleportButtonMixin = {};
 
 function KeystoneLootTeleportButtonMixin:OnLoad()
@@ -8,7 +9,6 @@ end
 
 function KeystoneLootTeleportButtonMixin:Init(dungeon, texture)
     local teleportSpellId = dungeon.teleportSpellId;
-
     if (type(teleportSpellId) == "function") then
         teleportSpellId = teleportSpellId();
     end
@@ -17,18 +17,17 @@ function KeystoneLootTeleportButtonMixin:Init(dungeon, texture)
         self.Icon:SetTexture(texture);
         self.Cooldown:Hide();
         self:Disable();
-
         return;
     end
 
     self.teleportSpellId = teleportSpellId;
+
     local spellInfo = C_Spell.GetSpellInfo(teleportSpellId);
     self.Icon:SetTexture(spellInfo and spellInfo.iconID or 134400);
     self:UpdateCooldown();
 
     if (InCombatLockdown()) then
         self:RegisterEvent("PLAYER_REGEN_ENABLED");
-
         return;
     end
 
@@ -38,12 +37,12 @@ function KeystoneLootTeleportButtonMixin:Init(dungeon, texture)
 end
 
 function KeystoneLootTeleportButtonMixin:OnEnter()
-
     if (not self:IsEnabled()) then
         return;
     end
 
     local teleportSpellId = self.teleportSpellId;
+
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
     GameTooltip:SetSpellByID(teleportSpellId);
 
@@ -60,7 +59,6 @@ function KeystoneLootTeleportButtonMixin:OnEnter()
 end
 
 function KeystoneLootTeleportButtonMixin:OnLeave()
-
     if (not self:IsEnabled()) then
         return;
     end
@@ -70,7 +68,6 @@ function KeystoneLootTeleportButtonMixin:OnLeave()
 end
 
 function KeystoneLootTeleportButtonMixin:PreClick(button, isDown)
-
     if (not self:IsEnabled()) then
         return;
     end
@@ -89,12 +86,12 @@ function KeystoneLootTeleportButtonMixin:OnEvent()
 end
 
 function KeystoneLootTeleportButtonMixin:UpdateCooldown()
-
     if (not self:IsEnabled()) then
         return;
     end
 
     local teleportSpellId = self.teleportSpellId;
+
     local isTeleportKnown = C_SpellBook.IsSpellInSpellBook(teleportSpellId);
     self.Error:SetShown(not isTeleportKnown);
     self.Icon:SetDesaturated(not isTeleportKnown);

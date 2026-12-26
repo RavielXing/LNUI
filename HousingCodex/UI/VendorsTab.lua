@@ -27,14 +27,13 @@ local VENDOR_TOOLBAR_FILTER_GAP = 16
 
 addon.VendorsTab = {}
 local VendorsTab = addon.VendorsTab
-local VALID_FILTERS = { all = true, incomplete = true, complete = true }
-
 Mixin(VendorsTab, addon.TabBaseMixin)
 VendorsTab.tabName = "VendorsTab"
 
 local function GetVendorsDB()
     return addon.db and addon.db.browser and addon.db.browser.vendors
 end
+VendorsTab.GetDB = GetVendorsDB
 
 VendorsTab.frame = nil
 VendorsTab.toolbar = nil
@@ -63,6 +62,7 @@ VendorsTab.onUserWaypointUpdated = nil
 VendorsTab.toolbarLayout = nil
 VendorsTab.filterContainer = nil
 VendorsTab.currentZoneOnly = false
+VendorsTab.timewalkingFilter = nil
 VendorsTab.currentZoneCheckbox = nil
 VendorsTab.playerZoneRootMapID = nil
 
@@ -105,22 +105,11 @@ function VendorsTab:Show()
 
     local saved = GetVendorsDB()
     if saved then
-
         self.selectedExpansionKey = saved.selectedExpansionKey
         self:SetCompletionFilter(saved.completionFilter or "all", skipRefresh)
     end
 
     self:UpdateEmptyStates()
-end
-
-function VendorsTab:Hide()
-    if self.frame then
-        self.frame:Hide()
-    end
-end
-
-function VendorsTab:IsShown()
-    return self.frame and self.frame:IsShown()
 end
 
 function VendorsTab:CreateToolbar(parent)
@@ -144,10 +133,11 @@ function VendorsTab:CreateToolbar(parent)
     end
     dropdown:SetupMenu(function(_, rootDescription)
         self:SetupCurrencyFilterMenu(rootDescription)
+        self:SetupTimewalkingFilterMenu(rootDescription)
     end)
     xOffset = xOffset + dropdown:GetWidth() + 8
 
-    local check = CreateFrame("CheckButton", nil, self.filterContainer, "UICheckButtonTemplate")
+    local check = addon:CreateCheckbox(self.filterContainer)
     check:SetPoint("LEFT", self.filterContainer, "LEFT", xOffset, 0)
     check:SetSize(22, 22)
     check.Text:SetFontObject(addon:GetFontObject("GameFontNormalSmall"))
@@ -263,7 +253,6 @@ local function BuildCurrencyFilterData(owner, includeOptions)
             end
         end
     end
-
     addon:RequestItemCostKeyNames(seen)
 
     if options then
@@ -273,9 +262,9 @@ local function BuildCurrencyFilterData(owner, includeOptions)
                 label = owner:GetCurrencyLabel(currencyKey),
             }
         end
-        table.sort(options, function(a, b)
-            return strlower(a.label) < strlower(b.label)
-        end)
+        addon:SortByName(options,
+            function(option) return option.label end,
+            function(option) return option.key end)
     end
     return seen, options, next(seen) ~= nil
 end
@@ -429,6 +418,31 @@ function VendorsTab:SetupCurrencyFilterMenu(rootDescription)
     end
 end
 
+function VendorsTab:SetTimewalkingFilter(value, skipRefresh)
+    self.timewalkingFilter = value
+    if not skipRefresh then
+        self:RefreshDisplay()
+    end
+end
+
+function VendorsTab:SetupTimewalkingFilterMenu(rootDescription)
+    local L = addon.L
+    local submenu = rootDescription:CreateButton(L["VENDORS_FILTER_TIMEWALKING"])
+    local function IsSelected(value)
+        return self.timewalkingFilter == value
+    end
+    local function Select(value)
+        self:SetTimewalkingFilter(value)
+        return MenuResponse.Refresh
+    end
+    submenu:CreateRadio(L["VENDORS_FILTER_ALL_VENDORS"], IsSelected, Select, nil)
+    submenu:CreateRadio(L["VENDORS_FILTER_ALL_TIMEWALKING"], IsSelected, Select, "all")
+    submenu:CreateSpacer()
+    for _, expansion in ipairs(addon.TimewalkingWeek:GetVendorExpansions()) do
+        submenu:CreateRadio(L["EXPANSION_" .. expansion], IsSelected, Select, expansion)
+    end
+end
+
 function VendorsTab:UpdateToolbarLayout(toolbarWidth)
     if not toolbarWidth then return end
 
@@ -491,29 +505,13 @@ function VendorsTab:RefreshDisplay()
     if self.currentZoneOnly then
         self:UpdatePlayerZone()
     end
+    addon:RequestVendorNames()
     WithRebuildCaches(function()
         self:ReconcileCurrencyFilter()
         if not self:BuildExpansionDisplay() then
             self:BuildVendorDisplay()
         end
     end)
-end
-
-function VendorsTab:SetCompletionFilter(filterKey, skipRefresh)
-    if not VALID_FILTERS[filterKey] then filterKey = "all" end
-    for key, btn in pairs(self.filterButtons) do
-        btn:SetActive(key == filterKey)
-    end
-    local db = GetVendorsDB()
-    if db then db.completionFilter = filterKey end
-    if not skipRefresh then
-        self:RefreshDisplay()
-    end
-end
-
-function VendorsTab:GetCompletionFilter()
-    local db = GetVendorsDB()
-    return db and db.completionFilter or "all"
 end
 
 function VendorsTab:CreateExpansionPanel(parent)
@@ -631,13 +629,11 @@ local function VendorDecorRowOnClick(row, button)
     })
 end
 
-local function VendorDecorRowOnEnter(row)
+local function ShowVendorDecorRowHover(row)
     local decorId = row.decorId
     if not (VendorsTab:IsSelectedVendor(row) and VendorsTab.selectedDecorId == decorId) then
         row.name:SetTextColor(1, 1, 1, 1)
     end
-    VendorsTab:SetHoverVendorDecor(row.npcId, row.zoneName, decorId)
-    addon:FireEvent("RECORD_SELECTED", decorId)
 
     local L = addon.L
     addon:AnchorTooltipToCursor(row)
@@ -660,7 +656,16 @@ local function VendorDecorRowOnEnter(row)
             string.format(L["RENOWN_REQUIRED"], row.requiredStandingText),
             color[1], color[2], color[3])
     end
+    if row.unmetFactionText then
+        GameTooltip:AddLine(row.unmetFactionText, 0.8, 0.4, 0.2)
+    end
     GameTooltip:Show()
+end
+
+local function VendorDecorRowOnEnter(row)
+    VendorsTab:SetHoverVendorDecor(row.npcId, row.zoneName, row.decorId)
+    addon:FireEvent("RECORD_SELECTED", row.decorId)
+    ShowVendorDecorRowHover(row)
 end
 
 local function VendorDecorRowOnLeave(row)
@@ -808,7 +813,6 @@ local function FitVendorName(frame)
 end
 
 function VendorsTab:SetupVendorButton(frame, elementData)
-
     if not frame.initialized then
         self:InitializeVendorFrame(frame)
         frame.initialized = true
@@ -837,12 +841,7 @@ function VendorsTab:InitializeVendorFrame(frame)
     border:Hide()
     frame.selectionBorder = border
 
-    local indicator = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
-    addon:SetFontSize(indicator, 14, "OUTLINE")
-    indicator:SetPoint("LEFT", 8, 0)
-    indicator:SetWidth(20)
-    indicator:SetJustifyH("LEFT")
-    frame.indicator = indicator
+    frame.indicator = addon:CreateExpandChevron(frame)
 
     local zoneLabel = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
     zoneLabel:SetPoint("LEFT", 28, 0)
@@ -943,29 +942,6 @@ function VendorsTab:ResetVendorFrame(frame)
     end
 end
 
-function VendorsTab:UpdateVendorSelectionVisual(frame, isSelected)
-    if not frame or frame.isZoneHeader then return end
-    if isSelected then
-        frame.selectionBorder:Show()
-        frame.bg:SetColorTexture(0.12, 0.12, 0.14, 1)
-    else
-        frame.selectionBorder:Hide()
-        frame.bg:SetColorTexture(unpack(COLORS.ROW_BG))
-    end
-end
-
-function VendorsTab:UpdateDecorSelectionVisual(row, isSelected, textBrightness)
-    if not row then return end
-    if row.selectionHighlight then
-        row.selectionHighlight:SetShown(isSelected)
-    end
-    if isSelected then
-        row.name:SetTextColor(unpack(COLORS.GOLD))
-    else
-        row.name:SetTextColor(textBrightness, textBrightness, textBrightness, 1)
-    end
-end
-
 function VendorsTab:HandleItemSelection(params)
     local deselect = not params.fromGroup and self:IsSelectedVendor(params)
         and self.selectedDecorId == params.decorId
@@ -985,12 +961,7 @@ function VendorsTab:HandleItemSelection(params)
         self.selectedVendorZoneName = params.zoneName
         self.selectedDecorId = params.decorId
     end
-    self:RefreshNestedSelection(self.vendorScrollBox, self.IsSelectedVendor, self.UpdateVendorSelectionVisual)
-    addon:FireEvent("RECORD_SELECTED", self.selectedDecorId)
-end
-
-function VendorsTab:RestoreSelectionOnLeave()
-    if self.selectionPreviewSuppressed then return end
+    self:RefreshNestedSelection(self.vendorScrollBox, self.IsSelectedVendor, self.UpdateSourceSelectionVisual)
     addon:FireEvent("RECORD_SELECTED", self.selectedDecorId)
 end
 
@@ -1008,9 +979,7 @@ function VendorsTab:SetupZoneHeader(frame, elementData)
     addon:ResetBackgroundTexture(frame.bg)
     frame.bg:SetColorTexture(unpack(COLORS.PANEL_NORMAL_ALT))
 
-    frame.indicator:SetText(isEffectivelyExpanded and "-" or "+")
-    frame.indicator:SetTextColor(1, 1, 1, 1)
-    frame.indicator:SetPoint("LEFT", 8, 0)
+    addon:SetExpandChevron(frame.indicator, isEffectivelyExpanded)
     frame.indicator:Show()
 
     local localizedZoneName = addon:GetLocalizedZoneName(elementData.zoneName)
@@ -1045,27 +1014,9 @@ function VendorsTab:SetupZoneHeader(frame, elementData)
 end
 
 local function SortDecorIdsByName(decorIds)
-    local sortNames = {}
-
-    local function GetDecorSortName(decorId)
-        local cached = sortNames[decorId]
-        if cached then return cached end
-
-        local record = addon:ResolveRecord(decorId)
-        local name = addon:ResolveDecorName(decorId, record)
-        cached = addon:NormalizeSearchText(tostring(name or decorId))
-        sortNames[decorId] = cached
-        return cached
-    end
-
-    table.sort(decorIds, function(a, b)
-        local nameA = GetDecorSortName(a)
-        local nameB = GetDecorSortName(b)
-        if nameA == nameB then
-            return tostring(a) < tostring(b)
-        end
-        return nameA < nameB
-    end)
+    addon:SortByName(decorIds,
+        function(decorId) return addon:ResolveDecorName(decorId, addon:ResolveRecord(decorId)) end,
+        function(decorId) return decorId end)
 end
 
 local function CopyDecorIdList(decorIds)
@@ -1182,7 +1133,7 @@ function VendorsTab:SetupVendorRow(frame, elementData)
     frame:SetScript("OnLeave", VendorRowOnLeave)
 
     local isVendorSelected = self:IsSelectedVendor(elementData)
-    self:UpdateVendorSelectionVisual(frame, isVendorSelected)
+    self:UpdateSourceSelectionVisual(frame, isVendorSelected)
 end
 
 function VendorsTab:SetupDecorRows(frame, decorIds, searchText)
@@ -1262,8 +1213,10 @@ function VendorsTab:SetupDecorRows(frame, decorIds, searchText)
 
         local textBrightness = row.isCollected and 0.4 or 0.7
         row.textBrightness = textBrightness
-        local displayName = addon:ResolveDecorName(decorId, record)
+        local displayName = addon:HighlightSearchMatch(addon:ResolveDecorName(decorId, record), searchText)
         local renownSource = addon:GetVendorDecorRenownSource(frame.npcId, decorId)
+        row.unmetFactionText = renownSource and not row.isCollected
+            and addon:GetUnmetFactionSideText(renownSource.factionSide) or nil
         if renownSource and renownSource.requiredStanding then
             local faction = renownSource.faction
             row.requiredStandingText = addon:LocalizeRequiredStanding(
@@ -1271,12 +1224,12 @@ function VendorsTab:SetupDecorRows(frame, decorIds, searchText)
             row.requirementMet = row.isCollected or addon:HasMetItemStandingRequirement(
                 faction.factionID,
                 renownSource.requiredStanding,
-                renownSource.requiredRankLevel)
+                renownSource.requiredRankLevel,
+                renownSource.factionSide)
             local color = row.requirementMet and "|cFF66AA66" or "|cFFCC6630"
             displayName = displayName .. "  " .. color .. row.requiredStandingText .. "|r"
         end
         row.searchMatchIndicator:SetShown(not not VendorDecorNameMatchesSearch(decorId, searchText))
-
         row.name:SetText(displayName)
         addon:SetFontSize(row.name, 13, "")
 
@@ -1332,7 +1285,6 @@ local function PrintVendorTrackingMessage(messageKey, npcId, rowZoneName)
 end
 
 function VendorsTab:GetVendorTrackPoint(npcId, preferredZoneName)
-
     local locData = addon:GetNPCLocationForZone(npcId, preferredZoneName)
 
     if not locData or not addon.IsValidMapId(locData.uiMapId) or not addon.HasValidCoordinates(locData) then
@@ -1491,7 +1443,7 @@ function VendorsTab:ToggleVendorDecorTracking(npcId, decorId, zoneName)
     PrintVendorTrackingMessage("VENDORS_TRACKING_STARTED", npcId, zoneName)
 end
 
-function VendorsTab:SetWaypoint(npcId, npcName, zoneName)
+function VendorsTab:SetWaypoint(npcId, npcName, zoneName, keepMapClosed)
     local L = addon.L
     npcName = addon:GetLocalizedNPCName(npcId, npcName)
     local point, locData, errorKey = self:GetVendorTrackPoint(npcId, zoneName)
@@ -1506,7 +1458,7 @@ function VendorsTab:SetWaypoint(npcId, npcName, zoneName)
 
     addon:Print(string.format(L["VENDOR_WAYPOINT_SET"], npcName or L["VENDOR_FALLBACK_NAME"]))
 
-    if not InCombatLockdown() then
+    if not keepMapClosed and not InCombatLockdown() then
         if OpenWorldMap then OpenWorldMap(locData.uiMapId) end
     end
 end
@@ -1518,10 +1470,14 @@ function VendorsTab:IsZoneExpanded(expansionKey, zoneName)
     return db.expandedZones[key] == true
 end
 
-function VendorsTab:RebuildKeepingScroll()
+function VendorsTab:RebuildKeepingScroll(withExpansions)
     local scrollBox = self.vendorScrollBox
     local scrollOffset = scrollBox and scrollBox:GetDerivedScrollOffset() or 0
-    self:BuildVendorDisplay()
+    if withExpansions then
+        self:RefreshDisplay()
+    else
+        self:BuildVendorDisplay()
+    end
     if scrollOffset > 0 then
         scrollBox:ScrollToOffset(scrollOffset, ScrollBoxConstants.NoScrollInterpolation)
     end
@@ -1552,16 +1508,21 @@ local function GetVendorNavigationTarget(npcId)
     return zoneCache.zoneName, zoneCache.expansionKey
 end
 
-function VendorsTab:NavigateToVendor(npcId)
-    local zoneName, expansionKey = GetVendorNavigationTarget(npcId)
-    if not zoneName then return end
-
+function VendorsTab:ResetFiltersForNavigation(filter)
     if self.searchBox then
         self.searchBox:SetText("")
     end
     self:ClearCurrentZoneFilter()
     self:ClearCurrencyFilter(true)
-    self:SetCompletionFilter("all", true)
+    self:SetTimewalkingFilter(nil, true)
+    self:SetCompletionFilter(filter or "all", true)
+end
+
+function VendorsTab:NavigateToVendor(npcId)
+    local zoneName, expansionKey = GetVendorNavigationTarget(npcId)
+    if not zoneName then return end
+
+    self:ResetFiltersForNavigation()
 
     local firstDecorId
     WithRebuildCaches(function()
@@ -1612,14 +1573,17 @@ function VendorsTab:OpenToVendor(npcId)
     end
 end
 
-function VendorsTab:NavigateFromProgress(expansionKey, filter)
-    if self.searchBox then
-        self.searchBox:SetText("")
-    end
+function VendorsTab:OpenTimewalkingWeek(expansion)
+    self.navigatingToVendor = true
+    xpcall(function() addon.Tabs:SelectTab("VENDORS") end, CallErrorHandler)
+    self.navigatingToVendor = nil
+    if not self.frame then return end
+    self:ResetFiltersForNavigation()
+    self:SetTimewalkingFilter(expansion)
+end
 
-    self:ClearCurrentZoneFilter()
-    self:ClearCurrencyFilter(true)
-    self:SetCompletionFilter(filter or "all", true)
+function VendorsTab:NavigateFromProgress(expansionKey, filter)
+    self:ResetFiltersForNavigation(filter)
     self:BuildExpansionDisplay()
     if not expansionKey then
         local expansions = addon:GetSortedVendorExpansions()
@@ -1667,21 +1631,22 @@ local function VendorZoneMatchesPlayerZone(zoneName)
 end
 
 local function CurrencyKeyMatchesSearch(currencyKey, searchText)
-
     local itemID, itemName = addon:ResolveItemCostKey(currencyKey)
     if itemID then
         return itemName ~= nil and addon:NormalizeSearchText(itemName):find(searchText, 1, true) ~= nil
     end
 
-    local rawCurrency = currencyKey == VENDOR_CURRENCY_GOLD_KEY and addon.L["CURRENCY_GOLD"] or currencyKey
+    if currencyKey == VENDOR_CURRENCY_GOLD_KEY then
+        return addon:LabelMatchesSearch("CURRENCY_GOLD", searchText)
+    end
 
-    if rawCurrency and addon:NormalizeSearchText(rawCurrency):find(searchText, 1, true) then
+    if addon:NormalizeSearchText(currencyKey):find(searchText, 1, true) then
         return true
     end
 
     local localizedCurrency = VendorsTab:GetCurrencyLabel(currencyKey)
     return localizedCurrency
-        and localizedCurrency ~= rawCurrency
+        and localizedCurrency ~= currencyKey
         and addon:NormalizeSearchText(localizedCurrency):find(searchText, 1, true) ~= nil
 end
 
@@ -1713,7 +1678,7 @@ local function VendorMatchesSearch(vendorData, decorIds, searchText, zoneName, e
         result = true
     elseif localizedZoneName ~= zoneName and addon:NormalizeSearchText(localizedZoneName):find(searchText, 1, true) then
         result = true
-    elseif addon:NormalizeSearchText(addon.L[expansionKey] or expansionKey):find(searchText, 1, true) then
+    elseif addon:LabelMatchesSearch(expansionKey, searchText) then
         result = true
     elseif addon:RenownVendorMatchesSearch(vendorData.npcId, searchText) then
         result = true
@@ -1779,6 +1744,11 @@ local function GetCurrencyFilteredDecorIds(vendorData)
 end
 
 local function GetVisibleVendorDecorIdsForRow(vendorData, filter, searchText, zoneName, expansionKey)
+    local week = VendorsTab.timewalkingFilter
+    if week then
+        local eventExpansion = addon.TimewalkingWeek:GetVendorExpansion(vendorData.npcId)
+        if not eventExpansion or (week ~= "all" and eventExpansion ~= week) then return nil end
+    end
     local filteredDecorIds = GetCurrencyFilteredDecorIds(vendorData)
     if #filteredDecorIds > 0
         and VendorPassesCompletionFilter(vendorData, filteredDecorIds, filter, zoneName, expansionKey)
@@ -1838,7 +1808,7 @@ function VendorsTab:BuildExpansionDisplay()
         end
     end
 
-    self:SetSearchGroups(searchText, elements, "expansionKey")
+    self:SetSearchGroups(searchText, elements, "expansionKey", self.timewalkingFilter ~= nil)
     self.expansionDataProvider:Flush()
     if #elements > 0 then
         self.expansionDataProvider:InsertTable(elements)
@@ -1856,16 +1826,22 @@ function VendorsTab:BuildExpansionDisplay()
     return false
 end
 
+local function SortVendorsByName(rows)
+    addon:SortByName(rows,
+        function(row) return row.displayName end,
+        function(row) return row.vendor.npcId end)
+end
+
 function VendorsTab:BuildVendorDisplay()
     if not self.vendorScrollBox or not self.vendorDataProvider then return end
+    addon:RequestVendorNames()
     addon:EnsurePlayerProfessionSkillLines()
 
     local elements = {}
     local filter = self:GetCompletionFilter()
     local searchText = self:GetActiveSearchText()
-    local searching = searchText ~= ""
     local zoneFilterActive = self.currentZoneOnly
-    local isForceExpanded = zoneFilterActive or searching or self:HasActiveCurrencyFilter(true)
+    local isForceExpanded = zoneFilterActive or self.searchGroups ~= nil or self:HasActiveCurrencyFilter(true)
     local expansionKeys = self.searchGroups or { self.selectedExpansionKey }
 
     for _, expansionKey in ipairs(expansionKeys) do
@@ -1873,12 +1849,13 @@ function VendorsTab:BuildVendorDisplay()
         for _, zoneName in ipairs(addon:GetSortedVendorZones(expansionKey)) do
             if not zoneFilterActive or VendorZoneMatchesPlayerZone(zoneName) then
                 local zoneVendors = {}
-                local zoneDecorLists = {}
                 for _, vendorData in ipairs(addon:GetVendorsForZone(expansionKey, zoneName)) do
                     local filteredDecorIds = GetVisibleVendorDecorIdsForRow(vendorData, filter, searchText, zoneName, expansionKey)
                     if filteredDecorIds then
-                        zoneVendors[#zoneVendors + 1] = vendorData
-                        zoneDecorLists[#zoneDecorLists + 1] = filteredDecorIds
+                        zoneVendors[#zoneVendors + 1] = {
+                            vendor = vendorData, decorIds = filteredDecorIds,
+                            displayName = addon:GetLocalizedNPCName(vendorData.npcId, vendorData.npcName),
+                        }
                     end
                 end
 
@@ -1888,12 +1865,15 @@ function VendorsTab:BuildVendorDisplay()
                         isForceExpanded = isForceExpanded, searchGroupKey = searchGroupKey,
                     })
                     if isForceExpanded or self:IsZoneExpanded(expansionKey, zoneName) then
-                        for index, vendor in ipairs(zoneVendors) do
-                            local filteredDecorIds = CopyDecorIdList(zoneDecorLists[index])
+                        SortVendorsByName(zoneVendors)
+                        for _, row in ipairs(zoneVendors) do
+                            local vendor = row.vendor
+                            local filteredDecorIds = CopyDecorIdList(row.decorIds)
                             SortDecorIdsByName(filteredDecorIds)
                             table.insert(elements, {
                                 npcId = vendor.npcId,
                                 npcName = vendor.npcName,
+                                displayName = row.displayName,
                                 decorIds = filteredDecorIds,
                                 zoneName = zoneName,
                                 expansionKey = expansionKey,
@@ -1931,7 +1911,8 @@ function VendorsTab:UpdateEmptyStates()
     local hasSelection = self.selectedExpansionKey ~= nil
     local hasResults = self.vendorDataProvider and self.vendorDataProvider:GetSize() > 0
     local searchText = self:GetActiveSearchText()
-    local hasActiveFilter = (searchText ~= "")
+    local grouped = searchText ~= "" or self.timewalkingFilter ~= nil
+    local hasActiveFilter = grouped
         or (self:GetCompletionFilter() ~= "all")
         or self.currentZoneOnly
         or self:HasActiveCurrencyFilter()
@@ -1945,7 +1926,7 @@ function VendorsTab:UpdateEmptyStates()
     if self.noExpansionState then self.noExpansionState:SetShown(hasVendors and not hasSelection and not hasActiveFilter) end
     if self.noResultsState then self.noResultsState:SetShown(hasVendors and not hasResults and (hasSelection or hasActiveFilter)) end
     if self.expansionScrollBox then self.expansionScrollBox:SetShown(hasVendors) end
-    local showResults = hasVendors and hasResults and (hasSelection or searchText ~= "")
+    local showResults = hasVendors and hasResults and (hasSelection or grouped)
     if self.vendorScrollBox then self.vendorScrollBox:SetShown(showResults) end
     if self.vendorScrollBar then self.vendorScrollBar:SetShown(showResults) end
 end
@@ -1981,6 +1962,32 @@ addon:RegisterInternalEvent(addon.Events.PLAYER_PROFESSIONS_CHANGED, function()
     end
 end)
 
+addon:RegisterInternalEvent(addon.Events.FACTION_STANDING_CHANGED, function(namesChanged)
+    if not (VendorsTab:IsShown() and VendorsTab.vendorScrollBox) then return end
+    if namesChanged and not VendorsTab.navigatingToVendor and VendorsTab:GetActiveSearchText() ~= "" then
+        VendorsTab:RefreshDisplay()
+        return
+    end
+    VendorsTab.vendorScrollBox:ForEachFrame(function(frame, elementData)
+        if elementData.isZoneHeader then return end
+        VendorsTab:SetupDecorRows(frame, elementData.decorIds, elementData.searchText)
+        for _, row in ipairs(frame.decorRows) do
+            if row:IsShown() and GameTooltip:IsOwned(row) then ShowVendorDecorRowHover(row) end
+        end
+    end)
+end)
+
+addon:RegisterInternalEvent(addon.Events.VENDOR_NAMES_LOADED, function()
+    if not (VendorsTab:IsShown() and VendorsTab.vendorScrollBox) or VendorsTab.navigatingToVendor then return end
+    if VendorsTab:GetActiveSearchText() ~= "" then
+        VendorsTab:RebuildKeepingScroll(true)
+    elseif VendorsTab.vendorDataProvider:FindElementDataByPredicate(function(row)
+        return row.npcId and addon:GetLocalizedNPCName(row.npcId, row.npcName) ~= row.displayName
+    end) then
+        VendorsTab:RebuildKeepingScroll()
+    end
+end)
+
 local itemCostNameRefreshPending = false
 addon:RegisterInternalEvent(addon.Events.ITEM_COST_NAME_LOADED, function()
     if itemCostNameRefreshPending then return end
@@ -2012,4 +2019,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("VendorsTab", "VENDORS", function(contentArea)
     VendorsTab:Create(contentArea)
-end)
+end)

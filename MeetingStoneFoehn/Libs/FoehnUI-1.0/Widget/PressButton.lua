@@ -1,12 +1,10 @@
 -- 通用按压按钮：银框按钮（暴雪UIMenuButtonStretchTemplate那张贴图）按下时外框不动，里面的脸、字、图标一起缩。
-
 -- 结构：
 --   外框：贴图外圈4个纹素（银线+内侧黑线），16块，钉在按钮四边，永远不动。
 --   脸：贴图里面那块（纹素4..76 × 4..22），9块，钉在一个看不见的脸框上；平时离按钮四边4，按下四边各再缩 inset。
 --       缩出来的那一圈不铺颜色，露出按钮后面的底（脸本身是半透明黑，露出来的圈比脸亮，四边都看得出来）。
 --   内容：一个子框 content，按钮的字、ARTWORK/OVERLAY层的图标都挂到它下面。按下时 content 锚在按钮中心、
 --       SetScale(scale)，里面所有东西围着按钮中心一起缩；松开 SetScale(1)、铺满按钮。
-
 -- 按下/松开时从不改业务的字和图标的锚点、尺寸、字号：只改 content 自己的缩放和脸框。
 -- 字和图标挂进 content 时（建按钮时一次；之后新建的在第一次按下前一刻），把“相对按钮”的锚点换成“相对 content”，
 -- 偏移原样；content 不缩放时和按钮一样大、同一个位置，所以换完画面一个像素都不变。
@@ -14,11 +12,11 @@
 -- 试一次；不行就退一步：字串留在按钮上，只把锚点换成相对内容框（位置跟着缩），字号按下时用SetTextScale缩、松开放回。
 -- 按钮的“按下文字偏移”（PushedTextOffset）设成0：暴雪按钮默认按下时把字往右下挪、松开挪回，
 -- 这个挪动是在锚点上加减的，和改锚点的做法叠在一起会越点越偏。
-
 -- 入口（只有这一套实现）：
 --   UI:CreatePressButton(parent[, name])   新建一个银框按钮（带UIMenuButtonStretchTemplate的字体和高亮）
 --   UI:GetClass('PressButton')             同上的类，业务类继承它
 --   UI:ApplyPressButton(button, ...)       把现成的按钮改成这样；...是另外也算“按下”的子按钮（下拉框右边的小三角）
+--   UI:SetPressButtonColor(button, r, g, b) 外框的银线染成这个颜色，不给颜色是原样的银色
 --   UI:GetPressContent(button)             内容框：自己新建的字/图标想直接挂在里面，可以用它当父框和锚点
 -- 用了这套的按钮，别再SetScript('OnMouseDown'/'OnMouseUp'/'OnSizeChanged')，要加逻辑用HookScript
 -- （OnSizeChanged上挂着“尺寸变了重排脸”）。
@@ -265,7 +263,7 @@ function UI:ApplyPressButton(button, ...)
         return button
     end
     local own = {}
-    local state = { button = button, own = own, face = {}, keepText = not CanReparentText() }
+    local state = { button = button, own = own, face = {}, frame = {}, keepText = not CanReparentText() }
     button.FoehnPress = state
 
     for _, key in ipairs(TEMPLATE_PIECES) do
@@ -279,7 +277,9 @@ function UI:ApplyPressButton(button, ...)
     for i = 1, 5 do
         for j = 1, 5 do
             if not (i >= 2 and i <= 4 and j >= 2 and j <= 4) then
-                Place(NewPiece(button, own, i, j, 0), button, X_EDGES[i], Y_EDGES[j], X_EDGES[i + 1], Y_EDGES[j + 1])
+                local piece = NewPiece(button, own, i, j, 0)
+                state.frame[#state.frame + 1] = piece
+                Place(piece, button, X_EDGES[i], Y_EDGES[j], X_EDGES[i + 1], Y_EDGES[j + 1])
             end
         end
     end
@@ -329,6 +329,12 @@ function UI:ApplyPressButton(button, ...)
         end
     end)
     return button
+end
+
+function UI:SetPressButtonColor(button, r, g, b)
+    for _, piece in ipairs(button.FoehnPress.frame) do
+        piece:SetVertexColor(r or 1, g or 1, b or 1)
+    end
 end
 
 function UI:GetPressContent(button)

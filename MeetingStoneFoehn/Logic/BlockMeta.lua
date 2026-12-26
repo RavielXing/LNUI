@@ -376,9 +376,9 @@ local function LogBlockResult(self, isNew, what, name)
         return
     end
     if isNew then
-        Log(format(L['已屏蔽%s：%s'], what, name))
+        Log(format(L['已屏蔽%s:%s'], what, name))
     else
-        Log(L['已在屏蔽名单中：'] .. name)
+        Log(L['已在屏蔽名单中:'] .. name)
     end
 end
 

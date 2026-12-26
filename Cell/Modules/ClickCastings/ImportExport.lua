@@ -44,7 +44,6 @@ local function CreateClickCastingImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.clickCastingsTab:GetFrameLevel() + 20)
 
         local popup = Cell.CreateConfirmPopup(Cell.frames.clickCastingsTab, 200, L["Overwrite Click-Casting"].."?", function(self)
@@ -62,7 +61,6 @@ local function CreateClickCastingImportExportFrame()
             if isImport then
                 imported = {}
                 local text = eb:GetText()
-
                 local version, class, data = string.match(text, "^!CELL:(%d+):CLICKCASTING:(.+)!(.+)$")
                 version = tonumber(version)
 
@@ -112,12 +110,10 @@ local function CreateClickCastingImportExportFrame()
         isImport = false
         exported = ""
         imported = {}
-
         Cell.frames.clickCastingsTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.clickCastingsTab:GetFrameLevel() + 50)
         Cell.frames.clickCastingsTab.mask:Show()
     end)

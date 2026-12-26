@@ -10,7 +10,7 @@ BuildEnv(...)
 
 MainPanel = Addon:NewModule(UI:GetClass('PanelNative'):New(UIParent), 'MainPanel', 'AceEvent-3.0')
 
--- 默认尺寸，也是右下角拉伸的下限（只能放大）。高597：浏览页列表正好14个整行（每行32加间距1），最底下不露半行。
+-- 默认尺寸，也是右下角拉伸的下限（只能放大）。高597：浏览页列表每行32、不留缝，大概看得到14行。
 -- 宽1042：浏览页列宽合计1034（见BrowsePanel的表头）。所有页签共用，改了要一起看管理活动、最近玩友、屏蔽名单三页的列宽。
 -- 拖大以后各页表格按同一比例放宽每一列（FoehnUI的Grid.lua），高度多出来的就多显示几行，不对齐整行。
 local DEFAULT_WIDTH, DEFAULT_HEIGHT = 1042, 597
@@ -72,8 +72,6 @@ function MainPanel:OnInitialize()
     eyeFlip:SetFlipBookRows(8)
     eyeFlip:SetFlipBookColumns(11)
     eyeFlip:SetFlipBookFrames(80)
-
-    self.eyeIcon = icon
 
     logoButton:SetHighlightTexture('Interface\\LFGFrame\\UI-LFG-Eye-Highlight')
     logoButton:SetPushedTexture('Interface\\LFGFrame\\UI-LFG-Eye-Pressed')

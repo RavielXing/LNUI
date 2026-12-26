@@ -29,4 +29,4 @@ function Coolinator.API.ImportString(importText, resultName)
   else
     error("Invalid Coolinator import")
   end
-end
+end

@@ -37,7 +37,6 @@ function Auctionator.SlashCmd.Handler(input)
   else
     local command = Auctionator.Utilities.SplitCommand(input);
     local handler = SLASH_COMMANDS[command[1]]
-
     if handler == nil then
       Auctionator.Utilities.Message("Unrecognized command '" .. command[1] .. "'")
       Auctionator.SlashCmd.Help()

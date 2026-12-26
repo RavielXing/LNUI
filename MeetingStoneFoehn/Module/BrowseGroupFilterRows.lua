@@ -118,8 +118,8 @@ local SCORE_BOX_HEIGHT = 60
 -- 第二行：勾选框22宽的缩进，两个60宽的数字框，中间“-”两边各空5（FilterBox.lua），“-”按8算。
 local SCORE_BOX_INPUT_WIDTH = 22 + 60 + 5 + 8 + 5 + 60
 
--- 填框时数字框会一路发OnValueChanged，FilterBox跟着按数字重算勾选、发OnChanged，
--- 不挡的话填到一半就把“有数就勾上”写回存档，存着的“关”会被冲成“开”。所以先挡住，最后再按存档设勾选。
+-- 填框时数字框会一路发OnValueChanged、FilterBox跟着发OnChanged；
+-- 不挡的话填到一半就把半截数字写回存档，存着的值会被冲掉。所以先挡住，最后再按存档设勾选。
 local function FillScoreBox(box, config)
     box.filling = true
     box.MinBox:SetText(config.scoreMin and tostring(config.scoreMin) or '')
@@ -138,18 +138,6 @@ local function AddScoreBox(self, extra, key, text)
     box.MinBox:SetValueStep(1)
     box.MaxBox:SetValueStep(1)
     FillScoreBox(box, GroupFilter.GetConfig(key))
-    -- FilterBox只要框里有非0数就自动勾（默认0-9999时，点一下框再失焦就勾了）。评分框只在值真变了才自动勾：
-    -- 程序填框、失焦没改数都不动；玩家改数/清空照旧。lastMin/lastMax记当前值。
-    local baseUpdateCheck = box.UpdateCheck
-    box.lastMin, box.lastMax = box.MinBox:GetNumber(), box.MaxBox:GetNumber()
-    function box:UpdateCheck()
-        local low, high = self.MinBox:GetNumber(), self.MaxBox:GetNumber()
-        if low == self.lastMin and high == self.lastMax then
-            return
-        end
-        self.lastMin, self.lastMax = low, high
-        baseUpdateCheck(self)
-    end
     box:SetCallback('OnChanged', function(b)
         if b.filling then
             return

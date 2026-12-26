@@ -38,28 +38,22 @@ if Cell.isForever then
 end
 
 function I.GetDefaultDebuffBlacklist()
-
     return debuffBlacklist
 end
 
 local bigDebuffs = {
     46392, -- 专注打击 - Focused Assault
-
     240443, -- 爆裂 - Burst
     209858, -- 死疽溃烂 - Necrotic Wound
     240559, -- 重伤 - Grievous Wound
     -- 226512, -- 鲜血脓液（血池）
-
     -- 396369, -- 闪电标记
     -- 396364, -- 狂风标记
-
     -- 373391, -- 梦魇
     -- 373429, -- 腐臭虫群
-
     -- 尤型拆卸者
     -- 366297, -- 解构
     -- 366288, -- 猛力砸击
-
     -- 焚化者阿寇拉斯
     -- 355732, -- 融化灵魂
     -- 355738, -- 灼热爆破
@@ -88,7 +82,6 @@ function I.GetDefaultBigDebuffs()
 end
 
 local summonDuration = {
-
     [377509] = 6, -- 梦境投影（pvp）- Dream Projection
 
     [322118] = 25, -- 青龙下凡 - Invoke Yu'lon, the Jade Serpent
@@ -114,7 +107,6 @@ function I.GetSummonDuration(spellName)
 end
 
 -- 永恆（WoW Forever）：1.x 的減傷／外部減傷資料
-
 -- fix from MiliUI: 下面 externals／defensives／offensives 三張表是正式服的法術；永恆是 1.x 的世界，
 -- 多數 ID 客戶端認不得（設定頁會列成一排「無效」），而 1.x 的法術每一階各有 spellID、光環容器只認 ID，
 -- 同一支法術要把每一階都列進去（別人身上的增益沒辦法從自己的法術書推出各階，只能手列）。
@@ -371,16 +363,14 @@ local function UpdateExternals(id, trackByName)
             builtInExternals[name] = true
         end
     end
-
     builtInExternals[id] = true
 end
 
 function I.UpdateExternals(t)
-
     wipe(builtInExternals)
     for class, spells in pairs(externals) do
         for id, v in pairs(spells) do
-            if not t["disabled"][id] then 
+            if not t["disabled"][id] then
                 if type(v) == "table" then
                     builtInExternals[id] = true
                     for subId, subTrackByName in pairs(v) do
@@ -395,7 +385,6 @@ function I.UpdateExternals(t)
 
     wipe(customExternals)
     for _, id in pairs(t["custom"]) do
-
         customExternals[id] = true
     end
 end
@@ -406,7 +395,6 @@ function I.IsExternalCooldown(name, id, source, target)
     if not F.IsValueNonSecret(name) or not F.IsValueNonSecret(id) then return end
     if name == bos then
         if source and target then
-
             return not UnitIsUnit(source, target)
         else
             return true
@@ -550,17 +538,14 @@ local function UpdateDefensives(id, trackByName)
             builtInDefensives[name] = true
         end
     end
-
     builtInDefensives[id] = true
 end
 
 function I.UpdateDefensives(t)
-
     wipe(builtInDefensives)
     for class, spells in pairs(defensives) do
         for id, v in pairs(spells) do
-            if not t["disabled"][id] then 
-
+            if not t["disabled"][id] then
                 if type(v) == "table" then
                     builtInDefensives[id] = true
                     for subId, subTrackByName in pairs(v) do
@@ -575,7 +560,6 @@ function I.UpdateDefensives(t)
 
     wipe(customDefensives)
     for _, id in pairs(t["custom"]) do
-
         customDefensives[id] = true
     end
 end
@@ -713,12 +697,10 @@ local function UpdateOffensives(id, trackByName)
             builtInOffensives[name] = true
         end
     end
-
     builtInOffensives[id] = true
 end
 
 function I.UpdateOffensives(t)
-
     if type(t) ~= "table" then t = {["disabled"] = {}, ["custom"] = {}} end
     t["disabled"] = t["disabled"] or {}
     t["custom"] = t["custom"] or {}
@@ -726,7 +708,7 @@ function I.UpdateOffensives(t)
     wipe(builtInOffensives)
     for class, spells in pairs(offensives) do
         for id, v in pairs(spells) do
-            if not t["disabled"][id] then 
+            if not t["disabled"][id] then
                 if type(v) == "table" then
                     builtInOffensives[id] = true
                     for subId, subTrackByName in pairs(v) do
@@ -780,7 +762,6 @@ function I.GetAllCooldownSpellIDs()
 end
 
 local tankActiveMitigations = {
-
     -- 77535, -- 鲜血护盾
     195181, -- 白骨之盾 - Bone Shield
 
@@ -816,7 +797,6 @@ end
 do
     local temp = {}
     for _, id in pairs(tankActiveMitigations) do
-
         temp[id] = true
     end
     tankActiveMitigations = temp
@@ -853,49 +833,33 @@ local function NotifyDispellable()
 end
 
 local dispelNodeIDs = {
-
         [102] = {["Curse"] = 82241, ["Poison"] = 82241},
-
         [103] = {["Curse"] = 82241, ["Poison"] = 82241},
-
         [104] = {["Curse"] = 82241, ["Poison"] = 82241},
-
         [105] = {["Curse"] = true, ["Magic"] = true, ["Poison"] = true},
 
         [1467] = {["Curse"] = 93294, ["Disease"] = 93294, ["Poison"] = {93306, 93294}, ["Bleed"] = 93294},
-
         [1468] = {["Curse"] = 93294, ["Disease"] = 93294, ["Magic"] = true, ["Poison"] = true, ["Bleed"] = 93294},
-
         [1473] = {["Curse"] = 93294, ["Disease"] = 93294, ["Poison"] = {93306, 93294}, ["Bleed"] = 93294},
 
         [62] = {["Curse"] = 62116},
-
         [63] = {["Curse"] = 62116},
-
         [64] = {["Curse"] = 62116},
 
         [268] = {["Disease"] = 101090, ["Poison"] = 101090},
-
         [269] = {["Disease"] = 101150, ["Poison"] = 101150},
-
         [270] = {["Disease"] = 101089, ["Magic"] = true, ["Poison"] = 101089},
 
         [65] = {["Disease"] = 81508, ["Magic"] = true, ["Poison"] = 81508, ["Bleed"] = 81616},
-
         [66] = {["Disease"] = 81507, ["Poison"] = 81507, ["Bleed"] = 81616},
-
         [70] = {["Disease"] = 81507, ["Poison"] = 81507, ["Bleed"] = 81616},
 
         [256] = {["Disease"] = 82705, ["Magic"] = true},
-
         [257] = {["Disease"] = 82705, ["Magic"] = true},
-
         [258] = {["Disease"] = 82704, ["Magic"] = 82699},
 
         [262] = {["Curse"] = 103608, ["Poison"] = 103599},
-
         [263] = {["Curse"] = 103608, ["Poison"] = 103599},
-
         [264] = {["Curse"] = 81073, ["Magic"] = true, ["Poison"] = 103599},
 
 }
@@ -944,7 +908,6 @@ if Cell.isForever then
                 end
             end
         end
-
         NotifyDispellable()
     end
 
@@ -971,9 +934,7 @@ elseif UnitClassBase("player") == "WARLOCK" then
             timer:Cancel()
         end
         timer = C_Timer.NewTimer(1, function()
-
             dispellable["Magic"] = IsSpellKnown(89808, true)
-
             NotifyDispellable()
         end)
 
@@ -983,14 +944,13 @@ else
     eventFrame:RegisterEvent("TRAIT_CONFIG_UPDATED")
 
     local function UpdateDispellable()
-
         wipe(dispellable)
         local activeConfigID = C_ClassTalents.GetActiveConfigID()
         if activeConfigID and dispelNodeIDs[Cell.vars.playerSpecID] then
             for dispelType, value in pairs(dispelNodeIDs[Cell.vars.playerSpecID]) do
                 if type(value) == "boolean" then
                     dispellable[dispelType] = value
-                elseif type(value) == "table" then 
+                elseif type(value) == "table" then
                     for _, v in pairs(value) do
                         local nodeInfo = C_Traits.GetNodeInfo(activeConfigID, v)
                         if nodeInfo and nodeInfo.activeRank ~= 0 then
@@ -1067,7 +1027,6 @@ function I.HasDrinkAura(unit)
 end
 
 local spells =  {
-
     8936, -- 愈合 - Regrowth
     774, -- 回春术 - Rejuvenation
     155777, -- 回春术（萌芽） - Rejuvenation (Germination)
@@ -1127,7 +1086,6 @@ local spells =  {
     287280, -- 圣光闪烁 - Glimmer of Light
     156322, -- 永恒之火 - Eternal Flame
     431381, -- 晨光 - Dawnlight
-
     388013, -- 阳春祝福 - Blessing of Spring
     388007, -- 仲夏祝福 - Blessing of Summer
     388010, -- 暮秋祝福 - Blessing of Autumn
@@ -1204,7 +1162,6 @@ end
 
 function I.NewHealersIndicator(indicatorName)
     return {
-
         ["name"] = "Healers",
         ["nameKey"] = "Healers",
         ["indicatorName"] = indicatorName,
@@ -1216,22 +1173,19 @@ function I.NewHealersIndicator(indicatorName)
         ["num"] = 5,
         ["numPerLine"] = 5,
         ["orientation"] = "right-to-left",
-        ["spacing"] = {1, 1}, 
+        ["spacing"] = {1, 1},
         ["font"] = {
-
             {"Cell ".._G.DEFAULT, 8, "Outline", false, "TOP", 0, 5, {1, 1, 1}},
-
             {"Cell ".._G.DEFAULT, 11, "Outline", false, "CENTER", 0, 0, {1, 1, 1}},
         },
         ["showStack"] = true,
-        ["showDuration"] = 60, 
+        ["showDuration"] = 60,
         ["showAnimation"] = true,
         -- 發光 section: off is timing "none", the type starts on a real one
         ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
         ["glowTiming"] = "none",
         ["auraType"] = "buff",
         ["castBy"] = "me",
-
         ["auras"] = F.Copy(spells),
     }
 end
@@ -1268,7 +1222,6 @@ function F.FirstRun()
 end
 
 local targetedSpells = {
-
     -- 格瑞姆巴托
     451971, -- 熔岩之拳
     451224, -- 暗影烈焰笼罩
@@ -1318,7 +1271,6 @@ local targetedSpells = {
     1235766, -- 致死打击
     1237071, -- 石拳
     322936, -- 粉碎砸击
-
     323057, -- 灵魂之箭
     321828, -- 拍手手
     322614, -- 心灵连接 - Mind Link
@@ -1327,10 +1279,8 @@ local targetedSpells = {
     -- 彼界 - De Other Side
     320132, -- 暗影之怒 - Shadowfury
     332234, -- 挥发精油 - Essential Oil
-
     334053, -- 净化冲击波 - Purifying Blast
     317963, -- 知识烦扰 - Burden of Knowledge
-
     319713, -- 巨兽奔袭 - Juggernaut Rush
     -- 伤逝剧场 - Theater of Pain
     324079, -- 收割之镰 - Reaping Scythe
@@ -1339,7 +1289,6 @@ local targetedSpells = {
     320644, -- 残酷连击
     323515, -- 仇恨打击
     1217138, -- 通灵箭
-
     -- 328429, -- 窒息勒压
     356924, -- 屠戮 - Carnage
     356666, -- 刺骨之寒 - Biting Cold
@@ -1673,11 +1622,10 @@ local builtInCrowdControls = {}
 local customCrowdControls = {}
 
 function I.UpdateCrowdControls(t)
-
     wipe(builtInCrowdControls)
     for class, spells in pairs(crowdControls) do
         for id, trackByName in pairs(spells) do
-            if not t["disabled"][id] then 
+            if not t["disabled"][id] then
                 if trackByName then
                     local name = F.GetSpellInfo(id)
                     if name then

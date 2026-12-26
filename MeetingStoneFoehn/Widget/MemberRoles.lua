@@ -343,7 +343,6 @@ local function CheckShowIcons(frame)
         if frame == LFGListFrame then
             isLFGList = true
             break
-
         elseif frame == nil then
             isLFGList = false
             break
@@ -355,7 +354,6 @@ local function CheckShowIcons(frame)
         if not Profile:GetShowClassIco() then
             return "orig"
         elseif IsAddOnLoaded("ElvUI_WindTools") and Profile:GetShowWindClassIco() then
-
             if not IsAddOnLoaded("PremadeGroupsFilter") and IsWindRoleIconEnabled() then
                 return "wind"
             else
@@ -425,7 +423,7 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
     end
 
 	local flagCheckShowSpecIcon = Profile:GetShowSpecIco()
-	local flagCheckShowSmRoleIcon = Profile:GetShowSmRoleIco()
+	local flagCheckShowSmRoleIcon = Profile:GetShowSmRoleIco()  
 
     local cachedRows, cachedActivity = FindCachedMemberRows(self)
     if not UpdateGroupRoles(self, cachedRows, cachedActivity) then

@@ -1,8 +1,6 @@
 local _, Cell = ...
 local L = Cell.L
-
 local F = Cell.funcs
-
 local I = Cell.iFuncs
 
 local orientation, speed
@@ -27,7 +25,6 @@ end
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(self, event, unit, castGUID, spellID)
-
     local debugging = Cell.vars.actionsDebugModeEnabled
         and (IsGroupToken(unit) or (F.IsValueNonSecret(spellID) and Cell.vars.actions[spellID] ~= nil))
 
@@ -48,7 +45,6 @@ eventFrame:SetScript("OnEvent", function(self, event, unit, castGUID, spellID)
     local action = Cell.vars.actions[spellID]
 
     if action then
-
         local handled = F.HandleUnitButton("unit", unit, Display, unpack(action))
         if debugging then
             DebugPrint(unit, "|cFF00FF00" .. tostring(spellID) .. "|r " .. (F.GetSpellInfo(spellID) or "?")
@@ -79,7 +75,6 @@ local function CreateAnimationGroup_TypeA()
     local mask = canvas:CreateMaskTexture()
     mask:SetTexture(Cell.vars.whiteTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(canvas)
-
     tex:AddMaskTexture(mask)
 
     local ag = f:CreateAnimationGroup()
@@ -168,7 +163,6 @@ local function CreateAnimationGroup_TypeB()
     local mask = canvas:CreateMaskTexture()
     mask:SetTexture(Cell.vars.whiteTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(canvas)
-
     tex:AddMaskTexture(mask)
 
     local ag = f:CreateAnimationGroup()
@@ -385,7 +379,6 @@ local function CreateAnimationGroup_TypeE()
     local mask = canvas:CreateMaskTexture()
     mask:SetTexture(Cell.vars.whiteTexture, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     mask:SetAllPoints(canvas)
-
     tex:AddMaskTexture(mask)
 
     local ag = f:CreateAnimationGroup()
@@ -574,7 +567,6 @@ local function Actions_SetSpeed(self, speed)
 end
 
 local function Actions_Display(self, animationType, color)
-
     if strfind(animationType, "^C") then
         local subType = strmatch(animationType, "%d")
         local canvas = animationPool.C:Acquire()

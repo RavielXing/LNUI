@@ -10,7 +10,7 @@
 ## Category-zhCN: 战斗界面
 ## Category-zhTW: 戰鬥介面
 ## Author: mitch0
-## Version: v6.3.7
+## Version: v6.3.8
 ## Notes: Configuration options for RangeDisplay
 ## OptionalDeps: AceGUI-3.0-SharedMediaWidgets
 ## LoadOnDemand: 1

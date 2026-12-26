@@ -1,20 +1,26 @@
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
+
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSGuideDB = private.ImportLib("RareScannerGuideDB")
+
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSProvider = private.ImportLib("RareScannerProvider")
+
 local RSGuidePOI = private.ImportLib("RareScannerGuidePOI")
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
+
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 local RSConstants = private.ImportLib("RareScannerConstants")
+
 RSEntityPinMixin = CreateFromMixins(RSPinMixin);
 
 function RSEntityPinMixin:OnLoad()
@@ -25,7 +31,7 @@ end
 function RSEntityPinMixin:OnAcquired(POI, dataProvider)
 	RSPinMixin.OnAcquired(self, POI, dataProvider)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 100)
-	self.Texture:SetTexture(POI.Texture)
+	RSIcons.SetTexture(self.Texture, POI)
 	local scale = RSConfigDB.GetIconsWorldMapScale()
 	self.Texture:SetScale(scale)
 	self.IconTexture:SetAtlas(POI.iconAtlas)
@@ -39,20 +45,17 @@ function RSEntityPinMixin:OnMouseEnter()
 end
 
 function RSEntityPinMixin:OnMouseLeave()
-
 	if (RSTooltip.HideTooltip(self.tooltip)) then
 		self.tooltip = nil
 	end
 end
 
 function RSEntityPinMixin:OnMouseDown(button)
-
 	if (not self.POI) then
 		return
 	end
-
+	
 	local entityID = self.POI.entityID
-
 	if (button == "LeftButton") then		
 		if (IsShiftKeyDown() and IsAltKeyDown()) then
 			if (self.POI.isNpc) then
@@ -61,7 +64,6 @@ function RSEntityPinMixin:OnMouseDown(button)
 				else
 					RSConfigDB.SetNpcFiltered(entityID)
 				end
-
 				self:Hide();
 			elseif (self.POI.isContainer) then
 				if (RSConfigDB.GetDefaultContainerFilter() == RSConstants.ENTITY_FILTER_ALERTS) then
@@ -69,7 +71,6 @@ function RSEntityPinMixin:OnMouseDown(button)
 				else
 					RSConfigDB.SetContainerFiltered(entityID)
 				end
-
 				self:Hide();
 			elseif (self.POI.isEvent) then
 				if (RSConfigDB.GetDefaultEventFilter() == RSConstants.ENTITY_FILTER_ALERTS) then
@@ -77,22 +78,18 @@ function RSEntityPinMixin:OnMouseDown(button)
 				else
 					RSConfigDB.SetEventFiltered(entityID)
 				end
-
 				self:Hide();
 			end
-
 			RSProvider.RefreshAllDataProviders()
 			RSMinimap.RefreshEntityState(entityID)
 		elseif (not IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown()) then
 			local overlayInfo = RSGeneralDB.GetOverlayActive(entityID)
-
 			if (overlayInfo) then
 				for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 					if (pin:GetEntityID() == entityID) then
 						self:GetMap():RemovePin(pin)
 					end
 				end
-
 				RSGeneralDB.RemoveOverlayActive(entityID)
 				RSMinimap.RemoveOverlay(entityID)
 			else
@@ -104,10 +101,8 @@ function RSEntityPinMixin:OnMouseDown(button)
 			RSWaypoints.AddWorldMapWaypoint(self.POI.mapID, self.POI.x, self.POI.y, self.POI.name)
 		elseif (not IsShiftKeyDown() and not IsAltKeyDown() and not IsControlKeyDown()) then
 			local guideEntityID = RSGeneralDB.GetGuideActive()
-
 			if (guideEntityID) then
 				self:GetMap():RemoveAllPinsByTemplate("RSGuideTemplate");
-
 				if (guideEntityID ~= entityID) then
 					self:ShowGuide(self.POI.mapID)
 				else
@@ -117,7 +112,7 @@ function RSEntityPinMixin:OnMouseDown(button)
 			else
 				self:ShowGuide(self.POI.mapID)
 			end
-
+			
 			if (RSTooltip.HideTooltip(self.tooltip)) then
 				self.tooltip = nil
 			end
@@ -127,7 +122,6 @@ end
 
 function RSEntityPinMixin:ShowOverlay()
 	local overlay = nil
-
 	if (self.POI.isNpc) then
 		overlay = RSNpcDB.GetInternalNpcOverlay(self.POI.entityID, self.POI.mapID)
 	elseif (self.POI.isContainer) then
@@ -138,6 +132,7 @@ function RSEntityPinMixin:ShowOverlay()
 
 	if (overlay) then
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(self.POI.entityID);
+		
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(self.POI.entityID)
 
 		if (replacedEntityID) then
@@ -146,7 +141,7 @@ function RSEntityPinMixin:ShowOverlay()
 					self:GetMap():RemovePin(pin)
 				end
 			end
-
+			
 			RSMinimap.RemoveOverlay(replacedEntityID)
 		else
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
@@ -155,12 +150,9 @@ function RSEntityPinMixin:ShowOverlay()
 				end
 			end
 		end
-
-		for _, coordinates in ipairs (overlay) do
-			local x, y = strsplit("-", coordinates)
-			self:GetMap():AcquirePin("RSOverlayTemplate", RSUtils.FixCoord(x), RSUtils.FixCoord(y), r, g, b, self.groupPin and self.POI or self, self.groupPin);
-		end
-
+		
+		self:GetMap():AcquirePin("RSOverlayTemplate", overlay, r, g, b, self.groupPin and self.POI or self, self.groupPin);
+		
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(self.POI.entityID)
 		end
@@ -169,7 +161,6 @@ end
 
 function RSEntityPinMixin:ShowGuide(mapID)
 	local guide = nil
-
 	if (self.POI.isNpc) then
 		guide = RSGuideDB.GetNpcGuide(self.POI.entityID, mapID)
 	elseif (self.POI.isContainer) then
@@ -186,7 +177,6 @@ function RSEntityPinMixin:ShowGuide(mapID)
 				pin.ShowPingAnim:Play()
 			end
 		end
-
 		RSGeneralDB.SetGuideActive(self.POI.entityID)
 		RSMinimap.AddGuide(self.POI.entityID)
 	end
@@ -194,11 +184,10 @@ end
 
 function RSEntityPinMixin:OnReleased()
 	RSPinMixin.OnReleased(self)
-
+    
 	if (self.HighlightRingAnim:IsPlaying()) then
 		self.HighlightRingAnim:Stop()
 	end
-
 	self.HighlightRing:Hide()
 
     if (self.tooltip) then
@@ -208,7 +197,6 @@ function RSEntityPinMixin:OnReleased()
 end
 
 function RSEntityPinMixin:UpdateHighlight()
-
 	if (self:IsReputationHighlight()) then
 		if (not self.HighlightRingAnim:IsPlaying()) then
 			self.HighlightRing:Show()
@@ -218,16 +206,13 @@ function RSEntityPinMixin:UpdateHighlight()
 		if (self.HighlightRingAnim:IsPlaying()) then
 			self.HighlightRingAnim:Stop()
 		end
-
 		self.HighlightRing:Hide()
 	end
 end
 
 function RSEntityPinMixin:IsReputationHighlight()
-
 	if (RSConfigDB.IsHighlightingReputation()) then
 		local _, bountyFactionID = self.dataProvider:GetBountyInfo();
-
 		if (bountyFactionID and self.POI.factionID and RSUtils.Contains(self.POI.factionID, bountyFactionID)) then
 			return true;
 		end

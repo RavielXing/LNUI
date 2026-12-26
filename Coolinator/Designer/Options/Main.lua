@@ -96,7 +96,7 @@ local function GenerateKindOptions(parent, options)
       local wrapper = wrappersPool:Acquire()
       wrapper.button = tabsPool:Acquire()
       wrapper.button:SetText(entry.label)
-      wrapper.button:GetScript("OnShow")(wrapper.button) 
+      wrapper.button:GetScript("OnShow")(wrapper.button)
       wrapper.button:Show()
       wrapper:SetAllPoints()
       wrapper.children = {entry}
@@ -119,7 +119,7 @@ local function GenerateKindOptions(parent, options)
           local wrapper = wrappersPool:Acquire()
           wrapper.button = tabsPool:Acquire()
           wrapper.button:SetText(entry.label)
-          wrapper.button:GetScript("OnShow")(wrapper.button) 
+          wrapper.button:GetScript("OnShow")(wrapper.button)
           wrapper.button:Show()
           wrapper:SetAllPoints()
           wrapper.children = {entry}
@@ -143,7 +143,7 @@ local function GenerateKindOptions(parent, options)
             local wrapper = wrappersPool:Acquire()
             wrapper.button = tabsPool:Acquire()
             wrapper.button:SetText(entry.label)
-            wrapper.button:GetScript("OnShow")(wrapper.button) 
+            wrapper.button:GetScript("OnShow")(wrapper.button)
             wrapper.button:Show()
             wrapper:SetAllPoints()
             wrapper.children = {entry}
@@ -291,8 +291,10 @@ function addonTable.Designer.GenerateOptionsFromDetails(detailsList)
     frame:Hide()
   end)
 
+  local suspendUpdate = false
+
   addonTable.CallbackRegistry:RegisterCallback("Designer.Layout", function()
-    if frame:IsVisible() then
+    if frame:IsVisible() and not suspendUpdate then
       frame:Update()
     end
   end)
@@ -301,7 +303,10 @@ function addonTable.Designer.GenerateOptionsFromDetails(detailsList)
     if frame.details and frame.details.preset then
       addonTable.Core.SavePreset(frame.details.preset, frame.details.___origin or frame.details, true)
     end
+    suspendUpdate = true
     addonTable.CallbackRegistry:TriggerEvent("Designer.Layout")
+    suspendUpdate = false
+    frame:Update()
   end)
 
   frame:SetScript("OnHide", function()

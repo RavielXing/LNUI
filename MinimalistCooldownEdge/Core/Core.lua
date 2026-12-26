@@ -929,6 +929,7 @@ end
 
 local actionbarDefaults = CategoryDefaults(C.Categories.Actionbar, true, 18)
 actionbarDefaults.stanceButtonEnabled = C.Defaults.Actionbar.StanceButtonEnabled
+actionbarDefaults.petButtonEnabled = C.Defaults.Actionbar.PetButtonEnabled
 actionbarDefaults.hideChargeTimers = C.Defaults.Actionbar.HideChargeTimers
 actionbarDefaults.reverseSwipe = C.Defaults.Actionbar.ReverseSwipe
 actionbarDefaults.swipeAlpha = C.Defaults.Actionbar.SwipeAlpha
@@ -1068,6 +1069,9 @@ local function EnsureActionbarConfig(config)
 
     if config.stanceButtonEnabled == nil then
         config.stanceButtonEnabled = C.Defaults.Actionbar.StanceButtonEnabled
+    end
+    if config.petButtonEnabled == nil then
+        config.petButtonEnabled = C.Defaults.Actionbar.PetButtonEnabled
     end
     if config.hideChargeTimers == nil then
         config.hideChargeTimers = C.Defaults.Actionbar.HideChargeTimers

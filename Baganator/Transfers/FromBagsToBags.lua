@@ -1,5 +1,4 @@
 local addonTable = select(2, ...)
-
 local function CheckFromTo(bagChecks, source, target)
   return not bagChecks.checks[target.bagID] or bagChecks.checks[target.bagID](source)
 end
@@ -48,7 +47,6 @@ function addonTable.Transfers.FromBagsToBags(toMove, bagIDs, targets)
   targets = addonTable.Transfers.SortChecksFirst(bagChecks, targets)
 
   local locked, moved, infoPending = false, false, false
-
   for _, item in ipairs(toMove) do
     local stackLimit = C_Item.GetItemMaxStackSizeByID(item.itemID)
     if stackLimit == nil then

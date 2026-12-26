@@ -1,6 +1,8 @@
 local _, tpm = ...
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
+
 local GetItemNameByID, GetItemIconByID, sort, push = C_Item.GetItemNameByID, C_Item.GetItemIconByID, sort, table.insert
+
 tpm.SettingsBase = {
 	["Enabled"] = true,
 	["General:AutoClose"] = true,
@@ -13,6 +15,7 @@ tpm.SettingsBase = {
 	["Button:Texture:Zoom"] = 0,
 	["Flyout:Max_Per_Row"] = 5,
 }
+
 tpm.settings = {
 	scroll_box_views = {
 		items_in_possession_view = nil,
@@ -23,7 +26,6 @@ tpm.settings = {
 
 local function pack(...)
 	local num = select("#", ...)
-
 	return setmetatable({ ... }, {
 		__len = function()
 			return num
@@ -34,31 +36,26 @@ end
 local function merge(...)
 	local all_teleports = {}
 	local arg = pack(...)
-
 	for i = 1, #arg do
 		for k, v in pairs(arg[i]) do
 			if all_teleports[k] then
 				error("\n\n" .. L["AddonNamePrint"] .. "Duplicate key found\n\124cFF34B7EBKey:\124r " .. k .. "\n")
 			end
-
 			all_teleports[k] = v
 		end
 	end
-
 	return all_teleports
 end
 
 function tpm:SourceItemTeleportScrollBoxes(onSourceComplete)
 	local ContinuableContainer = ContinuableContainer:Create()
 	local items_in_possession, items_to_be_obtained = tpm.player.items_in_possession, tpm.player.items_to_be_obtained
-
 	for id, _ in pairs(tpm.ItemTeleports) do
 		local item = Item:CreateFromItemID(id)
 		ContinuableContainer:AddContinuable(item)
 	end
 
 	ContinuableContainer:ContinueOnLoad(function()
-
 		for id, _ in pairs(tpm.ItemTeleports) do
 			local items = (tpm:IsItemTeleportOwned(id) and items_in_possession) or items_to_be_obtained
 			push(items, {

@@ -36,7 +36,6 @@ function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:ApplySearch(tex
 end
 
 function BaganatorSingleViewBankViewCharacterTabsAsBagsViewMixin:AllocateBankBags(character)
-
   local newDetails = addonTable.SingleViews.GetCollapsingBagDetails(character, "characterBank", Syndicator.Constants.AllBankIndexes, #Syndicator.Constants.AllBankIndexes, 0)
   if self.bagDetailsForComparison.characterBank == nil or not tCompare(self.bagDetailsForComparison.characterBank, newDetails, 15) then
     self.bagDetailsForComparison.characterBank = CopyTable(newDetails)

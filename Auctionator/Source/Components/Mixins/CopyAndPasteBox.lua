@@ -1,7 +1,6 @@
 AuctionatorConfigurationCopyAndPasteMixin = {}
 
 function AuctionatorConfigurationCopyAndPasteMixin:OnLoad()
-
   if self.labelText ~= nil then
     self.Label:SetText(self.labelText)
   end

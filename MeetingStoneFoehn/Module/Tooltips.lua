@@ -217,7 +217,7 @@ local function AddRoleNameLines(tooltip, rows, role, showLeaver)
     if count == 0 then
         return
     end
-    tooltip:AddLine(format(L['%s（%d）：'], _G[role] or role, count))
+    tooltip:AddLine(format(L['%s（%d）:'], _G[role] or role, count))
     for i = 1, #rows do
         local m = rows[i]
         -- 受限环境里读不到的成员是false，跳过；跟聚合那条一样，没职业、没职责的不列。
@@ -281,7 +281,7 @@ local function AddRoleClassBlock(tooltip, role)
     for i = 1, #entries do
         count = count + entries[i].count
     end
-    tooltip:AddLine(format(L['%s（%d）：'], _G[role] or role, count))
+    tooltip:AddLine(format(L['%s（%d）:'], _G[role] or role, count))
     -- 按数组顺序画：同职业挨着，顺序跟成员表第一次出现一致（见文件头tooltipRoles的注释）。
     for i = 1, #entries do
         local entry = entries[i]
@@ -378,23 +378,23 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
         if FollowList.IsFollowed(activity:GetLeader()) then
             leaderText = leaderText .. ' ' .. FollowList.MARK
         end
-        tooltip:AddLine(format(LFG_LIST_TOOLTIP_LEADER, leaderText))
+        tooltip:AddLine(format(NarrowColon(LFG_LIST_TOOLTIP_LEADER), leaderText))
         local note = ListNote(activity:GetLeader())
         if note then
-            tooltip:AddLine(format(L['名单备注：%s'], note),
+            tooltip:AddLine(format(L['名单备注:%s'], note),
                 GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b, true)
         end
 
         local pvpRating = activity:GetLeaderPvpRating()
         if issecretvalue(pvpRating) then pvpRating = 0 end
         if pvpRating > 0 then
-            tooltip:AddLine(format(L['队长PvP 等级：|cffffffff%s|r'], pvpRating))
+            tooltip:AddLine(format(L['队长PvP 等级:|cffffffff%s|r'], pvpRating))
         end
 
         local score = activity:GetLeaderScore() or 0
         if activity:IsMythicPlusActivity() or score > 0 then
             local color = GetDungeonScoreRarityHex(score)
-            tooltip:AddLine(format(L['队长大秘评分：%s'], WrapTextInColorCode(score, color)))
+            tooltip:AddLine(format(L['队长大秘评分:%s'], WrapTextInColorCode(score, color)))
             local info = activity:GetLeaderScoreInfo()
             if info and info.mapScore and info.mapScore > 0 then
                 local color = GetSpecificDungeonOverallScoreRarityHex(info.mapScore)
@@ -411,26 +411,26 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     -- 分数要求排在装等前面，跟暴雪自己的搜索结果提示一样。
     local requiredScore = activity:GetMythicPlusRating() or 0
     if requiredScore > 0 then
-        tooltip:AddLine(format(GROUP_FINDER_MYTHIC_RATING_REQ_TOOLTIP, requiredScore))
+        tooltip:AddLine(format(NarrowColon(GROUP_FINDER_MYTHIC_RATING_REQ_TOOLTIP), requiredScore))
     end
     if activity:GetItemLevel() > 0 then
-        tooltip:AddLine(format(LFG_LIST_TOOLTIP_ILVL, activity:GetItemLevel()))
+        tooltip:AddLine(format(NarrowColon(LFG_LIST_TOOLTIP_ILVL), activity:GetItemLevel()))
     end
     if activity:IsUseHonorLevel() and activity:GetHonorLevel() > 0 then
-        tooltip:AddLine(format(LFG_LIST_TOOLTIP_HONOR_LEVEL, activity:GetHonorLevel()))
+        tooltip:AddLine(format(NarrowColon(LFG_LIST_TOOLTIP_HONOR_LEVEL), activity:GetHonorLevel()))
     end
     if activity:GetVoiceChat() then
-        tooltip:AddLine(format(L['语音聊天：|cffffffff%s|r'], activity:GetVoiceChat()), nil, nil, nil, true)
+        tooltip:AddLine(format(L['语音聊天:|cffffffff%s|r'], activity:GetVoiceChat()), nil, nil, nil, true)
     end
     if activity:GetAge() > 0 then
-        tooltip:AddLine(string.format(LFG_LIST_TOOLTIP_AGE, SecondsToTime(activity:GetAge(), false, false, 1, false)))
+        tooltip:AddLine(string.format(NarrowColon(LFG_LIST_TOOLTIP_AGE), SecondsToTime(activity:GetAge(), false, false, 1, false)))
     end
 
     -- 成员数挪到基本信息里，只报总数：职责分段各自带人数，这条不再拆“坦克/治疗/输出”。
     -- 团本那种一人一行的显示也用它，省得同一个数出现两次。数字用白色，跟上面的“需要物品等级”一样。
     local numMembers = activity:GetNumMembers()
     if numMembers and numMembers > 0 then
-        tooltip:AddLine(format(L['成员：%s'], '|cffffffff' .. numMembers .. '|r'))
+        tooltip:AddLine(format(L['成员:%s'], '|cffffffff' .. numMembers .. '|r'))
     end
 
     -- 显示名字只认分类：地下城（2）、团本（3）各读自己的开关，别的分类两个都开着也不出名字。
@@ -528,7 +528,7 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
 
     if activity:IsAnyFriend() and activity:GetNumMembers() ~= 0 then
         tooltip:AddSepatator()
-        tooltip:AddLine(LFG_LIST_TOOLTIP_FRIENDS_IN_GROUP)
+        tooltip:AddLine(NarrowColon(LFG_LIST_TOOLTIP_FRIENDS_IN_GROUP))
         -- 暴雪的LFGListSearchEntryUtil_GetFriendList不判空就取#bNetFriends，而GetSearchResultFriends可能什么都不返回，
         -- 我们的IsAnyFriend又会因自己的好友缓存置真，所以先判类型再调，不然LFGList.lua报错。队长是好友的情况下面补。
         local bNetFriends, charFriends, guildMates = C_LFGList.GetSearchResultFriends(activity:GetID())
@@ -549,14 +549,14 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     local laonongText = GetLaonongFanNames(activity)
     if laonongText then
         tooltip:AddSepatator()
-        tooltip:AddLine(L['|TInterface/AddOns/!!!163UI!!!/Textures/UI2-icon.blp:20:20:0:0|t |cff19CCF9老农粉丝：|r'] .. laonongText,
+        tooltip:AddLine(L['|TInterface/AddOns/!!!163UI!!!/Textures/UI2-icon.blp:20:20:0:0|t |cff19CCF9老农粉丝:|r'] .. laonongText,
             1, 0.82, 0, true)
     end
 
     local completedEncounters = C_LFGList.GetSearchResultEncounterInfo(activity:GetID())
     if completedEncounters and #completedEncounters > 0 then
         tooltip:AddSepatator()
-        tooltip:AddLine(LFG_LIST_BOSSES_DEFEATED)
+        tooltip:AddLine(NarrowColon(LFG_LIST_BOSSES_DEFEATED))
         for i = 1, #completedEncounters do
             tooltip:AddLine(completedEncounters[i], RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
         end
@@ -572,7 +572,7 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     if showLeaver and HasLeaver(rows) then
         tooltip:AddSepatator()
         local names = LeaverNamesText(rows)
-        tooltip:AddLine(names and format(L['逃兵：%s'], names) or MYTHIC_PLUS_DESERTER_GROUP_WARNING,
+        tooltip:AddLine(names and format(L['逃兵:%s'], names) or MYTHIC_PLUS_DESERTER_GROUP_WARNING,
             RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b, true)
     end
 
@@ -620,19 +620,19 @@ function MainPanel:OpenApplicantTooltip(applicant)
     if followed then
         local line = FollowList.MARK
         if listNote then
-            line = line .. ' ' .. format(L['名单备注：%s'], listNote)
+            line = line .. ' ' .. format(L['名单备注:%s'], listNote)
         end
         GameTooltip:AddLine(line, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
     elseif IsBlockedName(name) then
         local line = L['在你的屏蔽名单里']
         if listNote then
-            line = line .. ' ' .. format(L['名单备注：%s'], listNote)
+            line = line .. ' ' .. format(L['名单备注:%s'], listNote)
         end
         GameTooltip:AddLine(line, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b)
     end
-    GameTooltip:AddLine(string.format(LFG_LIST_ITEM_LEVEL_CURRENT, itemLevel), 1, 1, 1)
+    GameTooltip:AddLine(string.format(NarrowColon(LFG_LIST_ITEM_LEVEL_CURRENT), itemLevel), 1, 1, 1)
     if useHonorLevel then
-        GameTooltip:AddLine(string.format(LFG_LIST_HONOR_LEVEL_CURRENT_PVP, applicant:GetHonorLevel()), 1, 1, 1)
+        GameTooltip:AddLine(string.format(NarrowColon(LFG_LIST_HONOR_LEVEL_CURRENT_PVP), applicant:GetHonorLevel()), 1, 1, 1)
     end
     -- 逃跑者：暴雪申请人提示框在装等/荣誉等级后面加这一行（MYTHIC_PLUS_DESERTER，带图标）。只在挂的是地下城时标。
     if applicant:IsLeaverShown() then
@@ -646,7 +646,7 @@ function MainPanel:OpenApplicantTooltip(applicant)
     local score = applicant:GetDungeonScore() or 0
     if applicant:IsMythicPlusActivity() or score > 0 then
         local color = GetDungeonScoreRarityHex(score)
-        GameTooltip:AddLine(format(L['大秘评分：%s'], WrapTextInColorCode(score, color)))
+        GameTooltip:AddLine(format(L['大秘评分:%s'], WrapTextInColorCode(score, color)))
         -- 本副本那份（GetApplicantDungeonScoreForListing）构造时原样存的，受限时整张表或里面的数会是secret：
         -- 跟申请人列表分数列一样逐个挡，secret的按没有算（mapScore 0、没限时、0层）。
         local info = applicant:GetBestDungeonScore()

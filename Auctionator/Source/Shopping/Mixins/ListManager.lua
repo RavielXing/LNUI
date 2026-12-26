@@ -10,20 +10,25 @@ function AuctionatorShoppingListManagerMixin:Init(getData, setData)
   end
 
   Auctionator.EventBus:RegisterSource(self, "shopping list manager")
+
   self:Prune()
   self:Sort()
 end
 
 function AuctionatorShoppingListManagerMixin:Create(listName, isTemporary)
   isTemporary = isTemporary or false
+
   assert(type(listName) == "string")
   assert(type(isTemporary) == "boolean")
+
   table.insert(self.getData(), {
     name = listName,
     items = {},
     isTemporary = isTemporary,
   })
+
   self:Sort()
+
   self:FireMetaChangeEvent(listName)
 end
 
@@ -52,11 +57,11 @@ function AuctionatorShoppingListManagerMixin:Prune()
   end
 
   self.setData(lists)
+
   self:FireMetaChangeEvent()
 end
 
 function AuctionatorShoppingListManagerMixin:GetIndexForName(listName)
-
   for index, list in ipairs(self.getData()) do
     if list.name == listName then
       return index
@@ -84,7 +89,9 @@ end
 function AuctionatorShoppingListManagerMixin:Delete(listName)
   local listIndex = self:GetIndexForName(listName)
   assert(listIndex ~= nil, "List doesn't exist")
+
   table.remove(self.getData(), listIndex)
+
   self:FireMetaChangeEvent(listName)
 end
 

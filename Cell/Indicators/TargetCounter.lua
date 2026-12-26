@@ -1,8 +1,6 @@
 local _, Cell = ...
 local L = Cell.L
-
 local F = Cell.funcs
-
 local I = Cell.iFuncs
 
 local UnitGUID = UnitGUID
@@ -11,13 +9,12 @@ local UnitIsOtherPlayersPet = UnitIsOtherPlayersPet
 local UnitThreatSituation = UnitThreatSituation
 local UnitAffectingCombat = UnitAffectingCombat
 local UnitExists = UnitExists
+local UnitName = UnitName
 
 local nameplates = {
-
 }
 
 local counts = {
-
 }
 
 local eventFrame = CreateFrame("Frame")
@@ -30,8 +27,25 @@ function eventFrame:NAME_PLATE_UNIT_REMOVED(unit)
 end
 
 function eventFrame:NAME_PLATE_UNIT_ADDED(unit)
-    if not unit or not UnitCanAttack(unit, "player") or UnitIsOtherPlayersPet(unit) then return end
+    if not unit then return end
     nameplates[unit] = true
+end
+
+local function IsEnemy(unit)
+    local canAttack = UnitCanAttack(unit, "player")
+    if not F.IsValueNonSecret(canAttack) or not canAttack then return false end
+    local othersPet = UnitIsOtherPlayersPet(unit)
+    if not F.IsValueNonSecret(othersPet) or othersPet then return false end
+    return true
+end
+
+local function NameTarget(nameplate)
+    local name, server = UnitName(nameplate.."target")
+    if not name or not F.IsValueNonSecret(name) or not F.IsValueNonSecret(server) then return end
+    if server and server ~= "" then name = name.."-"..server end
+    local unit = Cell.vars.names[name]
+    local guid = unit and UnitGUID(unit)
+    if F.IsValueNonSecret(guid) then return guid end
 end
 
 local NAMEPLATE_TOKENS = {}
@@ -46,13 +60,11 @@ local function ScanNameplates()
 end
 
 local tanking = {
-
 }
 
 local function CollectTanking()
     wipe(tanking)
     for guid, unit in pairs(Cell.vars.guids) do
-
         local status = UnitThreatSituation(unit)
         if F.IsValueNonSecret(status) and status and status >= 2 then
             tanking[guid] = unit
@@ -87,23 +99,27 @@ local function StartTicker()
 
         local tankingCollected
         for unit in pairs(nameplates) do
-            local target = UnitGUID(unit.."target")
+            local target
+            if IsEnemy(unit) then
+                target = UnitGUID(unit.."target")
 
-            if not F.IsValueNonSecret(target) then
+                if not F.IsValueNonSecret(target) then
+                    target = NameTarget(unit)
 
-                local inCombat = UnitAffectingCombat(unit)
-                if F.IsValueNonSecret(inCombat) and not inCombat then
-                    target = nil
-                else
-                    if not tankingCollected then
-                        CollectTanking()
-                        tankingCollected = true
+                    if not target then
+                        local inCombat = UnitAffectingCombat(unit)
+                        if not F.IsValueNonSecret(inCombat) or inCombat then
+                            if not tankingCollected then
+                                CollectTanking()
+                                tankingCollected = true
+                            end
+                            target = ThreatTarget(unit)
+                        end
                     end
-                    target = ThreatTarget(unit)
                 end
             end
 
-            if target and Cell.vars.guids[target] then
+            if target then
                 counts[target] = (counts[target] or 0) + 1
             end
         end
@@ -119,7 +135,6 @@ end
 
 local counterEnabled, zoneFilters = false, {}
 function eventFrame:PLAYER_ENTERING_WORLD()
-
     wipe(nameplates)
     wipe(counts)
     F.IterateAllUnitButtons(function(b)
@@ -174,7 +189,6 @@ function I.CreateTargetCounter(parent)
 
     local text = targetCounter:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
     targetCounter.text = text
-
     text:SetPoint("CENTER", 1, 0)
 
     function targetCounter:SetFont(font, size, outline, shadow)
@@ -225,7 +239,6 @@ function I.CreateTargetCounter(parent)
     end
 
     function targetCounter:SetCount(n)
-
         if n == targetCounter.count and targetCounter:IsShown() == (n ~= 0) then return end
         targetCounter.count = n
         if n == 0 then

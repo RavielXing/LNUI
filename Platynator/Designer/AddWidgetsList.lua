@@ -529,7 +529,7 @@ addonTable.Designer.DesignWidgets = {
       scale = 0.98,
       layer = 2,
       anchor = {"TOPLEFT", -140, 50},
-      displayTypes = {"percentage"}, 
+      displayTypes = {"percentage"},
       maxWidth = 0,
       color = GetColor("FFFFFF"),
       align = "CENTER",
@@ -737,7 +737,7 @@ addonTable.Designer.DesignWidgets = {
       scale = 1,
       layer = 2,
       anchor = {"TOPLEFT", -140, 50},
-      displayTypes = {"percentage"}, 
+      displayTypes = {"percentage"},
       color = GetColor("FFFFFF"),
       maxWidth = 0,
       align = "CENTER",
@@ -892,4 +892,4 @@ addonTable.Designer.DesignWidgets = {
       kind = "stack",
     },
   },
-}
+}

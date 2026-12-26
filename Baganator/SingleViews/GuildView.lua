@@ -125,7 +125,6 @@ function BaganatorSingleViewGuildViewMixin:OnEvent(eventName, ...)
       end
       GuildBankFrame:SetParent(hiddenFrame)
       self.lastGuild = Syndicator.API.GetCurrentGuild()
-
       if self.lastGuild == nil then
         addonTable.Dialogs.ShowAcknowledge(ERR_GUILD_PLAYER_NOT_IN_GUILD)
         CloseGuildBankFrame()
@@ -164,7 +163,6 @@ function BaganatorSingleViewGuildViewMixin:OnEvent(eventName, ...)
 end
 
 function BaganatorSingleViewGuildViewMixin:OnShow()
-
   self.LogsFrame:SetParent(UIParent)
   self.TabTextFrame:SetParent(UIParent)
 end
@@ -293,11 +291,8 @@ function BaganatorSingleViewGuildViewMixin:UpdateTabs(guildData)
     tabScaleFactor = 40
   end
   local tabScale = math.min(1, addonTable.Config.Get(addonTable.Config.Options.BAG_ICON_SIZE) / tabScaleFactor)
-
   if
-
     ((not self.isLive and not self.purchaseTabAdded) or (self.isLive and (self.purchaseTabAdded or not IsGuildLeader() or GetNumGuildBankTabs() >= MAX_BUY_GUILDBANK_TABS))) and
-
     self.lastTabData and guildData and tCompare(guildData.bank, self.lastTabData, 2) then
     for _, tab in ipairs(self.Tabs) do
       tab:SetScale(tabScale)
@@ -444,7 +439,6 @@ function BaganatorSingleViewGuildViewMixin:SetCurrentTab(index)
   self:HighlightCurrentTab()
 
   if self.isLive then
-
     SetCurrentGuildBankTab(math.max(1, self.currentTab))
     QueryGuildBankTab(math.max(1, self.currentTab))
     if GuildBankPopupFrame:IsShown() then
@@ -820,7 +814,6 @@ end
 
 function BaganatorGuildLogsTemplateMixin:ApplyMoney()
   self.showing = PopupMode.Money
-
   local numTransactions = GetNumGuildBankMoneyTransactions();
   local msg = ""
   for i=numTransactions, 1, -1 do

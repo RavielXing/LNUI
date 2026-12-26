@@ -308,4 +308,4 @@ function addonTable.Designer.UpdateRegions(regionWidgets, widgets)
     w:SetShown(shouldShowRegions)
     table.insert(widgets, w)
   end
-end
+end

@@ -1,16 +1,16 @@
 local AddonName, KeystoneLoot = ...;
+
 local DB = KeystoneLoot.DB;
+
 KeystoneLootItemLevelDropdownMixin = {};
 
 function KeystoneLootItemLevelDropdownMixin:Init()
     self:SetSelectionText(function(selections)
-
         if (#selections == 0) then
             return STAT_AVERAGE_ITEM_LEVEL;
         end
 
         local data = selections[1].data;
-
         if (not data or not data.label) then
             return STAT_AVERAGE_ITEM_LEVEL;
         end
@@ -20,8 +20,8 @@ function KeystoneLootItemLevelDropdownMixin:Init()
 
     self:SetupMenu(function(dropdown, rootDescription)
         rootDescription:SetTag("MENU_KEYSTONELOOT_ITEMLEVEL_DROPDOWN");
-        local selectedTab = DB:Get("ui.selectedTab");
 
+        local selectedTab = DB:Get("ui.selectedTab");
         if (selectedTab == "dungeons") then
             self:BuildTrackMenu(rootDescription, "dungeon", "track");
         else

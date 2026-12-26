@@ -68,7 +68,6 @@ function addonTable.ItemViewCommon.LockItemsManagerMixin:OnLoad()
 
     if not self.startupCooldown and self.seenInventoryChanged then
       self.startupCooldown = true
-
       C_Timer.After(3, function()
         self.firstStart = false
       end)
@@ -138,7 +137,6 @@ end
 
 function addonTable.ItemViewCommon.LockItemsManagerMixin:OnGamepadButtonDown(button)
   if button == addonTable.Gamepad.ButtonMapping["A"] then
-
     local f = SmartNavigation:GetCurrentButton()
     if f.BGRisLive and f.SetItemButtonTexture then
       self:ToggleLock(f)

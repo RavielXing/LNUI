@@ -14,13 +14,14 @@
 ## Notes-ruRU: Ищите декор для дома, рассматривайте его в 3D и узнавайте, где его получить.
 ## Notes-zhCN: 查找住宅装饰，查看 3D 预览并了解获取方式。
 ## Author: Daev
-## Version: 3.9.1
+## Version: 4.1.1
 ## SavedVariables: HousingCodexDB
 ## AddonCompartmentFunc: HousingCodex_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: HousingCodex_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: HousingCodex_OnAddonCompartmentLeave
 ## OptionalDeps: Blizzard_POIButton, TomTom
 ## X-Curse-Project-ID: 1444752
+
 
 # Core modules (load order matters)
 Core\Init.lua
@@ -34,7 +35,7 @@ Core\Fonts.lua
 Core\Localization.lua
 Locales\enUS.lua
 Locales\zhCN.lua
-Locales\zhTW.lua
+Locales\GameStrings.lua
 
 # Data layer
 Core\Data.lua
@@ -59,6 +60,7 @@ Core\RenownIndex.lua
 Core\CraftingData.lua
 Core\CraftingIndex.lua
 Core\ProgressIndex.lua
+Core\LimitedEvents.lua
 Core\WhatsNewData.lua
 Core\TreasureHuntData.lua
 Core\Waypoints.lua
@@ -81,6 +83,7 @@ UI\AchievementsTab.lua
 UI\VendorsTab.lua
 UI\VendorMapPins.xml
 UI\VendorMapPins.lua
+UI\DecorHoverPreview.lua
 UI\WorldMapButton.xml
 UI\WorldMapButton.lua
 UI\ZoneOverlay.lua

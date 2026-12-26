@@ -1,5 +1,4 @@
 local addonName, T = ...;
-
 if not T._FatalError then
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
@@ -7,7 +6,6 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     OnAccept = function()
         return false;
     end,
-
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -16,21 +14,21 @@ StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     };
 T._FatalError = function (TheError) T._StaticPopupDialogsWasShown = true; StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError); end
 end
-
 if not T._LoadedFiles or not T._LoadedFiles["Decursive.xml"] or not T._LoadedFiles["Decursive.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Decursive.xml or Decursive.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
-
     return;
 end
-
 T._LoadedFiles["Dcr_lists.lua"] = false;
+
 local D = T.Dcr;
+
 local L = D.L;
 local LC = D.LC;
 local DC = T._C;
 local _;
 local _G = _G;
+
 local pairs             = _G.pairs;
 local ipairs            = _G.ipairs;
 local type              = _G.type;
@@ -39,6 +37,7 @@ local UnitGUID          = _G.UnitGUID;
 local table             = _G.table;
 local str_format        = _G.string.format;
 local t_insert          = _G.table.insert;
+
 local UnitClass         = _G.UnitClass;
 local UnitExists        = _G.UnitExists;
 local UnitIsPlayer      = _G.UnitIsPlayer;
@@ -56,7 +55,6 @@ end
 function D:ListFrameScrollFrameTemplate_OnMouseWheel(frame, value)
     local scrollBar = _G[frame:GetName().."ScrollBar"];
     local min, max = scrollBar:GetMinMaxValues();
-
     if ( value > 0 ) then
         if (IsShiftKeyDown() ) then
             scrollBar:SetValue(min);
@@ -90,15 +88,13 @@ function D.PrioSkipListFrame_OnUpdate(frame)
         end
 
         local i;
-
         for i = 1, 10 do
             local id = ""..i;
-
             if (i < 10) then
                 id = "0"..i;
             end
-
             local btn = _G[baseName.."Index"..id];
+
             btn:SetID( i + frame.ScrollFrame.offset);
             D:PrioSkipListEntry_Update(btn);
 
@@ -108,15 +104,15 @@ function D.PrioSkipListFrame_OnUpdate(frame)
                 btn:Hide();
             end
         end
-
         frame.ScrollUpdateFunc(_G[baseName.."ScrollFrame"], true);
     end
+
 end
 
 function D.PrioSkipListEntryTemplate_OnClick(listFrame, entryBFrame, button)
+
     local list;
     local UnitNum;
-
     if listFrame.Priority then
         list = D.profile.PriorityList;
         UnitNum = #D.profile.PriorityList;
@@ -126,7 +122,6 @@ function D.PrioSkipListEntryTemplate_OnClick(listFrame, entryBFrame, button)
     end
 
     local id = entryBFrame:GetID();
-
     if (id) then
         if (IsControlKeyDown()) then
             if (listFrame.Priority) then
@@ -136,8 +131,10 @@ function D.PrioSkipListEntryTemplate_OnClick(listFrame, entryBFrame, button)
             end
         elseif (UnitNum > 1) then
             local previousUnit_ID, previousUnit, nextUnit_ID, nextUnit, currentUnit;
+
             previousUnit_ID  = id - 1;
             nextUnit_ID      = id + 1;
+
             previousUnit = list[previousUnit_ID];
             nextUnit     = list[nextUnit_ID    ];
             currentUnit  = list[id];
@@ -145,6 +142,7 @@ function D.PrioSkipListEntryTemplate_OnClick(listFrame, entryBFrame, button)
             if (button=="RightButton" and IsShiftKeyDown()) then
                 table.remove(list, id);
                 table.insert(list, UnitNum, currentUnit);
+
             elseif (button=="LeftButton" and IsShiftKeyDown()) then
                 table.remove(list, id);
                 table.insert(list, 1, currentUnit);
@@ -157,24 +155,22 @@ function D.PrioSkipListEntryTemplate_OnClick(listFrame, entryBFrame, button)
                 list[nextUnit_ID]       = list[id];
                 list[id]                = nextUnit;
             elseif (button=="MiddleButton") then
-            end
 
+            end
             listFrame.UpdateYourself = true;
         end
-
         D.Status.PrioChanged       = true;
         D:GroupChanged ("PrioSkipListEntryTemplate_OnClick");
     else
             D:Debug("No ID");
     end
+
 end
 
 function D:PrioSkipListEntry_Update(Entry)
         local id = Entry:GetID();
-
         if (id) then
             local name, classname, GUIDorNum;
-
             if (Entry:GetParent().Priority) then
                 GUIDorNum = D.profile.PriorityList[id];
                 classname = GUIDorNum ~= "player" and D.profile.PriorityListClass[GUIDorNum] or DC.MyClass;
@@ -195,7 +191,6 @@ function D:PrioSkipListEntry_Update(Entry)
                         name = str_format("[ %s ]", _G[({"HEALER", "TANK", "DAMAGER"})[-GUIDorNum]] or GUIDorNum);
                     end
                 end
-
                 if (not DC.HexClassColor[classname]) then
                     D:Debug("no DC.HexClassColor for ", classname)
                 end
@@ -222,8 +217,8 @@ function D.PrioSkipList_ScrollFrame_Update (ScrollFrame)
     local maxentry;
     local UpdateListOnceDone = true;
     local DirectCall = false;
-    D:Debug("ScrollFrame is a %s", type(ScrollFrame));
 
+    D:Debug("ScrollFrame is a %s", type(ScrollFrame));
     if (not ScrollFrame) then
     else
         DirectCall = true;
@@ -231,7 +226,6 @@ function D.PrioSkipList_ScrollFrame_Update (ScrollFrame)
 
     if (not ScrollFrame.UpdateYourself) then
         ScrollFrame.UpdateYourself = true;
-
         return;
     end
 
@@ -247,13 +241,11 @@ function D.PrioSkipList_ScrollFrame_Update (ScrollFrame)
         ScrollFrame.UpdateYourself = false;
         ScrollFrame:GetParent().UpdateYourself = true;
     end
-
     D:Debug("PrioSkipList_ScrollFrame_Update executed for %s", ScrollFrame:GetName());
 end
 
 function D:AddTargetToPriorityList()
     D:Debug( "Adding the target to the priority list");
-
     return D:AddElementToPriorityList("target", true);
 end
 
@@ -270,6 +262,7 @@ local function AddElementToList(element, checkIfExist, list, listGUIDtoName, lis
     if not checkIfExist or UnitExists(element) then
         if type(element) == "number" or UnitIsPlayer(element) then
             D:Debug("adding %s", element);
+
             local isNotPlayerCase = element ~= "player";
             local GUIDorNum;
 
@@ -277,7 +270,6 @@ local function AddElementToList(element, checkIfExist, list, listGUIDtoName, lis
                 GUIDorNum = element;
             else
                 GUIDorNum = isNotPlayerCase and UnitGUID(element) or element;
-
                 if not GUIDorNum or not canaccessvalue(GUIDorNum) then
                     return false;
                 end
@@ -317,21 +309,26 @@ end
 function D:AddElementToPriorityList(element, check)
 
     if AddElementToList(element, check, D.profile.PriorityList, D.profile.PrioGUIDtoNAME, D.profile.PriorityListClass) then
+
         DecursivePriorityListFrame.UpdateYourself = true;
         D.Status.PrioChanged                      = true;
+
         D:GroupChanged("AddElementToPriorityList");
         D:Debug("Unit %s added to the prio list", element);
-
         return true;
     else
         return false;
     end
+
 end
 
 function D:RemoveIDFromPriorityList(id)
+
     D.profile.PriorityListClass[ D.profile.PriorityList[id] ] = nil;
     D.profile.PrioGUIDtoNAME[ D.profile.PriorityList[id]] = nil;
+
     table.remove( D.profile.PriorityList, id );
+
     D.Status.PrioChanged       = true;
     D:GroupChanged ("RemoveIDFromPriorityList");
     DecursivePriorityListFrame.UpdateYourself = true;
@@ -341,6 +338,7 @@ function D:ClearPriorityList()
     D.profile.PriorityList = {};
     D.profile.PriorityListClass = {};
     D.profile.PrioGUIDtoNAME = {};
+
     D.Status.PrioChanged       = true;
     D:GroupChanged ("ClearPriorityList");
     DecursivePriorityListFrame.UpdateYourself = true;
@@ -348,28 +346,33 @@ end
 
 function D:AddTargetToSkipList()
     D:Debug( "Adding the target to the Skip list");
-
     return D:AddElementToSkipList("target");
 end
 
 function D:AddElementToSkipList(element, check)
 
     if AddElementToList(element, check, D.profile.SkipList, D.profile.SkipGUIDtoNAME, D.profile.SkipListClass) then
+
         DecursiveSkipListFrame.UpdateYourself = true;
         D.Status.PrioChanged                  = true;
-        D:GroupChanged ("AddElementToSkipList");
-        D:Debug("Unit %s added to the skip list", element);
 
+        D:GroupChanged ("AddElementToSkipList");
+
+        D:Debug("Unit %s added to the skip list", element);
         return true;
     else
         return false;
     end
+
 end
 
 function D:RemoveIDFromSkipList(id)
+
     D.profile.SkipListClass[ D.profile.SkipList[id] ] = nil;
     D.profile.SkipGUIDtoNAME[ D.profile.SkipList[id]] = nil;
+
     table.remove( D.profile.SkipList, id );
+
     D.Status.PrioChanged       = true;
     D:GroupChanged ("RemoveIDFromSkipList");
     DecursiveSkipListFrame.UpdateYourself = true;
@@ -377,9 +380,11 @@ end
 
 function D:ClearSkipList()
     local i;
+
     D.profile.SkipList = {};
     D.profile.SkipListClass = {};
     D.profile.SkipGUIDtoNAME = {};
+
     D.Status.PrioChanged       = true;
     D.Groups_datas_are_invalid = true;
     D:GroupChanged ("ClearSkipList");
@@ -400,15 +405,17 @@ function D:PopulateButtonPress(frame)
 
     local function addUnitWhenClassMatches(unit)
         local _, pclass = UnitClass(unit)
-
         if canaccessvalue(pclass) and pclass == UppedClass then
             PopulateFrame:addFunction(unit)
         end
     end
 
     if (IsShiftKeyDown() and frame.ClassType) then
+
         UppedClass = string.upper(frame.ClassType);
+
         D:Debug("Populate called for %s", frame.ClassType);
+
         addUnitWhenClassMatches("player")
         addUnitWhenClassMatches("party1")
         addUnitWhenClassMatches("party2")
@@ -420,9 +427,9 @@ function D:PopulateButtonPress(frame)
 
     if (IsShiftKeyDown() and frame.ClassType) then
         D:Debug("Finding raid units with a macthing class");
-
         for index, unit in ipairs(D.Status.Unit_Array) do
             addUnitWhenClassMatches(unit)
+
         end
     elseif (frame.ClassType) then
         PopulateFrame:addFunction(DC.ClassUNameToNum[string.upper(frame.ClassType)]);
@@ -432,7 +439,6 @@ function D:PopulateButtonPress(frame)
 
     if (IsShiftKeyDown() and frame.GroupNumber and max > 0) then
         D:Debug("Finding raid units with a matching group number");
-
         for i = 1, max do
             _, _, pgroup, _, _, pclass = GetRaidRosterInfo(i);
 
@@ -444,6 +450,7 @@ function D:PopulateButtonPress(frame)
     elseif (not IsShiftKeyDown() and frame.GroupNumber) then
         PopulateFrame:addFunction(frame.GroupNumber);
     end
+
 end
 
-T._LoadedFiles["Dcr_lists.lua"] = "2.9.0-RC5";
+T._LoadedFiles["Dcr_lists.lua"] = "2.9.0-RC6";

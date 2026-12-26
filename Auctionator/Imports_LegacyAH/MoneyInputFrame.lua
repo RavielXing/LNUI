@@ -19,7 +19,6 @@ function AuctionatorRetailImportMoneyInputFrame_ClearFocus(moneyFrame)
 end
 
 function AuctionatorRetailImportMoneyInputFrame_SetGoldOnly(moneyFrame, set)
-
 	if ( set ) then
 		moneyFrame.goldOnly = true;
 	else
@@ -37,19 +36,16 @@ function AuctionatorRetailImportMoneyInputFrame_GetCopper(moneyFrame)
 	local copper = moneyFrame.copper:GetText();
 	local silver = moneyFrame.silver:GetText();
 	local gold = moneyFrame.gold:GetText();
-
+	
 	if ( copper ~= "" ) then
 		totalCopper = totalCopper + copper;
 	end
-
 	if ( silver ~= "" ) then
 		totalCopper = totalCopper + (silver * COPPER_PER_SILVER);
 	end
-
 	if ( gold ~= "" ) then
 		totalCopper = totalCopper + (gold * COPPER_PER_GOLD);
 	end
-
 	return totalCopper;
 end
 
@@ -64,29 +60,24 @@ function AuctionatorRetailImportMoneyInputFrame_SetCopper(moneyFrame, money)
 	local silver = floor((money - (gold * COPPER_PER_GOLD)) / COPPER_PER_SILVER);
 	local copper = mod(money, COPPER_PER_SILVER);
 	local editbox = nil;
-	moneyFrame.expectChanges = 0;
 
+	moneyFrame.expectChanges = 0;
 	if ( moneyFrame.goldOnly) then
 		moneyFrame.copper:Hide();
 		moneyFrame.silver:Hide();
 	else
 		editbox = moneyFrame.copper;
-
 		if ( editbox:GetNumber() ~= copper ) then
 			editbox:SetNumber(copper);
 			moneyFrame.expectChanges = moneyFrame.expectChanges + 1;
 		end
-
 		editbox = moneyFrame.silver;
-
 		if ( editbox:GetNumber() ~= silver ) then
 			editbox:SetNumber(silver);
 			moneyFrame.expectChanges = moneyFrame.expectChanges + 1;
 		end
 	end
-
 	editbox = moneyFrame.gold;
-
 	if ( editbox:GetNumber() ~= gold ) then
 		editbox:SetNumber(gold);
 		moneyFrame.expectChanges = moneyFrame.expectChanges + 1;
@@ -95,17 +86,13 @@ end
 
 function AuctionatorRetailImportMoneyInputFrame_OnTextChanged(self)
 	local moneyFrame = self:GetParent();
-
 	if ( moneyFrame.expectChanges ) then
 		if ( moneyFrame.expectChanges > 1 ) then
 			moneyFrame.expectChanges = moneyFrame.expectChanges - 1;
-
 			return;
 		end
-
 		moneyFrame.expectChanges = nil;
 	end
-
 	if ( self.expandOnDigits ) then
 		if ( strlen(self:GetText()) >= self.expandOnDigits ) then
 			moneyFrame.fixedSilver:Show();
@@ -123,7 +110,6 @@ function AuctionatorRetailImportMoneyInputFrame_OnTextChanged(self)
 			moneyFrame.fixedCopper:Hide();
 		end
 	end
-
 	if ( self.darkenOnDigits ) then
 		if ( strlen(self:GetText()) >= self.darkenOnDigits ) then
 			self.texture:SetAlpha(0.2);
@@ -132,16 +118,13 @@ function AuctionatorRetailImportMoneyInputFrame_OnTextChanged(self)
 			self.texture:SetAlpha(1);
 			self.label:SetAlpha(1);
 		end
-	end
-
+	end	
 	if ( moneyFrame.onValueChangedFunc ) then
 		moneyFrame.onValueChangedFunc();
 	end
-
 	if ( moneyFrame.goldOnly ) then
 		moneyFrame.silver:Hide();
 		moneyFrame.copper:Hide();
-
 		if ( self.expandOnDigits ) then
 			moneyFrame.fixedSilver:Hide();
 			moneyFrame.fixedCopper:Hide();
@@ -155,7 +138,6 @@ function AuctionatorRetailImportMoneyInputFrame_SetCompact(frame, width, expandO
 	goldFrame.minWidth = width;
 	goldFrame.expandOnDigits = expandOnDigits;
 	goldFrame:SetWidth(width);
-
 	if ( frame.goldOnly ) then
 		return;
 	end
@@ -189,7 +171,6 @@ function AuctionatorRetailImportMoneyInputFrame_SetOnValueChangedFunc(moneyFrame
 end
 
 function AuctionatorRetailImportMoneyInputFrame_OnShow(moneyFrame)
-
 	if ( ENABLE_COLORBLIND_MODE == "1" ) then
 		moneyFrame.copper.texture:Hide();
 		moneyFrame.gold.texture:Hide();
@@ -197,7 +178,6 @@ function AuctionatorRetailImportMoneyInputFrame_OnShow(moneyFrame)
 		moneyFrame.copper.label:Show();
 		moneyFrame.gold.label:Show();
 		moneyFrame.silver.label:Show();
-
 		if ( moneyFrame.gold.expandOnDigits ) then
 			moneyFrame.fixedSilver.texture:Hide();
 			moneyFrame.fixedCopper.texture:Hide();
@@ -211,21 +191,18 @@ function AuctionatorRetailImportMoneyInputFrame_OnShow(moneyFrame)
 		moneyFrame.copper.label:Hide();
 		moneyFrame.gold.label:Hide();
 		moneyFrame.silver.label:Hide();
-
 		if ( moneyFrame.gold.expandOnDigits ) then
 			moneyFrame.fixedSilver.texture:Show();
 			moneyFrame.fixedCopper.texture:Show();
 			moneyFrame.fixedSilver.label:Hide();
 			moneyFrame.fixedCopper.label:Hide();
-		end
+		end		
 	end
-
 	if ( moneyFrame.goldOnly ) then
 		moneyFrame.copper.texture:Hide();
 		moneyFrame.silver.texture:Hide();
 		moneyFrame.copper.label:Hide();
 		moneyFrame.silver.label:Hide();
-
 		if ( moneyFrame.gold.expandOnDigits ) then
 			moneyFrame.fixedSilver.texture:Hide();
 			moneyFrame.fixedCopper.texture:Hide();
@@ -236,11 +213,9 @@ function AuctionatorRetailImportMoneyInputFrame_OnShow(moneyFrame)
 end
 
 function AuctionatorRetailImportMoneyInputFrame_OpenPopup(moneyFrame)
-
 	if ( popupOwner ) then
 		popupOwner.hasPickup = 0;
 	end
-
 	if(moneyFrame and moneyFrame.info.canPickup) then
 		popupOwner = moneyFrame;
 		moneyFrame.hasPickup = 1;
@@ -255,7 +230,6 @@ end
 
 function AuctionatorRetailImportMoneyInputFrame_PickupPlayerMoney(moneyFrame)
 	local copper = AuctionatorRetailImportMoneyInputFrame_GetCopper(moneyFrame);
-
 	if ( copper > GetMoney() ) then
 		UIErrorsFrame:AddMessage(ERR_NOT_ENOUGH_MONEY, 1.0, 0.1, 0.1, 1.0);
 	else
@@ -267,7 +241,7 @@ AuctionatorRetailImportLargeMoneyInputBoxMixin = {};
 
 function AuctionatorRetailImportLargeMoneyInputBoxMixin:OnLoad()
 	self:SetFontObject("ChatFontNormal");
-
+	
 	if self.iconAtlas then
 		self.Icon:SetAtlas(self.iconAtlas);
 	end
@@ -292,11 +266,11 @@ end
 AuctionatorRetailImportLargeMoneyInputFrameMixin = {};
 
 function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnLoad()
-
 	if self.hideCopper then
 		self.CopperBox:Hide();
 		self.SilverBox:ClearAllPoints();
 		self.SilverBox:SetPoint("RIGHT", self.CopperBox, "RIGHT");
+	
 		self.GoldBox.nextEditBox = self.SilverBox;
 		self.SilverBox.previousEditBox = self.GoldBox;
 		self.SilverBox.nextEditBox = self.nextEditBox;
@@ -310,7 +284,6 @@ function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnLoad()
 end
 
 function AuctionatorRetailImportLargeMoneyInputFrameMixin:SetNextEditBox(nextEditBox)
-
 	if self.hideCopper then
 		self.SilverBox.nextEditBox = nextEditBox or self.GoldBox;
 
@@ -347,7 +320,6 @@ function AuctionatorRetailImportLargeMoneyInputFrameMixin:SetOnValueChangedCallb
 end
 
 function AuctionatorRetailImportLargeMoneyInputFrameMixin:OnAmountChanged(callback)
-
 	if self.onValueChangedCallback then
 		self.onValueChangedCallback();
 	end

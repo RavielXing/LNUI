@@ -388,17 +388,20 @@ function ApplicantFilterPanel:Create()
             return
         end
         self.confirming = true
-        local count = ApplicantAuto:FindDeclineTargets(false)
-        UI:CallMessageDialog(format(L['过滤条件改过了。按新条件继续自动拒绝的话，现在会拒绝 %d 人，确定吗？（取消会关掉自动拒绝）'], count),
-            function(accepted)
-                self.confirming = nil
-                self.conditionChanged = nil
-                if not accepted then
-                    config.autoDecline = false
-                    self:RefreshChecks()
-                end
-                ApplicantFilter.Changed()
-            end)
+        -- 晚一帧再弹：按Esc关主窗时，暴雪是挨个收登记过的窗，当场弹的这个框会被同一下Esc收掉，等于替玩家点了取消。
+        C_Timer.After(0, function()
+            local count = ApplicantAuto:FindDeclineTargets(false)
+            UI:CallMessageDialog(format(L['过滤条件改过了。按新条件继续自动拒绝的话，现在会拒绝 %d 人，确定吗？（取消会关掉自动拒绝）'], count),
+                function(accepted)
+                    self.confirming = nil
+                    self.conditionChanged = nil
+                    if not accepted then
+                        config.autoDecline = false
+                        self:RefreshChecks()
+                    end
+                    ApplicantFilter.Changed()
+                end)
+        end)
     end)
 end
 

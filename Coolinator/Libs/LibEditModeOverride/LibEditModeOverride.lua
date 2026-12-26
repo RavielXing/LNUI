@@ -15,7 +15,6 @@ local layoutInfo
 local reconciledLayouts = false
 
 local function GetSystemByID(systemID, systemIndex)
-
   for _, system in pairs(layoutInfo.layouts[layoutInfo.activeLayout].systems) do
     if system.system == systemID and system.systemIndex == systemIndex then
       return system

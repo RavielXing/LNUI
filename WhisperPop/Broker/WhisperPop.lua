@@ -1,4 +1,4 @@
-﻿local addon = WhisperPop
+local addon = WhisperPop
 local L = addon.L
 local GRAY_NONE = "|cff9d9d9d"..NONE.."|r"
 local plugin
@@ -22,7 +22,7 @@ local function RegisterBroker()
 		type 		= "data source",
 		category	= "Chat/Communication",
 		icon 		= addon.ICON_FILE,
-		label		= "WhisperPop",
+		label		= "密语管理",
 		text		= GRAY_NONE,
 		OnClick 	= function() addon:ToggleFrame() end
 	})

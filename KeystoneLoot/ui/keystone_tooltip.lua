@@ -1,10 +1,10 @@
 local AddonName, KeystoneLoot = ...;
+
 local Keystone = KeystoneLoot.Keystone;
 local DB = KeystoneLoot.DB;
 local L = KeystoneLoot.L;
 
 local function OnTooltipSetItem(Tooltip)
-
     if (Tooltip ~= GameTooltip and Tooltip ~= ItemRefTooltip) then
         return;
     end
@@ -14,7 +14,6 @@ local function OnTooltipSetItem(Tooltip)
     end
 
     local _, itemLink = Tooltip:GetItem();
-
     if (not itemLink) then
         return;
     end
@@ -30,7 +29,6 @@ local function OnTooltipSetItem(Tooltip)
     end
 
     local rewards = Keystone:GetRewards(keystoneLevel);
-
     if (not rewards) then
         return;
     end
@@ -43,14 +41,12 @@ local function OnTooltipSetItem(Tooltip)
         1, 1, 1,
         1, 1, 1
     );
-
     Tooltip:AddDoubleLine(
         L["Great Vault"],
         rewards.greatVault.level .. " (" .. rewards.greatVault.rank .. ")",
         1, 1, 1,
         1, 1, 1
     );
-
     Tooltip:Show();
 end
 

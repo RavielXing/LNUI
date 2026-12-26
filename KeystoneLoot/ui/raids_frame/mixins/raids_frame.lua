@@ -1,6 +1,8 @@
 local AddonName, KeystoneLoot = ...;
+
 local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
+
 KeystoneLootRaidsFrameMixin = {};
 
 function KeystoneLootRaidsFrameMixin:OnLoad()
@@ -8,7 +10,6 @@ function KeystoneLootRaidsFrameMixin:OnLoad()
 end
 
 function KeystoneLootRaidsFrameMixin:RefreshOwnedIcons()
-
     for Block in self.blockPool:EnumerateActive() do
         for Frame in Block.entryPool:EnumerateActive() do
             for _, Button in Frame.IconScrollBox:EnumerateFrames() do
@@ -20,7 +21,6 @@ end
 
 function KeystoneLootRaidsFrameMixin:RefreshSize()
     local Parent = self:GetParent();
-
     if (Parent.raidsTabId) then
         Parent:RefreshSize(Parent.raidsTabId);
     end
@@ -29,26 +29,32 @@ end
 function KeystoneLootRaidsFrameMixin:SetRaid(raid)
     self.currentRaid = raid;
     self.blockPool:ReleaseAll();
+
     self:SetWidth(DB:Get("settings.windowWidth"));
+
     local Block = self.blockPool:Acquire();
     Block.RaidIcon:Hide();
     Block:ClearAllPoints();
     Block:SetPoint("TOPLEFT", 0, -80);
     Block:SetRaid(raid);
     Block:Show();
+
     self:SetHeight(80 + Block:GetHeight());
     self:RefreshSize();
 end
 
 function KeystoneLootRaidsFrameMixin:SetAllRaids(raids)
     self.blockPool:ReleaseAll();
+
     self:SetWidth(DB:Get("settings.windowWidth"));
+
     local totalHeight = 80;
     local PrevBlock = nil;
 
     for _, raid in ipairs(raids) do
         local Block = self.blockPool:Acquire();
         local raidName = EJ_GetInstanceInfo(raid.journalInstanceId);
+
         Block:SetTitle(raidName);
         Block:SetRaid(raid);
         Block:ClearAllPoints();
@@ -60,6 +66,7 @@ function KeystoneLootRaidsFrameMixin:SetAllRaids(raids)
         end
 
         Block:Show();
+
         totalHeight = totalHeight + Block:GetHeight();
         PrevBlock = Block;
     end
@@ -80,11 +87,11 @@ end
 
 function KeystoneLootRaidsFrameMixin:Init()
     local raids = Query:GetRaids();
+
     local stackedMode = Query:GetTotalRaidBosses() <= 10;
     self.stackedMode = stackedMode;
 
     local function OnChanged()
-
         if (not self:IsShown()) then
             return;
         end
@@ -104,7 +111,6 @@ function KeystoneLootRaidsFrameMixin:Init()
     DB:AddObserver("settings.multiSlotFilter", OnChanged);
     DB:AddObserver("settings.slotName", OnChanged);
     DB:AddObserver("voidcore", function()
-
         for Block in self.blockPool:EnumerateActive() do
             for Frame in Block.entryPool:EnumerateActive() do
                 for _, Button in Frame.IconScrollBox:EnumerateFrames() do

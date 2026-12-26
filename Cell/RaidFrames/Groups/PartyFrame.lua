@@ -90,7 +90,6 @@ header:SetAttribute("startingIndex", 1)
 for i, playerButton in ipairs(header) do
 
     local petButton = CreateFrame("Button", playerButton:GetName().."Pet", playerButton, "CellUnitButtonTemplate")
-
     petButton:SetIgnoreParentAlpha(true)
 
     petButton:SetAttribute("toggleForVehicle", false)
@@ -100,11 +99,8 @@ for i, playerButton in ipairs(header) do
 
     local targetButton = CreateFrame("Button", playerButton:GetName().."Target", playerButton, "CellUnitButtonTemplate")
     targetButton:SetIgnoreParentAlpha(true)
-
     targetButton:SetAttribute("toggleForVehicle", false)
-
     targetButton.isSpotlight = true
-
     targetButton.isPartyTarget = true
     targetButton.isTrimmed = true
 
@@ -158,7 +154,7 @@ function F.GetPartyTargetGeometry(layout, db)
         spacing = spacing, offset = offset,
         arrow = arrow and true or false,
         vertical = layout["main"]["orientation"] == "vertical",
-        before = (db["side"] or "right") == "left", 
+        before = (db["side"] or "right") == "left",
     }
     g.fitted = g.width ~= mainWidth or g.height ~= mainHeight
     if g.vertical then
@@ -180,7 +176,6 @@ local function UpdatePartyTargetArrow(b, g)
     end
 
     if not arrow then
-
         arrow = b:CreateTexture(nil, "OVERLAY")
         arrow:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\target-arrow.png")
         b.partyTargetArrow = arrow
@@ -189,7 +184,6 @@ local function UpdatePartyTargetArrow(b, g)
     local size = min(ARROW_SIZE, g.spacing / ARROW_GLYPH)
     arrow:SetSize(size, size)
     arrow:ClearAllPoints()
-
     local half = P.Scale(g.spacing) / 2
     if g.vertical then
         arrow:SetPoint("CENTER", b, g.before and "RIGHT" or "LEFT", g.before and half or -half, 0)
@@ -215,7 +209,6 @@ function F.PlacePartyTarget(b, playerButton, layout, slot)
             b:SetPoint("TOPLEFT", playerButton, "TOPRIGHT", away, y)
         end
     else
-
         local x = P.Scale(g.inset + g.offset)
         if g.before then
             b:SetPoint("BOTTOMLEFT", playerButton, "TOPLEFT", x, away)
@@ -248,10 +241,8 @@ local function WantPetChain(layout)
 
     local anchor = layout["main"]["anchor"]
     if layout["main"]["orientation"] == "vertical" then
-
         return side == (strfind(anchor, "LEFT$") and "right" or "left")
     end
-
     return side == (strfind(anchor, "^BOTTOM") and "top" or "bottom")
 end
 
@@ -281,9 +272,7 @@ function F.UpdatePartyTargets()
     for _, playerButton in ipairs(header) do
         local b = playerButton.targetButton
         F.PlacePartyTarget(b, playerButton, layout, playerButton.targetSlot)
-
         B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
-
         B.SetPowerSize(b, 0)
 
         if not enabled then
@@ -307,7 +296,6 @@ function F.UpdatePartyTargets()
 end
 
 function PartyFrame_UpdateLayout(layout, which)
-
     if Cell.vars.groupType ~= "party" or Cell.vars.isHidden then
         UnregisterAttributeDriver(partyFrame, "state-visibility")
         partyFrame:Hide()
@@ -353,7 +341,6 @@ function PartyFrame_UpdateLayout(layout, which)
             header:SetAttribute("xOffset", 0)
             header:SetAttribute("yOffset", P.Scale(playerSpacing))
         else
-
             if anchor == "BOTTOMLEFT" then
                 point, playerAnchorPoint, petAnchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT", "TOPLEFT"
                 headerPoint = "LEFT"
@@ -383,14 +370,12 @@ function PartyFrame_UpdateLayout(layout, which)
         header:ClearAllPoints()
         header:SetPoint(point)
         header:SetAttribute("point", headerPoint)
-
         header:SetAttribute("sortDir", select(2, F.GetMemberOrder(layout["main"])) and "DESC" or "ASC")
 
         petChainApplied = WantPetChain(layout)
 
         for j = 1, 5 do
             header[j]:ClearAllPoints()
-
             header[j].petButton:ClearAllPoints()
             local petRel = petChainApplied and header[j].targetSlot or header[j]
             if orientation == "vertical" then
@@ -398,7 +383,6 @@ function PartyFrame_UpdateLayout(layout, which)
             else
                 header[j].petButton:SetPoint(point, petRel, petAnchorPoint, 0, P.Scale(petSpacing))
             end
-
             F.PlacePartyTarget(header[j].targetButton, header[j], layout, header[j].targetSlot)
         end
         header:SetAttribute("unitsPerColumn", 5)
@@ -420,7 +404,6 @@ function PartyFrame_UpdateLayout(layout, which)
                 else
                     P.Size(petButton, layout["pet"]["size"][1], layout["pet"]["size"][2])
                 end
-
                 F.PlacePartyTarget(targetButton, playerButton, layout, playerButton.targetSlot)
             end
 
@@ -444,7 +427,6 @@ function PartyFrame_UpdateLayout(layout, which)
 
     if not which or which == "pet" then
         header:SetAttribute("showPartyPets", layout["pet"]["partyEnabled"])
-
         header:SetAttribute("partyDetached", not F.ArePetsBesideMembers(layout))
         if F.ArePetsBesideMembers(layout) then
             for i, playerButton in ipairs(header) do

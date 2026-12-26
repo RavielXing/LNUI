@@ -19,17 +19,19 @@ select(2, ...).L = setmetatable({
     ["showBackground"] = "Show background",
     ["dispellableByMe"] = "Only show debuffs dispellable by me",
     ["excludeImportant"] = "Hide debuffs already shown as important",
+    ["listOrder"] = "Sort by spell list order",
+    ["listOrderTips"] = "Icons follow the spell list from top to bottom.|Each spell shows one icon, and the max displayed setting no longer limits the total.|Works with up to 10 spells. Longer lists stay in the game's order.",
+    ["BUFF_ICONS_ORDER_TIPS"] = "The game decides the icon order unless \"%s\" is on.",
+    ["BUFF_SINGLE_ORDER_TIPS"] = "When several listed buffs are active, the game decides which one is shown.",
     ["bossBadge"] = "Mark boss debuffs with \"!\"",
     ["bossBadgeTips"] = "A small yellow \"!\" with a black outline in the top-left corner|of every Boss/Role Debuffs icon.",
     ["dispelBadge"] = "Mark dispellable debuffs with \"+\"",
     ["dispelBadgeTips"] = "Debuffs your current spec can dispel get a small white \"+\"|with a black outline in the top-right corner.|Applies to every category shown here.",
     ["showTooltipTips"] = "Hover an icon to see that aura's tooltip.|Drawn by the game itself, so it works in combat too.|The icons stay click-through.",
-
     ["SECRET_DEBUFF_LIST_TIPS"] = "Since 12.1 the game hides most boss and dungeon debuffs on group members from addons. This indicator doesn't update during boss fights, Mythic+ or arenas, and can't reliably track debuffs with an orange ID. Use %s, %s or %s for those.",
     ["SECRET_DEBUFF_BLACKLIST_TIPS"] = "The game hides debuffs with an orange ID from addons, so this list can't reliably filter them out.",
     ["SECRET_DEBUFF_MATCH"] = "The game hides this debuff from addons, so this indicator can't reliably track it.",
     ["SECRET_DEBUFF_BLACKLIST"] = "The game hides this debuff from addons, so the blacklist can't reliably filter it out.",
-
     ["shortDebuffsTips"] = "NPC debuffs Blizzard left out of every category above\nthat last no longer than the set seconds (bomb markers and the like).\nShown first, one icon at most.\nThe Debuffs indicator keeps showing them too.",
     ["durationLimitTips"] = "Boss/Role and Priority debuffs lasting longer than the set seconds,\nor with no duration, are left out of this indicator.\nCrowd controls and dispellable debuffs are never limited.\nWhile on, the Debuffs indicator shows every Boss/Role and Priority debuff.",
     ["showDispelTypeIcons"] = "Show dispel type icons",
@@ -38,12 +40,10 @@ select(2, ...).L = setmetatable({
     ["trackByName"] = "Track by name",
     ["showDuration"] = "Show duration text",
     ["showAnimation"] = "Show animation",
-
     ["Cooldown Animation"] = "Cooldown Animation",
     ["Border Countdown"] = "Border countdown",
     ["Clock Sweep"] = "Clock sweep",
     ["Falling Shadow"] = "Falling shadow",
-
     ["By Aura Type"] = "By aura type",
     ["showStack"] = "Show stack text",
     ["showTooltip"] = "Show aura tooltip",
@@ -55,7 +55,6 @@ select(2, ...).L = setmetatable({
     ["hideInCombat"] = "Hide in combat",
     ["stackFont"] = "Stack Font",
     ["durationFont"] = "Duration Font",
-
     ["stackText"] = "Stack Text",
     ["durationText"] = "Duration Text",
     ["fadeOut"] = "Fade out over time",
@@ -149,7 +148,6 @@ select(2, ...).L = setmetatable({
     ["PARTY_TARGETS_NOT_IN_PARTY"] = "Shown only while you are in a party, not alone or in a raid.",
     ["PET_COMPACT_TIPS"] = "Name and health only, in the colour of the owner's class. Docked below the group, or above it where there is no room below. Tick \"Detached\" to place it yourself.",
     ["PET_RAID_TIPS"] = "Compact Row: docked to the raid frames. Large Frames: in a separate frame you can move in Preview mode.",
-
     ["ARRANGEMENT_CORNER_TIPS"] = "Click a corner to place group 1",
     ["MEMBER_ORDER_DOWN"] = "Down",
     ["MEMBER_ORDER_UP"] = "Up",

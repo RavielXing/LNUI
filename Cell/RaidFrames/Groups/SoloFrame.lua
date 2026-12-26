@@ -8,19 +8,16 @@ Cell.frames.soloFrame = soloFrame
 soloFrame:SetAllPoints(Cell.frames.mainFrame)
 
 local playerButton = CreateFrame("Button", soloFrame:GetName().."Player", soloFrame, "CellUnitButtonTemplate")
-
 playerButton:SetAttribute("unit", "player")
 playerButton:SetPoint("TOPLEFT")
 playerButton:Show()
 Cell.unitButtons.solo["player"] = playerButton
 
 local petButton = CreateFrame("Button", soloFrame:GetName().."Pet", soloFrame, "CellUnitButtonTemplate")
-
 petButton:SetAttribute("unit", "pet")
 Cell.unitButtons.solo["pet"] = petButton
 
 local function SoloFrame_UpdateLayout(layout, which)
-
     if Cell.vars.groupType ~= "solo" or Cell.vars.isHidden then
         UnregisterAttributeDriver(soloFrame, "state-visibility")
         soloFrame:Hide()
@@ -58,7 +55,6 @@ local function SoloFrame_UpdateLayout(layout, which)
     if not which or which == "main-arrangement" or which == "pet-arrangement" then
         petButton:ClearAllPoints()
         if layout["main"]["orientation"] == "vertical" then
-
             local point, anchorPoint
             local petSpacing = layout["pet"]["sameArrangementAsMain"] and layout["main"]["spacingY"] or layout["pet"]["spacingY"]
 
@@ -76,7 +72,6 @@ local function SoloFrame_UpdateLayout(layout, which)
 
             petButton:SetPoint(point, playerButton, anchorPoint, 0, P.Scale(petSpacing))
         else
-
             local point, anchorPoint
             local petSpacing = layout["pet"]["sameArrangementAsMain"] and layout["main"]["spacingX"] or layout["pet"]["spacingX"]
 
@@ -97,7 +92,6 @@ local function SoloFrame_UpdateLayout(layout, which)
     end
 
     if not which or which == "pet" then
-
         if layout["pet"]["soloEnabled"] and not F.IsPetCompact(layout) then
             RegisterAttributeDriver(petButton, "state-visibility", "[nopet] hide; [vehicleui] hide; show")
         else

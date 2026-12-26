@@ -18,9 +18,11 @@ function Auctionator.Selling.CalculateItemPriceFromPrice(basePrice)
 
   if userPrefersPercentage() then
     value = math.floor(basePrice * getPercentage())
+
     Auctionator.Debug.Message("Percentage calculation", basePrice, getPercentage(), value)
   else
     value = basePrice - getSetAmount()
+
     Auctionator.Debug.Message("Static value calculation", basePrice, getSetAmount(), value)
   end
 

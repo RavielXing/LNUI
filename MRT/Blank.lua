@@ -62,7 +62,7 @@ local function SF_Show()
 		sf.C[4].img:SetPoint("BOTTOMRIGHT",0,0)
 		sf.C[4].img:SetAtlas("UI-Frame-VenthyrChoice-ScrollingBG")
 		sf.C[4].r:SetOrigin('BOTTOMRIGHT', 0, 0)
-		
+
 		sf.arrowf = CreateFrame("Frame",nil,sf)
 		sf.arrowf:SetAllPoints()
 		

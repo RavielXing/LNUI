@@ -32,7 +32,6 @@ local settings = {
   AURA_FILTERS_GLOBAL = {key = "aura_filters_global", default = false, refresh = {addonTable.Constants.RefreshReason.Design}},
   AURA_DEDUPLICATE = {key = "aura_deduplicate", default = {["DEATHKNIGHT"] = {55078}}},
   AURA_HIGHLIGHTS = {key = "aura_highlights", default = {
-
 }},
 
   TARGET_SCALE = {key = "target_scale", default = 1.2, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
@@ -326,7 +325,6 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name)
-
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.", nil, true) == nil then

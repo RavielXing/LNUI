@@ -2016,7 +2016,7 @@ do
 			self:SetScript("OnUpdate",ImportOnUpdate)
 		end)
 		importWindow.Edit.EditBox.parent = importWindow
-		
+
 		local exportWindow = ELib:Popup(ExRT.L.Export):Size(650,50)
 		exportWindow.Edit = ELib:Edit(exportWindow):Point("TOP",0,-20):Size(640,25)
 		exportWindow:SetScript("OnHide",function(self)

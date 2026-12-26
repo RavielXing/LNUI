@@ -81,6 +81,15 @@ local function CraftMatchesSearch(craft, searchText, record)
         return true
     end
 
+    local skillLine = NormalizeSkillLine(craft.skillLine)
+    if skillLine then
+        local _, expansionText = addon:GetLocalizedSkillLine(skillLine)
+        if addon:NormalizeSearchText(skillLine):find(searchText, 1, true)
+            or addon:NormalizeSearchText(expansionText):find(searchText, 1, true) then
+            return true
+        end
+    end
+
     if craft.recipeSource and craft.recipeSource ~= "" then
         if addon:NormalizeSearchText(craft.recipeSource):find(searchText, 1, true) then
             return true
@@ -136,7 +145,6 @@ end
 
 addon.ProfessionsTab = {}
 local ProfessionsTab = addon.ProfessionsTab
-local VALID_FILTERS = { all = true, incomplete = true, complete = true }
 
 Mixin(ProfessionsTab, addon.TabBaseMixin)
 ProfessionsTab.tabName = "ProfessionsTab"
@@ -204,14 +212,13 @@ local function CraftRowOnLeave(frame)
         frame.name:SetTextColor(frame.textBrightness, frame.textBrightness, frame.textBrightness, 1)
     end
     GameTooltip:Hide()
-    if not ProfessionsTab.selectionPreviewSuppressed then
-        addon:FireEvent("RECORD_SELECTED", ProfessionsTab.selectedDecorId)
-    end
+    ProfessionsTab:RestoreSelectionOnLeave()
 end
 
 local function GetProfessionsDB()
     return addon.db and addon.db.browser and addon.db.browser.professions
 end
+ProfessionsTab.GetDB = GetProfessionsDB
 
 ProfessionsTab.frame = nil
 ProfessionsTab.toolbar = nil
@@ -273,42 +280,11 @@ function ProfessionsTab:Show()
     self:UpdateEmptyStates()
 end
 
-function ProfessionsTab:Hide()
-    if self.frame then
-        self.frame:Hide()
-    end
-end
-
-function ProfessionsTab:IsShown()
-    return self.frame and self.frame:IsShown()
-end
-
 function ProfessionsTab:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
         searchPlaceholderKey = "PROFESSIONS_SEARCH_PLACEHOLDER",
         filterPrefix = "PROFESSIONS",
     })
-end
-
-function ProfessionsTab:SetCompletionFilter(filterKey, skipRefresh)
-    if not VALID_FILTERS[filterKey] then filterKey = "all" end
-    for key, btn in pairs(self.filterButtons) do
-        btn:SetActive(key == filterKey)
-    end
-    local db = GetProfessionsDB()
-    if db then db.completionFilter = filterKey end
-    if not skipRefresh then
-        self:RefreshDisplay()
-    end
-end
-
-function ProfessionsTab:GetCompletionFilter()
-    local db = GetProfessionsDB()
-    return db and db.completionFilter or "all"
-end
-
-function ProfessionsTab:OnSearchTextChanged(_)
-    self:RefreshDisplay()
 end
 
 function ProfessionsTab:CreateProfessionPanel(parent)
@@ -534,7 +510,8 @@ function ProfessionsTab:SetupCraftRow(frame, elementData)
             frame.icon:SetTexCoord(unpack(ICON_CROP_COORDS))
         end
     else
-        frame.icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+        local fallbackIcon = "Interface\\Icons\\INV_Misc_QuestionMark"
+        frame.icon:SetTexture(fallbackIcon)
         frame.icon:SetTexCoord(unpack(ICON_CROP_COORDS))
     end
 
@@ -542,10 +519,10 @@ function ProfessionsTab:SetupCraftRow(frame, elementData)
 
     local textBrightness = isCollected and ROW_TEXT_BRIGHTNESS_COLLECTED or ROW_TEXT_BRIGHTNESS_UNCOLLECTED
     frame.textBrightness = textBrightness
-    local name = addon:ResolveDecorName(craft.decorId, record)
+    local name = addon:HighlightSearchMatch(addon:ResolveDecorName(craft.decorId, record),
+        elementData.searchGroupKey and elementData.searchText)
     local skillText = BuildSkillText(craft)
     if elementData.searchGroupKey then
-
         local profession = addon:GetLocalizedProfessionName(elementData.searchGroupKey)
         if profession and not addon:NormalizeSearchText(skillText):find(addon:NormalizeSearchText(profession), 1, true) then
             name = self:SearchResultLabel(profession, name)
@@ -621,6 +598,7 @@ function ProfessionsTab:BuildCraftDisplay(visCache)
             if IsCraftVisible(craft, professionName, filter, searchText, visCache) then
                 craftElements[#craftElements + 1] = self.searchGroups and {
                     searchGroupKey = professionName, decorId = craft.decorId, craft = craft,
+                    searchText = searchText,
                 } or craft
             end
         end
@@ -701,4 +679,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("ProfessionsTab", "PROFESSIONS", function(contentArea)
     ProfessionsTab:Create(contentArea)
-end)
+end)

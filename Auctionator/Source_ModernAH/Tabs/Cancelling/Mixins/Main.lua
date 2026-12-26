@@ -2,11 +2,14 @@ AuctionatorCancellingFrameMixin = {}
 
 function AuctionatorCancellingFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorCancellingFrameMixin:OnLoad()")
+
   self.ResultsListing:Init(self.DataProvider)
+
   Auctionator.EventBus:Register(self, {
     Auctionator.Cancelling.Events.RequestCancel,
     Auctionator.Cancelling.Events.TotalUpdated,
   })
+
   self.SearchFilter:HookScript("OnTextChanged", function()
     self.DataProvider:NoQueryRefresh()
   end)
@@ -18,11 +21,9 @@ end
 
 function AuctionatorCancellingFrameMixin:IsAuctionShown(auctionInfo)
   local searchString = self.SearchFilter:GetText()
-
   if searchString ~= "" then
     local exact = searchString:match("^\"(.*)\"$")
     local name = string.lower(auctionInfo.searchName)
-
     if exact then
       return name == exact
     else
@@ -34,12 +35,11 @@ function AuctionatorCancellingFrameMixin:IsAuctionShown(auctionInfo)
 end
 
 function AuctionatorCancellingFrameMixin:ReceiveEvent(eventName, ...)
-
   if eventName == Auctionator.Cancelling.Events.RequestCancel then
     local auctionID = ...
     Auctionator.Debug.Message("Executing cancel request", auctionID)
-    local cancelCost = C_AuctionHouse.GetCancelCost(auctionID)
 
+    local cancelCost = C_AuctionHouse.GetCancelCost(auctionID)
     if cancelCost > 0 then
       Auctionator.Dialogs.ShowMoney(AUCTIONATOR_L_BID_EXISTING_ON_OWNED_AUCTION, cancelCost, ACCEPT, CANCEL, function()
         Auctionator.AH.CancelAuction(auctionID)
@@ -54,12 +54,13 @@ function AuctionatorCancellingFrameMixin:ReceiveEvent(eventName, ...)
     end
 
     PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
+
   elseif eventName == Auctionator.Cancelling.Events.TotalUpdated then
     local totalOnSale, totalPending = ...
+
     local text = AUCTIONATOR_L_TOTAL_ON_SALE:format(
         GetMoneyString(totalOnSale, true)
       )
-
     if totalPending > 0 then
       text = text .. " " ..
       AUCTIONATOR_L_TOTAL_PENDING:format(

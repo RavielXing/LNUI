@@ -1,4 +1,5 @@
 AuctionatorShoppingTabFrameMixin = {}
+
 local EVENTBUS_EVENTS = {
   Auctionator.Shopping.Events.ListImportFinished,
   Auctionator.Shopping.Tab.Events.ListSearchRequested,
@@ -8,7 +9,6 @@ local EVENTBUS_EVENTS = {
 }
 
 function AuctionatorShoppingTabFrameMixin:DoSearch(terms, options)
-
   if #terms == 0 then
     return
   end
@@ -18,6 +18,7 @@ function AuctionatorShoppingTabFrameMixin:DoSearch(terms, options)
   end
 
   self:StopSearch()
+
   self.searchRunning = true
   Auctionator.EventBus:Fire(self, Auctionator.Shopping.Tab.Events.SearchStart, terms)
   self.SearchProvider:Search(terms, options or {})
@@ -37,7 +38,6 @@ function AuctionatorShoppingTabFrameMixin:StartSpinner()
 end
 
 function AuctionatorShoppingTabFrameMixin:CloseAnyDialogs()
-
   for _, d in ipairs(self.dialogs) do
     if d:IsShown() then
       d:Hide()
@@ -47,26 +47,32 @@ end
 
 function AuctionatorShoppingTabFrameMixin:OnLoad()
   Auctionator.EventBus:RegisterSource(self, "AuctionatorShoppingTabFrameMixin")
+
   self.ResultsListing:Init(self.DataProvider)
+
   self.dialogs = {}
+
   self.itemDialog = CreateFrame("Frame", "AuctionatorShoppingTabItemFrame", self, "AuctionatorShoppingItemTemplate")
   self.itemDialog:ClearAllPoints()
   self.itemDialog:SetPoint("CENTER")
   table.insert(self.dialogs, self.itemDialog)
+
   self.exportDialog = CreateFrame("Frame", "AuctionatorExportListFrame", self, "AuctionatorExportListTemplate")
   self.exportDialog:SetPoint("CENTER")
   table.insert(self.dialogs, self.exportDialog)
+
   self.importDialog = CreateFrame("Frame", "AuctionatorImportListFrame", self, "AuctionatorImportListTemplate")
   self.importDialog:SetPoint("CENTER")
   table.insert(self.dialogs, self.importDialog)
+
   self.exportCSVDialog = CreateFrame("Frame", nil, self, "AuctionatorExportTextFrame")
   self.exportCSVDialog:SetPoint("CENTER")
   table.insert(self.dialogs, self.exportCSVDialog)
+
   self.ExportButton:SetScript("OnClick", function()
     self:CloseAnyDialogs()
     self.exportDialog:Show()
   end)
-
   self.ImportButton:SetScript("OnClick", function()
     self:CloseAnyDialogs()
     self.importDialog:Show()
@@ -75,10 +81,13 @@ function AuctionatorShoppingTabFrameMixin:OnLoad()
   self.itemHistoryDialog = CreateFrame("Frame", "AuctionatorItemHistoryFrame", self, "AuctionatorItemHistoryTemplate")
   self.itemHistoryDialog:SetPoint("CENTER")
   self.itemHistoryDialog:Init()
+
   self:SetupSearchProvider()
+
   self:SetupListsContainer()
   self:SetupRecentsContainer()
   self:SetupTopSearch()
+
   self.NewListButton:SetScript("OnClick", function()
     Auctionator.Dialogs.ShowEditBox(AUCTIONATOR_L_CREATE_LIST_DIALOG, ACCEPT, CANCEL, function(text)
       local name = Auctionator.Shopping.ListManager:GetUnusedName(text)
@@ -88,8 +97,8 @@ function AuctionatorShoppingTabFrameMixin:OnLoad()
   end)
 
   self.ContainerTabs:SetView(Auctionator.Config.Get(Auctionator.Config.Options.SHOPPING_LAST_CONTAINER_VIEW))
-  self.shouldDefaultOpenOnShow = true
 
+  self.shouldDefaultOpenOnShow = true
   if Auctionator.Constants.IsVanilla then
     self:RegisterEvent("AUCTION_HOUSE_CLOSED")
   else
@@ -106,7 +115,6 @@ function AuctionatorShoppingTabFrameMixin:SetupSearchProvider()
       self.ListsContainer.LoadingSpinner:Hide()
       self.ListsContainer.ResultsText:Hide()
     end,
-
     function(current, total, partialResults)
       Auctionator.EventBus:Fire(self, Auctionator.Shopping.Tab.Events.SearchIncrementalUpdate, partialResults, total, current)
       self.ListsContainer.ResultsText:SetText(Auctionator.Locales.Apply("LIST_SEARCH_STATUS", current, total, self:GetAppropriateListSearchName()))
@@ -116,49 +124,39 @@ end
 
 function AuctionatorShoppingTabFrameMixin:SetupListsContainer()
   self.ListsContainer:SetOnListExpanded(function()
-
     if Auctionator.Config.Get(Auctionator.Config.Options.AUTO_LIST_SEARCH) then
       self.singleSearch = false
       self:DoSearch(self.ListsContainer:GetExpandedList():GetAllItems())
     end
-
     self.SearchOptions:OnListExpanded()
   end)
-
   self.ListsContainer:SetOnListCollapsed(function()
     self:StopSearch()
     self.SearchOptions:OnListCollapsed()
   end)
-
   self.ListsContainer:SetOnSearchTermClicked(function(list, searchTerm, index)
     self.singleSearch = true
     self:DoSearch({searchTerm})
     self.SearchOptions:SetSearchTerm(searchTerm)
     self.ListsContainer:TemporarilySelectSearchTerm(index)
   end)
-
   self.ListsContainer:SetOnSearchTermDelete(function(list, searchTerm, index)
     list:DeleteItem(index)
   end)
-
   self.ListsContainer:SetOnSearchTermEdit(function(list, searchTerm, index)
     self:CloseAnyDialogs()
     self.itemDialog:Init(AUCTIONATOR_L_LIST_EDIT_ITEM_HEADER, AUCTIONATOR_L_EDIT_ITEM)
     self.itemDialog:SetOnFinishedClicked(function(newItemString)
       list:AlterItem(index, newItemString)
     end)
-
     self.itemDialog:Show()
     self.itemDialog:SetItemString(searchTerm)
   end)
-
   self.ListsContainer:SetOnListSearch(function(list)
     self.singleSearch = false
     self:DoSearch(list:GetAllItems())
   end)
-
   self.ListsContainer:SetOnListEdit(function(list)
-
     if list:IsTemporary() then
       Auctionator.Dialogs.ShowEditBox(AUCTIONATOR_L_MAKE_PERMANENT_CONFIRM:format(list:GetName()), ACCEPT, CANCEL, function(text)
         list:Rename(text)
@@ -174,10 +172,8 @@ function AuctionatorShoppingTabFrameMixin:SetupListsContainer()
       end)
     end
   end)
-
   self.ListsContainer:SetOnListDelete(function(list)
     Auctionator.Dialogs.ShowConfirm(AUCTIONATOR_L_DELETE_LIST_CONFIRM:format(list:GetName()):gsub("%%", "%%%%"), ACCEPT, CANCEL, function()
-
       if Auctionator.Shopping.ListManager:GetIndexForName(list:GetName()) ~= nil then
         Auctionator.Shopping.ListManager:Delete(list:GetName())
       end
@@ -185,7 +181,6 @@ function AuctionatorShoppingTabFrameMixin:SetupListsContainer()
   end)
 
   self.ListsContainer:SetOnListItemDrag(function(list, oldIndex, newIndex)
-
     if oldIndex ~= newIndex then
       local old = list:GetItemByIndex(oldIndex)
       list:DeleteItem(oldIndex)
@@ -201,14 +196,11 @@ function AuctionatorShoppingTabFrameMixin:SetupRecentsContainer()
     self.SearchOptions:SetSearchTerm(searchTerm)
     self.RecentsContainer:TemporarilySelectSearchTerm(searchTerm)
   end)
-
   self.RecentsContainer:SetOnDeleteRecent(function(searchTerm)
     Auctionator.Shopping.Recents.DeleteEntry(searchTerm)
   end)
-
   self.RecentsContainer:SetOnCopyRecent(function(searchTerm)
     local list = self.ListsContainer:GetExpandedList()
-
     if list == nil then
       Auctionator.Utilities.Message(AUCTIONATOR_L_COPY_NO_LIST_SELECTED)
     else
@@ -223,7 +215,6 @@ end
 
 function AuctionatorShoppingTabFrameMixin:SetupTopSearch()
   self.SearchOptions:SetOnSearch(function(searchTerm)
-
     if self.searchRunning then
       self:StopSearch()
     elseif searchTerm == "" and self.ListsContainer:GetExpandedList() ~= nil then
@@ -234,7 +225,6 @@ function AuctionatorShoppingTabFrameMixin:SetupTopSearch()
       Auctionator.Shopping.Recents.Save(searchTerm)
     end
   end)
-
   self.SearchOptions:SetOnMore(function(searchTerm)
     self:CloseAnyDialogs()
     self.itemDialog:Init(AUCTIONATOR_L_LIST_EXTENDED_SEARCH_HEADER, AUCTIONATOR_L_SEARCH)
@@ -248,7 +238,6 @@ function AuctionatorShoppingTabFrameMixin:SetupTopSearch()
     self.itemDialog:Show()
     self.itemDialog:SetItemString(searchTerm)
   end)
-
   self.SearchOptions:SetOnAddToList(function(searchTerm)
     self.ListsContainer:GetExpandedList():InsertItem(searchTerm)
     self.ListsContainer:ScrollToListEnd()
@@ -256,7 +245,6 @@ function AuctionatorShoppingTabFrameMixin:SetupTopSearch()
 end
 
 function AuctionatorShoppingTabFrameMixin:GetAppropriateListSearchName()
-
   if self.singleSearch or not self.ListsContainer:GetExpandedList() then
     return AUCTIONATOR_L_NO_LIST
   else
@@ -265,32 +253,32 @@ function AuctionatorShoppingTabFrameMixin:GetAppropriateListSearchName()
 end
 
 function AuctionatorShoppingTabFrameMixin:ReceiveEvent(eventName, eventData)
-
   if eventName == Auctionator.Shopping.Events.ListImportFinished then
     self.ListsContainer:ExpandList(Auctionator.Shopping.ListManager:GetByName(eventData))
+
   elseif eventName == Auctionator.Shopping.Tab.Events.ListSearchRequested then
     self.ContainerTabs:SetView(Auctionator.Constants.ShoppingListViews.Lists)
     self.ListsContainer:ExpandList(eventData)
-
     if not Auctionator.Config.Get(Auctionator.Config.Options.AUTO_LIST_SEARCH) then
       self.singleSearch = false
       self:DoSearch(eventData:GetAllItems())
     end
+
   elseif eventName == Auctionator.Shopping.Tab.Events.ShowHistoricalPrices then
     self:CloseAnyDialogs()
     self.itemHistoryDialog:Show()
+
   elseif eventName == Auctionator.Shopping.Tab.Events.UpdateSearchTerm then
     self.SearchOptions:SetSearchTerm(eventData)
+
   elseif eventName == Auctionator.Shopping.Tab.Events.BuyScreenShown then
     self:StopSearch()
   end
 end
 
 function AuctionatorShoppingTabFrameMixin:OnEvent(eventName, ...)
-
   if eventName == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" then
     local showType = ...
-
     if showType == Enum.PlayerInteractionType.Auctioneer then
       self.shouldDefaultOpenOnShow = true
     end
@@ -310,11 +298,9 @@ function AuctionatorShoppingTabFrameMixin:OnShow()
 end
 
 function AuctionatorShoppingTabFrameMixin:OnHide()
-
   if self.searchRunning then
     self:StopSearch()
   end
-
   Auctionator.EventBus:Unregister(self, EVENTBUS_EVENTS)
 end
 

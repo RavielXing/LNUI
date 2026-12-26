@@ -83,7 +83,7 @@ function FollowList.Follow(name)
         return false
     end
     if GetMap()[key] then
-        Log(L['已在白名单中：'] .. key)
+        Log(L['已在白名单中:'] .. key)
         return false
     end
     local note
@@ -97,7 +97,7 @@ function FollowList.Follow(name)
             end
         end
         Profile:Unblock(blocked)
-        Log(format(L['已从黑名单移出（改为白名单）：%s'], key))
+        Log(format(L['已从黑名单移出（改为白名单）:%s'], key))
     end
     local list = listOf()
     tinsert(list.n, 1, key)
@@ -105,7 +105,7 @@ function FollowList.Follow(name)
     if type(list.nt) == 'table' then
         list.nt[key] = nil
     end
-    Log(format(L['已加入白名单：%s'], key))
+    Log(format(L['已加入白名单:%s'], key))
     Changed()
     if note then
         FollowList.SetNote(key, note)
@@ -122,7 +122,7 @@ function FollowList.YieldToBlock(name)
     local key = Profile:BlockKey(name)
     local note = FollowList.GetNote(key)
     FollowList.Unfollow({ [key] = true })
-    Log(format(L['已移出白名单（移入黑名单）：%s'], key))
+    Log(format(L['已移出白名单（移入黑名单）:%s'], key))
     return note
 end
 
@@ -163,7 +163,7 @@ function FollowList.Reconcile()
     if count > RECONCILE_SHOW then
         text = text .. '…'
     end
-    Addon:GetModule('System'):Log(format(L['白名单和黑名单里都有的%d人按黑名单保留，已移出白名单：%s'], count, text))
+    Addon:GetModule('System'):Log(format(L['白名单和黑名单里都有的%d人按黑名单保留，已移出白名单:%s'], count, text))
     return count
 end
 

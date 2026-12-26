@@ -6,7 +6,6 @@ function Auctionator.API.ComposeError(callerID, message)
 end
 
 function Auctionator.API.InternalVerifyID(callerID)
-
   if type(callerID) ~= "string" or callerID == "" then
     error("Invalid callerID. Use the name of your add-on.")
   end

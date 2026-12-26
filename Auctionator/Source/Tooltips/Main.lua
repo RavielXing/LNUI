@@ -1,8 +1,7 @@
 local L = Auctionator.Locales.Apply
+
 local waitingForPricing = false
-
 function Auctionator.Tooltip.ShowTipWithPricing(tooltipFrame, itemLink, itemCount)
-
   if waitingForPricing or Auctionator.Database == nil then
     return
   end
@@ -11,7 +10,6 @@ function Auctionator.Tooltip.ShowTipWithPricing(tooltipFrame, itemLink, itemCoun
   Auctionator.Utilities.DBKeyFromLink(itemLink, function(dbKeys)
     waitingForPricing = false
     Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemLink, itemCount)
-
     if not Auctionator.Constants.IsRetail then
       tooltipFrame:Show()
     end
@@ -19,7 +17,6 @@ function Auctionator.Tooltip.ShowTipWithPricing(tooltipFrame, itemLink, itemCoun
 end
 
 function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemLink, itemCount)
-
   if #dbKeys == 0 or Auctionator.Utilities.IsPetDBKey(dbKeys[1]) then
     return
   end
@@ -31,37 +28,31 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
   end
 
   local countString = ""
-
   if itemCount and showStackPrices then
     countString = Auctionator.Utilities.CreateCountString(itemCount)
   end
 
   local auctionPrice = Auctionator.Database:GetFirstPrice(dbKeys)
   local auctionAge, showAgeUnknown = nil, false
-
   if auctionPrice ~= nil then
     auctionPrice = auctionPrice * (showStackPrices and itemCount or 1)
     auctionAge = Auctionator.Database:GetPriceAge(dbKeys[1])
-
     if auctionAge == nil and auctionPrice ~= nil then
       showAgeUnknown = Auctionator.Database:GetPrice(dbKeys[1]) ~= nil
     end
   end
-
   local auctionMean
-
   if Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_MEAN_TOOLTIPS) then
     auctionMean = Auctionator.Database:GetMeanPrice(dbKeys[1], Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_MEAN_DAYS_LIMIT))
   end
-
   if auctionMean ~= nil then
     auctionMean = auctionMean * (showStackPrices and itemCount or 1)
   end
 
   local vendorPrice, disenchantStatus, disenchantPrice
   local cannotAuction = 0;
-  local itemInfo = { C_Item.GetItemInfo(itemLink) };
 
+  local itemInfo = { C_Item.GetItemInfo(itemLink) };
   if (#itemInfo) ~= 0 then
     cannotAuction = Auctionator.Utilities.IsBound(itemInfo)
     local sellPrice = itemInfo[Auctionator.Constants.ITEM_INFO.SELL_PRICE]
@@ -72,7 +63,6 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
 
     disenchantStatus = Auctionator.Enchant.DisenchantStatus(itemInfo)
     local disenchantPriceForOne = Auctionator.Enchant.GetDisenchantAuctionPrice(itemLink, itemInfo)
-
     if disenchantPriceForOne ~= nil then
       disenchantPrice = disenchantPriceForOne * (showStackPrices and itemCount or 1)
     end
@@ -80,12 +70,10 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
 
   local prospectStatus = false
   local prospectValue
-
   if Auctionator.Prospect then
     local itemID = C_Item.GetItemInfoInstant(itemLink)
     prospectStatus = Auctionator.Prospect.IsProspectable(itemID)
     local prospectForOne = Auctionator.Prospect.GetProspectAuctionPrice(itemID)
-
     if prospectForOne ~= nil then
       prospectValue = math.floor(prospectForOne * (showStackPrices and itemCount or 1))
     end
@@ -93,12 +81,10 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
 
   local millStatus = false
   local millValue
-
   if Auctionator.Mill then
     local itemID = C_Item.GetItemInfoInstant(itemLink)
     millStatus = Auctionator.Mill.IsMillable(itemID)
     local millForOne = Auctionator.Mill.GetMillAuctionPrice(itemID)
-
     if millForOne ~= nil then
       millValue = math.floor(millForOne * (showStackPrices and itemCount or 1))
     end
@@ -111,11 +97,9 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
   if vendorPrice ~= nil then
     Auctionator.Tooltip.AddVendorTip(tooltipFrame, vendorPrice, countString)
   end
-
   Auctionator.Tooltip.AddAuctionTip(tooltipFrame, auctionPrice, countString, cannotAuction)
   Auctionator.Tooltip.AddAuctionMeanTip(tooltipFrame, auctionMean, countString, cannotAuction)
   Auctionator.Tooltip.AddAuctionAgeTip(tooltipFrame, auctionAge, auctionPrice, showAgeUnknown)
-
   if disenchantStatus ~= nil then
     Auctionator.Tooltip.AddDisenchantTip(tooltipFrame, disenchantPrice, countString, disenchantStatus)
 
@@ -136,39 +120,35 @@ function Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemL
 end
 
 local isMultiplePricesPending = false
-
 function Auctionator.Tooltip.ShowTipWithMultiplePricing(tooltipFrame, itemEntries)
-
   if isMultiplePricesPending or Auctionator.Database == nil then
     return
   end
-
   isMultiplePricesPending = true
+
   local total = 0
   local itemCount = 0
   local itemLinks = {}
-
   for _, itemEntry in ipairs(itemEntries) do
     table.insert(itemLinks, itemEntry.link)
   end
 
   Auctionator.Utilities.DBKeysFromMultipleLinks(itemLinks, function(allKeys)
     isMultiplePricesPending = false
-
     for index, dbKeys in ipairs(allKeys) do
       local itemEntry = itemEntries[index]
+
       tooltipFrame:AddLine(itemEntry.link)
       Auctionator.Tooltip.ShowTipWithPricingDBKey(tooltipFrame, dbKeys, itemEntry.link, itemEntry.count)
       local auctionPrice = Auctionator.Database:GetFirstPrice(dbKeys)
-
       if auctionPrice ~= nil then
         total = total + (auctionPrice * itemEntry.count)
       end
-
       itemCount = itemCount + itemEntry.count
     end
 
     tooltipFrame:AddLine("  ")
+
     tooltipFrame:AddDoubleLine(
       Auctionator.Locales.Apply("TOTAL_ITEMS_COLORED", itemCount),
       WHITE_FONT_COLOR:WrapTextInColorCode(
@@ -181,7 +161,6 @@ function Auctionator.Tooltip.ShowTipWithMultiplePricing(tooltipFrame, itemEntrie
 end
 
 function Auctionator.Tooltip.AddVendorTip(tooltipFrame, vendorPrice, countString)
-
   if Auctionator.Config.Get(Auctionator.Config.Options.VENDOR_TOOLTIPS) and vendorPrice > 0 then
     if not Auctionator.Constants.IsRetail then
       GameTooltip_ClearMoney(tooltipFrame)
@@ -197,11 +176,9 @@ function Auctionator.Tooltip.AddVendorTip(tooltipFrame, vendorPrice, countString
 end
 
 function Auctionator.Tooltip.AddAuctionTip (tooltipFrame, auctionPrice, countString, cannotAuction)
-
   if cannotAuction then
     return
   end
-
   if Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_TOOLTIPS) then
     if (auctionPrice ~= nil) then
       tooltipFrame:AddDoubleLine(
@@ -222,7 +199,6 @@ function Auctionator.Tooltip.AddAuctionTip (tooltipFrame, auctionPrice, countStr
 end
 
 function Auctionator.Tooltip.AddAuctionMeanTip(tooltipFrame, auctionMean, countString, canAuction)
-
   if not Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_MEAN_TOOLTIPS) then
     return
   end
@@ -238,7 +214,6 @@ function Auctionator.Tooltip.AddAuctionMeanTip(tooltipFrame, auctionMean, countS
 end
 
 function Auctionator.Tooltip.AddAuctionAgeTip(tooltipFrame, auctionAge, auctionPrice, showUnknown)
-
   if not Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_AGE_TOOLTIPS) then
     return
   end
@@ -253,7 +228,6 @@ end
 function Auctionator.Tooltip.AddDisenchantTip (
   tooltipFrame, disenchantPrice, countString, disenchantStatus
 )
-
   if not Auctionator.Config.Get(Auctionator.Config.Options.ENCHANT_TOOLTIPS) then
     return
   end
@@ -279,7 +253,6 @@ end
 function Auctionator.Tooltip.AddProspectTip (
   tooltipFrame, prospectValue, countString
 )
-
   if not Auctionator.Config.Get(Auctionator.Config.Options.PROSPECT_TOOLTIPS) then
     return
   end
@@ -304,7 +277,6 @@ end
 function Auctionator.Tooltip.AddMillTip (
   tooltipFrame, millValue, countString
 )
-
   if not Auctionator.Config.Get(Auctionator.Config.Options.MILL_TOOLTIPS) then
     return
   end
@@ -327,7 +299,6 @@ function Auctionator.Tooltip.AddMillTip (
 end
 
 local PET_TOOLTIP_SPACING = " "
-
 function Auctionator.Tooltip.AddPetTip(
   speciesID
 )
@@ -338,11 +309,11 @@ function Auctionator.Tooltip.AddPetTip(
   end
 
   local LibBattlePetTooltipLine = LibStub("LibBattlePetTooltipLine-1-0")
+
   local key = "p:" .. tostring(speciesID)
   local price = Auctionator.Database:GetPrice(key)
   local auctionAge = Auctionator.Database:GetPriceAge(key)
   BattlePetTooltip:AddLine(" ")
-
   if price ~= nil then
     LibBattlePetTooltipLine:AddDoubleLine(BattlePetTooltip,
       L("AUCTION"),
@@ -350,7 +321,6 @@ function Auctionator.Tooltip.AddPetTip(
         Auctionator.Utilities.CreatePaddedMoneyString(price)
       )
     )
-
     if Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_AGE_TOOLTIPS) then
       if auctionAge ~= nil then
         LibBattlePetTooltipLine:AddDoubleLine(BattlePetTooltip, AUCTIONATOR_L_AUCTION_AGE, WHITE_FONT_COLOR:WrapTextInColorCode(AUCTIONATOR_L_X_DAYS:format(tostring(auctionAge))))
@@ -368,7 +338,6 @@ end
 
 function Auctionator.Tooltip.AddReagentsAuctionTip(tooltipFrame, allReagents)
   Auctionator.Debug.Message("Auctionator.Tooltip.AddReagentsAuctionTip", speciesID)
-
   if not Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_TOOLTIPS) then
     return
   end
@@ -381,23 +350,18 @@ function Auctionator.Tooltip.AddReagentsAuctionTip(tooltipFrame, allReagents)
 
   for _, reagent in ipairs(allReagents) do
     local itemInfo = { C_Item.GetItemInfo(reagent.itemID) };
-
     if not Auctionator.Utilities.IsBound(itemInfo) then
       local key = tostring(reagent.itemID)
       local auctionPrice = Auctionator.Database:GetPrice(key)
       local auctionAge = Auctionator.Database:GetPriceAge(key)
       local qualitySuffix = ""
-
       if reagent.quality then
         qualitySuffix = " " .. CreateAtlasMarkup(C_TradeSkillUI.GetItemReagentQualityInfo(reagent.itemID).iconChat, 17, 17)
       end
-
       local countString = ""
-
       if showStackPrices then
         countString = Auctionator.Utilities.CreateCountString(reagent.itemCount)
       end
-
       if auctionPrice ~= nil then
         auctionPrice = auctionPrice * (showStackPrices and math.max(1, reagent.itemCount) or 1)
         tooltipFrame:AddDoubleLine(

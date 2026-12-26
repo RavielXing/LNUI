@@ -93,7 +93,7 @@ local function GetSpellIconDialog(allGetter, activeGetter, kind)
       GameTooltip:Hide()
     end)
   end
-
+  
   frame.scrollBox = CreateFrame("Frame", nil, container, "WowScrollBoxList")
   frame.scrollBox:SetPoint("TOPLEFT", 0, offsetY)
   frame.scrollBox:SetPoint("BOTTOMRIGHT", -10, 0)

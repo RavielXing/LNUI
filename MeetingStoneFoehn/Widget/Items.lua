@@ -253,17 +253,12 @@ function OperationGrid:Constructor()
     self.Spinner = Spinner
 end
 
-function OperationGrid:SetMember(applicant, activityID)
+function OperationGrid:SetMember(applicant)
     local status = applicant:GetStatus()
     local numMembers = applicant:GetNumMembers()
 
-	-- 活动已解散或过期时拿不到info，按0走下面的无限人数分支，别去索引nil。
-	local activityInfo = GetActivityInfo(activityID);
-	local numAllowed = activityInfo and activityInfo.maxNumPlayers or 0;
-
-    if numAllowed == 0 then
-        numAllowed = MAX_RAID_MEMBERS
-    end
+    -- 活动已解散或过期时拿不到，按不限人数算。
+    local numAllowed = ApplicantAuto:GetMaxPlayers() or MAX_RAID_MEMBERS
 
     -- 单人挂牌时GetNumGroupMembers是0，挂牌的人自己也占一个位置。
     local currentCount = math.max(GetNumGroupMembers(LE_PARTY_CATEGORY_HOME), 1)
@@ -424,7 +419,7 @@ function SummaryGrid:Constructor()
                 return
             end
             GameTooltip:SetOwner(VoiceChat, 'ANCHOR_RIGHT')
-            GameTooltip:SetText(format(L['语音聊天：|cffffffff%s|r'], text))
+            GameTooltip:SetText(format(L['语音聊天:|cffffffff%s|r'], text))
             GameTooltip:Show()
         end)
         VoiceChat:SetScript('OnLeave', GameTooltip_Hide)

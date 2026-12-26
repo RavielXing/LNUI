@@ -170,12 +170,10 @@ local skinners = {
       frame.SlotBackground:SetParent(GW.HiddenFrame)
     end
     frame.SlotBackground:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-
     if frame:GetName() and not _G[frame:GetName().."Cooldown"] then
       CreateFrame("Cooldown", frame:GetName().."Cooldown", frame)
     end
     GW.SkinBagItemButton(frame, 37)
-
     if frame.SetItemButtonQuality then
       hooksecurefunc(frame, "SetItemButtonQuality", GW.SetBagItemButtonQualitySkin)
     end
@@ -185,7 +183,6 @@ local skinners = {
         questTexture:SetParent(hidden)
       end
     end
-
     if Baganator.Constants.IsClassic and frame.SetItemDetails then
       hooksecurefunc(frame, "SetItemDetails", function(_, details)
         if details.itemID and not frame.IconBorder:IsShown() then
@@ -280,7 +277,6 @@ local skinners = {
       frame:GwStripTextures()
       frame:GwSkinButton(false, true, false, false, false, false)
       if Baganator.Constants.IsRetail then
-
         frame:HookScript("OnDisable", function()
           frame.hover:SetAlpha(0)
         end)
@@ -300,7 +296,6 @@ local skinners = {
       frame:GwStripTextures()
       frame:GwSkinButton(false, true, false, false, false, false)
       if Baganator.Constants.IsRetail then
-
         frame:HookScript("OnDisable", function()
           frame.hover:SetAlpha(0)
         end)
@@ -311,7 +306,6 @@ local skinners = {
     end
   end,
   SideTabButton = function(_)
-
   end,
   TrimScrollBar = function(frame)
     GW.HandleTrimScrollBar(frame)
@@ -393,7 +387,6 @@ local function DisableGW2Defaults()
   GW.settings.BAG_SHOW_EQUIPMENT_SET_NAME =  false
   GW.settings.BAG_ITEM_JUNK_ICON_SHOW =  false
   GW.settings.BAG_ITEM_UPGRADE_ICON_SHOW =  false
-
   GW.settings.BAG_ITEM_QUALITY_BORDER_SHOW =  true
   GW.settings.BAG_PROFESSION_BAG_COLOR =  false
   GW.settings.BAG_SHOW_ILVL =  false
@@ -443,4 +436,4 @@ end
 
 if addonTable.Skins.IsAddOnLoading("GW2_UI") then
   addonTable.Skins.RegisterSkin(addonTable.Locales.GW2_UI, "gw2_ui", LoadSkin, SkinFrame, SetConstants, {}, true)
-end
+end

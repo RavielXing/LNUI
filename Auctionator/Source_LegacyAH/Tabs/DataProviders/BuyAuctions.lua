@@ -47,15 +47,18 @@ local BUY_AUCTIONS_TABLE_LAYOUT = {
     defaultHide = true,
   },
 }
+
 local BUY_EVENTS = {
   Auctionator.AH.Events.ScanResultsUpdate,
   Auctionator.AH.Events.ScanAborted,
 }
+
 AuctionatorBuyAuctionsDataProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin)
 
 function AuctionatorBuyAuctionsDataProviderMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorBuyAuctionsDataProviderMixin:OnLoad()")
   Auctionator.EventBus:RegisterSource(self, "AuctionatorBuyAuctionsDataProviderMixin")
+
   AuctionatorDataProviderMixin.OnLoad(self)
   self:SetUpEvents()
   self.gotAllResults = true
@@ -70,6 +73,7 @@ end
 
 function AuctionatorBuyAuctionsDataProviderMixin:SetUpEvents()
   Auctionator.EventBus:RegisterSource(self, "Buy Auctions Data Provider")
+
   Auctionator.EventBus:Register( self, {
     Auctionator.Buying.Events.AuctionFocussed,
     Auctionator.Buying.Events.StacksUpdated,
@@ -98,7 +102,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:SetQuery(itemLink, callback)
     self.searchKey = Auctionator.Search.GetCleanItemLink(itemLink)
     local itemID = C_Item.GetItemInfoInstant(self.searchKey)
     local isExact = not self.ignoreItemSuffix or not Auctionator.Utilities.IsEquipment(select(6, C_Item.GetItemInfoInstant(itemLink)))
-
     if isExact then
       self.query = {
         searchString = Auctionator.Utilities.GetNameFromLink(itemLink),
@@ -130,14 +133,11 @@ function AuctionatorBuyAuctionsDataProviderMixin:GetRequestAllResults()
 end
 
 function AuctionatorBuyAuctionsDataProviderMixin:ReceiveEvent(eventName, eventData, ...)
-
   if eventName == Auctionator.AH.Events.ScanResultsUpdate then
     self.gotAllResults = ...
-
     if self.gotAllResults then
       Auctionator.EventBus:Unregister(self, BUY_EVENTS)
     end
-
     local itemID = C_Item.GetItemInfoInstant(self.searchKey)
     local item = Item:CreateFromItemID(itemID)
     item:ContinueOnItemLoad(function()
@@ -153,22 +153,21 @@ function AuctionatorBuyAuctionsDataProviderMixin:ReceiveEvent(eventName, eventDa
       if self.gotAllResults then
         self:ReportNewMinPrice()
         self:SetSelectedIndex(1)
+
         Auctionator.EventBus:Fire(self, Auctionator.Buying.Events.ViewSetup, result)
       end
     end)
+
   elseif eventName == Auctionator.AH.Events.ScanAborted then
     Auctionator.EventBus:Unregister(self, BUY_EVENTS)
-
     if self.currentResults then
       self:SetSelectedIndex(1)
     end
-
     self.onSearchEnded()
   elseif eventName == Auctionator.Buying.Events.AuctionFocussed and self:IsShown() then
     for _, entry in ipairs(self.results) do
       entry.isSelected = entry == eventData
     end
-
     self:SetDirty()
   elseif eventName == Auctionator.Buying.Events.StacksUpdated and self:IsShown() then
     self:SetDirty()
@@ -180,7 +179,9 @@ function AuctionatorBuyAuctionsDataProviderMixin:RefreshQuery()
 
   if self.query ~= nil then
     Auctionator.AH.AbortQuery()
+
     self.onSearchStarted()
+
     self.allAuctions = {}
     self.gotAllResults = false
     Auctionator.EventBus:Register(self, BUY_EVENTS)
@@ -200,8 +201,8 @@ end
 function AuctionatorBuyAuctionsDataProviderMixin:ImportAdditionalResults(results)
   local itemIDWanted = C_Item.GetItemInfoInstant(self.searchKey)
   local itemLevelWanted = GetDetailedItemLevelInfo(self.searchKey)
-  local waiting = #results
 
+  local waiting = #results
   for _, entry in ipairs(results) do
     local itemID = entry.info[Auctionator.Constants.AuctionItemInfo.ItemID]
     local itemString = Auctionator.Search.GetCleanItemLink(entry.itemLink)
@@ -215,25 +216,22 @@ end
 local function ToStackSize(entry)
   return entry.info[Auctionator.Constants.AuctionItemInfo.Quantity]
 end
-
 local function ToOwner(entry)
   return tostring(entry.info[Auctionator.Constants.AuctionItemInfo.Owner])
 end
 
 function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
   self:Reset()
+
   table.sort(self.allAuctions, function(a, b)
     local unitA = Auctionator.Utilities.ToUnitPrice(a)
     local unitB = Auctionator.Utilities.ToUnitPrice(b)
-
     if unitA == unitB then
       local stackA = ToStackSize(a)
       local stackB = ToStackSize(b)
-
       if stackA == stackB then
         local ownerA = ToOwner(a)
         local ownerB = ToOwner(b)
-
         return ownerA < ownerB
       else
         return stackA > stackB
@@ -245,7 +243,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
 
   local bidOnlyItems = false
   local results = {}
-
   for _, auction in ipairs(self.allAuctions) do
     local newEntry = {
       itemLink = auction.itemLink,
@@ -263,7 +260,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
       timeLeft = auction.timeLeft,
       timeLeftPretty = Auctionator.Utilities.FormatTimeLeftBand(auction.timeLeft),
     }
-
     if newEntry.unitPrice == 0 then
       newEntry.unitPrice = nil
       newEntry.stackPrice = nil
@@ -275,7 +271,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
     else
       newEntry.isOwnedText = ""
     end
-
     Auctionator.Utilities.SetStacksText(newEntry)
 
     if newEntry.unitPrice == nil then
@@ -292,7 +287,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
         prevResult.nextEntry = newEntry
         table.insert(results, newEntry)
       end
-
       results[#results].page = math.min(results[#results].page, auction.page)
     end
   end
@@ -319,15 +313,14 @@ function AuctionatorBuyAuctionsDataProviderMixin:PopulateAuctions()
 end
 
 function AuctionatorBuyAuctionsDataProviderMixin:PurgeAndReplaceOwnedAuctions(ownedAuctions)
-
   if self.query ~= nil then
     local itemID = C_Item.GetItemInfoInstant(self.searchKey)
     local item = Item:CreateFromItemID(itemID)
       item:ContinueOnItemLoad(function()
       self.onPreserveScroll()
       local prevSelectedIndex = self:GetSelectedIndex()
-      local newAllAuctions = {}
 
+      local newAllAuctions = {}
       for _, entry in ipairs(self.allAuctions) do
         if ToOwner(entry) ~= (GetUnitName("player")) then
           table.insert(newAllAuctions, entry)
@@ -343,6 +336,7 @@ function AuctionatorBuyAuctionsDataProviderMixin:PurgeAndReplaceOwnedAuctions(ow
 
       self:ImportAdditionalResults(ownedAuctions)
       self:PopulateAuctions()
+
       self:SetSelectedIndex(prevSelectedIndex or 1)
       self:SetDirty()
     end)
@@ -350,25 +344,21 @@ function AuctionatorBuyAuctionsDataProviderMixin:PurgeAndReplaceOwnedAuctions(ow
 end
 
 function AuctionatorBuyAuctionsDataProviderMixin:ReportNewMinPrice()
-
   if #self.allAuctions > 0 then
     local minPrice = 0
     local index = 1
-
     while minPrice == 0 and index <= #self.allAuctions do
       minPrice = Auctionator.Utilities.ToUnitPrice(self.allAuctions[index])
       index = index + 1
     end
 
     local available = 0
-
     for _, auction in ipairs(self.allAuctions) do
       available = available + auction.info[Auctionator.Constants.AuctionItemInfo.Quantity]
     end
 
     if minPrice ~= 0 and available > 0 then
       Auctionator.Utilities.DBKeyFromLink(self.allAuctions[1].itemLink, function(dbKeys)
-
         for _, key in ipairs(dbKeys) do
           Auctionator.Database:SetPrice(key, minPrice, available)
         end
@@ -378,7 +368,6 @@ function AuctionatorBuyAuctionsDataProviderMixin:ReportNewMinPrice()
 end
 
 function AuctionatorBuyAuctionsDataProviderMixin:GetSelectedIndex()
-
   for index, result in ipairs(self.currentResults) do
     if result.isSelected then
       return index
@@ -388,7 +377,6 @@ end
 
 function AuctionatorBuyAuctionsDataProviderMixin:SetSelectedIndex(newSelectedIndex)
   self.onPreserveScroll()
-
   for index, result in ipairs(self.currentResults) do
     result.notReady = false
     result.isSelected = false
@@ -417,6 +405,7 @@ local COMPARATORS = {
 
 function AuctionatorBuyAuctionsDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
+
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)

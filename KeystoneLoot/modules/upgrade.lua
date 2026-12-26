@@ -1,11 +1,14 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.Upgrade = {};
+
 local Upgrade   = KeystoneLoot.Upgrade;
 local DB        = KeystoneLoot.DB;
 local Favorites = KeystoneLoot.Favorites;
 local Character = KeystoneLoot.Character;
 local Query     = KeystoneLoot.Query;
 local L         = KeystoneLoot.L;
+
 local ITEM_LEVEL_BONUS_IDS = {
     [-100] = 1372, [-99] = 1373, [-98] = 1374, [-97] = 1375, [-96] = 1376, [-95] = 1377, [-94] = 1378, [-93] = 1379, [-92] = 1380, [-91] = 1381, [-90] = 1382, [-89] = 1383, [-88] = 1384, [-87] = 1385, [-86] = 1386, [-85] = 1387, [-84] = 1388, [-83] = 1389, [-82] = 1390, [-81] = 1391, [-80] = 1392, [-79] = 1393, [-78] = 1394, [-77] = 1395, [-76] = 1396, [-75] = 1397, [-74] = 1398, [-73] = 1399, [-72] = 1400, [-71] = 1401, [-70] = 1402, [-69] = 1403, [-68] = 1404, [-67] = 1405, [-66] = 1406, [-65] = 1407, [-64] = 1408, [-63] = 1409, [-62] = 1410, [-61] = 1411, [-60] = 1412, [-59] = 1413, [-58] = 1414, [-57] = 1415, [-56] = 1416, [-55] = 1417, [-54] = 1418, [-53] = 1419, [-52] = 1420, [-51] = 1421, [-50] = 1422, [-49] = 1423, [-48] = 1424, [-47] = 1425, [-46] = 1426, [-45] = 1427, [-44] = 1428, [-43] = 1429, [-42] = 1430, [-41] = 1431, [-40] = 1432, [-39] = 1433, [-38] = 1434, [-37] = 1435, [-36] = 1436, [-35] = 1437, [-34] = 1438, [-33] = 1439, [-32] = 1440, [-31] = 1441, [-30] = 1442, [-29] = 1443, [-28] = 1444, [-27] = 1445, [-26] = 1446, [-25] = 1447, [-24] = 1448, [-23] = 1449, [-22] = 1450, [-21] = 1451, [-20] = 1452, [-19] = 1453, [-18] = 1454, [-17] = 1455, [-16] = 1456, [-15] = 1457, [-14] = 1458, [-13] = 1459, [-12] = 1460, [-11] = 1461, [-10] = 1462, [-9] = 1463, [-8] = 1464, [-7] = 1465, [-6] = 1466, [-5] = 1467, [-4] = 1468, [-3] = 1469, [-2] = 1470, [-1] = 1471,
     [1] = 1473, [2] = 1474, [3] = 1475, [4] = 1476, [5] = 1477, [6] = 1478, [7] = 1479, [8] = 1480, [9] = 1481, [10] = 1482, [11] = 1483, [12] = 1484, [13] = 1485, [14] = 1486, [15] = 1487, [16] = 1488, [17] = 1489, [18] = 1490, [19] = 1491, [20] = 1492, [21] = 1493, [22] = 1494, [23] = 1495, [24] = 1496, [25] = 1497, [26] = 1498, [27] = 1499, [28] = 1500, [29] = 1501, [30] = 1502, [31] = 1503, [32] = 1504, [33] = 1505, [34] = 1506, [35] = 1507, [36] = 1508, [37] = 1509, [38] = 1510, [39] = 1511, [40] = 1512, [41] = 1513, [42] = 1514, [43] = 1515, [44] = 1516, [45] = 1517, [46] = 1518, [47] = 1519, [48] = 1520, [49] = 1521, [50] = 1522, [51] = 1523, [52] = 1524, [53] = 1525, [54] = 1526, [55] = 1527, [56] = 1528, [57] = 1529, [58] = 1530, [59] = 1531, [60] = 1532, [61] = 1533, [62] = 1534, [63] = 1535, [64] = 1536, [65] = 1537, [66] = 1538, [67] = 1539, [68] = 1540, [69] = 1541, [70] = 1542, [71] = 1543, [72] = 1544, [73] = 1545, [74] = 1546, [75] = 1547, [76] = 1548, [77] = 1549, [78] = 1550, [79] = 1551, [80] = 1552, [81] = 1553, [82] = 1554, [83] = 1555, [84] = 1556, [85] = 1557, [86] = 1558, [87] = 1559, [88] = 1560, [89] = 1561, [90] = 1562, [91] = 1563, [92] = 1564, [93] = 1565, [94] = 1566, [95] = 1567, [96] = 1568, [97] = 1569, [98] = 1570, [99] = 1571, [100] = 1572,
@@ -18,13 +21,16 @@ local ITEM_LEVEL_BONUS_IDS = {
     [701] = 11441, [702] = 11442, [703] = 11443, [704] = 11444, [705] = 11445, [706] = 11446, [707] = 11447, [708] = 11448, [709] = 11449, [710] = 11450, [711] = 11451, [712] = 11452, [713] = 11453, [714] = 11454, [715] = 11455, [716] = 11456, [717] = 11457, [718] = 11458, [719] = 11459, [720] = 11460, [721] = 11461, [722] = 11462, [723] = 11463, [724] = 11464, [725] = 11465, [726] = 11466, [727] = 11467, [728] = 11468, [729] = 11469, [730] = 11470, [731] = 11471, [732] = 11472, [733] = 11473, [734] = 11474, [735] = 11475, [736] = 11476, [737] = 11477, [738] = 11478, [739] = 11479, [740] = 11480, [741] = 11481, [742] = 11482, [743] = 11483, [744] = 11484, [745] = 11485, [746] = 11486, [747] = 11487, [748] = 11488, [749] = 11489, [750] = 11490, [751] = 11491, [752] = 11492, [753] = 11493, [754] = 11494, [755] = 11495, [756] = 11496, [757] = 11497, [758] = 11498, [759] = 11499, [760] = 11500, [761] = 11501, [762] = 11502, [763] = 11503, [764] = 11504, [765] = 11505, [766] = 11506, [767] = 11507, [768] = 11508, [769] = 11509, [770] = 11510, [771] = 11511, [772] = 11512, [773] = 11513, [774] = 11514, [775] = 11515, [776] = 11516, [777] = 11517, [778] = 11518, [779] = 11519, [780] = 11520, [781] = 11521, [782] = 11522, [783] = 11523, [784] = 11524, [785] = 11525, [786] = 11526, [787] = 11527, [788] = 11528, [789] = 11529, [790] = 11530, [791] = 11531, [792] = 11532, [793] = 11533, [794] = 11534, [795] = 11535, [796] = 11536, [797] = 11537, [798] = 11538, [799] = 11539, [800] = 11540,
     [801] = 11541, [802] = 11542, [803] = 11543, [804] = 11544, [805] = 11545, [806] = 11546, [807] = 11547, [808] = 11548, [809] = 11549, [810] = 11550, [811] = 11551, [812] = 11552, [813] = 11553, [814] = 11554, [815] = 11555, [816] = 11556, [817] = 11557, [818] = 11558, [819] = 11559, [820] = 11560, [821] = 11561, [822] = 11562, [823] = 11563, [824] = 11564, [825] = 11565, [826] = 11566, [827] = 11567, [828] = 11568, [829] = 11569, [830] = 11570, [831] = 11571, [832] = 11572, [833] = 11573, [834] = 11574, [835] = 11575, [836] = 11576, [837] = 11577, [838] = 11578, [839] = 11579, [840] = 11580, [841] = 11581, [842] = 11582, [843] = 11583, [844] = 11584, [845] = 11585, [846] = 11586, [847] = 11587, [848] = 11588, [849] = 11589, [850] = 11590, [851] = 11591, [852] = 11592, [853] = 11593, [854] = 11594, [855] = 11595, [856] = 11596, [857] = 11597, [858] = 11598, [859] = 11599, [860] = 11600, [861] = 11601, [862] = 11602, [863] = 11603, [864] = 11604, [865] = 11605, [866] = 11606, [867] = 11607, [868] = 11608, [869] = 11609, [870] = 11610, [871] = 11611, [872] = 11612, [873] = 11613, [874] = 11614, [875] = 11615, [876] = 11616, [877] = 11617, [878] = 11618, [879] = 11619, [880] = 11620, [881] = 11621, [882] = 11622, [883] = 11623, [884] = 11624, [885] = 11625, [886] = 11626, [887] = 11627, [888] = 11628, [889] = 11629, [890] = 11630, [891] = 11631, [892] = 11632, [893] = 11633, [894] = 11634, [895] = 11635, [896] = 11636, [897] = 11637, [898] = 11638, [899] = 11639, [900] = 11640
 };
+
 local BLACKLIST_ITEMS = {
 };
+
 local TRACK_LABELS = {
     champion = L["Champion"],
     hero     = L["Hero"],
     myth     = L["Myth"]
 };
+
 local TRACK_MENUS = {
     dungeon = {
         { key = "champion",   track = "champion", label = L["Champion"],    rewards = KeystoneLoot.EndOfRunRewards },
@@ -56,13 +62,11 @@ local function GetQuality(itemLevel)
 end
 
 local function GetSuffix(menu, rank)
-
     if (not menu.rewards) then
         return rank <= KeystoneLoot.RaidBossRanks and BOSS or ITEM_UPGRADE;
     end
 
     local keystoneLevels = {};
-
     for keystoneLevel, reward in pairs(menu.rewards) do
         if (reward.track == menu.track and reward.rank == rank) then
             table.insert(keystoneLevels, keystoneLevel);
@@ -91,6 +95,7 @@ for context, menus in pairs(TRACK_MENUS) do
 
         for rank, rankData in ipairs(KeystoneLoot.UpgradeTrackData[menu.track].ranks) do
             local itemLevelText = ColorManager.GetFormattedStringForItemQuality(rankData.ilvl, GetQuality(rankData.ilvl));
+
             table.insert(menu.entries, {
                 ilvl = rankData.ilvl,
                 bonusId = rankData.bonusId,
@@ -103,7 +108,6 @@ for context, menus in pairs(TRACK_MENUS) do
 end
 
 KeystoneLoot.TrackStrings = {};
-
 for _, key in ipairs({ "champion", "hero", "myth" }) do
     table.insert(KeystoneLoot.TrackStrings, {
         key = key,
@@ -143,19 +147,16 @@ function Upgrade:GetCurrentTrack()
 end
 
 function Upgrade:BuildItemLink(itemId)
-
     if (not self:IsUpgradeable(itemId)) then
         return string.format("item:%d", itemId);
     end
 
     local _, _, baseItemLevel = C_Item.GetDetailedItemLevelInfo(itemId);
-
     if (not baseItemLevel) then
         return string.format("item:%d", itemId);
     end
 
     local upgrade = self:GetCurrentTrack();
-
     if (not upgrade) then
         return string.format("item:%d", itemId);
     end
@@ -173,8 +174,8 @@ function Upgrade:BuildItemLink(itemId)
     end
 
     local bonusIds = {};
-    local storedBonusIds = Favorites:GetBonusIds(itemId, specId);
 
+    local storedBonusIds = Favorites:GetBonusIds(itemId, specId);
     if (storedBonusIds) then
         for _, id in ipairs(storedBonusIds) do
             table.insert(bonusIds, id);
@@ -182,9 +183,9 @@ function Upgrade:BuildItemLink(itemId)
     end
 
     if (Query:GetItemSource(itemId) ~= "custom") then
+
             local levelDiff    = upgrade.ilvl - baseItemLevel;
             local levelBonusId = ITEM_LEVEL_BONUS_IDS[levelDiff];
-
             if (levelBonusId) then
                 table.insert(bonusIds, levelBonusId);
             end
@@ -196,18 +197,17 @@ function Upgrade:BuildItemLink(itemId)
 
     local specialItemId = itemId;
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
-
     if (catalystItem) then
         specialItemId = Favorites:GetCatalystItemForSlot(catalystItem.slotId);
     end
 
     local specialItem = Query:GetItemInfo(specialItemId);
-
     if (specialItem and specialItem.bonusId) then
         table.insert(bonusIds, specialItem.bonusId);
     end
 
     table.insert(bonusIds, 1674);
+
     local enchant = Favorites:GetEnchant(itemId, specId) or "";
     local gems    = Favorites:GetGems(itemId, specId);
     local gem1    = gems and gems[1] or "";
@@ -215,6 +215,7 @@ function Upgrade:BuildItemLink(itemId)
     local gem3    = gems and gems[3] or "";
     local gem4    = gems and gems[4] or "";
     local extras  = string.format("%s:%s:%s:%s:%s", enchant, gem1, gem2, gem3, gem4);
+
     local _, _, _, itemEquipLoc = C_Item.GetItemInfoInstant(itemId);
     if (
             gem1 == "" and gem2 == "" and gem3 == "" and gem4 == ""

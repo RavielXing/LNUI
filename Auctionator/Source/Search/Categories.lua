@@ -15,12 +15,12 @@ end
 
 function Auctionator.Search.InitializeCategories()
   Auctionator.Search.InitializeOldCategories()
+
   SaveCategory(AuctionCategories)
 end
 
 function Auctionator.Search.GetItemClassCategories(categoryKey)
   local lookup = CategoryLookup[categoryKey]
-
   if lookup ~= nil then
     return lookup
   elseif categoryKey ~= "" then

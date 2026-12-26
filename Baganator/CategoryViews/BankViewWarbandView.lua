@@ -88,7 +88,6 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:GetActiveLayouts()
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:NotifyBagUpdate(updatedBags)
-
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)

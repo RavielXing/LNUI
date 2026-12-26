@@ -26,7 +26,6 @@ local GROUP_HEADER_BOTTOM_PAD = 3
 
 local COLOR_BG_NORMAL = { 0.06, 0.06, 0.08, 1 }
 local COLOR_BG_HOVER = { 0.1, 0.1, 0.12, 1 }
-local COLOR_BORDER_NORMAL = COLORS.BORDER
 local COLOR_COLLECTED = { 0.2, 0.8, 0.2 }
 
 local CAMERA_IMMEDIATE = CONSTS.CAMERA.TRANSITION_IMMEDIATE
@@ -236,13 +235,11 @@ function WishlistFrame:CreateToolbar()
 
     addon:AttachTileSizeSlider(slider, valueText, WishlistFrame)
 
-    local searchBox = CreateFrame("EditBox", nil, toolbar, "SearchBoxTemplate")
+    local searchBox = addon:CreateSearchBox(toolbar)
     searchBox:SetPoint("LEFT", slider, "RIGHT", 16, 0)
-    searchBox:SetSize(150, 22)
-    searchBox:SetAutoFocus(false)
+    searchBox:SetWidth(150)
     if searchBox.Instructions then
         searchBox.Instructions:SetText(L["WISHLIST_SEARCH_PLACEHOLDER"])
-        searchBox.Instructions:SetWordWrap(false)
     end
     self.searchBox = searchBox
 
@@ -272,7 +269,7 @@ function WishlistFrame:CreateToolbar()
         self:CancelSearchDebounce()
     end)
 
-    local groupCheck = CreateFrame("CheckButton", nil, toolbar, "UICheckButtonTemplate")
+    local groupCheck = addon:CreateCheckbox(toolbar)
     groupCheck:SetPoint("LEFT", searchBox, "RIGHT", 10, 0)
     groupCheck:SetSize(22, 22)
     groupCheck.Text:SetText(L["WISHLIST_GROUP_BY_SOURCE"])
@@ -308,14 +305,6 @@ local function GetColumnCount(container, tileSize)
 end
 
 local SOURCE_ORDER = { "VENDORS", "QUESTS", "ACHIEVEMENTS", "DROPS", "PROFESSIONS", "OTHER" }
-local SOURCE_LABEL_KEYS = {
-    VENDORS = "PROGRESS_SOURCE_VENDORS",
-    QUESTS = "PROGRESS_SOURCE_QUESTS",
-    ACHIEVEMENTS = "PROGRESS_SOURCE_ACHIEVEMENTS",
-    DROPS = "PROGRESS_SOURCE_DROPS",
-    PROFESSIONS = "PROGRESS_SOURCE_PROFESSIONS",
-    OTHER = "WISHLIST_GROUP_OTHER",
-}
 
 function WishlistFrame:OnSearchTextChanged(text)
     self:CancelSearchDebounce()
@@ -449,6 +438,7 @@ end
 function WishlistFrame:ResetTile(tile)
     if tile.icon then
         tile.icon:SetTexture(nil)
+        tile.icon:ResetTexCoord()
         tile.icon:Show()
     end
     if tile.modelScene then
@@ -466,7 +456,7 @@ function WishlistFrame:ResetTile(tile)
     if tile.promoBadge then tile.promoBadge:Hide() end
     addon:ResetTileIconZoom(tile)
     addon:StopStarTwinkle(tile)
-    tile:SetBackdropBorderColor(unpack(COLOR_BORDER_NORMAL))
+    addon:SetTileSelected(tile, false)
     tile:SetBackdropColor(unpack(COLOR_BG_NORMAL))
     tile:SetScript("OnMouseDown", nil)
     tile:SetScript("OnEnter", nil)
@@ -476,7 +466,7 @@ end
 function WishlistFrame:BindTile(tile, recordID)
     self:ResetTile(tile)
 
-    local record = addon:GetRecord(recordID)
+    local record = addon:ResolveRecord(recordID)
     tile.recordID = recordID
 
     addon:SetupTileDisplay(tile, record, CAMERA_DISCARD)
@@ -497,9 +487,7 @@ function WishlistFrame:BindTile(tile, recordID)
     if tile.wishlistStar then tile.wishlistStar:Show() end
     if tile.promoBadge then tile.promoBadge:SetShown(addon:IsPromoDecor(recordID)) end
 
-    if self.selectedRecordID == recordID then
-        tile:SetBackdropBorderColor(unpack(COLORS.GOLD))
-    end
+    addon:SetTileSelected(tile, recordID ~= nil and self.selectedRecordID == recordID)
 
     tile:SetScript("OnMouseDown", function(_, button)
         if button == "RightButton" then
@@ -540,7 +528,6 @@ function WishlistFrame:BindTile(tile, recordID)
         GameTooltip:Show()
     end)
 end
-
 function WishlistFrame:SetupTileFrame(tile, tileSize)
     addon:SetupTileFrame(tile, tileSize, function(t)
         t:SetBackdropColor(unpack(COLOR_BG_NORMAL))
@@ -727,17 +714,11 @@ function WishlistFrame:CreateResizeHandle()
 end
 
 function WishlistFrame:SetupESCHandling()
-    local frame = self.frame
+    addon:SetupEscapeClose(self.frame, function() WishlistFrame:Hide() end)
 
-    frame:SetScript("OnKeyDown", function(f, key)
-        if key == "ESCAPE" then
-            f:SetPropagateKeyboardInput(false)
-            WishlistFrame:Hide()
-        else
-            f:SetPropagateKeyboardInput(true)
-        end
+    self.frame:HookScript("OnHide", function(f)
+        if not f:IsShown() then WishlistFrame:CancelTimers() end
     end)
-    frame:EnableKeyboard(true)
 end
 
 function WishlistFrame:CreateActionsRow(detailsArea, anchorElement)
@@ -836,7 +817,7 @@ function WishlistFrame:BuildWishlistElements(recordIDs)
     for _, key in ipairs(SOURCE_ORDER) do
         local group = groups[key]
         if group and #group.ids > 0 then
-            local labelKey = SOURCE_LABEL_KEYS[key]
+            local labelKey = CONSTS.SOURCE_LABEL_KEYS[key] or "WISHLIST_GROUP_OTHER"
             elements[#elements + 1] = {
                 kind = "header",
                 name = L[labelKey] or labelKey,
@@ -871,13 +852,12 @@ function WishlistFrame:RefreshData()
         end
     end
 
-    table.sort(recordIDs, function(a, b)
-        local recA = addon:GetRecord(a)
-        local recB = addon:GetRecord(b)
-        local nameA = recA and recA.name or ""
-        local nameB = recB and recB.name or ""
-        return nameA < nameB
-    end)
+    addon:SortByName(recordIDs,
+        function(recordID)
+            local record = addon:GetRecord(recordID)
+            return record and record.name
+        end,
+        function(recordID) return recordID end)
 
     local isEmpty = #recordIDs == 0
     if self.emptyState then
@@ -929,24 +909,23 @@ function WishlistFrame:SetTileSize(newSize)
     end
 end
 
+function WishlistFrame:RefreshTileSelection()
+    if not self.scrollBox or not self.view then return end
+    local selectedRecordID = self.selectedRecordID
+    self.scrollBox:ForEachFrame(function(row)
+        if not row.tiles then return end
+
+        for _, tile in ipairs(row.tiles) do
+            addon:SetTileSelected(tile, tile.recordID ~= nil and tile.recordID == selectedRecordID)
+        end
+    end)
+end
+
 function WishlistFrame:SelectRecord(recordID)
-    local prevSelected = self.selectedRecordID
     self.selectedRecordID = recordID
     self.currentRecordID = recordID
 
-    if self.scrollBox and self.view then
-        self.scrollBox:ForEachFrame(function(row)
-            if not row.tiles then return end
-
-            for _, tile in ipairs(row.tiles) do
-                if tile.recordID == recordID then
-                    tile:SetBackdropBorderColor(unpack(COLORS.GOLD))
-                elseif tile.recordID == prevSelected then
-                    tile:SetBackdropBorderColor(unpack(COLOR_BORDER_NORMAL))
-                end
-            end
-        end)
-    end
+    self:RefreshTileSelection()
 
     self:ShowPreview(recordID)
 end
@@ -1011,13 +990,11 @@ local function RefreshPreviewForNativeSourceItem(itemID)
     if WishlistFrame.frame and WishlistFrame.frame:IsShown() then
         WishlistFrame:ShowPreview(currentRecordID)
     else
-
         WishlistFrame.previewNameArrivedWhileHidden = true
     end
 end
 
 function WishlistFrame:ShowPreview(recordID)
-
     if not self.frame or not self.frame:IsShown() then return end
 
     local L = addon.L
@@ -1093,7 +1070,6 @@ function WishlistFrame:ShowFallback(message, icon, iconType)
 end
 
 function WishlistFrame:ClearPreview()
-
     self.currentRecordID = nil
 
     self.detailsPlaceholder:Show()
@@ -1130,6 +1106,7 @@ function WishlistFrame:Show()
 
     if self.selectedRecordID and not addon:IsWishlisted(self.selectedRecordID) then
         self.selectedRecordID = nil
+        self:RefreshTileSelection()
         self:ClearPreview()
     end
 
@@ -1223,11 +1200,17 @@ addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
         local removedSelectedRecord = not isWishlisted and WishlistFrame.selectedRecordID == recordID
         local removedCurrentPreview = not isWishlisted and WishlistFrame.currentRecordID == recordID
 
-        if removedSelectedRecord or removedCurrentPreview then
+        if removedSelectedRecord then
             WishlistFrame.selectedRecordID = nil
+            WishlistFrame:RefreshTileSelection()
             WishlistFrame:ClearPreview()
+        elseif removedCurrentPreview then
+            if WishlistFrame.selectedRecordID then
+                WishlistFrame:ShowPreview(WishlistFrame.selectedRecordID)
+            else
+                WishlistFrame:ClearPreview()
+            end
         elseif WishlistFrame.currentRecordID == recordID then
-
             WishlistFrame:UpdateWishlistButton()
         end
     end
@@ -1256,7 +1239,7 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID)
 
     if WishlistFrame.currentRecordID then
         if recordID ~= nil and recordID ~= WishlistFrame.currentRecordID then return end
-        local record = addon:GetRecord(WishlistFrame.currentRecordID)
+        local record = addon:ResolveRecord(WishlistFrame.currentRecordID)
         if record then
             WishlistFrame:UpdateOwnershipDetails(record)
         end
@@ -1267,4 +1250,4 @@ addon:RegisterInternalEvent("TRACKING_CHANGED", function(recordID)
     if WishlistFrame.currentRecordID == recordID then
         RefreshCurrentActionButtons()
     end
-end)
+end)

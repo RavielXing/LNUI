@@ -338,6 +338,39 @@ U1RegisterAddon("163UI_CombatTimer", {
                 U1CT_PlayBanner(true)
             end
         end,
+
+        {
+            type = "spin",
+            text = LOCALE_zhCN and "图标贴边距离" or "圖示貼邊距離",
+            var = "class_icon_inset",
+            range = { -50, 50, 1 },
+            default = 30,
+            tip = LOCALE_zhCN and "说明`图标到横幅左右边缘的距离，单位像素`正数向内缩（越大越靠中间），0 为刚好贴边，负数向外移出横幅`默认 30" or "說明`圖示到橫幅左右邊緣的距離，單位像素`正數向內縮（越大越靠中間），0 為剛好貼邊，負數向外移出橫幅`預設 30",
+            callback = function(cfg, v, loading)
+
+                if U1CT_SetClassIcon then U1CT_SetClassIcon() end
+
+                if loading then return end
+
+                if U1CT_PlayBanner then U1CT_PlayBanner(true) end
+            end,
+        },
+        {
+            type = "spin",
+            text = LOCALE_zhCN and "图标大小" or "圖示大小",
+            var = "class_icon_size",
+            range = { 30, 90, 2 },
+            default = 58,
+            tip = LOCALE_zhCN and "说明`职业图标的边长像素`默认 58，与横幅高度约 80 时观感最协调" or "說明`職業圖示的邊長像素`預設 58，與橫幅高度約 80 時觀感最協調",
+            callback = function(cfg, v, loading)
+
+                if U1CT_SetClassIcon then U1CT_SetClassIcon() end
+
+                if loading then return end
+
+                if U1CT_PlayBanner then U1CT_PlayBanner(true) end
+            end,
+        },
     },
     {
         text = LOCALE_zhCN and "上次战斗时长" or "上次戰鬥時長",

@@ -9,11 +9,11 @@
 ## Category: 团队副本
 ## Category-zhCN: 团队副本
 ## Category-zhTW: 團隊副本
-## Version: 2.4.0
-## VersionDate: 20261212
+## Version: 2.5.0
+## VersionDate: 20261225
 ## Notes: |cff00ff00MeetingStoneFoehn|r: a long-term maintained MeetingStone (Group Finder) with the former MeetingStoneEX features built in.
-## Notes-zhCN: |cff00ff00集合石 - Foehn（MeetingStoneFoehn）|r：起源于集合石开源项目的长期维护版本，已内置原扩展插件的全部功能。
-## Notes-zhTW: |cff00ff00集合石 - Foehn（MeetingStoneFoehn）|r：起源於集合石開源專案的長期維護版本，已內建原擴充插件的全部功能。
+## Notes-zhCN: |cff00ff00集合石 - Foehn（MeetingStoneFoehn）|r:起源于集合石开源项目的长期维护版本，已内置原扩展插件的全部功能。
+## Notes-zhTW: |cff00ff00集合石 - Foehn（MeetingStoneFoehn）|r:起源於集合石開源專案的長期維護版本，已內建原擴充插件的全部功能。
 ## SavedVariables: MEETINGSTONE_UI_DB,MEETINGSTONE_UI_E_POINTS
 ## SavedVariablesPerCharacter: MEETINGSTONE_CHARACTER_DB
 ## LoadSavedVariablesFirst: 1

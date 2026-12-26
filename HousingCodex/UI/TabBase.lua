@@ -19,7 +19,6 @@ end
 
 function TabBaseMixin:UpdateWishlistStar(frame, isWishlisted)
     if not frame or not frame.wishlistStar or not frame.label then return end
-
     addon:StopStarTwinkle(frame)
     frame.wishlistStar:SetShown(isWishlisted)
     if isWishlisted then
@@ -149,12 +148,10 @@ function TabBaseMixin:CreateStandardToolbar(parent, config)
     bg:SetAllPoints()
     bg:SetColorTexture(0.05, 0.05, 0.07, 0.9)
 
-    local searchBox = CreateFrame("EditBox", nil, toolbar, "SearchBoxTemplate")
+    local searchBox = addon:CreateSearchBox(toolbar)
     searchBox:SetPoint("LEFT", toolbar, "LEFT", CONSTS.GRID_OUTER_PAD + 40, 0)
-    searchBox:SetSize(250, 20)
-    searchBox:SetAutoFocus(false)
+    searchBox:SetWidth(250)
     searchBox.Instructions:SetText(L[config.searchPlaceholderKey])
-    searchBox.Instructions:SetWordWrap(false)
     self.searchBox = searchBox
 
     self:WireSearchBox(searchBox)
@@ -183,7 +180,7 @@ function TabBaseMixin:CreateStandardToolbar(parent, config)
     end
 
     filterContainer:SetWidth(xOffset - 4)
-    self:SetCompletionFilter("all")
+    self.filterButtons.all:SetActive(true)
 
     toolbar:SetScript("OnSizeChanged", function(_, width)
         self:UpdateToolbarLayout(width)
@@ -286,10 +283,10 @@ function TabBaseMixin:RestoreSuppressedPreview(hasElements, recordID)
     end
 end
 
-function TabBaseMixin:SetSearchGroups(searchText, elements, keyField)
+function TabBaseMixin:SetSearchGroups(searchText, elements, keyField, includeAllGroups)
     self.searchGroups = nil
     self.groupSearchText = searchText
-    if searchText == "" then return end
+    if searchText == "" and not includeAllGroups then return end
     local keys = {}
     for i, element in ipairs(elements) do
         keys[i] = element[keyField]
@@ -501,14 +498,16 @@ function TabBaseMixin:SetupCategoryButton(frame, elementData)
     local catInfo = self.cfg.getCategoryInfo(elementData.category)
     if catInfo then
         if catInfo.atlas then
-            frame.catIcon:SetAtlas(catInfo.atlas)
+            frame.catIcon:SetAtlas(catInfo.atlas, false, nil, true)
         else
             frame.catIcon:SetTexture(catInfo.icon)
             frame.catIcon:SetTexCoord(unpack(ICON_CROP_COORDS))
         end
         frame.label:SetText(L[catInfo.labelKey] or elementData.category)
     else
-        frame.catIcon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+        local fallbackIcon = "Interface\\Icons\\INV_Misc_QuestionMark"
+        frame.catIcon:SetTexture(fallbackIcon)
+        frame.catIcon:SetTexCoord(unpack(ICON_CROP_COORDS))
         frame.label:SetText(elementData.category)
     end
     addon:SetFontSize(frame.label, 13, "")
@@ -880,7 +879,7 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
         local textBrightness = row.isCollected and 0.4 or 0.7
         row.textBrightness = textBrightness
         local displayName = addon:ResolveDecorName(decorId, record)
-        row.name:SetText(displayName)
+        row.name:SetText(addon:HighlightSearchMatch(displayName, self.displayedSearchText))
         addon:SetFontSize(row.name, 13, "")
 
         local isItemSelected = self.selectedCategory == frame.sourceCategoryKey
@@ -904,10 +903,7 @@ function TabBaseMixin:SourceMatchesSearch(sourceData, searchText, category)
     end
 
     local catInfo = self.cfg.getCategoryInfo(category)
-    if catInfo then
-        local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
-        if catLabel:find(searchText, 1, true) then return true end
-    end
+    if catInfo and addon:LabelMatchesSearch(catInfo.labelKey, searchText) then return true end
 
     for _, decorId in ipairs(sourceData.decorIds or {}) do
         if DecorMatchesSearch(decorId, searchText) then
@@ -1032,6 +1028,7 @@ function TabBaseMixin:BuildSourceDisplay(visCache)
         end
     end
 
+    self.displayedSearchText = searchText
     self.sourceDataProvider:Flush()
     if #elements > 0 then
         self.sourceDataProvider:InsertTable(elements)
@@ -1101,4 +1098,4 @@ function TabBaseMixin:UpdateEmptyStates()
     if self.categoryScrollBox then self.categoryScrollBox:SetShown(hasSources and hasVisibleCategories) end
     if self.sourceScrollBox then self.sourceScrollBox:SetShown(showSourceList) end
     if self.sourceScrollBar then self.sourceScrollBar:SetShown(showSourceList) end
-end
+end

@@ -54,11 +54,13 @@ local SEARCH_PROVIDER_LAYOUT = {
     width = 70
   },
 }
+
 local SEARCH_EVENTS = {
   "COMMODITY_SEARCH_RESULTS_UPDATED",
   "COMMODITY_PURCHASE_SUCCEEDED",
   "ITEM_SEARCH_RESULTS_UPDATED",
 }
+
 AuctionatorSearchDataProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin)
 
 function AuctionatorSearchDataProviderMixin:OnShow()
@@ -69,6 +71,7 @@ function AuctionatorSearchDataProviderMixin:OnShow()
     Auctionator.Selling.Events.ClearBagItem,
     Auctionator.Cancelling.Events.RequestCancel,
   })
+
   self:Reset()
 end
 
@@ -83,7 +86,6 @@ function AuctionatorSearchDataProviderMixin:OnHide()
 end
 
 function AuctionatorSearchDataProviderMixin:ReceiveEvent(eventName, itemKey, originalItemLink, originalKey)
-
   if eventName == Auctionator.Selling.Events.SellSearchStart then
     self:Reset()
     self.onSearchStarted()
@@ -123,6 +125,7 @@ end
 
 function AuctionatorSearchDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
+
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)
@@ -135,15 +138,18 @@ function AuctionatorSearchDataProviderMixin:OnEvent(eventName, itemRef, auctionI
           self.expectedItemKey.itemID == itemRef then
     self:Reset()
     self:AppendEntries(self:ProcessCommodityResults(itemRef), true)
+
   elseif (eventName == "ITEM_SEARCH_RESULTS_UPDATED" and self.expectedItemKey ~= nil and
           Auctionator.Utilities.ItemKeyString(self.expectedItemKey) == Auctionator.Utilities.ItemKeyString(itemRef)
         ) then
     self.onPreserveScroll()
     self:Reset()
     self:ProcessItemResults(itemRef)
+
   elseif eventName == "COMMODITY_PURCHASE_SUCCEEDED" then
     self.onPreserveScroll()
     self:RefreshView()
+
   elseif eventName == "AUCTION_CANCELED" then
     self:UnregisterEvent("AUCTION_CANCELED")
     self.onPreserveScroll()
@@ -198,6 +204,7 @@ function AuctionatorSearchDataProviderMixin:ProcessCommodityResults(itemID)
 
       entry.otherSellers = GREEN_FONT_COLOR:WrapTextInColorCode(AUCTION_HOUSE_SELLER_YOU)
       entry.owned = AUCTIONATOR_L_UNDERCUT_YES
+
     else
       entry.owned = GRAY_FONT_COLOR:WrapTextInColorCode(AUCTIONATOR_L_UNDERCUT_NO)
     end
@@ -215,15 +222,13 @@ end
 function AuctionatorSearchDataProviderMixin:ProcessItemResults(itemKey)
   local entries = {}
   local anyOwnedNotLoaded = false
+
   local item = Item:CreateFromItemID(itemKey.itemID)
   item:ContinueOnItemLoad(function()
-
     for index = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
       local resultInfo = C_AuctionHouse.GetItemSearchResultInfo(itemKey, index)
-
       if Auctionator.Selling.DoesItemMatchFromKey(self.originalItemKey, self.originalItemLink, resultInfo.itemKey, resultInfo.itemLink) then
         local entry = Auctionator.Search.GetBuyItemResult(resultInfo)
-
         if resultInfo.containsOwnerItem and not C_AuctionHouse.CanCancelAuction(resultInfo.auctionID) then
           anyOwnedNotLoaded = true
         end
@@ -235,7 +240,6 @@ function AuctionatorSearchDataProviderMixin:ProcessItemResults(itemKey)
     if anyOwnedNotLoaded and cancelShortcutEnabled() then
       Auctionator.AH.QueryOwnedAuctions({})
     end
-
     self:AppendEntries(entries, true)
   end)
 end

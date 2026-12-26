@@ -46,7 +46,6 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
         local guid = C_Item.GetItemGUID(location)
         containerGuids[slotID] = guid
         if self.recentTimeout[guid] then
-
           local timeout = self.recentTimeout[guid]
           timeout.bagID, timeout.slotID = bagID, slotID
           self.recentByContainerTimeout[bagID][slotID] = guid
@@ -76,7 +75,6 @@ function BaganatorItemViewCommonNewItemsTrackingMixin:OnLoad()
     if self.firstStart then
       if not self.startupCooldown and self.seenInventoryChanged then
         self.startupCooldown = true
-
         C_Timer.After(5, function()
           self.firstStart = false
         end)

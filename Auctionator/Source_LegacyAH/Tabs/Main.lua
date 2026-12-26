@@ -1,4 +1,5 @@
 Auctionator.Tabs = {}
+
 Auctionator.Tabs.State = {
   knownTabs = {}
 }

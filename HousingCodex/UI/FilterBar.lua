@@ -55,6 +55,7 @@ local SPECIAL_FILTERS = {
     { key = "FILTER_INDOORS",            getter = "IsAllowedIndoorsActive",            toggler = "ToggleAllowedIndoors" },
     { key = "FILTER_OUTDOORS",           getter = "IsAllowedOutdoorsActive",           toggler = "ToggleAllowedOutdoors" },
     { key = "FILTER_FIRST_ACQUISITION",  getter = "IsFirstAcquisitionBonusOnlyActive", toggler = "ToggleFirstAcquisitionBonusOnly" },
+    { key = "FILTER_BUYABLE",            getter = "IsBuyFromUIOnlyActive",             toggler = "ToggleBuyFromUIOnly", supported = "SupportsBuyableFilter" },
 }
 
 function FilterBar:SetupMenu(rootDescription)
@@ -193,13 +194,15 @@ function FilterBar:SetupMenu(rootDescription)
     rootDescription:CreateSpacer()
 
     for _, filter in ipairs(SPECIAL_FILTERS) do
-        local label = L[filter.key]
-        local getter = function() return searcher[filter.getter](searcher) end
-        local toggler = function()
-            searcher[filter.toggler](searcher)
-            addon.Filters:SaveState()
+        if not filter.supported or addon[filter.supported](addon, searcher) then
+            local label = L[filter.key]
+            local getter = function() return searcher[filter.getter](searcher) end
+            local toggler = function()
+                searcher[filter.toggler](searcher)
+                addon.Filters:SaveState()
+            end
+            rootDescription:CreateCheckbox(label, getter, toggler)
         end
-        rootDescription:CreateCheckbox(label, getter, toggler)
     end
 
     if not self.tagGroups then return end
@@ -250,47 +253,3 @@ function FilterBar:SetupMenu(rootDescription)
         end
     end
 end
-
-function FilterBar:ResetToDefault(options)
-    options = options or {}
-    local searcher = addon.catalogSearcher
-    if not searcher then return end
-
-    addon:WithSearcherBatchUpdate("ResetToDefault", function()
-
-        addon.Filters:SetCollectionDirect(true, true)
-
-        addon.Filters:SetWishlistOnly(false)
-
-        addon.Filters:SetPromoOnly(false)
-
-        if not options.preserveGlobalVisibility then
-            addon.Filters:SetHideShopItems(false)
-        end
-
-        addon.Filters:ClearCurrencyFilter(true)
-
-        addon.Filters:SetAllAddedPatchesEnabled(true, true)
-
-        addon.Filters:SetTrackableState("all")
-
-        searcher:SetCustomizableOnly(false)
-        searcher:SetAllowedIndoors(true)
-        searcher:SetAllowedOutdoors(true)
-        searcher:SetFirstAcquisitionBonusOnly(false)
-
-        if self.tagGroups then
-            for _, tagGroup in ipairs(self.tagGroups) do
-                searcher:SetAllInFilterTagGroup(tagGroup.groupID, true)
-            end
-        end
-    end)
-
-    addon.Filters:SaveState()
-
-    addon:Debug("FilterBar reset to defaults")
-end
-
-addon:RegisterInternalEvent("DATA_LOADED", function()
-    FilterBar:Initialize()
-end)

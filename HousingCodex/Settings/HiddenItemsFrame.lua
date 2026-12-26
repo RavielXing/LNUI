@@ -264,4 +264,4 @@ addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     if HiddenItemsFrame.frame and HiddenItemsFrame.frame:IsShown() then
         HiddenItemsFrame:Refresh()
     end
-end)
+end)

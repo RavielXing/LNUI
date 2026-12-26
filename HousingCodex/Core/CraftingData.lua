@@ -374,4 +374,4 @@ addon.CraftingSourceData = {
         { decorId = 27609, skillLine = "Battle for Azeroth Tailoring", skillNeeded = 140 },
         { decorId = 28446, skillLine = "Legion Tailoring", skillNeeded = 85 },
     },
-}
+}

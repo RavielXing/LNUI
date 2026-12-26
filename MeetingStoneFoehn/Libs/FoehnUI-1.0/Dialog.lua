@@ -1,4 +1,4 @@
--- 弹窗：确认（只有确定）、询问（确定/取消）、输入、复制。
+-- 弹窗：确认（只有确定）、询问（确定/取消）、输入、复制、可选文本。
 -- 平时走DialogBox；对话框的暴雪件缺了（Art.lua里兜底为dialogNative）时用暴雪StaticPopup，样子、Esc、超时、排队跟游戏里别的弹窗一致。
 -- 前三种共用一张弹窗定义，同一时间只开得出一个，后来的顶掉先开的（先开的那个不回调）。
 -- 回调跟着每次请求走（放在弹窗的data里），不写进共用的定义表：定义表下一次请求就被改了，
@@ -10,8 +10,6 @@ local select, type, unpack = select, type, unpack
 local CONFIRM = 'FOEHNUI_CONFIRM_DIALOG'
 local COPY_URL = 'FOEHNUI_COPY_URL'
 local COPY_TEXT = '请按<|cff00ff00Ctrl+C|r>复制'
-local COPY_URL_TEXT = '请按<|cff00ff00Ctrl+C|r>复制网址到浏览器打开'
-UI.COPY_URL_TEXT = COPY_URL_TEXT
 local INPUT_TIMEOUT = 60
 local INPUT_MAX_LETTERS = 32
 local URL_BOX_WIDTH = 260
@@ -105,7 +103,7 @@ function UI:CallMessageDialog(text, callback, key, ...)
     return ShowConfirm(text, request, CANCEL)
 end
 
--- 输入框60秒没人理就当取消。maxBytes是能输入的字数（暴雪弹窗按字数限），不给就32；width只StaticPopup用，DialogBox统一占满。
+-- 退到StaticPopup时输入框60秒后按取消关掉；DialogBox不限时，玩家改字、挑图标多久都行。maxBytes是能输入的字数（暴雪弹窗按字数限），不给就32；width只StaticPopup用，DialogBox统一占满。
 function UI:CallInputDialog(text, callback, key, default, maxBytes, width, ...)
     if UseCustomDialog() then
         return UI:GetDialogBox():ShowInput(text, callback, key, default, maxBytes, width, ...)
@@ -167,4 +165,35 @@ function UI:CallUrlDialog(url, title, showAlert)
     copyUrl.text = title or COPY_TEXT
     copyUrl.showAlert = showAlert
     return StaticPopup_Show(COPY_URL, nil, nil, url)
+end
+
+-- 可选中的正文：不自动全选、不抢焦点，想复制的自己拖选或Ctrl+A。
+local SELECTABLE = 'FOEHNUI_SELECTABLE_TEXT'
+local selectable = {
+    text = '',
+    hasEditBox = true,
+    editBoxWidth = URL_BOX_WIDTH,
+    maxLetters = 0,
+    button1 = OKAY,
+    whileDead = 1, hideOnEscape = 1, exclusive = 1, timeout = 0,
+}
+function selectable.OnShow(dialog, body)
+    local editBox = dialog:GetEditBox()
+    editBox:SetText(body or '')
+    editBox:SetCursorPosition(0)
+end
+function selectable.EditBoxOnTextChanged(editBox, body)
+    if editBox:IsVisible() and editBox:GetText() ~= body then
+        editBox:SetText(body or '')
+        editBox:SetCursorPosition(0)
+    end
+end
+StaticPopupDialogs[SELECTABLE] = selectable
+
+function UI:CallSelectableTextDialog(title, text)
+    if UseCustomDialog() then
+        return UI:GetDialogBox():ShowSelectable(title, text)
+    end
+    selectable.text = title
+    return StaticPopup_Show(SELECTABLE, nil, nil, text)
 end

@@ -47,21 +47,16 @@ local Masque = _G.LibStub and _G.LibStub("Masque", true)
 local AnimateTexCoords = (TextureUtil and TextureUtil.AnimateTexCoords) or _G.AnimateTexCoords
 
 --  共用動畫 driver
-
 --  一支 OnUpdate 跑全部發光，整個派送閘在 ~60fps。發光是「一圈點在跑」，60fps 以上
 --  肉眼分不出來，以下才會看得出在跳。
-
 --  ⚠ 累積的 dt 整份往下傳，而且累積器歸零（不是減掉 GATE）—— 傳出去的 dt 總和等於
 --    真實經過時間，動畫速度才會跟逐幀呼叫完全一樣。
-
 --  ⚠ 可見度閘是**還原**上游行為，不是新增的最佳化：原本一個發光各自掛 OnUpdate，
 --    frame 或它任何一層祖先被隱藏時就自動不跑了。共用 driver 沒有這個性質，要自己補。
 --    註冊留著不動，所以重新顯示時會自己接回去。
-
 --  ⚠ 可見度探測包 pcall：12.1 之後，位於引擎光環按鈕子樹裡的 frame 其可見度是秘密值，
 --    對它做布林測試會直接拋錯 —— 而一個會拋錯的訂閱者會讓**整輪派送**中斷，
 --    排在它後面的發光全部凍住。拋錯就永久踢掉（那個分割區不會恢復）。
-
 local GATE = 1 / 60
 
 local _reg, _regFn, _regIndex, _regCount = {}, {}, {}, 0
@@ -278,7 +273,6 @@ local function addFrameAndTex(r,color,name,key,N,xOffset,yOffset,texture,texCoor
                 f.textures[i]:SetBlendMode("ADD")
             end
         end
-
         if type(color) == "table" and color.GetRGBA then
             f.textures[i]:SetVertexColor(color:GetRGBA())
         else
@@ -880,7 +874,6 @@ end
 function lib.ButtonGlow_Stop(r)
     if r._ButtonGlow then
         if r._ButtonGlow.animOut:IsPlaying() then
-
         elseif r._ButtonGlow.animIn:IsPlaying() then
             r._ButtonGlow.animIn:Stop()
             ButtonGlowPool:Release(r._ButtonGlow)
@@ -982,7 +975,7 @@ local function InitProcGlow(f)
 end
 
 local function SetupProcGlow(f, options)
-    f.key = "_ProcGlow" .. options.key 
+    f.key = "_ProcGlow" .. options.key
     f:SetScript("OnHide", function(self)
         if self.ProcStartAnim:IsPlaying() then
             self.ProcStartAnim:Stop()
@@ -994,7 +987,6 @@ local function SetupProcGlow(f, options)
     f:SetScript("OnShow", function(self)
         if self.startAnim then
             if not self.ProcStartAnim:IsPlaying() and not self.ProcLoopAnim:IsPlaying() then
-
                 local width, height = self:GetSize()
                 self.ProcStart:SetSize((width / 42 * 150) / 1.4, (height / 42 * 150) / 1.4)
                 self.ProcStart:Show()
@@ -1077,12 +1069,10 @@ lib.startList["Proc Glow"] = lib.ProcGlow_Start
 lib.stopList["Proc Glow"] = lib.ProcGlow_Stop
 
 --  Attach API：caller 自備框（第三處差別，2026-09-29；同日改成宣告式動畫組）
-
 --  12.1 引擎光環按鈕（AuraButton）的子樹規矩：region 只能在 initializeFrame 視窗內建；
 --  不能把既有的 widget reparent 進去；光環是秘密值時（副本／首領戰）子樹拒絕腳本——
 --  子樹裡的 OnUpdate 不跑，外部 driver 對子樹貼圖的 SetPoint／SetTexCoord 第一次就被拒。
 --  Start 系列全靠池化框 reparent ＋ driver 推座標，一條都過不了。Attach 系列反過來：
-
 --    - caller 在視窗內建好一個乾淨的子框 f（錨好、Show 好）交進來，這裡只在 f 底下建
 --      **全新**貼圖／遮罩／子框／動畫組，永遠不 reparent 任何東西，也不用池。
 --    - 尺寸由 caller 給（width／height ＝ f 自己的大小）。子樹裡 GetSize 讀回來可能是
@@ -1095,17 +1085,14 @@ lib.stopList["Proc Glow"] = lib.ProcGlow_Stop
 --        Proc 的循環：REPEAT 的 FlipBook，同樣自己播
 --        一般的入場閃光：一次性，回傳給 caller 交給引擎播（AddAuraShownAnimation 等），
 --        這裡不 Play
-
 --  重複呼叫（改顏色的 restyle）只改顏色；週期變了才 Stop→改 Duration→Play；幾何（尺寸、
 --  數量、線長、粗細、方向）變了才建新的動畫組（舊的 Stop 掉留在原處——動畫組刪不掉）。
 --  貼圖／子框／動畫組只在缺的時候建（視窗外建不了，會被 caller 的 pcall 吃掉）。
 --  Glow_Suspend／Resume 對 Attach 型是 no-op：停放的宿主底下動畫組照播，成本可忽略。
-
 --  f._glowEngineShown（caller 在 Attach **之前**設）：f 底下的貼圖**可能**被逐顆交給引擎
 --  控顯示（AddPandemicRegion 的退路；首選是整個 f 交出去，那樣貼圖的 Shown 仍歸這裡）。
 --  交出去的貼圖 Shown 是 secret aspect，所以旗標開著時一律不再 Show／Hide 貼圖，要「藏」
 --  改寫 alpha。要交哪些貼圖用 Glow_Regions(f) 取。
-
 local LOOP_EPS = 0.0001
 
 local function AttachColor(t, color)
@@ -1269,7 +1256,6 @@ local function PeriodOf(frequency, default)
 end
 
 -- 跟 PixelGlow_Start 同一組參數（少了 offset／key／frameLevel，多了尺寸）；border 固定畫。
-
 -- 每條線 ＝ 一橫一直兩顆貼圖，各一個動畫組（週期相同、同一次呼叫裡 Play，所以永遠同相）：
 --   直的（th × L）在左邊往上、右邊往下走，整條離開框時 alpha 0、在框外橫移到對邊；
 --   橫的（L × th）在上邊往右、下邊往左走，整條離開框時 alpha 0、在框外直移到對邊。
@@ -1581,7 +1567,6 @@ function lib.Glow_Detach(f)
 end
 
 --  BarGlow：長條（施法條這種扁長的框）用的三款發光。上游沒有。
-
 --  style ＝ "halo" 光暈（一圈柔光呼吸）｜"sweep" 流光（一道亮帶橫掃過整條）｜"pulse" 脈衝（光圈一波一波往外擴）
 --          （清單在 lib.BarGlowStyles；不認得的當 halo）
 --  color ＝ { r, g, b, a }
@@ -1589,13 +1574,11 @@ end
 --                        這包不帶圖檔——路徑跟著插件資料夾走）,
 --             width／height ＝ host 的大小（流光的位移量、各款的粗細都從這裡算；**不讀 host 的幾何**）,
 --             px ＝ host 座標裡的一個實體像素（亮邊是 2 個實體像素；沒給當 1） }
-
 --  跟 Attach 系列同一條規矩：**對 host 只寫不讀、會動的全是宣告式 AnimationGroup**（不經過 driver）。
 --  所以 host 的 alpha 可以是秘密值——消費者把「要不要看得到」的秘密布林餵給 host 的 SetAlphaFromBoolean，
 --  發光本身永遠開著（專注目標施法條的「可斷法才亮」就是這樣用的）。host 是消費者自己的框（不是引擎光環按鈕的子樹：
 --  這裡會在自己建的框上掛 OnShow，祖先藏過再顯示時把動畫接回去）。
 --  同一個 host 一次只亮一款；重複 Start 同一款只在顏色／尺寸變了才重排（動畫從頭播）。框建了就留著（frame 刪不掉）。
-
 do
     local SOLID = "Interface\\Buttons\\WHITE8X8"
     local STYLES = { halo = true, sweep = true, pulse = true }

@@ -1,6 +1,9 @@
 local lib = LibStub:NewLibrary("LibBattlePetTooltipLine-1-0", 1)
+
 if not lib or not BattlePetToolTip_Show then return end
+
 local battlePetTooltipFontStringPool = CreateFontStringPool(UIParent, "ARTWORK", 0, "GameTooltipText")
+
 local padding = 10
 
 local function PetTooltipShow(tooltip)
@@ -21,13 +24,12 @@ hooksecurefunc("BattlePetToolTip_Show", function(...)
 end)
 
 BattlePetTooltip:HookScript("OnHide", DefaultSetup)
-hooksecurefunc("FloatingBattlePet_Toggle", function(...)
 
+hooksecurefunc("FloatingBattlePet_Toggle", function(...)
   if FloatingBattlePetTooltip:IsShown() then
     PetTooltipShow(FloatingBattlePetTooltip)
   end
 end)
-
 FloatingBattlePetTooltip:HookScript("OnHide", DefaultSetup)
 
 function lib:AddLine(tooltip, left, wrapText)
@@ -35,7 +37,6 @@ function lib:AddLine(tooltip, left, wrapText)
   tooltip:AddLine(left, nil, nil, nil, wrapText)
   local leftText = tooltip.textLineAnchor
   local neededWidth = leftText:GetWidth() + 2 * padding
-
   if neededWidth > tooltip:GetWidth() then
     tooltip:SetWidth(neededWidth)
   end
@@ -49,13 +50,11 @@ function lib:AddDoubleLine(tooltip, left, right)
   rightText:SetScript("OnHide", function(self)
     battlePetTooltipFontStringPool:Release(self)
   end)
-
   rightText:Show()
   rightText:SetPoint("TOP", tooltip.textLineAnchor)
   rightText:SetPoint("RIGHT", tooltip, -padding, 0)
   rightText:SetText(right)
   local neededWidth = rightText:GetWidth() + tooltip.textLineAnchor:GetWidth() + 40 + 2 * padding
-
   if neededWidth > tooltip:GetWidth() then
     tooltip:SetWidth(neededWidth)
   end

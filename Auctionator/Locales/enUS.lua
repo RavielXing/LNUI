@@ -1,5 +1,6 @@
 AUCTIONATOR_LOCALES.enUS = function()
   local L = {}
+
   L["CONFIG_BASIC_OPTIONS_CATEGORY"] = "Basic Options"
   L["CONFIG_BASIC_OPTIONS_TEXT"] = "Basic options for enabling features in Auctionator."
   L["CONFIG_AUTO_LIST_SEARCH"] = "Automatically scan for shopping list items."
@@ -11,6 +12,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_CHAT_LOG"] = "Show your new auctions in chat"
   L["CONFIG_CHAT_LOG_TOOLTIP_HEADER"] = "Auction Chat Log"
   L["CONFIG_CHAT_LOG_TOOLTIP_TEXT"] = "If this option is off your auctions will not be scanned to find your new auctions."
+
   L["CONFIG_SCANNING"] = "Full Scan Settings"
   L["CONFIG_AUTOSCAN"] = "Run autoscan when Auction House is opened."
   L["CONFIG_AUTOSCAN_TOOLTIP_HEADER"] = "Autoscan"
@@ -22,14 +24,18 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_ALTERNATE_SCAN"] = "Use alternate slower scan mode by default"
   L["CONFIG_ALTERNATE_SCAN_HEADER"] = "Alternate Scan Mode"
   L["CONFIG_ALTERNATE_SCAN_TEXT"] = "The fast scan mode can cause disconnections on busy servers. This setting uses a slower and less likely to disconnect, scan method."
+
   L["CONFIG_DEVELOPER"] = "Developer Settings"
   L["CONFIG_DEBUG"] = "Toggle debug output."
   L["CONFIG_DEBUG_TOOLTIP_HEADER"] = "Auctionator Debug"
   L["CONFIG_DEBUG_TOOLTIP_TEXT"] = "This is used by the maintainers to output debug messages to the chat frame."
+
   L["CONFIG_SHOPPING_CATEGORY"] = "Shopping"
   L["CONFIG_SHOPPING_TEXT"] = "Options to change the behaviour of the Shopping tab."
+
   L["CONFIG_CANCELLING_CATEGORY"] = "Cancelling"
   L["CONFIG_CANCELLING_TEXT"] = "Options to change the behaviour of the Cancelling tab."
+
   L["CONFIG_TOOLTIPS_CATEGORY"] = "Tooltips"
   L["CONFIG_TOOLTIPS_TEXT"] = "Options to display different auction related information of items in tooltips, in your inventory and elsewhere."
   L["CONFIG_MAIL_TOOLTIP"] = "Show auction house value of mail in tooltips"
@@ -44,10 +50,12 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_STACK_TOOLTIP"] = "Only show stack value when holding shift."
   L["STACK_TOOLTIP_TOOLTIP_HEADER"] = "Stack Prices"
   L["STACK_TOOLTIP_TOOLTIP_TEXT"] = "When selected, the shift key must be held to see stack prices. When not selected, stack prices show by default."
+
   L["DEFAULT_AUCTION_DURATION"] = "Default Auction Duration"
   L["AUCTION_DURATION_12"] = "12 Hours"
   L["AUCTION_DURATION_24"] = "24 Hours"
   L["AUCTION_DURATION_48"] = "48 Hours"
+
   L["CONFIG_UNDERCUT_SCAN_NOT_LIFO"] = "Include gear and pets in undercut scans"
   L["CONFIG_UNDERCUT_SCAN_NOT_LIFO_TOOLTIP_HEADER"] = "Gear/Pets Undercut Scans"
   L["CONFIG_UNDERCUT_SCAN_NOT_LIFO_TOOLTIP_TEXT"] = "Leave this on to include any pets and gear auctions when using the undercut scan. Turn this off to exclude pets and gear."
@@ -55,21 +63,28 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_CANCEL_UNDERCUT_SHORTCUT_TOOLTIP_TEXT"] = "Click and then press the buttons that you wish to use as the shortcut. This shortcut will only be active in the Cancelling tab and won't affect any other shortcuts bound to the buttons."
   L["CONFIG_UNDERCUT_ITEMS_AHEAD_CLASSIC"] = "How many items can be ahead of your listings before they count as undercut (max 50)"
   L["CONFIG_UNDERCUT_ITEMS_AHEAD"] = "How many items can be ahead of your listings before they count as undercut"
+
   L["UNDERCUT_PREFERENCE"] = "Undercut Preference"
   L["PERCENTAGE"] = "Percentage"
   L["SET_VALUE"] = "Set Value"
+
   L["PERCENTAGE_SUFFIX"] = "% Undercut"
   L["SET_VALUE_SUFFIX"] = "Undercut"
+
   L["PERCENTAGE_TOOLTIP_HEADER"] = "Undercut percentage"
   L["PERCENTAGE_TOOLTIP_TEXT"] = "The undercut percentage that will be used to calculate the sell price. For example, a value of 5 means that your item will be posted at 5% less than the current lowest price."
+
   L["UNDERCUT_TOOLTIP_HEADER"] = "Undercut Value"
   L["UNDERCUT_TOOLTIP_TEXT"] = "The undercut value that will be used to calculate the sell price."
+
   L["CONFIG_ADVANCED_CATEGORY"] = "Advanced"
   L["CONFIG_ADVANCED_TEXT"] = "Only look here if you know what you're doing"
   L["CONFIG_SCAN_SETTINGS"] = "Scan Settings"
+
   L["CONFIG_QUANTITIES_CATEGORY"] = "Selling: Quantities"
   L["CONFIG_QUANTITIES_TEXT"] = "Choose the default quantity used for the different item categories."
   L["CONFIG_SELLING_ALL_ITEMS_CATEGORY"] = "Selling: All Items"
+
   L["AUTHOR_HEADER"] = "Author"
   L["PAST_AUTHOR_HEADER"] = "Past Author"
   L["TRANSLATORS_HEADER"] = "Translators"
@@ -97,10 +112,12 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["TRANSLATORS_RUSSIAN"] = "Russian"
   L["TRANSLATORS_TURKISH_INFO"] = "Turkish (available separately)"
   L["TRANSLATORS_ROMANIAN_INFO"] = "Romanian (available separately)"
+
   L["STACK_AUCTION_INFO"] = "%s for %s (at %s each)"
   L["BIDDING_AUCTION_INFO"] = "%s bidding at %s"
   L["BUYOUT_AUCTION_INFO"] = "%s buyout at %s"
   L["MULTIPLE_STACKS_AUCTION_INFO"] = "%s %s, totalling %s"
+
   L["STARTING_FULL_SCAN"] = "Starting a full scan."
   L["STARTING_FULL_SCAN_REPLICATE"] = "Starting a full scan (replicate mode)."
   L["STARTING_FULL_SCAN_SUMMARY"] = "Starting a full scan (summary mode)."
@@ -110,11 +127,14 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["FULL_SCAN_FAILED_SUMMARY"] = "Full scan (summary mode) failed to complete."
   L["NEXT_SCAN_MESSAGE"] = "A full scan may be started in %s minutes and %s seconds."
   L["FINISHED_PROCESSING"] = "Finished processing %s items."
+
   L["TOO_MANY_SEARCH_RESULTS"] = "Too many search results. Limiting results displayed."
   L["LIST_DELETE_ERROR"] = "An error occurred attempting to delete a list."
   L["LIST_ADD_ERROR"] = "An error occurred attempting to add an item to a list."
+
   L["TOO_SMALL_PERCENTAGE"] = "%% must be >= 0 (provided %s)"
   L["TOO_BIG_PERCENTAGE"] = "%% must be <= 100 (provided %s)"
+
   L["AUCTION"] = "Auction"
   L["AUCTION_AGE"] = "Auction Age"
   L["AUCTION_MEAN"] = "Auction Mean"
@@ -126,6 +146,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["PROSPECT"] = "Prospect"
   L["MILL"] = "Mill"
   L["TOTAL_ITEMS_COLORED"] = "Total |cFFAAAAFF %s items|r"
+
   L["DELETE_LIST_NONE_SELECTED"] = "You must select a list to delete."
   L["DELETE_LIST_CONFIRM"] = "Are you SURE you want to delete '%s'?"
   L["CREATE_LIST_DIALOG"] = "Enter the name of the new shopping list:"
@@ -133,6 +154,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["MAKE_PERMANENT_CONFIRM"] = "To make '%s' permanent choose a new name for it:"
   L["ADD_TERM_TO_LIST_DIALOG"] = "Enter the search term to add:"
   L["MAKE_PERMANENT"] = "Make Permanent"
+
   L["RENAME"] = "Rename"
   L["SAVE_AS"] = "Save As"
   L["DELETE"] = "Delete"
@@ -157,15 +179,20 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["COPY_ITEM_ADDED"] = "Copied %s to %s"
   L["COPY_TO_LIST"] = "Copy item to active shopping list"
   L["EXTENDED_SEARCH_ACTIVE_TEXT"] = "%extended search active%"
+
   L["SHOPPING_TAB"] = "Shopping"
   L["SHOPPING_TAB_HEADER_2"] = "Auctionator - Shopping"
   L["INFO_TAB_HEADER"] = "Auctionator - Info"
+
   L["OPEN_IN_SHOPPING_TAB"] = "Open in Shopping Tab"
+
   L["SELLING_TAB"] = "Selling"
   L["SELLING_TAB_HEADER"] = "Auctionator - Selling"
+
   L["CANCELLING_TAB"] = "Cancelling"
   L["CANCELLING_TAB_HEADER"] = "Auctionator - Cancelling"
   L["BID_EXISTING_ON_OWNED_AUCTION"] = "Someone has bid on this auction so cancelling will cost you your deposit and:"
+
   L["FETCHING_ITEM_INFO"] = "Fetching item info..."
   L["LIST_SEARCH_START"] = "Searching for items in %s..."
   L["LIST_SEARCH_STATUS"] = "Search for item %s/%s in\\n %s"
@@ -180,7 +207,9 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["OWNED_COLUMN"] = "Owned?"
   L["IS_TOP_COLUMN"] = "Top?"
   L["YOU_COLUMN"] = "You?"
+
   L["FULL_SCAN_BUTTON"] = "Full Scan"
+
   L["LIST_ADD_ITEM_HEADER"] = "Add Shopping List Item"
   L["LIST_EDIT_ITEM_HEADER"] = "Edit Shopping List Item"
   L["LIST_EXTENDED_SEARCH_HEADER"] = "Extended Search Options"
@@ -217,9 +246,12 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["BUY"] = "Buy"
   L["BUYING"] = "Buying"
   L["REFRESH"] = "Refresh"
+
   L["ANY_LOWER"] = "any"
   L["ANY_UPPER"] = "Any"
+
   L["NO_RESULTS"] = "No results found."
+
   L["UNDERCUT_SCAN"] = "Undercut Scan"
   L["CANCEL_UNDERCUT"] = "Cancel Undercut"
   L["NAME"] = "Name"
@@ -236,6 +268,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["UNDERCUT_BID"] = "Bid"
   L["UNDERCUT_UNKNOWN"] = "?"
   L["YOU"] = "You"
+
   L["MONTH_1"] = "January"
   L["MONTH_2"] = "February"
   L["MONTH_3"] = "March"
@@ -248,6 +281,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["MONTH_10"] = "October"
   L["MONTH_11"] = "November"
   L["MONTH_12"] = "December"
+
   L["DAY_1"] = "Sunday"
   L["DAY_2"] = "Monday"
   L["DAY_3"] = "Tuesday"
@@ -255,14 +289,18 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["DAY_5"] = "Thursday"
   L["DAY_6"] = "Friday"
   L["DAY_7"] = "Saturday"
+
   L["TODAY"] = "Today"
+
   L["TEMPORARY_LOWER_CASE"] = "temporary"
   L["IMPORTED"] = "Imported"
+
   L["CONFIG_PROFILE_CATEGORY"] = "Profile"
   L["CONFIG_PROFILE_TEXT"] = "Setup per-character settings."
   L["CONFIG_PROFILE_TOGGLE"] = "Only apply settings to this character"
   L["PROFILE_TOGGLE_TOOLTIP_HEADER"] = "Enable per character settings"
   L["PROFILE_TOGGLE_TOOLTIP_TEXT"] = "Makes changes to the Auctionator settings only affect this character."
+
   L["PRICE"] = "Buyout Price"
   L["BUYOUT_PRICE"] = "Buyout Price"
   L["BID_PRICE"] = "Bid Price"
@@ -288,12 +326,15 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIRM_PURCHASE_OF_X_FOR_X"] = "Confirm purchase of %s for %s?"
   L["TOTAL_OF_X_FOR_UNIT_PRICE_OF_X"] = "Total of %s for unit price of %s"
   L["ITEM_NAME_X_ITEM_LEVEL_X"] = "%s (%s)"
+
   L["DEFAULT_TAB"] = "Default Tab"
   L["DEFAULT_TAB_TEXT"] = "shows as the default tab"
   L["NONE"] = "None"
+
   L["CONFIG_SMALL_TABS"] = "Use small tabs for the Auction House (reopen the Auction House for it to take effect)"
   L["CONFIG_SMALL_TABS_TOOLTIP_HEADER"] = "Small Tabs"
   L["CONFIG_SMALL_TABS_TOOLTIP_TEXT"] = "When too many addons add tabs to the Auction House they can end up overflowing past the end of the Auction House window. This setting makes the tabs smaller so they fit better."
+
   L["CRAFTING_INFO"] = "Crafting Info"
   L["CONFIG_CRAFTING_INFO_SHOW"] = "Show crafting costs in the crafting view"
   L["CONFIG_CRAFTING_INFO_SHOW_TOOLTIP_HEADER"] = "Crafting screen extra info"
@@ -307,10 +348,13 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_CRAFTING_INFO_SHOW_PROFIT"] = "Show profit from crafting with auction house and vendor reagents"
   L["CONFIG_CRAFTING_INFO_SHOW_PROFIT_TOOLTIP_HEADER"] = "Crafting Info Show Profit"
   L["CONFIG_CRAFTING_INFO_SHOW_PROFIT_TOOLTIP_TEXT"] = "Enable this option to see the profit of crafting a specific recipe when viewing it."
+
   L["CONFIG_SELLING_CATEGORY"] = "Selling"
   L["CONFIG_SELLING_TEXT"] = "Options to change the behaviour of the Selling tab"
+
   L["CONFIG_SELLING_SHORTCUTS_CATEGORY"] = "Selling: Shortcuts"
   L["CONFIG_SELLING_SHORTCUTS_TEXT"] = "Options for keyboard and mouse shortcuts inside the Selling tab"
+
   L["CONFIG_SELLING_SHOW_BID_PRICE"] = "Show bid price option when listing an item (reload required)"
   L["CONFIG_SELLING_SHOW_BID_PRICE_TOOLTIP_HEADER"] = "Bid Options"
   L["CONFIG_SELLING_SHOW_BID_PRICE_TOOLTIP_TEXT"] = "Controls whether the bid price option appears when posting an item."
@@ -356,6 +400,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_SAVE_LAST_DURATION_AS_DEFAULT_TOOLTIP_HEADER"] = "Overwrite default duration with last used"
   L["CONFIG_SAVE_LAST_DURATION_AS_DEFAULT_TOOLTIP_TEXT"] = "Overwrite default duration with last used"
   L["CONFIG_BAG"] = "Bag"
+
   L["HIDE"] = "Hide"
   L["UNHIDE"] = "Unhide"
   L["UNHIDE_ALL"] = "Unhide All"
@@ -365,6 +410,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["ADD_FAVOURITE"] = "Add Favourite"
   L["FAVOURITES_GROUP"] = "Favourites Group"
   L["REMOVE_FAVOURITE"] = "Remove Favourite"
+
   L["LEFT_CLICK"] = "Left Click"
   L["RIGHT_CLICK"] = "Right Click"
   L["ALT_LEFT_CLICK"] = "Alt Left Click"
@@ -373,7 +419,9 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["SHIFT_RIGHT_CLICK"] = "Shift Right Click"
   L["DISABLED"] = "Disabled"
   L["AUCTIONATOR"] = "Auctionator"
+
   L["GEAR_VENDOR_PRICE_MULTIPLIER"] = "Gear vendor price multiplier"
+
   L["CONFIG_SELLING_DEFAULT_QUANTITY_SUFFIX"] = "Set to 0 for max. amount"
   L["CONFIG_SELLING_DEFAULT_QUANTITY_TOOLTIP_HEADER"] = "Default Posting Quantity"
   L["CONFIG_SELLING_DEFAULT_QUANTITY_TOOLTIP_TEXT"] = "This lets you change the default amount used when posting an item. Set this to 0 to use the maximum possible amount."
@@ -387,7 +435,9 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["CONFIG_MATCHING_ITEM_NAME"] = "Same item/pet id and title (ignoring level)"
   L["CONFIG_SELLING_IGNORE_ITEM_LEVEL"] = "Ignore item level when searching for matching auctions"
   L["CONFIG_SELLING_IGNORE_ITEM_SUFFIX"] = "Ignore item suffix/title when searching for matching auctions"
+
   L["DEFAULT_LIST_HEADER"] = "Default Shopping List"
+
   L["REAGENT_SEARCH"] = "Reagent Search"
   L["NUMBER_SEPARATOR"] = ","
   L["TOTAL_ON_SALE"] = "Total on sale: %s"
@@ -405,6 +455,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["PROFIT_WARNING_MISSING"] = "(no price data)"
   L["PROFIT_WARNING_NOT_EXACT_ITEM"] = "(price data not exact match for item)"
   L["SEARCH_FOR_QUANTITY"] = "Search For Quantity"
+
   L["SCANNING_PAGE_X"] = "Scanning page %s..."
   L["WAITING_AT_MOST_X_LONGER"] = "Waiting at most %ss longer..."
   L["STACK_OF"] = "stack of"
@@ -413,6 +464,7 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["HISTORY"] = "History"
   L["CURRENT"] = "Current"
   L["SERVER_TOOK_TOO_LONG"] = "The server took too long to respond. Your action may not have had an effect."
+
   L["STARTING_PRICE_PERCENTAGE_SUFFIX"] = "% of the stack price"
   L["STARTING_PRICE_PERCENTAGE"] = "Starting Price"
   L["STARTING_PRICE_PERCENTAGE_TOOLTIP_HEADER"] = "Starting bidding price"
@@ -438,18 +490,22 @@ AUCTIONATOR_LOCALES.enUS = function()
   L["LOAD_HIGHER_PRICES"] = "Load higher prices"
   L["STOP_LOADING_NOW"] = "Stop loading now"
   L["LOAD_MORE_RESULTS"] = "Load more results"
+
   L["CONFIG_SHOPPING_ALWAYS_LOAD_MORE"] = "Always load all available results."
   L["CONFIG_SHOPPING_ALWAYS_LOAD_MORE_TOOLTIP_HEADER"] = "Always load more"
   L["CONFIG_SHOPPING_ALWAYS_LOAD_MORE_TOOLTIP_TEXT"] = "While still getting an accurate minimum price some pages are skipped to speed up the shopping search. This prevents any pages from being skipped and ensures all possible results display."
   L["CONFIG_SELLING_GREY_POST_BUTTON"] = "Grey (disable) the post button when a post may fail"
   L["CONFIG_SELLING_GREY_POST_BUTTON_TOOLTIP_HEADER"] = "Grey post button"
   L["CONFIG_SELLING_GREY_POST_BUTTON_TOOLTIP_TEXT"] = "When a post may fail the post button will be greyed out (disabled). Turn this option off to avoid waiting for the button to enable so you can attempt to post sooner."
+
   L["CONFIG_SHOPPING_ALWAYS_CONFIRM_QUANTITY"] = "Always type quantity twice when purchasing commodities from the shopping tab"
   L["CONFIG_SHOPPING_ALWAYS_CONFIRM_QUANTITY_TOOLTIP_HEADER"] = "Confirm quantity every time"
   L["CONFIG_SHOPPING_ALWAYS_CONFIRM_QUANTITY_TOOLTIP_TEXT"] = "By default the quantity is confirmed just once, this makes it so you have to type it a second time to confirm the purchase."
+
   L["POSTING_SETTINGS_COLON"] = "Posting Settings:"
   L["ADD_TO_X"] = "Add to %s"
   L["REMOVE_FROM_X"] = "Remove from %s"
+
   L["CONTRIBUTE_HEADER"] = "|cff04cca4Development is done by a hardworking human (no AI)|r"
   L["CONTRIBUTE_TOOLTIP_HEADER"] = "About donating"
   L["CONTRIBUTE_TOOLTIP_TEXT"] = "Auctionator has had tens of thousands of hours spent on development and support to get it to its current state. Donating is one way of supporting this indefinitely."

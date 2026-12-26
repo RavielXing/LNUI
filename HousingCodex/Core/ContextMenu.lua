@@ -127,4 +127,4 @@ function addon.ContextMenu:ShowForRenownFaction(owner, vendors)
             disabled:SetEnabled(false)
         end
     end)
-end
+end

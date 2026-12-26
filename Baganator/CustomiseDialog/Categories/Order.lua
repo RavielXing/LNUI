@@ -365,7 +365,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
     draggable.sectionValues = {}
     if index ~= nil then
       table.remove(categoryOrder.elements, index)
-      if value:match("^_") then 
+      if value:match("^_") then
         local level = 1
         while level ~= 0 and #categoryOrder.elements > 0 do
           local tmp = categoryOrder.elements[index]

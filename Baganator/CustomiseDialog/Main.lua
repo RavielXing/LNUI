@@ -1336,7 +1336,6 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
     frame:UnregisterEvent("PLAYER_LOGOUT")
   end)
-
   frame:SetScript("OnEvent", function()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
   end)

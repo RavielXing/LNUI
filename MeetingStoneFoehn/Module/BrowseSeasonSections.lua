@@ -290,7 +290,7 @@ function BrowsePanel:BuildRaidBossBlock()
         y = y + BOSS_MODE_HEIGHT
     end
     for _, raid in ipairs(raids) do
-        AddText(format(L['%s：'], C_LFGList.GetActivityGroupInfo(raid.groupId) or raid.name or ''), 'GameFontHighlightSmall')
+        AddText(format(L['%s:'], C_LFGList.GetActivityGroupInfo(raid.groupId) or raid.name or ''), 'GameFontHighlightSmall')
         for _, boss in ipairs(raid.bosses) do
             local name = GroupFilter.BossName(boss)
             local box = Addon:GetClass('CheckBox'):New(block)

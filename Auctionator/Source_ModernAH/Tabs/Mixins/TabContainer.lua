@@ -1,11 +1,14 @@
 AuctionatorTabContainerMixin = {}
+
 local LibAHTab = LibStub("LibAHTab-1-0")
+
 local padding = 0
 local absoluteSize = nil
 local minTabWidth = 36
 
 function AuctionatorTabContainerMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorTabContainerMixin:OnLoad()")
+
   table.sort(
     Auctionator.Tabs.State.knownTabs,
     function(left, right)
@@ -22,18 +25,16 @@ function AuctionatorTabContainerMixin:OnLoad()
       AuctionHouseFrame,
       details.tabTemplate
     )
-
     local buttonFrameName = "AuctionatorTabs_" .. details.name
     LibAHTab:CreateTab(buttonFrameName, frameRef, details.textLabel, details.tabHeader)
     _G[buttonFrameName] = LibAHTab:GetButton(buttonFrameName)
     table.insert(AuctionatorAHTabsContainer.Tabs, _G[buttonFrameName])
-    _G[buttonFrameName]:HookScript("OnShow", function(tab)
 
+    _G[buttonFrameName]:HookScript("OnShow", function(tab)
       if Auctionator.Config.Get(Auctionator.Config.Options.SMALL_TABS) then
         PanelTemplates_TabResize(tab, padding, absoluteSize, minTabWidth)
       end
     end)
-
     if Auctionator.Config.Get(Auctionator.Config.Options.SMALL_TABS) then
       PanelTemplates_TabResize(_G[buttonFrameName], padding, absoluteSize, minTabWidth)
     end
@@ -41,7 +42,6 @@ function AuctionatorTabContainerMixin:OnLoad()
 end
 
 function AuctionatorTabContainerMixin:OnShow()
-
   if Auctionator.Config.Get(Auctionator.Config.Options.SMALL_TABS) then
     for _, tab in ipairs(AuctionHouseFrame.Tabs) do
       PanelTemplates_TabResize(tab, padding, absoluteSize, minTabWidth)

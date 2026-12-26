@@ -1,5 +1,4 @@
 function Auctionator.AH.SendSearchQueryByGenerator(itemKeyGenerator, sorts, splitOwnedItems)
-
   function rawSearch(itemKey)
     C_AuctionHouse.SendSearchQuery(itemKey, sorts, splitOwnedItems)
   end
@@ -8,11 +7,9 @@ function Auctionator.AH.SendSearchQueryByGenerator(itemKeyGenerator, sorts, spli
 end
 
 function Auctionator.AH.SendSearchQueryByItemKey(itemKey, sorts, splitOwnedItems)
-
   function itemKeyGenerator()
     return itemKey
   end
-
   function rawSearch(itemKey)
     C_AuctionHouse.SendSearchQuery(itemKey, sorts, splitOwnedItems)
   end
@@ -21,7 +18,6 @@ function Auctionator.AH.SendSearchQueryByItemKey(itemKey, sorts, splitOwnedItems
 end
 
 function Auctionator.AH.SendSellSearchQueryByGenerator(itemKeyGenerator, sorts, splitOwnedItems)
-
   function rawSearch(itemKey)
     C_AuctionHouse.SendSellSearchQuery(itemKey, sorts, splitOwnedItems)
   end
@@ -30,11 +26,9 @@ function Auctionator.AH.SendSellSearchQueryByGenerator(itemKeyGenerator, sorts, 
 end
 
 function Auctionator.AH.SendSellSearchQueryByItemKey(itemKey, sorts, splitOwnedItems)
-
   function itemKeyGenerator()
     return itemKey
   end
-
   function rawSearch(itemKey)
     C_AuctionHouse.SendSellSearchQuery(itemKey, sorts, splitOwnedItems)
   end
@@ -50,7 +44,6 @@ function Auctionator.AH.QueryOwnedAuctions(...)
 end
 
 local sentBrowseQuery = true
-
 function Auctionator.AH.SendBrowseQuery(...)
   local args = {...}
   sentBrowseQuery = false

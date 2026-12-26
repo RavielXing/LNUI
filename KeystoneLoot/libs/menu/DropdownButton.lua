@@ -11,7 +11,6 @@ function KSLValidateIsDropdownButtonIntrinsic(frame)
 end
 
 local function CollectSelectionData(menuDescription)
-
 	if not menuDescription then
 		return nil, nil, {};
 	end
@@ -20,14 +19,13 @@ local function CollectSelectionData(menuDescription)
 	local nextRadio = nil;
 	local previousDescriptions = {};
 	local selections = {};
-	KSLMenuUtil.TraverseMenu(menuDescription, function(description)
 
+	KSLMenuUtil.TraverseMenu(menuDescription, function(description)
 		if description:IsSelectionIgnored() then
 			return;
 		end
 
 		local selected = description:IsSelected();
-
 		if selected then
 			table.insert(selections, description);
 		end
@@ -37,7 +35,7 @@ local function CollectSelectionData(menuDescription)
 		if (nextRadio == nil) and (firstSelected ~= nil) and (not selected) and isRadio and description:CanSelect() then
 			nextRadio = description;
 		end
-
+	
 		if isRadio and selected and (firstSelected == nil)then
 			firstSelected = description;
 		end
@@ -48,7 +46,6 @@ local function CollectSelectionData(menuDescription)
 	end);
 
 	local previousRadio = nil;
-
 	for index, description in ipairs_reverse(previousDescriptions) do
 		if description:CanSelect() then
 			previousRadio = description;
@@ -60,6 +57,7 @@ local function CollectSelectionData(menuDescription)
 end
 
 KSLDropdownButtonMixin = CreateFromMixins(CallbackRegistryMixin);
+
 KSLDropdownButtonMixin:GenerateCallbackEvents(
 	{
 		"OnUpdate",
@@ -70,8 +68,10 @@ KSLDropdownButtonMixin:GenerateCallbackEvents(
 
 function KSLDropdownButtonMixin:OnLoad_Intrinsic()
 	CallbackRegistryMixin.OnLoad(self);
+
 	self:EnableMouseWheel(false);
 	self:RegisterForMouse("LeftButtonDown", "LeftButtonUp");
+
 	self.onMenuClosedCallback = function(menu, closeReason)
 		self.menu = nil;
 		self:OnMenuClosed(menu, closeReason);
@@ -82,14 +82,12 @@ function KSLDropdownButtonMixin:OnLoad_Intrinsic()
 end
 
 function KSLDropdownButtonMixin:OnEnter_Intrinsic()
-
 	if self.canOpenOnEnter then
 		self:OpenMenu();
 	end
 end
 
 function KSLDropdownButtonMixin:OnMouseDown_Intrinsic()
-
 	if IsShiftKeyDown() then
 		return;
 	end
@@ -98,7 +96,6 @@ function KSLDropdownButtonMixin:OnMouseDown_Intrinsic()
 end
 
 function KSLDropdownButtonMixin:OpenMenu()
-
 	if not self:IsEnabled() then
 		return;
 	end
@@ -113,17 +110,16 @@ function KSLDropdownButtonMixin:OpenMenu()
 		return;
 	end
 
-	local menu = KSLMenu.GetManager():OpenMenu(self, self.menuDescription, self.menuAnchor);
+	local menu = KSLMenu.GetManager():OpenMenu(self, self.menuDescription, self.menuAnchor); 
 	self.menu = menu;
-
 	if menu then
 		menu:SetClosedCallback(self.onMenuClosedCallback);
+
 		self:OnMenuOpened(menu);
 	end
 end
 
 function KSLDropdownButtonMixin:CloseMenu()
-
 	if self.menu then
 		self.menu:Close();
 		self.menu = nil;
@@ -133,7 +129,6 @@ function KSLDropdownButtonMixin:CloseMenu()
 end
 
 function KSLDropdownButtonMixin:SetMenuOpen(open)
-
 	if open then
 		self:OpenMenu();
 	else
@@ -142,7 +137,6 @@ function KSLDropdownButtonMixin:SetMenuOpen(open)
 end
 
 function KSLDropdownButtonMixin:OnMouseWheel_Intrinsic(delta)
-
 	if self.mouseWheelDisabledThisFrame then
 		return;
 	end
@@ -172,6 +166,7 @@ end
 function KSLDropdownButtonMixin:RegisterMenu(menuDescription)
 	assert(type(menuDescription) == "table");
 	self.menuDescription = menuDescription;
+
 	menuDescription:AddMenuResponseCallback(function(menu, description)
 		self:OnMenuResponse(menu, description);
 	end);
@@ -181,7 +176,6 @@ function KSLDropdownButtonMixin:RegisterMenu(menuDescription)
 	end);
 
 	local minimumWidth = menuDescription:GetMinimumWidth() or 0;
-
 	if minimumWidth == 0 then
 		menuDescription:SetMinimumWidth(self:GetWidth());
 	end
@@ -196,6 +190,7 @@ end
 function KSLDropdownButtonMixin:ClearMenuState()
 	self.menuDescription = nil;
 	self.menuGenerator = nil;
+
 	self:CloseMenu();
 end
 
@@ -210,7 +205,7 @@ end
 function KSLDropdownButtonMixin:SetupMenu(generator)
 	assert(type(generator) == "function", "KSLDropdownButtonMixin:SetupMenu(generator): argument is not a function.");
 	self.menuGenerator = generator;
-
+		
 	if self:IsShown() then
 		self:GenerateMenu();
 	end
@@ -222,7 +217,6 @@ end
 
 function KSLDropdownButtonMixin:GenerateMenu()
 	local menuGenerator = self.menuGenerator;
-
 	if not menuGenerator then
 		return;
 	end
@@ -234,7 +228,6 @@ end
 
 function KSLDropdownButtonMixin:CreateDefaultRootMenuDescription()
 	local menuMixin = self.menuMixin or KSLMenuVariants.GetDefaultMenuMixin();
-
 	return self:CreateRootDescription(menuMixin);
 end
 
@@ -253,7 +246,6 @@ function KSLDropdownButtonMixin:SignalUpdate()
 end
 
 function KSLDropdownButtonMixin:OnMenuResponse(menu, description)
-
 	if self.shouldRegenerateOnResponse then
 		self:GenerateMenu();
 	else
@@ -275,11 +267,13 @@ end
 
 function KSLDropdownButtonMixin:OnMenuOpened(menu)
 	PlaySound(KSLMenuVariants.GetDropdownOpenSoundKit());
+
 	self:TriggerEvent(KSLDropdownButtonMixin.Event.OnMenuOpen, self);
 end
 
 function KSLDropdownButtonMixin:OnMenuClosed(menu, closeReason)
 	PlaySound(KSLMenuVariants.GetDropdownCloseSoundKit());
+
 	self:TriggerEvent(KSLDropdownButtonMixin.Event.OnMenuClose, self, menu, closeReason);
 end
 
@@ -295,22 +289,17 @@ function KSLDropdownButtonMixin:UpdateToMenuSelections(menuDescription, selectio
 end
 
 function KSLDropdownButtonMixin:Pick(description, menuInputContext, menuInputButtonName)
-
 	if description then
 		local responded = description:Pick(menuInputContext, menuInputButtonName);
-
 		if responded then
 			self:UpdateToMenuSelections(self:GetMenuDescription());
-
 			return true;
 		end
 	end
-
 	return false;
 end
 
 function KSLDropdownButtonMixin:Rotate(forward)
-
 	if forward then
 		self:Increment();
 	else
@@ -340,7 +329,6 @@ end
 
 function KSLDropdownButtonMixin:GetSelectionData()
 	local data = CollectSelectionData(self:GetMenuDescription());
-
 	return data and data[1] or nil;
 end
 

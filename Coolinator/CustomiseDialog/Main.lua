@@ -443,7 +443,6 @@ local TabSetups = {
   {callback = SetupGeneral, name = addonTable.Locales.GENERAL},
   {callback = SetupDesigner, name = addonTable.Locales.DESIGNER},
   {callback = SetupBehaviour, name = addonTable.Locales.BEHAVIOUR},
-
   {callback = SetupFont, name = addonTable.Locales.FONT},
 }
 

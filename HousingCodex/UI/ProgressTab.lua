@@ -15,16 +15,12 @@ local BUDGET_ROW_SPACING = 32
 local HOUSE_HEADER_ROW_SPACING = 24
 local HOUSE_PLOT_SECTION_GAP = 10
 local SIDEBAR_HISTORY_BOTTOM_GAP = 6
-
-local SOURCE_LABEL_KEYS = {
-    QUESTS       = "PROGRESS_SOURCE_QUESTS",
-    VENDORS      = "PROGRESS_SOURCE_VENDORS",
-    RENOWN       = "PROGRESS_SOURCE_RENOWN",
-    ACHIEVEMENTS = "PROGRESS_SOURCE_ACHIEVEMENTS",
-    DROPS        = "PROGRESS_SOURCE_DROPS",
-    PVP          = "PROGRESS_SOURCE_PVP",
-    PROFESSIONS  = "PROGRESS_SOURCE_PROFESSIONS",
-}
+local EVENT_BLOCK_PADDING = 8
+local EVENT_BLOCK_GAP = 6
+local EVENT_TILE_SIZE = 36
+local EVENT_TILE_GAP = 4
+local EVENT_TILE_TOP = ROW_HEIGHT + 6
+local EVENT_TILE_LINES = 2
 
 addon.ProgressTab = {}
 local ProgressTab = addon.ProgressTab
@@ -38,8 +34,6 @@ ProgressTab.scrollChild = nil
 ProgressTab.sidePanel = nil
 ProgressTab.sideScrollFrame = nil
 ProgressTab.sideScrollChild = nil
-ProgressTab.sideScrollTrack = nil
-ProgressTab.sideScrollThumb = nil
 ProgressTab.sidebarElements = {}
 ProgressTab.sourceRows = {}
 ProgressTab.professionRows = {}
@@ -50,6 +44,7 @@ ProgressTab.renownExpRows = {}
 ProgressTab.pvpCategoryRows = {}
 ProgressTab.achievementCatRows = {}
 ProgressTab.dropCatRows = {}
+ProgressTab.limitedEventBlocks = {}
 
 local function GetSafeCursorY()
     local _, cursorY = GetCursorPosition()
@@ -59,6 +54,99 @@ local function GetSafeCursorY()
     end
 
     return cursorY / scale
+end
+
+local SCROLL_TRACK_WIDTH = 6
+
+local function CreateThinScrollbar(parent, scrollFrame, wheelStep, resetWhenNoRange)
+    local track = CreateFrame("Frame", nil, parent)
+    track:SetWidth(SCROLL_TRACK_WIDTH)
+    track:EnableMouse(true)
+    track:Hide()
+
+    local trackBg = track:CreateTexture(nil, "BACKGROUND")
+    trackBg:SetAllPoints()
+    trackBg:SetColorTexture(0.1, 0.1, 0.12, 0.3)
+
+    local thumb = CreateFrame("Frame", nil, track)
+    thumb:SetWidth(SCROLL_TRACK_WIDTH)
+    local thumbTex = thumb:CreateTexture(nil, "ARTWORK")
+    thumbTex:SetAllPoints()
+    thumbTex:SetColorTexture(0.4, 0.4, 0.45, 0.6)
+
+    local function UpdateScrollbar()
+        local range = scrollFrame:GetVerticalScrollRange()
+        if not range or range <= 0 then
+            if resetWhenNoRange then scrollFrame:SetVerticalScroll(0) end
+            track:Hide()
+            return
+        end
+        track:Show()
+        local trackHeight = track:GetHeight()
+        if not trackHeight or trackHeight <= 0 then return end
+        local visibleRatio = scrollFrame:GetHeight() / (scrollFrame:GetHeight() + range)
+        local thumbHeight = math.max(20, math.floor(trackHeight * visibleRatio))
+        thumb:SetHeight(thumbHeight)
+        local pct = scrollFrame:GetVerticalScroll() / range
+        local maxTravel = trackHeight - thumbHeight
+        thumb:ClearAllPoints()
+        thumb:SetPoint("TOP", track, "TOP", 0, -math.floor(pct * maxTravel))
+    end
+
+    scrollFrame:EnableMouseWheel(true)
+    scrollFrame:SetScript("OnMouseWheel", function(sf, delta)
+        local range = sf:GetVerticalScrollRange()
+        if range <= 0 then return end
+        sf:SetVerticalScroll(math.max(0, math.min(range, sf:GetVerticalScroll() - delta * wheelStep)))
+    end)
+
+    local function ThumbOnUpdate(t)
+        if not t.dragging then return end
+        local cursorY = GetSafeCursorY()
+        if not cursorY then return end
+        local deltaY = t.dragStartY - cursorY
+        local trackHeight = track:GetHeight()
+        local thumbHeight = t:GetHeight()
+        if not trackHeight or not thumbHeight then return end
+        local maxTravel = trackHeight - thumbHeight
+        if maxTravel <= 0 then return end
+        local range = scrollFrame:GetVerticalScrollRange()
+        scrollFrame:SetVerticalScroll(math.max(0, math.min(range, t.dragStartScroll + (deltaY / maxTravel) * range)))
+    end
+
+    thumb:EnableMouse(true)
+    thumb:SetScript("OnMouseDown", function(t, button)
+        if button == "LeftButton" then
+            local cursorY = GetSafeCursorY()
+            if not cursorY then return end
+            t.dragging = true
+            t.dragStartY = cursorY
+            t.dragStartScroll = scrollFrame:GetVerticalScroll()
+            t:SetScript("OnUpdate", ThumbOnUpdate)
+        end
+    end)
+    thumb:SetScript("OnMouseUp", function(t)
+        t.dragging = false
+        t:SetScript("OnUpdate", nil)
+    end)
+
+    track:SetScript("OnMouseDown", function(t, button)
+        if button ~= "LeftButton" then return end
+        local range = scrollFrame:GetVerticalScrollRange()
+        if range <= 0 then return end
+        local cursorY = GetSafeCursorY()
+        if not cursorY then return end
+        local top = t:GetTop()
+        local height = t:GetHeight()
+        if not top or not height or height <= 0 then return end
+        local pct = (top - cursorY) / height
+        scrollFrame:SetVerticalScroll(math.max(0, math.min(range, pct * range)))
+    end)
+
+    scrollFrame:SetScript("OnVerticalScroll", UpdateScrollbar)
+    scrollFrame:SetScript("OnScrollRangeChanged", UpdateScrollbar)
+
+    return track, UpdateScrollbar
 end
 
 local function HasPlacementBudgetRefreshRequired(plotInfo, context)
@@ -115,11 +203,16 @@ function ProgressTab:Create(parent)
     self:CreateScrollFrame(frame)
     self:CreateSidebarPanel(frame)
 
+    frame:SetScript("OnShow", function()
+        if #addon.LimitedEvents:GetRunning() > 0 then
+            self.scrollFrame:SetVerticalScroll(0)
+        end
+    end)
+
     addon:Debug("ProgressTab created")
 end
 
 function ProgressTab:CreateSidebarPanel(parent)
-    local TRACK_WIDTH = 6
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetPoint("TOPLEFT", parent, "TOPLEFT", -SIDEBAR_WIDTH, 0)
     panel:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", -SIDEBAR_WIDTH, 0)
@@ -142,85 +235,14 @@ function ProgressTab:CreateSidebarPanel(parent)
     scrollFrame:SetScrollChild(scrollChild)
     self.sideScrollChild = scrollChild
 
-    local track = CreateFrame("Frame", nil, panel)
-    track:SetWidth(TRACK_WIDTH)
+    local track, UpdateScrollbar = CreateThinScrollbar(panel, scrollFrame, 34, true)
     track:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -4, -8)
     track:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -4, 8)
-    track:EnableMouse(true)
-    track:Hide()
-    self.sideScrollTrack = track
+    self.UpdateSidebarScrollbar = UpdateScrollbar
 
-    local trackBg = track:CreateTexture(nil, "BACKGROUND")
-    trackBg:SetAllPoints()
-    trackBg:SetColorTexture(0.1, 0.1, 0.12, 0.3)
-
-    local thumb = CreateFrame("Frame", nil, track)
-    thumb:SetWidth(TRACK_WIDTH)
-    self.sideScrollThumb = thumb
-    local thumbTex = thumb:CreateTexture(nil, "ARTWORK")
-    thumbTex:SetAllPoints()
-    thumbTex:SetColorTexture(0.4, 0.4, 0.45, 0.6)
-
-    scrollFrame:EnableMouseWheel(true)
-    scrollFrame:SetScript("OnMouseWheel", function(sf, delta)
-        local range = sf:GetVerticalScrollRange()
-        if range <= 0 then return end
-        local step = 34
-        sf:SetVerticalScroll(math.max(0, math.min(range, sf:GetVerticalScroll() - delta * step)))
-    end)
-
-    local function ThumbOnUpdate(t)
-        if not t.dragging then return end
-        local cursorY = GetSafeCursorY()
-        if not cursorY then return end
-        local deltaY = t.dragStartY - cursorY
-        local trackHeight = track:GetHeight()
-        local thumbHeight = t:GetHeight()
-        if not trackHeight or not thumbHeight then return end
-        local maxTravel = trackHeight - thumbHeight
-        if maxTravel <= 0 then return end
-        local range = scrollFrame:GetVerticalScrollRange()
-        scrollFrame:SetVerticalScroll(math.max(0, math.min(range, t.dragStartScroll + (deltaY / maxTravel) * range)))
-    end
-
-    thumb:EnableMouse(true)
-    thumb:SetScript("OnMouseDown", function(t, button)
-        if button == "LeftButton" then
-            local cursorY = GetSafeCursorY()
-            if not cursorY then return end
-            t.dragging = true
-            t.dragStartY = cursorY
-            t.dragStartScroll = scrollFrame:GetVerticalScroll()
-            t:SetScript("OnUpdate", ThumbOnUpdate)
-        end
-    end)
-    thumb:SetScript("OnMouseUp", function(t)
-        t.dragging = false
-        t:SetScript("OnUpdate", nil)
-    end)
-
-    track:SetScript("OnMouseDown", function(t, button)
-        if button ~= "LeftButton" then return end
-        local range = scrollFrame:GetVerticalScrollRange()
-        if range <= 0 then return end
-        local cursorY = GetSafeCursorY()
-        if not cursorY then return end
-        local top = t:GetTop()
-        local height = t:GetHeight()
-        if not top or not height or height <= 0 then return end
-        local pct = (top - cursorY) / height
-        scrollFrame:SetVerticalScroll(math.max(0, math.min(range, pct * range)))
-    end)
-
-    scrollFrame:SetScript("OnVerticalScroll", function()
-        ProgressTab:UpdateSidebarScrollbar()
-    end)
-    scrollFrame:SetScript("OnScrollRangeChanged", function()
-        ProgressTab:UpdateSidebarScrollbar()
-    end)
     scrollFrame:SetScript("OnSizeChanged", function(_, width)
         scrollChild:SetWidth(math.max(1, width))
-        ProgressTab:UpdateSidebarScrollbar()
+        UpdateScrollbar()
     end)
 
     local border = panel:CreateTexture(nil, "ARTWORK")
@@ -228,31 +250,6 @@ function ProgressTab:CreateSidebarPanel(parent)
     border:SetPoint("TOPRIGHT", 0, 0)
     border:SetPoint("BOTTOMRIGHT", 0, 0)
     border:SetColorTexture(0.2, 0.2, 0.25, 1)
-end
-
-function ProgressTab:UpdateSidebarScrollbar()
-    local scrollFrame = self.sideScrollFrame
-    local track = self.sideScrollTrack
-    local thumb = self.sideScrollThumb
-    if not scrollFrame or not track or not thumb then return end
-
-    local range = scrollFrame:GetVerticalScrollRange()
-    if not range or range <= 0 then
-        scrollFrame:SetVerticalScroll(0)
-        track:Hide()
-        return
-    end
-
-    track:Show()
-    local trackHeight = track:GetHeight()
-    if not trackHeight or trackHeight <= 0 then return end
-    local visibleRatio = scrollFrame:GetHeight() / (scrollFrame:GetHeight() + range)
-    local thumbHeight = math.max(20, math.floor(trackHeight * visibleRatio))
-    thumb:SetHeight(thumbHeight)
-    local pct = scrollFrame:GetVerticalScroll() / range
-    local maxTravel = trackHeight - thumbHeight
-    thumb:ClearAllPoints()
-    thumb:SetPoint("TOP", track, "TOP", 0, -math.floor(pct * maxTravel))
 end
 
 function ProgressTab:EnsureIndexes()
@@ -307,8 +304,6 @@ function ProgressTab:IsShown()
 end
 
 function ProgressTab:CreateScrollFrame(parent)
-    local TRACK_WIDTH = 6
-
     local scrollFrame = CreateFrame("ScrollFrame", nil, parent)
     scrollFrame:SetPoint("TOPLEFT", CONTENT_PADDING, -CONTENT_PADDING)
     scrollFrame:SetPoint("BOTTOMRIGHT", -CONTENT_PADDING - 14, CONTENT_PADDING)
@@ -319,94 +314,9 @@ function ProgressTab:CreateScrollFrame(parent)
     scrollFrame:SetScrollChild(scrollChild)
     self.scrollChild = scrollChild
 
-    local track = CreateFrame("Frame", nil, parent)
-    track:SetWidth(TRACK_WIDTH)
+    local track, UpdateScrollbar = CreateThinScrollbar(parent, scrollFrame, 40)
     track:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", 4, 0)
     track:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 4, 0)
-    track:EnableMouse(true)
-    track:Hide()
-
-    local trackBg = track:CreateTexture(nil, "BACKGROUND")
-    trackBg:SetAllPoints()
-    trackBg:SetColorTexture(0.1, 0.1, 0.12, 0.3)
-
-    local thumb = CreateFrame("Frame", nil, track)
-    thumb:SetWidth(TRACK_WIDTH)
-    local thumbTex = thumb:CreateTexture(nil, "ARTWORK")
-    thumbTex:SetAllPoints()
-    thumbTex:SetColorTexture(0.4, 0.4, 0.45, 0.6)
-
-    local function UpdateScrollbar()
-        local range = scrollFrame:GetVerticalScrollRange()
-        if not range or range <= 0 then
-            track:Hide()
-            return
-        end
-        track:Show()
-        local trackHeight = track:GetHeight()
-        if not trackHeight or trackHeight <= 0 then return end
-        local visibleRatio = scrollFrame:GetHeight() / (scrollFrame:GetHeight() + range)
-        local thumbHeight = math.max(20, math.floor(trackHeight * visibleRatio))
-        thumb:SetHeight(thumbHeight)
-        local pct = scrollFrame:GetVerticalScroll() / range
-        local maxTravel = trackHeight - thumbHeight
-        thumb:ClearAllPoints()
-        thumb:SetPoint("TOP", track, "TOP", 0, -math.floor(pct * maxTravel))
-    end
-
-    scrollFrame:EnableMouseWheel(true)
-    scrollFrame:SetScript("OnMouseWheel", function(sf, delta)
-        local range = sf:GetVerticalScrollRange()
-        if range <= 0 then return end
-        local step = 40
-        sf:SetVerticalScroll(math.max(0, math.min(range, sf:GetVerticalScroll() - delta * step)))
-    end)
-
-    thumb:EnableMouse(true)
-    local function ThumbOnUpdate(t)
-        if not t.dragging then return end
-        local cursorY = GetSafeCursorY()
-        if not cursorY then return end
-        local deltaY = t.dragStartY - cursorY
-        local trackHeight = track:GetHeight()
-        local thumbHeight = t:GetHeight()
-        if not trackHeight or not thumbHeight then return end
-        local maxTravel = trackHeight - thumbHeight
-        if maxTravel <= 0 then return end
-        local range = scrollFrame:GetVerticalScrollRange()
-        scrollFrame:SetVerticalScroll(math.max(0, math.min(range, t.dragStartScroll + (deltaY / maxTravel) * range)))
-    end
-
-    thumb:SetScript("OnMouseDown", function(t, button)
-        if button == "LeftButton" then
-            local cursorY = GetSafeCursorY()
-            if not cursorY then return end
-            t.dragging = true
-            t.dragStartY = cursorY
-            t.dragStartScroll = scrollFrame:GetVerticalScroll()
-            t:SetScript("OnUpdate", ThumbOnUpdate)
-        end
-    end)
-    thumb:SetScript("OnMouseUp", function(t)
-        t.dragging = false
-        t:SetScript("OnUpdate", nil)
-    end)
-
-    track:SetScript("OnMouseDown", function(t, button)
-        if button ~= "LeftButton" then return end
-        local range = scrollFrame:GetVerticalScrollRange()
-        if range <= 0 then return end
-        local cursorY = GetSafeCursorY()
-        if not cursorY then return end
-        local top = t:GetTop()
-        local height = t:GetHeight()
-        if not top or not height or height <= 0 then return end
-        local pct = (top - cursorY) / height
-        scrollFrame:SetVerticalScroll(math.max(0, math.min(range, pct * range)))
-    end)
-
-    scrollFrame:SetScript("OnVerticalScroll", UpdateScrollbar)
-    scrollFrame:SetScript("OnScrollRangeChanged", UpdateScrollbar)
 
     scrollFrame:SetScript("OnSizeChanged", function(sf, width)
         scrollChild:SetWidth(width)
@@ -462,6 +372,7 @@ function ProgressTab:ClearDashboard()
         self.achievementCatRows,
         self.dropCatRows,
         self.almostThereRows,
+        self.limitedEventBlocks,
     }
     for _, pool in ipairs(pools) do
         for _, frame in ipairs(pool) do
@@ -475,6 +386,7 @@ function ProgressTab:ClearDashboard()
 
     local headers = {
         "loadingMsg",
+        "limitedEventsHeader",
         "sourceHeader",
         "professionsHeader",
         "vendorExpHeader",
@@ -508,7 +420,8 @@ function ProgressTab:BuildDashboard(preserveScroll)
 
     local columnWidth = math.floor((contentWidth - COLUMN_GAP) / 2)
 
-    local leftY = self:BuildSourceSection(0, columnWidth, 0)
+    local leftY = self:BuildLimitedEventsSection(0, columnWidth)
+    leftY = self:BuildSourceSection(leftY, columnWidth, 0)
     leftY = leftY - SECTION_PADDING
     leftY = self:BuildAlmostThereSection(leftY, columnWidth, 0)
     local function AddSection(y, x, key, headerLabel, data, pool)
@@ -683,7 +596,9 @@ function ProgressTab:BuildBudgetRows(elements, panel, yOffset, budget)
         GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
         GameTooltip:SetText(title)
         if type(snapshot) == "table" and type(snapshot.updatedAt) == "number" then
-            local updatedText = date("%Y-%m-%d %H:%M", snapshot.updatedAt)
+            local updated = date("*t", snapshot.updatedAt)
+            local updatedText = FormatShortDate(updated.day, updated.month, updated.year)
+                .. " " .. GameTime_GetFormattedTime(updated.hour, updated.min, true)
             GameTooltip:AddLine(string.format(L["PROGRESS_BUDGET_LAST_UPDATED"], updatedText), 0.8, 0.8, 0.8)
             local now = GetServerTime and GetServerTime()
             if type(now) == "number" then
@@ -732,7 +647,6 @@ function ProgressTab:BuildBudgetRows(elements, panel, yOffset, budget)
 
     local function GetStablePlotIdentityKey(plotID, plotInfo)
         if type(plotInfo) == "table" then
-
             if type(plotInfo.plotID) == "number"
                 and plotInfo.neighborhoodGUID ~= nil and plotInfo.neighborhoodGUID ~= "" then
                 return "neighborhood:" .. tostring(plotInfo.neighborhoodGUID) .. ":plot:" .. tostring(math.floor(plotInfo.plotID))
@@ -1377,7 +1291,7 @@ function ProgressTab:BuildSidebarSummary()
     self.sideScrollChild:SetHeight(contentHeight)
     local range = self.sideScrollFrame:GetVerticalScrollRange()
     self.sideScrollFrame:SetVerticalScroll(math.max(0, math.min(range, self.sideScrollFrame:GetVerticalScroll())))
-    self:UpdateSidebarScrollbar()
+    self.UpdateSidebarScrollbar()
 end
 
 function ProgressTab:GetOrCreateSectionHeader(key)
@@ -1435,6 +1349,13 @@ function ProgressTab:GetOrCreateProgressRow(pool, index)
     return row
 end
 
+local function GetProgressText(owned, total, percent)
+    if percent == 100 then
+        return string.format("%d/%d  |TInterface\\RaidFrame\\ReadyCheck-Ready:14|t", owned, total)
+    end
+    return string.format("%d/%d  %.0f%%", owned, total, owned < total and math.min(percent, 99) or percent)
+end
+
 function ProgressTab:SetupProgressRow(row, data, yOffset, rowWidth, onClick, xOffset)
     local L = addon.L
     xOffset = xOffset or 0
@@ -1445,21 +1366,13 @@ function ProgressTab:SetupProgressRow(row, data, yOffset, rowWidth, onClick, xOf
     local displayLabel = data.displayLabel
         or (data.professionName and addon:GetLocalizedProfessionName(data.professionName))
         or L[data.labelKey] or data.labelKey
-
     if data.sourceLabel then
         displayLabel = displayLabel .. "  |cFF888888(" .. data.sourceLabel .. ")|r"
     end
     row.label:SetText(displayLabel)
     row.label:SetTextColor(unpack(COLORS.TEXT_SECONDARY))
 
-    local pctText
-    if data.percent == 100 then
-        pctText = string.format("%d/%d  |TInterface\\RaidFrame\\ReadyCheck-Ready:14|t", data.owned, data.total)
-    else
-        local displayedPercent = data.owned < data.total and math.min(data.percent, 99) or data.percent
-        pctText = string.format("%d/%d  %.0f%%", data.owned, data.total, displayedPercent)
-    end
-    row.progressText:SetText(pctText)
+    row.progressText:SetText(GetProgressText(data.owned, data.total, data.percent))
     local progressColor = self:GetProgressColor(data.percent)
     row.progressText:SetTextColor(unpack(progressColor))
 
@@ -1475,6 +1388,266 @@ function ProgressTab:SetupProgressRow(row, data, yOffset, rowWidth, onClick, xOf
         row:SetScript("OnLeave", nil)
     end
     row:Show()
+end
+
+local function GetEventDecorIcon(decorId)
+    local record = addon:ResolveRecord(decorId)
+    if record and record.icon then return record.icon, record.iconType end
+    return addon:ResolveDecorIcon(decorId)
+end
+
+local eventPreview = nil
+
+local function ShowEventPreview(tile)
+    if not eventPreview then
+        eventPreview = addon:CreateDecorHoverPreview(UIParent, "DIALOG", CONSTS.HOVER_PREVIEW_SIZE)
+        eventPreview:SetClampedToScreen(true)
+    end
+    eventPreview.owner = tile
+    eventPreview:ClearAllPoints()
+    eventPreview:SetPoint("TOPLEFT", tile:GetParent(), "BOTTOMLEFT", tile.xOffset, -4)
+    eventPreview:ShowRecord(addon:ResolveRecord(tile.decorId))
+end
+
+local function HideEventTileHover(tile)
+    tile.edge:SetColorTexture(unpack(COLORS.BORDER))
+    if eventPreview and eventPreview.owner == tile then
+        eventPreview.owner = nil
+        eventPreview:Hide()
+    end
+    if GameTooltip:IsOwned(tile) then GameTooltip:Hide() end
+end
+
+local function ShowEventTooltip(tile, event)
+    local L = addon.L
+    addon:AnchorTooltipToCursor(tile)
+    local record = addon:ResolveRecord(tile.decorId)
+    GameTooltip:SetText(addon:ResolveDecorName(tile.decorId, record), 1, 1, 1)
+    if record and record.isCollected then
+        GameTooltip:AddLine(L["FILTER_COLLECTED"], 0.4, 0.9, 0.4)
+    elseif record then
+        GameTooltip:AddLine(L["FILTER_NOT_COLLECTED"], 0.7, 0.7, 0.7)
+    end
+    local npcId, npcName = addon.LimitedEvents:GetSeller(event, tile.decorId)
+    if npcId then
+        GameTooltip:AddLine(addon:GetLocalizedNPCName(npcId, npcName), 0, 0.8, 0)
+        GameTooltip:AddLine(L["ZONE_OVERLAY_SOURCE_VENDOR"], 0.67, 0.67, 0.67)
+    elseif event.sourceName then
+        GameTooltip:AddLine(addon:GetLocalizedSourceName(event.sourceName), 0.67, 0.67, 0.67)
+    end
+    GameTooltip_AddBlankLineToTooltip(GameTooltip)
+    GameTooltip_AddInstructionLine(GameTooltip, L["LIMITED_EVENT_CLICK_OPEN"])
+    if record then GameTooltip_AddInstructionLine(GameTooltip, L["LIMITED_EVENT_CLICK_MENU"]) end
+    GameTooltip:Show()
+end
+
+local function CreateLimitedEventTile(block)
+    local tile = CreateFrame("Button", nil, block)
+    tile:SetSize(EVENT_TILE_SIZE, EVENT_TILE_SIZE)
+    tile:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+    local edge = tile:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(unpack(COLORS.BORDER))
+    tile.edge = edge
+    local fill = tile:CreateTexture(nil, "BORDER")
+    fill:SetPoint("TOPLEFT", 1, -1)
+    fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    fill:SetColorTexture(0.05, 0.05, 0.07, 1)
+
+    local icon = tile:CreateTexture(nil, "ARTWORK")
+    icon:SetPoint("TOPLEFT", 2, -2)
+    icon:SetPoint("BOTTOMRIGHT", -2, 2)
+    tile.icon = icon
+
+    local checkIcon = tile:CreateTexture(nil, "OVERLAY")
+    checkIcon:SetSize(12, 12)
+    checkIcon:SetPoint("BOTTOMRIGHT", -2, 2)
+    checkIcon:SetAtlas("common-icon-checkmark")
+    checkIcon:SetVertexColor(0.4, 0.9, 0.4, 1)
+    tile.checkIcon = checkIcon
+
+    tile:SetScript("OnClick", function(t, button)
+        if button == "RightButton" then
+            if addon:ResolveRecord(t.decorId) then addon.ContextMenu:ShowForDecor(t, t.decorId) end
+            return
+        end
+        ProgressTab:NavigateToLimitedEvent(block.event, t.decorId)
+    end)
+    tile:SetScript("OnEnter", function(t)
+        t.edge:SetColorTexture(unpack(COLORS.GOLD))
+        ShowEventPreview(t)
+        ShowEventTooltip(t, block.event)
+    end)
+    tile:SetScript("OnLeave", HideEventTileHover)
+    tile:SetScript("OnHide", HideEventTileHover)
+    return tile
+end
+
+function ProgressTab:GetOrCreateLimitedEventBlock(index)
+    if self.limitedEventBlocks[index] then return self.limitedEventBlocks[index] end
+
+    local block = CreateFrame("Button", nil, self.scrollChild)
+    block.tiles = {}
+
+    local bg = block:CreateTexture(nil, "BACKGROUND")
+    bg:SetPoint("TOPLEFT")
+    bg:SetPoint("TOPRIGHT")
+    bg:SetHeight(ROW_HEIGHT)
+    bg:SetColorTexture(0.10, 0.10, 0.13, 0.6)
+    block.bg = bg
+
+    local stripBg = block:CreateTexture(nil, "BACKGROUND")
+    stripBg:SetPoint("TOPLEFT", bg, "BOTTOMLEFT")
+    stripBg:SetPoint("BOTTOMRIGHT")
+    stripBg:SetColorTexture(0.07, 0.07, 0.09, 0.6)
+
+    local bar = CreateFrame("StatusBar", nil, block)
+    bar:SetPoint("TOPLEFT")
+    bar:SetPoint("TOPRIGHT")
+    bar:SetHeight(ROW_HEIGHT)
+    bar:SetMinMaxValues(0, 100)
+    bar:SetStatusBarTexture("Interface\\RaidFrame\\Raid-Bar-Hp-Fill")
+    bar:SetFrameLevel(block:GetFrameLevel() + 1)
+    block.bar = bar
+
+    local eventTitle = addon:CreateFontString(bar, "OVERLAY", "GameFontNormal")
+    eventTitle:SetPoint("LEFT", EVENT_BLOCK_PADDING, 0)
+    eventTitle:SetJustifyH("LEFT")
+    eventTitle:SetWordWrap(false)
+    eventTitle:SetTextColor(unpack(COLORS.TEXT_SECONDARY))
+    addon:SetFontSize(eventTitle, 13, "")
+    block.eventTitle = eventTitle
+
+    local endsText = addon:CreateFontString(bar, "OVERLAY", "GameFontNormal")
+    endsText:SetPoint("LEFT", eventTitle, "RIGHT", 16, 0)
+    endsText:SetJustifyH("LEFT")
+    endsText:SetWordWrap(false)
+    addon:SetFontSize(endsText, 11, "")
+    block.endsText = endsText
+
+    local endsTint = bar:CreateTexture(nil, "ARTWORK", nil, 1)
+    endsTint:SetPoint("TOPLEFT", endsText, "TOPLEFT", -6, 3)
+    endsTint:SetPoint("BOTTOMRIGHT", endsText, "BOTTOMRIGHT", 6, -3)
+    block.endsTint = endsTint
+
+    local countText = addon:CreateFontString(bar, "OVERLAY", "GameFontNormal")
+    countText:SetPoint("RIGHT", -EVENT_BLOCK_PADDING, 0)
+    countText:SetJustifyH("RIGHT")
+    addon:SetFontSize(countText, 12, "")
+    block.countText = countText
+
+    local moreText = addon:CreateFontString(block, "OVERLAY", "GameFontNormal")
+    moreText:SetTextColor(unpack(COLORS.TEXT_TERTIARY))
+    addon:SetFontSize(moreText, 12, "")
+    block.moreText = moreText
+
+    block:SetScript("OnClick", function(b)
+        ProgressTab:NavigateToLimitedEvent(b.event)
+    end)
+    block:SetScript("OnEnter", function(b) b.bg:SetColorTexture(0.14, 0.14, 0.16, 0.8) end)
+    block:SetScript("OnLeave", function(b) b.bg:SetColorTexture(0.10, 0.10, 0.13, 0.6) end)
+
+    self.limitedEventBlocks[index] = block
+    return block
+end
+
+function ProgressTab:SetupLimitedEventBlock(block, event, progress, blockWidth)
+    local innerWidth = blockWidth - EVENT_BLOCK_PADDING * 2
+    local owned = #progress.owned
+    local percent = owned / progress.total * 100
+    block.event = event
+
+    block.endsText:SetText(addon.LimitedEvents:GetEndsText(event))
+    local endsColor = event.daysLeft <= 1 and owned < progress.total and CONSTS.PLACEMENT_BUDGET_WARN_COLOR
+        or COLORS.GOLD
+    block.endsText:SetTextColor(unpack(endsColor))
+    block.endsTint:SetColorTexture(endsColor[1], endsColor[2], endsColor[3], 0.12)
+
+    block.countText:SetText(GetProgressText(owned, progress.total, percent))
+    local progressColor = self:GetProgressColor(percent)
+    block.countText:SetTextColor(unpack(progressColor))
+    block.bar:SetValue(percent)
+    block.bar:SetStatusBarColor(progressColor[1], progressColor[2], progressColor[3], 0.25)
+
+    block.eventTitle:SetWidth(0)
+    block.eventTitle:SetText(event.title)
+    local titleWidth, endsWidth, countWidth =
+        block.eventTitle:GetStringWidth(), block.endsText:GetStringWidth(), block.countText:GetStringWidth()
+    local measured = addon:IsUsableUINumber(titleWidth) and addon:IsUsableUINumber(endsWidth)
+        and addon:IsUsableUINumber(countWidth)
+    local titleRoom = measured and innerWidth - endsWidth - countWidth - 40 or innerWidth / 3
+    if not measured or titleWidth > titleRoom then
+        block.eventTitle:SetWidth(math.max(40, titleRoom))
+    end
+
+    local step = EVENT_TILE_SIZE + EVENT_TILE_GAP
+    local perLine = math.max(1, math.floor((innerWidth + EVENT_TILE_GAP) / step))
+    local cells = perLine * EVENT_TILE_LINES
+    local function GetCellOffset(index)
+        return EVENT_BLOCK_PADDING + (index - 1) % perLine * step,
+            -EVENT_TILE_TOP - math.floor((index - 1) / perLine) * step
+    end
+    local shown = progress.total <= cells and progress.total or cells - 1
+    for i = 1, shown do
+        local tile = block.tiles[i]
+        if not tile then
+            tile = CreateLimitedEventTile(block)
+            block.tiles[i] = tile
+        end
+        local x, y = GetCellOffset(i)
+        tile.xOffset = x
+        tile:ClearAllPoints()
+        tile:SetPoint("TOPLEFT", block, "TOPLEFT", x, y)
+        tile.isCollected = i > #progress.missing
+        tile.decorId = progress.missing[i] or progress.owned[i - #progress.missing]
+        local icon, iconType = GetEventDecorIcon(tile.decorId)
+        addon:SetIcon(tile.icon, icon, iconType)
+        if iconType ~= "atlas" then
+            tile.icon:SetTexCoord(unpack(CONSTS.ICON_CROP_COORDS))
+        end
+        tile.icon:SetAlpha(tile.isCollected and 0.4 or 1)
+        tile.checkIcon:SetShown(tile.isCollected)
+        tile:Show()
+    end
+    for i = shown + 1, #block.tiles do
+        block.tiles[i]:Hide()
+    end
+
+    block.moreText:SetShown(shown < progress.total)
+    if shown < progress.total then
+        local x, y = GetCellOffset(shown + 1)
+        block.moreText:ClearAllPoints()
+        block.moreText:SetPoint("CENTER", block, "TOPLEFT", x + EVENT_TILE_SIZE / 2, y - EVENT_TILE_SIZE / 2)
+        block.moreText:SetText("+" .. (progress.total - shown))
+    end
+
+    local lines = math.ceil(math.min(progress.total, cells) / perLine)
+    local height = EVENT_TILE_TOP + lines * step - EVENT_TILE_GAP + 6
+    block:SetHeight(height)
+    return height
+end
+
+function ProgressTab:BuildLimitedEventsSection(yOffset, columnWidth)
+    local index = 0
+    for _, event in ipairs(addon.LimitedEvents:GetRunning()) do
+        local progress = addon.LimitedEvents:GetProgress(event)
+        if progress.total > 0 then
+            if index == 0 then
+                yOffset = self:PlaceSectionHeader("limitedEventsHeader", addon.L["LIMITED_EVENTS_HEADER"], yOffset)
+            end
+            index = index + 1
+            local block = self:GetOrCreateLimitedEventBlock(index)
+            block:ClearAllPoints()
+            block:SetPoint("TOPLEFT", self.scrollChild, "TOPLEFT", 0, yOffset)
+            block:SetWidth(columnWidth)
+            local height = self:SetupLimitedEventBlock(block, event, progress, columnWidth)
+            block:Show()
+            yOffset = yOffset - height - EVENT_BLOCK_GAP
+        end
+    end
+    if index > 0 then yOffset = yOffset - (SECTION_PADDING - EVENT_BLOCK_GAP) end
+    return yOffset
 end
 
 local function GetCompletionFilter(data)
@@ -1517,7 +1690,6 @@ function ProgressTab:BuildSourceSection(yOffset, columnWidth, xOffset)
                 addon.Filters:ResetAllFilters({ preserveGlobalVisibility = true })
                 addon.Tabs:SelectTab("DECOR")
             elseif data.targetTabKey == "DECOR_PROMO" then
-
                 addon.Filters:ResetAllFilters({ preserveGlobalVisibility = true })
                 addon.Filters:SetPromoOnly(true)
                 addon.Tabs:SelectTab("DECOR")
@@ -1578,7 +1750,7 @@ function ProgressTab:BuildAlmostThereSection(yOffset, columnWidth, xOffset)
     for i, data in ipairs(rows) do
         local isUnknownExpansion = (data.labelKey == "QUESTS_UNKNOWN_EXPANSION"
                                     or data.labelKey == "VENDORS_UNKNOWN_EXPANSION")
-        local sourceLabelKey = SOURCE_LABEL_KEYS[data.sourceKind] or "PROGRESS_SOURCE_VENDORS"
+        local sourceLabelKey = CONSTS.SOURCE_LABEL_KEYS[data.sourceKind] or "PROGRESS_SOURCE_VENDORS"
 
         local resolvedLabel
         if data.categoryId then
@@ -1626,6 +1798,18 @@ function ProgressTab:NavigateToDetail(data)
     end
 end
 
+function ProgressTab:NavigateToLimitedEvent(event, decorId)
+    if event.expansion then
+        addon.VendorsTab:OpenTimewalkingWeek(event.expansion)
+        return
+    end
+
+    local progress = addon.LimitedEvents:GetProgress(event)
+    local filter = #progress.missing > 0 and "incomplete" or "complete"
+    NavigateToSourceTab(addon.DropsTab, "DROPS", event.category, filter)
+    addon.DropsTab:RevealDecor(event.category, event.sourceName, decorId or progress.missing[1] or progress.owned[1])
+end
+
 function ProgressTab:NavigateToProfession(professionName, filter)
     NavigateToSourceTab(addon.ProfessionsTab, "PROFESSIONS", professionName, filter)
 end
@@ -1644,6 +1828,13 @@ ProgressTab:RegisterOwnershipRefresh(function()
 end)
 
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
+    if ProgressTab:IsShown() then
+        ProgressTab:EnsureIndexes()
+        ProgressTab:RefreshDisplay(true)
+    end
+end)
+
+addon:RegisterInternalEvent(addon.Events.LIMITED_EVENTS_CHANGED, function()
     if ProgressTab:IsShown() then
         ProgressTab:EnsureIndexes()
         ProgressTab:RefreshDisplay(true)
@@ -1670,4 +1861,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("ProgressTab", "PROGRESS", function(contentArea)
     ProgressTab:Create(contentArea)
-end)
+end)

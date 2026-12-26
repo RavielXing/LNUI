@@ -16,7 +16,7 @@ local function DoImport(overwriteExisting)
 
     local builtInFound = {}
     for i =  #layout["indicators"], 1, -1 do
-        if layout["indicators"][i]["type"] == "built-in" then 
+        if layout["indicators"][i]["type"] == "built-in" then
             local indicatorName = layout["indicators"][i]["indicatorName"]
             builtInFound[indicatorName] = true
             if not Cell.defaults.indicatorIndices[indicatorName] then
@@ -46,14 +46,12 @@ local function DoImport(overwriteExisting)
     end
 
     if overwriteExisting then
-
         CellDB["layouts"][name] = layout
         Cell.Fire("LayoutImported", name)
         if importExportFrame then
             importExportFrame:Hide()
         end
     else
-
         local i = 2
         repeat
             name = imported["name"].." "..i
@@ -91,7 +89,6 @@ local function CreateLayoutImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 20)
 
         if CellDB["layouts"][imported["name"]] then
@@ -117,7 +114,6 @@ local function CreateLayoutImportExportFrame()
             if isImport then
                 imported = {}
                 local text = eb:GetText()
-
                 local version, name, data = string.match(text, "^!CELL:(%d+):LAYOUT:(.+)!(.+)$")
                 version = tonumber(version)
 
@@ -168,12 +164,10 @@ local function CreateLayoutImportExportFrame()
         isImport = false
         exported = ""
         imported = {}
-
         Cell.frames.layoutsTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
         Cell.frames.layoutsTab.mask:Show()
     end)

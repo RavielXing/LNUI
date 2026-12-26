@@ -5,14 +5,13 @@ local Filters = addon.Filters
 
 Filters.showCollected = true
 Filters.showUncollected = true
-Filters.trackableState = "all"   
+Filters.trackableState = "all"
 Filters.showWishlistOnly = false
 Filters.showPlacedOnly = false
 Filters.showPromoOnly = false
 Filters.hideShopItems = false
 Filters.currencyFilter = {}
 Filters.addedPatchFilter = {}
-Filters.initialized = false
 Filters.decorCurrencyKeys = nil
 Filters.currencyFilterKeys = nil
 Filters.currencyFilterKeySet = nil
@@ -21,30 +20,6 @@ Filters.currencyLookupBuilt = false
 local FILTER_CURRENCY_GOLD_KEY = addon.CONSTANTS.VENDOR_CURRENCY_GOLD_KEY
 
 local TRACKABLE_STATES = { all = true, trackable = true, not_trackable = true }
-
-function Filters:Initialize()
-    if self.initialized then return end
-
-    local filters = addon.db and addon.db.browser and addon.db.browser.filters
-    if filters then
-
-        if filters.showCollected ~= nil then
-            self.showCollected = filters.showCollected
-        end
-        if filters.showUncollected ~= nil then
-            self.showUncollected = filters.showUncollected
-        end
-        self.trackableState = filters.trackableState or "all"
-        self.showWishlistOnly = filters.showWishlistOnly or false
-        self.showPlacedOnly = filters.showPlacedOnly or false
-        self.showPromoOnly = filters.showPromoOnly or false
-        self.hideShopItems = filters.hideShopItems or false
-        self.currencyFilter = type(filters.currencyFilter) == "table" and filters.currencyFilter or {}
-    end
-
-    self.initialized = true
-    addon:Debug("Filters initialized, collected: " .. tostring(self.showCollected) .. ", uncollected: " .. tostring(self.showUncollected) .. ", trackable: " .. self.trackableState .. ", wishlist: " .. tostring(self.showWishlistOnly))
-end
 
 local function PersistFilter(key, value)
     if addon.db and addon.db.browser then
@@ -322,9 +297,9 @@ function Filters:GetCurrencyFilterOptions()
         })
     end
 
-    table.sort(options, function(a, b)
-        return strlower(a.label) < strlower(b.label)
-    end)
+    addon:SortByName(options,
+        function(option) return option.label end,
+        function(option) return option.key end)
     return options
 end
 
@@ -452,7 +427,6 @@ function Filters:PassesSearcherFilters(record)
 
     local searcher = addon.catalogSearcher
     if searcher then
-
         local filteredCat = searcher.GetFilteredCategoryID and searcher:GetFilteredCategoryID()
         if filteredCat and record.categoryIDs and not ContainsID(record.categoryIDs, filteredCat) then
             return false
@@ -477,6 +451,7 @@ function Filters:AreAdvancedFiltersAtDefault(ignoreAddedPatchFilter)
     if not searcher then return true end
 
     if searcher:IsFirstAcquisitionBonusOnlyActive() then return false end
+    if addon:SupportsBuyableFilter(searcher) and searcher:IsBuyFromUIOnlyActive() then return false end
     if not ignoreAddedPatchFilter and self:HasActiveAddedPatchFilter() then return false end
 
     if addon.FilterBar and addon.FilterBar.tagGroups then
@@ -511,6 +486,7 @@ function Filters:SaveState()
         db.outdoors = searcher:IsAllowedOutdoorsActive()
         db.dyeable = searcher:IsCustomizableOnlyActive()
         db.firstAcquisition = searcher:IsFirstAcquisitionBonusOnlyActive()
+        if addon:SupportsBuyableFilter(searcher) then db.buyable = searcher:IsBuyFromUIOnlyActive() end
 
         if addon.FilterBar and addon.FilterBar.tagGroups then
             db.tagFilters = {}
@@ -530,18 +506,17 @@ function Filters:SaveState()
 end
 
 function Filters:RestoreState()
+    if addon.FilterBar then
+        addon.FilterBar:Initialize()
+    end
+
     if not addon.db or not addon.db.browser or not addon.db.browser.filters then return end
 
     local db = addon.db.browser.filters
     local searcher = addon.catalogSearcher
     local restoredHideShopItems = db.hideShopItems == true
 
-    if addon.FilterBar then
-        addon.FilterBar:Initialize()
-    end
-
     addon:WithSearcherBatchUpdate("RestoreState", function()
-
         if db.showCollected ~= nil then
             self.showCollected = db.showCollected
         end
@@ -553,8 +528,6 @@ function Filters:RestoreState()
             searcher:SetCollected(self.showCollected)
             searcher:SetUncollected(self.showUncollected)
         end
-
-        self:SetTrackableState(db.trackableState or "all")
 
         self.showWishlistOnly = db.showWishlistOnly or false
 
@@ -569,16 +542,13 @@ function Filters:RestoreState()
         self.addedPatchFilter = {}
 
         if searcher then
-
-            local sortType = addon.db.browser.sortType or 0
-            if sortType < addon.CONSTANTS.CUSTOM_SORT_THRESHOLD then
-                addon:ApplyNativeSortType(searcher, sortType)
-            end
+            addon:ApplyNativeSortType(searcher, addon:GetSortType())
 
             searcher:SetAllowedIndoors(db.indoors ~= false)
             searcher:SetAllowedOutdoors(db.outdoors ~= false)
             searcher:SetCustomizableOnly(db.dyeable or false)
             searcher:SetFirstAcquisitionBonusOnly(db.firstAcquisition or false)
+            if addon:SupportsBuyableFilter(searcher) then searcher:SetBuyFromUIOnly(db.buyable == true) end
 
             if db.tagFilters and addon.FilterBar and addon.FilterBar.tagGroups then
                 for _, group in ipairs(addon.FilterBar.tagGroups) do
@@ -586,7 +556,6 @@ function Filters:RestoreState()
                     if savedGroup then
                         for _, tag in pairs(group.tags) do
                             local savedState = savedGroup[tag.tagID]
-
                             if savedState ~= nil then
                                 searcher:SetFilterTagStatus(group.groupID, tag.tagID, savedState)
                             end
@@ -595,6 +564,8 @@ function Filters:RestoreState()
                 end
             end
         end
+
+        self:SetTrackableState(db.trackableState or "all")
     end)
 
     if restoredHideShopItems then
@@ -607,7 +578,6 @@ end
 function Filters:ResetAllFilters(options)
     options = options or {}
     addon:WithSearcherBatchUpdate("ResetAllFilters", function()
-
         if addon.SearchBox then
             addon.SearchBox:Clear()
             if addon.catalogSearcher then
@@ -625,26 +595,28 @@ function Filters:ResetAllFilters(options)
             addon.catalogSearcher:SetFilteredSubcategoryID(nil)
         end
 
-        if addon.FilterBar and addon.catalogSearcher then
-            addon.FilterBar:ResetToDefault(options)
-        else
-            self:SetCollectionDirect(true, true)
-            self:SetTrackableState("all")
-            self:SetWishlistOnly(false)
-            self:SetPromoOnly(false)
-            if not options.preserveGlobalVisibility then
-                self:SetHideShopItems(false)
-            end
-            self:ClearCurrencyFilter(true)
-            self:SetAllAddedPatchesEnabled(true, true)
+        self:SetCollectionDirect(true, true)
+        self:SetWishlistOnly(false)
+        self:SetPromoOnly(false)
+        if not options.preserveGlobalVisibility then
+            self:SetHideShopItems(false)
+        end
+        self:ClearCurrencyFilter(true)
+        self:SetAllAddedPatchesEnabled(true, true)
 
-            if addon.catalogSearcher then
-                addon.catalogSearcher:SetCustomizableOnly(false)
-                addon.catalogSearcher:SetAllowedIndoors(true)
-                addon.catalogSearcher:SetAllowedOutdoors(true)
-                addon.catalogSearcher:SetFirstAcquisitionBonusOnly(false)
+        local searcher = addon.catalogSearcher
+        if searcher then
+            searcher:SetCustomizableOnly(false)
+            searcher:SetAllowedIndoors(true)
+            searcher:SetAllowedOutdoors(true)
+            searcher:SetFirstAcquisitionBonusOnly(false)
+            if addon:SupportsBuyableFilter(searcher) then searcher:SetBuyFromUIOnly(false) end
+            for _, tagGroup in ipairs(addon.FilterBar and addon.FilterBar.tagGroups or {}) do
+                searcher:SetAllInFilterTagGroup(tagGroup.groupID, true)
             end
         end
+
+        self:SetTrackableState("all")
     end)
 
     self:SaveState()
@@ -655,6 +627,7 @@ function Filters:ResetAllFilters(options)
         db.outdoors = true
         db.dyeable = false
         db.firstAcquisition = false
+        if addon.CONSTANTS.IS_PATCH_12_2 then db.buyable = false end
         db.tagFilters = {}
     end
 
@@ -662,7 +635,5 @@ function Filters:ResetAllFilters(options)
 end
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
-    Filters:Initialize()
-
     Filters:RestoreState()
-end)
+end)

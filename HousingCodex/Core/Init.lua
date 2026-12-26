@@ -15,6 +15,7 @@ addon.dataLoadFailed = false
 addon.decorRecords = {}
 
 addon.CONSTANTS = {
+    ISSUES_URL = "https://github.com/Daeveren/HousingCodexLive/issues",
 
     GRID_OUTER_PAD = 6,
     GRID_CELL_GAP = 4,
@@ -39,6 +40,9 @@ addon.CONSTANTS = {
     CATEGORY_BUTTON_HEIGHT = 32,
     CATEGORY_ICON_SIZE = 20,
     CATEGORY_PADDING = 8,
+    CATEGORY_ICON_SELECTED_TINT = { 1, 0.82, 0.35 },
+    CATEGORY_ICON_SELECTED_ALPHA = 1,
+    CATEGORY_ICON_UNSELECTED_ALPHA = 0.8,
 
     ICON_CROP_COORDS = { 0.08, 0.92, 0.08, 0.92 },
 
@@ -48,11 +52,24 @@ addon.CONSTANTS = {
 
     TILE_ICON_INSETS = { LEFT = 6, TOP = 6, RIGHT = 6, BOTTOM = 20 },
 
+    TILE_SELECTION_GLOW = {
+        TEXTURE = "Interface\\AddOns\\HousingCodex\\Media\\TileSelectionGlow",
+        ALPHA = 0.25,
+        INSET = 3,
+        SUBLEVEL = -1,
+    },
+
     HIERARCHY_PADDING = 8,
     HIERARCHY_ROW_HEIGHT = 26,
     HIERARCHY_HEADER_HEIGHT = 32,
     HIERARCHY_PANEL_WIDTH = 198,
     SELECTION_BORDER_WIDTH = 3,
+    EXPAND_CHEVRON = {
+        SIZE = 12,
+        LEFT = 8,
+        ATLAS_COLLAPSED = "friendslist-categorybutton-arrow-right",
+        ATLAS_EXPANDED = "friendslist-categorybutton-arrow-down",
+    },
     SOURCE_ROW_BASE_HEIGHT = 32,
     DECOR_ROW_HEIGHT = 24,
     ITEM_SEARCH_MATCH = {
@@ -61,6 +78,7 @@ addon.CONSTANTS = {
         GUTTER = 24,
         COLOR = { 64 / 255, 1, 64 / 255, 1 },
     },
+    SEARCH_MATCH_HIGHLIGHT = "|cFFFFA040",
 
     COLORS = {
         GOLD = { 1, 0.82, 0, 1 },
@@ -114,16 +132,19 @@ addon.CONSTANTS = {
 
     HOUSING_SIZE_KEYS = {
         [0] = nil,
-        [65] = "SIZE_TINY",    
-        [66] = "SIZE_SMALL",   
-        [67] = "SIZE_MEDIUM",  
-        [68] = "SIZE_LARGE",   
-        [69] = "SIZE_HUGE",    
+        [65] = "SIZE_TINY",
+        [66] = "SIZE_SMALL",
+        [67] = "SIZE_MEDIUM",
+        [68] = "SIZE_LARGE",
+        [69] = "SIZE_HUGE",
     },
 
     CUSTOM_SORT_THRESHOLD = 100,
     SORT_NATIVE_NEWEST = 0,
     SORT_NATIVE_ALPHA = 1,
+    SORT_NATIVE_COLLECTED = 2,
+    SORT_NATIVE_EXPANSION = 3,
+    SORT_NATIVE_BUDGET = 4,
     SORT_CLIENT_SIZE = 100,
     SORT_CLIENT_QUANTITY = 101,
     SORT_CLIENT_PLACED = 102,
@@ -157,6 +178,7 @@ addon.CONSTANTS = {
     },
     DEFAULT_SCENE_ID = Enum.HousingCatalogEntryModelScenePresets.DecorDefault,
     MODEL_SCENE_ID = 1317,
+    HOVER_PREVIEW_SIZE = 240,
 
     TOGGLE_BUTTON_BACKDROP = {
         bgFile = "Interface\\Buttons\\WHITE8x8",
@@ -180,7 +202,6 @@ addon.CONSTANTS = {
         PADDING_H = 12,
         HEIGHT = 20,
         SPACING = 4,
-
         COLOR_NORMAL = { 0.15, 0.15, 0.18, 0.9 },
         COLOR_HOVER = { 0.2, 0.2, 0.24, 1 },
         COLOR_ACTIVE = { 0.25, 0.22, 0.1, 1 },
@@ -188,6 +209,18 @@ addon.CONSTANTS = {
         COLOR_TEXT_ACTIVE = { 1, 0.82, 0, 1 },
         COLOR_BORDER_NORMAL = { 0.3, 0.3, 0.3, 1 },
         COLOR_BORDER_ACTIVE = { 0.6, 0.5, 0.1, 1 },
+    },
+
+    SOURCE_LABEL_KEYS = {
+        ALL_DECOR = "PROGRESS_SOURCE_ALL",
+        VENDORS = "PROGRESS_SOURCE_VENDORS",
+        PROMOTIONAL = "PROGRESS_SOURCE_PROMOTIONAL",
+        QUESTS = "PROGRESS_SOURCE_QUESTS",
+        RENOWN = "PROGRESS_SOURCE_RENOWN",
+        ACHIEVEMENTS = "PROGRESS_SOURCE_ACHIEVEMENTS",
+        DROPS = "PROGRESS_SOURCE_DROPS",
+        PROFESSIONS = "PROGRESS_SOURCE_PROFESSIONS",
+        PVP = "PROGRESS_SOURCE_PVP",
     },
 
     EXPANSION_ORDER = {
@@ -209,8 +242,9 @@ addon.CONSTANTS = {
         INPUT_DEBOUNCE = 0.15,
         SEARCH_DEBOUNCE = 0.2,
         OWNERSHIP_REFRESH_DEBOUNCE = 0.1,
+        STANDING_REFRESH_DEBOUNCE = 0.1,
         QUEST_REFRESH_DEBOUNCE = 0.1,
-        PVP_NAME_RETRIES = { 0.25, 1, 3 },
+        NPC_NAME_RETRIES = { 0.25, 1, 3 },
         STORAGE_UPDATE_DEBOUNCE = 0.5,
         HISTORY_DEBOUNCE = 2.0,
         BUDGET_CAPTURE_DEBOUNCE = 0.05,
@@ -222,6 +256,10 @@ addon.CONSTANTS = {
         BUDGET_OWNED_LIST_FALLBACK_DELAY = 10.0,
         ITEM_LINK_LOAD_TIMEOUT = 2.0,
         ITEM_COST_NAME_REFRESH_DEBOUNCE = 0.1,
+        LIMITED_EVENTS_CHECK_DELAY = 2.0,
+        LIMITED_EVENTS_LOGIN_RETRY = 10.0,
+        LIMITED_EVENTS_RETRY = 60.0,
+        LIMITED_EVENTS_LOGIN_WINDOW = 300,
     },
 
     PLACEMENT_BUDGET_WARN_THRESHOLD = 0.8,
@@ -290,11 +328,33 @@ addon.CONSTANTS = {
 addon.CONSTANTS.PANEL_BACKDROP = addon.CONSTANTS.TOGGLE_BUTTON_BACKDROP
 
 do
+    local interfaceVersion = type(GetBuildInfo) == "function" and select(4, GetBuildInfo())
+    addon.CONSTANTS.IS_PATCH_12_2 = (tonumber(interfaceVersion) or 0) >= 120200
+end
+
+do
     local sortEnum = Enum.HousingCatalogSortType
     addon.CONSTANTS.NATIVE_SORT_ENUM = {
         [addon.CONSTANTS.SORT_NATIVE_NEWEST] = sortEnum and sortEnum.DateAdded or 0,
         [addon.CONSTANTS.SORT_NATIVE_ALPHA] = sortEnum and sortEnum.Alphabetical or 1,
     }
+    if sortEnum and addon.CONSTANTS.IS_PATCH_12_2 then
+        local nativeSorts = addon.CONSTANTS.NATIVE_SORT_ENUM
+        nativeSorts[addon.CONSTANTS.SORT_NATIVE_COLLECTED] = sortEnum.DateAcquired
+        nativeSorts[addon.CONSTANTS.SORT_NATIVE_EXPANSION] = sortEnum.Expansion
+        nativeSorts[addon.CONSTANTS.SORT_NATIVE_BUDGET] = sortEnum.PlacementCost
+    end
+end
+
+function addon:IsSortTypeSupported(sortType)
+    return sortType >= addon.CONSTANTS.CUSTOM_SORT_THRESHOLD
+        or addon.CONSTANTS.NATIVE_SORT_ENUM[sortType] ~= nil
+end
+
+function addon:GetSortType()
+    local sortType = self.db and self.db.browser and self.db.browser.sortType
+    if sortType and self:IsSortTypeSupported(sortType) then return sortType end
+    return addon.CONSTANTS.SORT_NATIVE_NEWEST
 end
 
 function addon:ApplyNativeSortType(searcher, sortType)
@@ -302,6 +362,13 @@ function addon:ApplyNativeSortType(searcher, sortType)
     if not searcher or nativeValue == nil then return false end
     searcher:SetSortType(nativeValue)
     return true
+end
+
+function addon:SupportsBuyableFilter(searcher)
+    return addon.CONSTANTS.IS_PATCH_12_2 and searcher ~= nil
+        and type(searcher.SetBuyFromUIOnly) == "function"
+        and type(searcher.IsBuyFromUIOnlyActive) == "function"
+        and type(searcher.ToggleBuyFromUIOnly) == "function"
 end
 
 function addon.IsRoomRecord(record)
@@ -331,6 +398,7 @@ addon.Events = {
     QUEST_FACTION_CHANGED           = "QUEST_FACTION_CHANGED",
     ZONE_DECOR_CACHE_INVALIDATED    = "ZONE_DECOR_CACHE_INVALIDATED",
     PLAYER_PROFESSIONS_CHANGED      = "PLAYER_PROFESSIONS_CHANGED",
+    FACTION_STANDING_CHANGED        = "FACTION_STANDING_CHANGED",
     WAYPOINT_CHANGED                = "WAYPOINT_CHANGED",
     COLLECTION_HISTORY_UPDATED      = "COLLECTION_HISTORY_UPDATED",
     PLACEMENT_BUDGET_UPDATED        = "PLACEMENT_BUDGET_UPDATED",
@@ -338,7 +406,9 @@ addon.Events = {
     ENDEAVORS_HOUSE_LEVEL_UPDATED   = "ENDEAVORS_HOUSE_LEVEL_UPDATED",
     ENDEAVORS_INITIATIVE_UPDATED    = "ENDEAVORS_INITIATIVE_UPDATED",
     ENDEAVORS_TASK_COMPLETED        = "ENDEAVORS_TASK_COMPLETED",
-    ITEM_COST_NAME_LOADED           = "ITEM_COST_NAME_LOADED",  
+    VENDOR_NAMES_LOADED             = "VENDOR_NAMES_LOADED",
+    LIMITED_EVENTS_CHANGED          = "LIMITED_EVENTS_CHANGED",
+    ITEM_COST_NAME_LOADED           = "ITEM_COST_NAME_LOADED",
 }
 
 function addon:RegisterInternalEvent(event, callback)
@@ -417,7 +487,6 @@ function addon:ClearTraceLog()
 end
 
 local function DispatchCallbacks(callbacks, ...)
-
     if #callbacks == 1 then
         xpcall(callbacks[1], CallErrorHandler, ...)
         return
@@ -638,7 +707,6 @@ function addon:GetDecorLink(recordID, callback)
     item:ContinueOnItemLoad(function()
         Finish(item:GetItemLink())
     end)
-
     if not done then
         C_Timer.After(self.CONSTANTS.TIMER.ITEM_LINK_LOAD_TIMEOUT, function()
             Finish(nil)
@@ -722,6 +790,21 @@ function addon:ResetBackgroundTexture(bg)
     bg:SetGradient("HORIZONTAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 1))
 end
 
+function addon:CreateExpandChevron(parent)
+    local chevron = self.CONSTANTS.EXPAND_CHEVRON
+    local tex = parent:CreateTexture(nil, "OVERLAY")
+    tex:SetSize(chevron.SIZE, chevron.SIZE)
+    tex:SetPoint("LEFT", chevron.LEFT, 0)
+    tex:SetVertexColor(1, 1, 1, 1)
+    return tex
+end
+
+function addon:SetExpandChevron(tex, isExpanded)
+    local chevron = self.CONSTANTS.EXPAND_CHEVRON
+    tex:SetAtlas(isExpanded and chevron.ATLAS_EXPANDED or chevron.ATLAS_COLLAPSED, false)
+    tex:SetVertexColor(1, 1, 1, 1)
+end
+
 function addon:CreateEmptyStateFrame(parent, messageKey, descKey, descWidth)
     local L = self.L
     local frame = CreateFrame("Frame", nil, parent)
@@ -762,6 +845,20 @@ function addon:PrintTrackingResult(errorCode, startedKey, failedKey, maxKey, alr
     end
 end
 
+local function SplitUTF8Chars(text)
+    local chars = {}
+    local i = 1
+    local len = #text
+    while i <= len do
+        local b = text:byte(i)
+        local size = (b >= 240 and 4) or (b >= 224 and 3) or (b >= 192 and 2) or 1
+        chars[#chars + 1] = text:sub(i, i + size - 1)
+        i = i + size
+    end
+    return chars
+end
+addon.SplitUTF8Chars = SplitUTF8Chars
+
 local SEARCH_PUNCTUATION_REPLACEMENTS = {
     ["‘"] = "'",
     ["’"] = "'",
@@ -773,7 +870,31 @@ local SEARCH_PUNCTUATION_REPLACEMENTS = {
     ["–"] = "-",
     ["—"] = "-",
     ["−"] = "-",
+    ["\227\128\128"] = " ",
+    ["\194\160"] = " ",
+    ["\226\128\175"] = " ",
 }
+
+local SEARCH_LETTERS = {}
+for plain, letters in pairs({
+    a = "ÀÁÂÃÄÅàáâãäå", ae = "Ææ", c = "Çç", d = "Ðð", e = "ÈÉÊËèéêë", i = "ÌÍÎÏìíîï", n = "Ññ",
+    o = "ÒÓÔÕÖØòóôõöø", oe = "Œœ", ss = "ßẞ", th = "Þþ", u = "ÙÚÛÜùúûü", y = "ÝŸýÿ",
+    ["е"] = "Ёё",
+}) do
+    for _, letter in ipairs(SplitUTF8Chars(letters)) do
+        SEARCH_LETTERS[letter] = plain
+    end
+end
+for byte = 144, 159 do
+    SEARCH_LETTERS["\208" .. string.char(byte)] = "\208" .. string.char(byte + 32)
+end
+for byte = 160, 175 do
+    SEARCH_LETTERS["\208" .. string.char(byte)] = "\209" .. string.char(byte - 32)
+end
+
+local function FoldSearchLetters(text)
+    return (strlower(text):gsub("[\195-\225][\128-\191]+", SEARCH_LETTERS))
+end
 
 function addon:NormalizeSearchText(text)
     local normalized = tostring(text or "")
@@ -781,7 +902,45 @@ function addon:NormalizeSearchText(text)
         normalized = normalized:gsub(source, replacement)
     end
     normalized = normalized:gsub('"', "")
-    return strlower(strtrim(normalized))
+    return FoldSearchLetters(strtrim(normalized))
+end
+
+function addon:HighlightSearchMatch(displayText, normalizedSearch)
+    if type(displayText) ~= "string" or displayText == "" then return displayText end
+    if type(normalizedSearch) ~= "string" or normalizedSearch == "" then return displayText end
+    if displayText:find("|", 1, true) then return displayText end
+
+    local parts, charStart, charEnd = {}, {}, {}
+    local byteCount = 0
+    local pos = 1
+    for _, char in ipairs(SplitUTF8Chars(displayText)) do
+        local charLast = pos + #char - 1
+        local mapped = SEARCH_PUNCTUATION_REPLACEMENTS[char] or char
+        if mapped == '"' then mapped = "" end
+        mapped = FoldSearchLetters(mapped)
+        for _ = 1, #mapped do
+            byteCount = byteCount + 1
+            charStart[byteCount], charEnd[byteCount] = pos, charLast
+        end
+        parts[#parts + 1] = mapped
+        pos = charLast + 1
+    end
+
+    local untrimmed = table.concat(parts)
+    local normalized = strtrim(untrimmed)
+    if normalized == "" or normalized ~= self:NormalizeSearchText(displayText) then return displayText end
+    local lead = untrimmed:find(normalized, 1, true) - 1
+
+    local matchStart, matchEnd = normalized:find(normalizedSearch, 1, true)
+    if not matchStart then return displayText end
+    local spanStart, spanEnd = charStart[matchStart + lead], charEnd[matchEnd + lead]
+    if not spanStart or not spanEnd or spanEnd < spanStart then return displayText end
+
+    return displayText:sub(1, spanStart - 1)
+        .. self.CONSTANTS.SEARCH_MATCH_HIGHLIGHT
+        .. displayText:sub(spanStart, spanEnd)
+        .. "|r"
+        .. displayText:sub(spanEnd + 1)
 end
 
 function addon.IsValidMapId(mapId)
@@ -803,6 +962,61 @@ function addon.IsFrameShown(targetFrame)
     end
 
     return shown == true
+end
+
+function addon:SetupEscapeClose(frame, close)
+    local function Listen()
+        frame:SetPropagateKeyboardInput(true)
+        frame:EnableKeyboard(true)
+    end
+
+    frame:SetScript("OnKeyDown", function(f, key)
+        if InCombatLockdown() then return end
+
+        local isEscape = key == "ESCAPE"
+        f:SetPropagateKeyboardInput(not isEscape)
+        if isEscape then close() end
+    end)
+
+    self:RegisterWoWEvent("PLAYER_REGEN_DISABLED", function() frame:EnableKeyboard(false) end)
+    self:RegisterWoWEvent("PLAYER_REGEN_ENABLED", Listen)
+
+    if not InCombatLockdown() then Listen() end
+end
+
+local CHECKBOX_ART_SCALE = 0.62
+local CHECKBOX_ART_FALLBACK_SIZE = 30
+local CHECKBOX_LABEL_GAP = 3
+
+local function ApplyCheckboxAtlas(texture, atlas, artScale, blendMode)
+    if not texture then return end
+    texture:SetAtlas(atlas)
+    local info = C_Texture.GetAtlasInfo(atlas)
+    local width = (info and info.width) or CHECKBOX_ART_FALLBACK_SIZE
+    local height = (info and info.height) or CHECKBOX_ART_FALLBACK_SIZE
+    texture:ClearAllPoints()
+    texture:SetPoint("CENTER")
+    texture:SetSize(width * artScale, height * artScale)
+    if blendMode then
+        texture:SetBlendMode(blendMode)
+    end
+end
+
+function addon:CreateCheckbox(parent, artScale)
+    artScale = artScale or CHECKBOX_ART_SCALE
+    local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    local box = check:GetNormalTexture()
+    ApplyCheckboxAtlas(box, "checkbox-minimal", artScale)
+    ApplyCheckboxAtlas(check:GetPushedTexture(), "checkbox-minimal", artScale)
+    ApplyCheckboxAtlas(check:GetHighlightTexture(), "checkbox-minimal", artScale, "ADD")
+    ApplyCheckboxAtlas(check:GetCheckedTexture(), "checkmark-minimal", artScale)
+    ApplyCheckboxAtlas(check:GetDisabledCheckedTexture(), "checkmark-minimal-disabled", artScale)
+
+    if check.Text and box then
+        check.Text:ClearAllPoints()
+        check.Text:SetPoint("LEFT", box, "RIGHT", CHECKBOX_LABEL_GAP, 0)
+    end
+    return check
 end
 
 function addon:CreateActionButton(parent, label, onClick, onTooltip)
@@ -827,7 +1041,6 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
 
     local function UpdateVisuals()
         if not btn.isEnabled then
-
             btn:SetBackdropColor(0.1, 0.1, 0.1, 0.6)
             btn:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.6)
             btn.text:SetTextColor(0.35, 0.35, 0.35, 1)
@@ -854,8 +1067,14 @@ function addon:CreateActionButton(parent, label, onClick, onTooltip)
 
     function btn:SetText(newLabel)
         self.text:SetText(newLabel)
+        if self.hasFixedSize then return end
         local newWidth = math.max(AB.MIN_WIDTH, self.text:GetStringWidth() + AB.PADDING_H)
         self:SetWidth(newWidth)
+    end
+
+    function btn:SetFixedSize(width, height)
+        self.hasFixedSize = true
+        self:SetSize(width, height)
     end
 
     btn:SetScript("OnClick", function(_, mouseButton)
@@ -1048,7 +1267,6 @@ function addon:MergeDefaults(target, defaults)
     for key, value in pairs(defaults) do
         if type(value) == "table" then
             if type(target[key]) ~= "table" then
-
                 target[key] = {}
             end
             self:MergeDefaults(target[key], value)
@@ -1065,6 +1283,30 @@ addon.TILE_BACKDROP = {
     insets = { left = 2, right = 2, top = 2, bottom = 2 }
 }
 
+function addon:SetTileSelected(tile, selected)
+    local shown = selected and true or false
+    if tile.hcTileSelected == shown then return end
+    tile.hcTileSelected = shown
+    local COLORS = self.CONSTANTS.COLORS
+    tile:SetBackdropBorderColor(unpack(shown and COLORS.GOLD or COLORS.BORDER))
+    if tile.selectionGlow then
+        tile.selectionGlow:SetShown(shown)
+    end
+end
+
+local function CreateTileSelectionGlow(tile)
+    local GLOW = addon.CONSTANTS.TILE_SELECTION_GLOW
+    local GOLD = addon.CONSTANTS.COLORS.GOLD
+    local inset = GLOW.INSET
+    local glow = tile:CreateTexture(nil, "OVERLAY", nil, GLOW.SUBLEVEL)
+    glow:SetTexture(GLOW.TEXTURE)
+    glow:SetPoint("TOPLEFT", inset, -inset)
+    glow:SetPoint("BOTTOMRIGHT", -inset, inset)
+    glow:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], GLOW.ALPHA)
+    glow:Hide()
+    tile.selectionGlow = glow
+end
+
 function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     local COLORS = self.CONSTANTS.COLORS
     local WISHLIST_STAR_SIZE = self.CONSTANTS.WISHLIST_STAR_SIZE_GRID
@@ -1073,13 +1315,15 @@ function addon:SetupTileFrame(tile, tileSize, onLeaveCallback)
     tile:EnableMouse(true)
     tile:SetBackdrop(self.TILE_BACKDROP)
     tile:SetBackdropColor(0.06, 0.06, 0.08, 1)
-    tile:SetBackdropBorderColor(unpack(COLORS.BORDER))
 
     local insets = self.CONSTANTS.TILE_ICON_INSETS
     local icon = tile:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", insets.LEFT, -insets.TOP)
     icon:SetPoint("BOTTOMRIGHT", -insets.RIGHT, insets.BOTTOM)
     tile.icon = icon
+
+    CreateTileSelectionGlow(tile)
+    self:SetTileSelected(tile, false)
 
     local placed = self:CreateFontString(tile, "OVERLAY", "GameFontHighlight")
     placed:SetPoint("BOTTOMRIGHT", -4, 3)
@@ -1125,7 +1369,6 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
     local useModelScene = record and record.isModelOnly and record.modelAsset
 
     if useModelScene then
-
         if not tile.modelScene then
             local insets = addon.CONSTANTS.TILE_ICON_INSETS
             local modelScene = CreateFrame("ModelScene", nil, tile, "NonInteractableModelSceneMixinTemplate")
@@ -1156,7 +1399,7 @@ function addon:SetupTileDisplay(tile, record, cameraModType)
         end
 
         if tile.modelScene then tile.modelScene:Hide() end
-        tile.icon:SetTexture(record.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+        addon:SetIcon(tile.icon, record.icon or "Interface\\Icons\\INV_Misc_QuestionMark", record.iconType)
         tile.icon:Show()
         return false
     end
@@ -1291,9 +1534,9 @@ function addon:CreateDevReportPopup()
     closeBtn:SetSize(24, 24)
     closeBtn:SetScript("OnClick", function() popup:Hide() end)
 
-    local scrollFrame = CreateFrame("ScrollFrame", nil, popup, "UIPanelScrollFrameTemplate")
+    local scrollFrame = CreateFrame("ScrollFrame", nil, popup, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 12, -36)
-    scrollFrame:SetPoint("BOTTOMRIGHT", -30, 12)
+    scrollFrame:SetPoint("BOTTOMRIGHT", -22, 12)
 
     local editBox = CreateFrame("EditBox", nil, scrollFrame)
     editBox:SetMultiLine(true)
@@ -1481,7 +1724,6 @@ function addon:RunDevInspect(searchName)
             self:Print("  modelAssetPresent: " .. tostring(record.modelAsset ~= nil))
             self:Print("  isModelOnly: " .. tostring(record.isModelOnly))
             self:Print("  modelAsset: " .. tostring(record.modelAsset))
-
             local entryType = record.entryType
             local rawRecordID = record.recordID
             local info = self.GetCatalogEntryInfoByRecordID(entryType, rawRecordID)
@@ -1489,7 +1731,6 @@ function addon:RunDevInspect(searchName)
                 self:Print("  RAW iconTexture: " .. tostring(info.iconTexture) .. " (type: " .. type(info.iconTexture) .. ")")
                 self:Print("  RAW iconAtlas: " .. tostring(info.iconAtlas) .. " (type: " .. type(info.iconAtlas) .. ")")
                 self:Print("  RAW asset: " .. tostring(info.asset))
-
                 local decorIcon = C_HousingDecor and C_HousingDecor.GetDecorIcon and C_HousingDecor.GetDecorIcon(recordID)
                 self:Print("  GetDecorIcon: " .. tostring(decorIcon) .. " (type: " .. type(decorIcon) .. ")")
             end
@@ -1545,7 +1786,6 @@ SlashCmdList["HOUSINGCODEX"] = function(msg)
         end
     elseif cmd == "version" or cmd == "ver" then
         addon:Print(string.format(L["VERSION_FORMAT"], addon.version))
-
         if addon:HasCatalogLookupErrors() then
             addon:Print(string.format(L["LOAD_DIAGNOSTICS"], addon:GetLoadDiagnosticsText()))
         elseif addon:HasCatalogBuildSkips() then
@@ -1594,15 +1834,12 @@ function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox,
     local availableWithFilter = toolbarWidth - paddingAndOffset - FILTER_WIDTH_ESTIMATE
 
     if availableWithFilter >= SEARCH_MAX_WIDTH then
-
         newLayout = "full"
         searchWidth = SEARCH_MAX_WIDTH
     elseif availableWithFilter >= SEARCH_MIN_WIDTH then
-
         newLayout = "full"
         searchWidth = availableWithFilter
     else
-
         showFilter = false
         local availableWithoutFilter = toolbarWidth - paddingAndOffset
 
@@ -1613,7 +1850,6 @@ function addon:UpdateSimpleToolbarLayout(currentLayout, toolbarWidth, searchBox,
             newLayout = "noFilter"
             searchWidth = availableWithoutFilter
         else
-
             newLayout = "minimal"
         end
     end
@@ -1635,9 +1871,9 @@ end
 
 function addon:CreateWowheadURL(record)
     local slug = record.name:lower()
-    slug = slug:gsub("%s+", "-")        
-    slug = slug:gsub("[^%w%-]", "")     
-    slug = slug:gsub("%-+", "-")        
+    slug = slug:gsub("%s+", "-")
+    slug = slug:gsub("[^%w%-]", "")
+    slug = slug:gsub("%-+", "-")
     return string.format("https://www.wowhead.com/decor/%s-%d", slug, record.recordID)
 end
 
@@ -1647,7 +1883,7 @@ function addon:CreateURLPopup()
     if self.urlPopup then return self.urlPopup end
 
     local popup = CreateFrame("Frame", "HousingCodexURLPopup", UIParent, "BackdropTemplate")
-    popup:SetSize(480, 40)
+    popup:SetSize(480, 54)
     popup:SetFrameStrata("DIALOG")
     popup:SetBackdrop(addon.CONSTANTS.POPUP_BACKDROP)
     popup:SetBackdropColor(0.1, 0.1, 0.1, 0.95)
@@ -1670,8 +1906,29 @@ function addon:CreateURLPopup()
     self:RegisterFontString(editBox, "GameFontHighlight")
     editBox:SetAutoFocus(false)
     editBox:EnableMouse(true)
-    editBox:SetScript("OnEscapePressed", function() popup:Hide() end)
+    local function ClosePopup(self)
+        self:ClearFocus()
+        popup:Hide()
+    end
+    editBox:SetScript("OnEscapePressed", ClosePopup)
+    editBox:SetScript("OnEnterPressed", ClosePopup)
+    editBox:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    editBox:SetScript("OnMouseUp", function(self) self:HighlightText() end)
+    editBox:SetScript("OnTextChanged", function(self, userInput)
+        if userInput and popup.url then
+            self:SetText(popup.url)
+            self:HighlightText()
+        end
+    end)
     popup.editBox = editBox
+
+    local caption = self:CreateFontString(popup, "OVERLAY", "GameFontNormalSmall")
+    caption:SetPoint("BOTTOMLEFT", 10, 9)
+    caption:SetPoint("RIGHT", -10, 0)
+    caption:SetJustifyH("LEFT")
+    caption:SetWordWrap(false)
+    caption:SetText(self.L["URL_POPUP_HINT"])
+    caption:SetTextColor(unpack(self.CONSTANTS.COLORS.TEXT_TERTIARY))
 
     popup:SetScript("OnShow", function()
         editBox:SetFocus()
@@ -1689,6 +1946,7 @@ function addon:ShowURLPopup(url, anchorButton)
     end
 
     local popup = self:CreateURLPopup()
+    popup.url = url
     popup.editBox:SetText(url)
     popup:ClearAllPoints()
     popup:SetPoint("TOPLEFT", anchorButton, "BOTTOMLEFT", 0, -5)
@@ -1752,7 +2010,6 @@ end
 function addon.IsDecorOwned(catalogInfo)
     if type(catalogInfo) ~= "table" then return false end
     if addon.IsInfoCollected and addon.IsInfoCollected(catalogInfo) then return true end
-
     local recordID = catalogInfo.recordID
     if recordID then
         if addon.indexes and addon.indexes.collected and addon.indexes.collected[recordID] then return true end
@@ -1765,7 +2022,7 @@ end
 function addon:SetIcon(texture, icon, iconType)
     if not icon then return end
     if iconType == "atlas" then
-        texture:SetAtlas(icon)
+        texture:SetAtlas(icon, false, nil, true)
     else
         texture:SetTexture(icon)
     end
@@ -1803,4 +2060,4 @@ end)
 
 addon:RegisterWoWEvent("HOUSING_CATALOG_SUBCATEGORY_UPDATED", function(subcategoryID)
     addon:FireEvent("SUBCATEGORY_CACHE_INVALIDATED", subcategoryID)
-end)
+end)

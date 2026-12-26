@@ -31,7 +31,9 @@
 	<Include file="Plugins\MapPlugin\MapCanvas\RSWorldMap.lua"/>
 	<Include file="Plugins\MapPlugin\MapCanvas\RSWorldMapProviderMixin.lua"/>
 	<Include file="Plugins\MapPlugin\MapCanvas\RSPinMixin.lua"/>
+	<Include file="Plugins\MapPlugin\MapCanvas\RSOverlayZone.lua"/>
 	<Include file="Libs\RSProvider.lua"/>
+	<Include file="Libs\RSIcons.lua"/>
 	
 	<!-- Services -->
 	<Include file="Service\RSRecentlySeenTracker.lua"/>

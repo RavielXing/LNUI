@@ -3,23 +3,15 @@
 
   <Script file="RSOverlayMixin.lua"/>
   
-  <Frame name="RSOverlayTemplate" mixin="RSOverlayMixin" virtual="true">
+  <Frame name="RSOverlayTemplate" mixin="RSOverlayMixin" propagateMouseInput="Both" virtual="true">
 		<Size>
 			<AbsDimension x="10" y="10"/>
 		</Size>
 		<Anchors>
 			<Anchor point="CENTER"/>
 		</Anchors>
-		<Layers>
-			<Layer level="BACKGROUND">
-				<Texture parentKey="Texture" alphaMode="ADD">
-					<Anchors>
-						<Anchor point="CENTER" x="0" y="0"/>
-					</Anchors>
-				</Texture>
-			</Layer>
-		</Layers>
 		<Scripts>
+			<OnEvent method="OnEvent"/>
 			<OnMouseDown method="OnMouseDown"/>
 		    <OnEnter method="OnMouseEnter"/>
 		    <OnLeave method="OnMouseLeave"/>

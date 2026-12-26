@@ -27,9 +27,7 @@ addonTable.Utilities.OnAddonLoaded("tdPack2", function()
   local addon = LibStub('AceAddon-3.0'):GetAddon("tdPack2")
   local bagButton = CreateFrame("Button", nil, UIParent)
   local bankButton = CreateFrame("Button", nil, UIParent)
-
   addon:SetupButton(bagButton, false)
-
   addon:SetupButton(bankButton, true)
   Baganator.API.RegisterContainerSort("tdPack2", "tdpack2", function(isReverse, containerType)
     local button = isReverse and "RightButton" or "LeftButton"
@@ -72,4 +70,4 @@ addonTable.Utilities.OnAddonLoaded("BankStack", function()
       end
     end
   end)
-end)
+end)

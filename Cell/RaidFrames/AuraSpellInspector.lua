@@ -5,11 +5,9 @@ local I = Cell.iFuncs
 local P = Cell.pixelPerfectFuncs
 
 -- 法術旗標分析  ->  /cab spell <法術 ID | 名稱 | 法術連結>
-
 -- 12.1 的光環過濾全靠暴雪逐法術手標的旗標，而旗標會漏標、會熱修。玩家回報「某個減益
 -- 不夠顯眼」的時候，要先知道它到底帶了哪些旗標，再推回 Cell 的哪一組會認它。這個視窗
 -- 把三層資訊攤在一起：
-
 --   1. 依 spellID 離線查的旗標（C_Spell.IsPriorityAura 那一票）。傳明文 ID 不受秘密限制，
 --      戰鬥中、首領戰中都照樣能問。
 --   2. 只存在「光環實例」上的旗標（首領、職責、學派、持續時間、可偷取…）。沒有依 ID 查的
@@ -18,7 +16,6 @@ local P = Cell.pixelPerfectFuncs
 --      「某個 token 到底認不認它」唯一的第一手答案。
 --   3. 拿目前版面「實際建好的」record（跟容器宣告的是同一份），逐條推算會不會認它。
 --      推不出來的條件標成「未知」並寫明缺什麼，不猜。
-
 -- ⚠ 全部只讀。這支檔案不碰任何容器、不改任何設定，也不在暴雪的框上寫欄位。
 -- ⚠ 每一支 API 都 pcall，每一個回傳值在做任何布林判斷之前都先過 issecretvalue ——
 --   對秘密布林做 if 是硬錯誤，而這正是診斷工具最容易在首領戰中自己炸掉的地方。
@@ -64,7 +61,6 @@ end
 
 -- 報告模型：sections -> rows。渲染（表格／純文字）跟分析分開，才能一鍵複製成文字貼出去。
 -- tone 決定數值的顏色；note 是灰色的解讀。
-
 local TONE = {
     yes     = "ff6fd86f",
     no      = "ff8c8c8c",
@@ -124,7 +120,6 @@ local function YesNoTone(b)
 end
 
 -- 輸入解析：數字、法術連結、冒險指南技能連結、wowhead 網址（spell=123）、或法術名稱
-
 -- 冒險指南 Shift 點首領技能給的是段落連結（journal:2:<sectionID>），不是法術連結；
 -- 段落資料上帶著 spellID。
 local function JournalSectionSpell(text)
@@ -152,7 +147,6 @@ end
 ASI.ParseSpell = ParseSpell
 
 -- 秘密等級
-
 local function SecrecyInfo(v)
     v = Plain(v)
     if v == SECRET then return "秘密值", nil end
@@ -165,7 +159,6 @@ local function SecrecyInfo(v)
 end
 
 -- 光環實例：掃自己、隊友、目標、專注目標，找第一顆「此刻讀得到」的
-
 local LIVE_TOKENS = {
     "RAID", "RAID_PLAYER_DISPELLABLE", "DISPELLABLE", "CROWD_CONTROL", "IMPORTANT",
     "BIG_DEFENSIVE", "EXTERNAL_DEFENSIVE", "RAID_IN_COMBAT", "CANCELABLE", "PLAYER",
@@ -257,14 +250,12 @@ local function FindLiveAura(spellID)
 end
 
 -- record 推算
-
 -- 一條 record = filter 字串（token 全部要成立）＋ candidateFilters（每一項都要成立）。
 -- 每個條件回答 true / false / nil(未知)，加上一句「為什麼」。
 --   * 有讀得到的實例：filter 字串整條交給引擎實測（跟容器用的是同一個判斷），
 --     candidateFilters 從實例欄位推。
 --   * 沒有實例：token 用離線旗標推（CROWD_CONTROL 用 IsSpellCrowdControl，是法術層級的近似），
 --     HARMFUL/HELPFUL 假設跟指示器同極性；首領／職責／學派／持續時間／來源一律未知。
-
 -- 回傳 has（true/false/nil）、來源（實測／旗標…）
 local function TokenValue(ev, tok, polarity)
     local live = ev.live
@@ -443,7 +434,6 @@ local function HandleRecords(h)
 end
 
 -- 分析主體
-
 local function Analyze(spellID)
     local r = NewReport()
     local ev = { id = spellID, flag = {} }
@@ -855,7 +845,6 @@ local function ReportText(r)
 end
 
 -- 視窗
-
 local WIN_W, WIN_H = 500, 580
 local HEADER_H = 80
 local LABEL_W = 116

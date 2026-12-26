@@ -7,7 +7,7 @@
 ## Category: 物品装备
 ## Category-zhCN: 物品装备
 ## Category-zhTW: 物品裝備
-## Version: 876
+## Version: 877
 ## Author: plusmouse
 ## OptionalDeps: Syndicator, Masque
 ## PrivateSavedVariables: 1

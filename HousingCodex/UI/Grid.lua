@@ -1,7 +1,6 @@
 local _, addon = ...
 
 local CONSTS = addon.CONSTANTS
-local COLORS = CONSTS.COLORS
 local GRID_OUTER_PAD = CONSTS.GRID_OUTER_PAD
 local GRID_CELL_GAP = CONSTS.GRID_CELL_GAP
 local DEFAULT_TILE_SIZE = CONSTS.DEFAULT_TILE_SIZE
@@ -13,6 +12,9 @@ local TOOLBAR_HEIGHT = 32
 local SORT_OPTIONS = {
     { value = CONSTS.SORT_NATIVE_NEWEST },
     { value = CONSTS.SORT_NATIVE_ALPHA },
+    { value = CONSTS.SORT_NATIVE_COLLECTED },
+    { value = CONSTS.SORT_NATIVE_EXPANSION },
+    { value = CONSTS.SORT_NATIVE_BUDGET },
     { value = CONSTS.SORT_CLIENT_SIZE },
     { value = CONSTS.SORT_CLIENT_QUANTITY },
     { value = CONSTS.SORT_CLIENT_PLACED },
@@ -21,6 +23,9 @@ local SORT_OPTIONS = {
 local SORT_LABELS = {
     [CONSTS.SORT_NATIVE_NEWEST] = "SORT_NEWEST",
     [CONSTS.SORT_NATIVE_ALPHA] = "SORT_ALPHABETICAL",
+    [CONSTS.SORT_NATIVE_COLLECTED] = "SORT_COLLECTED",
+    [CONSTS.SORT_NATIVE_EXPANSION] = "SORT_EXPANSION",
+    [CONSTS.SORT_NATIVE_BUDGET] = "SORT_BUDGET",
     [CONSTS.SORT_CLIENT_SIZE] = "SORT_SIZE",
     [CONSTS.SORT_CLIENT_QUANTITY] = "SORT_QUANTITY",
     [CONSTS.SORT_CLIENT_PLACED] = "SORT_PLACED",
@@ -29,24 +34,24 @@ local SORT_LABELS = {
 local SORT_TOOLTIPS = {
     [CONSTS.SORT_NATIVE_NEWEST] = "SORT_NEWEST_TIP",
     [CONSTS.SORT_NATIVE_ALPHA] = "SORT_ALPHABETICAL_TIP",
+    [CONSTS.SORT_NATIVE_COLLECTED] = "SORT_COLLECTED_TIP",
+    [CONSTS.SORT_NATIVE_EXPANSION] = "SORT_EXPANSION_TIP",
+    [CONSTS.SORT_NATIVE_BUDGET] = "SORT_BUDGET_TIP",
     [CONSTS.SORT_CLIENT_SIZE] = "SORT_SIZE_TIP",
     [CONSTS.SORT_CLIENT_QUANTITY] = "SORT_QUANTITY_TIP",
     [CONSTS.SORT_CLIENT_PLACED] = "SORT_PLACED_TIP",
 }
 
 local CLIENT_SORT_FIELDS = {
-    [CONSTS.SORT_CLIENT_SIZE] = "size",           
-    [CONSTS.SORT_CLIENT_QUANTITY] = "totalOwned", 
-    [CONSTS.SORT_CLIENT_PLACED] = "numPlaced",   
+    [CONSTS.SORT_CLIENT_SIZE] = "size",
+    [CONSTS.SORT_CLIENT_QUANTITY] = "totalOwned",
+    [CONSTS.SORT_CLIENT_PLACED] = "numPlaced",
 }
-
-local IS_CJK_LOCALE = GetLocale() == "zhCN" or GetLocale() == "zhTW" or GetLocale() == "koKR"
 
 local CAMERA_MAINTAIN = CONSTS.CAMERA.MODIFICATION_MAINTAIN
 
 local COLOR_BG_NORMAL = { 0.06, 0.06, 0.08, 1 }
 local COLOR_BG_HOVER = { 0.1, 0.1, 0.12, 1 }
-local COLOR_BORDER_NORMAL = COLORS.BORDER
 local COLOR_COLLECTED = { 0.2, 0.8, 0.2 }
 
 addon.Grid = {}
@@ -245,21 +250,23 @@ function Grid:CreateSortDropdown(parent)
 
     dropdown:SetupMenu(function(dropdownFrame, rootDescription)
         for _, opt in ipairs(SORT_OPTIONS) do
-            local radio = rootDescription:CreateRadio(
-                GetSortLabel(opt.value),
-                function() return (addon.db and addon.db.browser and addon.db.browser.sortType or 0) == opt.value end,
-                function()
-                    Grid:SetSortType(opt.value)
-                end,
-                opt.value
-            )
+            if addon:IsSortTypeSupported(opt.value) then
+                local radio = rootDescription:CreateRadio(
+                    GetSortLabel(opt.value),
+                    function() return addon:GetSortType() == opt.value end,
+                    function()
+                        Grid:SetSortType(opt.value)
+                    end,
+                    opt.value
+                )
 
-            local tipKey = SORT_TOOLTIPS[opt.value]
-            if tipKey then
-                radio:SetTooltip(function(tooltip, elementDescription)
-                    GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription))
-                    GameTooltip_AddNormalLine(tooltip, addon.L[tipKey])
-                end)
+                local tipKey = SORT_TOOLTIPS[opt.value]
+                if tipKey then
+                    radio:SetTooltip(function(tooltip, elementDescription)
+                        GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription))
+                        GameTooltip_AddNormalLine(tooltip, addon.L[tipKey])
+                    end)
+                end
             end
         end
     end)
@@ -270,7 +277,7 @@ function Grid:CreateSortDropdown(parent)
 end
 
 function Grid:SetSortType(sortType)
-    if not addon.db or not addon.db.browser then return end
+    if not addon.db or not addon.db.browser or not addon:IsSortTypeSupported(sortType) then return end
 
     addon.db.browser.sortType = sortType
 
@@ -291,8 +298,7 @@ end
 function Grid:UpdateSortDropdownText(dropdown)
     if not dropdown then return end
 
-    local sortType = addon.db and addon.db.browser and addon.db.browser.sortType or 0
-    dropdown:SetDefaultText(GetSortLabel(sortType))
+    dropdown:SetDefaultText(GetSortLabel(addon:GetSortType()))
 end
 
 local function UpdateTileOwnershipDisplay(tile, record)
@@ -316,7 +322,6 @@ local function UpdateTileOwnershipDisplay(tile, record)
 end
 
 function Grid:CreateScrollBox(parent, tileSize)
-
     local container = CreateFrame("Frame", nil, parent)
     container:SetPoint("TOPLEFT", self.toolbar, "BOTTOMLEFT", GRID_OUTER_PAD, 0)
     container:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -GRID_OUTER_PAD - 20, GRID_OUTER_PAD)
@@ -372,7 +377,7 @@ function Grid:CreateScrollBox(parent, tileSize)
         if tile.wishlistStar then tile.wishlistStar:Hide() end
         addon:ResetTileIconZoom(tile)
         addon:StopStarTwinkle(tile)
-        tile:SetBackdropBorderColor(unpack(COLOR_BORDER_NORMAL))
+        addon:SetTileSelected(tile, false)
         tile:SetBackdropColor(unpack(COLOR_BG_NORMAL))
         tile:SetScript("OnMouseDown", nil)
         tile:SetScript("OnEnter", nil)
@@ -383,7 +388,6 @@ function Grid:CreateScrollBox(parent, tileSize)
         if not tile.icon then
             SetupTileFrame(tile, self.tileSize)
         else
-
             tile:SetSize(self.tileSize, self.tileSize)
         end
 
@@ -403,9 +407,7 @@ function Grid:CreateScrollBox(parent, tileSize)
             tile.promoBadge:SetShown(addon:IsPromoDecor(recordID))
         end
 
-        if Grid.selectedRecordID == recordID then
-            tile:SetBackdropBorderColor(unpack(COLORS.GOLD))
-        end
+        addon:SetTileSelected(tile, recordID ~= nil and Grid.selectedRecordID == recordID)
 
         tile:SetScript("OnMouseDown", TileOnMouseDown)
         tile:SetScript("OnEnter", TileOnEnter)
@@ -439,10 +441,7 @@ function Grid:Create(parent)
     self:CreateScrollBox(parent, self.tileSize)
     self:CreateEmptyState(parent)
 
-    local savedSortType = addon.db and addon.db.browser and addon.db.browser.sortType
-    if savedSortType and savedSortType < CONSTS.CUSTOM_SORT_THRESHOLD then
-        addon:ApplyNativeSortType(addon.catalogSearcher, savedSortType)
-    end
+    addon:ApplyNativeSortType(addon.catalogSearcher, addon:GetSortType())
 
     addon:Debug("Grid created with tile size: " .. self.tileSize)
 
@@ -452,12 +451,8 @@ function Grid:Create(parent)
 end
 
 function Grid:UpdateResultCount()
-
     if addon.Categories then
-        local shown = #self.currentRecordIDs
-
-        local total = self.candidateCount or #self.unfilteredRecordIDs
-        addon.Categories:UpdateResultCount(shown, total)
+        addon.Categories:UpdateResultCount(#self.currentRecordIDs, self.candidateCount)
     end
 end
 
@@ -477,14 +472,11 @@ function Grid:CreateEmptyState(parent)
     msg:SetText(addon.L["EMPTY_STATE_MESSAGE"])
     msg:SetTextColor(0.6, 0.6, 0.6, 1)
 
-    local btn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-    btn:SetSize(120, 26)
-    btn:SetPoint("TOP", msg, "BOTTOM", 0, -16)
-    btn:SetText(addon.L["RESET_FILTERS"])
-    addon:RegisterButtonFont(btn, "GameFontNormal")
-    btn:SetScript("OnClick", function()
+    local btn = addon:CreateActionButton(frame, addon.L["RESET_FILTERS"], function()
         addon.Filters:ResetAllFilters()
     end)
+    btn:SetFixedSize(120, 26)
+    btn:SetPoint("TOP", msg, "BOTTOM", 0, -16)
 end
 
 function Grid:UpdateEmptyState()
@@ -562,52 +554,31 @@ function Grid:ApplyClientSideSort(recordIDs, sortType)
     return recordIDs
 end
 
-local function CopyAugmentedCandidates(candidates)
-    local seen = {}
-    local merged = {}
+local function MergeCandidates(candidates, source, include, sourceIsMap)
+    local seen, merged = {}, {}
     for _, id in ipairs(candidates) do
         seen[id] = true
         merged[#merged + 1] = id
     end
-    return seen, merged
-end
 
-local function IterateListValues(source)
-    local index = 0
-    return function()
-        index = index + 1
-        local id = source[index]
-        if id ~= nil then
-            return id, id
-        end
-    end
-end
-
-local function AppendUnseen(merged, seen, source, iteratorFactory, includeCandidate)
-    if not source then return end
-    for id, value in iteratorFactory(source) do
-        if not seen[id] and (not includeCandidate or includeCandidate(id, value)) then
+    local function AddUnseen(id, value)
+        if not seen[id] and (not include or include(id, value)) then
             seen[id] = true
             merged[#merged + 1] = id
         end
     end
+
+    if sourceIsMap then
+        for id, value in pairs(source) do AddUnseen(id, value) end
+    else
+        for _, id in ipairs(source or {}) do AddUnseen(id, id) end
+    end
+    return merged
 end
 
 local function PassesCachedRecordFilters(recordID)
     local record = addon:GetRecord(recordID)
     return record and addon.Filters:PassesSearcherFilters(record)
-end
-
-local function MergeAugmentedCandidates(candidates, sourceIDs, includeCandidate)
-    local seen, merged = CopyAugmentedCandidates(candidates)
-    AppendUnseen(merged, seen, sourceIDs, pairs, includeCandidate)
-    return merged
-end
-
-local function MergeAugmentedCandidateList(candidates, sourceIDs, includeCandidate)
-    local seen, merged = CopyAugmentedCandidates(candidates)
-    AppendUnseen(merged, seen, sourceIDs, IterateListValues, includeCandidate)
-    return merged
 end
 
 function Grid:SetData(recordIDs)
@@ -619,7 +590,7 @@ function Grid:SetData(recordIDs)
     local searchText = addon:NormalizeSearchText(addon.SearchBox and addon.SearchBox:GetText() or "")
     if addon.Filters.showPromoOnly and addon.PromotionalDecorIds and searchText == ""
        and addon.Filters:AreAdvancedFiltersAtDefault() then
-        candidates = MergeAugmentedCandidates(candidates, addon.PromotionalDecorIds, PassesCachedRecordFilters)
+        candidates = MergeCandidates(candidates, addon.PromotionalDecorIds, PassesCachedRecordFilters, true)
     end
 
     local talebound = addon.DropSourceData and addon.DropSourceData.talebound
@@ -627,7 +598,7 @@ function Grid:SetData(recordIDs)
         for _, source in ipairs(talebound) do
             if addon.Filters:IsCurrencyFilterSelected(source.currencyName)
                and addon.Filters:AreAdvancedFiltersAtDefault() then
-                candidates = MergeAugmentedCandidateList(candidates, source.decorIds, PassesCachedRecordFilters)
+                candidates = MergeCandidates(candidates, source.decorIds, PassesCachedRecordFilters)
             end
         end
     end
@@ -635,14 +606,14 @@ function Grid:SetData(recordIDs)
     if addon.Filters:HasActiveAddedPatchFilter() and searchText == ""
        and addon.Filters:AreAdvancedFiltersAtDefault(true) then
         if addon.Filters:HasSelectedAddedPatch() and addon.DecorAddedPatchByRecordID then
-            candidates = MergeAugmentedCandidates(candidates, addon.DecorAddedPatchByRecordID, function(patchId, patch)
+            candidates = MergeCandidates(candidates, addon.DecorAddedPatchByRecordID, function(patchId, patch)
                 if not addon.Filters:IsAddedPatchSelected(patch) then return false end
                 local record = addon:ResolveRecord(patchId)
                 return record and addon.Filters:PassesSearcherFilters(record)
-            end)
+            end, true)
         end
         if addon.Filters:IsNoAddedPatchSelected() then
-            candidates = MergeAugmentedCandidateList(candidates, addon:GetAllRecordIDs(), function(recordID)
+            candidates = MergeCandidates(candidates, addon:GetAllRecordIDs(), function(recordID)
                 local record = addon:GetRecord(recordID)
                 return record and (not record.addedPatch or record.addedPatch == "")
                     and addon.Filters:PassesSearcherFilters(record)
@@ -651,22 +622,12 @@ function Grid:SetData(recordIDs)
     end
     self.candidateCount = #candidates
 
-    if #candidates == 0 then
-        self.currentRecordIDs = {}
-        self.dataProvider:Flush()
-        self:UpdateResultCount()
-        self:UpdateEmptyState()
-        addon:Debug("Grid cleared - no items")
-        return
-    end
-
-    local sortType = addon.db and addon.db.browser and addon.db.browser.sortType or 0
+    local sortType = addon:GetSortType()
     local needsSort = sortType >= CONSTS.CUSTOM_SORT_THRESHOLD
 
     local filteredIDs, elements
 
     if needsSort then
-
         filteredIDs = self:ApplyPostSearchFilters(candidates)
         filteredIDs = self:ApplyClientSideSort(filteredIDs, sortType)
         elements = {}
@@ -674,7 +635,6 @@ function Grid:SetData(recordIDs)
             elements[#elements + 1] = { recordID = recordID }
         end
     else
-
         filteredIDs = {}
         elements = {}
         for _, recordID in ipairs(candidates) do
@@ -700,23 +660,16 @@ function Grid:SetData(recordIDs)
 end
 
 function Grid:ReapplyFilters()
-
     self:SetData(self.unfilteredRecordIDs or {})
 end
 
 function Grid:SelectRecord(recordID)
-    local prevSelected = self.selectedRecordID
     self.selectedRecordID = recordID
 
     if self.scrollBox and self.view then
         self.scrollBox:ForEachFrame(function(tile)
             if not tile.recordID then return end
-
-            if tile.recordID == recordID then
-                tile:SetBackdropBorderColor(unpack(COLORS.GOLD))
-            elseif tile.recordID == prevSelected then
-                tile:SetBackdropBorderColor(unpack(COLOR_BORDER_NORMAL))
-            end
+            addon:SetTileSelected(tile, tile.recordID == recordID)
         end)
     end
 
@@ -733,7 +686,7 @@ function Grid:ClearSelection()
     if self.scrollBox and self.view then
         self.scrollBox:ForEachFrame(function(tile)
             if tile.recordID == prevSelected then
-                tile:SetBackdropBorderColor(unpack(COLOR_BORDER_NORMAL))
+                addon:SetTileSelected(tile, false)
             end
         end)
     end
@@ -793,17 +746,37 @@ end
 
 addon:RegisterInternalEvent("DATA_LOADED", function(recordCount)
     if addon.Tabs and addon.Tabs:GetCurrentTab() == "DECOR" then
-
         RunDecorSearch("DATA_LOADED")
     end
 end)
 
-function Grid:MergeResults(listA, listB)
-    return MergeAugmentedCandidateList(listA, listB)
+local function GetSearchText()
+    return addon:NormalizeSearchText(addon.SearchBox and addon.SearchBox:GetText() or "")
 end
 
-addon:RegisterInternalEvent("SEARCH_RESULTS_UPDATED", function(recordIDs)
+local function AddClientMatches(recordIDs, searchText)
+    if not addon.indexesBuilt or not addon.Filters:AreAdvancedFiltersAtDefault(true) then return nil end
+    if string.find(" " .. searchText, "%s%-%S") then return nil end
+    if string.find(searchText, "|", 1, true) then return nil end
 
+    local clientIDs
+    if addon:IsPatchVersionQuery(searchText) then
+        clientIDs = addon:SearchByText(searchText)
+    else
+        local minCharacters = string.find(searchText, "[\224-\244]") and 2 or 3
+        if #addon.SplitUTF8Chars(searchText) < minCharacters then return nil end
+        if not addon.byWordIndexBuilt then
+            addon:BuildWordIndex()
+        end
+        clientIDs = addon:SearchByText(searchText)
+        addon:RetryVendorNames()
+    end
+    return MergeCandidates(recordIDs, addon.Filters:FilterBySearcherRules(clientIDs))
+end
+
+local shownSearch = nil
+
+addon:RegisterInternalEvent("SEARCH_RESULTS_UPDATED", function(recordIDs)
     if not addon.MainFrame or not addon.MainFrame:IsShown() then
         addon.needsGridRefresh = true
         return
@@ -813,26 +786,50 @@ addon:RegisterInternalEvent("SEARCH_RESULTS_UPDATED", function(recordIDs)
 
     Grid:ClearSelection()
 
-    local searchText = addon:NormalizeSearchText(addon.SearchBox and addon.SearchBox:GetText() or "")
-    if #searchText >= 3 and not string.find(searchText, "[^%w%s'\"%-%.]") and addon.indexesBuilt
-       and addon.Filters:AreAdvancedFiltersAtDefault()
-       and not IS_CJK_LOCALE then
-        if not addon.byWordIndexBuilt then
-            addon:BuildWordIndex()
-        end
-        local clientIDs = addon:SearchByText(searchText)
-        local filteredClientIDs = addon.Filters:FilterBySearcherRules(clientIDs)
-        recordIDs = Grid:MergeResults(recordIDs, filteredClientIDs)
-    end
-
-    Grid:SetData(recordIDs)
+    local searchText = GetSearchText()
+    shownSearch = { recordIDs = recordIDs, text = searchText, generation = addon.searcherGeneration }
+    Grid:SetData(AddClientMatches(recordIDs, searchText) or recordIDs)
 end)
+
+local function HasSameRecords(listA, listB)
+    if #listA ~= #listB then return false end
+    local inA = {}
+    for _, recordID in ipairs(listA) do inA[recordID] = true end
+    for _, recordID in ipairs(listB) do
+        if not inA[recordID] then return false end
+    end
+    return true
+end
+
+local function AddLateNameMatches()
+    if not shownSearch then return end
+    if not addon.Tabs or addon.Tabs:GetCurrentTab() ~= "DECOR" then return end
+    if addon:IsSearchPending() or shownSearch.text ~= GetSearchText()
+        or shownSearch.generation ~= addon.searcherGeneration then
+        return
+    end
+    local recordIDs = AddClientMatches(shownSearch.recordIDs, shownSearch.text)
+    if not recordIDs or HasSameRecords(recordIDs, Grid.unfilteredRecordIDs) then return end
+
+    local scrollOffset = Grid.scrollBox and Grid.scrollBox:GetDerivedScrollOffset() or 0
+    Grid:SetData(recordIDs)
+    if scrollOffset > 0 then
+        Grid.scrollBox:ScrollToOffset(scrollOffset, ScrollBoxConstants.NoScrollInterpolation)
+    end
+    if Grid.selectedRecordID and not tContains(Grid.currentRecordIDs, Grid.selectedRecordID) then
+        Grid:ClearSelection()
+    end
+end
+
+addon:RegisterInternalEvent(addon.Events.FACTION_STANDING_CHANGED, function(namesChanged)
+    if namesChanged then AddLateNameMatches() end
+end)
+addon:RegisterInternalEvent(addon.Events.VENDOR_NAMES_LOADED, AddLateNameMatches)
 
 addon:RegisterInternalEvent("TAB_CHANGED", function(tabKey)
     if tabKey == "DECOR" then
         Grid:Show()
         if addon.dataLoaded then
-
             RunDecorSearch("TAB_CHANGED")
         end
     else
@@ -865,10 +862,8 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID, colle
 
     if updateKind == "targeted" then
         if collectionStateChanged then
-
             return
         end
-
         if Grid.scrollBox and Grid.view and recordID then
             Grid.scrollBox:ForEachFrame(function(tile)
                 if not tile.recordID then return end
@@ -886,7 +881,6 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID, colle
 end)
 
 addon:RegisterInternalEvent("WISHLIST_CHANGED", function(recordID, isWishlisted)
-
     if Grid.scrollBox and Grid.view then
         Grid.scrollBox:ForEachFrame(function(tile)
             if tile.recordID == recordID and tile.wishlistStar then
@@ -905,4 +899,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("Grid", "DECOR", function(contentArea)
     Grid:Create(contentArea)
-end)
+end)

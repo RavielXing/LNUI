@@ -36,22 +36,28 @@ function FilterBox:Constructor()
         MaxBox:SetPoint('LEFT', Text, 'RIGHT', 5, 0)
     end
 
-    local function UpdateCheck()
-        self:UpdateCheck()
+    local function NumberChanged()
+        self:OnNumberChanged()
     end
 
-    MinBox:SetCallback('OnValueChanged', UpdateCheck)
-    MaxBox:SetCallback('OnValueChanged', UpdateCheck)
+    MinBox:SetCallback('OnValueChanged', NumberChanged)
+    MaxBox:SetCallback('OnValueChanged', NumberChanged)
 
     self:SetHeight(60)
 
     self.MinBox = MinBox
     self.MaxBox = MaxBox
+    self.lastMin, self.lastMax = MinBox:GetNumber(), MaxBox:GetNumber()
     self.Check = Check
 end
 
-function FilterBox:UpdateCheck()
-    self.Check:SetChecked(self.MinBox:GetNumber() ~= 0 or self.MaxBox:GetNumber() ~= 0)
+-- 数字改了只把新范围报出去，绝不改勾选：勾是玩家点的那一下决定的。失焦还会再发一次同样的值，没变就别重复报。
+function FilterBox:OnNumberChanged()
+    local low, high = self.MinBox:GetNumber(), self.MaxBox:GetNumber()
+    if low == self.lastMin and high == self.lastMax then
+        return
+    end
+    self.lastMin, self.lastMax = low, high
     self:Fire('OnChanged')
 end
 
@@ -59,7 +65,9 @@ function FilterBox:OnCheckClick()
     self:Fire('OnChanged')
 end
 
+-- 面板上的“重置”：数字清空，勾也去掉。
 function FilterBox:Clear()
     self.MinBox:SetText('')
     self.MaxBox:SetText('')
+    self.Check:SetChecked(false)
 end

@@ -8,6 +8,8 @@ local NAV_WIDTH = 150
 local NAV_ITEM_HEIGHT = 32
 -- 扩展插件的分类排在本插件分类下面，中间多空这么多，看得出是另一组。
 local NAV_EXTERNAL_GAP = 8
+-- 两组上面各有一行不能点的小标题（集合石本体、副本模块），占这么高：中文小字高15，下面留十几像素再接第一颗按钮。
+local NAV_HEADER_HEIGHT = 32
 -- 不按order的摆法：
 -- NATIVE_FIRST：排到所在分类的最前面；NATIVE_PINNED：不进滚动列表、不进搜索，固定在设置页底栏。
 local NATIVE_FIRST = { ['col1.ui.uiScale'] = true }
@@ -18,6 +20,14 @@ local KEY_BAR_PATH = { 'col1', 'ui', 'key' }
 local KEY_BAR_LEFT = 20
 local KEY_BAR_BOTTOM = 4
 local KEY_BAR_GAP = 10
+
+-- 没生效的可选模块：左栏最后一个设置分类下面出“可选模块”按钮，点开显示模块名（可复制）。
+-- addon是插件目录名（模块加载了就不列，它自己的设置分类会出现在导航里）；text是弹窗里那行字。
+local OPTIONAL_MODULES = {
+    { addon = 'FoehnResonancePVE', text = L['副本模块-FoehnResonancePVE'] },
+}
+local OPTIONAL_MODULE_HEIGHT = 22
+local OPTIONAL_MODULE_GAP = 10
 
 -- 左分类、右单列滚动。只管渲染，不改options表。
 -- prefix是这一组的路径（'col1.ui'）：NATIVE_FIRST里的项排最前，其余按order。
@@ -454,6 +464,8 @@ function SettingPanel:AddNativeToggle(option, path, key, y)
     box:SetPoint('TOPLEFT', 0, -y)
     box:SetText(name)
     local checked = self:OptionValue(path) and true or false
+    -- 原色要在置灰之前记：第一次摆出来就是禁用的，后记会把灰当成原色，启用以后字还是灰的。
+    self:RegisterNativeRow(key, box.Text, y)
     -- 先落勾选/禁用状态，后半句才能拿到跟前半句同一个字体对象。
     box:SetChecked(checked)
     box:SetEnabled(not disabled)
@@ -486,7 +498,6 @@ function SettingPanel:AddNativeToggle(option, path, key, y)
         local labelHeight = box.Text.GetStringHeight and box.Text:GetStringHeight() or 14
         height = math.max(TOGGLE_LINE_HEIGHT, math.ceil(labelHeight) + 8)
     end
-    self:RegisterNativeRow(key, box.Text, y)
     if disabled then
         box.Text:SetTextColor(DISABLED_GREY, DISABLED_GREY, DISABLED_GREY)
     end
@@ -1012,12 +1023,19 @@ function SettingPanel:RenderNativeCategory(index, keepScroll)
     self:EndNativeLayout(y, offset)
 
     for i, item in ipairs(self.nativeNav) do
-        if i == index then
-            item.text:SetTextColor(1, 0.82, 0)
-            item.bar:Show()
+        local selected = i == index
+        if item.active then
+            -- 系统设置那样：选中整行金色底、白字，选中的这行不再叠悬停
+            item.active:SetShown(selected)
+            item.hover:SetAlpha(selected and 0 or 1)
         else
-            item.text:SetTextColor(1, 1, 1)
-            item.bar:Hide()
+            -- 图缺了退回老样子：金字加左边细条
+            if selected then
+                item.text:SetTextColor(1, 0.82, 0)
+            else
+                item.text:SetTextColor(1, 1, 1)
+            end
+            item.bar:SetShown(selected)
         end
     end
 end
@@ -1184,8 +1202,8 @@ function SettingPanel:RefreshNativeKeyBar()
     bar.button:SetEnabled(not self:OptionFlag(bar.path, 'disabled'))
 end
 
--- 设置页滚轮：一格24像素，跟列表一样平滑滑过去（UI:Glide）。拖滚动条、点箭头照旧当场到位；
--- 滑的途中滑块被别人动过（玩家拖、点箭头、重排设值），没滑完的那段就不要了。
+-- 设置页滚轮：一格24像素，跟列表一样平滑滑过去（UI:Glide）；点箭头也滑，一下挪多少跟模板原来一样。拖滚动条当场跟手；
+-- 滑的途中滑块被别人动过（玩家拖、重排设值），没滑完的那段就不要了。
 local SETTING_WHEEL_STEP = 24
 
 -- glideAt是滑到的位置（带小数），滑块上只放取整后的像素（glideSet），比对它判断滑块有没有被别人动过。
@@ -1206,13 +1224,14 @@ local function GlideSettingScroll(scroll, elapsed)
     end
 end
 
-local function OnSettingWheel(scroll, delta)
+-- 往下挪by个像素（负数往上），从没滑到的目标接着算。
+local function GlideSettingBy(scroll, by)
     local bar = scroll.ScrollBar
     if not bar then
         return
     end
     local low, high = bar:GetMinMaxValues()
-    local target = (scroll.glideTarget or bar:GetValue()) - delta * SETTING_WHEEL_STEP
+    local target = (scroll.glideTarget or bar:GetValue()) + by
     target = math.min(high, math.max(low, target))
     if not scroll.glideTarget then
         scroll.glideAt = bar:GetValue()
@@ -1220,6 +1239,17 @@ local function OnSettingWheel(scroll, delta)
     end
     scroll.glideTarget = target
     scroll:SetScript('OnUpdate', GlideSettingScroll)
+end
+
+local function OnSettingWheel(scroll, delta)
+    GlideSettingBy(scroll, -delta * SETTING_WHEEL_STEP)
+end
+
+local function OnSettingArrow(button)
+    local bar = button:GetParent()
+    local step = bar.scrollStep or bar:GetHeight() / 2
+    GlideSettingBy(bar:GetParent(), button == bar.ScrollUpButton and -step or step)
+    PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
 end
 
 -- 搜索时点导航（包括当前这一个）= 取消搜索、进这个分类。
@@ -1236,31 +1266,69 @@ function SettingPanel:SelectNativeCategory(index)
     self:RenderNativeCategory(index)
 end
 
--- 左边导航的第index颗按钮。扩展插件的分类（category.external）跟本插件的六个之间多空NAV_EXTERNAL_GAP。
+-- 本插件那组的小标题在最上面；扩展插件那组的小标题紧跟本插件最后一颗按钮，再空NAV_EXTERNAL_GAP。
+local function ExternalHeaderTop(nativeCount)
+    return NAV_HEADER_HEIGHT + nativeCount * NAV_ITEM_HEIGHT + NAV_EXTERNAL_GAP
+end
+
+local function CreateNavHeader(nav, text)
+    local header = nav:CreateFontString(nil, 'ARTWORK', 'GameFontNormalSmall')
+    header:SetJustifyH('LEFT')
+    header:SetText(text)
+    return header
+end
+
+-- 两个分组小标题：本体的一直在；副本模块的只在有扩展分类时出来，每次按现有分类重数一遍再摆。
+function SettingPanel:RefreshNavHeaders()
+    local nav = self.nativeNavFrame
+    if not nav then
+        return
+    end
+    local headers = self.nativeNavHeaders
+    if not headers then
+        headers = { host = CreateNavHeader(nav, L['集合石本体']), module = CreateNavHeader(nav, L['副本模块']) }
+        self.nativeNavHeaders = headers
+        headers.host:SetPoint('TOPLEFT', nav, 'TOPLEFT', 8, -4)
+    end
+    local nativeCount, externalCount = 0, 0
+    for _, category in ipairs(self.nativeCategories or {}) do
+        if category.external then
+            externalCount = externalCount + 1
+        else
+            nativeCount = nativeCount + 1
+        end
+    end
+    headers.module:ClearAllPoints()
+    headers.module:SetPoint('TOPLEFT', nav, 'TOPLEFT', 8, -(ExternalHeaderTop(nativeCount) + 4))
+    headers.module:SetShown(externalCount > 0)
+end
+
+-- 左边导航的第index颗按钮。扩展插件的分类（category.external）排在它自己的小标题下面。
 function SettingPanel:AddNativeNavButton(index, category)
     local nav = self.nativeNavFrame
     local button = CreateFrame('Button', nil, nav)
     button:SetSize(NAV_WIDTH, 28)
-    button:SetPoint('TOPLEFT', 0, -((index - 1) * NAV_ITEM_HEIGHT + (category.external and NAV_EXTERNAL_GAP or 0)))
-    if not UI:IsArtMissing('menuNative') then
-        button:SetHighlightTexture([[Interface\Buttons\WHITE8X8]], 'ADD')
-        local highlight = button:GetHighlightTexture()
-        highlight:SetVertexColor(1, 1, 1, 0.06)
-        highlight:SetAllPoints(button)
-    else
-        button:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
+    local top = NAV_HEADER_HEIGHT + (index - 1) * NAV_ITEM_HEIGHT
+    if category.external then
+        top = top + NAV_EXTERNAL_GAP + NAV_HEADER_HEIGHT
     end
+    button:SetPoint('TOPLEFT', 0, -top)
 
     local text = button:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
     text:SetPoint('LEFT', 14, 0)
     text:SetText(category.name)
     text:SetTextColor(1, 1, 1)
 
-    local bar = button:CreateTexture(nil, 'ARTWORK')
-    bar:SetColorTexture(0.85, 0.7, 0.25, 1)
-    bar:SetSize(3, 18)
-    bar:SetPoint('LEFT', 0, 0)
-    bar:Hide()
+    local active, hover = UI:NewRowArt(button)
+    local bar
+    if not active then
+        button:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
+        bar = button:CreateTexture(nil, 'ARTWORK')
+        bar:SetColorTexture(0.85, 0.7, 0.25, 1)
+        bar:SetSize(3, 18)
+        bar:SetPoint('LEFT', 0, 0)
+        bar:Hide()
+    end
 
     local divider = nav:CreateTexture(nil, 'ARTWORK')
     divider:SetColorTexture(0.65, 0.65, 0.65, 0.28)
@@ -1272,7 +1340,53 @@ function SettingPanel:AddNativeNavButton(index, category)
         self:SelectNativeCategory(index)
     end)
 
-    self.nativeNav[index] = { button = button, text = text, bar = bar }
+    self.nativeNav[index] = { button = button, text = text, bar = bar, active = active, hover = hover }
+end
+
+-- 模块生效（加载）了才不显示：光有目录不算，角色把它禁用了就没有模块设置，这时按钮要出来。
+local function IsOptionalModuleActive(addon)
+    return C_AddOns.IsAddOnLoaded(addon)
+end
+
+-- 没生效的模块按钮挂在最后一个分类按钮下面；几个没生效的依次往下排。扩展分类后加时也要重排。
+function SettingPanel:RefreshOptionalModules()
+    local entries = self.nativeOptionalModules
+    if not entries then
+        return
+    end
+    local last = self.nativeNav[#self.nativeCategories]
+    local anchor = last and last.button
+    local previous
+    for i = 1, #entries do
+        local entry = entries[i]
+        local shown = not IsOptionalModuleActive(entry.addon)
+        entry.button:SetShown(shown)
+        if shown and anchor then
+            entry.button:ClearAllPoints()
+            if previous then
+                entry.button:SetPoint('TOP', previous, 'BOTTOM', 0, -OPTIONAL_MODULE_GAP)
+            else
+                entry.button:SetPoint('TOP', anchor, 'BOTTOM', 0, -OPTIONAL_MODULE_GAP)
+            end
+            previous = entry.button
+        end
+    end
+end
+
+function SettingPanel:BuildOptionalModules()
+    local entries = {}
+    self.nativeOptionalModules = entries
+    for i = 1, #OPTIONAL_MODULES do
+        local spec = OPTIONAL_MODULES[i]
+        local button = CreateFrame('Button', nil, self.nativeNavFrame, 'UIPanelButtonTemplate')
+        button:SetSize(NAV_WIDTH - 30, OPTIONAL_MODULE_HEIGHT)
+        button:SetText(L['可选模块'])
+        button:SetScript('OnClick', function()
+            UI:CallSelectableTextDialog(L['可选模块'], spec.text)
+        end)
+        entries[i] = { addon = spec.addon, button = button }
+    end
+    self:RefreshOptionalModules()
 end
 
 -- 扩展插件的设置分类（经Logic/Extension.lua的RegisterSettings进来，组已经校验过）：
@@ -1284,6 +1398,8 @@ function SettingPanel:AddExternalCategory(id, title, group)
     local index = #categories + 1
     categories[index] = { name = title, path = { key }, external = true }
     self:AddNativeNavButton(index, categories[index])
+    self:RefreshNavHeaders()
+    self:RefreshOptionalModules()
     self:BuildNativeSearchIndex()
     if self:IsVisible() then
         self:RefreshNative()
@@ -1317,6 +1433,8 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     for i, category in ipairs(self.nativeCategories) do
         self:AddNativeNavButton(i, category)
     end
+    self:RefreshNavHeaders()
+    self:BuildOptionalModules()
 
     local pane = CreateFrame('Frame', nil, self)
     pane:SetPoint('TOPLEFT', nav, 'TOPRIGHT', 16, 0)
@@ -1338,6 +1456,8 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     content:SetSize(100, 1)
     scroll:SetScrollChild(content)
     scroll:SetScript('OnMouseWheel', OnSettingWheel)
+    scroll.ScrollBar.ScrollUpButton:SetScript('OnClick', OnSettingArrow)
+    scroll.ScrollBar.ScrollDownButton:SetScript('OnClick', OnSettingArrow)
     -- 开着设置页拖主窗时每帧都来：重建设置项太重，等松手再排一次。
     local function Relayout()
         if self:IsVisible() then
@@ -1361,7 +1481,7 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     resetAllButton:SetText(L['恢复全部默认设置'])
     resetAllButton:SetSize(math.max(200, math.ceil(resetAllButton:GetFontString():GetStringWidth()) + 40), 22)
     resetAllButton:SetScript('OnClick', function()
-        UI:CallMessageDialog(L['所有设置恢复默认，最近搜索、最近创建、面板位置和尺寸一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'],
+        UI:CallMessageDialog(L['集合石的设置全部恢复默认，最近搜索、最近创建、面板位置和尺寸一起清掉，黑/白名单、最近玩友和说明模板保留。点确定后界面会重载，不能撤销。'],
             function(accepted)
                 if accepted then
                     Profile:ResetAllAndReload()

@@ -10,7 +10,6 @@ function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:OnLoad()
 
   local function Update()
     self:ShowIfRelevant()
-
     if self:IsVisible() then
       self:UpdateTotal()
     end
@@ -23,7 +22,6 @@ end
 
 function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:ShowIfRelevant()
   self:SetShown(Auctionator.Config.Get(Auctionator.Config.Options.CRAFTING_INFO_SHOW) and self:IsAnythingTracked())
-
   if self:IsShown() then
     self:UpdateSearchButton()
   end
@@ -34,7 +32,7 @@ function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:UpdateSearchButton()
 end
 
 function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:IsAnythingTracked()
-  return #C_TradeSkillUI.GetRecipesTracked(true) > 0 or #C_TradeSkillUI.GetRecipesTracked(false) > 0
+  return #C_TradeSkillUI.GetRecipesTracked(true) > 0 or #C_TradeSkillUI.GetRecipesTracked(false) > 0 
 end
 
 function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:SearchButtonClicked()
@@ -42,7 +40,6 @@ function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:SearchButtonClicked()
 end
 
 function AuctionatorCraftingInfoObjectiveTrackerFrameMixin:OnEvent(eventName, eventData)
-
   if eventName == "TRACKED_RECIPE_UPDATE" then
     self:ShowIfRelevant()
   elseif eventData == Enum.PlayerInteractionType.Auctioneer then

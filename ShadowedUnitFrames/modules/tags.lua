@@ -448,10 +448,12 @@ end
 local locale = GetLocale()
 local westernUnits = locale ~= "koKR" and locale ~= "zhCN" and locale ~= "zhTW"
 
--- 中文/韩文客户端：一万以下保持原样，一万到十万之间保留两位小数，十万及以上（含亿）保留一位小数
+-- 中文/韩文客户端：1万以下纯数值，1万~100万两位小数，100万~1000万一位小数，1000万~1亿整数，1亿~100亿两位小数，100亿以上一位小数
 local asianNumberOptions = {
-	{breakpoint = 100000000, abbreviation = "SECOND_NUMBER_CAP_NO_SPACE", significandDivisor = 10000000, fractionDivisor = 10},
-	{breakpoint = 100000, abbreviation = "FIRST_NUMBER_CAP_NO_SPACE", significandDivisor = 1000, fractionDivisor = 10},
+	{breakpoint = 10000000000, abbreviation = "SECOND_NUMBER_CAP_NO_SPACE", significandDivisor = 10000000, fractionDivisor = 10},
+	{breakpoint = 100000000, abbreviation = "SECOND_NUMBER_CAP_NO_SPACE", significandDivisor = 1000000, fractionDivisor = 100},
+	{breakpoint = 10000000, abbreviation = "FIRST_NUMBER_CAP_NO_SPACE", significandDivisor = 10000, fractionDivisor = 1},
+	{breakpoint = 1000000, abbreviation = "FIRST_NUMBER_CAP_NO_SPACE", significandDivisor = 1000, fractionDivisor = 10},
 	{breakpoint = 10000, abbreviation = "FIRST_NUMBER_CAP_NO_SPACE", significandDivisor = 100, fractionDivisor = 100},
 }
 
@@ -471,7 +473,9 @@ local smartNumberOptions = {config = CreateAbbreviateConfig(westernUnits and {
 	{breakpoint = 100000000, abbreviation = "m", significandDivisor = 1000000, fractionDivisor = 1, abbreviationIsGlobal = false},
 	{breakpoint = 1000000, abbreviation = "m", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false},
 } or {
-	{breakpoint = 100000000, abbreviation = "SECOND_NUMBER_CAP_NO_SPACE", significandDivisor = 10000000, fractionDivisor = 10},
+	{breakpoint = 10000000000, abbreviation = "SECOND_NUMBER_CAP_NO_SPACE", significandDivisor = 10000000, fractionDivisor = 10},
+	{breakpoint = 100000000, abbreviation = "SECOND_NUMBER_CAP_NO_SPACE", significandDivisor = 1000000, fractionDivisor = 100},
+	{breakpoint = 10000000, abbreviation = "FIRST_NUMBER_CAP_NO_SPACE", significandDivisor = 10000, fractionDivisor = 1},
 	{breakpoint = 1000000, abbreviation = "FIRST_NUMBER_CAP_NO_SPACE", significandDivisor = 1000, fractionDivisor = 10},
 })}
 

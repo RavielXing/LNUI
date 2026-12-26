@@ -15,9 +15,9 @@ PvPTab.tabName = "PvPTab"
 local nameRetryPending = false
 local function RefreshVendorOrder(attempt)
     local pending, changed = addon:RefreshPvPVendorNames()
-    if pending and attempt < #CONSTS.TIMER.PVP_NAME_RETRIES then
+    if pending and attempt < #CONSTS.TIMER.NPC_NAME_RETRIES then
         nameRetryPending = true
-        C_Timer.After(CONSTS.TIMER.PVP_NAME_RETRIES[attempt + 1], function()
+        C_Timer.After(CONSTS.TIMER.NPC_NAME_RETRIES[attempt + 1], function()
             nameRetryPending = false
             if PvPTab:IsShown() and addon.pvpIndexBuilt then
                 RefreshVendorOrder(attempt + 1)
@@ -27,7 +27,7 @@ local function RefreshVendorOrder(attempt)
     if changed and attempt > 0 then
         nameRetryPending = true
         PvPTab:RefreshDisplay()
-        nameRetryPending = pending and attempt < #CONSTS.TIMER.PVP_NAME_RETRIES
+        nameRetryPending = pending and attempt < #CONSTS.TIMER.NPC_NAME_RETRIES
     end
 end
 
@@ -145,10 +145,7 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
     end
 
     local catInfo = self.cfg.getCategoryInfo(category)
-    if catInfo then
-        local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
-        if catLabel:find(searchText, 1, true) then return true end
-    end
+    if catInfo and addon:LabelMatchesSearch(catInfo.labelKey, searchText) then return true end
 
     for _, decorId in ipairs(sourceData.decorIds or {}) do
         local name = addon:ResolveDecorName(decorId, addon:GetRecord(decorId))
@@ -179,4 +176,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("PvPTab", "PVP", function(contentArea)
     PvPTab:Create(contentArea)
-end)
+end)

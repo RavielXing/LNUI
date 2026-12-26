@@ -253,7 +253,6 @@ local previewButton, previewButton2
 local function CreatePreviewButtons()
     previewButton = CreateFrame("Button", "CellAppearancePreviewButton", appearanceTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton)
-
     previewButton:SetPoint("TOPLEFT", previewIconsBG, "BOTTOMLEFT", 0, -50)
     previewButton:UnregisterAllEvents()
     previewButton:SetScript("OnEnter", nil)
@@ -282,7 +281,6 @@ local function CreatePreviewButtons()
 
     previewButton2 = CreateFrame("Button", "CellAppearancePreviewButton2", appearanceTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton2)
-
     previewButton2:SetPoint("TOPLEFT", previewButton, "BOTTOMLEFT", 0, -50)
     previewButton2:UnregisterAllEvents()
     previewButton2:SetScript("OnEnter", nil)
@@ -312,7 +310,6 @@ local function CreatePreviewButtons()
     previewButton:SetScript("OnShow", function()
         previewButton.perc = 1
         previewButton.widgets.healthBar:SetValue(100)
-
         previewButton.previewHealthText:SetText("100%")
 
         local health, healthPercent, healthPercentOld, currentState = 100, 1, 1, 1
@@ -335,7 +332,7 @@ local function CreatePreviewButtons()
             end
 
             local r, g, b, lossR, lossG, lossB = F.GetHealthBarColor(healthPercent, health == 0, F.GetClassColor(Cell.vars.playerClass))
-            F.PaintBarFill(previewButton.widgets.healthBar, true, r, g, b, CellDB["appearance"]["barAlpha"]) 
+            F.PaintBarFill(previewButton.widgets.healthBar, true, r, g, b, CellDB["appearance"]["barAlpha"])
             previewButton.widgets.healthBarLoss:SetVertexColor(lossR, lossG, lossB, CellDB["appearance"]["lossAlpha"])
 
             healthPercentOld = healthPercent
@@ -358,7 +355,6 @@ local function UpdatePreviewShields(r, g, b)
 
     if CellDB["appearance"]["healPrediction"][1] then
         if Cell.isMidnight then
-
             previewButton2.widgets.incomingHeal:SetMinMaxValues(0, 100)
             previewButton2.widgets.incomingHeal:SetValue(20)
             previewButton2.widgets.incomingHeal:Show()
@@ -401,7 +397,6 @@ local function UpdatePreviewShields(r, g, b)
 
         if CellDB["appearance"]["shield"][1] then
             if reverseFilling then
-
                 previewButton2.widgets.shieldBar:Hide()
                 if Cell.isMidnight then
                     previewButton2.widgets.shieldBarR:SetMinMaxValues(0, 100)
@@ -410,7 +405,6 @@ local function UpdatePreviewShields(r, g, b)
                 previewButton2.widgets.shieldBarR:SetVertexColor(unpack(CellDB["appearance"]["shield"][2]))
                 previewButton2.widgets.shieldBarR:Show()
             else
-
                 if Cell.isMidnight then
                     previewButton2.widgets.shieldBar:SetMinMaxValues(0, 100)
                     previewButton2.widgets.shieldBar:SetValue(30)
@@ -460,10 +454,10 @@ local function UpdatePreviewButton(which)
         previewButton.widgets.damageFlashTex:SetTexture(Cell.vars.texture)
 
         previewButton2.widgets.healthBar:SetStatusBarTexture(Cell.vars.texture)
-        previewButton2.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
+        previewButton2.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
         previewButton2.widgets.healthBarLoss:SetTexture(Cell.vars.texture)
         previewButton2.widgets.powerBar:SetStatusBarTexture(Cell.vars.texture)
-        previewButton2.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
+        previewButton2.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
         previewButton2.widgets.powerBarLoss:SetTexture(Cell.vars.texture)
         if Cell.isMidnight then
             previewButton2.widgets.incomingHeal:SetStatusBarTexture(Cell.vars.texture)
@@ -474,7 +468,6 @@ local function UpdatePreviewButton(which)
     end
 
     if not which or which == "layout" then
-
         B.SetOrientation(previewButton, Cell.vars.currentLayoutTable["barOrientation"][1], Cell.vars.currentLayoutTable["barOrientation"][2])
         B.SetOrientation(previewButton2, Cell.vars.currentLayoutTable["barOrientation"][1], Cell.vars.currentLayoutTable["barOrientation"][2])
 
@@ -485,7 +478,6 @@ local function UpdatePreviewButton(which)
     end
 
     if not which or which == "texture" or which == "color" or which == "alpha" or which == "shields" or which == "maxHealthLoss" or which == "reset" then
-
         local r, g, b = F.GetPowerBarColor("player", Cell.vars.playerClass)
         F.PaintBarFill(previewButton.widgets.powerBar, false, r, g, b)
         F.PaintBarFill(previewButton2.widgets.powerBar, false, r, g, b)
@@ -532,7 +524,6 @@ local function CheckTextures()
 
         F.TRemove(textureNames, defaultTextureName)
         tinsert(textureNames, 1, defaultTextureName)
-
         textureNames = F.SortBarTextureNames(textureNames)
 
         for _, name in pairs(textureNames) do
@@ -562,7 +553,7 @@ local function CreateIconOptionsFrame()
         appearanceTab.mask:Hide()
     end
 
-    iconOptionsFrame = Cell.CreateFrame("CellOptionsFrame_IconOptions", appearanceTab, 230, 282) 
+    iconOptionsFrame = Cell.CreateFrame("CellOptionsFrame_IconOptions", appearanceTab, 230, 282)
     iconOptionsFrame:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
     iconOptionsFrame:SetPoint("TOP", iconOptionsBtn, "BOTTOM", 0, -5)
     iconOptionsFrame:SetPoint("RIGHT", -5, 0)
@@ -807,7 +798,6 @@ local function UpdateCheckButtons()
 end
 
 local function UpdateColorPickers()
-
     if CellDB["appearance"]["barColor"][1] == "custom" then
         fullColorCB:ClearAllPoints()
         fullColorCB:SetPoint("TOPLEFT", barColorPicker, "TOPRIGHT", 2, 0)
@@ -878,13 +868,12 @@ local function UpdateColorPickers()
 end
 
 local function CreateHealPredictionOptions(unitButtonPane, anchor)
-
     predCB = Cell.CreateCheckButton(unitButtonPane, L["Heal Prediction"], function(checked, self)
         CellDB["appearance"]["healPrediction"][1] = checked
         UpdateCheckButtons()
         Cell.Fire("UpdateAppearance", "shields")
     end)
-    predCB:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -25)  
+    predCB:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -25)
 
     predCustomCB = Cell.CreateCheckButton(unitButtonPane, "", function(checked, self)
         CellDB["appearance"]["healPrediction"][2] = checked
@@ -1169,7 +1158,6 @@ local function CreateUnitButtonStylePane()
     end
 
     lossColorDropdown = Cell.CreateDropdown(unitButtonPane, 141)
-
     lossColorDropdown:SetItems({
         {
             ["text"] = L["Class Color"],
@@ -1336,7 +1324,6 @@ local function CreateUnitButtonStylePane()
     deathColorPicker:SetPoint("TOPLEFT", deathColorCB, "TOPRIGHT", 2, 0)
 
     powerColorDropdown = Cell.CreateDropdown(unitButtonPane, 141)
-
     powerColorDropdown:SetItems({
         {
             ["text"] = L["Power Color"],
@@ -1451,7 +1438,6 @@ local function CreateUnitButtonStylePane()
         CellDB["appearance"]["barAlpha"] = value/100
         Cell.Fire("UpdateAppearance", "alpha")
     end, nil, true)
-
     barAlpha:SetPoint("TOPLEFT", unitButtonPane, "TOPLEFT", 222, -43)
 
     lossAlpha = Cell.CreateSlider(L["Health Loss Alpha"], unitButtonPane, 0, 100, 141, 1, function(value)
@@ -1476,7 +1462,7 @@ local function CreateUnitButtonStylePane()
 
     local resetBtn = Cell.CreateButton(unitButtonPane, L["Reset All"], "accent", {77, 17}, nil, nil, nil, nil, nil, L["Reset All"], L["[Ctrl+Left-Click] to reset these settings"])
     resetBtn:SetPoint("TOPRIGHT")
-    iconOptionsBtn:SetPoint("TOPRIGHT", resetBtn, "TOPLEFT", -5, 0)  
+    iconOptionsBtn:SetPoint("TOPRIGHT", resetBtn, "TOPLEFT", -5, 0)
     resetBtn:SetScript("OnClick", function()
         if IsControlKeyDown() then
             F.ResetButtonStyle()
@@ -1593,7 +1579,6 @@ LoadButtonStyle = function()
     bgAlpha:SetValue(CellDB["appearance"]["bgAlpha"]*100)
 
     predCB:SetChecked(CellDB["appearance"]["healPrediction"][1])
-
     absorbCB:SetChecked(CellDB["appearance"]["healAbsorb"][1])
     invertColorCB:SetChecked(CellDB["appearance"]["healAbsorbInvertColor"])
     shieldCB:SetChecked(CellDB["appearance"]["shield"][1])
@@ -1699,35 +1684,27 @@ local function UpdateAppearance(which)
         end
 
         F.IterateAllUnitButtons(function(b)
-
             if not which or which == "texture" or which == "reset" then
                 B.SetTexture(b, tex)
             end
-
             if not which or which == "texture" or which == "color" or which == "fullColor" or which == "deathColor" or which == "alpha" or which == "shields" or which == "reset" then
                 B.UpdateColor(b)
             end
-
             if which == "outOfRangeAlpha" or which == "reset" then
                 b.states.wasInRange = false
             end
-
             if not which or which == "shields" or which == "reset" then
                 B.UpdateShields(b)
             end
-
             if not which or which == "maxHealthLoss" or which == "reset" then
                 B.UpdateMaxHealthLoss(b)
             end
-
             if not which or which == "animation" or which == "reset" then
                 B.UpdateAnimation(b)
             end
-
             if not which or which == "highlightColor" or which == "reset" then
                 B.UpdateHighlightColor(b)
             end
-
             if not which or which == "highlightSize" or which == "reset" then
                 B.UpdateHighlightSize(b)
             end
@@ -1735,7 +1712,6 @@ local function UpdateAppearance(which)
     end
 
     if not which or which == "icon" or which == "reset" then
-
         Cell.vars.iconAnimation = CellDB["appearance"]["auraIconOptions"]["animation"]
 
         Cell.vars.iconDurationRoundUp = CellDB["appearance"]["auraIconOptions"]["durationRoundUp"]

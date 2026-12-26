@@ -237,7 +237,8 @@ function Categories:BuildSubcategoryView()
         return
     end
 
-    local backBtn = self:CreateCategoryButton("< " .. L["CATEGORY_BACK"], nil)
+    local backBtn = self:CreateCategoryButton(L["CATEGORY_BACK"], nil)
+    self:ShowBackArrow(backBtn)
     self:PositionButton(backBtn, yOffset)
     backBtn:SetScript("OnClick", function()
         self:SetFocus(nil, nil)
@@ -290,7 +291,6 @@ end
 function Categories:OnCategoryClick(categoryInfo)
     local subcatCount = categoryInfo.subcategoryIDs and #categoryInfo.subcategoryIDs or 0
     if subcatCount > 1 then
-
         self:SetFocus(categoryInfo.ID, nil)
         return
     end
@@ -304,6 +304,36 @@ function Categories:OnCategoryClick(categoryInfo)
         addon:RequestSearch()
     end
     self:BuildDisplay()
+end
+
+local function ApplyIconState(btn, selected)
+    local icon = btn.icon
+    if not icon or not icon:IsShown() then return end
+    if selected then
+        local tint = CONSTS.CATEGORY_ICON_SELECTED_TINT
+        icon:SetVertexColor(tint[1], tint[2], tint[3])
+        icon:SetAlpha(CONSTS.CATEGORY_ICON_SELECTED_ALPHA)
+    else
+        icon:SetVertexColor(1, 1, 1)
+        icon:SetAlpha(CONSTS.CATEGORY_ICON_UNSELECTED_ALPHA)
+    end
+end
+
+function Categories:ShowBackArrow(btn)
+    local chevron = CONSTS.EXPAND_CHEVRON
+    if not btn.backArrow then
+        local arrow = btn:CreateTexture(nil, "ARTWORK")
+        arrow:SetAtlas(chevron.ATLAS_COLLAPSED, false)
+        arrow:SetSize(chevron.SIZE, chevron.SIZE)
+        arrow:SetPoint("LEFT", PADDING, 0)
+        arrow:SetRotation(math.pi)
+        arrow:SetVertexColor(0.6, 0.6, 0.6, 1)
+        btn.backArrow = arrow
+    end
+    btn.backArrow:Show()
+    btn.label:ClearAllPoints()
+    btn.label:SetPoint("LEFT", PADDING + chevron.SIZE + 6, 0)
+    btn.label:SetPoint("RIGHT", -PADDING, 0)
 end
 
 function Categories:CreateCategoryButton(label, iconAtlas)
@@ -343,17 +373,18 @@ function Categories:CreateCategoryButton(label, iconAtlas)
         end
         btn.icon:SetAtlas(iconAtlas)
         btn.icon:Show()
+        ApplyIconState(btn, false)
         iconOffset = PADDING + ICON_SIZE + 6
     elseif btn.icon then
         btn.icon:Hide()
     end
+    if btn.backArrow then btn.backArrow:Hide() end
 
     if not btn.label then
         local text = addon:CreateFontString(btn, "OVERLAY", "GameFontNormal")
         text:SetJustifyH("LEFT")
         btn.label = text
     end
-
     btn.label:ClearAllPoints()
     btn.label:SetPoint("LEFT", iconOffset, 0)
     btn.label:SetPoint("RIGHT", -PADDING, 0)
@@ -382,11 +413,13 @@ function Categories:SetButtonSelected(btn, selected)
         btn.bg:SetColorTexture(unpack(COLOR_BG_SELECTED))
         btn.selectionBorder:Show()
         btn.label:SetTextColor(1, 1, 1, 1)
+        ApplyIconState(btn, true)
         self:AnimateSelectionBar(btn)
     else
         btn.bg:SetColorTexture(unpack(COLOR_BG_NORMAL))
         btn.selectionBorder:Hide()
         btn.label:SetTextColor(0.6, 0.6, 0.6, 1)
+        ApplyIconState(btn, false)
     end
 end
 
@@ -404,7 +437,6 @@ function Categories:AnimateSelectionBar(btn)
     addon:PlaySelectionBarStretch(self.container, PADDING,
         prev.top, prev.height, newTop, BUTTON_HEIGHT,
         function()
-
             for activeBtn in self.buttonPool:EnumerateActive() do
                 if activeBtn.isSelected then
                     activeBtn.selectionBorder:Show()
@@ -469,7 +501,6 @@ addon:RegisterInternalEvent("CATEGORY_CACHE_INVALIDATED", function(categoryID)
     local info = C_HousingCatalog.GetCatalogCategoryInfo(categoryID)
     if info then
         Categories.categories[categoryID] = info
-
         if info.subcategoryIDs then
             for _, subID in ipairs(info.subcategoryIDs) do
                 local subInfo = C_HousingCatalog.GetCatalogSubcategoryInfo(subID)
@@ -487,7 +518,6 @@ addon:RegisterInternalEvent("CATEGORY_CACHE_INVALIDATED", function(categoryID)
     if Categories.selectedCategoryID and not Categories.categories[Categories.selectedCategoryID] then
         Categories.selectedCategoryID = nil
     end
-
     if Categories.focusedSubcategoryID then
         local invalid = false
         if not Categories.subcategories[Categories.focusedSubcategoryID] then
@@ -532,4 +562,4 @@ addon:RegisterInternalEvent("SUBCATEGORY_CACHE_INVALIDATED", function(subcategor
 
     Categories:ApplyFilter()
     Categories:BuildDisplay()
-end)
+end)

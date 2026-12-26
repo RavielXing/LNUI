@@ -260,12 +260,10 @@ local APPLICANT_LIST_HEADER = {
         width = 130,
         class = Addon:GetClass('OperationGrid'),
         formatHandler = function(grid, applicant)
-            -- 活动可能已经解散或过期，拿不到就跳过这次SetMember，别把0或nil当活动id传进去。
-            local activity = CurrentActivity:GetActive()
-            if not activity then
-                return
+            -- 活动可能已经解散或过期，拿不到就跳过这次。
+            if CurrentActivity:GetActive() then
+                grid:SetMember(applicant)
             end
-            grid:SetMember(applicant, activity:GetActivityID())
         end
     }
 }
@@ -283,7 +281,11 @@ function ApplicantPanel:OnInitialize()
         ApplicantList:SetItemHeight(32)
         ApplicantList:SetItemClass(Addon:GetClass('ApplicantItem'))
         ApplicantList:SetItemSpacing(0)
-        ApplicantList:SetHeaderPoint('BOTTOMLEFT', ApplicantList, 'TOPLEFT', -2, 2)
+        ApplicantList:SetHeaderPoint('BOTTOMLEFT', ApplicantList, 'TOPLEFT', -4, 2)
+        -- 管理队伍页表头右缘的偏移。
+        ApplicantList:SetHeaderRightExtra(29)
+        -- 管理页不管有没有滑条，表头都按同一个右缘算宽度。
+        ApplicantList:SetHeaderWidthFollowBar(true)
         ApplicantList:SetGroupHandle(function(applicant)
             return applicant:GetID()
         end)
@@ -407,6 +409,7 @@ function ApplicantPanel:OnInitialize()
     self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED', function(_, restricted)
         if not restricted then
             self.dataLockTouched = nil
+            CreatePanel:RebuildTaintedActivity()
             self:MarkAllApplicantsDirty()
             self:UpdateApplicantsList()
             self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
@@ -420,6 +423,7 @@ function ApplicantPanel:OnInitialize()
             return
         end
         self.dataLockTouched = nil
+        CreatePanel:RebuildTaintedActivity()
         self:MarkAllApplicantsDirty()
         self:UpdateApplicantsList()
         self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
@@ -764,7 +768,7 @@ function ApplicantPanel:Invite(id, numMembers)
     if issecretvalue(numInvited) then numInvited = 0 end
 
     -- 会超出小队：自动邀请开着时直接转团再邀（ApplicantAuto:ConvertForInvite），关着照旧弹暴雪的转团框。
-    -- 任务挂牌（上限40）还在小队时，会让小队占满5人的这一下就得先转：小队满5服务端就按“人数到上限”撤牌（351.回复 §1）。
+    -- 任务挂牌（上限40）还在小队时，会让小队占满5人的这一下就得先转：小队满5服务端就按“人数到上限”撤牌。
     -- 战斗中两条都不走：转团框是插件弹的，点“邀请”时ConfirmConvertToRaid跑在插件染过的调用链里，战斗中照样被拦。
     local partyCap = ApplicantAuto:QuestPartyLimit() or MAX_PARTY_MEMBERS + 1
     local overParty = not IsInRaid(LE_PARTY_CATEGORY_HOME) and GroupSize() + numMembers + numInvited > partyCap
@@ -838,7 +842,7 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
             func = function()
                 local copyName = applicant:GetName()
                 if issecretvalue(copyName) then copyName = "" end
-                UI:CallUrlDialog(copyName)
+                UI:CallUrlDialog(copyName, L['请按<|cff00ff00Ctrl+C|r>复制角色名称'])
             end,
         },
     }

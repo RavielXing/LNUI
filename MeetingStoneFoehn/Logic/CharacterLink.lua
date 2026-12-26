@@ -103,7 +103,7 @@ local function LinkItem(text, url, reason)
     return {
         text = text,
         func = function()
-            UI:CallUrlDialog(url, UI.COPY_URL_TEXT)
+            UI:CallUrlDialog(url, L['请按<|cff00ff00Ctrl+C|r>复制网址到浏览器打开'])
         end,
         disabled = not url,
         tooltipTitle = reason and text,

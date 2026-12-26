@@ -44,7 +44,6 @@ end
 
 local function UpdateName(who)
     F.Log("comm", "|cFF69A000UpdateName:|r|cFF696969", who, Cell.vars.nicknames[who], Cell.vars.nicknameCustoms[who])
-
     local handled = F.HandleUnitButton("name", who, Update)
     if not handled then
         if strfind(who, "-") then
@@ -54,7 +53,6 @@ local function UpdateName(who)
         end
         F.HandleUnitButton("name", who, Update)
     end
-
     local unit = Cell.vars.names[who]
     if unit and Cell.unitButtons.quickAssist.units[unit] then
         Cell.unitButtons.quickAssist.units[unit].nameText:UpdateName()
@@ -67,7 +65,6 @@ local function CheckNicknames()
             if nic_check then nic_check:Cancel() end
             nic_check = C_Timer.NewTimer(random(3), function()
                 UpdateSendChannel()
-
                 if Cell.isMidnight and F.IsCommRestricted() then
                     F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_CNIC)")
                     return
@@ -114,7 +111,6 @@ end
 
 local function UpdateNicknames(which, value1, value2)
     F.Log("comm", "|cFF80FF00UpdateNicknames:|r", which, value1, value2)
-
     if not which then
         Cell.vars.playerNickname = CellDB["nicknames"]["mine"] ~= "" and CellDB["nicknames"]["mine"] or nil
         Cell.vars.nicknameCustomEnabled = CellDB["nicknames"]["custom"]
@@ -146,14 +142,11 @@ local function UpdateNicknames(which, value1, value2)
             CheckNicknames()
             nickname:RegisterEvent("GROUP_ROSTER_UPDATE")
         else
-
             F.RemoveElementsExceptKeys(Cell.vars.nicknames, Cell.vars.playerNameShort)
             nickname:UnregisterEvent("GROUP_ROSTER_UPDATE")
 
             if nic_check then nic_check:Cancel() end
-
             UpdateSendChannel()
-
             if Cell.isMidnight and F.IsCommRestricted() then
                 F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_NIC sync-off)")
             else
@@ -172,7 +165,6 @@ local function UpdateNicknames(which, value1, value2)
 
         if IsInGroup() and CellDB["nicknames"]["sync"] then
             UpdateSendChannel()
-
             if Cell.isMidnight and F.IsCommRestricted() then
                 F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_NIC mine)")
             else
@@ -182,7 +174,6 @@ local function UpdateNicknames(which, value1, value2)
 
     elseif which == "custom" then
         Cell.vars.nicknameCustomEnabled = CellDB["nicknames"]["custom"]
-
         for playerName in pairs(Cell.vars.nicknameCustoms) do
             UpdateName(playerName)
         end
@@ -201,19 +192,16 @@ local function UpdateNicknames(which, value1, value2)
         UpdateName(value1)
     elseif which == "blacklist-delete" then
         Cell.vars.nicknameBlacklist[value1] = nil
-
     end
 end
 Cell.RegisterCallback("UpdateNicknames", "UpdateNicknames", UpdateNicknames)
 
 Comm:RegisterComm("CELL_CNIC", function(prefix, message, channel, sender)
-
     if nic_check then nic_check:Cancel() end
 
     if nic_send then nic_send:Cancel() end
     nic_send = C_Timer.NewTimer(3, function()
         UpdateSendChannel()
-
         if Cell.isMidnight and F.IsCommRestricted() then
             F.Log("comm", "Cell: Comm suppressed - restricted context (CELL_NIC nic_send)")
             return
@@ -255,7 +243,6 @@ f:SetScript("OnEvent", function()
         Cell.NickTag = nickTag
 
         local function UpdateAll()
-
             F.IterateAllUnitButtons(function(b)
                 b.indicators.nameText:UpdateName()
             end, true)

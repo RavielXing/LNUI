@@ -7,7 +7,7 @@ local GameTooltip = GameTooltip
 local SETTINGS = SETTINGS
 local addon = WhisperPop
 local L = addon.L
-BINDING_HEADER_WHISPERPOP_TITLE = "WhisperPop"
+BINDING_HEADER_WHISPERPOP_TITLE = L["title"]
 BINDING_NAME_WHISPERPOP_TOGGLE = L["toggle frame"]
 local popFrame = addon.frame
 

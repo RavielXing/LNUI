@@ -16,7 +16,6 @@ local function IsInCombatWith(unit)
   return UnitAffectingCombat(unit) and
     (
       UnitIsFriend("player", unit)
-
         and IsDirectPlayerControlled(unit) or
 
       addonTable.Cache:Get(unit, "threat").situation ~= nil or
@@ -26,7 +25,6 @@ local function IsInCombatWith(unit)
         IsInRaid() and UnitPlayerOrPetInRaid(unit .. "target")
       ) or
       InPvEInstance() and not IsInGroup() and UnitPlayerControlled(unit .. "target") or
-
       not InInstanceOrParty() and IsPet(unit .. "target")
     )
 end
@@ -52,6 +50,7 @@ end
 healthCalculator:SetDamageAbsorbClampMode(Enum.UnitDamageAbsorbClampMode.MaximumHealth)
 
 local healthCurve = addonTable.Display.Utilities.Get01HiddenCurve()
+local absorbsCurve = addonTable.Display.Utilities.Get0HiddenCurve()
 
 local getter = {
   ["cast"] = function(oldState, unit, eventName, ...)
@@ -73,7 +72,6 @@ local getter = {
     else
       new, state = {cast = {UnitCastingInfo(unit)}, channel = {UnitChannelInfo(unit)}, interrupted = nil}, true
     end
-
     if oldState and oldState.interrupted and math.ceil(GetTime()*1000) - math.floor(oldState.interrupted.time) < addonTable.Config.Get(addonTable.Config.Options.CAST_INTERRUPTED_TIMEOUT) * 1000 and next(new.cast) == nil and next(new.channel) == nil then
       new.interrupted = oldState.interrupted
     end
@@ -138,6 +136,7 @@ local getter = {
       absorbs = 0,
       maxWithAbsorbs = 0,
       maxHealth = 0,
+      absorbsAlpha = 0,
       markerAlpha = 1,
     }
     if not UnitIsDeadOrGhost(unit) then
@@ -146,10 +145,18 @@ local getter = {
       result.absolute = healthCalculator:GetCurrentHealth()
       result.absorbs = healthCalculator:GetDamageAbsorbs()
       result.maxWithAbsorbs = healthCalculator:GetMaximumHealth()
-      result.markerAlpha = healthCalculator:EvaluateCurrentHealthPercent(healthCurve)
       healthCalculator:SetMaximumHealthMode(Enum.UnitMaximumHealthMode.Default)
       result.percent = healthCalculator:EvaluateCurrentHealthPercent(CurveConstants.ScaleTo100)
       result.maxHealth = healthCalculator:GetMaximumHealth()
+
+      if addonTable.Constants.IsMidnightNext then
+        local _
+        _, _, _, result.absorbsAlpha = absorbsCurve:EvaluateUnpacked(result.absorbs)
+        _, _, _, result.markerAlpha = healthCurve:EvaluateUnpacked(healthCalculator:GetCurrentHealthPercent())
+      else
+        result.absorbsAlpha = result.absorbs
+        result.markerAlpha = healthCalculator:EvaluateCurrentHealthPercent(healthCurve).a
+      end
     end
     return result, true
   end,
@@ -197,10 +204,8 @@ function addonTable.Display.CacheMixin:OnLoad()
   self.registeredCallbacks = {}
 
   self.monitoring = {
-
   }
   self.state = {
-
   }
   self.monitoringOrder = {}
   self.step = 1

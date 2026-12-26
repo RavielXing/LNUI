@@ -1,27 +1,26 @@
 local ADDON_NAME, private = ...
+
 local RSDragonGlyphDB = private.NewLib("RareScannerDragonGlyphDB")
+
 local RSMapDB = private.ImportLib("RareScannerMapDB")
+
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
 function RSDragonGlyphDB.InitDragonGlyphsCollectedDB()
-
 	if (not private.dbglobal.dragon_glyphs_collected) then
 		private.dbglobal.dragon_glyphs_collected = {}
 	end
 end
 
 function RSDragonGlyphDB.isDragonGlyphCollected(glyphID)
-
 	if (glyphID and private.dbglobal.dragon_glyphs_collected[glyphID]) then
 		return true;
 	else
 		local _, _, _, completed, _, _, _, _, _, _, _, _, _, _ = GetAchievementInfo(glyphID)
-
 		if (completed) then
 			RSDragonGlyphDB.SetDragonGlyphCollected(glyphID)
-
 			return true
 		end
 	end
@@ -30,14 +29,12 @@ function RSDragonGlyphDB.isDragonGlyphCollected(glyphID)
 end
 
 function RSDragonGlyphDB.SetDragonGlyphCollected(glyphID)
-
 	if (glyphID) then
 		private.dbglobal.dragon_glyphs_collected[glyphID] = RSConstants.ETERNAL_COLLECTED
 	end
 end
 
 function RSDragonGlyphDB.GetDragonGlyphCollected(glyphID)
-
 	if (glyphID) then
 		return private.dbglobal.dragon_glyphs_collected[glyphID]
 	end
@@ -48,7 +45,6 @@ function RSDragonGlyphDB.GetAllInternalDragonGlyphInfo()
 end
 
 function RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID)
-
 	if (glyphID) then
 		return private.DRAGON_GLYPHS[glyphID]
 	end
@@ -57,7 +53,6 @@ function RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID)
 end
 
 function RSDragonGlyphDB.IsDragonGlyph(parentGlyphID)
-
 	if (parentGlyphID) then
 		for _, info in pairs (private.DRAGON_GLYPHS) do
 			if (info.parent and info.parent == parentGlyphID) then
@@ -70,10 +65,8 @@ function RSDragonGlyphDB.IsDragonGlyph(parentGlyphID)
 end
 
 function RSDragonGlyphDB.GetInternalDragonGlyphCoordinates(glyphID, mapID)
-
 	if (glyphID and mapID) then
 		local dragonGlyphInfo = RSDragonGlyphDB.GetInternalDragonGlyphInfoByMapID(glyphID, mapID)
-
 		if (dragonGlyphInfo and dragonGlyphInfo.x and dragonGlyphInfo.y) then
 			return RSUtils.Lpad(dragonGlyphInfo.x, 4, '0'), RSUtils.Lpad(dragonGlyphInfo.y, 4, '0')
 		end
@@ -83,7 +76,6 @@ function RSDragonGlyphDB.GetInternalDragonGlyphCoordinates(glyphID, mapID)
 end
 
 function RSDragonGlyphDB.GetInternalDragonGlyphInfoByMapID(glyphID, mapID)
-
 	if (glyphID and mapID) then
 		if (RSDragonGlyphDB.IsInternalDragonGlyphMultiZone(glyphID)) then
 			for internalMapID, zoneInfo in pairs (RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID).zoneID) do
@@ -94,13 +86,11 @@ function RSDragonGlyphDB.GetInternalDragonGlyphInfoByMapID(glyphID, mapID)
 					dragonGlyphInfo.x = zoneInfo.x
 					dragonGlyphInfo.y = zoneInfo.y
 					dragonGlyphInfo.artID = zoneInfo.artID
-
 					return dragonGlyphInfo
 				end
 			end
 		elseif (RSDragonGlyphDB.IsInternalDragonGlyphMonoZone(glyphID)) then
 			local dragonGlyphInfo = RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID)
-
 			return dragonGlyphInfo
 		end
 	end
@@ -110,18 +100,15 @@ end
 
 function RSDragonGlyphDB.IsInternalDragonGlyphMultiZone(glyphID)
 	local dragonGlyphInfo = RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID)
-
 	return dragonGlyphInfo and type(dragonGlyphInfo.zoneID) == "table"
 end
 
 function RSDragonGlyphDB.IsInternalDragonGlyphMonoZone(glyphID)
 	local dragonGlyphInfo = RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID)
-
 	return dragonGlyphInfo and type(dragonGlyphInfo.zoneID) ~= "table"
 end
 
 function RSDragonGlyphDB.IsInternalDragonGlyphInMap(glyphID, mapID)
-
 	if (glyphID and mapID) then
 		if (RSDragonGlyphDB.IsInternalDragonGlyphMultiZone(glyphID)) then
 			for internalMapID, internalDragonGlyphInfo in pairs(RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID).zoneID) do
@@ -131,7 +118,6 @@ function RSDragonGlyphDB.IsInternalDragonGlyphInMap(glyphID, mapID)
 			end
 		elseif (RSDragonGlyphDB.IsInternalDragonGlyphMonoZone(glyphID)) then
 			local dragonGlyphInfo = RSDragonGlyphDB.GetInternalDragonGlyphInfo(glyphID)
-
 			if (dragonGlyphInfo.zoneID == mapID and (not dragonGlyphInfo.artID or RSUtils.Contains(dragonGlyphInfo.artID, C_Map.GetMapArtID(mapID)))) then
 				return true;
 			end
@@ -142,7 +128,6 @@ function RSDragonGlyphDB.IsInternalDragonGlyphInMap(glyphID, mapID)
 end
 
 function RSDragonGlyphDB.InitDragonGlyphsNamesDB()
-
 	if (not private.dbglobal.dragon_glyphs_names) then
 		private.dbglobal.dragon_glyphs_names = {}
 	end
@@ -153,14 +138,12 @@ function RSDragonGlyphDB.InitDragonGlyphsNamesDB()
 end
 
 function RSDragonGlyphDB.SetDragonGlyphName(glyphID, name)
-
 	if (glyphID and name) then
 		private.dbglobal.dragon_glyphs_names[GetLocale()][glyphID] = name
 	end
 end
 
 function RSDragonGlyphDB.GetDragonGlyphName(glyphID)
-
 	if (glyphID) then
 		if (private.dbglobal.dragon_glyphs_names[GetLocale()][glyphID]) then
 			return private.dbglobal.dragon_glyphs_names[GetLocale()][glyphID]

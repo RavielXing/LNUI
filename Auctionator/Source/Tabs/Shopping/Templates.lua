@@ -7,26 +7,21 @@ function Auctionator.Shopping.Tab.CreateOptionButton(button, xOffset, width, hei
   option.Icon:SetPoint("CENTER")
   option:SetScript("OnEnter", function()
     option.Icon:SetAlpha(0.5)
-
     if option.TooltipText then
       GameTooltip:SetOwner(option, "ANCHOR_RIGHT")
       GameTooltip:SetText(option.TooltipText, 1, 1, 1)
       GameTooltip:Show()
     end
   end)
-
   option:SetScript("OnLeave", function()
     option.Icon:SetAlpha(1)
-
     if option.TooltipText then
       GameTooltip:Hide()
     end
   end)
-
   option:SetScript("OnHide", function()
     option.Icon:SetAlpha(1)
   end)
-
   return option
 end
 

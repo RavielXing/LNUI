@@ -1,7 +1,6 @@
 local ADDON_NAME, addon = ...
 
 addon.TreasureHuntLocations = {
-
     [92437] = { mapID = 2352, x = 0.6223, y = 0.3830 },
     [92961] = { mapID = 2352, x = 0.5813, y = 0.3008 },
     [92962] = { mapID = 2352, x = 0.6921, y = 0.2671 },
@@ -103,4 +102,4 @@ addon.TreasureHuntLocations = {
     [93150] = { mapID = 2351, x = 0.3934, y = 0.5761 },
     [93151] = { mapID = 2351, x = 0.4003, y = 0.7851 },
     [93152] = { mapID = 2351, x = 0.5866, y = 0.6949 },
-}
+}

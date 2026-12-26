@@ -1,14 +1,17 @@
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
+
 local RSGuidePOI = private.NewLib("RareScannerGuidePOI")
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
+
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTextTags = private.ImportLib("RareScannerTextTags")
 
 local function GetTexture(pinType)
-
 	if (RSUtils.Contains(pinType, RSConstants.TRANSPORT)) then
 		return RSConstants.GUIDE_TRANSPORT_TEXTURE
 	elseif (RSUtils.Contains(pinType, RSConstants.ENTRANCE)) then
@@ -37,7 +40,6 @@ local function GetTexture(pinType)
 end
 
 local function GetComment(pinType)
-
 	if (RSUtils.Contains(pinType, RSConstants.TRANSPORT)) then
 		return AL["GUIDE_TRANSPORT"]
 	elseif (RSUtils.Contains(pinType, RSConstants.ENTRANCE)) then
@@ -55,15 +57,14 @@ function RSGuidePOI.GetGuidePOI(entityID, pinType, guideInfo)
 	POI.texture = GetTexture(pinType)
 	POI.x = guideInfo.x
 	POI.y = guideInfo.y
+
 	local comment = guideInfo.comment or GetComment(pinType)
 	local parsedComment = nil
-
 	if (comment) then
 		parsedComment = RSTextTags.ParseText(comment)
 	end
 
 	local itemName
-
 	if (guideInfo.itemID) then
 		itemName = RSGeneralDB.GetItemName(guideInfo.itemID)
 	end

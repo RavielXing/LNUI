@@ -175,12 +175,25 @@ function DataGridView:InitHeader(columns, headerStyle)
     end
 end
 
-function DataGridView:SetHeaderPoint(...)
+function DataGridView:SetHeaderPoint(point, frame, relPoint, x, y)
     local first = self.sortButtons[1]
     if not first then
         error('FoehnUI: SetHeaderPoint needs InitHeader first', 2)
     end
-    first:SetPoint(...)
+    self.headerPoint = { point = point, frame = frame, relPoint = relPoint, x = x, y = y }
+    first:SetPoint(point, frame, relPoint, x, y)
+end
+
+-- 没有滚动条时表头整体再往里收几像素（左缘右移）。
+function DataGridView:SetHeaderLeftExtraNoBar(extra)
+    self.headerLeftExtraNoBar = extra
+    self:ApplyColumnWidths()
+end
+
+-- 有滚动条时表头左缘的额外偏移（负数往左）。
+function DataGridView:SetHeaderLeftExtraBar(extra)
+    self.headerLeftExtraBar = extra
+    self:ApplyColumnWidths()
 end
 
 -- 表头按钮（同时也是列定义），给业务包点击脚本（比如右键回到默认排序）。返回的就是内部那张表，别往里加减。
@@ -208,17 +221,50 @@ function DataGridView:UpdateSortArrows()
     end
 end
 
--- 表头总宽跟列表内容区对齐：滚动条出现时扣掉它的宽度，右边把箭头那条让出来。
+-- 表头总宽按表头自己的左边缘量：右缘停在列表右边（有滚动条时停在箭头左边缘），
+-- 左边偏了多少都算进去，不会因为表头整体左移而右边短一截。
+-- 表头右缘再往右多出几像素（各页自己定，默认0）。
+function DataGridView:SetHeaderRightExtra(extra)
+    self.headerRightExtra = extra
+end
+
+-- 没有滚动条时表头右缘多出的像素（有滚动条时用上面那个）。
+function DataGridView:SetHeaderRightExtraNoBar(extra)
+    self.headerRightExtraNoBar = extra
+end
+
+-- 没有滚动条时也按“有滚动条时的那条右缘”算宽度（同一页一个宽度）。
+function DataGridView:SetHeaderWidthFollowBar(follow)
+    self.headerWidthFollowBar = follow
+end
+
 function DataGridView:GetHeaderWidth()
-    local width = self:GetWidth()
-    if width <= 0 then
+    local first = self.sortButtons[1]
+    local left, right = first and first:GetLeft(), self:GetRight()
+    if not left or not right then
         return nil
     end
+    local extra = 0
     local bar = self.ScrollBar
     if bar and bar:IsShown() then
-        width = width - bar:GetFixedWidth()
+        local button = bar.ScrollUpButton
+        if button and button:GetLeft() then
+            right = button:GetLeft()
+        end
+        extra = self.headerRightExtra or 0
+    elseif self.headerWidthFollowBar then
+        local extraRight = self.headerRightExtra or 0
+        local button = bar and bar.ScrollUpButton
+        local buttonLeft = button and button:GetLeft()
+        if buttonLeft then
+            extra = buttonLeft + extraRight - right
+        else
+            extra = extraRight - 18
+        end
+    else
+        extra = self.headerRightExtraNoBar or 0
     end
-    return width
+    return right - left + extra
 end
 
 -- 一格的左边和宽度。最后一格不设宽：它两头都钉在行上，跟着行宽走。
@@ -239,10 +285,20 @@ local function PlaceRowCells(row, headers, columnX, count)
     end
 end
 
--- 整张表头加宽growth，按各列原宽同一比例分：按累计右边取整，每列误差不超过1像素，零头都落在最后一列。
--- 所以表头右边跟列表右边的相对位置不变（默认尺寸时growth是0，一个像素都不动）。
+-- 整张表头撑到GetHeaderWidth给的宽，按各列原宽同一比例分：按累计右边取整，每列误差不超过1像素，零头都落在最后一列。
 -- 表头和已经造出来的行（滚动区、冻结条）一起改；之后新造的行按columnX建，自然对齐。
 function DataGridView:ApplyColumnWidths()
+    local hp, first = self.headerPoint, self.sortButtons[1]
+    if hp and first then
+        local bar = self.ScrollBar
+        local extra
+        if bar and bar:IsShown() then
+            extra = self.headerLeftExtraBar or 0
+        else
+            extra = self.headerLeftExtraNoBar or 0
+        end
+        first:SetPoint(hp.point, hp.frame, hp.relPoint, hp.x + extra, hp.y)
+    end
     local target = self:GetHeaderWidth()
     if not target or target == self.headerWidth then
         return

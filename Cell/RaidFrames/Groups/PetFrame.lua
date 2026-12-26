@@ -131,15 +131,13 @@ header:SetAttribute("template", "CellUnitButtonTemplate")
 header:SetAttribute("point", "TOP")
 header:SetAttribute("columnAnchorPoint", "LEFT")
 header:SetAttribute("unitsPerColumn", 5)
-header:SetAttribute("showPlayer", true) 
+header:SetAttribute("showPlayer", true)
 
 if Cell.isRetail then
     header:SetAttribute("maxColumns", 4)
-
     header:SetAttribute("startingIndex", -19)
 else
     header:SetAttribute("maxColumns", 5)
-
     header:SetAttribute("startingIndex", -24)
 end
 header:Show()
@@ -147,9 +145,7 @@ header:SetAttribute("startingIndex", 1)
 
 for i, b in ipairs(header) do
     Cell.unitButtons.pet[i] = b
-
     b.isPetFrameButton = true
-
     b:HookScript("OnShow", function() Cell.Fire("PetChipsChanged") end)
     b:HookScript("OnHide", function() Cell.Fire("PetChipsChanged") end)
 end
@@ -163,7 +159,6 @@ end)
 
 local function UpdatePosition()
     petFrame:ClearAllPoints()
-
     P.LoadPosition(anchorFrame, Cell.vars.currentLayoutTable["pet"]["position"])
 
     local anchor
@@ -255,7 +250,6 @@ local function GetChipMetrics(layout, groupType, columns)
     end
 
     if groupType == "free" then
-
         m.perRow = 2
     elseif groupType == "party" and vertical then
         if F.GetPartyTargetsSide(layout) then
@@ -268,7 +262,6 @@ local function GetChipMetrics(layout, groupType, columns)
             else
                 m.width = block
             end
-
             if right and not g.before then
                 m.shift = reach
             elseif not right and g.before then
@@ -281,7 +274,6 @@ local function GetChipMetrics(layout, groupType, columns)
         if groupType == "party" and F.GetPartyTargetsSide(layout) then
             local g = F.GetPartyTargetGeometry(layout)
             local reach = max(g.spacing + g.height, 0)
-
             if g.before == (top and true or false) then m.nearExtra = reach else m.depthExtra = reach end
         end
     else
@@ -367,7 +359,6 @@ local function GetDockFrame(layout)
     if Cell.vars.groupType == "solo" then
         return CellSoloFramePlayer
     elseif Cell.vars.groupType == "party" then
-
         return CellPartyFrameHeader
     elseif layout["main"]["combineGroups"] then
         return CellRaidFrameHeader0
@@ -420,10 +411,9 @@ local function ApplyCompact(force)
     docked = isDocked
 
     local side = strfind(anchor, "RIGHT$") and "RIGHT" or "LEFT"
-    local startEdge = strfind(anchor, "^TOP") and "TOP" or "BOTTOM" 
+    local startEdge = strfind(anchor, "^TOP") and "TOP" or "BOTTOM"
     local endEdge = startEdge == "TOP" and "BOTTOM" or "TOP"
-    local away = startEdge == "TOP" and -1 or 1 
-
+    local away = startEdge == "TOP" and -1 or 1
     local face = near and endEdge or startEdge
 
     local gapX, gapY = P.Scale(m.gapX), P.Scale(m.gapY)
@@ -431,7 +421,6 @@ local function ApplyCompact(force)
     local first = P.Scale(m.width)
     local second = first
     if m.perRow == 2 and m.block then
-
         local g = F.GetPartyTargetGeometry(layout)
         local block = P.Scale(width) + P.Scale(g.spacing) + P.Scale(g.width)
         first = P.Scale((block - gapX) / 2)
@@ -442,7 +431,6 @@ local function ApplyCompact(force)
         b.width, b.height = w, m.height
         b:SetSize(w, chipHeight)
         b:ClearAllPoints()
-
         B.SetOrientation(b, "horizontal", false)
         B.SetPowerSize(b, 0)
         B.LayoutPartyTargetText(b)
@@ -457,7 +445,6 @@ local function ApplyCompact(force)
             petFrame:SetPoint(face..side, dock, startEdge..side, x, -away * P.Scale(clear))
         else
             local y = P.Scale(CHIP_GAP) + P.Scale(m.depthExtra)
-
             if dock == Cell.frames.mainFrame then y = y + P.Scale(depth - height) end
             petFrame:SetPoint(face..side, dock, endEdge..side, x, away * y)
         end
@@ -468,7 +455,6 @@ local function ApplyCompact(force)
 
     header:ClearAllPoints()
     header:SetPoint(face..side, petFrame)
-
     header:SetAttribute("_ignore", true)
     header:SetAttribute("minWidth", 0.1)
     header:SetAttribute("minHeight", 0.1)
@@ -508,10 +494,9 @@ Cell.RegisterCallback("UpdateMenu", "PetFrame_CompactMenu", function(which)
     if which == "position" then ScheduleCompact() end
 end)
 Cell.RegisterCallback("UpdateTools", "PetFrame_PartyTargets", function(which)
-
     if not which or which == "partyTargets" then ScheduleCompact() end
 end)
-hooksecurefunc(F, "StopAnchorMoving", ScheduleCompact) 
+hooksecurefunc(F, "StopAnchorMoving", ScheduleCompact)
 
 local function SetChips(enable)
     for i, b in ipairs(header) do
@@ -552,7 +537,6 @@ local function UpdateShownUnits(layout)
 end
 
 local function PetFrame_UpdateLayout(layout, which)
-
     local solo = Cell.vars.groupType == "solo"
 
     if Cell.vars.isHidden or (solo and not F.ArePetsInPetFrame()) then
@@ -561,7 +545,6 @@ local function PetFrame_UpdateLayout(layout, which)
         return
     end
     if solo then
-
         RegisterAttributeDriver(petFrame, "state-visibility", "[@raid1,exists] hide;[@party1,exists] hide;[vehicleui] hide;show")
     else
         RegisterAttributeDriver(petFrame, "state-visibility", "[@raid1,exists] show;[@party1,exists] show;hide")
@@ -628,7 +611,6 @@ local function PetFrame_UpdateLayout(layout, which)
 
         local point, anchorPoint, unitSpacing, headerPoint, headerColumnAnchorPoint
         if orientation == "vertical" then
-
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint = "BOTTOMLEFT", "TOPLEFT"
                 headerPoint, headerColumnAnchorPoint = "BOTTOM", "LEFT"
@@ -651,7 +633,6 @@ local function PetFrame_UpdateLayout(layout, which)
             header:SetAttribute("xOffset", 0)
             header:SetAttribute("yOffset", P.Scale(unitSpacing))
         else
-
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT"
                 headerPoint, headerColumnAnchorPoint = "LEFT", "BOTTOM"

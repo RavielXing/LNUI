@@ -299,13 +299,28 @@ U1RegisterAddon("LNui", {
     },
     {
         var = "88Movie",
-        text = LOCALE_zhCN and "跳过所有过场动画" or "跳過所有過場動畫",
+        text = LOCALE_zhCN and "隐藏游戏过场动画" or "隱藏遊戲過場動畫",
         default = true,
         callback = function(cfg, v, loading)
             load(cfg, v, loading, nil, nil, cfg.text)
         end,
 
-        tip = LOCALE_zhCN and "说明`跳过所有过场动画。" or "說明`跳過所有過場動畫。",
+        tip = LOCALE_zhCN and "说明`自动跳过预渲染动画和游戏引擎过场，判定方式参考 DBM。`关闭总开关后不再拦截任何动画；下方子项可分别控制拦截范围。" or "說明`自動跳過預渲染動畫和遊戲引擎過場，判定方式參考 DBM。`關閉總開關後不再攔截任何動畫；下方子項可分別控制攔截範圍。",
+        {
+            var = "skipInFight",
+            default = true,
+            text = LOCALE_zhCN and "自动跳过Boss战斗时的过场动画" or "自動跳過Boss戰鬥時的過場動畫",
+        },
+        {
+            var = "skipInInstance",
+            default = true,
+            text = LOCALE_zhCN and "自动跳过副本、地下城内非战斗时的过场动画" or "自動跳過副本、地下城內非戰鬥時的過場動畫",
+        },
+        {
+            var = "onlyFirstTime",
+            default = true,
+            text = LOCALE_zhCN and "仅第一次播放（建议开启，防止剧情或者任务bug）" or "僅第一次播放（建議開啟，防止劇情或者任務bug）",
+        },
     },
     {
         var = "HideQuickJoin",

@@ -1,18 +1,19 @@
 local AddonName, KeystoneLoot = ...;
+
 local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
+
 KeystoneLootDungeonsFrameMixin = {};
 
 function KeystoneLootDungeonsFrameMixin:OnLoad()
     self.Inset.Bg:SetAlpha(0.75);
     self.Inset.Bg:SetAtlas("UI-Frame-Dragonflight-BackgroundTile");
+
     self.entryPool = CreateFramePool("Frame", self.Container, "KeystoneLootEntryFrameTemplate");
 end
 
 function KeystoneLootDungeonsFrameMixin:Init()
-
     local function OnChanged()
-
         if (not self:IsShown()) then
             return;
         end
@@ -31,7 +32,6 @@ function KeystoneLootDungeonsFrameMixin:Init()
     DB:AddObserver("settings.multiSlotFilter", OnChanged);
     DB:AddObserver("settings.slotName", OnChanged);
     DB:AddObserver("voidcore", function()
-
         for Frame in self.entryPool:EnumerateActive() do
             for _, Button in Frame.IconScrollBox:EnumerateFrames() do
                 Button:UpdateVoidcoreIcon();
@@ -43,7 +43,6 @@ function KeystoneLootDungeonsFrameMixin:Init()
 end
 
 function KeystoneLootDungeonsFrameMixin:RefreshOwnedIcons()
-
     for Frame in self.entryPool:EnumerateActive() do
         for _, Button in Frame.IconScrollBox:EnumerateFrames() do
             Button:UpdateOwnedIcon();
@@ -53,14 +52,12 @@ end
 
 function KeystoneLootDungeonsFrameMixin:RefreshSize()
     local Parent = self:GetParent();
-
     if (Parent.dungeonsTabId) then
         Parent:RefreshSize(Parent.dungeonsTabId);
     end
 end
 
 function KeystoneLootDungeonsFrameMixin:OnShow()
-
     for Frame in self.entryPool:EnumerateActive() do
         Frame.TeleportButton:UpdateCooldown();
     end
@@ -68,10 +65,13 @@ end
 
 function KeystoneLootDungeonsFrameMixin:Refresh()
     self.entryPool:ReleaseAll();
+
     self:SetWidth(DB:Get("settings.windowWidth"));
+
     local height = 0;
     height = height + 60;
     height = height + 4;
+
     local dungeons = Query:GetDungeons();
     local numDungeons = #dungeons;
 
@@ -79,7 +79,9 @@ function KeystoneLootDungeonsFrameMixin:Refresh()
         local dungeon = dungeons[index];
         local isLastEntry = index == numDungeons;
         local lootTable = Query:GetDungeonItems(dungeon.challengeModeId);
+
         height = height + (not isLastEntry and 54 or 53);
+
         local Frame = self.entryPool:Acquire();
         Frame:Init(index, dungeon, lootTable, isLastEntry);
         Frame:Show();
@@ -87,6 +89,7 @@ function KeystoneLootDungeonsFrameMixin:Refresh()
 
     height = height + 4;
     height = height + 24;
+
     self:SetHeight(height);
     self.Container:Layout();
     self:RefreshSize();

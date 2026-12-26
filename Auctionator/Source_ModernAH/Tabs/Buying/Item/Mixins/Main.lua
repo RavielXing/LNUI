@@ -5,6 +5,7 @@ function AuctionatorBuyItemFrameTemplateMixin:OnLoad()
     Auctionator.Buying.Events.ShowItemBuy,
     Auctionator.Shopping.Tab.Events.SearchStart,
   })
+
   self.ResultsListing:Init(self.DataProvider)
 end
 
@@ -22,16 +23,15 @@ function AuctionatorBuyItemFrameTemplateMixin:OnHide()
 end
 
 function AuctionatorBuyItemFrameTemplateMixin:ReceiveEvent(eventName, ...)
-
   if eventName == Auctionator.Buying.Events.ShowItemBuy then
     local rowData, itemKeyInfo = ...
+
     self:Show()
     local prettyName = AuctionHouseUtil.GetItemDisplayTextFromItemKey(
       rowData.itemKey,
       itemKeyInfo,
       false
     )
-
     self.IconAndName:SetItem(rowData.itemKey, nil, itemKeyInfo.quality, prettyName, itemKeyInfo.iconFileID)
     self.IconAndName:SetScript("OnMouseUp", function()
       AuctionHouseFrame:SelectBrowseResult(rowData)
@@ -47,7 +47,6 @@ function AuctionatorBuyItemFrameTemplateMixin:ReceiveEvent(eventName, ...)
 end
 
 function AuctionatorBuyItemFrameTemplateMixin:Search()
-
   if not self.expectedItemKey then
     return
   end

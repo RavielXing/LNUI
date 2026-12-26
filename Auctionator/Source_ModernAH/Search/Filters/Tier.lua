@@ -2,6 +2,7 @@ Auctionator.Search.Filters.TierMixin = {}
 
 function Auctionator.Search.Filters.TierMixin:Init(filterTracker, browseResult, tier)
   self.tier = tier
+
   filterTracker:ReportFilterComplete(self:FilterCheck(browseResult.itemKey))
 end
 

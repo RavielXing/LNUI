@@ -6,26 +6,20 @@ local P = Cell.pixelPerfectFuncs
 
 Cell.defaults.partyTargets = {
     ["enabled"] = false,
-
     ["side"] = "right",
-
     ["style"] = "arrow",
-    ["spacing"] = 3, 
-    ["offset"] = 0, 
-    ["width"] = 0, 
-    ["height"] = 0, 
-    ["arrow"] = false, 
-
+    ["spacing"] = 3,
+    ["offset"] = 0,
+    ["width"] = 0,
+    ["height"] = 0,
+    ["arrow"] = false,
     ["colors"] = {
-
         ["quest"]      = {1, 0.5882353, 0.1607843},
-
-        ["tapped"]     = {0.4313725, 0.4313725, 0.4313725}, 
+        ["tapped"]     = {0.4313725, 0.4313725, 0.4313725},
         ["hostile"]    = {0.7294118, 0.1411765, 0.1686275},
         ["unfriendly"] = {1, 0.5058824, 0},
         ["neutral"]    = {0.8588236, 0.7176471, 0.3176471},
         ["friendly"]   = {0.2745098, 0.8862746, 0.3372549},
-
         ["boss"]       = {0.7372549, 0.1098039, 0},
         ["miniboss"]   = {0.5647059, 0, 0.7372549},
         ["caster"]     = {0, 0.6431373, 1},
@@ -59,7 +53,6 @@ Cell.partyTargetColorGroups = {
 
 local function UpdateTools(which)
     if not which or which == "partyTargets" then
-
         if F.UpdatePartyTargets then F.UpdatePartyTargets() end
     end
 end
@@ -69,7 +62,6 @@ local ptPane, enabledCB, sideLabel, arrowCB
 local sideButtons, styleCards, sliders, colorPickers = {}, {}, {}, {}
 local HighlightSide, HighlightStyle
 local preview
-
 local RestoreDefaults, Refresh, RefreshPreview
 
 local MIN_WIDTH, MAX_WIDTH, MIN_HEIGHT, MAX_HEIGHT = 30, 200, 16, 100
@@ -263,7 +255,6 @@ local function PaintPreviewUnit(b, layout, name, health, r, g, b2, nameR, nameG,
                 indicator:SetFormat(t["format"])
                 indicator:SetValue(health, 100, 0, 0)
                 indicator:SetColor(nameR, nameG, nameB)
-
                 indicator:SetShown(target or t["enabled"])
             end
         end
@@ -350,7 +341,6 @@ local function CreatePreview(parent)
         if start.moving then
             local spacing = Clamp(Round(g.spacing + away), MIN_SPACING, MAX_SPACING)
             local offset = Clamp(Round(g.offset + along), -MAX_OFFSET, MAX_OFFSET)
-
             local free = g.vertical and g.mainHeight - g.height or g.mainWidth - g.width
             local first = g.vertical and g.inset or -g.inset
             local last = g.vertical and g.inset - free or free - g.inset
@@ -363,7 +353,6 @@ local function CreatePreview(parent)
             changes["spacing"] = Catch(spacing, DEFAULT_SPACING)
             changes["offset"] = offset
         else
-
             local width = g.vertical and g.width + away or g.width + along * 2
             local height = g.vertical and g.height - along * 2 or g.height + away
             local caughtWidth, caughtHeight
@@ -477,7 +466,6 @@ local function PaintPreview(layout, g)
         local r, gr, b = F.GetClassColor(unit[3])
         PaintPreviewUnit(member, layout, unit[1], unit[2], r, gr, b, r, gr, b)
         r, gr, b = unpack(GetDB()["colors"][unit[4]])
-
         PaintPreviewUnit(target, layout, L[unit[4]], unit[5], r, gr, b, 0, 1, 0.2)
     end
 end
@@ -546,7 +534,6 @@ local function CreatePane()
 
     arrowCB = Cell.CreateCheckButton(ptPane, L["Arrow"], function(checked)
         local changes = {["arrow"] = checked}
-
         if checked and F.GetPartyTargetGeometry(GetLayout()).spacing < ARROW_SPACING then changes["spacing"] = ARROW_SPACING end
         Apply(changes)
     end, L["Arrow"], L["PARTY_TARGETS_ARROW_TIPS"])
@@ -583,7 +570,6 @@ local function CreatePane()
             Apply({[key] = value})
         end)
         P.Point(slider, "TOPLEFT", styleCards[1], "BOTTOMLEFT", (i - 1) * 108, -25)
-
         P.ClearPoints(slider.currentEditBox)
         P.Width(slider.currentEditBox, 34)
         P.Point(slider.currentEditBox, "TOPLEFT", slider, "BOTTOMLEFT", 27, -1)
@@ -600,7 +586,6 @@ local function CreatePane()
             local cp = Cell.CreateColorPicker(ptPane, L[key], false, function(r, g, b)
                 local c = GetDB()["colors"][key]
                 c[1], c[2], c[3] = r, g, b
-
                 Cell.Fire("UpdateTools", "partyTargets")
                 for _, card in ipairs(styleCards) do UpdateStyleCard(card, GetLayout()) end
                 RefreshPreview(true)
@@ -638,7 +623,6 @@ function Refresh(repaint)
     --! translated as the MOUSE buttons ("左键" / "右键"), not as directions
     sideButtons[1]:SetText(g.vertical and L["LEFT"] or L["TOP"])
     sideButtons[2]:SetText(g.vertical and L["RIGHT"] or L["BOTTOM"])
-
     HighlightSide(enabled and db["side"])
 
     for _, card in ipairs(styleCards) do

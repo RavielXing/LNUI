@@ -1,7 +1,7 @@
 function Auctionator.Shopping.Lists.GetBatchExportString(listName)
   local items = Auctionator.Shopping.ListManager:GetByName(listName):GetAllItems()
-  local result = listName
 
+  local result = listName
   for _, item in ipairs(items) do
     result = result .. "^" .. item
   end
@@ -12,6 +12,7 @@ end
 function Auctionator.Shopping.Lists.BatchImportFromString(importString)
   importString = gsub(importString, "%s+\n", "\n")
   importString = gsub(importString, "\n+", "\n")
+
   local lists = {strsplit("\n", importString)}
 
   for index, list in ipairs(lists) do
@@ -40,12 +41,11 @@ function Auctionator.Shopping.Lists.OneImportFromString(listName, importString)
   end
 
   local list = Auctionator.Shopping.ListManager:GetByName(listName)
-  local items = {}
 
+  local items = {}
   for _, item in ipairs({strsplit("^", importString)}) do
     table.insert(items, item)
   end
-
   list:ClearItems()
   list:AppendItems(items)
 end
@@ -57,6 +57,7 @@ function Auctionator.Shopping.Lists.OldBatchImportFromString(importString)
   importString = gsub(importString, "^\n", "")
   importString = gsub(importString, "*+%s*", "*")
   importString = gsub(importString, "^*", "")
+
   local lists = {strsplit("*", importString)}
 
   for index, list in ipairs(lists) do
@@ -67,6 +68,7 @@ function Auctionator.Shopping.Lists.OldBatchImportFromString(importString)
     end
 
     Auctionator.Shopping.Lists.OldOneImportFromString(name, items)
+
     Auctionator.EventBus
       :RegisterSource(Auctionator.Shopping.Lists.OldBatchImportFromString, "OldBatchImportFromString")
       :Fire(Auctionator.Shopping.Lists.OldBatchImportFromString, Auctionator.Shopping.Events.ListImportFinished, name)
@@ -76,9 +78,10 @@ end
 
 function Auctionator.Shopping.Lists.OldOneImportFromString(listName, importString)
   local list = Auctionator.Shopping.ListManager:GetByName(listName)
-  importString = gsub(importString, "\n$", "")
-  list:ClearItems()
 
+  importString = gsub(importString, "\n$", "")
+
+  list:ClearItems()
   for _, item in ipairs({strsplit("\n", importString)}) do
     list:InsertItem(item)
   end
@@ -89,18 +92,19 @@ local IMPORT_ERROR = "IMPORT ERROR"
 
 function Auctionator.Shopping.Lists.TSMImportFromString(importString)
   importString = gsub(importString, "%s", "")
+
   local items = {}
 
   local function OnFinish()
-
     if Auctionator.Shopping.ListManager:GetIndexForName(TSMImportName) ~= nil then
       Auctionator.Shopping.ListManager:Delete(TSMImportName)
     end
 
     Auctionator.Shopping.ListManager:Create(TSMImportName, true)
-    local list = Auctionator.Shopping.ListManager:GetByName(TSMImportName)
-    list:ClearItems()
 
+    local list = Auctionator.Shopping.ListManager:GetByName(TSMImportName)
+
+    list:ClearItems()
     for _, i in ipairs(items) do
       list:InsertItem(i)
     end
@@ -120,45 +124,39 @@ function Auctionator.Shopping.Lists.TSMImportFromString(importString)
   local left = #entries
 
   local function ImportBatch(start, size)
-
     if start > #entries then
       C_Timer.After(2, function()
-
         if left > 0 then
           left = 0
-
           for i = 1, #entries do
             if items[i] == nil then
               items[i] = IMPORT_ERROR
             end
           end
-
           OnFinish()
         end
       end)
-
       return
     end
 
     for index = start, math.min(start+size, #entries) do
       local entry = entries[index]
+
       local id = tonumber(entry.stringID)
+
       local item = Item:CreateFromItemID(id)
 
       if entry.itemType == "p" or item:IsItemEmpty() then
         item = Item:CreateFromItemID(Auctionator.Constants.PET_CAGE_ID)
       end
-
       if item:IsItemEmpty() then
         items[index] = IMPORT_ERROR
         left = left - 1
       elseif item:GetItemID() ~= nil then
         item:ContinueOnItemLoad(function()
           items[index] = C_Item.GetItemInfo(id)
-
           if entry.itemType == "p" or items[index] == nil then
             items[index] = C_PetJournal.GetPetInfoBySpeciesID(id)
-
             if type(items[index]) ~= "string" then
               items[index] = nil
             end
@@ -169,7 +167,6 @@ function Auctionator.Shopping.Lists.TSMImportFromString(importString)
           end
 
           left = left - 1
-
           if left == 0 then
             OnFinish()
           end

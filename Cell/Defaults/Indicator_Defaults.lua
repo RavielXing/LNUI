@@ -1,8 +1,6 @@
 local _, Cell = ...
 local L = Cell.L
-
 local F = Cell.funcs
-
 local I = Cell.iFuncs
 
 function I.GetIndicatorName(t)
@@ -30,15 +28,12 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["showStack"] = true,
             ["showDuration"] = true,
             ["showAnimation"] = true,
-
             ["animationStyle"] = "border",
             ["auraType"] = auraType,
             ["auras"] = {},
             -- 發光 section: "none" is what turns the glow off -- the type list has no "None"
-
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-
             ["durationColor"] = {false, {1, 1, 1, 1}, {true, 10, {1, 1, 0, 1}}, {true, 3, {1, 0, 0, 1}}},
         }
     elseif type == "text" then
@@ -50,7 +45,6 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["position"] = {"TOPRIGHT", "button", "TOPRIGHT", 0, 3},
             ["frameLevel"] = 5,
             ["font"] = {"Cell " .. _G.DEFAULT, 12, "Outline", false},
-
             ["durationColor"] = {false, {0, 1, 0, 1}, {true, 10, {1, 1, 0, 1}}, {true, 3, {1, 0, 0, 1}}},
             ["auraType"] = auraType,
             ["auras"] = {},
@@ -131,10 +125,8 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["auraType"] = auraType,
             ["auras"] = {},
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
-
             ["glowTiming"] = "none",
         }
-
         if auraType == "buff" then
             t["durationColor"] = {false, {1, 1, 1, 1}, {true, 10, {1, 1, 0, 1}}, {true, 3, {1, 0, 0, 1}}}
             t["pandemicColor"] = Cell.defaults.NewPandemicColor()
@@ -151,7 +143,7 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["num"] = 5,
             ["numPerLine"] = 5,
             ["orientation"] = "right-to-left",
-            ["spacing"] = {1, 1}, 
+            ["spacing"] = {1, 1},
             ["font"] = {
                 {"Cell " .. _G.DEFAULT, 11, "Outline", false, "TOPRIGHT", 2, 1, {1, 1, 1}},
                 {"Cell " .. _G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
@@ -159,13 +151,11 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["showStack"] = true,
             ["showDuration"] = false,
             ["showAnimation"] = true,
-
             ["animationStyle"] = "border",
             ["auraType"] = auraType,
             ["auras"] = {},
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
-
             ["durationColor"] = {false, {1, 1, 1, 1}, {true, 10, {1, 1, 0, 1}}, {true, 3, {1, 0, 0, 1}}},
         }
     elseif type == "color" then
@@ -229,7 +219,6 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["frameLevel"] = 5,
             ["size"] = {10, 10},
             ["colors"] = {"duration", {0, 1, 0, 1}, {false, 0.5, {1, 1, 0, 1}}, {false, 3, {1, 0, 0, 1}}, {0, 0, 0, 1}},
-
             ["durationColor"] = {false, {1, 1, 1, 1}, {true, 10, {1, 1, 0, 1}}, {true, 3, {1, 0, 0, 1}}},
             ["font"] = {
                 {"Cell " .. _G.DEFAULT, 11, "Outline", false, "TOPRIGHT", 2, 1, {1, 1, 1}},
@@ -240,9 +229,8 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
             ["auraType"] = auraType,
             ["auras"] = {},
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
-            ["glowTiming"] = "none", 
+            ["glowTiming"] = "none",
         }
-
         if auraType == "buff" then
             t["pandemicColor"] = Cell.defaults.NewPandemicColor()
         end
@@ -299,7 +287,6 @@ function I.GetDefaultCustomIndicatorTable(name, indicatorName, type, auraType)
 end
 
 function I.GetDebuffTypeColor(debuffType)
-
     if not F.IsValueNonSecret(debuffType) then return 0, 0, 0 end
     if debuffType and CellDB["debuffTypeColor"][debuffType] then
         return CellDB["debuffTypeColor"][debuffType]["r"], CellDB["debuffTypeColor"][debuffType]["g"],
@@ -327,10 +314,7 @@ local CellDebuffTypeColorFallback = {
 }
 
 function I.ResetDebuffTypeColor()
-
     local source = DebuffTypeColor or CellDebuffTypeColorFallback
     CellDB["debuffTypeColor"] = F.Copy(source)
-
     CellDB["debuffTypeColor"]["Bleed"] = {r = 1, g = 0.2, b = 0.6}
-
 end

@@ -13,7 +13,6 @@ Cell.animations = {}
 
 local F = Cell.funcs
 local I = Cell.iFuncs
-
 local P = Cell.pixelPerfectFuncs
 local L = Cell.L
 
@@ -148,12 +147,10 @@ local IsInGroup = IsInGroup
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
 local UnitGUID = UnitGUID
-
 local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 
 function eventFrame:ADDON_LOADED(arg1)
     if arg1 == "Cell" then
-
         eventFrame:UnregisterEvent("ADDON_LOADED")
 
         if type(CellDB) ~= "table" then CellDB = {} end
@@ -239,7 +236,6 @@ function eventFrame:ADDON_LOADED(arg1)
                     and a[2] == -17 and (a[1] == -13 or a[1] == -139)
 
                 if not untouched then
-
                     if oldOrientation then
                         t["attach"] = {
                             ["party"] = {["orientation"] = oldOrientation},
@@ -248,14 +244,11 @@ function eventFrame:ADDON_LOADED(arg1)
                     end
 
                     if t["snap"] ~= true or a == false then
-
                         t["snap"] = false
                     elseif hasOffset then
-
                         t["legacyAnchor"] = {a[1], a[2], type(t["myAnchor"]) == "string" and t["myAnchor"] or "TOPLEFT"}
                         t["snap"] = false
                     end
-
                 end
 
                 t["anchor"] = nil
@@ -316,12 +309,11 @@ function eventFrame:ADDON_LOADED(arg1)
                 ["replyCooldown"] = true,
                 ["responseType"] = "me",
                 ["timeout"] = 10,
-
                 ["sharedIconOptions"] = {
-                    "beat", 
+                    "beat",
                     27,
-                    "BOTTOMRIGHT", 
-                    "BOTTOMRIGHT", 
+                    "BOTTOMRIGHT",
+                    "BOTTOMRIGHT",
                     0,
                     0,
                 },
@@ -334,7 +326,7 @@ function eventFrame:ADDON_LOADED(arg1)
                         ["type"] = "icon",
                         ["iconColor"] = {1, 1, 0, 1},
                         ["glowOptions"] = {
-                            "pixel", 
+                            "pixel",
                             {
                                 {1,1,0,1},
                                 0,
@@ -355,7 +347,7 @@ function eventFrame:ADDON_LOADED(arg1)
                         ["type"] = "icon",
                         ["iconColor"] = {0, 1, 1, 1},
                         ["glowOptions"] = {
-                            "pixel", 
+                            "pixel",
                             {
                                 {0, 1, 1, 1},
                                 0,
@@ -384,13 +376,13 @@ function eventFrame:ADDON_LOADED(arg1)
                     "A",
                     {1, 1, 1, 1},
                     32,
-                    "TOPLEFT", 
-                    "TOPLEFT", 
+                    "TOPLEFT",
+                    "TOPLEFT",
                     -1,
                     5,
                 },
                 ["glowOptions"] = {
-                    "shine", 
+                    "shine",
                     {
                         {1, 0, 0.4, 1},
                         0,
@@ -406,7 +398,6 @@ function eventFrame:ADDON_LOADED(arg1)
         if type(CellDB["quickAssist"]) ~= "table" then CellDB["quickAssist"] = {} end
 
         if type(CellDB["quickCast"]) ~= "table" then CellDB["quickCast"] = {} end
-
         for c, ct in pairs(CellDB["quickCast"]) do
             for s, st in pairs(ct) do
                 if not st["enabled"] and st["outerBuff"] == 0 and st["innerBuff"] == 0 then
@@ -421,12 +412,11 @@ function eventFrame:ADDON_LOADED(arg1)
         if type(CellDB["appearance"]) ~= "table" then
             CellDB["appearance"] = F.Copy(Cell.defaults.appearance)
         end
-
         if type(CellDB["appearance"]["maxHealthLoss"]) ~= "table" then
             CellDB["appearance"]["maxHealthLoss"] = F.Copy(Cell.defaults.appearance["maxHealthLoss"])
         end
 
-        if CellDB["appearance"]["accentColor"] then 
+        if CellDB["appearance"]["accentColor"] then
             if CellDB["appearance"]["accentColor"][1] == "custom" then
                 Cell.OverrideAccentColor(CellDB["appearance"]["accentColor"][2])
             end
@@ -436,7 +426,6 @@ function eventFrame:ADDON_LOADED(arg1)
 
         if type(CellDB["clickCastings"][Cell.vars.playerClass]) ~= "table" then
             CellDB["clickCastings"][Cell.vars.playerClass] = {
-
                 ["useCommon"] = false,
                 ["smartResurrection"] = "disabled",
                 ["alwaysTargeting"] = {
@@ -460,7 +449,6 @@ function eventFrame:ADDON_LOADED(arg1)
                 tinsert(specs, -Cell.vars.playerClassID)
             else
                 local specID
-
                 for i = 1, GetNumSpecializationsForClassID(Cell.vars.playerClassID) do
                     specID = GetSpecializationInfoForClassID(Cell.vars.playerClassID, i)
                     tinsert(specs, specID)
@@ -475,7 +463,6 @@ function eventFrame:ADDON_LOADED(arg1)
                     {"type1", "target"},
                     {"type2", "togglemenu"},
                 }
-
                 for _, t in pairs(F.GetResurrectionClickCastings(Cell.vars.playerClass)) do
                     tinsert(CellDB["clickCastings"][Cell.vars.playerClass][specID], t)
                 end
@@ -611,12 +598,9 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
         end
 
         for i = 1, GetNumGroupMembers() do
-
             local _, _, _, _, _, class, _, _, _, _, _, role = GetRaidRosterInfo(i)
             if not role or role == "NONE" then role = "DAMAGER" end
-
             Cell.vars.raidSetup[role]["ALL"] = Cell.vars.raidSetup[role]["ALL"] + 1
-
             if class then
                 if not Cell.vars.raidSetup[role][class] then
                     Cell.vars.raidSetup[role][class] = 1
@@ -634,11 +618,11 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
 
         Cell.unitButtons.party.units["player"] = nil
         Cell.unitButtons.party.units["pet"] = nil
-        Cell.unitButtons.party.units["target"] = nil 
+        Cell.unitButtons.party.units["target"] = nil
         for i = 1, 4 do
             Cell.unitButtons.party.units["party"..i] = nil
             Cell.unitButtons.party.units["partypet"..i] = nil
-            Cell.unitButtons.party.units["party"..i.."target"] = nil 
+            Cell.unitButtons.party.units["party"..i.."target"] = nil
         end
 
     elseif IsInGroup() then
@@ -656,7 +640,7 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
         for i = GetNumGroupMembers(), 4 do
             Cell.unitButtons.party.units["party"..i] = nil
             Cell.unitButtons.party.units["partypet"..i] = nil
-            Cell.unitButtons.party.units["party"..i.."target"] = nil 
+            Cell.unitButtons.party.units["party"..i.."target"] = nil
         end
 
     else
@@ -673,11 +657,11 @@ function eventFrame:GROUP_ROSTER_UPDATE(skipFallbackUpdate)
 
         Cell.unitButtons.party.units["player"] = nil
         Cell.unitButtons.party.units["pet"] = nil
-        Cell.unitButtons.party.units["target"] = nil 
+        Cell.unitButtons.party.units["target"] = nil
         for i = 1, 4 do
             Cell.unitButtons.party.units["party"..i] = nil
             Cell.unitButtons.party.units["partypet"..i] = nil
-            Cell.unitButtons.party.units["party"..i.."target"] = nil 
+            Cell.unitButtons.party.units["party"..i.."target"] = nil
         end
     end
 
@@ -712,7 +696,6 @@ local function UpdateFallbackGroupType()
 end
 
 function eventFrame:PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi)
-
     F.Log("group", "|cffbbbbbb=== PLAYER_ENTERING_WORLD ===")
     Cell.vars.inMythic = false
 
@@ -827,34 +810,23 @@ function eventFrame:PLAYER_LOGIN()
     UpdateSpecVars()
 
     eventFrame:GROUP_ROSTER_UPDATE(true)
-
     Cell.Fire("UpdateClickCastings")
-
     Cell.Fire("UpdateAppearance")
     Cell.UpdateOptionsFont(CellDB["appearance"]["optionsFontSizeOffset"], CellDB["appearance"]["useGameFont"])
     Cell.UpdateAboutFont(CellDB["appearance"]["optionsFontSizeOffset"])
-
     Cell.Fire("UpdateTools")
-
     Cell.Fire("UpdateQuickCast")
-
     Cell.Fire("UpdateRaidDebuffs")
-
     if CellDB["general"]["hideBlizzardParty"] then F.HideBlizzardParty() end
     if CellDB["general"]["hideBlizzardRaid"] then F.HideBlizzardRaid() end
     if CellDB["general"]["hideBlizzardRaidManager"] then F.HideBlizzardRaidManager() end
-
     Cell.Fire("UpdateMenu")
-
     Cell.Fire("UpdateCLEU")
-
     I.UpdateDefensives(CellDB["defensives"])
     I.UpdateExternals(CellDB["externals"])
     I.UpdateOffensives(CellDB["offensives"])
     I.UpdateCrowdControls(CellDB["crowdControls"])
-
     Cell.Fire("UpdatePixelPerfect")
-
     F.UpdateFramePriority()
 end
 
@@ -887,7 +859,6 @@ end)
 
 local prevSpec
 function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
-
     if InCombatLockdown() then
         checkSpecFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
@@ -911,7 +882,6 @@ function eventFrame:ACTIVE_TALENT_GROUP_CHANGED()
         UpdateSpecVars()
 
         if not Cell.vars.playerSpecID or Cell.vars.playerSpecID == 0 then
-
             prevSpec = nil
             checkSpecFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
             F.Log("group", "|cffffbb77SpecChanged:|r FAILED")
@@ -953,7 +923,6 @@ SLASH_CELL1 = "/cell"
 function SlashCmdList.CELL(msg, editbox)
     local command, rest = msg:match("^(%S*)%s*(.-)$")
     command = strlower(command or "")
-
     local rawRest = rest or ""
     rest = strlower(rest or "")
 
@@ -989,7 +958,6 @@ function SlashCmdList.CELL(msg, editbox)
             P.ClearPoints(Cell.frames.buffTrackerFrame)
             Cell.frames.buffTrackerFrame:SetPoint("BOTTOMLEFT", CellParent, "CENTER")
             CellDB["tools"]["buffTracker"][4] = {}
-
             CellDB["tools"]["clickCastingHints"]["position"] = {}
             CellDB["tools"]["clickCastingHints"]["legacyAnchor"] = nil
             CellDB["tools"]["clickCastingHints"]["snap"] = true
@@ -1004,7 +972,6 @@ function SlashCmdList.CELL(msg, editbox)
             Cell.frames.raidMarksFrame:SetPoint("BOTTOMRIGHT", CellParent, "CENTER")
             Cell.frames.buffTrackerFrame:ClearAllPoints()
             Cell.frames.buffTrackerFrame:SetPoint("BOTTOMLEFT", CellParent, "CENTER")
-
             Cell.frames.clickCastingHintsFrame:ClearAllPoints()
             Cell.frames.clickCastingHintsFrame:SetPoint("TOPLEFT", CellParent, "CENTER")
             CellDB = nil
@@ -1047,7 +1014,6 @@ function SlashCmdList.CELL(msg, editbox)
         end
 
     else
-
         F.Print(L["Available slash commands"]..":\n"..
             "|cFFFFB5C5/cell|r, |cFFFFB5C5/cell options|r, |cFFFFB5C5/cell opt|r: "..L["show Cell options frame"]..".\n"..
             "|cFFFFB5C5/cell cmd|r, |cFFFFB5C5/cell command|r: "..L["show this command list"]..".\n"..

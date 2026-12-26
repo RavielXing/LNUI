@@ -256,7 +256,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
       elseif current.results and (current.source and (current.source ~= addonTable.CategoryViews.Constants.RecentItemsCategory)
           and not old.emptySlots and (old.oldLength or #old.results) < #current.results) then
         for _, item in ipairs(current.results) do
-
           if not old.keysGUID or (not old.keysGUID[item.keyGUID] and (not old.keysNoGUID[item.keyNoGUID] or old.keysNoGUID[item.keyNoGUID] <= 0)) then
             anyNew = true
             break
@@ -281,11 +280,9 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
                 break
               end
               local currentInfo = current.results[index2]
-
               if info.bagID and info.slotID and (
                   not currentInfo or
                   (
-
                     (currentInfo.keyGUID ~= info.keyGUID and currentInfo.keyGUID ~= info.oldKeyGUID and
                       (
                         (currentInfo.keyNoGUID ~= info.keyNoGUID and currentInfo.keyNoGUID ~= info.oldKeyNoGUID) or
@@ -308,7 +305,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
     for _, current in ipairs(composed.details) do
       if current.results then
         current.keysGUID = {}
-
         current.keysNoGUID = {}
         for _, item in ipairs(current.results) do
           if item.bagID and item.slotID and (item.keyGUID or item.oldKeyGUID) and (item.keyNoGUID or item.oldKeyNoGUID) then
@@ -353,7 +349,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
         layout:DeallocateUnusedButtons(existing.results)
       else
         table.insert(unusedLayouts, layout)
-
         layout:DeallocateUnusedButtons({})
         layout:Hide()
       end
@@ -392,7 +387,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Display(bagWidth, bagIndexes, b
       divider.type = details.type
       divider.section = details.section
     elseif details.type == "section" then
-
       local itemCount = 0
       local any = false
       local level = #details.section + 1
@@ -618,7 +612,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
         for index, bagID in ipairs(bagIndexes) do
           if allBags[index] then
             local result = Prearrange(container.isLive, bagID, allBags[index], bagTypes[index], container.isGrouping)
-
             local everythingIndex = #everything + 1
             for _, item in ipairs(result.everything) do
               everything[everythingIndex] = item
@@ -629,7 +622,6 @@ function addonTable.CategoryViews.BagLayoutMixin:Layout(allBags, bagWidth, bagTy
                 emptySlotsByType[bagTypes[index]] = {}
                 table.insert(emptySlotsOrder, bagTypes[index])
               end
-
               local emptySlotsTyped = emptySlotsByType[bagTypes[index]]
               local emptySlotIndex = #emptySlotsTyped + 1
               for _, item in ipairs(result.emptySlots) do

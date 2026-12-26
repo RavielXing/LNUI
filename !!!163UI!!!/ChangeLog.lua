@@ -46,7 +46,39 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月20日更新内容][639版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月27日更新内容][642版]：|r
+1.新年彩蛋
+2.家宅装饰清单(HousingCodex)升级到4.1.1
+3.装备装等观察(ItemInfoOverlay)升级到3.0.1-2
+4.大米战利品查询(KeystoneLoot)升级到2.19.4
+5.技能冷却计时(MinimalistCooldownEdge)升级到4.8.0
+6.全职业天赋汇总(MurlokExport) 升级到20261225.043349
+7.稀有精英探测(RareScanner)升级到12.1.7.5
+8.传送菜单(TeleportMenu)升级到13.1-7
+9.老农插件中心(!!!163UI!!!)升级到20261224
+10.拍卖小助手(Auctionator)升级到361
+11.Cell团队框架(Cell)升级到341_MiliUI
+12.客人订单助手(DFCN_PatronOffers)升级到2.02
+13.集合石(MeetingStoneFoehn)升级到2.5.0
+14.姓名板助手(Platynator)升级到558
+15.冷却管理器(Coolinator)升级到202
+
+|cff19CCF9[2026年12月24日更新内容][640、641版]：|r
+1.背包增强插件(Baganator)升级到877
+2.Cell团队框架(Cell)升级到340_MiliUI
+3.冷却管理器(Coolinator)升级到201
+4.一键驱散(Decursive)升级到2.9.0-RC6
+5.客人订单助手(DFCN_PatronOffers)升级到2.01
+6.家宅装饰清单(HousingCodex)升级到4.0.0
+7.装备装等观察(ItemInfoOverlay)升级到3.0.0-beta.5
+8.团长工具(MRT)升级到5355
+9.全职业天赋汇总(MurlokExport) 升级到20261223.044316
+10.距离提示(RangeDisplay)升级到6.3.8
+11.稀有精英探测(RareScanner)升级到12.1.7.4
+12.战斗计时(163UI_CombatTimer)升级到20261222
+13.老农工具箱(LNui)升级到20261222
+
+|cff19CCF9[2026年12月20日更新内容][639版]：|r
 1.背包增强插件(Baganator)升级到876
 2.Cell团队框架(Cell)升级到337_MiliUI
 3.家宅装饰清单(HousingCodex)升级到3.9.1

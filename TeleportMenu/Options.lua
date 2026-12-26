@@ -1,28 +1,24 @@
 local ADDON_NAME, tpm = ...
+
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 
 function tpm:GetSettingsDB()
 	TeleportMenuDB = TeleportMenuDB or {}
 	TeleportMenuCharDB = TeleportMenuCharDB or {}
-
 	if TeleportMenuCharDB.useCharacterSettings and TeleportMenuCharDB.settings then
 		return TeleportMenuCharDB.settings
 	end
-
 	return TeleportMenuDB
 end
 
 local options = setmetatable({}, {
 	__index = function(_, key)
 		local value = tpm:GetSettingsDB()[key]
-
 		if value == nil then
 			return tpm.SettingsBase[key]
 		end
-
 		return value
 	end,
-
 	__newindex = function(_, key, value)
 		tpm:GetSettingsDB()[key] = value
 	end,
@@ -38,11 +34,9 @@ end
 
 function tpm:SetUsingCharacterSettings(enabled)
 	TeleportMenuCharDB = TeleportMenuCharDB or {}
-
 	if enabled and not TeleportMenuCharDB.settings then
 		TeleportMenuCharDB.settings = CopyTable(TeleportMenuDB or {})
 	end
-
 	TeleportMenuCharDB.useCharacterSettings = enabled
 end
 
@@ -58,8 +52,10 @@ root.logo:SetPoint("TOPRIGHT", root, "TOPRIGHT", -8, -14)
 root.logo:SetTexture("Interface\\Icons\\inv_hearthstonepet")
 root.logo:SetSize(30, 30)
 root.logo:Show()
+
 local ROW_HEIGHT = 34
 local CONTROL_OFFSET = 220
+
 StaticPopupDialogs["TELEPORTMENU_RESET_PAGE"] = {
 	text = L["Reset Page Confirm"],
 	button1 = YES,
@@ -67,7 +63,6 @@ StaticPopupDialogs["TELEPORTMENU_RESET_PAGE"] = {
 	OnAccept = function(_, onReset)
 		onReset()
 	end,
-
 	timeout = 0,
 	whileDead = true,
 	hideOnEscape = true,
@@ -77,11 +72,9 @@ StaticPopupDialogs["TELEPORTMENU_RESET_PAGE"] = {
 local function ShowTooltip(owner, title, text)
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	GameTooltip:SetText(title, 1, 1, 1)
-
 	if text then
 		GameTooltip:AddLine(text, nil, nil, nil, true)
 	end
-
 	GameTooltip:Show()
 end
 
@@ -97,11 +90,11 @@ local function CreateCanvasPage(name, title)
 	frame.divider = frame:CreateTexture(nil, "ARTWORK")
 	frame.divider:SetAtlas("Options_HorizontalDivider", true)
 	frame.divider:SetPoint("TOP", 0, -50)
+
 	frame.rowCount = 0
 	frame.refreshers = {}
 
 	function frame:Refresh()
-
 		for _, refresh in ipairs(self.refreshers) do
 			refresh()
 		end
@@ -136,13 +129,13 @@ local function CreateCanvasPage(name, title)
 		row:SetScript("OnEnter", function(s)
 			ShowTooltip(s, text, tooltip)
 		end)
-
 		row:SetScript("OnLeave", HideTooltip)
+
 		row.label = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		row.label:SetPoint("LEFT", 8, 0)
 		row.label:SetText(text)
-		self.rowCount = self.rowCount + 1
 
+		self.rowCount = self.rowCount + 1
 		return row
 	end
 
@@ -153,12 +146,11 @@ local function CreateCanvasPage(name, title)
 		checkbox:SetScript("OnClick", function(s)
 			setValue(s:GetChecked())
 		end)
-
 		checkbox:HookScript("OnEnter", function(s)
 			ShowTooltip(s, text, tooltip)
 		end)
-
 		checkbox:HookScript("OnLeave", HideTooltip)
+
 		self:AddRefresher(function()
 			checkbox:SetChecked(getValue() == true)
 		end)
@@ -178,18 +170,19 @@ local function CreateCanvasPage(name, title)
 		local slider = CreateFrame("Frame", nil, row, "MinimalSliderWithSteppersTemplate")
 		slider:SetPoint("LEFT", row.label, "LEFT", CONTROL_OFFSET, 0)
 		slider:SetWidth(280)
+
 		local steps = math.floor((maxValue - minValue) / step + 0.5)
 		local formatters = { [MinimalSliderWithSteppersMixin.Label.Right] = formatter }
 		local refreshing = false
-		slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
 
+		slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
 			if refreshing then
 				return
 			end
-
 			options[optionsKey] = value
 			tpm:ReloadFrames()
 		end, slider)
+
 		self:AddRefresher(function()
 			refreshing = true
 			slider:Init(options[optionsKey], minValue, maxValue, steps, formatters)
@@ -209,9 +202,7 @@ local hearthstoneFrame = CreateCanvasPage("TeleportMenuHearthstonePanel", L["HEA
 local hearthstoneOptions = Settings.RegisterCanvasLayoutSubcategory(rootCategory, hearthstoneFrame, L["HEARTHSTONE_SETTINGS"])
 local teleportFiltersFrame = CreateCanvasPage("TeleportFiltersFramePanel", L["Teleports:Items:Filters"])
 local teleportFilters = Settings.RegisterCanvasLayoutSubcategory(rootCategory, teleportFiltersFrame, L["Teleports:Items:Filters"])
-
 function tpm:GetOptionsCategory(category)
-
 	if not category or category == "root" then
 		return rootCategory:GetID()
 	elseif category == "filters" then
@@ -232,7 +223,6 @@ local function SetEnabledIndicator(frame)
 end
 
 local function InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
-
 	if not frame.ItemIcon then
 		SetItemIcon(frame)
 		SetEnabledIndicator(frame)
@@ -249,6 +239,7 @@ local function InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
 	frame:SetNormalFontObject(GameFontHighlight)
 	frame.fullName = elementData.name
 	frame:SetText(frame.fullName)
+
 	frame:GetFontString():SetTextColor(1, 1, 1, 1)
 	frame:GetFontString():SetPoint("LEFT", 42, 0)
 	frame:GetFontString():SetPoint("RIGHT", -20, 0)
@@ -257,46 +248,44 @@ local function InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
 		setEnabled(elementData.id, not isEnabled(elementData.id))
 		frame.UpdateVisual()
 	end)
-
 	frame:SetScript("OnEnter", function(s)
 		GameTooltip:SetOwner(s, "ANCHOR_CURSOR")
 		GameTooltip:SetItemByID(elementData.id)
 	end)
-
 	frame:SetScript("OnLeave", function()
 		GameTooltip:Hide()
 	end)
-
 	frame.UpdateVisual = function()
-
 		if isEnabled(elementData.id) then
 			frame.EnabledIndicator:SetAtlas("common-icon-checkmark-yellow")
 		else
 			frame.EnabledIndicator:SetAtlas("common-icon-redx")
 		end
 	end
-
 	frame:UpdateVisual()
 end
 
 local function CreateToggleList(parent, title, isEnabled, setEnabled)
 	local ScrollBoxContainer = CreateFrame("Frame", nil, parent)
+
 	local ScrollBoxTitle = ScrollBoxContainer:CreateFontString(nil, "ARTWORK", "GameFontHighlightMedium")
 	ScrollBoxTitle:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
 	ScrollBoxTitle:SetPoint("TOPLEFT", ScrollBoxContainer, 2, -8)
 	ScrollBoxTitle:SetText(title)
+
 	local ScrollBar = CreateFrame("EventFrame", nil, ScrollBoxContainer, "MinimalScrollBar")
 	ScrollBar:SetPoint("TOPRIGHT", ScrollBoxContainer, -10, -12)
 	ScrollBar:SetPoint("BOTTOMRIGHT", ScrollBoxContainer, -10, 5)
+
 	local ScrollBox = CreateFrame("Frame", nil, ScrollBoxContainer, "WowScrollBoxList")
 	ScrollBox:SetPoint("TOPLEFT", ScrollBoxTitle, "BOTTOMLEFT", -8, -10)
 	ScrollBox:SetPoint("BOTTOMRIGHT", ScrollBar, "BOTTOMRIGHT", -3, 0)
+
 	local view = CreateScrollBoxListLinearView()
 	view:SetElementExtent(20)
 	view:SetElementInitializer("Button", function(frame, elementData)
 		InitializeToggleRow(frame, elementData, isEnabled, setEnabled)
 	end)
-
 	ScrollUtil.InitScrollBoxListWithScrollBar(ScrollBox, ScrollBar, view)
 	ScrollUtil.AddManagedScrollBarVisibilityBehavior(ScrollBox, ScrollBar)
 
@@ -306,6 +295,7 @@ end
 function tpm:LoadOptions()
 	local db = tpm:GetOptions()
 	local ACTIVE_CONTRIBUTORS = { "Creator: Justw8", "Contributor(s): Mythi" }
+
 	do
 		local text = root:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		text:SetJustifyH("LEFT")
@@ -313,12 +303,14 @@ function tpm:LoadOptions()
 		text:SetWidth(640)
 		text:SetPoint("TOPLEFT", root.divider, "BOTTOMLEFT", 0, -20)
 		text:Show()
+
 		local contributors = root:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		contributors:SetJustifyH("LEFT")
 		contributors:SetText(L["ABOUT_CONTRIBUTORS"]:format(table.concat(ACTIVE_CONTRIBUTORS, "\n")))
 		contributors:SetWidth(640)
 		contributors:SetPoint("BOTTOMLEFT", root, 12, 20)
 	end
+
 	do
 		local keys = { "Enabled", "Teleports:Mage:Reverse", "General:AutoClose", "Teleports:Seasonal:Only" }
 		generalFrame:AddToggle(L["Character Settings"], L["Character Settings Tooltip"], function()
@@ -328,23 +320,20 @@ function tpm:LoadOptions()
 			generalFrame:Refresh()
 			tpm:RefreshAvailableTeleports()
 		end)
-
 		generalFrame:AddCheckbox("Enabled", L["Enabled"], L["Enable Tooltip"])
 		generalFrame:AddCheckbox("Teleports:Mage:Reverse", L["Reverse Mage Flyouts"], L["Reverse Mage Flyouts Tooltip"])
 		generalFrame:AddCheckbox("General:AutoClose", L["Auto Close"], L["Auto Close Tooltip"])
 		generalFrame:AddCheckbox("Teleports:Seasonal:Only", L["Seasonal Teleports"], L["Seasonal Teleports Toggle Tooltip"])
 		generalFrame:AddDefaultsButton(function()
-
 			for _, key in ipairs(keys) do
 				options[key] = nil
 			end
 		end)
-
 		generalFrame:Refresh()
 	end
+
 	do
 		local keys = { "Button:Text:Show", "Button:Text:Size", "Button:Size", "Flyout:Max_Per_Row", "Button:Texture:Zoom" }
-
 		local function Pixels(value)
 			return L["%s px"]:format(value)
 		end
@@ -355,34 +344,28 @@ function tpm:LoadOptions()
 		buttonFrame:AddSlider("Flyout:Max_Per_Row", L["Icons Per Flyout Row"], L["Icons Per Flyout Row Tooltip"], 1, 20, 1, function(value)
 			return L["%s icons"]:format(value)
 		end)
-
 		buttonFrame:AddSlider("Button:Texture:Zoom", L["Icon Texture Zoom"], L["Icon Texture Zoom Tooltip"], 0, 0.3, 0.01, function(value)
 			return ("%d%%"):format(value * 100)
 		end)
-
 		buttonFrame:AddDefaultsButton(function()
-
 			for _, key in ipairs(keys) do
 				options[key] = nil
 			end
 		end)
-
 		buttonFrame:Refresh()
 	end
+
 	do
 		local optionsKey = "Teleports:Hearthstone"
 
 		local function GetSortedHearthstones()
 			local hearthstones = {}
-
 			for id, hearthstoneInfo in pairs(tpm:GetAvailableHearthstoneToys()) do
 				table.insert(hearthstones, { id = id, name = hearthstoneInfo.name, icon = hearthstoneInfo.texture })
 			end
-
 			table.sort(hearthstones, function(a, b)
 				return a.name < b.name
 			end)
-
 			return hearthstones
 		end
 
@@ -393,15 +376,14 @@ function tpm:LoadOptions()
 		dropdown:HookScript("OnEnter", function(s)
 			ShowTooltip(s, L["Hearthstone Toy"], L["Hearthstone Toy Tooltip"])
 		end)
-
 		dropdown:HookScript("OnLeave", HideTooltip)
+
 		local poolContainer, poolScrollBox = CreateToggleList(hearthstoneFrame, L["Teleports:Hearthstone:Random:Pool"], function(id)
 			return tpm:IsHearthstoneInRandomPool(id)
 		end, function(id, value)
 			tpm:SetHearthstoneInRandomPool(id, value)
 			tpm:ReloadFrames()
 		end)
-
 		poolContainer:SetPoint("TOPLEFT", row, "BOTTOMLEFT", 0, -6)
 		poolContainer:SetPoint("BOTTOMRIGHT", hearthstoneFrame, "BOTTOMRIGHT", -4, 0)
 
@@ -430,7 +412,6 @@ function tpm:LoadOptions()
 			rootDescription:CreateRadio(L["None"], IsSelected, SetSelected, "none")
 			rootDescription:CreateRadio(L["Disabled"], IsSelected, SetSelected, "disabled")
 			rootDescription:CreateRadio(IconText(1669494, L["Random"]), IsSelected, SetSelected, "rng")
-
 			for _, hearthstone in ipairs(GetSortedHearthstones()) do
 				rootDescription:CreateRadio(IconText(hearthstone.icon, hearthstone.name), IsSelected, SetSelected, tostring(hearthstone.id))
 			end
@@ -439,15 +420,14 @@ function tpm:LoadOptions()
 		function tpm:RefreshHearthstoneOptions()
 			Refresh()
 		end
-
 		hearthstoneFrame:AddRefresher(Refresh)
 		hearthstoneFrame:AddDefaultsButton(function()
 			options[optionsKey] = nil
 			tpm:ResetRandomHearthstonePool()
 		end)
-
 		hearthstoneFrame:Refresh()
 	end
+
 	do
 		local loader = CreateFrame("Frame", nil, teleportFiltersFrame, "SpinnerTemplate")
 		loader:SetWidth(100)
@@ -456,27 +436,16 @@ function tpm:LoadOptions()
 		loader.text = loader:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge4")
 		loader.text:SetText(string.upper(L["Common:Loading"]))
 		loader.text:SetPoint("BOTTOM", loader, "TOP", 0, 10)
+
 		local container = CreateFrame("Frame", nil, teleportFiltersFrame)
 		container:SetPoint("TOPLEFT", teleportFiltersFrame.divider, "BOTTOMLEFT", 0, -4)
 		container:SetPoint("BOTTOMRIGHT", teleportFiltersFrame, nil, -4, 0)
 		container:Hide()
-		local sourcesLoaded = false
 
-		local function LoadFilterSourcesOnce()
-
-			if sourcesLoaded then
-				return
-			end
-
-			sourcesLoaded = true
-			loader:Show()
-			tpm:SourceItemTeleportScrollBoxes(function()
-				loader:Hide()
-				container:Show()
-			end)
-		end
-
-		teleportFiltersFrame:HookScript("OnShow", LoadFilterSourcesOnce)
+		tpm:SourceItemTeleportScrollBoxes(function()
+			loader:Hide()
+			container:Show()
+		end)
 
 		local function IsItemEnabled(id)
 			return db[id] == true
@@ -489,31 +458,31 @@ function tpm:LoadOptions()
 
 		local function CreateScrollBox(parent, items_key, title)
 			local ScrollBoxContainer, ScrollBox, view = CreateToggleList(parent, title, IsItemEnabled, SetItemEnabled)
+
 			ScrollBoxContainer:SetScript("OnShow", function()
 				ScrollBox:SetDataProvider(CreateDataProvider(tpm.player[items_key]))
 			end)
 
 			tpm.settings.scroll_box_views[items_key] = view
-			ScrollBox:SetDataProvider(CreateDataProvider(tpm.player[items_key]))
 
+			ScrollBox:SetDataProvider(CreateDataProvider(tpm.player[items_key]))
 			return ScrollBoxContainer
 		end
 
 		local HeldItemsScrollBoxContainer = CreateScrollBox(container, "items_in_possession", L["Teleports:Items:Filters:Held_Items"])
 		HeldItemsScrollBoxContainer:SetPoint("TOPLEFT", container)
 		HeldItemsScrollBoxContainer:SetPoint("BOTTOMRIGHT", container, "BOTTOM")
+
 		local ItemsToBeObtainedScrollBoxContainer = CreateScrollBox(container, "items_to_be_obtained", L["Teleports:Items:Filters:Items_To_Be_Obtained"])
 		ItemsToBeObtainedScrollBoxContainer:SetPoint("TOPLEFT", HeldItemsScrollBoxContainer, "TOPRIGHT")
 		ItemsToBeObtainedScrollBoxContainer:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT")
-		teleportFiltersFrame:AddRefresher(function()
 
+		teleportFiltersFrame:AddRefresher(function()
 			for items_key, view in pairs(tpm.settings.scroll_box_views) do
 				view:SetDataProvider(CreateDataProvider(tpm.player[items_key]), ScrollBoxConstants.RetainScrollPosition)
 			end
 		end)
-
 		teleportFiltersFrame:AddDefaultsButton(function()
-
 			for id in pairs(tpm.ItemTeleports) do
 				options[id] = nil
 			end

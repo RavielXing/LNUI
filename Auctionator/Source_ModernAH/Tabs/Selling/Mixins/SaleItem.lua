@@ -36,7 +36,6 @@ end
 AuctionatorSaleItemMixin = {}
 
 function AuctionatorSaleItemMixin:OnLoad()
-
   if Auctionator.Config.Get(Auctionator.Config.Options.SHOW_SELLING_BID_PRICE) then
     self.BidPrice:Show()
   end
@@ -57,14 +56,12 @@ function AuctionatorSaleItemMixin:OnShow()
   Auctionator.EventBus:RegisterSource(self, "AuctionatorSaleItemMixin")
 
   local function SetupBindings()
-
     if self:IsVisible() then
       SetOverrideBinding(self, false, Auctionator.Config.Get(Auctionator.Config.Options.SELLING_POST_SHORTCUT), "CLICK AuctionatorPostButton:LeftButton")
       SetOverrideBinding(self, false, Auctionator.Config.Get(Auctionator.Config.Options.SELLING_SKIP_SHORTCUT), "CLICK AuctionatorSkipPostingButton:LeftButton")
       SetOverrideBinding(self, false, Auctionator.Config.Get(Auctionator.Config.Options.SELLING_PREV_SHORTCUT), "CLICK AuctionatorPrevPostingButton:LeftButton")
     end
   end
-
   if InCombatLockdown() then
     EventUtil.ContinueAfterAllEvents(SetupBindings, "PLAYER_REGEN_ENABLED")
   else
@@ -74,12 +71,12 @@ function AuctionatorSaleItemMixin:OnShow()
   self.lastItemInfo = nil
   self.nextItem = nil
   self.prevItem = nil
+
   self:UpdateSkipButton()
   self:Reset()
 
   if Auctionator.Config.Get(Auctionator.Config.Options.SELLING_SHOULD_RESELECT_ITEM) then
     local key = Auctionator.Config.Get(Auctionator.Config.Options.SELLING_RESELECT_ITEM)
-
     if key ~= nil then
       Auctionator.EventBus:Fire(
         self, Auctionator.Selling.Events.BagItemRequest, key
@@ -100,11 +97,9 @@ function AuctionatorSaleItemMixin:OnHide()
     Auctionator.Selling.Events.RefreshSearch,
     Auctionator.Components.Events.EnterPressed,
   })
-
   if self.saleItemEventsRegistered then
     Auctionator.EventBus:Unregister(self, SALE_ITEM_EVENTS)
   end
-
   Auctionator.Config.Set(Auctionator.Config.Options.SELLING_RESELECT_ITEM, self.lastKey)
   Auctionator.EventBus:UnregisterSource(self)
   self:UnlockItem()
@@ -117,7 +112,6 @@ function AuctionatorSaleItemMixin:OnHide()
 end
 
 function AuctionatorSaleItemMixin:UpdateSkipButton()
-
   if Auctionator.Config.Get(Auctionator.Config.Options.SELLING_AUTO_SELECT_NEXT) then
     self.PostButton:SetSize(114, 22)
     self.SkipButton:Show()
@@ -128,33 +122,30 @@ function AuctionatorSaleItemMixin:UpdateSkipButton()
 end
 
 function AuctionatorSaleItemMixin:UnlockItem()
-
   if self.itemInfo ~= nil then
     if IsValidItem(self.itemInfo) then
       C_Item.UnlockItem(self.itemInfo.location)
     end
-
     self.itemInfo = nil
   end
 end
 
 function AuctionatorSaleItemMixin:LockItem()
-
   if IsValidItem(self.itemInfo) then
     C_Item.LockItem(self.itemInfo.location)
   end
 end
 
 function AuctionatorSaleItemMixin:OnUpdate()
-
   if self.itemInfo == nil then
     return
+
   elseif self.itemInfo.count == 0 then
     return
+
   elseif not C_Item.DoesItemExist(self.itemInfo.location) then
     self.itemInfo = nil
     self:Reset()
-
     return
   end
 
@@ -167,6 +158,7 @@ function AuctionatorSaleItemMixin:OnUpdate()
   end
 
   self.MaxButton:SetEnabled(self.Quantity:GetNumber() ~= self:GetPostLimit())
+
   self.DepositPrice:SetText(GetMoneyString(self:GetDeposit(), true))
   self:UpdatePostButtonState()
   self:UpdateSkipButtonState()
@@ -175,7 +167,6 @@ end
 function AuctionatorSaleItemMixin:GetPostLimit()
   return math.min(C_AuctionHouse.GetAvailablePostCount(self.itemInfo.location), self.itemInfo.count)
 end
-
 function AuctionatorSaleItemMixin:SetMax()
   self.Quantity:SetNumber(self:GetPostLimit())
 end
@@ -189,6 +180,7 @@ function AuctionatorSaleItemMixin:GetDeposit()
       self:GetDuration(),
       self.Quantity:GetNumber()
     ) or deposit
+
   else
     deposit = C_AuctionHouse.CalculateItemDeposit(
       self.itemInfo.location,
@@ -201,7 +193,6 @@ function AuctionatorSaleItemMixin:GetDeposit()
 end
 
 function AuctionatorSaleItemMixin:ReceiveEvent(event, ...)
-
   if event == Auctionator.Selling.Events.BagItemClicked then
     self:UnlockItem()
     local itemInfo = ...
@@ -214,21 +205,28 @@ function AuctionatorSaleItemMixin:ReceiveEvent(event, ...)
       self:LockItem()
       self:Update()
     end)
+
   elseif event == Auctionator.Selling.Events.ClearBagItem then
     self.nextItem = nil
     self.prevItem = nil
     self.lastKey = nil
     self:Reset()
+
   elseif event == Auctionator.AH.Events.ThrottleUpdate then
     self:UpdatePostButtonState()
+
   elseif event == Auctionator.Selling.Events.RequestPost then
     self:PostItem()
+
   elseif event == Auctionator.Selling.Events.ConfirmPost then
     self:PostItem(true)
+
   elseif event == Auctionator.Selling.Events.SkipItem then
     self:SkipItem()
+
   elseif event == Auctionator.Components.Events.EnterPressed then
     self:PostItem()
+
   elseif event == Auctionator.Selling.Events.PriceSelected and
          self.itemInfo ~= nil then
     local selectedPrices, shouldUndercut = ...
@@ -243,11 +241,12 @@ function AuctionatorSaleItemMixin:ReceiveEvent(event, ...)
     else
       self:UpdateSalesPrice(buyoutAmount)
     end
+
   elseif event == Auctionator.Selling.Events.RefreshSearch then
     self:RefreshButtonClicked()
+
   elseif event == Auctionator.AH.Events.CommoditySearchResultsReady then
     local itemID = ...
-
     if itemID ~= self.expectedItemKey.itemID then
       return
     end
@@ -255,6 +254,7 @@ function AuctionatorSaleItemMixin:ReceiveEvent(event, ...)
     self:ProcessCommodityResults(...)
     self.saleItemEventsRegistered = false
     Auctionator.EventBus:Unregister(self, SALE_ITEM_EVENTS)
+
   elseif event == Auctionator.AH.Events.ItemSearchResultsReady then
     local itemKey = ...
     if Auctionator.Utilities.ItemKeyString(itemKey) ~=
@@ -266,7 +266,6 @@ function AuctionatorSaleItemMixin:ReceiveEvent(event, ...)
     item:ContinueOnItemLoad(function()
       self:ProcessItemResults(itemKey)
     end)
-
     self.saleItemEventsRegistered = false
     Auctionator.EventBus:Unregister(self, SALE_ITEM_EVENTS)
   end
@@ -283,6 +282,7 @@ function AuctionatorSaleItemMixin:Update()
 
   self:UpdatePostButtonState()
   self:UpdateSkipButtonState()
+
 end
 
 function AuctionatorSaleItemMixin:UpdateVisuals()
@@ -298,6 +298,7 @@ function AuctionatorSaleItemMixin:UpdateVisuals()
       self.BidPrice:SetAlpha(1)
       self.Price.MoneyInput:SetNextEditBox(self.BidPrice.MoneyInput.GoldBox)
     end
+
   else
     self.TitleArea.Text:SetText("")
   end
@@ -305,13 +306,10 @@ end
 
 function AuctionatorSaleItemMixin:SetItemName()
   local reagentQualityInfo
-
   if Auctionator.Constants.IsRetail then
     reagentQualityInfo = C_TradeSkillUI.GetItemReagentQualityInfo(self.itemInfo.itemID)
   end
-
   local itemName = self.itemInfo.itemName
-
   if reagentQualityInfo then
     itemName = itemName .. " " .. CreateAtlasMarkup(reagentQualityInfo.iconChat, 17, 17)
   elseif self.itemInfo.itemLevel then
@@ -319,15 +317,17 @@ function AuctionatorSaleItemMixin:SetItemName()
   elseif self.itemInfo.itemLink:find("battlepet", nil, true) then
     itemName = AUCTIONATOR_L_ITEM_NAME_X_ITEM_LEVEL_X:format(itemName, Auctionator.Utilities.GetPetLevelFromLink(self.itemInfo.itemLink))
   end
-
   itemName = ITEM_QUALITY_COLORS[self.itemInfo.quality].color:WrapTextInColorCode(itemName)
   self.TitleArea.Text:SetText(itemName)
 end
 
 function AuctionatorSaleItemMixin:UpdateForNewItem()
   self:SetDuration()
+
   self.MaxButton:Disable()
+
   self:SetQuantity()
+
   Auctionator.Utilities.DBKeyFromLink(self.itemInfo.itemLink, function(dbKeys)
     local price = Auctionator.Database:GetFirstPrice(dbKeys)
 
@@ -347,12 +347,14 @@ function AuctionatorSaleItemMixin:UpdateForNoItem()
   self.Quantity:SetNumber(0)
   self.MaxButton:Disable()
   self:UpdateSalesPrice(0)
+
   self.DepositPrice:SetText(GetMoneyString(100, true))
   self.TotalPrice:SetText(GetMoneyString(100, true))
 end
 
 function AuctionatorSaleItemMixin:SetDuration()
   local duration = Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_DURATION)
+
   self.Duration:SetSelectedValue(duration)
 end
 
@@ -371,6 +373,7 @@ end
 function AuctionatorSaleItemMixin:DoSearch(itemInfo, ...)
   Auctionator.EventBus:Register(self, SALE_ITEM_EVENTS)
   self.saleItemEventsRegistered = true
+
   local sortingOrder
 
   if itemInfo.isCommodity then
@@ -380,7 +383,6 @@ function AuctionatorSaleItemMixin:DoSearch(itemInfo, ...)
   end
 
   local comparisonKey
-
   if IsEquipment(itemInfo) then
     self.expectedItemKey = {itemID = itemInfo.itemID, itemLevel = 0, itemSuffix = 0, battlePetSpeciesID = 0}
     comparisonKey = {itemID = itemInfo.itemID, itemLevel = itemInfo.itemLevel, itemSuffix = 0, battlePetSpeciesID = 0}
@@ -393,33 +395,28 @@ function AuctionatorSaleItemMixin:DoSearch(itemInfo, ...)
     else
       self.expectedItemKey = C_AuctionHouse.MakeItemKey(itemInfo.itemID)
     end
-
     comparisonKey = self.expectedItemKey
     Auctionator.AH.SendSearchQueryByItemKey(self.expectedItemKey, {sortingOrder}, true)
   end
-
   local originalKey = IsValidItem(itemInfo) and C_AuctionHouse.GetItemKeyFromItem(itemInfo.location) or comparisonKey
-
   if originalKey.itemLevel == 0 then
     originalKey = comparisonKey
   end
-
   Auctionator.EventBus:Fire(self, Auctionator.Selling.Events.SellSearchStart, self.expectedItemKey, itemInfo.itemLink, originalKey)
 end
 
 function AuctionatorSaleItemMixin:Reset()
   self:UnlockItem()
+
   self:Update()
 end
 
 function AuctionatorSaleItemMixin:UpdateSalesPrice(salesPrice, bidPrice, preserveBidPrice)
-
   if salesPrice == 0 then
     self.Price:SetAmount(0)
   else
     self.Price:SetAmount(NormalizePrice(salesPrice))
   end
-
   if bidPrice == nil then
     if not preserveBidPrice or self.BidPrice:GetAmount() >= self.Price:GetAmount() then
       self.BidPrice:Clear()
@@ -431,11 +428,11 @@ end
 
 function AuctionatorSaleItemMixin:SetEquipmentMultiplier(itemLink)
   self:UpdateSalesPrice(0)
+
   local item = Item:CreateFromItemLink(itemLink)
   item:ContinueOnItemLoad(function()
     local multiplier = Auctionator.Config.Get(Auctionator.Config.Options.GEAR_PRICE_MULTIPLIER)
     local vendorPrice = select(Auctionator.Constants.ITEM_INFO.SELL_PRICE, C_Item.GetItemInfo(itemLink))
-
     if multiplier ~= 0 and vendorPrice ~= 0 then
       self:UpdateSalesPrice(
         vendorPrice * multiplier + self:GetDeposit()
@@ -448,7 +445,6 @@ function AuctionatorSaleItemMixin:OnEvent(eventName, ...)
 end
 
 function AuctionatorSaleItemMixin:GetCommodityResult(itemID)
-
   if C_AuctionHouse.GetCommoditySearchResultsQuantity(itemID) > 0 then
     return C_AuctionHouse.GetCommoditySearchResultInfo(itemID, 1)
   else
@@ -459,9 +455,9 @@ end
 function AuctionatorSaleItemMixin:GetCommodityThreshold(itemID)
   local amount = 0
   local target = math.min(5000, math.floor(C_AuctionHouse.GetCommoditySearchResultsQuantity(itemID) * 0.2))
-
   for index = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
     local result = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, index)
+
     amount = amount + result.quantity
 
     if amount >= target then
@@ -474,15 +470,15 @@ end
 
 function AuctionatorSaleItemMixin:ProcessCommodityResults(itemID, ...)
   Auctionator.Debug.Message("AuctionatorSaleItemMixin:ProcessCommodityResults()")
-  local dbKeys = Auctionator.Utilities.DBKeyFromBrowseResult({ itemKey = C_AuctionHouse.MakeItemKey(itemID) })
-  local result = self:GetCommodityResult(itemID)
 
+  local dbKeys = Auctionator.Utilities.DBKeyFromBrowseResult({ itemKey = C_AuctionHouse.MakeItemKey(itemID) })
+
+  local result = self:GetCommodityResult(itemID)
   if result ~= nil then
     for _, key in ipairs(dbKeys) do
       Auctionator.Database:SetPrice(key, result.unitPrice)
     end
   end
-
   if self.itemInfo ~= nil then
     self.itemInfo.existingValue = result and result.unitPrice
   end
@@ -503,7 +499,6 @@ function AuctionatorSaleItemMixin:ProcessCommodityResults(itemID, ...)
 
   if postingPrice == nil then
     Auctionator.Debug.Message("No prices have been recorded for this item.")
-
     return
   end
 
@@ -513,15 +508,12 @@ end
 function AuctionatorSaleItemMixin:GetItemResult(itemKey)
   local itemInfo = self.itemInfo or self.lastItemInfo
   local compareKey = IsValidItem(itemInfo) and C_AuctionHouse.GetItemKeyFromItem(itemInfo.location) or itemKey
-
   for i = 1, C_AuctionHouse.GetNumItemSearchResults(itemKey) do
     local resultInfo = C_AuctionHouse.GetItemSearchResultInfo(itemKey, i)
-
     if Auctionator.Selling.DoesItemMatchFromKey(compareKey, itemInfo.itemLink, resultInfo.itemKey, resultInfo.itemLink) then
       return resultInfo
     end
   end
-
   return nil
 end
 
@@ -531,7 +523,6 @@ function AuctionatorSaleItemMixin:ProcessItemResults(itemKey)
   if C_AuctionHouse.GetNumItemSearchResults(itemKey) > 0 then
     local result = C_AuctionHouse.GetItemSearchResultInfo(itemKey, 1)
     Auctionator.Utilities.DBKeyFromItemKey(result.itemKey, function(dbKeys)
-
       for _, key in ipairs(dbKeys) do
         Auctionator.Database:SetPrice(key, result.buyoutAmount or result.bidAmount)
       end
@@ -545,6 +536,7 @@ function AuctionatorSaleItemMixin:ProcessItemResults(itemKey)
   end
 
   self.priceThreshold = nil
+
   local postingPrice = nil
 
   if result == nil then
@@ -559,7 +551,6 @@ function AuctionatorSaleItemMixin:ProcessItemResults(itemKey)
 
   if postingPrice == nil then
     Auctionator.Debug.Message("Lowest price not found.")
-
     return
   end
 
@@ -570,13 +561,18 @@ function AuctionatorSaleItemMixin:GetPostButtonState()
   return
     self.itemInfo ~= nil and
     self.itemInfo.count > 0 and
+
     C_Item.DoesItemExist(self.itemInfo.location) and
+
     GetMoney() >= self:GetDeposit() and
+
     self.Quantity:GetNumber() > 0 and
     self.Quantity:GetNumber() <= self:GetPostLimit() and
+
     (
       (
         self.Price:GetAmount() > 0 and
+
         self.BidPrice:GetAmount() < self.Price:GetAmount()
       ) or (
         Auctionator.Config.Get(Auctionator.Config.Options.SHOW_SELLING_BID_PRICE) and
@@ -585,12 +581,12 @@ function AuctionatorSaleItemMixin:GetPostButtonState()
         self.BidPrice:GetAmount() > 0
       )
     ) and
+
     Auctionator.AH.IsNotThrottled()
 end
 
 function AuctionatorSaleItemMixin:GetConfirmationMessage()
   local effectiveUnitPrice = self.Price:GetAmount()
-
   if Auctionator.Config.Get(Auctionator.Config.Options.SHOW_SELLING_BID_PRICE) and effectiveUnitPrice == 0 then
     effectiveUnitPrice = self.BidPrice:GetAmount()
   end
@@ -615,7 +611,6 @@ function AuctionatorSaleItemMixin:RequiresConfirmationState()
 end
 
 function AuctionatorSaleItemMixin:UpdatePostButtonState()
-
   if self:GetPostButtonState() then
     self.PostButton:Enable()
   else
@@ -639,10 +634,8 @@ function AuctionatorSaleItemMixin:GetDuration()
 end
 
 function AuctionatorSaleItemMixin:PostItem(confirmed)
-
   if not self:GetPostButtonState() then
     Auctionator.Debug.Message("Trying to post when we can't. Returning")
-
     return
   elseif not confirmed and self:RequiresConfirmationState() then
     if self.SkipButton:IsEnabled() then
@@ -656,7 +649,6 @@ function AuctionatorSaleItemMixin:PostItem(confirmed)
         Auctionator.EventBus:Fire(self, Auctionator.Selling.Events.ConfirmPost)
       end)
     end
-
     return
   end
 
@@ -665,24 +657,22 @@ function AuctionatorSaleItemMixin:PostItem(confirmed)
   local startingBid = self.BidPrice:GetAmount()
   local buyout = self.Price:GetAmount()
   local bidAmountReported = nil
+
   self.MultisellProgress:SetDetails(self.itemInfo.iconTexture, quantity)
 
   if not self.itemInfo.isCommodity then
     local params = nil
-
     if startingBid ~= 0 then
       bidAmountReported = startingBid
       params = {self.itemInfo.location, duration, quantity, startingBid, buyout ~= 0 and buyout or nil}
     else
       params = {self.itemInfo.location, duration, quantity, nil, buyout}
     end
-
     if C_AuctionHouse.PostItem(unpack(params)) then
       AuctionHouseFrame.ItemSellFrame:CachePendingPost(unpack(params))
     end
   else
     local params = {self.itemInfo.location, duration, quantity, buyout}
-
     if C_AuctionHouse.PostCommodity(unpack(params)) then
       AuctionHouseFrame.CommoditiesSellFrame:CachePendingPost(unpack(params))
     end
@@ -705,18 +695,14 @@ function AuctionatorSaleItemMixin:PostItem(confirmed)
   )
 
   local priceToSave = postedInfo.buyoutAmount
-
   if postedInfo.buyoutAmount == 0 then
     priceToSave = postedInfo.bidAmount
   end
-
   if self.itemInfo.existingValue == nil or self.itemInfo.existingValue > priceToSave then
     Auctionator.Utilities.DBKeyFromLink(self.itemInfo.itemLink, function(dbKeys)
-
       for _, key in ipairs(dbKeys) do
         Auctionator.Database:SetPrice(key, priceToSave)
       end
-
       Auctionator.EventBus:Fire(self, Auctionator.Selling.Events.RefreshHistory)
     end)
   else
@@ -729,19 +715,20 @@ function AuctionatorSaleItemMixin:PostItem(confirmed)
 
   self.lastItemInfo = self.itemInfo
   self:Reset()
+
   if (Auctionator.Config.Get(Auctionator.Config.Options.SELLING_AUTO_SELECT_NEXT) and
       self.nextItem
      ) then
     Auctionator.EventBus:Fire(
       self, Auctionator.Selling.Events.BagItemRequest, self.nextItem
     )
+
   else
     self:DoSearch(self.lastItemInfo)
   end
 end
 
 function AuctionatorSaleItemMixin:SkipItem()
-
   if self.SkipButton:IsEnabled() then
     Auctionator.EventBus:Fire(
       self, Auctionator.Selling.Events.BagItemRequest, self.nextItem
@@ -750,7 +737,6 @@ function AuctionatorSaleItemMixin:SkipItem()
 end
 
 function AuctionatorSaleItemMixin:PrevItem()
-
   if self.PrevButton:IsEnabled() then
     Auctionator.EventBus:Fire(
       self, Auctionator.Selling.Events.BagItemRequest, self.prevItem
@@ -759,7 +745,6 @@ function AuctionatorSaleItemMixin:PrevItem()
 end
 
 function AuctionatorSaleItemMixin:RefreshButtonClicked()
-
   if self.itemInfo ~= nil then
     self:DoSearch(self.itemInfo)
   elseif self.lastItemInfo ~= nil then

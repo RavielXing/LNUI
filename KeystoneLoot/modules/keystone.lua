@@ -1,5 +1,7 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.Keystone = {}
+
 local Keystone = KeystoneLoot.Keystone;
 local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
@@ -11,7 +13,6 @@ local function GetSpecPoolSize(lootTable, specId, classId)
 
     for _, itemId in ipairs(lootTable) do
         local item = Query:GetItemInfo(itemId);
-
         if (item and item.classes[classId]) then
             for _, s in ipairs(item.classes[classId]) do
                 if (s == specId) then
@@ -34,13 +35,11 @@ local function GetBestSpecForItems(items, classId, lootTable, lootSpecId, favoSp
         if (itemInfo and itemInfo.classes[classId]) then
             if (eligibleSpecs == nil) then
                 eligibleSpecs = {};
-
                 for _, specId in ipairs(itemInfo.classes[classId]) do
                     eligibleSpecs[specId] = true;
                 end
             else
                 local specSet = {};
-
                 for _, specId in ipairs(itemInfo.classes[classId]) do
                     specSet[specId] = true;
                 end
@@ -84,7 +83,6 @@ end
 
 function Keystone:GetCurrentChallengeMapId()
     local _, instanceType, difficultyId, _, _, _, _, instanceId = GetInstanceInfo();
-
     if (instanceType ~= "party") then
         return nil;
     end
@@ -109,8 +107,8 @@ end
 function Keystone:GetPartyLootReminderItemList(challengeModeId, partyItems)
     local classId = Character:GetCurrentClassId();
     local lootSpecId = Character:GetLootSpecId();
-    local lootTable;
 
+    local lootTable;
     for _, dungeon in ipairs(Query:GetDungeons()) do
         if (dungeon.challengeModeId == challengeModeId) then
             lootTable = dungeon.lootTable;
@@ -123,7 +121,6 @@ function Keystone:GetPartyLootReminderItemList(challengeModeId, partyItems)
     end
 
     local wanted = {};
-
     for itemId, players in pairs(partyItems) do
         local item = Query:GetItemInfo(itemId);
         local dropSpecs = item and item.classes[classId];
@@ -139,7 +136,6 @@ function Keystone:GetPartyLootReminderItemList(challengeModeId, partyItems)
     end
 
     local coverage = {};
-
     for i = 1, GetNumSpecializations() do
         local specId = GetSpecializationInfo(i);
         coverage[specId] = 0;
@@ -171,13 +167,11 @@ function Keystone:GetPartyLootReminderItemList(challengeModeId, partyItems)
     end
 
     local itemList = {};
-
     for specId, count in pairs(coverage) do
         local poolSize = GetSpecPoolSize(lootTable, specId, classId);
 
         if (specId ~= lootSpecId and count == bestCoverage and poolSize == bestPoolSize) then
             local items = {};
-
             for _, entry in ipairs(wanted) do
                 if (tContains(entry.dropSpecs, specId) and not tContains(entry.dropSpecs, lootSpecId)) then
                     table.insert(items, entry);
@@ -206,18 +200,16 @@ function Keystone:GetLootReminderItemList(challengeModeId)
     local sourceFavorites = favorites[characterKey][challengeModeId];
     local classId = Character:GetCurrentClassId();
     local numSpecs = GetNumSpecializations();
-    local specHasFavorite = {};
 
+    local specHasFavorite = {};
     for i = 1, numSpecs do
         local specId = GetSpecializationInfo(i);
-
         if (sourceFavorites[specId] and next(sourceFavorites[specId])) then
             specHasFavorite[specId] = true;
         end
     end
 
     local favoriteItems = {};
-
     for specId in pairs(specHasFavorite) do
         for itemId in pairs(sourceFavorites[specId]) do
             if (not favoriteItems[itemId]) then
@@ -228,13 +220,10 @@ function Keystone:GetLootReminderItemList(challengeModeId)
 
     local rawItemList = {};
     local allSpecItems = {};
-
     for itemId, icon in pairs(favoriteItems) do
         local item = Query:GetItemInfo(itemId);
-
         if (item) then
             local dropSpecs = item.classes[classId];
-
             if (not dropSpecs) then
             elseif (#dropSpecs == numSpecs) then
                 allSpecItems[itemId] = { itemId = itemId, icon = icon };
@@ -250,43 +239,36 @@ function Keystone:GetLootReminderItemList(challengeModeId)
     end
 
     local lootSpecId = Character:GetLootSpecId()
-    local toRemove = {};
 
+    local toRemove = {};
     for specIdA, itemsA in pairs(rawItemList) do
         if (specIdA ~= lootSpecId) then
             for specIdB, itemsB in pairs(rawItemList) do
                 if (specIdA ~= specIdB and not toRemove[specIdA]) then
                     local aIsSubsetOfB = true;
-
                     for _, itemA in ipairs(itemsA) do
                         local found = false;
-
                         for _, itemB in ipairs(itemsB) do
                             if (itemA.itemId == itemB.itemId) then
                                 found = true;
                                 break;
                             end
                         end
-
                         if (not found) then
                             aIsSubsetOfB = false;
                             break;
                         end
                     end
-
                     if (aIsSubsetOfB) then
                         local bIsSubsetOfA = true;
-
                         for _, itemB in ipairs(itemsB) do
                             local found = false;
-
                             for _, itemA in ipairs(itemsA) do
                                 if (itemB.itemId == itemA.itemId) then
                                     found = true;
                                     break;
                                 end
                             end
-
                             if (not found) then
                                 bIsSubsetOfA = false;
                                 break;
@@ -308,7 +290,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
     end
 
     local dungeonLootTable = nil;
-
     for _, dungeon in ipairs(Query:GetDungeons()) do
         if (dungeon.challengeModeId == challengeModeId) then
             dungeonLootTable = dungeon.lootTable;
@@ -330,7 +311,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
 
             if (specId ~= lootSpecId) then
                 local poolSize = GetSpecPoolSize(dungeonLootTable, specId, classId);
-
                 if (poolSize < bestPoolSize) then
                     bestPoolSize = poolSize;
                     bestSpec = specId;
@@ -343,7 +323,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
         end
 
         local items = {};
-
         for _, item in pairs(allSpecItems) do
             table.insert(items, item);
         end
@@ -364,7 +343,6 @@ function Keystone:GetLootReminderItemList(challengeModeId)
 
         if (dungeonLootTable) then
             local bestSpec = GetBestSpecForItems(items, classId, dungeonLootTable, lootSpecId, favoSpecId);
-
             if (bestSpec) then
                 displaySpecId = bestSpec;
             else
@@ -397,7 +375,6 @@ end
 
 local function GetReward(reward)
     local rankData = reward and KeystoneLoot.UpgradeTrackData[reward.track].ranks[reward.rank];
-
     if (not rankData) then
         return;
     end
@@ -409,7 +386,6 @@ local function GetReward(reward)
 end
 
 function Keystone:GetRewards(keystoneLevel)
-
     if (not keystoneLevel or keystoneLevel < 2) then
         return;
     end
@@ -420,7 +396,6 @@ function Keystone:GetRewards(keystoneLevel)
 
     local endOfRun = GetReward(KeystoneLoot.EndOfRunRewards[keystoneLevel]);
     local greatVault = GetReward(KeystoneLoot.GreatVaultRewards[keystoneLevel]);
-
     if (not endOfRun or not greatVault) then
         return;
     end
@@ -432,11 +407,9 @@ function Keystone:GetRewards(keystoneLevel)
 end
 
 function Keystone:GetKeystoneItemLink()
-
     for bag = 0, NUM_BAG_SLOTS do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local link = C_Container.GetContainerItemLink(bag, slot);
-
             if (link and string.find(link, "Hkeystone:", 1, true)) then
                 return link;
             end

@@ -23,7 +23,6 @@ local function GetDisenchantReagents(itemInfo)
   local xpac = Auctionator.Enchant.DE_TABLE[
     itemInfo[Auctionator.Constants.ITEM_INFO.XPAC]
   ]
-
   if xpac then
     return xpac[itemInfo[Auctionator.Constants.ITEM_INFO.RARITY]]
   else
@@ -32,7 +31,6 @@ local function GetDisenchantReagents(itemInfo)
 end
 
 function Auctionator.Enchant.GetDisenchantAuctionPrice(itemLink, itemInfo)
-
   if not isDisenchantable(itemInfo) then
     return nil
   end

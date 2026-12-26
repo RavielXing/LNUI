@@ -55,4 +55,4 @@ addonTable.Utilities.OnAddonLoaded("Dejunk", function()
       Baganator.API.RequestItemButtonsRefresh()
     end
   end)
-end)
+end)

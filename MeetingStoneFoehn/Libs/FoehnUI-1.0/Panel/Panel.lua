@@ -296,10 +296,6 @@ function PanelMixin:SelectPanel(panel)
     end
 end
 
-function PanelMixin:GetSelectedPanel()
-    return self.selectedPage and self.selectedPage.panel
-end
-
 function PanelMixin:FlashTabByPanel(panel, flag)
     local index = FindPage(self.pages, panel, 'panel')
     if index then

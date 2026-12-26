@@ -383,7 +383,7 @@ function addonTable.Display.ManagerMixin:UpdateMovement()
     C_CVar.SetCVar("nameplateTopInset", insets.top)
     C_CVar.SetCVar("nameplateBottomInset", insets.bottom)
     local speed = addonTable.Config.Get(addonTable.Config.Options.STACK_MOTION_SPEED)
-    C_CVar.SetCVar("nameplateMotionSpeed", speed * 0.1) 
+    C_CVar.SetCVar("nameplateMotionSpeed", speed * 0.1)
   end
 end
 
@@ -570,7 +570,6 @@ end
 
 function addonTable.Display.ManagerMixin:Install(unit)
   local nameplate = C_NamePlate.GetNamePlateForUnit(unit)
-
   if nameplate and unit and (addonTable.Constants.IsRetail or not UnitIsUnit("player", unit)) then
     addonTable.Cache:AddUnit(unit)
     local globalScale = addonTable.Config.Get(addonTable.Config.Options.GLOBAL_SCALE)
@@ -863,7 +862,6 @@ end
 function addonTable.Display.ManagerMixin:UpdateBaseNamePlateInfo()
   if addonTable.Constants.IsRetail then
     local namePlateSize = GetCVarNumberOrDefault(NamePlateConstants.SIZE_CVAR);
-
     local namePlateScale = NamePlateConstants.NAME_PLATE_SCALES[namePlateSize] or NamePlateConstants.NAME_PLATE_SCALES[Enum.NamePlateSize.Medium];
     local _
     _, self.baseBlizzHeight = C_NamePlate.GetNamePlateSize()
@@ -913,7 +911,6 @@ function addonTable.Display.ManagerMixin:OnEvent(eventName, ...)
     if self.styleTicker then
       self.styleTicker:Cancel()
       self.styleTicker = nil
-
       self:RestylePools()
     end
   elseif eventName == "PLAYER_REGEN_ENABLED" then

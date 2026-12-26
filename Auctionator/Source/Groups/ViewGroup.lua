@@ -29,7 +29,6 @@ function AuctionatorGroupsViewGroupMixin:AnyButtons()
 end
 
 function AuctionatorGroupsViewGroupMixin:ToggleOpen(doNotNotify)
-
   if not self.collapsable then
     return
   end
@@ -47,7 +46,6 @@ end
 
 function AuctionatorGroupsViewGroupMixin:UpdateHeight()
   local newHeight
-
   if self.collapsed then
     newHeight = self.groupTitleHeight
   else
@@ -57,16 +55,13 @@ function AuctionatorGroupsViewGroupMixin:UpdateHeight()
       newHeight = (self.row + 1) * self.iconSize + self.groupTitleHeight
     end
   end
-
   self:SetHeight(newHeight + self.paddingBottom)
 end
 
 function AuctionatorGroupsViewGroupMixin:SetName(name, isCustom)
-
   if self.GroupTitle then
     self.GroupTitle:SetText(_G["AUCTIONATOR_L_" .. name] or name)
   end
-
   self.name = name
   self.isCustom = isCustom
 end

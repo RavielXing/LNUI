@@ -15,7 +15,6 @@ local confirmationFrame
 local ignoredIndices = {}
 
 local function DoImport(noReload)
-
     for instanceID in pairs(imported["raidDebuffs"]) do
         if not Cell.snippetVars.loadedDebuffs[instanceID] then
             imported["raidDebuffs"][instanceID] = nil
@@ -30,9 +29,8 @@ local function DoImport(noReload)
 
     local builtInFound = {}
     for _, layout in pairs(imported["layouts"]) do
-
         for i =  #layout["indicators"], 1, -1 do
-            if layout["indicators"][i]["type"] == "built-in" then 
+            if layout["indicators"][i]["type"] == "built-in" then
                 local indicatorName = layout["indicators"][i]["indicatorName"]
                 builtInFound[indicatorName] = true
                 if not Cell.defaults.indicatorIndices[indicatorName] then
@@ -74,7 +72,7 @@ local function DoImport(noReload)
         imported["clickCastings"] = nil
 
     elseif imported["characterDB"] and imported["characterDB"]["clickCastings"] then
-        if (Cell.isVanilla or Cell.isTBC or Cell.isWrath or Cell.isCata) and imported["characterDB"]["clickCastings"]["class"] == Cell.vars.playerClass then 
+        if (Cell.isVanilla or Cell.isTBC or Cell.isWrath or Cell.isCata) and imported["characterDB"]["clickCastings"]["class"] == Cell.vars.playerClass then
             clickCastings = imported["characterDB"]["clickCastings"]
             if Cell.isVanilla and GetNumTalentGroups() == 1 then
                 clickCastings["useCommon"] = true
@@ -145,7 +143,6 @@ local function DoImport(noReload)
 
     if noReload then
         F.Print(L["Profile imported successfully."])
-
     else
         ReloadUI()
     end
@@ -322,7 +319,6 @@ local function CreateImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.aboutTab:GetFrameLevel() + 20)
 
         confirmationFrame:Show()
@@ -353,7 +349,6 @@ local function CreateImportExportFrame()
             if isImport then
                 imported = nil
                 local text = eb:GetText()
-
                 local version, data = string.match(text, "^!CELL:(%d+):ALL!(.+)$")
                 version = tonumber(version)
 
@@ -403,12 +398,10 @@ local function CreateImportExportFrame()
         isImport = false
         exported = ""
         imported = nil
-
         Cell.frames.aboutTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.aboutTab:GetFrameLevel() + 50)
         Cell.frames.aboutTab.mask:Show()
     end)

@@ -1,5 +1,4 @@
 local addonTable = select(2, ...)
-
 if C_Engraving and C_Engraving.IsEngravingEnabled() then
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("PLAYER_LOGIN")

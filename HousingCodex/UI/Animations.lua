@@ -62,7 +62,6 @@ end
 
 function addon:StartTileIconZoom(tile)
     if not tile.icon then return end
-
     if tile.modelScene and tile.modelScene:IsShown() then return end
 
     tile.zoomTarget = 1
@@ -288,24 +287,11 @@ local SHIMMER_BAND_WIDTH = 0.35
 local SHIMMER_TICK = 0.06
 local SHIMMER_HIGHLIGHT = { 1, 0.98, 0.8 }
 
-local function SplitIntoChars(text)
-    local chars = {}
-    local i = 1
-    local len = #text
-    while i <= len do
-        local b = text:byte(i)
-        local size = (b >= 240 and 4) or (b >= 224 and 3) or (b >= 192 and 2) or 1
-        chars[#chars + 1] = text:sub(i, i + size - 1)
-        i = i + size
-    end
-    return chars
-end
-addon.SplitUTF8Chars = SplitIntoChars
+local SplitIntoChars = addon.SplitUTF8Chars
 
 local function BuildShimmerText(state, sweepProgress)
     local base = state.baseColor
     local n = #state.chars
-
     local center = -SHIMMER_BAND_WIDTH + sweepProgress * (1 + 2 * SHIMMER_BAND_WIDTH)
 
     local parts = state.parts
@@ -382,4 +368,4 @@ function addon:AttachGoldShimmer(fontString, visibilityFrame, baseColor)
         end
         StopSweep()
     end)
-end
+end

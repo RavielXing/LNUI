@@ -215,4 +215,4 @@ addon.AchievementSourceData = {
     [63691] = { achievementName = "Lorewalking: Thrall", category = "Expansion Features", decorIds = {28340}, isVendorGate = true, rewardDecorIds = {28340} },
     [63710] = { achievementName = "Lorewalking: Titans", category = "Expansion Features", decorIds = {28582}, isVendorGate = true, rewardDecorIds = {28582} },
     [63712] = { achievementName = "Lorewalking: Jaina", category = "Expansion Features", decorIds = {28496}, isVendorGate = true, rewardDecorIds = {28496} },
-}
+}

@@ -1,7 +1,9 @@
 local FOLDER_NAME, private = ...
+
 private.HIDDEN_MOUNT_IDS = {
 	2605
 }
+
 private.DROPPED_MOUNT_IDS = {
 	[51] = { 12351 };
 	[69] = { 13335 };

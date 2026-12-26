@@ -1,5 +1,4 @@
 local addonTable = select(2, ...)
-
 local events = {
   "UNIT_SPELLCAST_START",
   "UNIT_SPELLCAST_FAILED",

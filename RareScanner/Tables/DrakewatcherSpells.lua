@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.DRAKEWATCHER_SPELLS = {
 	[410775] = 205876;
 	[417882] = 208103;

@@ -1,16 +1,30 @@
 U1PLUG["DamageValue"] = function()
--- 一万以下保持原样，一万到十万保留两位小数，十万及以上（含亿）保留一位小数
+-- 1万以下纯数值，1万~100万两位小数，100万~1000万一位小数，1000万~1亿整数，1亿~100亿两位小数，100亿以上一位小数
 local NumberData = {
 	config = CreateAbbreviateConfig({
 		{
-			breakpoint = 1e8,
+			breakpoint = 1e10,
 			abbreviation = LOCALE_zhCN and "亿" or "億",
 			significandDivisor = 1e7,
 			fractionDivisor = 10,
 			abbreviationIsGlobal = false
 		},
 		{
-			breakpoint = 1e5,
+			breakpoint = 1e8,
+			abbreviation = LOCALE_zhCN and "亿" or "億",
+			significandDivisor = 1e6,
+			fractionDivisor = 100,
+			abbreviationIsGlobal = false
+		},
+		{
+			breakpoint = 1e7,
+			abbreviation = LOCALE_zhCN and "万" or "萬",
+			significandDivisor = 1e4,
+			fractionDivisor = 1,
+			abbreviationIsGlobal = false
+		},
+		{
+			breakpoint = 1e6,
 			abbreviation = LOCALE_zhCN and "万" or "萬",
 			significandDivisor = 1e3,
 			fractionDivisor = 10,

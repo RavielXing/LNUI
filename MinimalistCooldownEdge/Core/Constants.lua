@@ -64,6 +64,7 @@ C.CooldownManagerViewers = {
 
 C.ActionBarFrameTypes = {
     StanceButton = "stancebutton",
+    PetButton = "petbutton",
 }
 
 C.PlayerAuraTypes = {
@@ -192,6 +193,7 @@ C.Defaults = {
     },
     Actionbar = {
         StanceButtonEnabled = true,
+        PetButtonEnabled = true,
         HideChargeTimers = false,--lnui
         ReverseSwipe = false,
         SwipeAlpha = 80,
@@ -488,6 +490,11 @@ C.Adapter = {
                 prefix = "StanceButton",
                 count = 10,
                 subtype = C.ActionBarFrameTypes.StanceButton,
+            },
+            {
+                prefix = "PetActionButton",
+                count = 10,
+                subtype = C.ActionBarFrameTypes.PetButton,
             },
         },
         ThirdPartyPrefixes = {},

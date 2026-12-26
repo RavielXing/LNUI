@@ -39,7 +39,7 @@ end
 -- activityId：下拉框选的具体活动（搜索框不是它的全名时调用方给nil，见BrowsePanel的SearchSig）。
 -- raidFilter：团本面板勾的活动（活动ID→true），seasonFilter：大秘境面板勾的副本（活动组ID→true/false），没勾都是nil；
 -- seasonExclude：大秘境面板选的是反向（勾上的不要）。
--- score：底栏“过滤队长0分队伍”存的分数下限，关着是false/nil。
+-- score：队长大秘境评分下限，底栏“过滤0分队伍”和大秘境面板那行取大的；都没开是0。
 -- roleFilters：底栏职责开关（Profile:GetRoleFilters），takeover：大秘境面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）。
 function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, seasonExclude, score, roleFilters, takeover)
     local push = {
@@ -65,7 +65,7 @@ function ServerFilter.Build(categoryId, activityId, raidFilter, seasonFilter, se
         -- 大秘境面板开着时客户端按IsMythicPlusActivity挡非大秘境队伍；服务端用难度位一起收窄，
         -- 否则普通/英雄/M0的队伍会先占掉名额再被客户端藏掉。
         push.mythicPlus = seasonFilter ~= nil
-        -- “过滤队长0分队伍”：minimumRating判的是队长大秘境总分，只在地下城传。客户端那道分数过滤所有分类照旧判。
+        -- minimumRating判的是队长大秘境总分，只在地下城传。客户端那两道分数过滤照旧判。
         if type(score) == 'number' and score > 0 then
             push.minimumRating = score
         end

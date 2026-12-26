@@ -2,12 +2,14 @@ AuctionatorItemHistoryFrameMixin = CreateFromMixins(AuctionatorEscapeToCloseMixi
 
 function AuctionatorItemHistoryFrameMixin:Init()
   self.ResultsListing:Init(self.DataProvider)
+
   Auctionator.EventBus:Register(self, { Auctionator.Shopping.Tab.Events.ShowHistoricalPrices })
   self.isDocked = false
 end
 
 function AuctionatorItemHistoryFrameMixin:OnShow()
   Auctionator.Debug.Message("AuctionatorItemHistoryFrameMixin:OnShow()")
+
   Auctionator.EventBus
     :RegisterSource(self, "lists item history dialog")
     :Fire(self, Auctionator.Shopping.Tab.Events.DialogOpened)
@@ -16,6 +18,7 @@ end
 
 function AuctionatorItemHistoryFrameMixin:OnHide()
   self:Hide()
+
   Auctionator.EventBus
     :RegisterSource(self, "lists item history 1")
     :Fire(self, Auctionator.Shopping.Tab.Events.DialogClosed)
@@ -23,7 +26,6 @@ function AuctionatorItemHistoryFrameMixin:OnHide()
 end
 
 function AuctionatorItemHistoryFrameMixin:ReceiveEvent(event, itemInfo)
-
   if event == Auctionator.Shopping.Tab.Events.ShowHistoricalPrices then
     self.Title:SetText(AUCTIONATOR_L_X_PRICE_HISTORY:format(itemInfo.name))
   end
@@ -31,7 +33,6 @@ end
 
 function AuctionatorItemHistoryFrameMixin:OnDockDialogClicked()
   self:ClearAllPoints()
-
   if self.isDocked then
     self:SetPoint("CENTER", self:GetParent(), "CENTER")
     self.Dock.Arrow:SetTexCoord(0, 1, 0, 1)

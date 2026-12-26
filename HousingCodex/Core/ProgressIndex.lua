@@ -40,6 +40,17 @@ function addon:GetProgressOverview()
     return result
 end
 
+local function AddSourceRow(result, key, owned, total, targetTabKey)
+    result[#result + 1] = {
+        key = key,
+        labelKey = addon.CONSTANTS.SOURCE_LABEL_KEYS[key],
+        owned = owned,
+        total = total,
+        percent = total > 0 and (owned / total * 100) or 0,
+        targetTabKey = targetTabKey or key,
+    }
+end
+
 function addon:GetProgressBySourceType()
     if self.progressCache.bySource then
         return self.progressCache.bySource
@@ -48,24 +59,10 @@ function addon:GetProgressBySourceType()
     local result = {}
 
     local overview = self:GetProgressOverview()
-    table.insert(result, {
-        key = "ALL_DECOR",
-        labelKey = "PROGRESS_SOURCE_ALL",
-        owned = overview.collected,
-        total = overview.total,
-        percent = overview.percent,
-        targetTabKey = "DECOR",
-    })
+    AddSourceRow(result, "ALL_DECOR", overview.collected, overview.total, "DECOR")
 
     local vOwned, vTotal = self:GetVendorUniqueCollectionProgress()
-    table.insert(result, {
-        key = "VENDORS",
-        labelKey = "PROGRESS_SOURCE_VENDORS",
-        owned = vOwned,
-        total = vTotal,
-        percent = vTotal > 0 and (vOwned / vTotal * 100) or 0,
-        targetTabKey = "VENDORS",
-    })
+    AddSourceRow(result, "VENDORS", vOwned, vTotal)
 
     if self.PromotionalDecorIds and next(self.PromotionalDecorIds) then
         local pOwned, pTotal = 0, 0
@@ -77,26 +74,12 @@ function addon:GetProgressBySourceType()
             end
         end
         if pTotal > 0 then
-            table.insert(result, {
-                key = "PROMOTIONAL",
-                labelKey = "PROGRESS_SOURCE_PROMOTIONAL",
-                owned = pOwned,
-                total = pTotal,
-                percent = pOwned / pTotal * 100,
-                targetTabKey = "DECOR_PROMO",
-            })
+            AddSourceRow(result, "PROMOTIONAL", pOwned, pTotal, "DECOR_PROMO")
         end
     end
 
     local qOwned, qTotal = self:GetQuestUniqueCollectionProgress()
-    table.insert(result, {
-        key = "QUESTS",
-        labelKey = "PROGRESS_SOURCE_QUESTS",
-        owned = qOwned,
-        total = qTotal,
-        percent = qTotal > 0 and (qOwned / qTotal * 100) or 0,
-        targetTabKey = "QUESTS",
-    })
+    AddSourceRow(result, "QUESTS", qOwned, qTotal)
 
     local rOwned, rTotal = 0, 0
     for _, expKey in ipairs(self:GetSortedRenownExpansions()) do
@@ -105,36 +88,15 @@ function addon:GetProgressBySourceType()
         rTotal = rTotal + eTotal
     end
     if rTotal > 0 then
-        table.insert(result, {
-            key = "RENOWN",
-            labelKey = "PROGRESS_SOURCE_RENOWN",
-            owned = rOwned,
-            total = rTotal,
-            percent = rOwned / rTotal * 100,
-            targetTabKey = "RENOWN",
-        })
+        AddSourceRow(result, "RENOWN", rOwned, rTotal)
     end
 
     local aOwned, aTotal = self:GetAchievementUniqueCollectionProgress()
-    table.insert(result, {
-        key = "ACHIEVEMENTS",
-        labelKey = "PROGRESS_SOURCE_ACHIEVEMENTS",
-        owned = aOwned,
-        total = aTotal,
-        percent = aTotal > 0 and (aOwned / aTotal * 100) or 0,
-        targetTabKey = "ACHIEVEMENTS",
-    })
+    AddSourceRow(result, "ACHIEVEMENTS", aOwned, aTotal)
 
     local dOwned, dTotal = self:GetDropUniqueCollectionProgress()
     if dTotal > 0 then
-        table.insert(result, {
-            key = "DROPS",
-            labelKey = "PROGRESS_SOURCE_DROPS",
-            owned = dOwned,
-            total = dTotal,
-            percent = dOwned / dTotal * 100,
-            targetTabKey = "DROPS",
-        })
+        AddSourceRow(result, "DROPS", dOwned, dTotal)
     end
 
     local pOwned, pTotal = 0, 0
@@ -142,25 +104,11 @@ function addon:GetProgressBySourceType()
         pOwned = pOwned + row.owned
         pTotal = pTotal + row.total
     end
-    table.insert(result, {
-        key = "PROFESSIONS",
-        labelKey = "PROGRESS_SOURCE_PROFESSIONS",
-        owned = pOwned,
-        total = pTotal,
-        percent = pTotal > 0 and (pOwned / pTotal * 100) or 0,
-        targetTabKey = "PROFESSIONS",
-    })
+    AddSourceRow(result, "PROFESSIONS", pOwned, pTotal)
 
     local pvpOwned, pvpTotal = self:GetPvPUniqueCollectionProgress()
     if pvpTotal > 0 then
-        table.insert(result, {
-            key = "PVP",
-            labelKey = "PROGRESS_SOURCE_PVP",
-            owned = pvpOwned,
-            total = pvpTotal,
-            percent = pvpOwned / pvpTotal * 100,
-            targetTabKey = "PVP",
-        })
+        AddSourceRow(result, "PVP", pvpOwned, pvpTotal)
     end
 
     self.progressCache.bySource = result
@@ -354,4 +302,4 @@ function addon:GetAlmostThereRows(limit)
 
     self.progressCache[cacheKey] = result
     return result
-end
+end

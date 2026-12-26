@@ -1,10 +1,7 @@
 local _, Cell = ...
 local L = Cell.L
-
 local F = Cell.funcs
-
 local I = Cell.iFuncs
-
 local P = Cell.pixelPerfectFuncs
 
 local LCG = Cell.MiliUIGlow
@@ -45,7 +42,6 @@ end
 function I.NormalizeAnimationStyle(style, current)
     if ANIMATION_STYLES[style] then return style end
     if style == false then return "none" end
-
     if ANIMATION_STYLES[current] and current ~= "none" then return current end
     return "border"
 end
@@ -163,7 +159,6 @@ local function ApplyCountdownFont(frame, font2)
     if not frame.cooldown.GetCountdownFontString then return end
     local cdText = frame.cooldown:GetCountdownFontString()
     if not cdText then return end
-
     local host = frame.textFrame or frame.iconFrame
     if host and cdText:GetParent() ~= host then
         cdText:SetParent(host)
@@ -196,9 +191,7 @@ end
 local function Shared_SetFont(frame, font1, font2)
     I.SetFont(frame.stack, frame, unpack(font1))
     I.SetFont(frame.duration, frame, unpack(font2))
-
     frame._durationFont = font2
-
     if Cell.isMidnight then
         frame._countdownFontApplied = false
         ApplyCountdownFont(frame, font2)
@@ -226,7 +219,6 @@ end
 local function VerticalCooldown_OnUpdate(self, elapsed)
     self.elapsed = (self.elapsed or 0) + elapsed
     if self.elapsed >= 0.1 then
-
         self._currentValue = (self._currentValue or 0) + self.elapsed
         self:SetValue(self._currentValue)
         self.elapsed = 0
@@ -287,7 +279,6 @@ local function Shared_CreateCooldown_Vertical(frame)
 
     local icon = cooldown:CreateTexture(nil, "ARTWORK")
     cooldown.icon = icon
-
     icon:SetDesaturated(true)
     icon:SetAllPoints(frame.icon)
     icon:SetVertexColor(0.5, 0.5, 0.5, 1)
@@ -333,9 +324,7 @@ local function Shared_CreateCooldown_Clock(frame)
     cooldown:SetSwipeColor(0, 0, 0, 0.77)
 
     cooldown:SetHideCountdownNumbers(true)
-
     cooldown.noCooldownCount = true
-
     cooldown.ShowCooldown = cooldown.SetCooldown
     cooldown.SetCooldown = nil
 end
@@ -362,19 +351,12 @@ local function Shared_SetCooldownStyle(frame, style, noIcon)
 end
 
 local ButtonGlow_Start = LCG.ButtonGlow_Start
-
 local ButtonGlow_Stop = LCG.ButtonGlow_Stop
-
 local PixelGlow_Start = LCG.PixelGlow_Start
-
 local PixelGlow_Stop = LCG.PixelGlow_Stop
-
 local AutoCastGlow_Start = LCG.AutoCastGlow_Start
-
 local AutoCastGlow_Stop = LCG.AutoCastGlow_Stop
-
 local ProcGlow_Start = LCG.ProcGlow_Start
-
 local ProcGlow_Stop = LCG.ProcGlow_Stop
 
 local StartGlow = {
@@ -435,7 +417,6 @@ local function Shared_SetupGlow(frame, glowOptions)
     end
 
     if frame.glowType ~= "None" then
-
         if GlowLitNow(frame) then
             frame:StartGlow()
         end
@@ -451,7 +432,6 @@ local function Shared_SetupGlow(frame, glowOptions)
 end
 
 -- Glow timing (every indicator with a 發光 section: icon / icons / bar / bars / rect / block /
-
 local function GlowWindowed(frame)
     return frame.glowTiming == "pandemic"
 end
@@ -470,7 +450,6 @@ end
 
 local function GlowWindowNow(frame)
     if IsPreview(frame) then
-
         return ((frame._duration - frame._remain) % 4) < 2
     end
     return frame._remain <= frame._duration * 0.3
@@ -526,7 +505,6 @@ end
 local function Icon_OnUpdate(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
-
     Shared_UpdateGlowWindow(frame)
 
     if frame._remain > frame._threshold then
@@ -537,7 +515,6 @@ local function Icon_OnUpdate(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-
         if Cell.vars.iconDurationColors then
             if frame._remain < Cell.vars.iconDurationColors[3][4] then
                 frame.duration:SetTextColor(Cell.vars.iconDurationColors[3][1], Cell.vars.iconDurationColors[3][2], Cell.vars.iconDurationColors[3][3])
@@ -578,7 +555,6 @@ local function Icon_OnUpdate_ElapsedTime(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-
         if Cell.vars.iconDurationColors then
             if frame._remain < Cell.vars.iconDurationColors[3][4] then
                 frame.duration:SetTextColor(Cell.vars.iconDurationColors[3][1], Cell.vars.iconDurationColors[3][2], Cell.vars.iconDurationColors[3][3])
@@ -606,7 +582,6 @@ local _GetAuraDuration = C_UnitAuras and C_UnitAuras.GetAuraDuration
 local _GetAuraAppDisplayCount = C_UnitAuras and C_UnitAuras.GetAuraApplicationDisplayCount
 
 local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, texture, refreshing)
-
     frame.icon:SetTexture(texture)
     if _GetAuraAppDisplayCount then
         local displayCount = _GetAuraAppDisplayCount(unit, auraInstanceID)
@@ -623,13 +598,11 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
         frame.cooldown:SetReverse(true)
         BorderIcon_ApplySweep(frame, style)
         frame.cooldown:SetCooldownFromDurationObject(durObj, true)
-
         if not frame._countdownFontApplied then
             ApplyCountdownFont(frame, frame._durationFont)
             frame._countdownFontApplied = true
         end
         ApplyCountdownFormat(frame)
-
         frame.cooldown:Show()
         if style == "vertical" then
             VerticalMask_ArmFromDuration(frame.vMask, durObj)
@@ -637,7 +610,6 @@ local function BorderIcon_SetCooldownFromAura(frame, unit, auraInstanceID, textu
             VerticalMask_Clear(frame.vMask)
         end
     else
-
         frame.border:Show()
         local fixed = frame.fixedBorderColor
         if fixed then
@@ -732,7 +704,6 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         frame._elapsedTime = nil
     else
         local style = frame.animationStyle or "border"
-
         frame.border:Show()
         frame.border:SetColorTexture(r, g, b)
         frame.cooldown:SetDrawSwipe(true)
@@ -753,9 +724,7 @@ local function BorderIcon_SetCooldown(frame, start, duration, debuffType, textur
         end
 
         if Cell.isMidnight then
-
             -- overlap -- e.g. Blizzard "29分" (localized, rounds up) on top of Cell's "28m"
-
             frame.duration:Hide()
             frame:SetScript("OnUpdate", nil)
             frame._start = nil
@@ -816,12 +785,10 @@ function BorderIcon_ApplySweep(frame, style)
     if style == "clock" then
         cd:SetAllPoints(frame.iconFrame)
         cd:SetFrameLevel(base + 4)
-
         cd:SetSwipeColor(0, 0, 0, 0.77)
     else
         cd:SetAllPoints(frame)
         cd:SetFrameLevel(base + 1)
-
         cd:SetSwipeColor(0, 0, 0, style == "border" and 1 or 0)
     end
 end
@@ -841,11 +808,9 @@ end
 local function BorderIcon_ShowDuration(frame, show)
     frame.showDuration = show
     if Cell.isMidnight and frame.cooldown and frame.cooldown.SetHideCountdownNumbers then
-
         frame.duration:Hide()
         frame.cooldown:SetHideCountdownNumbers(not show)
     else
-
         if show then
             frame.duration:Show()
         else
@@ -866,7 +831,6 @@ end
 function I.CreateAura_BorderIcon(name, parent, borderSize)
     local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
     frame:Hide()
-
     frame:SetBackdrop({bgFile = Cell.vars.whiteTexture})
     frame:SetBackdropColor(0, 0, 0, 0.85)
 
@@ -881,13 +845,10 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     cooldown:SetSwipeTexture(Cell.vars.whiteTexture)
     cooldown:SetSwipeColor(1, 1, 1)
     cooldown:SetHideCountdownNumbers(true)
-
     if Cell.isMidnight and cooldown.SetCountdownAbbrevThreshold then
         cooldown:SetCountdownAbbrevThreshold(60)
     end
-
     cooldown.noCooldownCount = true
-
     cooldown._SetCooldown = cooldown.SetCooldown
     cooldown.SetCooldown = nil
 
@@ -932,7 +893,6 @@ function I.CreateAura_BorderIcon(name, parent, borderSize)
     frame.ShowDuration = BorderIcon_ShowDuration
     frame.ShowAnimation = BorderIcon_ShowAnimation
     frame.SetBorderColor = Icon_SetBorderColor
-
     frame.ShowStack = function() end
     frame.SetupGlow = function() end
     frame.SetGlowTiming = function() end
@@ -962,7 +922,6 @@ local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, 
     else
         if frame.showAnimation then
             frame.cooldown:ShowCooldown(start, duration, nil, texture, debuffType)
-
             local textHost = (frame.animationStyle == "border" and frame.iconFrame) or frame.cooldown
             frame.duration:SetParent(textHost)
             frame.stack:SetParent(textHost)
@@ -992,7 +951,6 @@ local function BarIcon_SetCooldown(frame, start, duration, debuffType, texture, 
             frame._elapsed = 0.1
             frame:SetScript("OnUpdate", Icon_OnUpdate)
         elseif GlowWindowed(frame) then
-
             frame._start = start
             frame._duration = duration
             Shared_ResetGlowWindow(frame)
@@ -1028,7 +986,6 @@ local function BarIcon_EnsureIconFrame(frame)
 end
 
 local function BarIcon_ShowAnimation(frame, style)
-
     local current = frame.animationStyle
         or (frame.style == "CLOCK" and "clock" or "vertical")
     style = I.NormalizeAnimationStyle(style, current)
@@ -1043,7 +1000,6 @@ local function BarIcon_ShowAnimation(frame, style)
     local base = frame:GetFrameLevel()
 
     if style == "vertical" then
-
         if frame.iconFrame then frame.iconFrame:SetFrameLevel(base) end
         Shared_SetCooldownStyle(frame, "VERTICAL")
         frame.cooldown:SetFrameLevel(base + 1)
@@ -1084,13 +1040,11 @@ end
 function I.CreateAura_BarIcon(name, parent)
     local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
     frame:Hide()
-
     frame:SetBackdrop({bgFile = Cell.vars.whiteTexture})
     frame:SetBackdropColor(0, 0, 0, 1)
 
     local icon = frame:CreateTexture(name and name.."Icon", "ARTWORK")
     frame.icon = icon
-
     P.Point(icon, "TOPLEFT", frame, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
     P.Point(icon, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
 
@@ -1124,7 +1078,6 @@ function I.CreateAura_BarIcon(name, parent)
     Shared_SetCooldownStyle(frame, CELL_COOLDOWN_STYLE)
 
     frame:SetScript("OnSizeChanged", ReCalcTexCoord)
-
     frame:SetScript("OnHide", Shared_GlowWindowOnHide)
 
     return frame
@@ -1165,7 +1118,6 @@ local function Icons_SetNumPerLine(icons, numPerLine)
 
     if icons.orientation then
         icons:SetOrientation(icons.orientation)
-
     end
 end
 
@@ -1279,7 +1231,6 @@ local function Icons_SetSize(icons, width, height)
 
     for i = 1, icons.maxNum do
         icons[i]:SetSize(width, height)
-
         icons[i].width = nil
         icons[i].height = nil
     end
@@ -1491,7 +1442,6 @@ local function Text_OnUpdateDuration(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-
         Text_OnUpdateColor(frame)
     end
 
@@ -1516,18 +1466,15 @@ local function Text_OnUpdate(frame, elapsed)
         frame._elapsed = 0
 
         frame._remain = frame._duration - (GetTime() - frame._start)
-
         Text_OnUpdateColor(frame)
     end
 end
 
 local circled = {"①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳","㉑","㉒","㉓","㉔","㉕","㉖","㉗","㉘","㉙","㉚","㉛","㉜","㉝","㉞","㉟","㊱","㊲","㊳","㊴","㊵","㊶","㊷","㊸","㊹","㊺","㊻","㊼","㊽","㊾","㊿"}
 local function Text_SetCooldown(frame, start, duration, debuffType, texture, count)
-
     local isSecretCount = not F.IsValueNonSecret(count)
 
     if duration == 0 then
-
         if isSecretCount then
             frame.text:SetText(count)
         else
@@ -1549,7 +1496,6 @@ local function Text_SetCooldown(frame, start, duration, debuffType, texture, cou
 
         if frame.durationTbl[1] then
             if isSecretCount then
-
                 frame._count = ""
             else
                 count = count or 0
@@ -1567,7 +1513,6 @@ local function Text_SetCooldown(frame, start, duration, debuffType, texture, cou
             frame._elapsed = 0.1
             frame:SetScript("OnUpdate", Text_OnUpdateDuration)
         else
-
             if isSecretCount then
                 frame.text:SetText(count)
             else
@@ -1615,14 +1560,11 @@ local function Rect_SetFont(frame, font1, font2)
 end
 
 local function Rect_OnUpdateColor(frame)
-
     Shared_UpdateGlowWindow(frame)
-
     local hit
     for i, b in ipairs(frame._secBands) do
         if frame._remain <= b.thr then hit = b; frame._hitState = "s" .. i; break end
     end
-
     if not hit and frame.pandemic and frame._remain <= frame._duration * 0.3 then
         if frame.state ~= 4 then
             frame.state = 4
@@ -1655,7 +1597,6 @@ local function Rect_OnUpdate(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-
         Rect_OnUpdateColor(frame)
     end
 
@@ -1707,7 +1648,6 @@ local function Rect_SetCooldown(frame, start, duration, debuffType, texture, cou
 
         frame._start = start
         frame._duration = duration
-
         if frame._isPreview then frame._glowWindow = nil end
         frame._elapsed = 0.1
         frame:SetScript("OnUpdate", Rect_OnUpdate)
@@ -1726,7 +1666,6 @@ end
 
 local function Rect_SetPandemicColor(frame, pc)
     frame.state = nil
-
     frame.pandemic = (type(pc) == "table" and pc[1] and type(pc[2]) == "table") and pc[2] or nil
 end
 
@@ -1773,13 +1712,11 @@ local function Bar_OnUpdate(bar, elapsed)
     bar._remain = bar._duration - (GetTime() - bar._start)
     if bar._remain < 0 then bar._remain = 0 end
     bar:SetValue(bar._remain)
-
     Shared_UpdateGlowWindow(bar)
 
     bar._elapsed = bar._elapsed + elapsed
     if bar._elapsed >= 0.1 then
         bar._elapsed = 0
-
         if bar.colors[3][1] and bar._remain <= bar.colors[3][2] then
             if bar.state ~= 3 then
                 bar.state = 3
@@ -1892,7 +1829,6 @@ function I.CreateAura_Bar(name, parent)
     bar.SetupGlow = Shared_SetupGlow
     bar.SetGlowTiming = Shared_SetGlowTiming
     bar.SetColors = Bar_SetColors
-
     bar:HookScript("OnHide", Shared_GlowWindowOnHide)
 
     return bar
@@ -1902,7 +1838,6 @@ local function Bars_OnUpdate(bar, elapsed)
     bar._remain = bar._duration - (GetTime() - bar._start)
     if bar._remain < 0 then bar._remain = 0 end
     bar:SetValue(bar._remain)
-
     Shared_UpdateGlowWindow(bar)
 
     if bar._remain > bar._threshold then
@@ -2016,7 +1951,6 @@ local function Color_OnUpdate(color, elapsed)
         color._elapsed = 0
 
         color._remain = color._duration - (GetTime() - color._start)
-
         if color._remain <= color.colors[6][1] then
             if color.state ~= 3 then
                 color.state = 3
@@ -2064,13 +1998,10 @@ end
 local function Color_SetAnchor(color, anchorTo)
     color:ClearAllPoints()
     if anchorTo == "healthbar-current" then
-
         color:SetAllPoints(color.parent.widgets.healthBar:GetStatusBarTexture())
     elseif anchorTo == "healthbar-loss" then
-
         color:SetAllPoints(color.parent.widgets.healthBarLoss)
     elseif anchorTo == "healthbar-entire" then
-
         color:SetAllPoints(color.parent.widgets.healthBar)
     else
         P.Point(color, "TOPLEFT", color.parent, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
@@ -2128,7 +2059,6 @@ function I.CreateAura_Color(name, parent)
     solidTex:Hide()
 
     solidTex:SetScript("OnShow", function()
-
         solidTex:SetTexture(Cell.vars.texture)
     end)
 
@@ -2343,7 +2273,6 @@ local function QuickAssistBars_Hide(bars, hideAll)
 end
 
 local function QuickAssistBars_UpdatePixelPerfect(bars)
-
     P.Repoint(bars)
     for i = 1, bars.num do
         bars[i]:UpdatePixelPerfect()
@@ -2385,7 +2314,6 @@ local function Overlay_OnUpdate(overlay, elapsed)
     overlay._elapsed = overlay._elapsed + elapsed
     if overlay._elapsed >= 0.1 then
         overlay._elapsed = 0
-
         if overlay.colors[3][1] and overlay._remain <= overlay.colors[3][2] then
             if overlay.state ~= 3 then
                 overlay.state = 3
@@ -2470,14 +2398,11 @@ local function Block_OnUpdate_Duration(frame, elapsed)
     frame._elapsed = frame._elapsed + elapsed
     if frame._elapsed >= 0.1 then
         frame._elapsed = 0
-
         Shared_UpdateGlowWindow(frame)
-
         local hit
         for i, b in ipairs(frame._secBands) do
             if frame._remain <= b.thr then hit = b; frame._hitState = "s" .. i; break end
         end
-
         if not hit and frame.pandemic and frame._remain <= frame._duration * 0.3 then
             if frame.state ~= 4 then
                 frame.state = 4
@@ -2536,7 +2461,6 @@ local function Block_SetCooldown_Duration(frame, start, duration, debuffType, te
         frame._elapsed = nil
         frame._threshold = nil
     else
-
         frame.cooldown:ShowCooldown(start, duration)
 
         if not frame.showDuration then
@@ -2555,7 +2479,6 @@ local function Block_SetCooldown_Duration(frame, start, duration, debuffType, te
 
         frame._start = start
         frame._duration = duration
-
         if frame._isPreview then frame._glowWindow = nil end
         frame._elapsed = 0.1
         frame:SetScript("OnUpdate", Block_OnUpdate_Duration)
@@ -2572,7 +2495,6 @@ end
 local function Block_OnUpdate_Stack(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
-
     Shared_UpdateGlowWindow(frame)
 
     if frame._remain > frame._threshold then
@@ -2606,7 +2528,6 @@ local function Block_SetCooldown_Stack(frame, start, duration, debuffType, textu
         frame._remain = nil
         frame._threshold = nil
     else
-
         frame.cooldown:ShowCooldown(start, duration)
 
         if not frame.showDuration then
@@ -2625,7 +2546,6 @@ local function Block_SetCooldown_Stack(frame, start, duration, debuffType, textu
 
         frame._start = start
         frame._duration = duration
-
         if frame._isPreview then frame._glowWindow = nil end
         frame:SetScript("OnUpdate", Block_OnUpdate_Stack)
     end
@@ -2655,13 +2575,11 @@ local function Block_SetColors(frame, colors)
     frame:SetBackdropBorderColor(colors[5][1], colors[5][2], colors[5][3], colors[5][4])
     frame.state = nil
     frame.colors = colors
-
     frame._pctBands, frame._secBands = F.GetTimeBands(colors, 3, 4)
 end
 
 local function Block_SetPandemicColor(frame, pc)
     frame.state = nil
-
     frame.pandemic = (type(pc) == "table" and pc[1] and type(pc[2]) == "table") and pc[2] or nil
 end
 
@@ -2719,7 +2637,6 @@ end
 local function Blocks_OnUpdate(frame, elapsed)
     frame._remain = frame._duration - (GetTime() - frame._start)
     if frame._remain < 0 then frame._remain = 0 end
-
     Shared_UpdateGlowWindow(frame)
 
     if frame._remain > frame._threshold then

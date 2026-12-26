@@ -1,8 +1,8 @@
 local CURRENT_VIEW = 1
 local REALM_VIEW = 2
 local YOUR_VIEW = 3
-AuctionatorSellingTabPricesContainerMixin = {}
 
+AuctionatorSellingTabPricesContainerMixin = {}
 function AuctionatorSellingTabPricesContainerMixin:OnLoad()
   PanelTemplates_SetNumTabs(self, #self.Tabs)
 
@@ -10,7 +10,6 @@ function AuctionatorSellingTabPricesContainerMixin:OnLoad()
     for _, tabTexture in ipairs(tab.TabTextures) do
       tabTexture:SetHeight(tabTexture:GetHeight() * 0.8)
     end
-
     if not Auctionator.Constants.IsRetail then
       tab.LeftDisabled = tab.LeftActive
       tab.MiddleDisabled = tab.MiddleActive

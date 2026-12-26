@@ -25,7 +25,7 @@ local writer = setmetatable({}, {
         rawset(L, key, value == true and key or value)
     end,
     __index = function(_, key)
-        error('本地化文件里只写不读：' .. tostring(key), 2)
+        error('本地化文件里只写不读:' .. tostring(key), 2)
     end,
 })
 

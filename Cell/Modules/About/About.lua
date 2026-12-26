@@ -255,7 +255,6 @@ local function CreateButton(w, h, tex)
 end
 
 local function CreateSupportersPane()
-
     local supportersPane = Cell.CreateTitledPane(aboutTab, "", 100, 100)
     supportersPane:SetPoint("TOPLEFT", aboutTab, "TOPRIGHT", 6, -5)
     supportersPane:SetPoint("BOTTOMLEFT", aboutTab, "BOTTOMRIGHT", 6, 5)
@@ -329,13 +328,11 @@ local function CreateSupportersPane()
     supportersBtn1:SetPoint("TOPLEFT", aboutTab, "TOPRIGHT", 1, -5)
 
     local label = supportersBtn1:GetFontString()
-
         label:ClearAllPoints()
         label:SetPoint("CENTER", 6, -5)
         label:SetRotation(-math.pi/2)
 
     local supportersBtn2 = CreateButton(17, 17, [[Interface\AddOns\Cell\Media\Icons\left]])
-
     supportersBtn2:SetPoint("TOPLEFT", supportersPane)
     supportersBtn2:SetPoint("TOPRIGHT", supportersPane, P.Scale(-20), 0)
     supportersBtn2:Hide()

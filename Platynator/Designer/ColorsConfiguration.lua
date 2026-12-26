@@ -1382,4 +1382,4 @@ addonTable.Designer.ColorsConfigOrder = {
   "uninterruptableCast",
   "cast",
   "fixed",
-}
+}

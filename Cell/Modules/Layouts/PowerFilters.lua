@@ -100,7 +100,6 @@ local function CreatePowerFilter(parent, class, buttons, color, bgColor)
                 selected = selectedLayoutTable["powerFilters"][class][buttons[i]]
             end
             UpdateButton(b, selected)
-
             if selectedLayout == Cell.vars.currentLayout then
                 Cell.Fire("UpdateLayout", selectedLayout, "powerFilter")
             end

@@ -3,7 +3,7 @@ BuildEnv(...)
 -- 说明模板：创建页“队伍说明”标题右边的“模板设置”按钮打开的小窗。
 -- 窗口挂UIParent、普通框（没有安全按钮），可拖动，Esc、右上角叉都能关；关窗只调自己的Hide，战斗中也能开关。
 -- 上面是已存模板（最多10条，一行一条、不滚动）：行首序号是拖动把手，中间点一下把模板放进下面的输入框（选中，可复制、可编辑），
--- 行尾“编辑”“删除”。下面是多行输入框，右边“清空内容”“保存模板/保存编辑”。
+-- 行尾“删除”。下面是多行输入框，右边“清空内容”“保存模板/保存编辑”。
 -- 存档在MEETINGSTONE_UI_DB.DESC_TEMPLATES，全账号一份，就是一张按显示顺序排的字符串数组；序号不写进文本。
 -- 表单收起（切页签、关主窗、交还暴雪）时窗口跟着关；关窗丢掉没保存的输入和编辑态，重开是干净的。
 DescriptionTemplates = {}
@@ -28,7 +28,6 @@ local INPUT_LINE_GAP = 4
 local INPUT_PADDING = 8
 -- 输入框外框比框本身四边各大5（InputScrollFrameTemplate的边框贴图）。
 local INPUT_BORDER = 5
-local BACKGROUND = { 0.012, 0.012, 0.016, 1 }
 local EDIT_MARK = { 0.2, 0.6, 1, 0.22 }
 local GAP_COLOR = { 0.2, 0.6, 1, 1 }
 local OK_COLOR = { 0.3, 1, 0.3 }
@@ -336,37 +335,17 @@ local function UndoKeyDown(box, key)
 end
 
 function Templates:Create()
-    local f = CreateFrame('Frame', FRAME_NAME, UIParent)
-    f:SetFrameStrata('DIALOG')
-    f:SetToplevel(true)
-    f:EnableMouse(true)
-    f:SetMovable(true)
-    f:RegisterForDrag('LeftButton')
-    f:SetScript('OnDragStart', f.StartMoving)
-    f:SetScript('OnDragStop', f.StopMovingOrSizing)
-    f:SetClampedToScreen(true)
-    f:Hide()
-    local bg = f:CreateTexture(nil, 'BACKGROUND')
-    bg:SetAllPoints()
-    bg:SetColorTexture(BACKGROUND[1], BACKGROUND[2], BACKGROUND[3], BACKGROUND[4])
-    local border = CreateFrame('Frame', nil, f, 'SecureDialogBorderDarkTemplate')
-    border:SetAllPoints()
-    border:SetFrameLevel(f:GetFrameLevel())
+    -- 按Esc关：输入框有焦点时Esc先让出焦点（输入框自己处理），再按一次关窗。
+    local f = UI:NewWindow(FRAME_NAME, true)
 
     local title = f:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
     title:SetPoint('TOPLEFT', PADDING, -16)
     title:SetText(L['模板设置'])
 
-    local close = CreateFrame('Button', nil, f, 'UIPanelCloseButtonNoScripts')
-    close:SetPoint('TOPRIGHT', -4, -4)
-    close:SetScript('OnClick', function()
-        f:Hide()
-    end)
-
     -- 出错/保存的短句，几秒后自己消失，不常驻。放标题右边，不另占一行。
     local status = f:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
     status:SetPoint('LEFT', title, 'RIGHT', 12, 0)
-    status:SetPoint('RIGHT', close, 'LEFT', -4, 0)
+    status:SetPoint('RIGHT', f.CloseButton, 'LEFT', -4, 0)
     status:SetJustifyH('LEFT')
     status:SetWordWrap(false)
     self.status = status
@@ -472,8 +451,6 @@ function Templates:Create()
         self:EndDrag(false)
         self:Reset()
     end)
-    -- 按Esc关：输入框有焦点时Esc先让出焦点（输入框自己处理），再按一次关窗。
-    tinsert(UISpecialFrames, FRAME_NAME)
     self.frame = f
     Fonts:AddRoot(f, true)
     f:SetScale(MainPanel and MainPanel.GetScale and MainPanel:GetScale() or 1)

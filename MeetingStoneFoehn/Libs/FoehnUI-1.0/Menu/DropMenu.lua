@@ -1,12 +1,12 @@
 -- 弹出菜单（下拉框的菜单、右键菜单）。一级菜单带着自己的各级子菜单（chain[1]是自己，chain[n]是第n级），
 -- 子菜单第一次用到时才建。样式两种：'MENU'是提示框那种细边（右键菜单），不写是对话框那种粗边（下拉框）。
-
 -- 菜单表每一项的字段（都可选）：
 --   text、value、checkable、isNotRadio、checked、disabled、isTitle、isSeparator、hidden、fontObject
 --   hasArrow + menuTable：二级菜单（悬停展开）
 --   func(主人, 这一项, 菜单, 勾选态)：点了调；带confirm就先弹询问框（confirmInput给输入框宽度时弹输入框），
 --     确认后按弹窗的回调格式调func(是否确定, 输入的字, 主人, 这一项)；confirmKey、confirmDefault、confirmMaxBytes照传给弹窗
 --   notClickable：点了什么都不做；keepShownOnClick：点了不收起；refreshParentOnClick：点了刷新上一级
+--   actionOnly：只是动作，不当成选中值：不交给有SetItem的主人，点了把整条菜单收起
 --   tooltipTitle、tooltipText、tooltipMore(提示框, 这一项)、tooltipOnButton、tooltipWhileDisabled：悬停提示
 -- checked、disabled、hidden、fontObject可以是函数，调用时传(这一项, 主人)；text是函数时传(主人)。
 -- 主人有SetItem方法（下拉框）的话，点了把这一项交给它。
@@ -60,6 +60,12 @@ local function Resolve(value, item, owner)
         return value(item, owner)
     end
     return value
+end
+
+-- 屏幕宽高换成这个框自己的坐标单位：菜单、主人都可能带着插件的缩放，GetScreenWidth给的是UIParent的单位。
+local function ScreenSize(frame)
+    local ratio = UIParent:GetEffectiveScale() / frame:GetEffectiveScale()
+    return GetScreenWidth() * ratio, GetScreenHeight() * ratio
 end
 
 -- 菜单表可以直接给，也可以给一个现生成的函数。
@@ -288,6 +294,7 @@ function DropMenu:Open(level, menuTable, owner, ...)
     end
     menu.closing = nil
     menu:SetOwner(owner)
+    menu:ResetAutoWidth()
     -- 换了菜单表才回到第一项；同一张表再开时留在上次滚到的位置。
     if menu:GetItemList() ~= menuTable then
         menu:SetItemList(menuTable)
@@ -322,6 +329,25 @@ function DropMenu:Toggle(level, menuTable, owner, ...)
     self:Open(level, menuTable, owner, ...)
 end
 
+-- 一级菜单开着时按新的菜单表重画：滚动位置不动。还是同一张表（只改了里面的项）时子菜单留着一起重画，换了表就收掉。
+function DropMenu:Reload(menuTable)
+    menuTable = MenuTableOf(menuTable)
+    if not menuTable or #menuTable == 0 then
+        return self:Close()
+    end
+    DropHidden(menuTable, self:GetOwner())
+    if self:GetItemList() ~= menuTable then
+        self:Close(self.level + 1)
+        self:SetItemList(menuTable)
+    end
+    self:ResetAutoWidth()
+    for _, menu in ipairs(self.chain) do
+        if menu:IsOpen() then
+            menu:Refresh()
+        end
+    end
+end
+
 function DropMenu:RefreshMenu(level)
     local menu = self.chain[level or 1]
     if menu then
@@ -354,7 +380,8 @@ function DropMenu:GetOpenPosition(owner, point, ...)
         return 'TOPLEFT', owner, 'TOPLEFT', x / scale - owner:GetLeft() + CURSOR_X, y / scale - owner:GetTop() + CURSOR_Y
     end
     -- 主人下面的空不比上面少就往下开，否则往上开。
-    local roomBelow, roomAbove = owner:GetBottom(), GetScreenHeight() - owner:GetTop()
+    local _, screenHeight = ScreenSize(owner)
+    local roomBelow, roomAbove = owner:GetBottom(), screenHeight - owner:GetTop()
     if roomBelow < roomAbove then
         return 'BOTTOMLEFT', owner, 'TOPLEFT'
     end
@@ -368,7 +395,7 @@ function DropMenu:PlaceSubMenu()
         return
     end
     local above = self.chain[self.level - 1]
-    if self:GetWidth() > GetScreenWidth() - above:GetRight() then
+    if self:GetWidth() > ScreenSize(above) - above:GetRight() then
         self:SetAnchor('TOPRIGHT', anchor, 'TOPLEFT', 0, SUBMENU_Y)
     else
         self:SetAnchor('TOPLEFT', anchor, 'TOPRIGHT', 0, SUBMENU_Y)
@@ -388,6 +415,8 @@ end
 local DISABLED_FONT, TITLE_FONT = 'GameFontDisableSmallLeft', 'GameFontNormalSmallLeft'
 
 function DropMenu:OnItemFormatted(button, item)
+    local paddingLeft, paddingRight = self:GetPadding()
+    button:FitArt(paddingLeft, paddingRight, self.ScrollBar ~= nil and self.ScrollBar:IsShown())
     if item.isSeparator then
         FormatSeparator(button)
     else
@@ -405,6 +434,7 @@ function DropMenu:OnItemFormatted(button, item)
             button:Enable()
         end
     end
+    button:RefreshHover()
     button:SetWidth(button:GetAutoWidth())
 end
 
@@ -413,6 +443,8 @@ function DropMenu:OnItemClick(button, item)
     -- 正在收的菜单上点到的不算（淡出那一下手快又点了一次）。
     if item.notClickable or self.closing then
         return
+    elseif item.actionOnly then
+        self.chain[1]:Collapse()
     elseif not keepShown then
         self:Collapse()
     end
@@ -427,7 +459,7 @@ function DropMenu:OnItemClick(button, item)
             UI:CallMessageDialog(item.confirm, func, item.confirmKey, owner, item)
         end
     end
-    if owner and type(owner.SetItem) == 'function' then
+    if owner and type(owner.SetItem) == 'function' and not item.actionOnly then
         owner:SetItem(item)
     end
 
@@ -451,7 +483,7 @@ local function ShowItemTooltip(button, item)
     if not item.tooltipOnButton then
         GameTooltip_SetDefaultAnchor(tip, button)
     else
-        local onLeftHalf = button:GetLeft() < GetScreenWidth() / 2
+        local onLeftHalf = button:GetLeft() < ScreenSize(button) / 2
         tip:SetOwner(button, onLeftHalf and 'ANCHOR_RIGHT' or 'ANCHOR_LEFT')
     end
     if title then

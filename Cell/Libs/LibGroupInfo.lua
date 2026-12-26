@@ -5,8 +5,8 @@ if not lib then return end
 lib.callbacks = LibStub("CallbackHandler-1.0"):New(lib)
 if not lib.callbacks then error(MAJOR.." requires CallbackHandler") end
 
-local UPDATE_EVENT = "GroupInfo_Update" 
-local UPDATE_BASE_EVENT = "GroupInfo_UpdateBase" 
+local UPDATE_EVENT = "GroupInfo_Update"
+local UPDATE_BASE_EVENT = "GroupInfo_UpdateBase"
 local QUEUE_EVENT = "GroupInfo_QueueStatus"
 
 local PLAYER_GUID
@@ -35,7 +35,6 @@ local function Print(...)
 end
 
 local cache = {
-
 }
 lib.cache = cache
 
@@ -54,70 +53,57 @@ end
 local genders = {"unknown", "male", "female"}
 local specData = {}
 local specRoles = {
-
-    [250] = "TANK", 
-    [251] = "MELEE", 
-    [252] = "MELEE", 
+    [250] = "TANK",
+    [251] = "MELEE",
+    [252] = "MELEE",
     [1455] = "DAMAGER",
-
-    [577] = "MELEE", 
-    [581] = "TANK", 
+    [577] = "MELEE",
+    [581] = "TANK",
     [1456] = "DAMAGER",
-
-    [102] = "RANGED", 
-    [103] = "MELEE", 
-    [104] = "TANK", 
-    [105] = "HEALER", 
+    [102] = "RANGED",
+    [103] = "MELEE",
+    [104] = "TANK",
+    [105] = "HEALER",
     [1447] = "DAMAGER",
-
-    [1467] = "RANGED", 
-    [1468] = "HEALER", 
-    [1473] = "RANGED", 
+    [1467] = "RANGED",
+    [1468] = "HEALER",
+    [1473] = "RANGED",
     [1465] = "DAMAGER",
-
-    [253] = "RANGED", 
-    [254] = "RANGED", 
-    [255] = "MELEE", 
+    [253] = "RANGED",
+    [254] = "RANGED",
+    [255] = "MELEE",
     [1448] = "DAMAGER",
-
-    [62] = "RANGED", 
-    [63] = "RANGED", 
-    [64] = "RANGED", 
+    [62] = "RANGED",
+    [63] = "RANGED",
+    [64] = "RANGED",
     [1449] = "DAMAGER",
-
-    [268] = "TANK", 
-    [269] = "MELEE", 
-    [270] = "HEALER", 
+    [268] = "TANK",
+    [269] = "MELEE",
+    [270] = "HEALER",
     [1450] = "DAMAGER",
-
-    [65] = "HEALER", 
-    [66] = "TANK", 
-    [70] = "MELEE", 
+    [65] = "HEALER",
+    [66] = "TANK",
+    [70] = "MELEE",
     [1451] = "DAMAGER",
-
-    [256] = "HEALER", 
-    [257] = "HEALER", 
-    [258] = "RANGED", 
+    [256] = "HEALER",
+    [257] = "HEALER",
+    [258] = "RANGED",
     [1452] = "DAMAGER",
-
-    [259] = "MELEE", 
-    [260] = "MELEE", 
-    [261] = "MELEE", 
+    [259] = "MELEE",
+    [260] = "MELEE",
+    [261] = "MELEE",
     [1453] = "DAMAGER",
-
-    [262] = "RANGED", 
-    [263] = "MELEE", 
-    [264] = "HEALER", 
+    [262] = "RANGED",
+    [263] = "MELEE",
+    [264] = "HEALER",
     [1444] = "DAMAGER",
-
-    [265] = "RANGED", 
-    [266] = "RANGED", 
-    [267] = "RANGED", 
+    [265] = "RANGED",
+    [266] = "RANGED",
+    [267] = "RANGED",
     [1454] = "DAMAGER",
-
-    [71] = "MELEE", 
-    [72] = "MELEE", 
-    [73] = "TANK", 
+    [71] = "MELEE",
+    [72] = "MELEE",
+    [73] = "TANK",
     [1446] = "DAMAGER",
 }
 
@@ -165,7 +151,6 @@ local GetTalentTabInfo = GetTalentTabInfo
 local frame = CreateFrame("Frame", MAJOR.."Frame")
 frame:Hide()
 frame:RegisterEvent("PLAYER_LOGIN")
-
 frame:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
@@ -217,7 +202,6 @@ local function BuildAndNotify(unit)
     else
         specId = GetInspectSpecialization(unit)
         role = select(5, GetSpecializationInfoByID(specId))
-
     end
 
     cache[guid].role = role
@@ -284,7 +268,6 @@ local function BuildAndNotify_Wrath(unit)
 end
 
 local function Query(unit)
-
     if UnitIsDead("player") then return end
 
     if IsInGroup() and not (UnitInParty(unit) or UnitInRaid(unit)) then return end
@@ -301,11 +284,9 @@ function frame:PLAYER_LOGIN()
 
     if IS_RETAIL or IS_MISTS then
         cache[PLAYER_GUID] = {}
-
         frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     else
         cache[PLAYER_GUID] = {["talents"]={}}
-
     end
 
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -315,7 +296,6 @@ function frame:PLAYER_LOGIN()
     frame:RegisterEvent("GROUP_ROSTER_UPDATE")
     frame:RegisterEvent("UNIT_LEVEL")
     frame:RegisterEvent("UNIT_NAME_UPDATE")
-
 end
 
 local inInstance
@@ -369,7 +349,7 @@ frame:SetScript("OnUpdate", function(self, elapsed)
                     Print("|cffffff33LGI:INSPECT_REQUESTING|r", guid, queueGUIDs[guid].unit)
                     lib.callbacks:Fire(QUEUE_EVENT, guid, queueGUIDs[guid].unit, "INSPECT_REQUESTING")
                     NotifyInspect(queueGUIDs[guid].unit)
-                elseif queueGUIDs[guid].status == "requesting" then 
+                elseif queueGUIDs[guid].status == "requesting" then
                     if queueGUIDs[guid].attempts < MAX_ATTEMPTS then
                         if GetTime() - queueGUIDs[guid].lastRequest >= RETRY_INTERVAL then
                             queueGUIDs[guid].attempts = queueGUIDs[guid].attempts + 1
@@ -522,7 +502,6 @@ function frame:PLAYER_SPECIALIZATION_CHANGED(unit)
         Query(unit)
     else
         local guid = UnitGUID(unit)
-
         if not guid or IsValueSecret(guid) then return end
         if cache[guid] then
             cache[guid].inspected = nil
@@ -541,7 +520,6 @@ end
 
 function frame:UNIT_LEVEL(unit)
     local guid = UnitGUID(unit)
-
     if not guid or IsValueSecret(guid) then return end
     if cache[guid] then
         cache[guid].level = UnitLevel(unit)

@@ -24,7 +24,7 @@ function addonTable.ItemViewCommon.GetAnchorSetter(parent, setting)
     frame.checked:Hide()
     return frame
   end
-
+  
   local points = {
     "TOPLEFT", "TOPRIGHT",
     "BOTTOMLEFT", "BOTTOMRIGHT",

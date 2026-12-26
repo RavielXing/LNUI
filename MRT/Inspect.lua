@@ -467,7 +467,6 @@ do
 								ArtifactIlvlSlot2 = ilvl
 							elseif itemSlotID == 2 and select(3,GetItemInfo(itemLink)) == 6 and itemLink:match("item:(%d+)") == "158075" then
 								cooldownsModule.db.spell_cdByTalent_scalable_data[296320][name] = "*"..(1 - max(min((ilvl - 120) * 0.3 + 19.8, 25),10) / 100)
-
 							end
 						end
 
@@ -740,7 +739,7 @@ function module.main:ADDON_LOADED()
 end
 
 function module.main:PLAYER_SPECIALIZATION_CHANGED(arg)
-	if arg and UnitName(arg) then
+	if arg and UnitName(arg) and (not issecretvalue or not issecretvalue(UnitName(arg))) then
 		local name = UnitCombatlogname(arg)
 		if not name then return end
 		module.db.inspectDB[name] = nil
@@ -1051,7 +1050,7 @@ do
 							end
 						end
 					end
-					
+
 					data.talentSubTree = nil
 					cooldownsModule:SetPlayerTalentTree(name)
 					local entries = {}
@@ -1357,9 +1356,11 @@ function module.main:UNIT_INVENTORY_CHANGED(arg)
 	if ExRT.isClassic and not ExRT.isLK then
 		return
 	end
-	if arg=='player' then return end
+	if (issecretvalue and (issecretvalue(arg) or issecretvalue(UnitName(arg)))) or (arg=='player') then 
+		return 
+	end
 	local name = UnitCombatlogname(arg or "?")
-	if name and name ~= ExRT.SDB.charName then
+	if name and name ~= UnitCombatlogname("player") then
 		module.db.inspectItemsOnly[name] = true
 		module.db.inspectQuery[name] = GetTime()
 	end

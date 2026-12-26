@@ -1,5 +1,4 @@
 local addonName, T = ...;
-
 if not T._FatalError then
     StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
         text = "|cFFFF0000Decursive Error:|r\n%s",
@@ -7,7 +6,6 @@ if not T._FatalError then
         OnAccept = function()
             return false;
         end,
-
         timeout = 0,
         whileDead = 1,
         hideOnEscape = 1,
@@ -19,15 +17,13 @@ if not T._FatalError then
         StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError);
     end
 end
-
 if not T._LoadedFiles or not T._LoadedFiles["enUS.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (enUS.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
-
     return;
 end
-
 T._LoadedFiles["DCR_init.lua"] = false;
+
 local D;
 local _G                    = _G;
 local select                = _G.select;
@@ -40,29 +36,44 @@ local GetAddOnMetadata      = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G
 local GetItemInfo           = _G.C_Item and _G.C_Item.GetItemInfo or _G.GetItemInfo;
 
 local function RegisterDecursive_Once()
+
     T.Dcr = LibStub("AceAddon-3.0"):NewAddon("Decursive", "AceConsole-3.0", "AceEvent-3.0", "AceTimer-3.0", "AceHook-3.0");
     D     = T.Dcr;
-    D.name = LOCALE_zhCN and "一键驱散" or "一鍵驅散";  --LNui
-    D.version = "2.9.0-RC5";
+
+    D.name = "Decursive";
+    D.version = "2.9.0-RC6";
     D.author = "John Wellesz";
+
     D.DcrFullyInitialized = false;
+
     RegisterDecursive_Once = nil;
+
 end
 
 local function RegisterLocals_Once()
+
     D.L         = LibStub("AceLocale-3.0"):GetLocale("Decursive", true);
+
     RegisterLocals_Once = nil;
 end
 
 local function SetBasicConstants_Once()
+
     BINDING_HEADER_DECURSIVE = "Decursive";
+
     local DC = T._C;
+
     DC.IconON = "Interface\\AddOns\\Decursive\\iconON.tga";
     DC.IconOFF = "Interface\\AddOns\\Decursive\\iconOFF.tga";
+
     DC.MFSIZE = 20;
+
     DC.UNKNOWN = UNKNOWNOBJECT;
+
     DC.PET = SPELL_TARGET_TYPE8_DESC;
+
     DC.DevVersionExpired = false;
+
     DC.MAGIC        = 1;
     DC.ENEMYMAGIC   = 2;
     DC.CURSE        = 4;
@@ -71,6 +82,7 @@ local function SetBasicConstants_Once()
     DC.CHARMED      = 32;
     DC.BLEED        = 64;
     DC.NOTYPE       = 128;
+
     DC.DTtoBT = {
         [DC.NOTYPE]  = 0,
         [DC.CHARMED]  = 0,
@@ -81,6 +93,7 @@ local function SetBasicConstants_Once()
         [DC.POISON]  = 4,
         [DC.BLEED]   = 11,
     }
+
     DC.BTtoDT = {
         [0] = DC.NOTYPE,
         [1] = DC.MAGIC,
@@ -90,6 +103,7 @@ local function SetBasicConstants_Once()
         [9] = DC.BLEED,
         [11] = DC.BLEED,
     }
+
     DC.CLASS_DRUID       = 'DRUID';
     DC.CLASS_HUNTER      = 'HUNTER';
     DC.CLASS_MAGE        = 'MAGE';
@@ -103,9 +117,11 @@ local function SetBasicConstants_Once()
     DC.CLASS_MONK        = 'MONK';
     DC.CLASS_DEMONHUNTER = 'DEMONHUNTER';
     DC.CLASS_EVOKER      = 'EVOKER';
+
     DC.MyClass = "NOCLASS";
     DC.MyName = "NONAME";
     DC.MyGUID = "NONE";
+
     DC.NORMAL                   = 8;
     DC.ABSENT                   = 16;
     DC.FAR                      = 32;
@@ -115,24 +131,31 @@ local function SetBasicConstants_Once()
     DC.AFFLICTED_NIR            = 512;
     DC.CHARMED_STATUS           = 1024;
     DC.AFFLICTED_AND_CHARMED    = bit.bor(DC.AFFLICTED, DC.CHARMED_STATUS);
+
     DC.AfflictionSound = "Interface\\AddOns\\Decursive\\Sounds\\AfflictionAlert.ogg";
     DC.FailedSound = "Interface\\AddOns\\Decursive\\Sounds\\FailedSpell.ogg";
     DC.DeadlyDebuffAlert = "Interface\\AddOns\\Decursive\\Sounds\\G_NecropolisWound-fast.ogg";
+
     DC.EMPTY_TABLE = {};
+
     SetBasicConstants_Once = nil;
 end
 
 local function SetRuntimeConstants_Once ()
+
     D.CONF = {};
     D.CONF.TEXT_LIFETIME = 4.0;
     D.CONF.MAX_LIVE_SLOTS = 10;
     D.CONF.MACRONAME = "Decursive";
     D.CONF.MACROCOMMAND = "MACRO " .. D.CONF.MACRONAME;
-    local DC = T._C;
-    DC.DebuffHistoryLength = 40;
-    DC.NumberFontFileName = _G.NumberFont_Shadow_Small:GetFont();
-    DC.RAID_ICON_LIST = _G.ICON_LIST;
 
+    local DC = T._C;
+
+    DC.DebuffHistoryLength = 40;
+
+    DC.NumberFontFileName = _G.NumberFont_Shadow_Small:GetFont();
+
+    DC.RAID_ICON_LIST = _G.ICON_LIST;
     if not DC.RAID_ICON_LIST then
         T._AddDebugText("DCR_init.lua: Couldn't get Raid Target Icon List!");
         DC.RAID_ICON_LIST = {};
@@ -153,8 +176,10 @@ local function SetRuntimeConstants_Once ()
         [DC.CHARMED]    = "Charm",
         [DC.BLEED]      = "Bleed",
     }
+
     DC.NameToTypes = D:tReverse(DC.TypeNames);
     DC.NameToTypes["Magic"] = DC.MAGIC;
+
     DC.TypeToLocalizableTypeNames = {
         [DC.MAGIC]      = "MAGIC",
         [DC.ENEMYMAGIC] = "MAGICCHARMED",
@@ -165,16 +190,21 @@ local function SetRuntimeConstants_Once ()
         [DC.BLEED]      = "BLEED",
     }
     DC.LocalizableTypeNamesToTypes = D:tReverse(DC.TypeToLocalizableTypeNames);
+
     local DS = T._C.DS;
     local DSI = T._C.DSI;
 
     if not DC.WOWC then
         local stealthAuras = {"Prowl", "Stealth", "Shadowmeld",  "Invisibility", "Lesser Invisibility", 'Greater Invisibility'}
+
         DC.IS_STEALTH_BUFF = D:tReverse(D:tMap(stealthAuras, function(auraName) return DS[auraName] end));
         DC.RESTRICTED_AURAS_STEALTH_BUFFS = D:tReverse(D:tMap(stealthAuras, function(auraName) return DSI[auraName] end));
+
         DC.IS_HARMFULL_DEBUFF = D:tReverse({DC.DS["Unstable Affliction"], DC.DS["Vampiric Touch"], DC.DS["MUTATINGINJECTION"]});
         DC.IS_DEADLY_DEBUFF   = D:tReverse({DC.DSI["Fluidity"]});
+
         DC.IS_OMNI_DEBUFF     = D:tReverse({DC.DSI["DEBUFF_VOID_RIFT"]});
+
         DC.SpellsToUse = {
             [DSI["SPELL_CYCLONE"]] = {
                 Types = {DC.CHARMED},
@@ -209,7 +239,6 @@ local function SetRuntimeConstants_Once ()
                 EnhancedByCheck = function ()
                     return (IsPlayerSpell(DSI["SPELL_IMPROVED_DETOX"]));
                 end,
-
                 Enhancements = {
                     Types = {DC.MAGIC, DC.DISEASE, DC.POISON},
                 }
@@ -218,6 +247,7 @@ local function SetRuntimeConstants_Once ()
                 Types = {DC.DISEASE, DC.POISON},
                 Better = 2,
                 Pet = false,
+
             },
             [DSI["SPELL_DIFFUSEMAGIC"]] = {
                 Types = {DC.MAGIC},
@@ -245,11 +275,11 @@ local function SetRuntimeConstants_Once ()
                 EnhancedByCheck = function ()
                     return (GetSpecialization() == 3) and true or false;
                 end,
-
                 Enhancements = {
                     Types = {DC.CURSE, DC.MAGIC},
                 }
             },
+
             [DSI["PURIFY_SPIRIT"]] = {
                 Types = {DC.MAGIC},
                 Better = 4,
@@ -258,7 +288,6 @@ local function SetRuntimeConstants_Once ()
                 EnhancedByCheck = function ()
                     return (IsPlayerSpell(DSI["IMPROVED_PURIFY_SPIRIT"]));
                 end,
-
                 Enhancements = {
                     Types = {DC.CURSE, DC.MAGIC},
                 }
@@ -282,11 +311,11 @@ local function SetRuntimeConstants_Once ()
                 Types = {},
                 Better = 1,
                 Pet = false,
+
                 EnhancedBy = true,
                 EnhancedByCheck = function ()
                     return (GetSpellName(DS["SPELL_COMMAND_DEMON"])) == DS["PET_SINGE_MAGIC"] or (GetSpellName(DS["SPELL_COMMAND_DEMON"])) == DS["PET_SEAR_MAGIC"];
                 end,
-
                 Enhancements = {
                     Types = {DC.MAGIC},
                 }
@@ -318,11 +347,13 @@ local function SetRuntimeConstants_Once ()
                 Types = {DC.POISON, DC.CURSE},
                 Better = 0,
                 Pet = false,
+
             },
             [DSI["SPELL_POISON_CLEANSING_TOTEM"]] = {
                 Types = {DC.POISON},
                 Better = 1,
                 Pet = false,
+
             },
             [DSI["SPELL_NATURES_CURE"]] = {
                 Types = {DC.MAGIC, DC.POISON, DC.CURSE},
@@ -352,7 +383,6 @@ local function SetRuntimeConstants_Once ()
                 EnhancedByCheck = function ()
                     return (IsPlayerSpell(DSI["IMPROVED_PURIFY"]));
                 end,
-
                 Enhancements = {
                     Types = {DC.MAGIC, DC.DISEASE},
                 }
@@ -391,14 +421,18 @@ local function SetRuntimeConstants_Once ()
                 },
             }
         };
+
     else
         if not DC.CATACLYSM then
             local stealthAuras = {"Prowl", "Stealth", "Shadowmeld", "Lesser Invisibility"}
+
             DC.IS_STEALTH_BUFF = D:tReverse(D:tMap(stealthAuras, function(auraName) return DS[auraName] end));
             DC.RESTRICTED_AURAS_STEALTH_BUFFS = D:tReverse(D:tMap(stealthAuras, function(auraName) return DSI[auraName] end));
+
             DC.IS_HARMFULL_DEBUFF = D:tReverse({DC.DS["MUTATINGINJECTION"]});
             DC.IS_DEADLY_DEBUFF   = D:tReverse({});
             DC.IS_OMNI_DEBUFF     = D:tReverse({});
+
             DC.SpellsToUse = {
                 [DSI["SPELL_REMOVE_CURSE_DRUID"]] = {
                     Types = {DC.CURSE},
@@ -424,6 +458,7 @@ local function SetRuntimeConstants_Once ()
                     Types =  {DC.MAGIC, DC.DISEASE, DC.POISON},
                     Better = 2,
                     Pet = false,
+
                 },
                 [DSI["SPELL_FEAR"]] = {
                     Types = {DC.CHARMED},
@@ -502,9 +537,11 @@ local function SetRuntimeConstants_Once ()
             }
         else
             DC.IS_STEALTH_BUFF = D:tReverse({DS["Prowl"], DS["Stealth"], DS["Shadowmeld"],  DS["Invisibility"], DS["Lesser Invisibility"], DS["Camouflage"], DS["SHROUD_OF_CONCEALMENT"], DS['Greater Invisibility']});
+
             DC.IS_HARMFULL_DEBUFF = D:tReverse({DC.DS["Unstable Affliction"], DC.DS["Vampiric Touch"]});
             DC.IS_DEADLY_DEBUFF   = D:tReverse({DC.DSI["Fluidity"]});
             DC.IS_OMNI_DEBUFF     = D:tReverse({});
+
             local SymbiosisNamesToIDs = {
                 [DS["SPELL_CYCLONE_FROM_SYMBIOSIS"]]    =  DSI["SPELL_CYCLONE_FROM_SYMBIOSIS"],
                 [DS["SPELL_PURGE_FROM_SYMBIOSIS"]]      =  DSI["SPELL_PURGE_FROM_SYMBIOSIS"],
@@ -512,7 +549,6 @@ local function SetRuntimeConstants_Once ()
             }
             local SymbiosisEnhancement_mt = {
                 __index = function (self, key)
-
                     if key == 'Types' and SymbiosisNamesToIDs[GetSpellInfo(DS["SPELL_SYMBIOSIS"])] then
                         return DC.SpellsToUse[SymbiosisNamesToIDs[GetSpellInfo(DS["SPELL_SYMBIOSIS"])]].Types;
                     else
@@ -520,6 +556,7 @@ local function SetRuntimeConstants_Once ()
                     end
                 end
             }
+
             DC.SpellsToUse = {
                 [DSI["SPELL_CYCLONE"]] = {
                     Types = {DC.CHARMED},
@@ -555,11 +592,11 @@ local function SetRuntimeConstants_Once ()
                     Types = {DC.DISEASE, DC.POISON},
                     Better = 2,
                     Pet = false,
+
                     EnhancedBy = DS["PASSIVE_INTERNAL_MEDICINE"],
                     EnhancedByCheck = function ()
                         return IsPlayerSpell(DSI["PASSIVE_INTERNAL_MEDICINE"]);
                     end,
-
                     Enhancements = {
                         Types = {DC.MAGIC, DC.DISEASE, DC.POISON},
                     }
@@ -580,7 +617,6 @@ local function SetRuntimeConstants_Once ()
                     EnhancedByCheck = function ()
                         return IsPlayerSpell(DSI["PASSIVE_SACRED_CLEANSING"])
                     end,
-
                     Enhancements = {
                         Types = {DC.MAGIC, DC.DISEASE, DC.POISON},
                     }
@@ -589,17 +625,18 @@ local function SetRuntimeConstants_Once ()
                     Types = {},
                     Better = 1,
                     Pet = false,
+
                     EnhancedBy = DS["PASSIVE_ABSOLVE"],
                     EnhancedByCheck = function ()
                         return IsPlayerSpell(DSI["PASSIVE_ABSOLVE"]);
                     end,
-
                     Enhancements = {
                         Types = {DC.MAGIC},
                         UnitFiltering = {
                             [DC.MAGIC]  = 2,
                         },
                     }
+
                 },
                 [DSI["SPELL_CLEANSE_FROM_SYMBIOSIS"]] = {
                     Types = {DC.DISEASE, DC.POISON},
@@ -619,7 +656,6 @@ local function SetRuntimeConstants_Once ()
                     EnhancedByCheck = function ()
                         return IsPlayerSpell(DSI["PURIFY_SPIRIT"])
                     end,
-
                     Enhancements = {
                         Types = {DC.MAGIC, DC.CURSE},
                     }
@@ -638,11 +674,11 @@ local function SetRuntimeConstants_Once ()
                     Types = {},
                     Better = 1,
                     Pet = false,
+
                     EnhancedBy = true,
                     EnhancedByCheck = function ()
                         return (GetSpellInfo(DS["SPELL_COMMAND_DEMON"]) == DS["SPELL_SINGE_MAGIC"]);
                     end,
-
                     Enhancements = {
                         Types = {DC.MAGIC},
                     }
@@ -651,16 +687,15 @@ local function SetRuntimeConstants_Once ()
                     Types = {},
                     Better = 1,
                     Pet = false,
+
                     EnhancedBy = true,
                     EnhancedByCheck = function ()
-
                         if (GetSpellInfo(DS["SPELL_SYMBIOSIS"])) ~= DS["SPELL_SYMBIOSIS"] and SymbiosisNamesToIDs[GetSpellInfo(DS["SPELL_SYMBIOSIS"])] then
                             return true;
                         else
                             return false;
                         end
                     end,
-
                     Enhancements = {},
                 },
                 [DSI["SPELL_FEAR"]] = {
@@ -699,6 +734,7 @@ local function SetRuntimeConstants_Once ()
                     Better = 0,
                     Pet = false,
                 },
+
                 [DSI["SPELL_PURIFY"]] = {
                     Types = {DC.MAGIC, DC.DISEASE},
                     Better = 0,
@@ -716,41 +752,50 @@ local function SetRuntimeConstants_Once ()
                     Types = {},
                     Better = 1,
                     Pet = false,
+
                     EnhancedBy = DS["GLYPH_OF_ICY_TOUCH"],
                     EnhancedByCheck = function ()
                         return (IsPlayerSpell(DSI["GLYPH_OF_ICY_TOUCH"])) and true or false;
                     end,
-
                     Enhancements = {
                         Types = {DC.ENEMYMAGIC},
                     }
+
                 },
             }
+
             DC.SpellsToUse[DSI["SPELL_SYMBIOSIS"]].Enhancements = setmetatable({}, SymbiosisEnhancement_mt);
             DC.SpellsToUse[DSI["SPELL_SYMBIOSIS_PRIEST"]] = DC.SpellsToUse[DSI["SPELL_SYMBIOSIS"]];
         end
-
         DC.SpellsToUse[false] = nil;
     end
-
     D:CreateClassColorTables();
+
     SetRuntimeConstants_Once = nil;
+
 end
 
 local function InitVariables_Once()
+
     D.MFContainer = false;
     D.LLContainer = false;
+
     D.Status = {};
+
     local DC = T._C;
+
     D.ManagedDebuffUnitCache = {};
     D.UnitDebuffed = {};
-    D.Revision = "5cc96ff";
-    D.date = "2026-11-22T23:47:31Z";
-    D.version = "2.9.0-RC5";
+
+    D.Revision = "d47470b";
+    D.date = "2026-12-20T20:36:15Z";
+    D.version = "2.9.0-RC6";
 
     if D.date ~= "@project".."-date-iso@" then
+
         local year, month, day, hour, min, sec = string.match( D.date, "(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)");
         local projectDate = {["year"] = year, ["month"] = month, ["day"] = day, ["hour"] = hour, ["min"] = min, ["sec"] = sec, ["isdst"] = false };
+
         D.VersionTimeStamp = time(projectDate);
     else
         D.VersionTimeStamp = 0;
@@ -761,11 +806,14 @@ end
 
 T._CatchAllErrors = "RegisterDecursive_Once";   RegisterDecursive_Once();
 T._CatchAllErrors = "RegisterLocals_Once";      RegisterLocals_Once();
+
 T._CatchAllErrors = "SetBasicConstants_Once";   SetBasicConstants_Once();
 T._CatchAllErrors = "InitVariables_Once";       InitVariables_Once();
+
 local L  = D.L;
 local LC = D.LC;
 local DC = T._C;
+
 local select            = _G.select;
 local pairs             = _G.pairs;
 local ipairs            = _G.ipairs;
@@ -779,19 +827,25 @@ function D:AddDebugText(a1, ...)
 end
 
 function D:VersionWarnings(forceDisplay)
+
     local alpha = false;
     local debug = false;
     local fromCheckOut = false;
-    local DcrMaxTOC = tonumber(GetAddOnMetadata("Decursive", "X-Max-Interface") or math.huge);
 
+    local DcrMaxTOC = tonumber(GetAddOnMetadata("Decursive", "X-Max-Interface") or math.huge);
     if DcrMaxTOC < T._tocversion then
+
         if not self.db.global.TocExpiredDetection then
             self.db.global.TocExpiredDetection = time();
+
         elseif time() - self.db.global.TocExpiredDetection > 3600 * 24 * 40 or debug then
+
             DC.DevVersionExpired = true;
 
             if time() - self.db.global.LastExpirationAlert > 48 * 3600 or forceDisplay or debug then
+
                 -- T._ShowNotice ("|cff00ff00Decursive version: 2.8.0-RC5|r\n\n" .. "|cFFFFAA66" .. L["TOC_VERSION_EXPIRED"] .. "|r");--lnui
+
                 self.db.global.LastExpirationAlert = time();
             end
         end
@@ -799,26 +853,29 @@ function D:VersionWarnings(forceDisplay)
         self.db.global.TocExpiredDetection = false;
     end
 
-    if (("2.9.0-RC5"):lower()):find("beta") or ("2.9.0-RC5"):find("RC") or ("2.9.0-RC5"):find("Candidate") or alpha then
+    if (("2.9.0-RC6"):lower()):find("beta") or ("2.9.0-RC6"):find("RC") or ("2.9.0-RC6"):find("Candidate") or alpha then
+
         D.RunningADevVersion = true;
 
         if D.VersionTimeStamp ~= 0 then
+
             local VersionLifeTime  = 3600 * 24 * 30;
 
             if time() > D.VersionTimeStamp + VersionLifeTime then
                 DC.DevVersionExpired = true;
-
                 if time() - self.db.global.LastExpirationAlert > 48 * 3600 or forceDisplay then
                     -- T._ShowNotice ("|cff00ff00Decursive version: 2.9.0-RC3|r\n\n" .. "|cFFFFAA66" .. L["DEV_VERSION_EXPIRED"] .. "|r");--lnui
+
                     self.db.global.LastExpirationAlert = time();
                 end
 
                 return;
             end
+
         end
 
-        if self.db.global.NonRelease ~= "2.9.0-RC5" then
-            self.db.global.NonRelease = "2.9.0-RC5";
+        if self.db.global.NonRelease ~= "2.9.0-RC6" then
+            self.db.global.NonRelease = "2.9.0-RC6";
             -- T._ShowNotice ("|cff00ff00Decursive version: 2.9.0-RC3|r\n\n" .. "|cFFFFAA66" .. (("2.9.0-RC3"):find("RC") and L["ER_VERSION_NOTICE"] or L["DEV_VERSION_ALERT"]) .. "|r");--lnui
         end
     end
@@ -847,6 +904,7 @@ function D:VersionWarnings(forceDisplay)
             D.db.global.NewerVersionName = false;
         end
     end
+
 end
 
 function D:OnInitialize()
@@ -856,12 +914,18 @@ function D:OnInitialize()
     end
 
     T._CatchAllErrors = "OnInitialize";
+
     D:LocalizeBindings ();
+
     D:SetSpellsTranslations(false);
+
     D.defaults = D:GetDefaultsSettings();
+
     self.db = LibStub("AceDB-3.0"):New("DecursiveDB", D.defaults, true);
+
     self:RegisterChatCommand("dcrdiag"      ,function() T._SelfDiagnostic(true, true)             end );
     self:RegisterChatCommand("dcrEnable121" ,function() D.db.global.debug = true; D:Enable()      end );
+
     self:RegisterChatCommand("decursive"    ,function() LibStub("AceConfigDialog-3.0"):Open(D.name) end, false  );
     self:RegisterChatCommand("dcrpradd"     ,function() D:AddTargetToPriorityList()                 end, false  );
     self:RegisterChatCommand("dcrprclear"   ,function() D:ClearPriorityList()                       end, false  );
@@ -874,19 +938,28 @@ function D:OnInitialize()
     self:RegisterChatCommand("dcrhide"      ,function() D:HideBar(1)                                end, false  );
     self:RegisterChatCommand("dcrshoworder" ,function() D:Show_Cure_Order()                         end, false  );
     self:RegisterChatCommand("dcrreport"    ,function() T._ShowDebugReport()                        end, false  );
+
     D.MFContainer       = DcrMUFsContainer;
     D.MFContainerHandle = DcrMUFsContainerDragButton;
     D.MicroUnitF.Frame  = D.MFContainer;
     D.LLContainer       = DcrLiveList;
     D.LiveList.Frame    = DcrLiveList;
+
     D.DebuffHistory = {};
+
     SetRuntimeConstants_Once();
+
     LibStub("AceComm-3.0"):RegisterComm("DecursiveVersion", D.OnCommReceived);
+
     D.eventFrame = CreateFrame("Frame");
     D.eventFrame:Hide();
+
     D:updateBleedEffectSoundRegistrations()
+
     D:registerHistoryDebuffForSound()
+
     T._CatchAllErrors = false;
+
 end
 
 local FirstEnable = true;
@@ -898,6 +971,7 @@ function D:OnEnable()
     end
 
     D.debug = D.db.global.debug;
+
     T._CatchAllErrors = "OnEnable";
 
     if (FirstEnable) then
@@ -905,13 +979,13 @@ function D:OnEnable()
         DecursiveTextFrame:SetFading(true);
         DecursiveTextFrame:SetFadeDuration(D.CONF.TEXT_LIFETIME / 3);
         DecursiveTextFrame:SetTimeVisible(D.CONF.TEXT_LIFETIME);
+
         self.db.RegisterCallback(self, "OnProfileChanged", "SetConfiguration")
         self.db.RegisterCallback(self, "OnProfileCopied", "SetConfiguration")
         self.db.RegisterCallback(self, "OnProfileReset", "SetConfiguration")
     end
 
     D:SecureHook("ShowMacroFrame", function ()
-
         if not D:IsHooked(MacroPopupFrame, "Hide") then
             D:Debug("Hooking MacroPopupFrame:Hide()");
             D:SecureHook(MacroPopupFrame, "Hide", function () D:UpdateMacro(); end);
@@ -920,22 +994,24 @@ function D:OnEnable()
 
     D:SecureHook("CastSpellByName", "HOOK_CastSpellByName");
     D:SecureHook(C_Item, "UseItemByName",   "HOOK_UseItemByName");
+
     D.eventFrame:RegisterEvent("LEARNED_SPELL_IN_SKILL_LINE");
     D.eventFrame:RegisterEvent("SPELLS_CHANGED");
     D.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED");
     D.eventFrame:RegisterEvent("BAG_UPDATE_DELAYED");
     D.eventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED");
-
     if not DC.WOWC or DC.CATACLYSM then
         D.eventFrame:RegisterEvent("PLAYER_TALENT_UPDATE");
     end
-
     D.eventFrame:RegisterEvent("PLAYER_ALIVE");
     D.eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD");
     D.eventFrame:RegisterEvent("PLAYER_LEAVING_WORLD");
+
     D.eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED");
     D.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
+
     D.eventFrame:RegisterEvent("PARTY_LEADER_CHANGED");
+
     D.eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE");
 
     if not DC.WOWC or DC.CATACLYSM then
@@ -943,8 +1019,11 @@ function D:OnEnable()
     end
 
     D.eventFrame:RegisterEvent("UNIT_PET");
+
     D.eventFrame:RegisterEvent("UNIT_AURA");
+
     D.eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED");
+
     D.eventFrame:RegisterEvent("UPDATE_MOUSEOVER_UNIT");
 
     if not DC.RESTRICTED_AURAS then
@@ -954,8 +1033,11 @@ function D:OnEnable()
     end
 
     D.eventFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN");
+
     self:RegisterMessage("DECURSIVE_TALENTS_AVAILABLE");
+
     D:ScheduleRepeatedCall("ScheduledTasks", D.ScheduledTasks, 0.3, D);
+
     D:SetConfiguration();
 
     if FirstEnable and not D.db.global.NoStartMessages then
@@ -963,9 +1045,13 @@ function D:OnEnable()
     end
 
     FirstEnable = false;
+
     D:StartTalentAvaibilityPolling();
+
     D.eventFrame:SetScript("OnEvent", D.OnEvent);
+
     T._CatchAllErrors = false;
+
 end
 
 function D:SetConfiguration()
@@ -973,13 +1059,14 @@ function D:SetConfiguration()
     if T._SelfDiagnostic() == 2 or not D:IsEnabled() then
         return false;
     end
-
     local prev_CatchAllErrors = T._CatchAllErrors
     T._CatchAllErrors = "SetConfiguration";
+
     D.DcrFullyInitialized = false;
     D:CancelDelayedCall("Dcr_LLupdate");
     D:CancelDelayedCall("Dcr_MUFupdate");
     D:CancelDelayedCall("Dcr_ScanEverybody");
+
     D.Groups_datas_are_invalid = true;
     D.Status = {};
     D.Status.FoundSpells = {};
@@ -1011,6 +1098,7 @@ function D:SetConfiguration()
     D.Status.delayedUnDebuffOccurences = 0;
     D.Status.prio_macro = {};
     D.Status.excludedSpellIDsByClass = {}
+
     D.Stealthed_Units = {};
 
     if InCombatLockdown() then
@@ -1019,6 +1107,7 @@ function D:SetConfiguration()
 
     D.profile = D.db.profile;
     D.classprofile = D.db.class;
+
     D:reset_t_CheckBleedDebuffsActiveIDs();
 
     if D.db.locale.BleedEffectsKeywords:trim() ~= "" then
@@ -1029,11 +1118,13 @@ function D:SetConfiguration()
 
     for spell, spellData in pairs(D.classprofile.UserSpells) do
         if type(spell) == 'string' then
+
             if not D.classprofile.oldUserSpells then
                 D.classprofile.oldUserSpells = {};
             end
 
             D.classprofile.oldUserSpells[spell] = spellData;
+
             D.classprofile.UserSpells[spell] = nil;
         end
     end
@@ -1042,6 +1133,7 @@ function D:SetConfiguration()
         local itemNum = 0;
 
         for spell, spellData in pairs(D.classprofile.oldUserSpells) do
+
             itemNum = itemNum + 1;
 
             if type(spell) == 'string' and tonumber(spell) then
@@ -1050,10 +1142,13 @@ function D:SetConfiguration()
                 if tonumber(spell) ~= 2139 and not D.classprofile.UserSpells[tonumber(spell)] then
                     D.classprofile.UserSpells[tonumber(spell)] = spellData;
                 end
+
             elseif type(spell) == 'string' then
+
                 local spellId = D:GetSpellUsefulInfoIfKnown(spell);
 
                 if spellId then
+
                     if not D.classprofile.UserSpells[spellId] then
                         D.classprofile.UserSpells[spellId] = spellData;
                     else
@@ -1063,11 +1158,13 @@ function D:SetConfiguration()
             else
                 D.classprofile.oldUserSpells[spell] = nil;
             end
+
         end
 
         if itemNum == 0 then
             D.classprofile.oldUserSpells = nil;
         end
+
     end
 
     for spellOrItemID, spellData in pairs(D.classprofile.UserSpells) do
@@ -1075,24 +1172,20 @@ function D:SetConfiguration()
             function ()
                 return spellData.IsItem and (GetItemInfo(spellOrItemID * -1)) or (GetSpellName(spellOrItemID))
             end)) then
-
             D.classprofile.UserSpells[spellOrItemID] = nil;
         end
     end
 
     local oldDebuffsSkipList = {};
     D:tcopy(oldDebuffsSkipList, D.profile.DebuffsSkipList);
-
     for key, debuffName in pairs(oldDebuffsSkipList) do
         if type(key) == 'number' then
             if not D.defaults.profile.DebuffsSkipList[debuffName] then
                 D.profile.DebuffsSkipList[debuffName] = 0;
             end
-
             D.profile.DebuffsSkipList[key] = nil;
         end
     end
-
     oldDebuffsSkipList = nil;
 
     if type (D.profile.OutputWindow) == "string" then
@@ -1100,7 +1193,9 @@ function D:SetConfiguration()
     end
 
     D:Debug("Loading profile datas...");
+
     D:Init();
+
     D.MicroUnitF.MaxUnit = D.profile.DebuffsFrameMaxCount;
 
     if D.profile.MF_colors['Chronometers'] then
@@ -1109,6 +1204,7 @@ function D:SetConfiguration()
     end
 
     D.MicroUnitF:RegisterMUFcolors(D.profile.MF_colors);
+
     D.Status.Enabled = true;
 
     if not D.Status.HasSpell or D.profile.HideLiveList and not D.profile.ShowDebuffsFrame then
@@ -1132,8 +1228,11 @@ function D:SetConfiguration()
     D.DcrFullyInitialized = true;
     D:ShowHideButtons(true);
     D:AutoHideShowMUFs();
+
     D.MicroUnitF:Delayed_Force_FullUpdate();
+
     D:SetMinimapIcon();
+
     if     ((not next(D.profile.PrioGUIDtoNAME)) and #D.profile.PriorityList ~= 0)
         or ((not next(D.profile.SkipGUIDtoNAME)) and #D.profile.SkipList ~= 0) then
         D:ClearPriorityList();
@@ -1147,6 +1246,7 @@ end
 function D:OnDisable()
     D.Status.Enabled = false;
     D.DcrFullyInitialized = false;
+
     D:SetIcon("Interface\\AddOns\\Decursive\\iconOFF.tga");
 
     if (D.profile and D.profile.ShowDebuffsFrame) then
@@ -1155,15 +1255,16 @@ function D:OnDisable()
 
     D:CancelAllTimedCalls();
     D:Debug(D:GetTimersInfo());
+
     LibStub("AceConfigRegistry-3.0"):NotifyChange(D.name);
     D.eventFrame:SetScript("OnEvent", nil);
+
     StaticPopupDialogs["Decursive_OnDisableWarning"] = {
         text = L["DISABLEWARNING"],
         button1 = "OK",
         OnAccept = function()
             return false;
         end,
-
         timeout = 0,
         whileDead = 1,
         hideOnEscape = false,
@@ -1191,6 +1292,7 @@ function D:Init()
         local dsCurve = C_CurveUtil.CreateColorCurve()
         dsCurve:SetType(Enum.LuaCurveType.Step)
         D.Status.dsCurve = dsCurve;
+
         local stealthCurve = C_CurveUtil.CreateColorCurve()
         stealthCurve:SetType(Enum.LuaCurveType.Step)
         D.Status.stealthCurve = stealthCurve
@@ -1201,10 +1303,11 @@ function D:Init()
     else
         D.MFContainer:Hide();
     end
-
     D.MFContainerHandle:EnableMouse(not D.profile.HideMUFsHandle);
+
     DecursiveMainBar:SetScale(D.profile.LiveListScale);
     DecursiveMainBar:Show();
+
     DcrLiveList:SetScale(D.profile.LiveListScale);
     DcrLiveList:Show();
     D:PlaceLL();
@@ -1230,26 +1333,30 @@ function D:Init()
     end
 
     D:ChangeTextFrameDirection(D.profile.CustomeFrameInsertBottom);
+
     D:Configure();
+
 end
 
 local function SpellIterator()
     local currentSpellTable = DC.SpellsToUse;
     local currentKey = nil;
     local iter
+
     iter = function()
         local ST
+
         currentKey, ST = next(currentSpellTable, currentKey);
 
         if currentKey == nil and currentSpellTable == DC.SpellsToUse then
             currentSpellTable = D.classprofile.UserSpells;
-
             return iter();
         elseif currentSpellTable == DC.SpellsToUse and D.classprofile.UserSpells[currentKey] and not D.classprofile.UserSpells[currentKey].Hidden and not D.classprofile.UserSpells[currentKey].Disabled and currentSpellTable[currentKey].MacroText then
             return iter();
         end
 
         if ST and (currentSpellTable ~= DC.SpellsToUse and (DC.SpellsToUse[currentKey] and not currentSpellTable[currentKey].MacroText or currentSpellTable[currentKey].Hidden)) then
+
             return iter();
         end
 
@@ -1260,11 +1367,10 @@ local function SpellIterator()
 end
 
 function D:ReConfigure()
-    D:Debug("|cFFFF0000D:ReConfigure was called!|r");
 
+    D:Debug("|cFFFF0000D:ReConfigure was called!|r");
     if not D.DcrFullyInitialized then
         D:Debug("|cFFFF0000D:ReConfigure aborted, init incomplete!|r");
-
         return false;
     end
 
@@ -1273,14 +1379,16 @@ function D:ReConfigure()
         D:AddDelayedFunctionCall (
         "Configure", self.ReConfigure,
         self);
-
         return false;
     end
 
     local SpellName = "";
+
     local Reconfigure = false;
     for spellID, spell in SpellIterator() do repeat
+
         SpellName = D.GetSpellOrItemInfo(spellID);
+
         spell.IsItem = (spellID < 0);
 
         if spell.IsItem and not SpellName then
@@ -1291,6 +1399,7 @@ function D:ReConfigure()
 
         if not spell.IsItem and D:isSpellReady(spellID, spell.Pet)
             or spell.IsItem and D:isItemUsable(-1 * spellID) then
+
             if spell.Disabled and D.Status.FoundSpells[SpellName] then
                 D:Debug("D:ReConfigure:", SpellName, 'has been disabled');
                 Reconfigure = true;
@@ -1300,6 +1409,7 @@ function D:ReConfigure()
                 Reconfigure = true;
                 break;
             elseif spell.EnhancedBy then
+
                 if not spell.EnhancedByCheck and D.classprofile.UserSpells[spellID] then
                     spell.EnhancedByCheck = DC.SpellsToUse[spellID].EnhancedByCheck;
                     D.classprofile.UserSpells[spellID].EnhancedByCheck = spell.EnhancedByCheck;
@@ -1319,22 +1429,21 @@ function D:ReConfigure()
                     end
                 end
             end
+
         elseif D.Status.FoundSpells[SpellName] then
             D:Debug("D:ReConfigure:", SpellName, 'is no longer available', spellID);
             Reconfigure = true;
             break;
         end
-
     break until true if Reconfigure then break end end
 
     if Reconfigure == true then
         D:Debug("D:ReConfigure RECONFIGURATION!");
         D:Configure();
-
         return true;
     end
-
     D:Debug("D:ReConfigure No reconfiguration required!");
+
 end
 
 function D:Configure()
@@ -1344,14 +1453,15 @@ function D:Configure()
         D:AddDelayedFunctionCall (
         "Configure", self.Configure,
         self);
-
         return false;
     end
 
     self.Status.HasSpell = false;
     self.Status.FoundSpells = {};
     self.Status.delayedDebuffReportDisabled = true;
+
     local CuringSpells = self.Status.CuringSpells;
+
     CuringSpells[DC.MAGIC]      = false;
     CuringSpells[DC.ENEMYMAGIC] = false;
     CuringSpells[DC.CURSE]      = false;
@@ -1359,6 +1469,7 @@ function D:Configure()
     CuringSpells[DC.DISEASE]    = false;
     CuringSpells[DC.CHARMED]    = false;
     CuringSpells[DC.BLEED]      = false;
+
     local Type, _;
     local IsSpellKnown = nil;
     local Types = {};
@@ -1367,12 +1478,17 @@ function D:Configure()
     local PermanentUnitFiltering = false;
     local IsEnhanced = false;
     local SpellName = "";
+
     self:Debug("Configuring Decursive...");
+
     for spellID, spell in SpellIterator() do repeat
         if not spell.Disabled then
+
             spell.IsItem = (spellID < 0);
+
             if not spell.IsItem and D:isSpellReady(spellID, spell.Pet)
                 or spell.IsItem and D:isItemUsable(-1 * spellID) then
+
                 SpellName = D.GetSpellOrItemInfo(spellID);
 
                 if spell.IsItem and not SpellName then
@@ -1391,6 +1507,7 @@ function D:Configure()
                 end
 
                 if spell.EnhancedBy then
+
                     if not spell.EnhancedByCheck and D.classprofile.UserSpells[spellID] and DC.SpellsToUse[spellID] then
                         spell.EnhancedByCheck = DC.SpellsToUse[spellID].EnhancedByCheck;
                         D.classprofile.UserSpells[spellID].EnhancedByCheck = spell.EnhancedByCheck;
@@ -1398,6 +1515,7 @@ function D:Configure()
 
                     if spell.EnhancedByCheck and spell.EnhancedByCheck() then
                         IsEnhanced = true;
+
                         Types = spell.Enhancements.Types;
 
                         if spell.Enhancements.UnitFiltering then
@@ -1407,11 +1525,12 @@ function D:Configure()
                 end
 
                 self.Status.FoundSpells[SpellName] = {spell.Pet, spellID, IsEnhanced, spell.Better, spell.MacroText, nil};
-
                 for _, Type in ipairs (Types) do
+
                     if not CuringSpells[Type]
                         or spell.Better > self.Status.FoundSpells[CuringSpells[Type]][4]
                         or not spell.UnitFiltering and self.Status.FoundSpells[CuringSpells[Type]][6] then
+
                         CuringSpells[Type] = SpellName;
 
                         if UnitFiltering and UnitFiltering[Type] then
@@ -1435,8 +1554,8 @@ function D:Configure()
                 if ActualUnitFiltering then
                     local filteredTypeCount = 0;
                     local lastfilter = false;
-
                     for Type, filter in pairs(ActualUnitFiltering) do
+
                         if not lastfilter then
                             lastfilter = filter;
                         elseif lastfilter ~= filter then
@@ -1450,16 +1569,20 @@ function D:Configure()
                     if lastfilter and filteredTypeCount == #Types then
                         D.Status.FoundSpells[SpellName][6] = lastfilter;
                     end
+
                 end
+
             end
         end
-
     break until true end
+
     self:CheckCureOrder ();
     self:SetCureOrder ();
+
     LibStub("AceConfigRegistry-3.0"):NotifyChange(D.name);
 
     return true;
+
 end
 
 function D:SetSpellsTranslations(FromDIAG)
@@ -1467,6 +1590,7 @@ function D:SetSpellsTranslations(FromDIAG)
     if not T._C.DS then
         T._C.DS = {};
         T._C.EXPECTED_DUPLICATES = {};
+
         T._C.DSI = {
             ["SPELL_POLYMORPH"]             =  118,
             ["SPELL_COUNTERSPELL"]          =  2139,
@@ -1534,6 +1658,7 @@ function D:SetSpellsTranslations(FromDIAG)
             ['SPELL_POISON_CLEANSING_TOTEM']=  383013,
             ['DEBUFF_VOID_RIFT']            =  440313,
         };
+
         T._C.EXPECTED_DUPLICATES = {
             {"SPELL_DETOX_1", "SPELL_DETOX_2"},
             {"PET_SINGE_MAGIC", "PET_SINGE_MAGIC_PVP"},
@@ -1590,11 +1715,9 @@ function D:SetSpellsTranslations(FromDIAG)
 
                 T._C.DSI["SPELL_REMOVE_CURSE_DRUID"]  = 2782;
                 T._C.DSI["SPELL_REMOVE_CURSE_MAGE"]   = 475;
-
                 if not DC.BCC and not DC.WOTLK then
                     T._C.DSI["SPELL_REMOVE_GREATER_CURSE"]= 412113;
                 end
-
                 T._C.DSI["SPELL_PURGE"]               = 370;
                 T._C.DSI["SPELL_CLEANSE"]             = 4987;
                 T._C.DSI["SPELL_FEAR"]                = 5782;
@@ -1604,11 +1727,9 @@ function D:SetSpellsTranslations(FromDIAG)
                 T._C.DSI["SPELL_ABOLISH_DISEASE"]     = 552;
                 T._C.DSI["SPELL_ABOLISH_POISON"]      = 2893;
                 T._C.DSI["SPELL_CURE_DISEASE_PRIEST"] = 528;
-
                 if not DC.WOTLK then
                     T._C.DSI["SPELL_CURE_DISEASE_SHAMAN"] = 2870;
                 end
-
                 T._C.DSI["SPELL_CURE_POISON_SHAMAN"]  = 526;
                 T._C.DSI["SPELL_CURE_POISON_DRUID"]   = 8946;
                 T._C.DSI["PET_DEVOUR_MAGIC"]          = 19505;
@@ -1616,6 +1737,7 @@ function D:SetSpellsTranslations(FromDIAG)
                 T._C.DSI["CRIPLES"]                   = 11443;
                 T._C.DSI["Shadowmeld"]                = DC.WOTLK and 58984 or 20580;
                 T._C.DSI["SPELL_DISPELL_MAGIC_PRIEST_R2"] = 988;
+
                 T._C.EXPECTED_DUPLICATES = {
                     {"SPELL_DISPELL_MAGIC", "SPELL_DISPELL_MAGIC_PRIEST_R2"},
                 }
@@ -1624,6 +1746,7 @@ function D:SetSpellsTranslations(FromDIAG)
                     table.insert(T._C.EXPECTED_DUPLICATES, {"SPELL_CURE_DISEASE_PRIEST", "SPELL_CURE_DISEASE_SHAMAN"});
                     table.insert(T._C.EXPECTED_DUPLICATES, {"SPELL_CURE_POISON_SHAMAN", "SPELL_CURE_POISON_DRUID"});
                 end
+
             else
                 T._C.DSI = {
                     ["SPELL_POLYMORPH"]             =  118,
@@ -1690,6 +1813,7 @@ function D:SetSpellsTranslations(FromDIAG)
                     ['SPELL_ICY_TOUCH']             =  45477,
                     ['SPELL_WILL_OF_THE_FORSAKEN']  =  7744,
                 }
+
                 T._C.EXPECTED_DUPLICATES = {
                      {"SPELL_CYCLONE", "SPELL_CYCLONE_FROM_SYMBIOSIS"},
                      {"SPELL_PURGE", "SPELL_PURGE_FROM_SYMBIOSIS"},
@@ -1697,17 +1821,19 @@ function D:SetSpellsTranslations(FromDIAG)
                      {"SPELL_SYMBIOSIS", "SPELL_SYMBIOSIS_PRIEST"},
                 }
             end
+
         end
     end
 
     local DS  = T._C.DS;
     local DSI = T._C.DSI;
+
     local duplicates = {};
     local alpha = false;
     local Sname, Sids, Sid, _, ok;
     ok = true;
-
     for Sname, Sid in pairs(DSI) do
+
         DS[Sname] = (GetSpellName(Sid));
 
         if FromDIAG and DS[Sname] then
@@ -1716,6 +1842,7 @@ function D:SetSpellsTranslations(FromDIAG)
             else
                 duplicates[DS[Sname]][#duplicates[DS[Sname]] + 1] = Sname;
             end
+
         end
 
         if not DS[Sname] then
@@ -1723,18 +1850,15 @@ function D:SetSpellsTranslations(FromDIAG)
                 D:AddDebugText("SpellID:|cffff0000", Sid, "no longer exists.|r This was supposed to represent the spell", Sname);
                 D:errln("SpellID:", Sid, "no longer exists. This was supposed to represent the spell", Sname);
             end
-
             DS[Sname] = "_LOST SPELL_";
         end
     end
 
     if FromDIAG then
         local compareDuplicates = function (d1, d2)
-
             if #d1 ~= #d2 then
                 return false;
             end
-
             table.sort(d1);
             table.sort(d2);
 
@@ -1746,7 +1870,6 @@ function D:SetSpellsTranslations(FromDIAG)
 
             return true;
         end
-
         for _, Snames in ipairs(T._C.EXPECTED_DUPLICATES) do
             if DS[Snames[1]] and duplicates[DS[Snames[1]]] then
                 if compareDuplicates(Snames, duplicates[DS[Snames[1]]]) then
@@ -1758,7 +1881,6 @@ function D:SetSpellsTranslations(FromDIAG)
                 D:AddDebugText("Expected duplicates not found for", Snames[1]);
             end
         end
-
         for spell, ids in pairs(duplicates) do
             if #ids > 1 then
                 local dub = "";
@@ -1766,24 +1888,26 @@ function D:SetSpellsTranslations(FromDIAG)
                 for _, id in ipairs(ids) do
                     dub = dub .. ", " .. id;
                 end
-
                 D:AddDebugText("|cffffAA22Unexpected duplicates found for", spell, ':|r ', dub);
             end
         end
     end
 
     return ok;
+
 end
+
 do
+
     local BlizzardIsAnnoyingComment = "# Ask Blizzard to re-add support for macrotext attribute dropped in wow 11 if you do not want to see this macro...\n"
 
     local function updateMacroByName(macroName, icon, macroText, notEditable)
-
         if not D.Status.createdMacros then
             D.Status.createdMacros = {};
         end
 
         local createdMacros = D.Status.createdMacros
+
         local updatedMacroText = notEditable and BlizzardIsAnnoyingComment..macroText or macroText
 
         if (updatedMacroText:len() > 256) then
@@ -1796,11 +1920,9 @@ do
         if GetMacroIndexByName(macroName) ~= 0 then
             if notEditable or not D.profile.AllowMacroEdit then
                 EditMacro(GetMacroIndexByName(macroName), macroName, icon, updatedMacroText);
-
                 if notEditable then
                     createdMacros[macroName] = true
                 end
-
                 D:Debug(("Macro '%s' updated"):format(macroName));
             else
                 D:Debug(("Macro '%s' not updated due to AllowMacroEdit"):format(macroName));
@@ -1810,14 +1932,12 @@ do
 
             if success then
                 D:Debug(("Macro '%s' created"):format(macroName))
-
                 if notEditable then
                     createdMacros[macroName] = true
                 end
             else
                 D:errln(("Too many macros exist, Decursive cannot create its '%s' macro"):format(macroName));
                 T._CatchAllErrors = catchAllErrorBackup;
-
                 return false;
             end
         end
@@ -1832,7 +1952,9 @@ do
         local tmp;
 
         for Spell, Prio in pairs(D.Status.CuringSpellsPrio) do
+
             if not D.Status.FoundSpells[Spell][5] then
+
                     prio_macro[Prio] = {
                         macroText = ("%s/%s [@%s, help][@%s, harm] %s"):format(
                           not D.Status.FoundSpells[Spell][1] and "/stopcasting\n" or "",
@@ -1840,13 +1962,11 @@ do
                           unit, unit,
                           Spell
                         ),
-
                         unitFiltering = D.Status.FoundSpells[Spell][6]
                     }
             else
                 tmp = D.Status.FoundSpells[Spell][5];
                 tmp = tmp:gsub("UNITID", unit);
-
                 if tmp:len() < 256 then
                     prio_macro[Prio] = {
                         macroText = tmp,
@@ -1856,7 +1976,9 @@ do
                     D:errln("Macro too long for prio", Prio);
                 end
             end
+
         end
+
     end
 
     function D:UpdateMacro ()
@@ -1869,16 +1991,15 @@ do
             D:AddDelayedFunctionCall (
             "UpdateMacro", self.UpdateMacro,
             self);
-
             return false;
         end
-
         D:Debug("UpdateMacro called");
+
         local CuringSpellsPrio  = D.Status.CuringSpellsPrio;
         local ReversedCureOrder = D.Status.ReversedCureOrder;
         local CuringSpells      = D.Status.CuringSpells;
-        local Spells = {};
 
+        local Spells = {};
         for Spell, Prio in pairs(D.Status.CuringSpellsPrio) do
             Spells[Prio] = Spell;
         end
@@ -1896,17 +2017,22 @@ do
             "INV_MISC_QUESTIONMARK",
             next(Spells) and string.format("/stopcasting\n/cast [@mouseover,nomod,exists] %s;  [@mouseover,exists,mod:ctrl] %s; [@mouseover,exists,mod:shift] %s", unpack(Spells)) or "/script DecursiveRootTable.Dcr:Println('"..L["NOSPELL"].."')",
         };
+
         local catchAllErrorBackup = T._CatchAllErrors;
         T._CatchAllErrors = false;
-        updateMacroByName(unpack(MacroParameters));
-        D:SetMacroKey(D.db.global.MacroBind);
-        T._CatchAllErrors = catchAllErrorBackup;
 
+        updateMacroByName(unpack(MacroParameters));
+
+        D:SetMacroKey(D.db.global.MacroBind);
+
+        T._CatchAllErrors = catchAllErrorBackup;
         return true;
+
     end
 end
 
 function D:LocalizeBindings ()
+
     BINDING_NAME_DCRSHOW    = L["BINDING_NAME_DCRSHOW"];
     BINDING_NAME_DCRMUFSHOWHIDE = L["BINDING_NAME_DCRMUFSHOWHIDE"];
     BINDING_NAME_DCRPRADD     = L["BINDING_NAME_DCRPRADD"];
@@ -1918,6 +2044,7 @@ function D:LocalizeBindings ()
     BINDING_NAME_DCRSKLIST  = L["BINDING_NAME_DCRSKLIST"];
     BINDING_NAME_DCRSKSHOW  = L["BINDING_NAME_DCRSKSHOW"];
     BINDING_NAME_DCRSHOWOPTION = L["BINDING_NAME_DCRSHOWOPTION"];
+
 end
 
-T._LoadedFiles["DCR_init.lua"] = "2.9.0-RC5";
+T._LoadedFiles["DCR_init.lua"] = "2.9.0-RC6";

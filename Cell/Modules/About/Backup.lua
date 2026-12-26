@@ -152,12 +152,10 @@ local function CreateBackupFrame()
 
     backupFrame:SetScript("OnHide", function()
         backupFrame:Hide()
-
         Cell.frames.aboutTab.mask:Hide()
     end)
 
     backupFrame:SetScript("OnShow", function()
-
         backupFrame:SetFrameLevel(Cell.frames.aboutTab:GetFrameLevel() + 50)
         Cell.frames.aboutTab.mask:Show()
     end)

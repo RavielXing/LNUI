@@ -10,7 +10,7 @@ function RecentPanel:OnInitialize()
     local function UpdateFilter()
         local class  = self.ClassDropdown:GetValue()
         local role   = self.RoleDropdown:GetValue()
-        local search = self.SearchInput:GetText()
+        local search = self.SearchInput:GetQuery()
 
         self.MemberList:SetFilterText(search, class, role)
         self.MemberList:Refresh()
@@ -265,7 +265,12 @@ function RecentPanel:OnInitialize()
                 end
             },
         }, 'CENTER')
-        MemberList:SetHeaderPoint('BOTTOMLEFT', MemberList, 'TOPLEFT', -2, 2)
+        MemberList:SetHeaderPoint('BOTTOMLEFT', MemberList, 'TOPLEFT', -3, 2)
+        -- 跟查找队伍页同一套相对位置：表头右缘多伸5，滑条上端让-4（箭头跟表头顶齐）。
+        MemberList:SetHeaderRightExtra(5)
+        -- 无滑条时跟查找队伍页同一个总宽（1035）。
+        MemberList:SetHeaderRightExtraNoBar(10)
+        MemberList:SetScrollBarTopInset(-4)
         MemberList:SetCallback('OnItemMenu', function(_, anchor, player)
             self:ToggleUnitMenu(anchor, player)
         end)
@@ -380,7 +385,8 @@ function RecentPanel:ToggleUnitMenu(anchor, player)
             func = function(result)
                 BNSendFriendInvite(player:GetBattleTag())
             end,
-            disabled = not player:GetBattleTag(),
+            -- 只有老存档里的记录带战网昵称，没有的就不列这一项
+            hidden = not player:GetBattleTag(),
         },
         {
             text = DELETE,

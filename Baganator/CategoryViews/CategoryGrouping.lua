@@ -70,7 +70,6 @@ do
   groupings["type"] = {}
 
   local subTypes = {
-
     0, 0,
     0, 1,
     0, 2,

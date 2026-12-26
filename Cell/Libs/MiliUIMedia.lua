@@ -1,5 +1,4 @@
 -- MiliUIMedia：套組自製材質的名冊——登記名、各語系的顯示名、下拉裡的順序
-
 -- 全套組的長條材質下拉都照同一套規則（2026-11-06 使用者拍板）：
 --   * **登記名**（LibSharedMedia 的 key＝存檔值＝英文顯示名）：`MiliUI <英文名>`，純 ASCII、
 --     **永遠不翻**——它是存檔與匯入字串裡的值，也是別家插件材質選單看到的名字，翻了舊存檔就找不到圖。
@@ -10,15 +9,12 @@
 --   * **選單本身要看得到材質**（2026-11-06 使用者指定，照 Cell 的樣式）：每一項帶 `texture`（圖檔路徑），共用層的下拉
 --     （MiliUIWidgets 的 W.CreateDropdown）會把那一列鋪上那張圖、收合的本體也鋪選中的那張。做法＝叫 MM.TextureItems
 --     時把自己的「存檔值 → 圖檔路徑」解析函式傳進第四個參數；保留項（純色、預設、跟隨…）是消費者自己接的，不帶圖。
-
 -- 新增一款材質：在 TEXTURES 加一列（順序＝下拉裡的順序），跑 `python3 .claude/scripts/sync-widgets.py`。
 -- 譯名只寫在這裡——**不要**進各插件的語系檔，那樣六支會各翻各的。
-
 -- 這是 vendor 複製：每支插件帶一份、各跑各的（只掛 `ns.MiliMedia`、沒有全域），玩家只裝其中一支也能用。
 -- 唯一 source 在 MiliUI/Libs/MiliUIMedia/，本體只放 source 不載入。
 -- 名冊那半是純資料＋純函式、不依賴 LibSharedMedia（清單由消費者自己問完再傳進來）；
 -- 唯一會碰框的是檔尾的「漸染」疊層（MM.OmbrePaint），只在消費者把自己的 StatusBar 交進來時才動它。
-
 local ADDON, ns = ...
 
 local MM = {}
@@ -82,11 +78,9 @@ end
 --   own   米利的材質，照名冊順序、顯示名在地化
 --   rest  其餘的，照傳進來的順序、原名
 -- 消費者自己把保留項（純色、預設…）接在中間或前面。
-
 -- always（可省）：`{ [登記名] = value }`——這支插件**自己帶檔**的材質。清單裡沒有也照列
 -- （LibSharedMedia 沒裝、或新檔還沒重開遊戲所以登記不進去），value 用表裡給的（存 token 不存登記名的插件用）。
 -- 沒列在 always 的自製材質只有清單裡真的有才出現（別的插件登記的），value 就是登記名。
-
 -- resolve（可省，**新的材質下拉一律要傳**）：`function(value) → 圖檔路徑`，消費者自己那支「存檔值 → 路徑」
 -- （各插件 Core/Media.lua 的 BarTexture／Texture）。每一項的 texture 就是它的回傳值，下拉拿來畫預覽；
 -- 沒傳、丟錯、回的不是字串或數字 ＝ 那一項沒有預覽。
@@ -122,7 +116,6 @@ function MM.TextureItems(list, always, locale, resolve)
 end
 
 -- 漸染（MiliUI Ombre）：長條左端是更濃的顏色、右端是原色——**用材質疊出來，不算顏色**
-
 -- 一張圖乘上顏色只能整體變暗，做不出「變濃」；變濃＝顏色自己再乘自己。所以選了漸染的 StatusBar 會在填充上面多疊四張貼圖
 -- （2026-11-13 使用者在探針裡挑的濃度）：
 --   1. 底：純色（取 miliui_ombre.png 最右一行＝只有直向明暗），上條的顏色
@@ -132,13 +125,10 @@ end
 -- ⇒ 漸層固定在整條上，扣血只是右邊被裁掉；條上的文字（OVERLAY）與別的框都還在它上面。
 -- （試過在條上蓋一個裁切子框：子框會蓋住條自己身上所有東西。2026-11-13 探針確認 MOD 層吃遮罩、不會漏到空的那段。）
 -- 顏色只是傳給貼圖（SetVertexColor），不做算術 ⇒ 秘密分量照樣能用。
-
 -- miliui_ombre.png 本身（登記進 LibSharedMedia 的那張、下拉預覽鋪的也是它）是「左暗右亮」的灰階漸層：
 -- 疊層蓋在它上面所以平常看不到，套組以外的插件選到它、或疊層建不起來時，至少還是一道橫向漸層。
-
 -- 兩張圖每支插件自己帶（Media/miliui_ombre.png、Media/miliui_ombre_ramp.png，技能 miliui-satin-texture 的 ombre.py 畫的）。
 -- 直向的條不疊（回 false，呼叫端照舊上色）。
-
 MM.OMBRE_NAME = "MiliUI Ombre"
 
 local OMBRE_BASE = "Interface\\AddOns\\" .. tostring(ADDON) .. "\\Media\\miliui_ombre.png"

@@ -787,12 +787,10 @@ local function RegisterDrag(frame)
 end
 
 --! fix from MiliUI: 12.1 外圈／內圈／增益發光改由暴雪的 AuraContainer 來畫
-
 -- 戰鬥中（以及首領戰、M+、PvP）隊友身上的光環整組是秘密值，手動掃描只能整個跳過，
 -- 所以倒數在最需要它的時候消失。剩餘時間插件永遠讀不到，但可以宣告一個 AddAuraSlot、
 -- 把 Cooldown 交給引擎（SetDurationCooldown）：有沒有這個光環、剩多久都由引擎決定，
 -- 我們這邊什麼都不讀。
-
 -- 三個限制：
 --   * includeSpellIDs 比對的是「光環」的法術 ID，而設定裡存的是「施放」的法術 ID，兩者
 --     不一定相同（先見：施放 409311、光環 410089）。舊寫法用名字比對所以沒差；容器沒有
@@ -800,7 +798,6 @@ end
 --     名字學到的 ID。
 --   * 內圈不再因為「外圈沒亮」而放大填滿——外圈在不在是秘密。
 --   * 增益發光不再隨剩餘時間變淡——那是用剩餘秒數算的。
-
 local function QC_UseContainer()
     local ACC = Cell.AuraContainerCore
     return ACC and ACC.IsSupported() and true or false
@@ -842,7 +839,7 @@ local function QC_AuraSpec()
         QC_CollectAuraIds(id, spec.glow)
     end
     spec.sig = table.concat({
-        "v2", 
+        "v2",
         quickCastTable["size"],
         QC_IdList(spec.outer), table.concat(quickCastTable["outerColor"], ","),
         QC_IdList(spec.inner), table.concat(quickCastTable["innerColor"], ","),
@@ -892,7 +889,6 @@ local function QC_BuildAuraContainer(b, spec)
     local size = quickCastTable["size"]
     local border = floor(size / 8)
     local base = b:GetFrameLevel()
-
     local both = next(spec.outer) and next(spec.inner) and true or false
     local cdFont = max(9, floor(size * (both and 0.42 or 0.55)))
 
@@ -962,7 +958,6 @@ local function QC_BuildAuraContainer(b, spec)
                     QC_InitAuraButton(auraButton)
                     auraButton:SetPoint("TOPLEFT", c, "TOPLEFT", -outset, outset)
                     auraButton:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", outset, -outset)
-
                     local f = CreateFrame("Frame", nil, auraButton)
                     f:SetPoint("TOPLEFT", auraButton, "TOPLEFT", -w * 0.2, w * 0.2)
                     f:SetPoint("BOTTOMRIGHT", auraButton, "BOTTOMRIGHT", w * 0.2, -w * 0.2)
@@ -996,7 +991,6 @@ local function QC_RefreshAuraContainer(b)
     if not b.useContainer then return end
 
     if InCombatLockdown() then
-
         local c = b.auraContainer
         if c then pcall(function() c:UpdateAllAuras() end) end
         qcAuraPending[b] = true
@@ -1011,7 +1005,6 @@ local function QC_RefreshAuraContainer(b)
 
     local spec = want and QC_AuraSpec()
     if spec and b.auraSig ~= spec.sig then
-
         if b.auraHost then
             local c = b.auraContainer
             if c then pcall(function() c:SetEnabled(false) end) end
@@ -1035,7 +1028,6 @@ local function QC_RefreshAuraContainer(b)
         c:SetUnit(unit)
         c:SetEnabled(true)
     end)
-
     host:Hide()
     host:Show()
 end
@@ -1044,7 +1036,6 @@ local function QuickCast_UpdateAuras(self)
     if not self.unit then return end
 
     if self.useContainer then
-
         if InCombatLockdown() or F.IsAuraRestricted() then return end
 
         local learned
@@ -1072,7 +1063,6 @@ local function QuickCast_UpdateAuras(self)
     local glowBuffFound, outerBuffFound, innerBuffFound
 
     AuraUtil.ForEachAura(self.unit, "HELPFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
-
         if not F.IsValueNonSecret(spellId) then return end
 
         if glowBuffs[name] then
@@ -1099,7 +1089,6 @@ local function QuickCast_UpdateAuras(self)
 end
 
 local function QuickCast_UpdateCasts(self, spellId)
-
     if not F.IsValueNonSecret(spellId) then return end
     if glowCasts[spellId] then
         self:SetGlowCastCooldown(GetTime(), glowCasts[spellId])
@@ -1192,7 +1181,6 @@ end
 
 local function QuickCast_OnShow(self)
     self:RegisterEvent("GROUP_ROSTER_UPDATE")
-
     self:CheckUnit()
 end
 
@@ -1282,7 +1270,6 @@ CreateQuickCastButton = function(parent, name, isPreview)
     outerCD:SetFrameLevel(b:GetFrameLevel() + 1)
     outerCD:SetSwipeTexture(Cell.vars.whiteTexture)
     outerCD:SetDrawEdge(true)
-
     outerCD.noCooldownCount = true
     outerCD:SetHideCountdownNumbers(true)
     outerCD:Hide()

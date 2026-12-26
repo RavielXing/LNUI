@@ -24,4 +24,4 @@ function addonTable.API.IsMasqueApplying()
     return not masqueGroup.db.Disabled
   end
   return false
-end
+end

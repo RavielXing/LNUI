@@ -1,9 +1,11 @@
 AuctionatorShoppingTabListsContainerMixin = {}
+
 RowType = {
   List = "list header",
   SearchTerm = "list entry",
   Empty = "list empty",
 }
+
 local listHeaderInset = 10
 local listEntryInset = 30
 local buttonSpacing = 60
@@ -47,19 +49,15 @@ function AuctionatorShoppingTabListsContainerMixin:SetOnListItemDrag(func)
 end
 
 function AuctionatorShoppingTabListsContainerMixin:ExpandList(list)
-
   if self.expandedList then
     self.expandedList = nil
-
     if self.onListCollapsed then
       self.onListCollapsed()
     end
   end
-
   self.expandedList = list
   self:Populate()
   self:ScrollToList(list)
-
   if self.onListExpanded then
     self.onListExpanded()
   end
@@ -68,11 +66,9 @@ end
 function AuctionatorShoppingTabListsContainerMixin:CollapseList(list)
   self.expandedList = nil
   self:Populate()
-
   if list ~= nil then
     self:ScrollToList(list)
   end
-
   if self.onListCollapsed then
     self.onListCollapsed()
   end
@@ -80,7 +76,6 @@ end
 
 function AuctionatorShoppingTabListsContainerMixin:TemporarilySelectSearchTerm(index)
   self.ScrollBox:ForEachFrame(function(frame)
-
     if frame.elementData.type == RowType.SearchTerm then
       frame.Selected:SetShown(frame.elementData.index == index)
     end
@@ -91,10 +86,8 @@ function AuctionatorShoppingTabListsContainerMixin:ScrollToList(list)
   local dataIndex = self.ScrollBox:FindElementDataIndexByPredicate(function(elementData)
     return elementData.type == RowType.List and elementData.list:GetName() == list:GetName()
   end)
-
   local scrollOffset = self.ScrollBox:GetDerivedScrollOffset()
   local dataIndexExtent = (self.ScrollBox:GetExtentUntil(dataIndex) - scrollOffset) / self.ScrollBox:GetVisibleExtent()
-
   if dataIndexExtent > 0.5 then
     self.ScrollBox:ScrollToElementDataIndex(dataIndex, 0.5)
   else
@@ -103,16 +96,13 @@ function AuctionatorShoppingTabListsContainerMixin:ScrollToList(list)
 end
 
 function AuctionatorShoppingTabListsContainerMixin:ScrollToListEnd()
-
   if not self.expandedList then
     return
   end
-
   local listLength = self.expandedList:GetItemCount()
   local dataIndex = self.ScrollBox:FindElementDataIndexByPredicate(function(elementData)
     return elementData.type == RowType.SearchTerm and elementData.index == listLength
   end)
-
   self.ScrollBox:ScrollToNearest(dataIndex)
 end
 
@@ -134,6 +124,7 @@ end
 
 function AuctionatorShoppingTabListsContainerMixin:OnShow()
   self:Populate()
+
   Auctionator.EventBus:Register(self, {
     Auctionator.Shopping.Events.ListMetaChange,
     Auctionator.Shopping.Events.ListItemChange,
@@ -148,15 +139,12 @@ function AuctionatorShoppingTabListsContainerMixin:OnHide()
 end
 
 function AuctionatorShoppingTabListsContainerMixin:OnDragUpdate()
-
   if not self:IsMouseOver() or not IsMouseButtonDown("LeftButton") then
     self.ScrollBox:ForEachFrame(function(frame)
-
       if frame.elementData.type == RowType.SearchTerm and frame.elementData.index == self.draggingIndex then
         frame:SetAlpha(1)
       end
     end)
-
     self.draggingIndex = nil
     self:SetScript("OnUpdate", nil)
   elseif self.dragTargetIndex ~= nil then
@@ -164,7 +152,6 @@ function AuctionatorShoppingTabListsContainerMixin:OnDragUpdate()
     local newIndex = self.dragTargetIndex
     self.draggingIndex = self.dragTargetIndex
     self.dragTargetIndex = nil
-
     if self.onListItemDrag and oldIndex ~= newIndex then
       self.onListItemDrag(self.expandedList, oldIndex, newIndex)
     end
@@ -172,7 +159,6 @@ function AuctionatorShoppingTabListsContainerMixin:OnDragUpdate()
 end
 
 function AuctionatorShoppingTabListsContainerMixin:ReceiveEvent(eventName, eventData)
-
   if eventName == Auctionator.Shopping.Events.ListItemChange then
     if self.expandedList and self.expandedList:GetName() == eventData then
       self:Populate()
@@ -183,9 +169,7 @@ function AuctionatorShoppingTabListsContainerMixin:ReceiveEvent(eventName, event
 end
 
 function AuctionatorShoppingTabListsContainerMixin:SetupContent()
-
   local function OnClick(button, buttonClickedString)
-
     if buttonClickedString == "RightButton" then
       if self.expandedList then
         self:CollapseList(self.expandedList)
@@ -207,13 +191,11 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   local function OnEnter(button)
     button.Highlight:Show()
-
     if button.elementData and button.elementData.type == RowType.SearchTerm then
       GameTooltip:SetOwner(button, "ANCHOR_NONE")
       Auctionator.Shopping.Tab.ComposeSearchTermTooltip(button.elementData.searchTerm)
       GameTooltip:SetPoint("BOTTOMRIGHT", button, "TOPRIGHT")
       GameTooltip:Show()
-
       if self.draggingIndex ~= nil then
         self.dragTargetIndex = button.elementData.index
       end
@@ -222,14 +204,12 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   local function OnLeave(button)
     button.Highlight:Hide()
-
     if button.elementData and button.elementData.type == RowType.SearchTerm then
       GameTooltip:Hide()
     end
   end
 
   local function OnMouseDown(button, buttonClickedString)
-
     if buttonClickedString == "LeftButton" and button.elementData and button.elementData.type == RowType.SearchTerm then
       self.dragTargetIndex = nil
       self.draggingIndex = button.elementData.index
@@ -240,7 +220,6 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   local function OnListSearchOptionClicked(button)
     button = button:GetParent()
-
     if self.onListSearch then
       self.onListSearch(button.elementData.list)
     end
@@ -248,7 +227,6 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   local function OnListEditOptionClicked(button)
     button = button:GetParent()
-
     if self.onListEdit then
       self.onListEdit(button.elementData.list)
     end
@@ -261,7 +239,6 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   local function OnSearchTermDeleteOptionClicked(button)
     button = button:GetParent()
-
     if self.onSearchTermDelete then
       self.onSearchTermDelete(self.expandedList, button.elementData.searchTerm, button.elementData.index)
     end
@@ -269,7 +246,6 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   local function OnSearchTermEditOptionClicked(button)
     button = button:GetParent()
-
     if self.onSearchTermEdit then
       self.onSearchTermEdit(self.expandedList, button.elementData.searchTerm, button.elementData.index)
     end
@@ -284,26 +260,21 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
     option.Icon:SetPoint("CENTER")
     option:SetScript("OnEnter", function()
       option.Icon:SetAlpha(0.5)
-
       if option.TooltipText then
         GameTooltip:SetOwner(option, "ANCHOR_RIGHT")
         GameTooltip:SetText(option.TooltipText, 1, 1, 1)
         GameTooltip:Show()
       end
     end)
-
     option:SetScript("OnLeave", function()
       option.Icon:SetAlpha(1)
-
       if option.TooltipText then
         GameTooltip:Hide()
       end
     end)
-
     option:SetScript("OnHide", function()
       option.Icon:SetAlpha(1)
     end)
-
     return option
   end
 
@@ -315,13 +286,13 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
     button:SetScript("OnClick", OnClick)
     button:SetScript("OnMouseDown", OnMouseDown)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
     button.options1 = Auctionator.Shopping.Tab.CreateOptionButton(button, 0, buttonHeight + 5, buttonHeight)
     button.options2 = Auctionator.Shopping.Tab.CreateOptionButton(button, -buttonHeight - 5, buttonHeight + 5, buttonHeight)
     button.options3 = Auctionator.Shopping.Tab.CreateOptionButton(button, - 2 * buttonHeight - 10, buttonHeight + 5, buttonHeight)
   end
 
   local function OnButtonAcquire(button, elementData)
-
     if not button.setup then
       SetupButton(button)
     end
@@ -331,26 +302,22 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
     button.options2:Hide()
     button.options3:Hide()
     button:SetAlpha(1)
+
     local text = ""
     local xOffset
     button.elementData = elementData
-
     if elementData.type == RowType.List then
       xOffset = listHeaderInset
       local color = NORMAL_FONT_COLOR
-
       if elementData.list:IsTemporary() then
         color = ORANGE_FONT_COLOR
       end
-
       local icon = ""
-
       if not self:IsListExpanded(elementData.list) then
         icon = "|TInterface\\AddOns\\Auctionator\\Images\\Plus_Icon:8:8|t"
       else
         icon = "|TInterface\\AddOns\\Auctionator\\Images\\Minus_Icon:8:8|t"
       end
-
       button.Text:SetText(icon .. "  " .. color:WrapTextInColorCode(elementData.list:GetName()))
       button.options1.Icon:SetAtlas("common-search-magnifyingglass")
       button.options1:SetScript("OnClick", OnListSearchOptionClicked)
@@ -358,13 +325,11 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
       button.options1:Show()
       button.options2.Icon:SetTexture("Interface\\AddOns\\Auctionator\\Images\\Pen_Icon")
       button.options2:SetScript("OnClick", OnListEditOptionClicked)
-
       if elementData.list:IsTemporary() then
         button.options2.TooltipText = AUCTIONATOR_L_MAKE_PERMANENT
       else
         button.options2.TooltipText = AUCTIONATOR_L_RENAME
       end
-
       button.options2:Show()
       button.options3.Icon:SetTexture("Interface\\AddOns\\Auctionator\\Images\\Trash_Icon")
       button.options3:SetScript("OnClick", OnListDeleteOptionClicked)
@@ -374,7 +339,6 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
       if elementData.index == self.draggingIndex then
         button:SetAlpha(draggingTermAlpha)
       end
-
       xOffset = listEntryInset
       button.Text:SetText(Auctionator.Search.PrettifySearchString(elementData.searchTerm))
       button.options1.Icon:SetTexture("Interface\\AddOns\\Auctionator\\Images\\Trash_Icon")
@@ -399,16 +363,20 @@ function AuctionatorShoppingTabListsContainerMixin:SetupContent()
 
   self.Inset = CreateFrame("Frame", nil, self, "AuctionatorInsetTemplate")
   self.Inset:SetAllPoints()
+
   self.ScrollBox = CreateFrame("Frame", nil, self, "WowScrollBoxList")
   self.ScrollBox:SetPoint("TOPLEFT", 0, -2)
   self.ScrollBox:SetPoint("BOTTOMRIGHT", 0, 2)
+
   self.ScrollBar = CreateFrame("EventFrame", nil, self, "WowTrimScrollBar")
   self.ScrollBar:SetPoint("TOPLEFT", self, "TOPRIGHT")
   self.ScrollBar:SetPoint("BOTTOMLEFT", self, "BOTTOMRIGHT")
+
   local view = CreateScrollBoxListLinearView(0, 0, 0, 0)
   view:SetElementExtent(buttonHeight)
   view:SetElementInitializer("Button", OnButtonAcquire)
   view:SetPanExtent(50)
+
   ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view)
 end
 
@@ -421,7 +389,6 @@ function AuctionatorShoppingTabListsContainerMixin:Populate()
       type = RowType.List,
       list = list,
     })
-
     if self:IsListExpanded(list) then
       for index, item in ipairs(list:GetAllItems()) do
         table.insert(rows, {
@@ -431,7 +398,6 @@ function AuctionatorShoppingTabListsContainerMixin:Populate()
           text = nil,
         })
       end
-
       if list:GetItemCount() == 0 then
         table.insert(rows, {
           type = RowType.Empty,
@@ -439,6 +405,5 @@ function AuctionatorShoppingTabListsContainerMixin:Populate()
       end
     end
   end
-
   self.ScrollBox:SetDataProvider(CreateDataProvider(rows), true)
 end

@@ -27,7 +27,7 @@ function addonTable.Display.Utilities.IsTappedUnit(unit)
   return not UnitPlayerControlled(unit) and UnitIsTapDenied(unit)
 end
 
--- 中文客户端：一万以下保持原样，一万到十万保留两位小数，十万及以上（含亿）保留一位小数
+-- 1万以下纯数值，1万~100万两位小数，100万~1000万一位小数，1000万~1亿整数，1亿~100亿两位小数，100亿以上一位小数
 -- 小数位由 AbbreviateNumbers 截断，和暴雪默认行为一致，不做四舍五入进位
 do
   local locale = GetLocale()
@@ -35,8 +35,10 @@ do
   if (locale == "zhCN" or locale == "zhTW") and CreateAbbreviateConfig then
     numberAbbrevOptions = {
       config = CreateAbbreviateConfig({
-        {breakpoint = 100000000, abbreviation = LOCALE_zhCN and "亿" or "億", significandDivisor = 10000000, fractionDivisor = 10, abbreviationIsGlobal = false},
-        {breakpoint = 100000, abbreviation = LOCALE_zhCN and "万" or "萬", significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false},
+        {breakpoint = 10000000000, abbreviation = LOCALE_zhCN and "亿" or "億", significandDivisor = 10000000, fractionDivisor = 10, abbreviationIsGlobal = false},
+        {breakpoint = 100000000, abbreviation = LOCALE_zhCN and "亿" or "億", significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false},
+        {breakpoint = 10000000, abbreviation = LOCALE_zhCN and "万" or "萬", significandDivisor = 10000, fractionDivisor = 1, abbreviationIsGlobal = false},
+        {breakpoint = 1000000, abbreviation = LOCALE_zhCN and "万" or "萬", significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false},
         {breakpoint = 10000, abbreviation = LOCALE_zhCN and "万" or "萬", significandDivisor = 100, fractionDivisor = 100, abbreviationIsGlobal = false},
       })
     }
@@ -128,7 +130,7 @@ if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   interruptMap = {
     ["DEATHKNIGHT"] = {47528},
     ["WARRIOR"] = {1672,  1671, 72, 6552},
-    ["WARLOCK"] = {19647, 89766},
+    ["WARLOCK"] = { 19647, 19244, 89766},
     ["SHAMAN"] = {57994,  49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
     ["ROGUE"] = {1769, 1768, 1767, 1766},
     ["PRIEST"] = {15487},
@@ -157,23 +159,16 @@ else
 end
 
 local executeMap = {
-
   [5331] = 0.2,
-
   [163201] = 0.2,
   [5308] = 0.2,
   [281001] = 0.35,
   [206315] = 0.35,
-
   [322109] = 0.15,
-
   [32379] = 0.2,
   [392507] = 0.35,
-
   [343294] = 0.35,
-
   [328085] = 0.35,
-
   [388667] = 0.2,
   [17877] = 0.2,
   [234876] = 0.35,
@@ -181,13 +176,10 @@ local executeMap = {
   [20658] = 0.2,
   [20661] = 0.2,
   [20662] = 0.2,
-
   [53351] = 0.2,
   [61005] = 0.2,
   [61006] = 0.2,
-
   [115080] = 0.1,
-
   [24275] = 0.2,
   [24274] = 0.2,
   [24239] = 0.2,
@@ -441,7 +433,6 @@ do
   local GetPlayerRole
   if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
     GetPlayerRole = function()
-
       local form = GetShapeshiftForm()
       if (playerClass == "WARRIOR" and form == 2) or (playerClass == "DRUID" and form == 1) then
         return roleType.Tank
@@ -890,13 +881,10 @@ do
   local showEnergy = true
 
   local encountersForNoEnergy = {
-
     [3073] = true,
     [3074] = true,
-
     [3212] = true,
     [3213] = true,
-
     [1698] = true,
   }
 
@@ -975,12 +963,20 @@ do
 end
 
 do
-  local curve = C_CurveUtil.CreateCurve()
-  curve:AddPoint(0.9999999, 1)
-  curve:AddPoint(1, 0)
+  local curve01 = C_CurveUtil.CreateColorCurve()
+  curve01:AddPoint(0.9999999, CreateColor(0, 0, 0, 1))
+  curve01:AddPoint(1, CreateColor(0, 0, 0, 0))
+
+  local curve0 = C_CurveUtil.CreateColorCurve()
+  curve0:AddPoint(0, CreateColor(0, 0, 0, 0))
+  curve0:AddPoint(1, CreateColor(0, 0, 0, 1))
 
   function addonTable.Display.Utilities.Get01HiddenCurve()
-    return curve
+    return curve01
+  end
+
+  function addonTable.Display.Utilities.Get0HiddenCurve()
+    return curve0
   end
 end
 

@@ -1,6 +1,7 @@
 local _, tpm = ...
 local Tooltip = {}
 tpm.Tooltip = Tooltip
+
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 
 local function anchorTooltip(owner)
@@ -19,7 +20,6 @@ end
 function Tooltip:Set(owner, tpType, id, hs)
 	local db = tpm:GetOptions()
 	anchorTooltip(owner)
-
 	if hs and db["Teleports:Hearthstone"] and db["Teleports:Hearthstone"] == "rng" then
 		local bindLocation = GetBindLocation()
 		GameTooltip:SetText(L["Random Hearthstone"], 1, 1, 1)
@@ -38,7 +38,6 @@ function Tooltip:Set(owner, tpType, id, hs)
 		GameTooltip:SetText(name, 1, 1, 1)
 	elseif tpType == "profession" then
 		local professionInfo = C_TradeSkillUI.GetProfessionInfoBySkillLineID(id)
-
 		if professionInfo then
 			GameTooltip:SetText(professionInfo.professionName, 1, 1, 1)
 		end
@@ -49,6 +48,5 @@ function Tooltip:Set(owner, tpType, id, hs)
 		GameTooltip:SetText(title, 1, 1, 1)
 		GameTooltip:AddLine(L["Seasonal Teleports Tooltip"], 1, 1, 1)
 	end
-
 	GameTooltip:Show()
 end

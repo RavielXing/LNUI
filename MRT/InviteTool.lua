@@ -178,6 +178,21 @@ local function CreateInviteList(text)
 	end
 	return list
 end
+if ExRT.isFE then
+	function CreateInviteList(text)
+		local list = {}
+		if not text then 
+			return list
+		end
+		for c in text:gmatch("[^\n;,\t]+") do
+			c = c:trim()
+			if c ~= "" then
+				list[#list+1] = c
+			end
+		end
+		return list
+	end
+end
 
 local function DisbandBut()
 	local n = GetNumGroupMembers() or 0
@@ -555,13 +570,13 @@ function module.options:Load()
 		self.dropDownLootMethod:SetText( methodName or "" )
 	end
 	self.dropDownLootMethodText = ELib:Text(self,LOOT_METHOD..":",11):Size(175,20):Point("TOPLEFT",self.dropDownLootMethod,-175,0)
-	
+
 	self.masterlotersInput = ELib:Edit(self):Size(250,20):Point("TOPLEFT",self.dropDownLootMethod,"BOTTOMLEFT",0,-5):Tooltip(ExRT.isFE and L.InviteMasterlootersTooltipFE or L.InviteMasterlootersTooltip):Text(VMRT.InviteTool.MasterLooters):OnChange(function(self)
 		VMRT.InviteTool.MasterLooters = self:GetText()
 		createMastelootersArray()
 	end) 
 	self.masterlotersInputText = ELib:Text(self,L.InviteMasterlooters,11):Size(175,20):Point("TOPLEFT",self.masterlotersInput,-175,0)
-	
+
 	local LootThresholdDropDown = {
 		{2,"|c"..select(4,GetItemQualityColor(2))..ITEM_QUALITY2_DESC},
 		{3,"|c"..select(4,GetItemQualityColor(3))..ITEM_QUALITY3_DESC},

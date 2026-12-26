@@ -1,5 +1,4 @@
 function Auctionator.Config.InternalInitializeFrames(templateNames)
-
   for _, name in ipairs(templateNames) do
     CreateFrame(
       "FRAME",

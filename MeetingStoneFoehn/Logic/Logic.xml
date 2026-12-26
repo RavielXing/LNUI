@@ -13,8 +13,10 @@
     <!-- 英雄榜/WCL链接：slug表在前，拼网址的在后 -->
     <Script file="RealmSlugs.lua"/>
     <Script file="CharacterLink.lua"/>
-    <!-- 队友钥石的通讯和缓存；界面在Module\PartyKeystoneFrame.lua -->
+    <!-- 大秘境传送法术：先查Data.lua，没有的现从客户端认 -->
+    <Script file="TeleportSpells.lua"/>
+    <!-- 队伍钥石的通讯和缓存；界面在Module\PartyKeystoneFrame.lua -->
     <Script file="PartyKeystone.lua"/>
-    <!-- 给扩展插件的门面（页签、设置分类、队友钥石只读）：加载时只建表，方法里才用MainPanel、SettingPanel、PartyKeystone -->
+    <!-- 给扩展插件的门面（页签、设置分类、队伍钥石只读）：加载时只建表，方法里才用MainPanel、SettingPanel、PartyKeystone -->
     <Script file="Extension.lua"/>
 </Ui>

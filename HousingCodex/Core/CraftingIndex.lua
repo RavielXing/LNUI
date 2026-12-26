@@ -6,16 +6,6 @@ addon.craftingProgressCache = {}
 addon.craftingIndexBuilt = false
 addon.craftingTotalCount = 0
 
-local function BuildSortName(record, professionName, decorId)
-    if record and record.name and record.name ~= "" then
-        return strlower(record.name)
-    end
-    if professionName and professionName ~= "" then
-        return strlower(professionName)
-    end
-    return tostring(decorId)
-end
-
 function addon:BuildCraftingIndex()
     if self.craftingIndexBuilt then return end
     if not self.CraftingSourceData then
@@ -47,7 +37,6 @@ function addon:BuildCraftingIndex()
                         skillLine = craft.skillLine,
                         skillNeeded = craft.skillNeeded,
                         recipeSource = craft.recipeSource,
-                        sortName = BuildSortName(record, professionName, decorId),
                     })
                     self.craftingTotalCount = self.craftingTotalCount + 1
                 else
@@ -57,12 +46,9 @@ function addon:BuildCraftingIndex()
         end
 
         if #entries > 0 then
-            table.sort(entries, function(a, b)
-                if a.sortName == b.sortName then
-                    return a.decorId < b.decorId
-                end
-                return a.sortName < b.sortName
-            end)
+            self:SortByName(entries,
+                function(entry) return self:ResolveDecorName(entry.decorId, self:GetRecord(entry.decorId)) end,
+                function(entry) return entry.decorId end)
 
             self.craftingIndex[professionName] = entries
             table.insert(self.craftingHierarchy, professionName)
@@ -70,9 +56,9 @@ function addon:BuildCraftingIndex()
         end
     end
 
-    table.sort(self.craftingHierarchy, function(a, b)
-        return a < b
-    end)
+    self:SortByName(self.craftingHierarchy,
+        function(professionName) return self:GetLocalizedProfessionName(professionName) end,
+        function(professionName) return professionName end)
 
     self.craftingIndexBuilt = true
     self:InvalidateProgressCache()
@@ -140,4 +126,4 @@ end)
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:BuildCraftingIndex()
-end)
+end)

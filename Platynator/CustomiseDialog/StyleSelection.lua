@@ -267,7 +267,6 @@ local function GetCustomOptions(container)
   local ScrollBar = CreateFrame("EventFrame", nil, customContainer, "MinimalScrollBar")
   ScrollBar:SetPoint("TOPRIGHT", -10, 0)
   ScrollBar:SetPoint("BOTTOMRIGHT", -10, 50)
-
   local ScrollChild = CreateFrame("Frame", nil, ScrollBox)
   ScrollChild.scrollable = true
   ScrollUtil.InitScrollBoxWithScrollBar(ScrollBox, ScrollBar, CreateScrollBoxLinearView())
@@ -555,4 +554,4 @@ function addonTable.CustomiseDialog.GetStyleSelection(parent)
   end)
 
   return container
-end
+end

@@ -1491,7 +1491,6 @@ addonTable.Designer.WidgetConfiguration = {
     ["abilityCharge"] = {
       ["*"] = {
         fullBarTextures,
-
       }
     },
     ["auraStacks"] = {
@@ -1505,21 +1504,17 @@ addonTable.Designer.WidgetConfiguration = {
       ["*"] = {
         auraGeneralSelf,
         fullBarTextures,
-
       }
     },
     ["class"] = {
       ["icicles"] = {
         fullBarTextures,
-
       },
       ["tip-of-the-spear"] = {
         fullBarTextures,
-
       },
       ["stagger"] = {
         barTextureNoForegroundColor,
-
         {
           label = addonTable.Locales.THRESHOLDS,
           entries = {
@@ -1678,42 +1673,34 @@ addonTable.Designer.WidgetConfiguration = {
       },
       ["runes"] = {
         runeBarTextures,
-
       },
       ["holy-power"] = {
         pipIndex,
         pipBarTextures,
-
       },
       ["combo-points"] = {
         pipIndex,
         comboPipBarTextures,
-
       },
       ["soul-shards"] = {
         pipIndex,
         pipBarTextures,
-
       },
       ["essence"] = {
         pipIndex,
         pipBarTextures,
-
       },
       ["chi"] = {
         pipIndex,
         pipBarTextures,
-
       },
       ["maelstrom-weapon"] = {
         pipIndex,
         pipBarTextures,
-
       },
       ["arcane-charges"] = {
         pipIndex,
         pipBarTextures,
-
       },
     },
     ["cast"] = {

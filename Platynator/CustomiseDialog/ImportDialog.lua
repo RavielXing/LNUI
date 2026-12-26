@@ -106,4 +106,4 @@ function addonTable.CustomiseDialog.ShowImportDialog(callback)
   dialog.callback = callback
   dialog:Show()
   dialog.editBox:SetFocus()
-end
+end

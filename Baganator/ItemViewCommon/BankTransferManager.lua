@@ -105,7 +105,6 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
       break
     end
   end
-
   if not match then
     for tabIndex, tabDetails in ipairs(tabData) do
       local targets = addonTable.Transfers.GetBagsSlots({tabDetails.slots}, {indexes[tabIndex]})

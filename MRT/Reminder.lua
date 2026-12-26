@@ -3955,7 +3955,6 @@ function options:Load()
 						bossFight.p[j] = bossFight[spell][j] + diff
 					end
 				end
-
 			end
 		end
 	end
@@ -4434,7 +4433,7 @@ function options:Load()
 			end
 		end
 	end
-	
+
 	options.timeLine.frame = ELib:ScrollFrame(self.tab.tabs[4]):Size(780,520):Height(520):AddHorizontal(true):Width(1000)
 	ELib:Border(options.timeLine.frame,0)
 	options.timeLine.frame.headers = ELib:ScrollFrame(self.tab.tabs[4]):Point("TOPLEFT",0,-50):Size(220,520):Height(500)
@@ -4852,7 +4851,7 @@ function options:Load()
 
 	self.quickSetupFrame.saveButton.icon_shared = ELib:Icon(self.quickSetupFrame.saveButton,nil,20):Point("LEFT",'x',"RIGHT",2,0):Shown(false):Tooltip("This reminder is from shared profile. It can be rewritten/removed upon updates from other players. Hold shift or use right click for saving it to currently selected profile.\nIf you will have same reminder in shared and personal profiles than newer version will be shown.", nil, nil, nil, nil, true)
 	self.quickSetupFrame.saveButton.icon_shared.texture:SetAtlas("ShipMissionIcon-Bonus-MapBadge")
-	
+
 	self.quickSetupFrame.removeButton = ELib:Button(self.quickSetupFrame,L.ReminderRemove):Point("BOTTOMRIGHT",self.quickSetupFrame,"BOTTOM",-5,10):Size(200,20):OnClick(function()
 		local uid = self.quickSetupFrame.data.uid
 		options:RemoveReminder(uid)
@@ -10443,7 +10442,7 @@ function options:Load()
 			options.assign.frame.quick.edit:Update() 
 		end
 	end
-	
+
 	function options.assign.frame.quick.edit:Update()
 		local names_len = #VMRT.Reminder2.SpellGroups.names
 		for i=1,names_len+1 do
@@ -11914,7 +11913,6 @@ function options:Load()
 	}
 
 	self.SyncButton = ELib:Button(self.tab.tabs[1],L.ReminderSend):Point("TOPLEFT",self.AddButton,"BOTTOMLEFT",0,-5):Size(100,20):OnClick(function(self)
-
 		if not VMRT.Reminder2.SyncOption then
 			if encountersList[1] then
 				local bossList = {}
@@ -12493,7 +12491,7 @@ function options:Load()
 		GameTooltip:Show()
 	end
 	self.setupFrame.msgEdit.help:SetScript("OnEnter",self.setupFrame.msgEdit.help.msgFunc)
-	
+
 	self.setupFrame.formattingHelpFrame = ELib:Popup(L.ReminderFormatTipHeader):AddScroll():Size(600,600)
 	self.setupFrame.formattingHelpFrame:SetFrameStrata("FULLSCREEN")
 	

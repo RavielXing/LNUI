@@ -2,10 +2,13 @@ AuctionatorConfigSellingAllItemsFrameMixin = CreateFromMixins(AuctionatorPanelCo
 
 function AuctionatorConfigSellingAllItemsFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorConfigSellingAllItemsFrameMixin:OnLoad()")
+
   self.name = AUCTIONATOR_L_CONFIG_SELLING_ALL_ITEMS_CATEGORY
   self.parent = "Auctionator"
   self.beenShown = false
+
   self:SetupPanel()
+
   self.SalesPreference:SetOnChange(function(selectedValue)
     self:OnSalesPreferenceChange(selectedValue)
   end)
@@ -14,14 +17,20 @@ end
 function AuctionatorConfigSellingAllItemsFrameMixin:ShowSettings()
   self.beenShown = true
   self.currentUndercutPreference = Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_SALES_PREFERENCE)
+
   self.DurationGroup:SetSelectedValue(Auctionator.Config.Get(Auctionator.Config.Options.AUCTION_DURATION))
   self.SaveLastDurationAsDefault:SetChecked(Auctionator.Config.Get(Auctionator.Config.Options.SAVE_LAST_DURATION_AS_DEFAULT))
   self.SalesPreference:SetSelectedValue(self.currentUndercutPreference)
+
   self:OnSalesPreferenceChange(self.currentUndercutPreference)
+
   self.UndercutPercentage:SetNumber(Auctionator.Config.Get(Auctionator.Config.Options.UNDERCUT_PERCENTAGE))
   self.UndercutValue:SetAmount(Auctionator.Config.Get(Auctionator.Config.Options.UNDERCUT_STATIC_VALUE))
+
   self.GearPriceMultiplier:SetNumber(Auctionator.Config.Get(Auctionator.Config.Options.GEAR_PRICE_MULTIPLIER))
+
   self.StartingPricePercentage:SetNumber(Auctionator.Config.Get(Auctionator.Config.Options.STARTING_PRICE_PERCENTAGE))
+
   local defaultStacks = Auctionator.Config.Get(Auctionator.Config.Options.DEFAULT_SELLING_STACKS)
   self.DefaultStacks.StackSize:SetNumber(defaultStacks.stackSize)
   self.DefaultStacks.NumStacks:SetNumber(defaultStacks.numStacks)
@@ -29,7 +38,9 @@ function AuctionatorConfigSellingAllItemsFrameMixin:ShowSettings()
   self.DefaultStacks.NumStacks:Show()
   self.DefaultStacks:SetMaxStackSize(0)
   self.DefaultStacks:SetMaxNumStacks(0)
+
   self.ResetStackSizeMemory:SetEnabled(next(Auctionator.Config.Get(Auctionator.Config.Options.STACK_SIZE_MEMORY)) ~= nil)
+
   self.IgnoreItemSuffix:SetChecked(Auctionator.Config.Get(Auctionator.Config.Options.SELLING_IGNORE_ITEM_SUFFIX))
 end
 
@@ -46,24 +57,25 @@ function AuctionatorConfigSellingAllItemsFrameMixin:OnSalesPreferenceChange(sele
 end
 
 function AuctionatorConfigSellingAllItemsFrameMixin:Save()
-
   if not self.beenShown then
     return
   end
 
   Auctionator.Debug.Message("AuctionatorConfigSellingAllItemsFrameMixin:Save()")
+
   Auctionator.Config.Set(Auctionator.Config.Options.AUCTION_DURATION, self.DurationGroup:GetValue())
   Auctionator.Config.Set(Auctionator.Config.Options.SAVE_LAST_DURATION_AS_DEFAULT, self.SaveLastDurationAsDefault:GetChecked())
+
   Auctionator.Config.Set(Auctionator.Config.Options.AUCTION_SALES_PREFERENCE, self.SalesPreference:GetValue())
   Auctionator.Config.Set(
     Auctionator.Config.Options.UNDERCUT_PERCENTAGE,
     Auctionator.Utilities.ValidatePercentage(self.UndercutPercentage:GetNumber())
   )
-
   Auctionator.Config.Set(Auctionator.Config.Options.UNDERCUT_STATIC_VALUE, self.UndercutValue:GetAmount())
-  Auctionator.Config.Set(Auctionator.Config.Options.GEAR_PRICE_MULTIPLIER, self.GearPriceMultiplier:GetNumber())
-  local newPercentage = Auctionator.Utilities.ValidatePercentage(self.StartingPricePercentage:GetNumber())
 
+  Auctionator.Config.Set(Auctionator.Config.Options.GEAR_PRICE_MULTIPLIER, self.GearPriceMultiplier:GetNumber())
+
+  local newPercentage = Auctionator.Utilities.ValidatePercentage(self.StartingPricePercentage:GetNumber())
   if newPercentage > 0 then
     Auctionator.Config.Set(
       Auctionator.Config.Options.STARTING_PRICE_PERCENTAGE,

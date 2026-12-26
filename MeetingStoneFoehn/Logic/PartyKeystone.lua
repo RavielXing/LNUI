@@ -1,4 +1,4 @@
--- 队友钥石：旁听小队里三套现成的钥石协议（LibKS、RTKKey、AngryKeystones），只取“哪个副本、几层”。
+-- 队伍钥石：旁听小队里三套现成的钥石协议（LibKS、RTKKey、AngryKeystones），只取“哪个副本、几层”。
 -- 不hook、不读别的插件的函数/框/存档，只收发自己注册过的前缀；LibKS、RTKKey按协议回自己的钥匙，AK只收不回。
 BuildEnv(...)
 
@@ -7,11 +7,11 @@ PartyKeystone = Addon:NewModule('PartyKeystone', 'AceEvent-3.0')
 -- 一直留到这个人离队/开关关掉：三套协议只在钥匙变了或被要时才发，按时间过期会把刚拿到的钥匙又变回“未知”。
 -- 这个窗口只给Store用：窗口内别的来源的“无钥石”不能擦掉有效钥匙。
 local OVERRIDE_GAP = 30
--- 请求发出去这么久还没回的人，提示里从“未知”改成“未响应”。三套协议收到请求都是当场回。
+-- 请求发出去这么久还没回的人，队伍钥石窗里从“未知”改成“未响应”。三套协议收到请求都是当场回。
 local REPLY_WAIT = 3
 -- 同一前缀3秒内只回一次：回包是发给整个小队的，几个人同时要也只用回一份。
 local REPLY_GAP = 3
--- 左键发送/右键同步各自的硬冷却，互不占用。
+-- 要钥匙、喇叭各自的硬冷却，互不占用。
 local ACTION_GAP = 5
 -- 三套协议的包都很短，超长的不是它们发的，直接丢。
 local MAX_TEXT = 64
@@ -85,21 +85,26 @@ local function UnitKey(unit)
 end
 
 -- 把发送者落到当前小队的规范全名上：跨服/同名时sender可能只带名字，直接拿本地服务器补齐会对不上。
--- 先按全名比，再按名字比；5人队里名字基本唯一，够用。
+-- 先拿全名比一遍全队，都不中再按名字比：同名异服的两个人要各认各的。
 local function ResolvePartyMember(sender)
     local who = NormalizePlayerName(sender)
     if not who then
         return
     end
     local base = who:match('^([^-]+)')
+    local byName
     for _, unit in ipairs(PARTY_UNITS) do
         if UnitExists(unit) then
             local key, name = UnitKey(unit)
-            if key and (key == who or (name and (name == who or name == base))) then
+            if key and key == who then
                 return key
+            end
+            if key and not byName and name and (name == who or name == base) then
+                byName = key
             end
         end
     end
+    return byName
 end
 
 -- 自己的钥匙：任一项是0或拿不到都按没钥匙。
@@ -132,22 +137,29 @@ local function Send(prefix, text)
     return result == nil or result == true or result == 0
 end
 
-local function ChatText(mapID, level)
-    if level <= 0 then
-        return L['我没有钥石']
-    end
+-- 副本全称，拿不到就写“未知地下城”。
+local function DungeonName(mapID)
     local name = C_ChallengeMode.GetMapUIInfo(mapID)
     if type(name) ~= 'string' or issecretvalue(name) or name == '' then
-        name = L['未知地下城']
+        return L['未知地下城']
     end
-    return format(L['我的钥石：%s +%d'], name, level)
+    return name
 end
 
 function PartyKeystone:OnInitialize()
     self.cache = {}
     self.lastReply = {}
-    self.lastAnnounce = 0
+    -- 上次发给小队的自己那把钥匙（“副本:层数”）；没发过、离队后是nil。
+    self.announcedKey = nil
+    -- 上次看到的自己那把钥匙，窗里自己那行跟着它重画；没看过是nil。
+    self.ownKey = nil
+    -- 上一轮有前缀没发出去：没记announcedKey，等下一次背包事件再试。
+    self.announcePending = false
+    -- 要跟全队同步一轮（报自己的、要别人的）但当时发不出去，解锁后补。
+    self.syncWanted = false
     self.lastRequest = 0
+    -- 喇叭按人记上次播的时间。
+    self.lastBroadcast = {}
     -- 最近一次请求全发出去的时间；没发过/离队后是nil，这时没数据的人只算“未知”。
     self.requestedAt = nil
     self.rosterSet = {}
@@ -159,6 +171,13 @@ function PartyKeystone:OnInitialize()
     end
     self:RegisterEvent('CHAT_MSG_ADDON')
     self:RegisterEvent('GROUP_ROSTER_UPDATE')
+    self:RegisterEvent('BAG_UPDATE_DELAYED', 'CheckOwnKey')
+    self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', 'OnUnlocked')
+    self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED', function(_, restricted)
+        if not restricted then
+            self:OnUnlocked()
+        end
+    end)
 end
 
 function PartyKeystone:IsFeatureOn()
@@ -169,7 +188,7 @@ function PartyKeystone:GetPlayerKey()
     return (UnitKey('player'))
 end
 
--- 当前小队成员，自己排第一；没组队时只返回自己。不在5人小队里返回空表以外的部分由调用方判断。
+-- 当前小队成员，自己排第一；没组队、在团队里时只有自己。
 function PartyKeystone:GetRoster()
     local list = {}
     local me, myName = UnitKey('player')
@@ -220,9 +239,8 @@ local function HasLibKeystone()
     return LibStub and LibStub('LibKeystone', true) ~= nil
 end
 
--- 左键：发自己的钥匙；小队里走PARTY，不在小队只发“说”；插件通讯只在小队里发。
--- withChat=false给入队事件用，不发聊天；force=true绕过硬冷却，事件自己按新队员去重。
-function PartyKeystone:AnnounceOwnKey(withChat, force)
+-- 广播自己的钥匙，只走插件通讯、只在小队里发。没有冷却：调用方只在来了新队员、钥匙变了时调。
+function PartyKeystone:AnnounceOwnKey()
     if not self:IsFeatureOn() then
         return false, 'off'
     end
@@ -230,14 +248,6 @@ function PartyKeystone:AnnounceOwnKey(withChat, force)
     if Restriction:IsDataLocked() then
         return false, 'lockdown'
     end
-    local now = GetTime()
-    if not force then
-        if now - self.lastAnnounce < ACTION_GAP then
-            return false, 'cooldown'
-        end
-        self.lastAnnounce = now
-    end
-
     local mapID, level = OwnKeystone()
     local ok = true
     local skipLibKS = HasLibKeystone()
@@ -247,18 +257,81 @@ function PartyKeystone:AnnounceOwnKey(withChat, force)
                 ok = false
             end
         end
-    end
-
-    if withChat then
-        -- 同密语那处：先用新接口C_ChatInfo.SendChatMessage，全局旧名只在暴雪兼容层里有。
-        local sendChat = C_ChatInfo.SendChatMessage or SendChatMessage
-        sendChat(ChatText(mapID, level), InParty() and 'PARTY' or 'SAY')
+        if ok then
+            self.announcedKey = mapID .. ':' .. level
+            self.announcePending = false
+        else
+            self.announcePending = true
+        end
+    else
+        self.announcePending = false
     end
     return ok, ok and nil or 'send'
 end
 
--- 右键：向小队要一次钥匙，三套协议各发一条。全发出去才返回true。
--- force=true留给入队事件；按钮右键用硬冷却。
+-- 自己的钥匙跟上次报给小队的不一样（打完一把、换了钥石）就再报一次，不然队友那边一直是旧的。
+-- 背包事件来得勤，没变时只读两次接口就返回。锁里发不出去，记的还是旧的，解锁后再比。
+-- 没组队也要看：开着的队伍钥石窗里有自己那行，变了发消息让它重画。
+function PartyKeystone:CheckOwnKey()
+    if not self:IsFeatureOn() then
+        return
+    end
+    local mapID, level = OwnKeystone()
+    local key = mapID .. ':' .. level
+    if key ~= self.ownKey then
+        self.ownKey = key
+        self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_UPDATED')
+    end
+    if InParty() and (self.announcedKey or self.announcePending) and key ~= self.announcedKey then
+        self:AnnounceOwnKey()
+    end
+end
+
+-- 跟全队同步一轮：报自己的、要别人的。锁里发不出去就记着，解锁后补。
+function PartyKeystone:Sync()
+    self:AnnounceOwnKey()
+    local _, reason = self:Request(true)
+    self.syncWanted = reason == 'lockdown'
+end
+
+function PartyKeystone:OnUnlocked()
+    if self.syncWanted then
+        self:Sync()
+    else
+        self:CheckOwnKey()
+    end
+end
+
+-- 队伍钥石窗的喇叭：在队伍频道说一句某个成员的钥石（“名字钥石：副本全称 层数”）。
+-- 只在小队里能用；同一个人ACTION_GAP秒内只播一次，点快了不刷屏。没钥石、未知的人不播。
+function PartyKeystone:AnnounceMember(fullName, name)
+    if not self:IsFeatureOn() then
+        return false, 'off'
+    end
+    if not InParty() then
+        return false, 'party'
+    end
+    if Restriction:IsDataLocked() then
+        return false, 'lockdown'
+    end
+    local key = self:Get(fullName)
+    if not key or key.level <= 0 or type(name) ~= 'string' then
+        return false, 'nokey'
+    end
+    local now = GetTime()
+    local last = self.lastBroadcast[fullName]
+    if last and now - last < ACTION_GAP then
+        return false, 'cooldown'
+    end
+    self.lastBroadcast[fullName] = now
+    -- 同密语那处：先用新接口C_ChatInfo.SendChatMessage，全局旧名只在暴雪兼容层里有。
+    local sendChat = C_ChatInfo.SendChatMessage or SendChatMessage
+    sendChat(format(L['%s钥石:%s %d'], name, DungeonName(key.mapID), key.level), 'PARTY')
+    return true
+end
+
+-- 向小队要一次钥匙，三套协议各发一条。全发出去才返回true。
+-- force=true留给同步那条路；窗里的“刷新信息”用硬冷却。
 function PartyKeystone:Request(force)
     if not self:IsFeatureOn() then
         return false, 'off'
@@ -288,7 +361,7 @@ function PartyKeystone:Request(force)
     -- 没全发出去就不算在等：不然新来的人一进队就被标成“未响应”。
     self.requestedAt = ok and now or nil
     if ok then
-        -- 等够了发一次更新，开着的提示自己把没回的人换成“未响应”。
+        -- 等够了发一次更新，开着的队伍钥石窗自己把没回的人换成“未响应”。
         C_Timer.After(REPLY_WAIT, function()
             self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_UPDATED')
         end)
@@ -391,7 +464,7 @@ function PartyKeystone:GROUP_ROSTER_UPDATE()
     self.rosterSet = keep
     self.rosterInitialized = true
     if not InParty() then
-        self.requestedAt = nil
+        self.requestedAt, self.announcedKey, self.syncWanted, self.announcePending = nil, nil, false, false
     end
 
     if sig ~= self.rosterSig then
@@ -399,17 +472,19 @@ function PartyKeystone:GROUP_ROSTER_UPDATE()
         self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_ROSTER')
     end
     if joined and self:IsFeatureOn() then
-        self:AnnounceOwnKey(false, true)
-        self:Request(true)
+        self:Sync()
     end
 end
 
--- 设置页开关改了以后调。关掉就把收到的都清掉，界面跟着藏按钮和提示。
+-- 设置页开关改了以后调。关掉就把收到的都清掉，界面跟着藏按钮和窗；在小队里打开就当场同步一轮，不用等下一个人进队。
 function PartyKeystone:OnOptionChanged()
     if not self:IsFeatureOn() then
         wipe(self.cache)
         wipe(self.lastReply)
-        self.requestedAt = nil
+        wipe(self.lastBroadcast)
+        self.requestedAt, self.announcedKey, self.syncWanted, self.announcePending = nil, nil, false, false
+    elseif InParty() then
+        self:Sync()
     end
     self:SendMessage('MEETINGSTONE_PARTY_KEYSTONE_OPTION')
 end

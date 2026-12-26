@@ -37,4 +37,4 @@ addonTable.Design.NameMap = {
   ["_blank"] = addonTable.Locales.BLANK,
 }
 
-addonTable.Design.ParsedDefaults = {}
+addonTable.Design.ParsedDefaults = {}

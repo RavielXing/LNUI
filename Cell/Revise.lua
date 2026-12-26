@@ -14,7 +14,7 @@ function F.Revise()
         F.Debug("CharaDBRevision:", charaDbRevision)
     end
 
-    if CellDB["revise"] and dbRevision < Cell.MIN_VERSION then 
+    if CellDB["revise"] and dbRevision < Cell.MIN_VERSION then
         local f = CreateFrame("Frame")
         f:RegisterEvent("PLAYER_ENTERING_WORLD")
         f:SetScript("OnEvent", function()
@@ -29,7 +29,7 @@ function F.Revise()
         return
     end
 
-    if CellCharacterDB and CellCharacterDB["revise"] and charaDbRevision < Cell.MIN_VERSION then 
+    if CellCharacterDB and CellCharacterDB["revise"] and charaDbRevision < Cell.MIN_VERSION then
         local f = CreateFrame("Frame")
         f:RegisterEvent("PLAYER_ENTERING_WORLD")
         f:SetScript("OnEvent", function()
@@ -3312,7 +3312,7 @@ function F.Revise()
     if CellDB["revise"] and dbRevision < 250 then
         for _, layout in pairs(CellDB["layouts"]) do
             for _, i in pairs(layout["indicators"]) do
-                if i.type == "icons" then 
+                if i.type == "icons" then
                     if not i.glowOptions then
                         i.glowOptions = {"None", {0.95, 0.95, 0.32, 1}}
                     end
@@ -3326,7 +3326,6 @@ function F.Revise()
             for _, layout in pairs(CellDB["layouts"]) do
                 for _, i in pairs(layout["indicators"]) do
                     if i.indicatorName == "powerText" then
-
                         i.filters = F.Copy(Cell.defaults.layout.indicators[Cell.defaults.indicatorIndices.powerText].filters)
                     end
                 end
@@ -3371,7 +3370,6 @@ function F.Revise()
             for _, layout in pairs(CellDB["layouts"]) do
                 for _, i in pairs(layout["indicators"]) do
                     if i.indicatorName == "powerText" then
-
                         i.filters = F.Copy(Cell.defaults.layout.indicators[Cell.defaults.indicatorIndices.powerText].filters)
                     end
                 end
@@ -3388,15 +3386,12 @@ function F.Revise()
     end
 
     if not CellDB["revise"] or dbRevision < 275 then
-
         if CellDB["general"] then
             CellDB["general"]["useCleuHealthUpdater"] = nil
         end
-
         if CellDB["appearance"] and CellDB["appearance"]["barAnimation"] == "Flash" then
             CellDB["appearance"]["barAnimation"] = "Smooth"
         end
-
     end
 
     if type(CellDB["appearance"]) == "table" and not CellDB["miliuiSatinMigrated"] then
@@ -3418,7 +3413,6 @@ function F.Revise()
                 if t["type"] == "built-in" and correctIndex then
                     F.Debug(layoutName, "CORRECT_FOUND", correctIndex, name)
                     temp[correctIndex] = t
-
                     toValidate[name] = nil
                 end
             end
@@ -3475,7 +3469,6 @@ function F.Revise()
 
     if not CellDB["miliuiDurationThresholdOnce"] then
         CellDB["miliuiDurationThresholdOnce"] = true
-
         if CellDB["revise"] ~= Cell.version then
             for _, layout in pairs(CellDB["layouts"]) do
                 for _, t in pairs(layout["indicators"] or {}) do
@@ -3532,7 +3525,7 @@ function F.Revise()
             for _, t in pairs(layout["indicators"] or {}) do
                 if t["indicatorName"] == "debuffs" then
                     t["excludeImportant"] = true
-                    t["excludeDispellable"] = nil 
+                    t["excludeDispellable"] = nil
                 end
             end
         end
@@ -3568,7 +3561,6 @@ function F.Revise()
             for _, layout in pairs(CellDB["layouts"]) do
                 local indicators = layout["indicators"]
                 if indicators and (not indicators[index] or indicators[index]["indicatorName"] ~= "offensiveCooldowns") then
-
                     if #indicators + 1 < index then
                         indicators[#indicators + 1] = F.Copy(default)
                     else
@@ -3649,7 +3641,6 @@ function F.Revise()
 
     --! fix from MiliUI: Important Debuffs' two corner marks -- the boss "!" (首領技能驚嘆號) and
     --! the dispel "+" (可驅散加號) -- are on for every layout that predates them, and for old
-
     for _, layout in pairs(CellDB["layouts"] or {}) do
         for _, t in pairs(layout["indicators"] or {}) do
             if type(t) == "table" and t["indicatorName"] == "raidDebuffs" then

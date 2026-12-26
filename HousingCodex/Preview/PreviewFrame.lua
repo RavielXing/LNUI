@@ -31,12 +31,13 @@ local COLOR_PRESET_ACTIVE = { 0.9, 0.75, 0.3, 1 }
 
 local COLOR_CATEGORY = { 0.75, 0.65, 0.9 }
 local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
-local SOURCE_ACHIEVEMENT_COLOR = "|cffffff00"  
+local SOURCE_ACHIEVEMENT_COLOR = "|cffffff00"
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
 local COPPER_PER_GOLD = 10000
 local COIN_TEXTURE_FONT_HEIGHT = 14
 local CURRENCY_ICON_SIZE = 14
 local SOURCE_LINE_SPACING = 2
+local EARLIEST_COLLECTED_AT = 1735689600
 local NATIVE_SOURCE_ITEM_COST_BY_QUEST_ID = {
     [98204] = 274481,
 }
@@ -253,7 +254,15 @@ end
 
 local function FormatSourceLine(label, value)
     if not label or label == "" or not value or value == "" then return nil end
-    return SOURCE_PREFIX_COLOR .. label .. ": " .. COLOR_RESET .. value
+    return SOURCE_PREFIX_COLOR .. label .. addon.L["LABEL_SEPARATOR"] .. COLOR_RESET .. value
+end
+
+local function FormatCollectedLine(record)
+    local collectedAt = record.firstCollectedAt
+    if IsSecretValue(collectedAt) or type(collectedAt) ~= "number" then return nil end
+    if collectedAt < EARLIEST_COLLECTED_AT or collectedAt > GetServerTime() then return nil end
+    local day = date("*t", collectedAt)
+    return FormatSourceLine(addon.L["DETAILS_COLLECTED"], FormatShortDate(day.day, day.month, day.year))
 end
 
 local function AddDropDetails(sourceText, recordID)
@@ -684,7 +693,6 @@ function Preview:ApplySceneZoomRange(sceneID, camera)
 end
 
 function Preview:CreateFallbackUI()
-
     local fallback = CreateFrame("Frame", nil, self.modelArea)
     fallback:SetAllPoints()
     fallback:Hide()
@@ -725,7 +733,7 @@ function Preview:CreateWidthPresets()
 
         local label = addon:CreateFontString(btn, "OVERLAY", "GameFontNormalSmall")
         label:SetPoint("CENTER")
-        label:SetText(string.rep(".", i))  
+        label:SetText(string.rep(".", i))
         label:SetTextColor(unpack(COLOR_PRESET_INACTIVE))
         btn.label = label
         btn.width = presetWidth
@@ -743,7 +751,6 @@ function Preview:CreateWidthPresets()
                 addon.MainFrame:SetPreviewWidth(presetWidth)
                 self:UpdateWidthPresetHighlight()
                 self:UpdateMetadataLayout()
-
                 C_Timer.After(0, function()
                     self.sourceContainer:SetHeight(self.detailsSource:GetStringHeight() or 20)
                     self:RecalculateDetailsHeight()
@@ -800,7 +807,6 @@ function Preview:CreateIdentityBlock()
     sourceContainer:SetScript("OnHyperlinkEnter", function(frame, link)
         GameTooltip:SetOwner(frame, "ANCHOR_CURSOR_RIGHT", 10, 0)
         local achievementID = GetAchievementIDFromLink(link)
-
         if achievementID and GameTooltip.SetAchievementByID then
             GameTooltip:SetAchievementByID(achievementID)
             GameTooltip:AddLine(" ")
@@ -813,7 +819,6 @@ function Preview:CreateIdentityBlock()
     sourceContainer:SetScript("OnHyperlinkLeave", function()
         GameTooltip:Hide()
     end)
-
     sourceContainer:SetScript("OnHyperlinkClick", function(_, link, text)
         local achievementID = GetAchievementIDFromLink(link)
         if not achievementID then return end
@@ -946,7 +951,10 @@ function Preview:UpdateDetails(record)
             self.detailsSource:SetText(addon.L["DETAILS_SOURCE_UNKNOWN"])
         end
     end
-
+    local collectedLine = FormatCollectedLine(record)
+    if collectedLine then
+        self.detailsSource:SetText(collectedLine .. "\n" .. (self.detailsSource:GetText() or ""))
+    end
     if pendingNativeSourceItemID then
         local pendingItemID = pendingNativeSourceItemID
         addon:RequestNativeSourceItemCostName(pendingItemID)
@@ -1003,7 +1011,6 @@ function Preview:ClearDetails()
         self.detailsAddedPatch:Hide()
         self.detailsAddedPatchLabel:Hide()
     end
-
     self:UpdateWishlistButton()
     if self.trackButton then
         local isVendor = GetVendorsTrackingContext() ~= nil
@@ -1038,7 +1045,6 @@ function Preview:RecalculateDetailsHeight()
 
     height = height + self.detailsSize:GetStringHeight()
     if self.metadataTwoRows then
-
         height = height + SPACING_SMALL
         height = height + self.detailsDyeable:GetStringHeight()
     end
@@ -1068,13 +1074,11 @@ function Preview:UpdateMetadataLayout()
     self.actionsRow:ClearAllPoints()
 
     if useTwoRows then
-
         self.detailsDyeable:SetPoint("TOPLEFT", self.detailsSizeLabel, "BOTTOMLEFT", 0, -SPACING_SMALL)
         self.detailsCategory:SetPoint("LEFT", self.detailsDyeable, "RIGHT", 12, 0)
         self.detailsCategory:SetPoint("RIGHT", self.detailsArea, "RIGHT", -PADDING, 0)
         self.actionsRow:SetPoint("TOPLEFT", self.detailsDyeable, "BOTTOMLEFT", 0, -ROW_GAP)
     else
-
         self.detailsDyeable:SetPoint("LEFT", self.detailsPlacement, "RIGHT", 12, 0)
         self.detailsCategory:SetPoint("LEFT", self.detailsDyeable, "RIGHT", 12, 0)
         self.actionsRow:SetPoint("TOPLEFT", self.detailsSizeLabel, "BOTTOMLEFT", 0, -ROW_GAP)
@@ -1098,7 +1102,6 @@ function Preview:UpdateActionButtons(record)
         local canTrack = vendorsTab:CanVendorTrackDecor(npcId, zoneName)
         addon:ApplyTrackButtonState(self.trackButton, canTrack, canTrack and vendorsTab:IsVendorDecorTracked(npcId, recordID), true)
     else
-
         local canTrack = record and record.isTrackable
         addon:ApplyTrackButtonState(self.trackButton, canTrack, canTrack and addon:IsRecordTracked(record.recordID), false)
     end
@@ -1169,7 +1172,6 @@ function Preview:ShowDecor(recordID)
 
     local record = addon:ResolveRecord(recordID)
     if not record then
-
         self.placeholderText:Hide()
         self.currentRecordID = recordID
         self.currentContextKey = self:GetSelectionContextKey(recordID)
@@ -1297,7 +1299,6 @@ function Preview:IsShown()
 end
 
 function Preview:OnMainFrameHide()
-
     if self.modelScene then
         self.modelScene:Hide()
     end
@@ -1315,7 +1316,6 @@ end
 
 addon:RegisterInternalEvent("RECORD_SELECTED", function(recordID)
     if not recordID then
-
         if Preview:IsShown() then
             Preview:ClearModel()
         end
@@ -1377,6 +1377,6 @@ end)
 addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID)
     if not Preview:IsShown() or not Preview.currentRecordID then return end
     if recordID ~= nil and recordID ~= Preview.currentRecordID then return end
-    local record = addon:GetRecord(Preview.currentRecordID)
+    local record = addon:ResolveRecord(Preview.currentRecordID)
     if record then Preview:UpdateDetails(record) end
-end)
+end)

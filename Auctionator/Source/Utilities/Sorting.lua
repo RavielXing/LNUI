@@ -1,5 +1,4 @@
 local compareAscending = function(left, right, leftIndex, rightIndex)
-
   if left < right then
     return true
   elseif left > right then
@@ -10,7 +9,6 @@ local compareAscending = function(left, right, leftIndex, rightIndex)
 end
 
 local compareDescending = function(left, right, leftIndex, rightIndex)
-
   if left > right then
     return true
   elseif left < right then

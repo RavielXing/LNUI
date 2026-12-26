@@ -11,7 +11,7 @@
 ## Author: ykiigor
 ## Notes: Method Raid Tools
 ## SavedVariables: VMRT
-## Version: 5350
+## Version: 5355
 ## AddonCompartmentFunc: MRT_MinimapClickFunction
 ## X-Wago-ID: 5bGoJnK0
 core.lua

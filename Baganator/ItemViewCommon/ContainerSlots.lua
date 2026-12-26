@@ -4,18 +4,15 @@ local swapTracker = CreateFrame("Frame")
 
 local function ApplyCursor(targetInventorySlot, associatedTargetBag)
   local location = C_Cursor.GetCursorItem()
-
   if location == nil or not location:HasAnyLocation() or not C_Item.DoesItemExist(location) or select(6, C_Item.GetItemInfoInstant(C_Item.GetItemID(location))) ~= Enum.ItemClass.Container then
     PutItemInBag(targetInventorySlot)
     return
   end
 
   local bagID, slotID = location:GetBagAndSlot()
-
   if bagID == associatedTargetBag then
     ClearCursor()
     C_Container.PickupContainerItem(bagID, slotID)
-
     local target = {bagID = 0, slotIndex = 1}
 
     local movedGUID = nil
@@ -117,7 +114,6 @@ function BaganatorRetailBagSlotButtonMixin:Init()
   local itemID = GetInventoryItemID("player", inventorySlot)
   if itemID ~= nil then
     if C_Item.IsItemDataCachedByID(itemID) then
-
       self:SetItemButtonQuality(GetInventoryItemQuality("player", inventorySlot), itemID)
     else
       addonTable.Utilities.LoadItemData(itemID, function()
@@ -455,7 +451,6 @@ function BaganatorBagSlotsContainerMixin:OnLoad()
 
   local cachedBagSlotCounter = 0
   local function GetCachedBagSlotButton()
-
     if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
       return CreateFrame("ItemButton", nil, self, "BaganatorRetailCachedItemButtonTemplate")
     else
@@ -501,7 +496,6 @@ function BaganatorBagSlotsContainerMixin:Update(character, isLive)
   local showLive = isLive and addonTable.Config.Get(self.config)
   for _, bb in ipairs(self.liveBagSlots) do
     anyShown = showLive
-
     bb:SetShown(showLive)
   end
 
@@ -526,7 +520,6 @@ end
 
 function BaganatorBagSlotsContainerMixin:OnEvent(eventName)
   if eventName == "PLAYER_REGEN_DISABLED" then
-
     if not self.liveBagSlots then
       return
     end

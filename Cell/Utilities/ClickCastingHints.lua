@@ -14,31 +14,22 @@ Cell.defaults.clickCastingHints = {
     ["size"] = 30,
     ["perRow"] = 5,
     ["spacing"] = 2,
-
     ["position"] = {},
-
     ["snap"] = true,
-
     ["attach"] = {
         ["party"] = {["side"] = "left", ["orientation"] = "auto", ["gap"] = 4},
         ["raid"] = {["side"] = "left", ["orientation"] = "auto", ["gap"] = 4},
     },
-
     ["showTooltip"] = true,
-
     ["showKeys"] = true,
     ["keyLabels"] = {
         ["left"] = "", ["right"] = "", ["middle"] = "",
-
         ["alt"] = "A+", ["ctrl"] = "C+", ["shift"] = "S+", ["meta"] = "M+",
     },
-
     ["keyAnchor"] = "TOP", ["keyX"] = 0, ["keyY"] = 5,
-
     ["keyFontSize"] = 12,
     ["durationAnchor"] = "CENTER", ["durationX"] = 0, ["durationY"] = -4,
     ["durationFontSize"] = 15,
-
     ["durationThreshold"] = 60,
 }
 
@@ -280,20 +271,17 @@ end
 local function ApplyPosition()
     local db = CellDB and CellDB["tools"] and CellDB["tools"]["clickCastingHints"]
     if not db then return end
-
     if not db["enabled"] then return end
 
     if IsAttached() then
         local point, x, y = AttachPoint()
         local anchor = Cell.frames.anchorFrame
-
         if not (point and anchor and anchor:GetLeft()) then return end
 
         db["legacyAnchor"] = nil
 
         hintsFrame:SetClampedToScreen(false)
         P.ClearPoints(hintsFrame)
-
         hintsFrame:SetPoint(point, anchor, "TOPLEFT", x - anchor:GetLeft(), y - anchor:GetTop())
     else
         if not ConsumeLegacyAnchor() then return end
@@ -320,7 +308,6 @@ local function SchedulePosition()
 end
 
 hintsFrame:SetScript("OnDragStart", function()
-
     if IsAttached() then return end
     hintsFrame:StartMoving()
     hintsFrame:SetUserPlaced(false)
@@ -374,7 +361,6 @@ local function AbbrevKey(key)
 end
 
 local MOUSE_MEDIA = "Interface\\AddOns\\Cell\\Media\\Icons\\"
-
 local KEY_GLYPH_PAD = 4
 
 local MOUSE_GLYPH = {
@@ -389,7 +375,6 @@ local MOUSE_LABEL_KEY = {
     ["Left"]       = {"left"},
     ["Right"]      = {"right"},
     ["Middle"]     = {"middle"},
-
     ["ScrollUp"]   = {"middle", "↑"},
     ["ScrollDown"] = {"middle", "↓"},
 }
@@ -408,7 +393,6 @@ local function BuildKeyLabel(modifier, key, fontSize)
     if mouse then
         local custom = labels[mouse[1]]
         if custom ~= "" then
-
             return mods .. custom .. (mouse[2] or "")
         end
         suffix = mouse[2]
@@ -421,7 +405,6 @@ local function BuildKeyLabel(modifier, key, fontSize)
     end
 
     if glyph then
-
         local h = fontSize + KEY_GLYPH_PAD
         return mods .. "|T" .. glyph[1] .. ":" .. h .. ":" .. h .. "|t" .. (suffix or glyph[2] or "")
     end
@@ -535,7 +518,7 @@ local function CreateHintIcon()
     icon.overlay:SetFrameLevel(icon.cooldown:GetFrameLevel() + 1)
 
     icon.keyText = icon.overlay:CreateFontString(nil, "OVERLAY")
-    icon.keyText:SetFont(GameFontNormal:GetFont(), 10, "OUTLINE") 
+    icon.keyText:SetFont(GameFontNormal:GetFont(), 10, "OUTLINE")
     icon.keyText:SetTextColor(1, 1, 1, 1)
     icon.keyText:SetWordWrap(false)
     icon.keyText:SetShadowColor(0, 0, 0, 1)
@@ -593,7 +576,6 @@ local function ArmCooldown(icon)
     end
 
     if GetSpellCooldownDuration then
-
         local duration = GetSpellCooldownDuration(spellId)
         if duration then
             cd:SetCooldownFromDurationObject(duration)
@@ -622,17 +604,15 @@ local function CollectBindings()
         local modifier, bindKey, bindType, bindAction = F.DecodeClickCastingDB(entry)
         if bindType == "spell" and bindKey ~= "notBound" and bindAction and bindAction ~= "" then
             local name, texture = F.GetSpellInfo(bindAction)
-
             local spellId = tonumber(bindAction)
             if not spellId and type(bindAction) == "string" then
-                spellId = tonumber((strsplit(":", bindAction))) 
+                spellId = tonumber((strsplit(":", bindAction)))
             end
 
             if name and texture and spellId then
                 tinsert(t, {
                     spellId = spellId,
                     texture = texture,
-
                     modifier = modifier,
                     key = bindKey,
                 })
@@ -671,7 +651,6 @@ end
 Layout = function()
     local db = CellDB["tools"]["clickCastingHints"]
     local size, spacing, perLine = db["size"], db["spacing"], db["perRow"]
-
     local orientation = ResolvedOrientation()
     local isHorizontal = orientation == "left-to-right" or orientation == "right-to-left"
 
@@ -703,7 +682,6 @@ Layout = function()
         P.Size(icon, size, size)
         P.ClearPoints(icon)
         P.Point(icon, point, hintsFrame, point, pos * stepX + line * lineX, pos * stepY + line * lineY)
-
         icon:EnableMouse(db["showTooltip"] and not Cell.vars.showMover and true or false)
         ApplyKeyLabel(icon)
         ApplyDurationText(icon)
@@ -738,7 +716,6 @@ local function RefreshCooldowns()
     C_Timer.After(0.05, function()
         cdPending = nil
         if not hintsFrame:IsShown() then return end
-
         for i = 1, shown do
             if icons[i] then ArmCooldown(icons[i]) end
         end
@@ -749,7 +726,6 @@ hintsFrame:SetScript("OnEvent", function(self, event)
     if event == "SPELL_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_CHARGES" then
         RefreshCooldowns()
     elseif event == "GROUP_ROSTER_UPDATE" or event == "UNIT_PET" then
-
         SchedulePosition()
     else
         Build()
@@ -768,7 +744,6 @@ local function UpdateVisibility()
     hintsFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
     hintsFrame:RegisterEvent("SPELL_UPDATE_CHARGES")
     hintsFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-
     hintsFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
     hintsFrame:RegisterEvent("UNIT_PET")
 
@@ -784,7 +759,6 @@ end
 local function ShowMover(show)
     if show then
         if not CellDB["tools"]["clickCastingHints"]["enabled"] then return end
-
         hintsFrame:EnableMouse(not IsAttached())
         hintsFrame.moverText:SetText(IsAttached() and (L["Mover"] .. " |cff00ff00" .. L["Snapped"]) or L["Mover"])
         hintsFrame.moverText:Show()
@@ -802,7 +776,6 @@ end
 Cell.RegisterCallback("ShowMover", "ClickCastingHints_ShowMover", ShowMover)
 
 local function UpdateTools(which)
-
     HookBattleRes()
 
     if not which or which == "clickCastingHints" then
@@ -923,7 +896,6 @@ local function CreatePane()
         local db = CellDB["tools"]["clickCastingHints"]
         Cell.SetEnabled(checked, snapCB, showKeysCB, showTooltipCB, sizeSlider, orientationDD,
             perLineSlider, spacingSlider, partyBtn, raidBtn)
-
         Cell.SetEnabled(checked and db["snap"] and true or false, sideDD, gapSlider)
         for _, eb in pairs(labelBoxes) do
             eb:SetEnabled(checked and db["showKeys"])
@@ -937,13 +909,11 @@ local function CreatePane()
 
     snapCB = Cell.CreateCheckButton(cchPane, L["Snap to Cell"], function(checked)
         local db = CellDB["tools"]["clickCastingHints"]
-
         if not checked and hintsFrame:GetLeft() then
             P.SavePosition(hintsFrame, db["position"])
         end
         db["snap"] = checked
         Cell.SetEnabled(db["enabled"] and checked and true or false, sideDD, gapSlider)
-
         if Cell.vars.showMover then ShowMover(true) else Layout() end
         UpdatePerLineLabel()
     end, L["Snap to Cell"], L["SNAP_TO_CELL_TIPS"])
@@ -960,7 +930,6 @@ local function CreatePane()
     showTooltipCB = Cell.CreateCheckButton(cchPane, L["Show Spell Tooltip"], function(checked)
         Save("showTooltip", checked)
     end, L["Show Spell Tooltip"], L["SHOW_SPELL_TOOLTIP_TIPS"])
-
     P.Point(showTooltipCB, "TOPLEFT", showKeysCB, "TOPLEFT", 200, 0)
 
     sizeSlider = Cell.CreateSlider(L["Size"], cchPane, 12, 64, 120, 1, function(value)
@@ -1133,7 +1102,6 @@ local function CreatePane()
     CreateLabelBox("middle", 120, Glyph("mouse-middle.png") .. L["Middle Button"], sizeSlider, 280, -231)
 
     --! globals are a mix of cases and lengths ("Alt 鍵" next to "CTRL" next to "SHIFT"),
-
     CreateLabelBox("alt", 95, "Alt", sizeSlider, 0, -273)
     CreateLabelBox("ctrl", 95, "Ctrl", sizeSlider, 103, -273)
     CreateLabelBox("shift", 95, "Shift", sizeSlider, 206, -273)
@@ -1149,7 +1117,6 @@ local function CreatePane()
     local resetBtn = Cell.CreateButton(cchPane, L["Restore Defaults"], "red-hover", {110, 20})
     P.Point(resetBtn, "BOTTOMRIGHT", tips, "TOPRIGHT", 0, 4)
     resetBtn:SetScript("OnClick", function()
-
         local popup = Cell.CreateConfirmPopup(cchPane, 250, L["RESTORE_DEFAULTS_CONFIRM"],
             RestoreDefaults, nil, true)
         popup:SetPoint("CENTER")
@@ -1194,7 +1161,6 @@ function RestoreDefaults()
 
     wipe(t)
     for key, value in pairs(Cell.defaults.clickCastingHints) do
-
         t[key] = type(value) == "table" and F.Copy(value) or value
     end
     t["enabled"] = enabled
@@ -1216,7 +1182,6 @@ local function ShowUtilitySettings(which)
         cchPane:Show()
 
     elseif init then
-
         if not unlockBtn.locked then
             unlockBtn:SetText(L["Unlock"])
             unlockBtn.locked = true

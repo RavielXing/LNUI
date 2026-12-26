@@ -1,4 +1,5 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.VoidcoreDatabase = {
     [268470] = { challengeModeId = 161 },
     [268469] = { challengeModeId = 239 },
@@ -16,6 +17,7 @@ KeystoneLoot.VoidcoreDatabase = {
     [279620] = { challengeModeId = 586 },
     [279623] = { challengeModeId = 587 },
     [279618] = { challengeModeId = 588 },
+
     [275228] = { bossId = 2711 },
     [268459] = { bossId = 2733 },
     [268460] = { bossId = 2734 },

@@ -98,7 +98,6 @@ local function GetCommonOptions(parent)
     addonTable.Config.Set(addonTable.Config.Options.SHOW_FRIENDLY_IN_INSTANCES, value)
     addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", {
       [addonTable.Constants.RefreshReason.ShowBehaviour] = true,
-
     })
   end)
   friendlyInInstancesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)
@@ -454,4 +453,4 @@ function addonTable.CustomiseDialog.GetBehaviour(parent)
   end)
 
   return container
-end
+end

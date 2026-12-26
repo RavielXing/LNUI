@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.DROPPED_PET_IDS = {
 	[7383] = { 8491 };
 	[7387] = { 8492 };

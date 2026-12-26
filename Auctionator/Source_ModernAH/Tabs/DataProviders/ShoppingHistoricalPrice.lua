@@ -2,11 +2,11 @@ AuctionatorShoppingHistoricalPriceProviderMixin = CreateFromMixins(AuctionatorHi
 
 function AuctionatorShoppingHistoricalPriceProviderMixin:OnLoad()
   AuctionatorHistoricalPriceProviderMixin.OnLoad(self)
+
   Auctionator.EventBus:Register( self, { Auctionator.Shopping.Tab.Events.ShowHistoricalPrices })
 end
 
 function AuctionatorShoppingHistoricalPriceProviderMixin:ReceiveEvent(event, itemInfo)
-
   if event == Auctionator.Shopping.Tab.Events.ShowHistoricalPrices then
     Auctionator.Utilities.DBKeyFromItemKey(itemInfo.itemKey, function(dbKeys)
       self:SetItem(dbKeys[1])

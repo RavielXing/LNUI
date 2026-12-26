@@ -63,7 +63,6 @@ function addonTable.ItemViewCommon.SyncCurrenciesTrackedWithBlizzard()
   EventRegistry:RegisterCallback("TokenFrame.OnTokenWatchChanged", function()
     ApplyBlizzard()
   end)
-
   addonTable.Utilities.OnAddonLoaded("Blizzard_TokenUI", function()
     ApplyBlizzard()
 

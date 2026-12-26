@@ -1,7 +1,7 @@
 -- 主窗右下角的拉伸把手：左键按住拖改宽高（上边、左边不动），右键单击回默认尺寸。
 -- 只能放大：最小就是默认尺寸，最大到屏幕边。战斗中按下不响应，也不给任何提示，外观不变。
 -- 尺寸存在调用方给的表里（跟窗口位置同一张表），等于默认值的那一维不存，所以没拖过的存档里什么都不多。
--- 默认尺寸记在窗口的defaultWidth/defaultHeight上，表格列表按它算列宽放大了多少（Grid.lua）。
+-- 默认尺寸记在窗口的defaultWidth/defaultHeight上。
 local UI = LibStub('FoehnUI-1.0')
 
 local floor, max, tonumber = math.floor, math.max, tonumber

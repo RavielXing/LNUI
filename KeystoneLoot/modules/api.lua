@@ -1,16 +1,22 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.API              = {};
 KeystoneLoot.APIInternal      = {};
+
 local API                     = KeystoneLoot.API;
 local Internal                = KeystoneLoot.APIInternal;
+
 local Character               = KeystoneLoot.Character;
 local DB                      = KeystoneLoot.DB;
 local Favorites               = KeystoneLoot.Favorites;
 local Query                   = KeystoneLoot.Query;
+
 local API_VERSION             = 2;
+
 local isReady                 = false;
 local isRefreshPending        = false;
 local callbacks               = {};
+
 API.Tier                      = {
     NICE     = Favorites.TIER_NICE,
     MUST     = Favorites.TIER_MUST,
@@ -18,6 +24,7 @@ API.Tier                      = {
     TRANSMOG = Favorites.TIER_TRANSMOG,
     CATALYST = Favorites.TIER_CATALYST,
 };
+
 API.Event                     = {
     READY                 = "READY",
     FAVORITE_ADDED        = "FAVORITE_ADDED",
@@ -26,6 +33,7 @@ API.Event                     = {
     FAVORITES_IMPORTED    = "FAVORITES_IMPORTED",
     FAVORITES_CHANGED     = "FAVORITES_CHANGED",
 };
+
 local MUTATION_EVENTS         = {
     [API.Event.FAVORITE_ADDED]        = true,
     [API.Event.FAVORITE_REMOVED]      = true,
@@ -35,13 +43,11 @@ local MUTATION_EVENTS         = {
 
 local function Dispatch(event, ...)
     local handlers = callbacks[event];
-
     if (not handlers) then
         return;
     end
 
     local snapshot = {};
-
     for _, callback in pairs(handlers) do
         table.insert(snapshot, callback);
     end
@@ -52,16 +58,16 @@ local function Dispatch(event, ...)
 end
 
 local function RefreshUI()
-
     if (isRefreshPending or not isReady) then
         return;
     end
 
     isRefreshPending = true;
+
     C_Timer.After(0, function()
         isRefreshPending = false;
-        local Frame = KeystoneLootFrame;
 
+        local Frame = KeystoneLootFrame;
         if (not Frame) then
             return;
         end
@@ -119,7 +125,6 @@ local function ToTier(tier)
 end
 
 local function ToCharacterKey(characterKey)
-
     if (characterKey == nil) then
         return Character:GetSelectedKey();
     end
@@ -157,7 +162,6 @@ local function BuildEntry(sourceId, specId, itemId, itemInfo)
 end
 
 local function SortEntries(a, b)
-
     if (a.specId ~= b.specId) then
         return a.specId < b.specId;
     end
@@ -166,7 +170,6 @@ local function SortEntries(a, b)
 end
 
 function Internal.SetReady()
-
     if (isReady) then
         return;
     end
@@ -228,7 +231,6 @@ function API:IsTierValidForItem(tier, itemId)
 end
 
 function API:GetTiers(itemId)
-
     if (itemId ~= nil) then
         itemId = ToItemId(itemId);
 
@@ -255,7 +257,6 @@ function API:GetCurrentCharacterKey()
 end
 
 function API:GetSelectedCharacterKey()
-
     if (not isReady) then
         return nil;
     end
@@ -264,7 +265,6 @@ function API:GetSelectedCharacterKey()
 end
 
 function API:GetCharacters(includeHidden)
-
     if (not isReady) then
         return {};
     end
@@ -273,7 +273,6 @@ function API:GetCharacters(includeHidden)
 end
 
 function API:ParseCharacterKey(characterKey)
-
     if (type(characterKey) ~= "string") then
         return nil;
     end
@@ -289,7 +288,6 @@ function API:GetFavorites(characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
-
     if (not characterFavorites) then
         return {};
     end
@@ -318,7 +316,6 @@ function API:GetFavoritesBySpec(specId, characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
-
     if (not characterFavorites) then
         return {};
     end
@@ -348,7 +345,6 @@ function API:GetFavorite(itemId, specId, characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
-
     if (not characterFavorites) then
         return nil;
     end
@@ -393,7 +389,6 @@ function API:GetItemSpecs(itemId, characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
-
     if (not characterFavorites) then
         return {};
     end
@@ -426,13 +421,11 @@ function API:GetItemSource(itemId)
 end
 
 function API:GetSourceInfo(sourceId)
-
     if (sourceId == "catalyst" or sourceId == "custom") then
         return { type = sourceId };
     end
 
     sourceId = tonumber(sourceId);
-
     if (not sourceId) then
         return nil;
     end
@@ -474,10 +467,8 @@ function API:GetItemInfo(itemId)
     end
 
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
-
     if (catalystItem) then
         local specIds = {};
-
         for _, spec in ipairs(Character:GetAllSpecs(catalystItem.classId)) do
             table.insert(specIds, spec.specId);
         end
@@ -528,6 +519,7 @@ function API:AddFavorite(itemId, specId, tier, options)
     end
 
     options = options or {};
+
     if ((options.bonusIds ~= nil and type(options.bonusIds) ~= "table")
             or (options.gems ~= nil and type(options.gems) ~= "table")) then
         return false;
@@ -540,13 +532,11 @@ function API:AddFavorite(itemId, specId, tier, options)
     end
 
     local info = Character:ParseKey(characterKey);
-
     if (not info) then
         return false;
     end
 
     local isValid, sourceId = Favorites:IsValidForSpec(itemId, specId, info.classId);
-
     if (not sourceId) then
         return false;
     end
@@ -639,7 +629,6 @@ function API:Import(importString, overwrite, characterKey)
 end
 
 function API:RegisterCallback(event, callback, owner)
-
     if (type(event) ~= "string" or not API.Event[event]) then
         return false;
     end
@@ -664,7 +653,6 @@ function API:RegisterCallback(event, callback, owner)
 end
 
 function API:UnregisterCallback(event, owner)
-
     if (type(event) ~= "string" or owner == nil or not callbacks[event]) then
         return false;
     end

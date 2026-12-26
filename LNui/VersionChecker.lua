@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 639
+    local version = 642
     local minVersion = 1.0
 
     local function InitDB()
@@ -247,6 +247,136 @@
         end)
 
         frame.logoFrame = logoFrame
+
+        -- 左上角 logo 悬停闪电：复用“活动”按钮同款 3D 闪电（场景 1695 / 模型 166337），移入显示、移开隐藏
+        do
+            local VC_LIGHTNING_SCENE_ID = 1695
+            local VC_LIGHTNING_MODEL_ID = 166337
+            local VC_LIGHTNING_CANVAS = 320
+            local VC_LIGHTNING_SCALE = 2.0
+            local VC_ALPHA_MIN, VC_ALPHA_MAX = 0.3, 0.85
+            local VC_BREATH_PERIOD = 3.6
+
+            local scene, actor
+            local modelBroken = false
+            local fallbackTex, fallbackDriver
+
+            -- 单独透明悬停层：logoFrame 原本不接鼠标，且超出窗口左上角的部分也能稳定收到 OnEnter/OnLeave
+            local hoverLayer = CreateFrame("Frame", nil, logoFrame)
+            hoverLayer:SetAllPoints(logoFrame)
+            hoverLayer:EnableMouse(true)
+            hoverLayer:RegisterForDrag("LeftButton")
+            hoverLayer:SetScript("OnDragStart", function() frame:StartMoving() end)
+            hoverLayer:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
+
+            -- logo 贴图保持 OVERLAY 7，闪电放同 logoFrame 内的 ARTWORK 层（垫在 logo 下、不遮 logo）
+            local function SyncOverlayLevels()
+                local lvl = MaxDescendantLevel(frame) + 1
+                logoFrame:SetFrameStrata(frame:GetFrameStrata())
+                logoFrame:SetFrameLevel(lvl)
+                hoverLayer:SetFrameStrata(logoFrame:GetFrameStrata())
+                hoverLayer:SetFrameLevel(lvl + 1)
+                if scene then
+                    scene:SetFrameStrata(logoFrame:GetFrameStrata())
+                    scene:SetFrameLevel(lvl)
+                end
+            end
+
+            local elapsed = 0
+            local function EnsureLightning()
+                if modelBroken or (scene and actor) or fallbackTex then return end
+
+                local ok = pcall(function()
+                    scene = CreateFrame("ModelScene", nil, logoFrame, "NonInteractableModelSceneMixinTemplate")
+                    scene:Hide()
+                    scene:EnableMouse(false)
+                    scene:SetDrawLayer("ARTWORK", 0)
+                    scene:SetFrameStrata(logoFrame:GetFrameStrata())
+                    scene:SetFrameLevel(logoFrame:GetFrameLevel())
+                    scene:SetSize(VC_LIGHTNING_CANVAS, VC_LIGHTNING_CANVAS)
+                    scene:SetPoint("CENTER", logo, "CENTER")
+                    scene:TransitionToModelSceneID(VC_LIGHTNING_SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_MAINTAIN)
+                    actor = scene:GetActorByTag("target")
+                end)
+
+                if ok and actor then
+                    local okModel = pcall(function()
+                        actor:SetModelByFileID(VC_LIGHTNING_MODEL_ID)
+                        local scaleBefore = (actor.GetScale and actor:GetScale()) or 1
+                        local reqBefore = actor.GetRequestedScale and actor:GetRequestedScale() or scaleBefore
+                        local px, py, pz = actor:GetPosition()
+                        if actor.SetRequestedScale then actor:SetRequestedScale(reqBefore * VC_LIGHTNING_SCALE) end
+                        if actor.SetScale then actor:SetScale(scaleBefore * VC_LIGHTNING_SCALE) end
+                        if px and py and pz and actor.SetPosition then
+                            actor:SetPosition(px / VC_LIGHTNING_SCALE, py / VC_LIGHTNING_SCALE, pz / VC_LIGHTNING_SCALE)
+                        end
+                        actor:SetAlpha(VC_ALPHA_MIN)
+                    end)
+                    if okModel then return end
+                end
+
+                if scene then scene:Hide() end
+                scene, actor = nil, nil
+                modelBroken = true
+
+                -- 3D 不可用时的轻量兜底：外圈呼吸光晕
+                local okTex, tex = pcall(function()
+                    local t = logoFrame:CreateTexture(nil, "ARTWORK", nil, 0)
+                    t:SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash")
+                    t:SetBlendMode("ADD")
+                    t:SetSize(VC_LIGHTNING_CANVAS * 0.62, VC_LIGHTNING_CANVAS * 0.62)
+                    t:SetPoint("CENTER", logo, "CENTER")
+                    t:Hide()
+                    return t
+                end)
+                if okTex then
+                    fallbackTex = tex
+                    fallbackDriver = CreateFrame("Frame", nil, logoFrame)
+                    fallbackDriver:Hide()
+                    fallbackDriver:SetScript("OnUpdate", function(_, dt)
+                        elapsed = elapsed + dt
+                        local phase = (elapsed % VC_BREATH_PERIOD) / VC_BREATH_PERIOD
+                        local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+                        fallbackTex:SetAlpha(0.2 + 0.45 * wave)
+                    end)
+                end
+            end
+
+            local function setLightningShown(shown)
+                if shown then
+                    SyncOverlayLevels()
+                    EnsureLightning()
+                    elapsed = 0
+                    if scene and actor then
+                        scene:SetScript("OnUpdate", function(self, dt)
+                            elapsed = elapsed + dt
+                            local phase = (elapsed % VC_BREATH_PERIOD) / VC_BREATH_PERIOD
+                            local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+                            actor:SetAlpha(VC_ALPHA_MIN + (VC_ALPHA_MAX - VC_ALPHA_MIN) * wave)
+                        end)
+                        scene:Show()
+                    elseif fallbackTex and fallbackDriver then
+                        fallbackTex:Show()
+                        fallbackDriver:Show()
+                    end
+                else
+                    if scene then
+                        scene:SetScript("OnUpdate", nil)
+                        scene:Hide()
+                    end
+                    if fallbackTex then fallbackTex:Hide() end
+                    if fallbackDriver then
+                        fallbackDriver:Hide()
+                    end
+                end
+            end
+
+            hoverLayer:SetScript("OnEnter", function() setLightningShown(true) end)
+            hoverLayer:SetScript("OnLeave", function() setLightningShown(false) end)
+            logoFrame:HookScript("OnShow", SyncOverlayLevels)
+            frame:HookScript("OnHide", function() setLightningShown(false) end)
+        end
+
         local confirmBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
         confirmBtn:SetSize(120, 25)
         confirmBtn:SetPoint("BOTTOM", frame, "BOTTOM", 0, 18)
@@ -275,17 +405,22 @@
         content:SetEnabled(false)
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
-        content:SetText([[|cff19CCF9[2026年12月20日更新内容][639版]：|r
-1.背包增强插件(Baganator)升级到876
-2.Cell团队框架(Cell)升级到337_MiliUI
-3.家宅装饰清单(HousingCodex)升级到3.9.1
-4.技能栏保存(Myslot)升级到6.3.4
-5.姓名板助手(Platynator)升级到557
-6.背包物品同步(Syndicator)升级到296
-7.SUF头像增强(ShadowedUnitFrames)升级到4.6.18
-8.全职业天赋汇总(MurlokExport) 升级到20261220.033511
-9.智能快捷按钮(LiteBuff)升级到20261220
-10.进一步对部分插件进行优化
+        content:SetText([[|cff19CCF9[2026年12月27日更新内容][642版]：|r
+1.新年彩蛋
+2.家宅装饰清单(HousingCodex)升级到4.1.1
+3.装备装等观察(ItemInfoOverlay)升级到3.0.1-2
+4.大米战利品查询(KeystoneLoot)升级到2.19.4
+5.技能冷却计时(MinimalistCooldownEdge)升级到4.8.0
+6.全职业天赋汇总(MurlokExport) 升级到20261225.043349
+7.稀有精英探测(RareScanner)升级到12.1.7.5
+8.传送菜单(TeleportMenu)升级到13.1-7
+9.老农插件中心(!!!163UI!!!)升级到20261224
+10.拍卖小助手(Auctionator)升级到361
+11.Cell团队框架(Cell)升级到341_MiliUI
+12.客人订单助手(DFCN_PatronOffers)升级到2.02
+13.集合石(MeetingStoneFoehn)升级到2.5.0
+14.姓名板助手(Platynator)升级到558
+15.冷却管理器(Coolinator)升级到202
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
         -- lnui: 原来正文高度直接取滚动区高度，滚动条没有余量，第 8 条以后的更新内容滚不出来；这里按真实文字高度重算

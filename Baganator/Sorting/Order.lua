@@ -20,7 +20,7 @@ local allSortKeys = {
     "sortedInvSlotID",
     "sortedSubClassID",
     "itemLevelRaw",
-    "invertedExpansion", 
+    "invertedExpansion",
     "itemName",
     "craftingQuality",
     "invertedItemID",
@@ -34,7 +34,7 @@ local allSortKeys = {
     "sortedInvSlotID",
     "sortedSubClassID",
     "invertedItemLevelRaw",
-    "invertedExpansion", 
+    "invertedExpansion",
     "invertedQuality",
     "itemName",
     "invertedCraftingQuality",
@@ -48,7 +48,7 @@ local allSortKeys = {
     "sortedClassID",
     "sortedInvSlotID",
     "sortedSubClassID",
-    "invertedExpansion", 
+    "invertedExpansion",
     "itemName",
     "invertedItemLevelRaw",
     "invertedQuality",
@@ -64,7 +64,7 @@ local allSortKeys = {
     "sortedClassID",
     "sortedInvSlotID",
     "sortedSubClassID",
-    "invertedExpansion", 
+    "invertedExpansion",
     "invertedQuality",
     "invertedItemLevelRaw",
     "itemName",
@@ -102,7 +102,6 @@ end
 local PriorityItems = {
   6948,
 }
-
 local PriorityMap = {}
 for _, itemID in ipairs(PriorityItems) do
   PriorityMap[itemID] = true

@@ -5,6 +5,7 @@ local COLORS = CONSTS.COLORS
 
 local SOURCE_ROW_BASE_HEIGHT = CONSTS.SOURCE_ROW_BASE_HEIGHT
 local DECOR_ROW_HEIGHT = CONSTS.DECOR_ROW_HEIGHT
+local REVEAL_ROWS_ABOVE = 4
 
 addon.DropsTab = {}
 local DropsTab = addon.DropsTab
@@ -76,11 +77,10 @@ local function SourceHeaderMatchesSearch(sourceData, searchText, category)
     end
 
     local catInfo = DropsTab.cfg.getCategoryInfo(category)
-    return catInfo and MatchesSearch(addon.L[catInfo.labelKey], searchText) or false
+    return catInfo and addon:LabelMatchesSearch(catInfo.labelKey, searchText) or false
 end
 
 local function SetDropRowPrice(row, decorId, cost)
-
     if not cost then
         if row.dropPrice then row.dropPrice:SetText("") end
         return
@@ -113,7 +113,6 @@ function DropsTab:SetupSourceRow(frame, elementData)
     frame.decorContainer:SetHeight(decorCount * DECOR_ROW_HEIGHT)
 
     local displayName = addon:GetLocalizedSourceName(elementData.sourceName) or L["UNKNOWN"]
-
     frame.sourceTooltipHint = displayName
     if elementData.currencyName then
         displayName = displayName .. " · " .. addon:GetLocalizedCurrencyName(elementData.currencyName)
@@ -167,6 +166,33 @@ function DropsTab:GetVisibleSourceElement(sourceData, category, filter, searchTe
     return nil
 end
 
+function DropsTab:RevealDecor(category, sourceName, decorId)
+    local function IsTarget(elementData)
+        return elementData.sourceCategory == category and elementData.sourceName == sourceName
+    end
+    local source = self.sourceDataProvider and self.sourceDataProvider:FindElementDataByPredicate(IsTarget)
+    if not source then return end
+
+    self:HandleItemSelection({
+        fromGroup = true,
+        sourceCategoryKey = category,
+        sourceNameKey = sourceName,
+        decorId = decorId,
+    })
+
+    local offset = 0
+    for i, id in ipairs(source.decorIds or {}) do
+        if id == decorId then
+            offset = math.max(0, i - REVEAL_ROWS_ABOVE) * DECOR_ROW_HEIGHT
+            break
+        end
+    end
+    C_Timer.After(0, function()
+        self.sourceScrollBox:ScrollToElementDataByPredicate(IsTarget, ScrollBoxConstants.AlignBegin, -offset,
+            ScrollBoxConstants.NoScrollInterpolation)
+    end)
+end
+
 DropsTab:RegisterTabVisibility("DROPS")
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
@@ -180,4 +206,4 @@ DropsTab:RegisterOwnershipRefresh(function() DropsTab:RefreshDisplay() end)
 
 addon.MainFrame:RegisterContentAreaInitializer("DropsTab", "DROPS", function(contentArea)
     DropsTab:Create(contentArea)
-end)
+end)

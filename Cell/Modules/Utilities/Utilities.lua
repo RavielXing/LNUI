@@ -30,7 +30,6 @@ function F.CreateUtilityList(anchor)
 
     local dumbFS1 = listFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     dumbFS1:SetText(L["Quick Assist"])
-
     local dumbFS3 = listFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     dumbFS3:SetText(L["Click-Casting Hints"])
 
@@ -94,9 +93,8 @@ local utilityHeight = {
     ["raidTools"] = 340,
     ["quickAssist"] = 510,
     ["quickCast"] = 510,
-
     ["clickCastingHints"] = 492,
-    ["partyTargets"] = 528, 
+    ["partyTargets"] = 528,
 }
 
 local init

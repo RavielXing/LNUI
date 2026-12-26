@@ -7,8 +7,16 @@ local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 local original_FormatNumber = LibFroznFunctions.FormatNumber
 local numberAbbrevOptions;
 
--- 一万以下保持原样，一万到十万保留两位小数，十万及以上（含亿）保留一位小数
+-- 1万以下纯数值，1万~100万两位小数，100万~1000万一位小数，1000万~1亿整数，1亿~100亿两位小数，100亿以上一位小数
 -- 小数位按截断处理，和暴雪 AbbreviateNumbers 一致，不做四舍五入进位
+local numberAbbrevTiers = {
+	{threshold = 1e10, divisor = 1e8, decimals = 1, unit = LOCALE_zhCN and "亿" or "億"},
+	{threshold = 1e8, divisor = 1e8, decimals = 2, unit = LOCALE_zhCN and "亿" or "億"},
+	{threshold = 1e7, divisor = 1e4, decimals = 0, unit = LOCALE_zhCN and "万" or "萬"},
+	{threshold = 1e6, divisor = 1e4, decimals = 1, unit = LOCALE_zhCN and "万" or "萬"},
+	{threshold = 1e4, divisor = 1e4, decimals = 2, unit = LOCALE_zhCN and "万" or "萬"},
+}
+
 local function truncateByDivisor(value, divisor, decimals)
 	local factor = 10 ^ decimals;
 	local truncated = math.floor(math.abs(value) * factor / divisor) / factor;
@@ -16,38 +24,62 @@ local function truncateByDivisor(value, divisor, decimals)
 	return value < 0 and -truncated or truncated;
 end
 
+local function formatAbbreviatedNumber(value)
+	local absValue = math.abs(value);
+
+	for _, tier in ipairs(numberAbbrevTiers) do
+		if (absValue >= tier.threshold) then
+			return string.format("%." .. tier.decimals .. "f%s", truncateByDivisor(value, tier.divisor, tier.decimals), tier.unit);
+		end
+	end
+
+	return string.format("%.0f", value);
+end
+
 function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
     local realNumber = tonumber(number);
 
     if (abbreviate) then
-        local BILLION_NUMBER = 10^8;
-
         if (numberIsSecretValue) or (self:IsSecretValue(number)) then
             if (not numberAbbrevOptions) then
                 numberAbbrevOptions = {
                     config = CreateAbbreviateConfig({
                         [1] = {
-                            breakpoint = BILLION_NUMBER,
+                            breakpoint = 1e10,
                             abbreviation = LOCALE_zhCN and "亿" or "億",
-                            significandDivisor = BILLION_NUMBER / 10,
+                            significandDivisor = 1e7,
                             fractionDivisor = 10,
                             abbreviationIsGlobal = false
                         },
                         [2] = {
-                            breakpoint = 100000,
-                            abbreviation = LOCALE_zhCN and "万" or "萬",
-                            significandDivisor = 1000,
-                            fractionDivisor = 10,
-                            abbreviationIsGlobal = false
-                        },
-                        [3] = {
-                            breakpoint = 10000,
-                            abbreviation = LOCALE_zhCN and "万" or "萬",
-                            significandDivisor = 100,
+                            breakpoint = 1e8,
+                            abbreviation = LOCALE_zhCN and "亿" or "億",
+                            significandDivisor = 1e6,
                             fractionDivisor = 100,
                             abbreviationIsGlobal = false
                         },
+                        [3] = {
+                            breakpoint = 1e7,
+                            abbreviation = LOCALE_zhCN and "万" or "萬",
+                            significandDivisor = 1e4,
+                            fractionDivisor = 1,
+                            abbreviationIsGlobal = false
+                        },
                         [4] = {
+                            breakpoint = 1e6,
+                            abbreviation = LOCALE_zhCN and "万" or "萬",
+                            significandDivisor = 1e3,
+                            fractionDivisor = 10,
+                            abbreviationIsGlobal = false
+                        },
+                        [5] = {
+                            breakpoint = 1e4,
+                            abbreviation = LOCALE_zhCN and "万" or "萬",
+                            significandDivisor = 1e2,
+                            fractionDivisor = 100,
+                            abbreviationIsGlobal = false
+                        },
+                        [6] = {
                             breakpoint = 0.1,
                             abbreviation = "",
                             significandDivisor = 1,
@@ -59,26 +91,9 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
             end
 
             return AbbreviateNumbers(realNumber, numberAbbrevOptions);
-        else
-            local absRealNumber = math.abs(realNumber);
-            local abbreviatedRealNumber, abbreviatedFormat;
-
-            if (absRealNumber >= BILLION_NUMBER) then
-                abbreviatedFormat = LOCALE_zhCN and "%.1f亿" or "%.1f億";
-                abbreviatedRealNumber = truncateByDivisor(realNumber, BILLION_NUMBER, 1);
-            elseif (absRealNumber >= 100000) then
-                abbreviatedFormat = LOCALE_zhCN and "%.1f万" or "%.1f萬";
-                abbreviatedRealNumber = truncateByDivisor(realNumber, 10000, 1);
-            elseif (absRealNumber >= 10000) then
-                abbreviatedFormat = LOCALE_zhCN and "%.2f万" or "%.2f萬";
-                abbreviatedRealNumber = truncateByDivisor(realNumber, 10000, 2);
-            else
-                abbreviatedFormat = "%.0f";
-                abbreviatedRealNumber = realNumber;
-            end
-
-            return string.format(abbreviatedFormat, abbreviatedRealNumber);
         end
+
+        return formatAbbreviatedNumber(realNumber);
     end
 
     return BreakUpLargeNumbers(realNumber);

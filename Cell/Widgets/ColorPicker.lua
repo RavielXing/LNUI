@@ -14,7 +14,6 @@ local oR, oG, oB, oA
 local H, S, B, A
 
 local function UpdateColor_RGBA(r, g, b, a)
-
     current:SetColor(r, g, b, a)
 
     r, g, b = math.floor(r * 255), math.floor(g * 255), math.floor(b * 255)
@@ -118,7 +117,6 @@ local function CreateEB(label, width, height, isNumeric, group)
 
         else
             local text = strtrim(hexEB:GetText())
-
             if strlen(text) ~= 6 or not strmatch(text, "^[0-9a-fA-F]+$") then
                 hexEB:SetText(hexEB.oldText)
             end
@@ -200,7 +198,6 @@ local function CreateColorPicker()
     for i = 1, 6 do
         hueSaturation[i] = hueSaturation:CreateTexture(name.."HS_Gradient"..i, "ARTWORK", nil, 0)
         hueSaturation[i]:SetTexture(Cell.vars.whiteTexture)
-
         hueSaturation[i]:SetGradient("HORIZONTAL", CreateColor(color[i].r, color[i].g, color[i].b, 1), CreateColor(color[i+1].r, color[i+1].g, color[i+1].b, 1))
 
         hueSaturation[i]:SetWidth(sectionSize)
@@ -244,7 +241,6 @@ local function CreateColorPicker()
     brightness.tex:SetTexture(Cell.vars.whiteTexture)
 
     brightness.thumb1 = brightness:CreateTexture(nil, "ARTWORK")
-
     P.Size(brightness.thumb1, 17, 1)
     brightness:SetThumbTexture(brightness.thumb1)
 

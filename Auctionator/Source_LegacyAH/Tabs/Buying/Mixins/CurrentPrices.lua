@@ -2,6 +2,7 @@ local BUY_EVENTS = {
   "PLAYER_MONEY",
   "AUCTION_OWNED_LIST_UPDATE"
 }
+
 AuctionatorBuyCurrentPricesFrameMixin = {}
 
 function AuctionatorBuyCurrentPricesFrameMixin:Init()
@@ -24,7 +25,9 @@ function AuctionatorBuyCurrentPricesFrameMixin:Reset()
   self.SearchDataProvider.onSearchEnded()
   self.SearchDataProvider:Reset()
   self.loadAllPagesPending = false
+
   self.BuyDialog:Hide()
+
   self:UpdateButtons()
 end
 
@@ -42,13 +45,13 @@ end
 
 local function CountOwnedAuctions(auctionType)
   local allAuctions = Auctionator.AH.DumpAuctions("owner")
+
   local runningTotal = 0
 
   for _, auction in ipairs(allAuctions) do
     local stackPrice = auction.info[Auctionator.Constants.AuctionItemInfo.Buyout]
     local stackSize = auction.info[Auctionator.Constants.AuctionItemInfo.Quantity]
     local isSold = auction.info[Auctionator.Constants.AuctionItemInfo.SaleStatus] == 1
-
     if not isSold and stackPrice == auctionType.stackPrice and stackSize == auctionType.stackSize and auction.itemLink == auctionType.itemLink then
       runningTotal = runningTotal + 1
     end
@@ -58,17 +61,14 @@ local function CountOwnedAuctions(auctionType)
 end
 
 function AuctionatorBuyCurrentPricesFrameMixin:OnEvent(eventName, ...)
-
   if eventName == "PLAYER_MONEY" then
     self:UpdateButtons()
   elseif eventName == "AUCTION_OWNED_LIST_UPDATE" and self.lastCancelData ~= nil then
     self.lastCancelData.numStacks = CountOwnedAuctions(self.lastCancelData)
     Auctionator.Utilities.SetStacksText(self.lastCancelData)
-
     if self.lastCancelData.numStacks == 0 then
       Auctionator.EventBus:Fire(self, Auctionator.Buying.Events.AuctionFocussed, nil)
     end
-
     self.lastCancelData = nil
     self.SearchDataProvider:SetDirty()
   end
@@ -77,20 +77,19 @@ end
 function AuctionatorBuyCurrentPricesFrameMixin:UpdateButtons()
   self.CancelButton:SetEnabled(self.selectedAuctionData ~= nil and self.selectedAuctionData.isOwned and self.selectedAuctionData.numStacks > 0 and Auctionator.AH.IsNotThrottled())
   self.BuyButton:Disable()
+
   self.BuyButton:SetEnabled(self.selectedAuctionData ~= nil and not self.selectedAuctionData.isOwned and self.selectedAuctionData.stackPrice ~= nil and GetMoney() >= self.selectedAuctionData.stackPrice)
+
   self.LoadAllPagesButton:SetShown(not self.SearchDataProvider:GetRequestAllResults() and not self.gotCompleteResults and self.SearchResultsListing:IsShown())
   self.StopLoadingNowButton:SetShown(not self.LoadAllPagesButton:IsShown() and not self.SearchDataProvider:HasAllQueriedResults() and self.SearchResultsListing:IsShown())
 end
 
 function AuctionatorBuyCurrentPricesFrameMixin:ReceiveEvent(eventName, eventData, ...)
-
   if self:IsVisible() and eventName == Auctionator.Buying.Events.AuctionFocussed then
     self.selectedAuctionData = eventData
-
     if self.selectedAuctionData and self.selectedAuctionData.isOwned then
       self:LoadForCancelling()
     end
-
     self:UpdateButtons()
   elseif self:IsVisible() and eventName == Auctionator.Buying.Events.StacksUpdated then
     if self.selectedAuctionData and self.selectedAuctionData.numStacks == 0 then
@@ -107,10 +106,11 @@ end
 
 function AuctionatorBuyCurrentPricesFrameMixin:GetOwnerAuctionIndex()
   local auction = self.selectedAuctionData
-  local indexes = {}
 
+  local indexes = {}
   for index = 1, GetNumAuctionItems("owner") do
     local info = { GetAuctionItemInfo("owner", index) }
+
     local stackPrice = info[Auctionator.Constants.AuctionItemInfo.Buyout]
     local stackSize = info[Auctionator.Constants.AuctionItemInfo.Quantity]
     local isOwned = info[Auctionator.Constants.AuctionItemInfo.Owner] == (GetUnitName("player"))
@@ -127,29 +127,24 @@ end
 
 function AuctionatorBuyCurrentPricesFrameMixin:CancelFocussed()
   local indexes = self:GetOwnerAuctionIndex()
-
   if #indexes == 0 then
     if #indexes < self.selectedAuctionData.numStacks then
       Auctionator.Utilities.Message(AUCTIONATOR_L_ERROR_REOPEN_AUCTION_HOUSE)
     end
-
     self:Reset()
     self:DoRefresh()
   else
     Auctionator.EventBus:Fire(self, Auctionator.Cancelling.Events.RequestCancel, self.selectedAuctionData)
   end
-
   self.lastCancelData = self.selectedAuctionData
   self:LoadForCancelling()
 end
 
 function AuctionatorBuyCurrentPricesFrameMixin:LoadForCancelling()
-
   if self.selectedAuctionData ~= nil and self.selectedAuctionData.numStacks < 1 then
     self.selectedAuctionData.isSelected = false
     self.selectedAuctionData = nil
     self:UpdateButtons()
-
     return
   end
 
@@ -176,6 +171,7 @@ function AuctionatorBuyCurrentPricesFrameMixin:LoadAllPages()
   self.LoadAllPagesButton:Hide()
   self.StopLoadingNowButton:Show()
   self.loadAllPagesPending = true
+
   self.SearchDataProvider:RefreshQuery()
 end
 
@@ -184,5 +180,6 @@ function AuctionatorBuyCurrentPricesFrameMixin:StopLoadingPages()
   self.LoadAllPagesButton:Show()
   self.StopLoadingNowButton:Hide()
   self.loadAllPagesPending = false
+
   self.SearchDataProvider:EndAnyQuery()
 end

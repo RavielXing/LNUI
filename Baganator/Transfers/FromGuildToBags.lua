@@ -55,7 +55,6 @@ function addonTable.Transfers.FromGuildToBags(toMove, bagIDs, bagTargets)
   bagTargets = addonTable.Transfers.SortChecksFirst(bagChecks, bagTargets)
 
   local locked, moved, infoPending = false, false, false
-
   for _, item in ipairs(toMove) do
     local stackLimit = C_Item.GetItemMaxStackSizeByID(item.itemID)
     if stackLimit == nil then

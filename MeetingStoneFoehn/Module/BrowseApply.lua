@@ -174,7 +174,7 @@ function BrowsePanel:ReplaceApplication(id, name, activity)
     -- 框开着的时候别的申请被拒或超时了，名额已经空出来：不取消，直接申请。
     if numActive < MAX_LFG_LIST_APPLICATIONS then
         self:SendQuickApply(activity, tank, healer, dps)
-        System:Log(format(L['有空名额了，已发出申请：%s'], target))
+        System:Log(format(L['有空名额了，已发出申请:%s'], target))
         return
     end
     local _, status, pending = C_LFGList.GetApplicationInfo(id)
@@ -186,5 +186,5 @@ function BrowsePanel:ReplaceApplication(id, name, activity)
     self.replacingApplicationAt = GetTime()
     C_LFGList.CancelApplication(id)
     self:SendQuickApply(activity, tank, healer, dps)
-    System:Log(format(L['已取消：%s，已发出申请：%s'], name, target))
+    System:Log(format(L['已取消:%s，已发出申请:%s'], name, target))
 end

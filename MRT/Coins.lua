@@ -419,7 +419,6 @@ function module.options:Load()
 				return date("%d/%m/%y %H:%M:%S ",timestamp),classColor,unitName,itemLink,itemID,true
 			end
 		end
-
 	end
 	local function IsMatchFilter(unitName,spell,spellID,timestamp)
 		if unitName:lower():match(currFilter) then

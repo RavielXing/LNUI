@@ -1,15 +1,16 @@
 KSLMenuVariants = {};
+
 KSLMenuVariants.GearButtonTexture = [[Interface\WorldMap\GEAR_64GREY]];
 KSLMenuVariants.GearButtonAnchor = CreateAnchor("RIGHT");
 KSLMenuVariants.CancelButtonTexture = [[Interface\Buttons\UI-GroupLoot-Pass-Up]];
 KSLMenuVariants.CancelButtonAnchor = CreateAnchor("RIGHT", nil, "LEFT", -3, 0);
+
 KSLMenuVariants.DisabledHighlightOpacity = .4;
 
 function KSLMenuVariants.CreateFontString(frame)
 	local fontString = frame:AttachFontString();
 	fontString:SetPoint("LEFT");
 	fontString:SetHeight(20);
-
 	return fontString;
 end
 
@@ -19,7 +20,6 @@ function KSLMenuVariants.CreateDivider(frame)
 	divider:SetPoint("RIGHT");
 	divider:SetTexture("Interface\\Common\\UI-TooltipDivider-Transparent");
 	divider:SetHeight(13);
-
 	return divider;
 end
 
@@ -30,7 +30,6 @@ function KSLMenuVariants.CreateSubmenuArrow(frame)
 	arrow:SetSize(16, 16);
 	arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow");
 	arrow:SetDrawLayer("ARTWORK");
-
 	return arrow;
 end
 
@@ -42,7 +41,6 @@ function KSLMenuVariants.CreateHighlight(frame)
 	highlight:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight");
 	highlight:SetDrawLayer("BACKGROUND");
 	highlight:Hide();
-
 	return highlight;
 end
 

@@ -1,7 +1,6 @@
 -- 申请人的自动邀请、自动拒绝：两本邀请账（在途、试过）、拒过的账、到期补跑和排队的定时器、被暴雪拦下时停。
 -- 列表（ApplicantPanel）只管显示；这里要发邀请、发拒绝、读创建面板的勾选（自动邀请经存档，停止人数经CreatePanel:GetAutoInviteStopAt），所以放在Module。
 -- 成员取法跟列表共用ApplicantPanel:ReadMembers（同一个GetMembers和只读缓存），不另抄一份。
-
 -- 什么时候重判：
 --   ApplicantPanel重建完列表后发MEETINGSTONE_APPLICANTS_SETTLED（名单事件、受限解除、数据锁解除、过滤条件改了），这里收到再判；
 --   先后由列表重建的代码顺序定，不靠两边注册事件的先后；锁解除时先重建列表，再重判自动邀请、自动拒绝；
@@ -95,6 +94,9 @@ function ApplicantAuto:SettleAutoInvite(applicants)
     end
 end
 
+-- “任务”分类（GROUP_FINDER_CATEGORY 1，创建页选具体任务活动就在这个分类下）。
+local QUEST_CATEGORY = 1
+
 -- 挂牌人数上限。任务挂牌要带questID查：暴雪申请人页（LFGList.lua LFGListApplicationViewer_UpdateInviteState）
 -- 也是GetActivityInfoTable(活动, 任务)，同一个活动带不带任务给的上限可能不一样。
 -- 拿不到活动返回nil（活动解散/过期，当这次不能邀）；secret或0（不限）按团队上限算。
@@ -111,6 +113,12 @@ local function ListingMaxPlayers(activity)
             info = questInfo
         end
     end
+    -- 手动选“任务”分类的活动、挂牌不带任务：服务端只按小队5人算，客户端活动表照样写40。
+    -- 照40算会邀到第6个，一个2人组塞不下时还会白转团。
+    local category = info.categoryID
+    if not questID and not issecretvalue(category) and category == QUEST_CATEGORY then
+        return MAX_PARTY_MEMBERS + 1
+    end
     local numAllowed = info.maxNumPlayers
     if issecretvalue(numAllowed) or type(numAllowed) ~= 'number' or numAllowed == 0 then
         numAllowed = MAX_RAID_MEMBERS
@@ -118,33 +126,19 @@ local function ListingMaxPlayers(activity)
     return numAllowed
 end
 
--- “任务”分类（GROUP_FINDER_CATEGORY 1，创建页选具体任务活动就在这个分类下）。
-local QUEST_CATEGORY = 1
-
--- 是不是任务挂牌：带questID的（任务追踪栏找组、浏览页“按任务建队”），或者活动本身在“任务”分类里
--- （创建页手动选的具体任务活动，挂牌不带questID）。两种挂牌的上限都是40，但队伍还是小队时，
--- 小队占满5人那一下服务端就按“人数到上限”撤牌（351.回复 §1），所以都要在小队满5之前转团。
--- 读到secret按不是算（不比较）。
-local function IsQuestListing(activity)
-    if not activity then
-        return false
-    end
-    if activity.GetQuestID and activity:GetQuestID() ~= nil then
-        return true
-    end
-    local activityID = activity:GetActivityID()
-    if not activityID or issecretvalue(activityID) then
-        return false
-    end
-    local info = GetActivityInfo(activityID)
-    if not info or (type(canaccesstable) == 'function' and not canaccesstable(info)) then
-        return false
-    end
-    local category = info.categoryID
-    return not issecretvalue(category) and category == QUEST_CATEGORY
+-- 当前挂牌的人数上限；申请人列表操作列判“人数已满”也用它，跟自动邀请同一个数。
+function ApplicantAuto:GetMaxPlayers()
+    return ListingMaxPlayers(CurrentActivity:GetActive())
 end
 
--- 任务挂牌（上限大于5）、还在小队里：占位最多到几人就得先转团。普通挂牌小队能满5，任务挂牌只能到4
+-- 是不是任务挂牌：只有带questID的（任务追踪栏找组、浏览页“按任务建队”）。
+-- 创建页手动选“任务”分类的活动不带任务，上限只有5，转团也超不过，不算任务挂牌。
+-- 读到secret按不是算（不比较）。
+local function IsQuestListing(activity)
+    return activity ~= nil and activity.GetQuestID ~= nil and activity:GetQuestID() ~= nil
+end
+
+-- 任务挂牌（带questID、上限大于5）、还在小队里：占位最多到几人就得先转团。普通挂牌小队能满5，任务挂牌只能到4
 -- （第5个的邀请要等转好团再发）。不是任务挂牌、已经是团队、眼下转不了团（单人、受限、任务同步、官方不允许）返回nil：
 -- 转不了就照普通队伍走，压着第5个也没用。战斗不算“转不了”：压着，脱战再转。
 -- 手动邀请（ApplicantPanel:Invite）、自动邀请、创建面板（重挂前转团）都用它，判据只放这一处。
@@ -247,7 +241,7 @@ function ApplicantAuto:UpdateAutoInvite()
 
     -- 挂牌开着暴雪“自动接受”：服务端自己拉人，集合石再邀就是两边一起拉，[N]人停止、过滤、任务队先转团再邀都管不住。
     -- 这时集合石不发邀请，只按5人规则帮着转团（占位把暴雪在路上的人也算上），并提示用户点一下就能接管；
-    -- 接管＝创建/更新活动、勾“自动邀请”时把自动接受关掉（CreatePanel），改挂牌是受限操作，只能在点击里做。
+    -- 接管＝创建/更新队伍、勾“自动邀请”时把自动接受关掉（CreatePanel），改挂牌是受限操作，只能在点击里做。
     -- 任务挂牌占位到4就转（服务端拉的人不归我们压，只能更早转），普通挂牌到5。
     if NativeAutoAccept() then
         self:NotifyNativeAutoAccept()
@@ -275,7 +269,7 @@ function ApplicantAuto:UpdateAutoInvite()
         partyFree = MAX_PARTY_MEMBERS + 1 - ApplicantPanel:GroupSize() - numInvited - pendingCount
     end
     local wantRaid = false
-    -- 任务挂牌（带questID的、或“任务”分类里的活动）：会让小队占满5人的邀请先压着，先转团再邀；
+    -- 任务挂牌（带questID的）：会让小队占满5人的邀请先压着，先转团再邀；
     -- 占位到4就转（队里有人用聊天邀人、暴雪拉人也来不及填满小队）。普通队伍仍按第5个人填满后转团。
     -- 战斗里忽略“战斗”这一条，仍然压着第5个，脱战后补转；转不了（任务同步等）就照普通队伍邀。
     local questGroup = not keepParty and self:QuestPartyLimit(activity) ~= nil
@@ -476,7 +470,7 @@ function ApplicantAuto:CheckCanInvite(id)
     local numMembers = applicantInfo.numMembers
     if issecretvalue(numMembers) then numMembers = 1 end
     if issecretvalue(status) then status = "" end
-
+    
     -- 活动可能已经解散或过期，拿不到人数上限就当这次不能邀请。
     local numAllowed = ListingMaxPlayers(CurrentActivity:GetActive())
     if not numAllowed then
@@ -577,7 +571,7 @@ function ApplicantAuto:RunAutoDecline()
             if ok and not self.autoDeclineStopped then
                 declined = true
                 if config.declineLog and name then
-                    System:Log(format(L['已自动拒绝申请人：%s'], name))
+                    System:Log(format(L['已自动拒绝申请人:%s'], name))
                 end
             elseif not self.autoDeclineStopped then
                 self:StopAutoDecline()

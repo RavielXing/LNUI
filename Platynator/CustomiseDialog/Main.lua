@@ -455,7 +455,6 @@ function addonTable.CustomiseDialog.GetStyleDropdown(parent)
           menu:Close()
           addonTable.Dialogs.ShowConfirm(addonTable.Locales.CONFIRM_DELETE_STYLE_X:format(entry.label), YES, NO, function()
             addonTable.Config.Get(addonTable.Config.Options.DESIGNS)[entry.value] = nil
-
             local assignments = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)
             for _, a in ipairs(assignments) do
               if a.style == entry.value then
@@ -493,7 +492,7 @@ function addonTable.CustomiseDialog.GetStyleDropdown(parent)
             addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.THAT_STYLE_NAME_ALREADY_EXISTS)
           else
             allDesigns[value] = CopyTable(addonTable.Core.GetDesignByName(currentStyle))
-            addonTable.Config.Set(addonTable.Config.Options.STYLE, value)
+            addonTable.Config.Set(addonTable.Config.Options.STYLE, value) 
           end
         end)
       end)
@@ -702,4 +701,4 @@ function addonTable.CustomiseDialog.Toggle()
   frame:Show()
 
   addonTable.Skins.AddFrame("ButtonFrame", frame, {"customise"})
-end
+end

@@ -88,7 +88,6 @@ function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:GetSearchMatc
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:NotifyBagUpdate(updatedBags)
-
 end
 
 function BaganatorCategoryViewBankViewCharacterTabsAsBagsViewMixin:ShowTab(character, tabIndex, isLive)

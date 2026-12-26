@@ -1,5 +1,4 @@
 local _, Cell = ...
-
 local F = Cell.funcs
 local B = Cell.bFuncs
 local P = Cell.pixelPerfectFuncs
@@ -76,7 +75,6 @@ do
     combinedHeader:SetAttribute("columnAnchorPoint", "LEFT")
     combinedHeader:SetAttribute("point", "TOP")
     combinedHeader:SetAttribute("groupFilter", "1,2,3,4,5,6,7,8")
-
     combinedHeader:SetAttribute("xOffset", 0)
     combinedHeader:SetAttribute("yOffset", -1)
     combinedHeader:SetAttribute("unitsPerColumn", 5)
@@ -105,7 +103,6 @@ local function CreateGroupHeader(group)
     header:SetAttribute("unitsPerColumn", 5)
     header:SetAttribute("columnSpacing", 1)
     header:SetAttribute("maxColumns", 1)
-
     header:SetAttribute("showRaid", true)
 
     header:SetAttribute("startingIndex", -4)
@@ -258,7 +255,6 @@ local function UpdateHeader(header, layout, which)
                 P.Size(b, width, height)
                 b:ClearAllPoints()
             end
-
             if not which or which == "header" or which == "barOrientation" then
                 B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
             end
@@ -287,7 +283,6 @@ local function UpdateHeader(header, layout, which)
 end
 
 local function RaidFrame_UpdateLayout(layout, which)
-
     if Cell.vars.groupType ~= "raid" or Cell.vars.isHidden then
         UnregisterAttributeDriver(raidFrame, "state-visibility")
         raidFrame:Hide()
@@ -376,7 +371,7 @@ local function RaidFrame_UpdateLayout(layout, which)
             raidFrame:SetAttribute("spacing", groupSpacing)
             raidFrame:SetAttribute("orientation", layout["main"]["orientation"])
             raidFrame:SetAttribute("anchor", layout["main"]["anchor"])
-            raidFrame:SetAttribute("combineGroups", true) 
+            raidFrame:SetAttribute("combineGroups", true)
         end
 
         if not which or which == "header" or which == "sort" then
@@ -398,7 +393,6 @@ local function RaidFrame_UpdateLayout(layout, which)
 
     else
         if not which or which == "header" or which == "main-arrangement" or which == "rows_columns" or which == "groupSpacing" or which == "groupFilter" then
-
             local _, flipped = F.GetMemberOrder(layout["main"])
             local sortDir = flipped and "DESC" or "ASC"
 
@@ -461,7 +455,7 @@ local function RaidFrame_UpdateLayout(layout, which)
             raidFrame:SetAttribute("spacing", groupSpacing)
             raidFrame:SetAttribute("orientation", layout["main"]["orientation"])
             raidFrame:SetAttribute("anchor", layout["main"]["anchor"])
-            raidFrame:SetAttribute("combineGroups", false) 
+            raidFrame:SetAttribute("combineGroups", false)
         end
 
         if not which or which == "header" or which == "sort" then
@@ -496,7 +490,6 @@ local function RaidFrame_UpdateLayout(layout, which)
         local width, height = unpack(layout["main"]["size"])
 
         for i, arenaPet in ipairs(arenaPetButtons) do
-
             B.SetOrientation(arenaPet, layout["barOrientation"][1], layout["barOrientation"][2])
 
             if layout["pet"]["sameSizeAsMain"] then

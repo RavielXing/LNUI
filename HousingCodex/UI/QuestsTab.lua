@@ -29,7 +29,6 @@ local function ApplyQuestRowState(frame, isSelected)
     else
         frame.bg:SetColorTexture(unpack(COLORS.ROW_BG))
         frame.selectionBorder:Hide()
-
         local textBrightness = frame.isComplete and 0.5 or 0.7
         frame.label:SetTextColor(textBrightness, textBrightness, textBrightness, 1)
     end
@@ -51,12 +50,7 @@ local function InitializeZoneQuestFrame(frame)
     border:Hide()
     frame.selectionBorder = border
 
-    local indicator = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
-    addon:SetFontSize(indicator, 14, "OUTLINE")
-    indicator:SetPoint("LEFT", 8, 0)
-    indicator:SetWidth(20)
-    indicator:SetJustifyH("LEFT")
-    frame.indicator = indicator
+    frame.indicator = addon:CreateExpandChevron(frame)
 
     local checkIcon = frame:CreateTexture(nil, "OVERLAY")
     checkIcon:SetSize(14, 14)
@@ -88,7 +82,7 @@ local function InitializeZoneQuestFrame(frame)
 
     local wishlistStar = frame:CreateTexture(nil, "OVERLAY")
     wishlistStar:SetSize(WISHLIST_STAR_SIZE, WISHLIST_STAR_SIZE)
-    wishlistStar:SetPoint("LEFT", 40, 0)  
+    wishlistStar:SetPoint("LEFT", 40, 0)
     wishlistStar:SetAtlas("PetJournal-FavoritesIcon")
     wishlistStar:SetVertexColor(unpack(COLORS.GOLD))
     wishlistStar:Hide()
@@ -131,9 +125,7 @@ local function SetupZoneHeader(self, frame, elementData)
 
     frame.bg:SetColorTexture(unpack(COLORS.PANEL_NORMAL_ALT))
 
-    frame.indicator:SetText(isExpanded and "-" or "+")
-    frame.indicator:SetTextColor(1, 1, 1, 1)
-    frame.indicator:SetPoint("LEFT", 8, 0)
+    addon:SetExpandChevron(frame.indicator, isExpanded)
     frame.indicator:SetShown(not searching)
 
     local label = addon:GetLocalizedZoneName(elementData.zoneName)
@@ -202,7 +194,6 @@ local function SetupQuestRow(self, frame, elementData)
 end
 addon.QuestsTab = {}
 QuestsTab = addon.QuestsTab
-local VALID_FILTERS = { all = true, incomplete = true, complete = true }
 
 local function ShowQuestTooltip(frame)
     addon:AnchorTooltipToCursor(frame)
@@ -326,11 +317,13 @@ end
 local function GetQuestsDB()
     return addon.db and addon.db.browser and addon.db.browser.quests
 end
+QuestsTab.GetDB = GetQuestsDB
 
 local function NormalizeSavedQuestSelection(self)
-    if not self.selectedQuestID then return end
+    if not self.selectedQuestID or not addon.questIndexBuilt then return end
     if self.selectedRecordID then
-        self.selectedQuestID = addon:GetFactionQuestKey(self.selectedRecordID) or self.selectedQuestID
+        self.selectedQuestID = addon:GetQuestKeyForRecord(self.selectedRecordID, self.selectedQuestID)
+            or self.selectedQuestID
         return
     end
     local visibleRecords = addon:FilterVisibleDecorIds(addon:GetRecordsForQuest(self.selectedQuestID))
@@ -355,7 +348,6 @@ QuestsTab.noExpansionState = nil
 QuestsTab.selectedExpansionKey = nil
 QuestsTab.selectedQuestID = nil
 QuestsTab.selectedRecordID = nil
-
 QuestsTab.toolbarLayout = nil
 QuestsTab.filterContainer = nil
 
@@ -430,10 +422,6 @@ function QuestsTab:Hide()
     end
 end
 
-function QuestsTab:IsShown()
-    return self.frame and self.frame:IsShown()
-end
-
 function QuestsTab:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
         searchPlaceholderKey = "QUESTS_SEARCH_PLACEHOLDER",
@@ -449,27 +437,6 @@ function QuestsTab:RefreshDisplay()
     if not self:BuildExpansionDisplay(visibilityCache) then
         self:BuildZoneQuestDisplay(visibilityCache)
     end
-end
-
-function QuestsTab:SetCompletionFilter(filterKey, skipRefresh)
-    if not VALID_FILTERS[filterKey] then filterKey = "all" end
-    for key, btn in pairs(self.filterButtons) do
-        btn:SetActive(key == filterKey)
-    end
-    local db = GetQuestsDB()
-    if db then db.completionFilter = filterKey end
-    if not skipRefresh then
-        self:RefreshDisplay()
-    end
-end
-
-function QuestsTab:GetCompletionFilter()
-    local db = GetQuestsDB()
-    return db and db.completionFilter or "all"
-end
-
-function QuestsTab:OnSearchTextChanged(text)
-    self:RefreshDisplay()
 end
 
 function QuestsTab:CreateExpansionPanel(parent)
@@ -575,7 +542,6 @@ end
 
 function QuestsTab:CreateZoneQuestPanel(parent)
     local panel = CreateFrame("Frame", nil, parent)
-
     panel:SetPoint("TOPLEFT", self.expansionPanel, "TOPRIGHT", 0, 0)
     panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
     self.zoneQuestPanel = panel
@@ -599,7 +565,6 @@ function QuestsTab:CreateZoneQuestPanel(parent)
 
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtentCalculator(function(dataIndex, elementData)
-
         if elementData.isZone then
             return HEADER_HEIGHT
         end
@@ -647,8 +612,7 @@ local function FilterQuestRecordsForSearch(questKey, visibleRecords, searchText,
         return visibleRecords
     end
 
-    local expName = addon:NormalizeSearchText(addon.L[expansionKey] or expansionKey)
-    if expName:find(searchText, 1, true) then return visibleRecords end
+    if addon:LabelMatchesSearch(expansionKey, searchText) then return visibleRecords end
 
     local matchingRecords = {}
     for _, recordID in ipairs(visibleRecords) do
@@ -664,7 +628,6 @@ end
 
 local function QuestPassesCompletionFilter(questKey, filter)
     if filter == "all" then return true end
-
     local owned, total = addon:GetQuestCollectionProgress(questKey)
     local isComplete = total > 0 and owned == total
     if filter == "complete" then return isComplete end
@@ -759,12 +722,10 @@ function QuestsTab:BuildExpansionDisplay(visibilityCache)
         self:SelectExpansion(visibleExpansions[defaultKey] and defaultKey or elements[1].expansionKey, visibilityCache)
         return true
     elseif self.selectedExpansionKey and not visibleExpansions[self.selectedExpansionKey] then
-
         if #elements > 0 then
             self:SelectExpansion(elements[1].expansionKey, visibilityCache)
             return true
         else
-
             self:BuildZoneQuestDisplay(visibilityCache)
             return true
         end
@@ -786,7 +747,6 @@ function QuestsTab:BuildZoneQuestDisplay(visibilityCache)
             for _, questKey in ipairs(addon:GetQuestsForZone(expansionKey, zoneName)) do
                 local recordIDs = self:GetVisibleQuestRecordIDs(questKey, filter, searchText, zoneName, expansionKey, visibilityCache)
                 if recordIDs then
-
                     local numRewards = #recordIDs
                     if numRewards > 1 then
                         for i, recordID in ipairs(recordIDs) do
@@ -886,7 +846,6 @@ function QuestsTab:SelectQuest(elementData)
 end
 
 function QuestsTab:CreateEmptyStates()
-
     self.emptyState = addon:CreateEmptyStateFrame(
         self.expansionPanel,
         "QUESTS_EMPTY_NO_SOURCES",
@@ -917,7 +876,6 @@ function QuestsTab:UpdateEmptyStates()
     if self.zoneQuestScrollBar then self.zoneQuestScrollBar:SetShown(showQuestList) end
 
     if showNoResults then
-
         self:SuppressPreviewWhileEmpty(self.selectedRecordID ~= nil)
     end
 end
@@ -925,11 +883,9 @@ end
 QuestsTab:RegisterTabVisibility("QUESTS")
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
-
     if QuestsTab:IsShown() and not addon.questIndexBuilt then
         addon:BuildQuestIndex()
         addon:BuildQuestHierarchy()
-
         NormalizeSavedQuestSelection(QuestsTab)
         QuestsTab:RefreshDisplay()
     end
@@ -982,4 +938,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("QuestsTab", "QUESTS", function(contentArea)
     QuestsTab:Create(contentArea)
-end)
+end)

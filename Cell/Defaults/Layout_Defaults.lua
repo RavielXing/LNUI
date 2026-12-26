@@ -5,7 +5,6 @@ Cell.defaults.builtIns = 30
 Cell.defaults.importantDebuffSeconds = { short = 8, limit = 60 }
 
 -- the pack's pink for the Pandemic (無損刷新) fill on buff rects / blocks. NewPandemicColor()
-
 Cell.defaults.pandemicColor = { 1, 0.425, 0.916, 1 }
 function Cell.defaults.NewPandemicColor()
     local c = Cell.defaults.pandemicColor
@@ -42,12 +41,10 @@ Cell.defaults.indicatorIndices = {
     ["crowdControls"] = 27,
     ["actions"] = 28,
     ["missingBuffs"] = 29,
-
     ["offensiveCooldowns"] = 30,
 }
 
 Cell.defaults.layout = {
-
     ["main"] = {
         ["combineGroups"] = false,
         ["sortByRole"] = false,
@@ -69,7 +66,7 @@ Cell.defaults.layout = {
         ["partyEnabled"] = true,
         ["partyDetached"] = false,
         ["raidEnabled"] = false,
-        ["compact"] = true, 
+        ["compact"] = true,
         ["sameSizeAsMain"] = true,
         ["sameArrangementAsMain"] = true,
         ["size"] = {100, 50},
@@ -107,7 +104,6 @@ Cell.defaults.layout = {
         ["spacingX"] = 3,
         ["spacingY"] = 3,
     },
-
     ["barOrientation"] = {"horizontal", false},
     ["groupFilter"] = {true, true, true, true, true, true, true, true},
     ["powerFilters"] = {
@@ -349,7 +345,7 @@ Cell.defaults.layout = {
             ["position"] = {"RIGHT", "button", "RIGHT", 2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "right-to-left",
@@ -358,7 +354,6 @@ Cell.defaults.layout = {
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             -- 發光 section: off is timing "none", the type starts on a real one (same on the
-
             ["glowOptions"] = {"Normal", {0.95, 0.95, 0.32, 1}},
             ["glowTiming"] = "none",
         },
@@ -367,11 +362,10 @@ Cell.defaults.layout = {
             ["indicatorName"] = "defensiveCooldowns",
             ["type"] = "built-in",
             ["enabled"] = true,
-
             ["position"] = {"LEFT", "button", "LEFT", -2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "left-to-right",
@@ -387,7 +381,6 @@ Cell.defaults.layout = {
             ["indicatorName"] = "allCooldowns",
             ["type"] = "built-in",
             ["enabled"] = false,
-
             ["position"] = {"LEFT", "button", "LEFT", -2, 5},
             ["frameLevel"] = 10,
             ["size"] = {12, 20},
@@ -440,19 +433,16 @@ Cell.defaults.layout = {
             ["position"] = {"BOTTOMLEFT", "button", "BOTTOMLEFT", 1, 4},
             ["frameLevel"] = 5,
             ["size"] = {15, 15},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["showTooltip"] = false,
             ["enableBlacklistShortcut"] = false,
             ["num"] = 4,
             ["font"] = {
-
                 {"Cell ".._G.DEFAULT, 8, "Outline", false, "TOP", 0, 4, {1, 1, 1}},
-
                 {"Cell ".._G.DEFAULT, 11, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             ["dispellableByMe"] = false,
-
             ["excludeImportant"] = true,
             ["orientation"] = "left-to-right",
         },
@@ -466,28 +456,20 @@ Cell.defaults.layout = {
             ["size"] = {22, 22},
             ["border"] = 2,
             ["num"] = 3,
-            ["showDuration"] = 60, 
-
+            ["showDuration"] = 60,
             ["filters"] = {
-                ["bossRole"] = true,     
-                ["priority"] = true,     
-                ["crowdControl"] = true, 
-                ["raid"] = true,         
-                ["dispellable"] = true,  
-
+                ["bossRole"] = true,
+                ["priority"] = true,
+                ["crowdControl"] = true,
+                ["raid"] = true,
+                ["dispellable"] = true,
                 ["short"] = false,
-
                 ["limit"] = false,
-
             },
-
             ["bossBadge"] = true,
-
             ["dispelBadge"] = true,
             ["font"] = {
-
                 {"Cell ".._G.DEFAULT, 9, "Outline", false, "TOP", 0, 5, {1, 1, 1}},
-
                 {"Cell ".._G.DEFAULT, 12, "Outline", false, "BOTTOMRIGHT", 2, -1, {1, 1, 1}},
             },
             ["onlyShowTopGlow"] = false,
@@ -570,16 +552,14 @@ Cell.defaults.layout = {
             ["orientation"] = "right-to-left",
         },
         {
-
             ["name"] = "Offensive Cooldowns",
             ["indicatorName"] = "offensiveCooldowns",
             ["type"] = "built-in",
             ["enabled"] = false,
-
             ["position"] = {"CENTER", "button", "TOP", 0, -7},
             ["frameLevel"] = 10,
             ["size"] = {22, 12},
-            ["showDuration"] = 60, 
+            ["showDuration"] = 60,
             ["showAnimation"] = true,
             ["num"] = 2,
             ["orientation"] = "left-to-right",

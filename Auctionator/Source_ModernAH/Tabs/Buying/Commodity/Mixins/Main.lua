@@ -1,9 +1,11 @@
 AuctionatorBuyCommodityFrameTemplateMixin = {}
+
 local SEARCH_EVENTS = {
   "COMMODITY_SEARCH_RESULTS_UPDATED",
   "COMMODITY_PURCHASE_SUCCEEDED",
   "COMMODITY_PURCHASE_FAILED",
 }
+
 local PURCHASE_EVENTS = {
   "COMMODITY_PRICE_UPDATED",
   "COMMODITY_PRICE_UNAVAILABLE",
@@ -16,22 +18,19 @@ function AuctionatorBuyCommodityFrameTemplateMixin:OnLoad()
     Auctionator.Buying.Events.SelectCommodityRow,
     Auctionator.Shopping.Tab.Events.SearchStart,
   })
-  self.DetailsContainer.Quantity:SetScript("OnTextChanged", function(numericInput)
 
+  self.DetailsContainer.Quantity:SetScript("OnTextChanged", function(numericInput)
     if numericInput:GetText() == "" then
       self.selectedQuantity = 0
     else
       local value = tonumber(numericInput:GetText())
-
       if value and value >= 0 then
         if self.maxQuantity then
           value = math.min(value, self.maxQuantity)
         end
-
         self.selectedQuantity = value
       end
     end
-
     self:UpdateView()
   end)
 end
@@ -50,20 +49,18 @@ function AuctionatorBuyCommodityFrameTemplateMixin:OnHide()
   self:Hide()
   self.results = nil
   self.maxQuantity = nil
-
   if self.waitingForPurchase then
     FrameUtil.UnregisterFrameForEvents(self, PURCHASE_EVENTS)
     C_AuctionHouse.CancelCommoditiesPurchase()
     self.waitingForPurchase = false
   end
-
   FrameUtil.UnregisterFrameForEvents(self, SEARCH_EVENTS)
 end
 
 function AuctionatorBuyCommodityFrameTemplateMixin:ReceiveEvent(eventName, ...)
-
   if eventName == Auctionator.Buying.Events.ShowCommodityBuy then
     local rowData, itemKeyInfo = ...
+
     self:Show()
     self.selectedRows = 1
     self.selectedQuantity = rowData.purchaseQuantity or 1
@@ -72,7 +69,6 @@ function AuctionatorBuyCommodityFrameTemplateMixin:ReceiveEvent(eventName, ...)
       itemKeyInfo,
       false
     )
-
     self.expectedItemID = rowData.itemKey.itemID
     self.itemKey = rowData.itemKey
     self.IconAndName:SetItem(rowData.itemKey, nil, itemKeyInfo.quality, prettyName, itemKeyInfo.iconFileID)
@@ -80,13 +76,11 @@ function AuctionatorBuyCommodityFrameTemplateMixin:ReceiveEvent(eventName, ...)
       AuctionHouseFrame:SelectBrowseResult(rowData)
       AuctionHouseFrame.displayMode = nil
     end)
-
     self:Search()
     self:UpdateView()
   elseif eventName == Auctionator.Buying.Events.SelectCommodityRow then
     local rows = ...
     self.selectedQuantity = 0
-
     for _, r in ipairs(self.results) do
       if r.rowIndex <= rows then
         self.selectedQuantity = self.selectedQuantity + r.quantity
@@ -94,7 +88,6 @@ function AuctionatorBuyCommodityFrameTemplateMixin:ReceiveEvent(eventName, ...)
         break
       end
     end
-
     self:UpdateView()
   elseif eventName == Auctionator.Shopping.Tab.Events.SearchStart then
     self:Hide()
@@ -109,13 +102,17 @@ function AuctionatorBuyCommodityFrameTemplateMixin:OnEvent(eventName, eventData,
     self.maxQuantity = C_AuctionHouse.GetCommoditySearchResultsQuantity(eventData)
     self.DataProvider:SetListing(self.results)
     self:UpdateView()
+
   elseif eventName == "COMMODITY_PRICE_UPDATED" and self.results then
     self:CheckPurchase(eventData, ...)
+
   elseif eventName == "COMMODITY_PRICE_UNAVAILABLE" then
     FrameUtil.UnregisterFrameForEvents(self, PURCHASE_EVENTS)
     self.waitingForPurchase = false
     C_AuctionHouse.CancelCommoditiesPurchase()
+
     self:Search()
+
   elseif eventName == "COMMODITY_PURCHASE_SUCCEEDED" or
       eventName == "COMMODITY_PURCHASE_FAILED" then
     self:Search()
@@ -123,11 +120,9 @@ function AuctionatorBuyCommodityFrameTemplateMixin:OnEvent(eventName, eventData,
 end
 
 function AuctionatorBuyCommodityFrameTemplateMixin:Search()
-
   if self.itemKey == nil then
     return
   end
-
   Auctionator.EventBus
     :RegisterSource(self, "BuyCommodityFrame")
     :Fire(self, Auctionator.Buying.Events.RefreshingCommodities)
@@ -141,11 +136,9 @@ function AuctionatorBuyCommodityFrameTemplateMixin:ProcessCommodityResults(itemI
 
   for index = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
     local resultInfo = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, index)
-
     if resultInfo.owners[1] == "player" then
       resultInfo.owners[1] = GREEN_FONT_COLOR:WrapTextInColorCode(AUCTION_HOUSE_SELLER_YOU)
     end
-
     local entry = {
       price = resultInfo.unitPrice,
       owners = resultInfo.owners,
@@ -170,7 +163,6 @@ end
 function AuctionatorBuyCommodityFrameTemplateMixin:GetPrices()
   local total = 0
   local quantityLeft = self.selectedQuantity
-
   for _, r in ipairs(self.results) do
     if quantityLeft == 0 then
       break
@@ -182,9 +174,7 @@ function AuctionatorBuyCommodityFrameTemplateMixin:GetPrices()
       quantityLeft = quantityLeft - r.quantity
     end
   end
-
   local unitPrice = 0
-
   if self.selectedQuantity > 0 then
     if Auctionator.Constants.IsForever then
       unitPrice = math.ceil(total / self.selectedQuantity)
@@ -197,45 +187,40 @@ function AuctionatorBuyCommodityFrameTemplateMixin:GetPrices()
 end
 
 function AuctionatorBuyCommodityFrameTemplateMixin:UpdateView()
-
   if self.DetailsContainer.Quantity:GetText() ~= "" or self.selectedQuantity ~= 0 then
     self.DetailsContainer.Quantity:SetNumber(self.selectedQuantity)
   end
-
   if self.results then
     local runningQuantity = 0
-
     for _, r in ipairs(self.results) do
       r.selected = runningQuantity < self.selectedQuantity
       runningQuantity = runningQuantity + r.quantity
     end
-
     self.DataProvider:SetListing(self.results)
+
     local unitPrice, total = self:GetPrices()
+
     self.DetailsContainer.UnitPriceText:SetText(GetMoneyString(unitPrice, true))
     self.DetailsContainer.TotalPriceText:SetText(GetMoneyString(total, true))
+
     self.DetailsContainer.BuyButton:SetEnabled(total <= GetMoney())
+
   else
     self.DetailsContainer.UnitPriceText:SetText("")
     self.DetailsContainer.TotalPriceText:SetText("")
     self.DetailsContainer.BuyButton:Disable()
   end
 end
-
 function AuctionatorBuyCommodityFrameTemplateMixin:BuyClicked()
   local minUnitPrice = self.results[1].price
   local maxUnitPrice = self.results[1].price
-
   for _, r in ipairs(self.results) do
     if not r.selected then
       break
     end
-
     maxUnitPrice = r.price
   end
-
   local shift = (maxUnitPrice - minUnitPrice) / minUnitPrice * 100
-
   if shift >= 50 then
     self.WidePriceRangeWarningDialog:SetDetails({
       minUnitPrice = minUnitPrice,
@@ -255,22 +240,19 @@ end
 local function GetMedianUnit(quantity, results)
   local target = math.floor(quantity / 2)
   local runningQuantity = 0
-
   for _, r in ipairs(results) do
     runningQuantity = runningQuantity + r.quantity
-
     if runningQuantity >= target then
       return r.price
     end
   end
-
   return results[#results].price
 end
 
 function AuctionatorBuyCommodityFrameTemplateMixin:CheckPurchase(newUnitPrice, newTotalPrice)
   local originalUnitPrice = self:GetPrices()
-  local prefix = ""
 
+  local prefix = ""
   if originalUnitPrice < newUnitPrice then
     prefix = RED_FONT_COLOR:WrapTextInColorCode(AUCTIONATOR_L_PRICE_INCREASED .. "\n\n")
   end

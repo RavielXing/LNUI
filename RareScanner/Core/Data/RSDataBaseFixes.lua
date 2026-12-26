@@ -1,32 +1,31 @@
 local ADDON_NAME, private = ...
+
 local RSDataBaseFixes = private.NewLib("RareScannerDataBaseFixes")
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
+
 local FIX_ALREADY_FOUND_VERSION = 214
 local FIX_COLLECTIONS_HASHMAP_VERSION = 231
 
 local function MigrateListToHashmap(tbl)
-
 	if (not tbl or type(tbl) ~= "table") then
 		return {}
 	end
-
 	if (tbl[1] ~= nil) then
 		local hashmap = {}
-
 		for _, id in ipairs(tbl) do
 			if (id) then
 				hashmap[id] = true
 			end
 		end
-
 		return hashmap
 	end
-
 	return tbl
 end
 
@@ -39,7 +38,17 @@ local function FixCollectionsHashmap()
 	RSLogger:PrintDebugMessage("RSDataBaseFixes: Colecciones migradas a hashmap.")
 end
 
+local function FixSoundVolume()
+	local oldVolume = private.db.sound.soundVolume
+	if (oldVolume) then
+		private.db.sound.soundVolumeLevel = oldVolume >= 4 and 5 or 4
+		private.db.sound.soundVolume = nil
+		RSLogger:PrintDebugMessage("RSDataBaseFixes: Volumen de sonido migrado.")
+	end
+end
+
 function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
+	FixSoundVolume()
 
 	if (not previousDbVersion or previousDbVersion < FIX_COLLECTIONS_HASHMAP_VERSION) then
 		FixCollectionsHashmap()
@@ -53,27 +62,24 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultContainerFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-
+		
 		local fixContainerFilters = RSRoutines.LoopRoutineNew()
 		fixContainerFilters:Init(
 			function() return private.db.general.filteredContainers end,
 			function(context, containerID, value)
-
 				if (private.db.general.filtersFixed and value == true) then
 					RSConfigDB.SetContainerFiltered(containerID)
 				elseif (not private.db.general.filtersFixed and value == false) then
 					RSConfigDB.SetContainerFiltered(containerID)
 				end
-			end,
-
-			function(context)
+			end, 
+			function(context)			
 				private.db.containerFilters.filterOnlyMap = nil
 				private.db.containerFilters.filterOnlyAlerts = nil
 				private.db.general.filteredContainers = nil
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Migrados filtros de contenedores")
 			end
 		)
-
 		table.insert(routines, fixContainerFilters)
 	end
 
@@ -83,26 +89,23 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultNpcFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-
+		
 		local fixNpcFilters = RSRoutines.LoopRoutineNew()
 		fixNpcFilters:Init(
 			function() return private.db.general.filteredRares end,
 			function(context, npcID, value)
-
 				if (private.db.general.filtersFixed and value == true) then
 					RSConfigDB.SetNpcFiltered(npcID)
 				elseif (not private.db.general.filtersFixed and value == false) then
 					RSConfigDB.SetNpcFiltered(npcID)
 				end
-			end,
-
-			function(context)
+			end, 
+			function(context)			
 				private.db.rareFilters.filterOnlyMap = nil
 				private.db.general.filteredRares = nil
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Migrados filtros de NPCs")
 			end
 		)
-
 		table.insert(routines, fixNpcFilters)
 	end
 
@@ -112,26 +115,23 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultEventFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-
+		
 		local fixEventFilters = RSRoutines.LoopRoutineNew()
 		fixEventFilters:Init(
 			function() return private.db.general.filteredEvents end,
 			function(context, eventID, value)
-
 				if (private.db.general.filtersFixed and value == true) then
 					RSConfigDB.SetEventFiltered(eventID)
 				elseif (not private.db.general.filtersFixed and value == false) then
 					RSConfigDB.SetEventFiltered(eventID)
 				end
-			end,
-
-			function(context)
+			end, 
+			function(context)			
 				private.db.eventFilters.filterOnlyMap = nil
 				private.db.general.filteredEvents = nil
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Migrados filtros de Eventos")
 			end
 		)
-
 		table.insert(routines, fixEventFilters)
 	end
 
@@ -141,39 +141,35 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		else
 			RSConfigDB.SetDefaultZoneFilter(RSConstants.ENTITY_FILTER_ALL)
 		end
-
+		
 		local fixZoneFilters = RSRoutines.LoopRoutineNew()
 		fixZoneFilters:Init(
 			function() return private.db.general.filteredZones end,
 			function(context, zoneID, value)
-
 				if (private.db.general.filtersFixed and value == true) then
 					RSConfigDB.SetZoneFiltered(zoneID)
 				elseif (not private.db.general.filtersFixed and value == false) then
 					RSConfigDB.SetZoneFiltered(zoneID)
 				end
-			end,
-
-			function(context)
+			end, 
+			function(context)			
 				private.db.zoneFilters.filterOnlyMap = nil
 				private.db.general.filteredZones = nil
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Migrados filtros de Zonas")
 			end
 		)
-
 		table.insert(routines, fixZoneFilters)
 	end
-
+	
 	if (RSUtils.GetTableLength(private.dbglobal.custom_npcs) > 0) then
 		local needFix = false
-
 		for customNpcID, customNpcInfo in pairs (private.dbglobal.custom_npcs) do
 			if (not private.dbglobal.custom_npcs.custom or not private.dbglobal.custom_npcs.noVignette) then
 				needFix = true
 				break;
 			end
 		end
-
+		
 		if (needFix) then
 			local fixCustomNpcs = RSRoutines.LoopRoutineNew()
 			fixCustomNpcs:Init(
@@ -182,7 +178,6 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 					customNpcInfo.custom = true
 					customNpcInfo.noVignette = true
 					customNpcInfo.nameplate = nil
-
 					if (type(customNpcInfo.zoneID) == "table") then
 						for zoneID, zoneInfo in pairs (customNpcInfo.zoneID) do
 							if (zoneID ~= RSConstants.ALL_ZONES_CUSTOM_NPC and zoneInfo.x and zoneInfo.y) then
@@ -196,15 +191,13 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 							customNpcInfo.y = RSUtils.Rpad(tostring(customNpcInfo.y):gsub('(0%.)',''), 4, '0')
 						end
 					end
-
+					
 					private.dbglobal.custom_npcs[customNpcID] = customNpcInfo
-				end,
-
-				function(context)
+				end, 
+				function(context)			
 					RSLogger:PrintDebugMessage("RSDataBaseFixes: Migrados NPCs personalizados")
 				end
 			)
-
 			table.insert(routines, fixCustomNpcs)
 		end
 	end
@@ -215,7 +208,6 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 		splitAlreadyFoundDB:Init(
 			function() return private.dbglobal.rares_found end,
 			function(context, entityID, entityInfo)
-
 				if (RSConstants.IsContainerAtlas(entityInfo.atlasName)) then
 					private.dbglobal.containers_found[entityID] = entityInfo
 					tinsert(idsRemove, entityID)
@@ -225,19 +217,17 @@ function RSDataBaseFixes.FixDataBase(routines, previousDbVersion)
 				elseif (not RSNpcDB.GetInternalNpcInfo(entityID) and not RSNpcDB.GetCustomNpcInfo(entityID)) then
 					tinsert(idsRemove, entityID)
 				end
-			end,
-
+			end, 
 			function(context)
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Dividida alreadyFound DB")
-
+					
 				for _, entityID in ipairs(idsRemove) do
 					private.dbglobal.rares_found[entityID] = nil
 				end
-
+				
 				RSLogger:PrintDebugMessage("RSDataBaseFixes: Limpiado alreadyFound (rares) DB")
 			end
 		)
-
 		table.insert(routines, splitAlreadyFoundDB)
 	end
 end

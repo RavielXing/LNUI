@@ -1,8 +1,10 @@
 function Auctionator.Utilities.ItemInfoFromLocation(location)
   local itemKey = C_AuctionHouse.GetItemKeyFromItem(location)
   local itemType = C_AuctionHouse.GetItemCommodityStatus(location)
+
   local itemInfo = C_Container.GetContainerItemInfo(location:GetBagAndSlot())
   local icon, itemCount, quality, itemLink = itemInfo.iconFileID, itemInfo.stackCount, itemInfo.quality, itemInfo.hyperlink
+
   local _, _, _, _, _, classID, _ = C_Item.GetItemInfoInstant(itemLink or itemKey.itemID)
 
   if itemKey.battlePetSpeciesID ~= 0 then

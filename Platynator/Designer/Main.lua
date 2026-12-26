@@ -212,9 +212,7 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
     snappingAmount = snappingAmount or 3
     local snapped = true
     local iteration = 0
-
     while snapped and
-
       iteration < 200
       do
 
@@ -226,7 +224,6 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
         snapX, snapY, xLock, yLock = addonTable.Designer.UpdateWidgetPoints(preview, w, snappingAmount, offsets[indexIndex].x, offsets[indexIndex].y)
         local o = offsets[indexIndex]
         if math.abs(snapX) >= pixelStep/2 and not o.xLock or math.abs(snapY) >= pixelStep/2 and not o.yLock then
-
           o.xLock = o.xLock or xLock
           o.yLock = o.yLock or yLock
           if o.xLock then
@@ -639,4 +636,4 @@ function addonTable.Designer.GetDesignerForCustomise(parent)
   end)
 
   return container
-end
+end

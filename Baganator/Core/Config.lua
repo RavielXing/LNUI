@@ -369,7 +369,6 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name, characterName)
-
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.") == nil then

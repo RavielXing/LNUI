@@ -1,6 +1,8 @@
 local AddonName, KeystoneLoot = ...;
+
 local DB = KeystoneLoot.DB;
 local L = KeystoneLoot.L;
+
 local MINIMAP_SHAPES = {
     ["ROUND"]                 = { true, true, true, true },
     ["SQUARE"]                = { false, false, false, false },
@@ -22,8 +24,8 @@ local function GetPosition(degrees, radius)
     local angle = math.rad(degrees);
     local cos = math.cos(angle);
     local sin = math.sin(angle);
-    local q = 1;
 
+    local q = 1;
     if (cos < 0) then
         q = q + 1;
     end
@@ -34,6 +36,7 @@ local function GetPosition(degrees, radius)
 
     local width        = (Minimap:GetWidth() / 2) + radius;
     local height       = (Minimap:GetHeight() / 2) + radius;
+
     local minimapShape = GetMinimapShape and GetMinimapShape() or "ROUND";
     local x, y;
 
@@ -64,7 +67,6 @@ function KeystoneLootMinimapButtonMixin:Init()
         func                = function(_, _, _, _, mouseButton)
             self:OnClick(mouseButton);
         end,
-
         funcOnEnter         = function() self:OnEnter(); end,
         funcOnLeave         = function() self:OnLeave(); end,
     });
@@ -79,14 +81,13 @@ function KeystoneLootMinimapButtonMixin:Init()
             OnEnter = self.OnEnter,
             OnLeave = self.OnLeave,
         };
-        local LDB = LibStub("LibDataBroker-1.1", true);
 
+        local LDB = LibStub("LibDataBroker-1.1", true);
         if (LDB) then
             LDB:NewDataObject(AddonName, dataObject);
         end
 
         local LDBIcon = LibStub("LibDBIcon-1.0", true);
-
         if (LDBIcon) then
             local minimapTable = DB:Get("settings.minimap");
             LDBIcon:Register(AddonName, dataObject, minimapTable);
@@ -97,7 +98,6 @@ function KeystoneLootMinimapButtonMixin:Init()
 
             self:SetParent(UIParent);
             self:Hide();
-
             return;
         end
     end
@@ -114,8 +114,10 @@ function KeystoneLootMinimapButtonMixin:OnUpdate()
     local scale = Minimap:GetEffectiveScale();
     local minimapX, minimapY = Minimap:GetCenter();
     local cursorX, cursorY = GetCursorPosition();
+
     cursorX = cursorX / scale;
     cursorY = cursorY / scale;
+
     self.degrees = math.deg(math.atan2(cursorY - minimapY, cursorX - minimapX)) % 360;
     self:SetPoint(GetPosition(self.degrees, 5));
 end
@@ -149,6 +151,7 @@ end
 function KeystoneLootMinimapButtonMixin:OnDragStop()
     self:UnlockHighlight();
     self:SetScript("OnUpdate", nil);
+
     DB:Set("settings.minimap.degrees", self.degrees);
 end
 

@@ -5,7 +5,7 @@ local DurationColor = MCE:NewModule("DurationColorController")
 
 local pairs, type, pcall, wipe = pairs, type, pcall, wipe
 local setmetatable = setmetatable
-local strfind, strlower = string.find, string.lower
+local strfind, strlower, strmatch = string.find, string.lower, string.match
 local floor, max = math.floor, math.max
 local GetTime = GetTime
 local NewTicker = addon.NewTicker
@@ -240,6 +240,35 @@ function DurationColor:SetCooldownDurationObject(cdFrame, durationObject)
     end
 end
 
+local function GetPetActionSlot(fs, button)
+    if fs.petActionSlot == nil then
+        local name = MCE:GetFrameName(button)
+        local slot = type(name) == "string" and tonumber(strmatch(name, "^PetActionButton(%d+)$"))
+        fs.petActionSlot = slot and _G[name] == button and slot or false
+    end
+    return fs.petActionSlot or nil
+end
+
+local function GetPetActionSpellID(slot)
+    local _, _, _, _, _, _, spellID = GetPetActionInfo(slot)
+    return spellID
+end
+
+local function GetPetActionDurationObject(slot)
+    local ok, startTime, duration = pcall(GetPetActionCooldown, slot)
+    if ok and addon.CanAccessAllValues(startTime, duration) then
+        return NormalizeDurationObject(
+            DurationColor:CreateDurationObjectFromCooldownArgs(startTime, duration, 1))
+    end
+
+    local infoOk, spellID = pcall(GetPetActionSpellID, slot)
+    if not infoOk or not addon.CanAccessAllValues(spellID) or type(spellID) ~= "number" then
+        return nil
+    end
+    local durationOk, object = pcall(C_Spell.GetSpellCooldownDuration, spellID, true)
+    return durationOk and NormalizeDurationObject(object) or nil
+end
+
 function DurationColor:GetFallbackDurationObject(cdFrame)
     local getParent = cdFrame and MCE:SafeTableGet(cdFrame, "GetParent") or nil
     if type(getParent) ~= "function" then return nil end
@@ -265,6 +294,9 @@ function DurationColor:GetFallbackDurationObject(cdFrame)
         local ok, obj = pcall(C_ActionBar.GetActionCooldownDuration, actionID, true)
         obj = ok and NormalizeDurationObject(obj) or nil
         if obj then return obj end
+    elseif category == CATEGORY.Actionbar then
+        local petSlot = GetPetActionSlot(fs, parent)
+        if petSlot then return GetPetActionDurationObject(petSlot) end
     end
 
     local shouldUseAura = self:ShouldUseAuraDurationFallback(cdFrame, category)

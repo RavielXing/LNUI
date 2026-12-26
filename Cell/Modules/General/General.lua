@@ -89,7 +89,6 @@ local function CreateTooltipsPane()
     enableTooltipsCB = Cell.CreateCheckButton(tooltipsPane, L["Enabled"], function(checked, self)
         CellDB["general"]["enableTooltips"] = checked
         hideTooltipsInCombatCB:SetEnabled(checked)
-
         tooltipsAnchor:SetEnabled(checked)
         tooltipsAnchoredTo:SetEnabled(checked)
         tooltipsX:SetEnabled(checked)
@@ -168,7 +167,6 @@ local lockCB, fadeOutCB, menuPositionDD
 
 local function CreatePositionPane()
     local positionPane = Cell.CreateTitledPane(generalTab, L["Position"], 205, 120)
-
     positionPane:SetPoint("TOPLEFT", generalTab, 5, -165)
 
     lockCB = Cell.CreateCheckButton(positionPane, L["Lock Cell Frames"], function(checked, self)
@@ -221,13 +219,13 @@ local function CreateNicknamePane()
         nicknameEB.tip:SetShown(text == "")
 
         if userChanged then
-            if CellDB["nicknames"]["mine"] ~= "" then 
-                if text ~= CellDB["nicknames"]["mine"] then 
+            if CellDB["nicknames"]["mine"] ~= "" then
+                if text ~= CellDB["nicknames"]["mine"] then
                     nicknameEB.confirmBtn:Show()
                 else
                     nicknameEB.confirmBtn:Hide()
                 end
-            elseif text ~= "" then 
+            elseif text ~= "" then
                 nicknameEB.confirmBtn:Show()
             else
                 nicknameEB.confirmBtn:Hide()
@@ -383,7 +381,6 @@ local function CreateFramePriorityWidget(parent)
             if not self._enabled then return end
             self:StopMovingOrSizing()
             self:SetFrameStrata("LOW")
-
             C_Timer.After(0.05, function()
                 local b = F.GetMouseFocus()
                 if b ~= self and b and b._priority and b._enabled then
@@ -450,7 +447,6 @@ local function ShowTab(tab)
         enableTooltipsCB:SetChecked(CellDB["general"]["enableTooltips"])
         hideTooltipsInCombatCB:SetEnabled(CellDB["general"]["enableTooltips"])
         hideTooltipsInCombatCB:SetChecked(CellDB["general"]["hideTooltipsInCombat"])
-
         tooltipsAnchor:SetEnabled(CellDB["general"]["enableTooltips"])
         tooltipsAnchor:SetSelectedValue(CellDB["general"]["tooltipsPosition"][1])
         tooltipsAnchoredTo:SetEnabled(CellDB["general"]["enableTooltips"])

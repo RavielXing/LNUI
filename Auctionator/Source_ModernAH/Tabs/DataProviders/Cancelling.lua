@@ -72,11 +72,13 @@ local CANCELLING_TABLE_LAYOUT = {
     width = 90,
   },
 }
+
 local DATA_EVENTS = {
   "OWNED_AUCTIONS_UPDATED",
   "AUCTION_CANCELED",
   "AUCTION_HOUSE_NEW_BID_RECEIVED",
 }
+
 local EVENT_BUS_EVENTS = {
   Auctionator.Cancelling.Events.CancelConfirmed,
   Auctionator.Cancelling.Events.UndercutStatus,
@@ -85,16 +87,18 @@ local EVENT_BUS_EVENTS = {
 
 local function DumpOwnedAuctions(callback)
   local result = {}
+
   local waiting = C_AuctionHouse.GetNumOwnedAuctions()
 
   for index = 1, C_AuctionHouse.GetNumOwnedAuctions() do
     local index = index
     local info = C_AuctionHouse.GetOwnedAuctionInfo(index)
+
     table.insert(result, info)
+
     Auctionator.AH.GetItemKeyInfo(info.itemKey, function(itemKeyInfo)
       waiting = waiting - 1
       result[index].searchName = itemKeyInfo.itemName
-
       if waiting == 0 then
         callback(result)
       end
@@ -111,25 +115,31 @@ AuctionatorCancellingDataProviderMixin = CreateFromMixins(AuctionatorDataProvide
 function AuctionatorCancellingDataProviderMixin:OnLoad()
   AuctionatorDataProviderMixin.OnLoad(self)
   AuctionatorItemKeyLoadingMixin.OnLoad(self)
+
   self.waitingforCancellation = {}
   self.beenCancelled = {}
+
   self.undercutInfo = {}
 end
 
 function AuctionatorCancellingDataProviderMixin:OnShow()
   Auctionator.EventBus:Register(self, EVENT_BUS_EVENTS)
+
   self:QueryAuctions()
+
   FrameUtil.RegisterFrameForEvents(self, DATA_EVENTS)
 end
 
 function AuctionatorCancellingDataProviderMixin:OnHide()
   Auctionator.EventBus:Unregister(self, EVENT_BUS_EVENTS)
+
   FrameUtil.UnregisterFrameForEvents(self, DATA_EVENTS)
 end
 
 function AuctionatorCancellingDataProviderMixin:QueryAuctions()
   self.onPreserveScroll()
   self.onSearchStarted()
+
   Auctionator.AH.QueryOwnedAuctions({{sortOrder = 1, reverseSort = false}})
 end
 
@@ -154,6 +164,7 @@ local COMPARATORS = {
 
 function AuctionatorCancellingDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
+
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)
@@ -162,7 +173,6 @@ function AuctionatorCancellingDataProviderMixin:Sort(fieldName, sortDirection)
 end
 
 function AuctionatorCancellingDataProviderMixin:OnEvent(eventName, auctionID, ...)
-
   if eventName == "AUCTION_CANCELED" then
     if (tIndexOf(self.waitingforCancellation, auctionID) ~= nil and
         tIndexOf(self.beenCancelled, auctionID) == nil) then
@@ -171,6 +181,7 @@ function AuctionatorCancellingDataProviderMixin:OnEvent(eventName, auctionID, ..
     else
       self:QueryAuctions()
     end
+
   elseif eventName == "OWNED_AUCTIONS_UPDATED" then
     DumpOwnedAuctions(function(auctions)
       self:PopulateAuctions(auctions)
@@ -181,16 +192,17 @@ function AuctionatorCancellingDataProviderMixin:OnEvent(eventName, auctionID, ..
 end
 
 function AuctionatorCancellingDataProviderMixin:ReceiveEvent(eventName, eventData, ...)
-
   if eventName == Auctionator.Cancelling.Events.CancelConfirmed then
     table.insert(self.waitingforCancellation, eventData)
     self:NoQueryRefresh()
+
   elseif eventName == Auctionator.Cancelling.Events.UndercutScanStart then
     self.undercutInfo = {}
+
     self:NoQueryRefresh()
+
   elseif eventName == Auctionator.Cancelling.Events.UndercutStatus then
     local isUndercut, minPrice, itemsAhead = ...
-
     if isUndercut then
       self.undercutInfo[eventData] = {state = AUCTIONATOR_L_UNDERCUT_YES, minPrice = minPrice, itemsAhead = itemsAhead}
     else
@@ -220,16 +232,15 @@ end
 
 function AuctionatorCancellingDataProviderMixin:PopulateAuctions(auctions)
   self:Reset()
+
   local results = {}
   local totalOnSale = 0
   local totalPending = 0
 
   for index, info in ipairs(auctions) do
     local price = info.buyoutAmount or info.bidAmount
-
     if self:IsValidAuction(info) then
       totalOnSale = totalOnSale + price * info.quantity
-
       if self:FilterAuction(info) then
         local undercutInfo = self.undercutInfo[info.auctionID]
         local entry = {
@@ -250,7 +261,6 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions(auctions)
           searchName = info.searchName,
           index = index,
         }
-
         if info.bidder ~= nil then
           entry.undercut = AUCTIONATOR_L_UNDERCUT_BID
         end
@@ -261,9 +271,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions(auctions)
       totalPending = totalPending + price
     end
   end
-
   table.sort(results, function(a, b)
-
     if a.bidder and a.bidPrice and (not b.bidder or not b.bidPrice) then
       return true
     elseif b.bidder and b.bidPrice and (not a.bidPrice or not a.bidder) then
@@ -274,8 +282,8 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions(auctions)
       return a.index < b.index
     end
   end)
-
   self:AppendEntries(results, true)
+
   Auctionator.EventBus:RegisterSource(self, "CancellingDataProvider")
     :Fire(self, Auctionator.Cancelling.Events.TotalUpdated, totalOnSale, totalPending)
     :UnregisterSource(self)

@@ -75,7 +75,6 @@ local function CreateIndicatorsExportFrame()
         }
 
         for index in pairs(selectedIndicators) do
-
             if indicatorButtons[index].isBuiltIn then
                 builtIn = builtIn + 1
             else
@@ -98,7 +97,6 @@ local function CreateIndicatorsExportFrame()
             if name == "debuffs" then
                 data["related"]["debuffBlacklist"] = CellDB["debuffBlacklist"]
                 data["related"]["bigDebuffs"] = CellDB["bigDebuffs"]
-
             elseif name == "targetedSpells" then
                 data["related"]["targetedSpellsList"] = CellDB["targetedSpellsList"]
                 data["related"]["targetedSpellsGlow"] = CellDB["targetedSpellsGlow"]

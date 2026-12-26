@@ -60,7 +60,6 @@ local function CreateDebuffsImportExportFrame()
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", 1, 0)
     importBtn:SetScript("OnClick", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.raidDebuffsTab:GetFrameLevel() + 20)
 
         local text = L["This will overwrite your debuffs"].."\n"..
@@ -89,7 +88,6 @@ local function CreateDebuffsImportExportFrame()
             if isImport then
                 imported = {}
                 local text = eb:GetText()
-
                 local version, instanceId, bossId, data = string.match(text, "^!CELL:(%d+):DEBUFF:(%d+):(.+)!(.+)$")
 
                 local error
@@ -174,7 +172,6 @@ local function CreateDebuffsImportExportFrame()
     end)
 
     importExportFrame:SetScript("OnShow", function()
-
         importExportFrame:SetFrameLevel(Cell.frames.raidDebuffsTab:GetFrameLevel() + 50)
         Cell.frames.raidDebuffsTab.mask:Show()
     end)

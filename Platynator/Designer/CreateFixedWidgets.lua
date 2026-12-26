@@ -140,4 +140,4 @@ function addonTable.Designer.CreateRegions(preview, SetHover, NotifyMouseDown, F
   regionWidgets.stack.border:SetVertexColor(addonTable.Constants.StackRegionBorderColor.r, addonTable.Constants.StackRegionBorderColor.g, addonTable.Constants.StackRegionBorderColor.b)
 
   return regionWidgets
-end
+end

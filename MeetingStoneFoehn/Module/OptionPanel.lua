@@ -80,8 +80,8 @@ local function BuildUiColumn(order)
                     -- 全账号。改了要当场藏/露按钮、关掉时清缓存，所以不走globalOptions那套，自己写get/set。
                     enablePartyKeystone = {
                         type = 'toggle',
-                        name = L['显示队友钥石按钮'],
-                        desc = L['浏览页地下城分类下，刷新按钮左边加一个“队友钥石”按钮，悬停能看到小队成员的钥石。关掉后按钮不出现，也不收发钥石消息。'],
+                        name = L['显示队伍钥石按钮'],
+                        desc = L['浏览页地下城分类下，右上角加一个“队伍钥石”按钮，点开右侧窗能看小队成员的钥石，点图标传送到副本或在队伍频道播报。关掉后按钮不出现，也不收发钥石消息。'],
                         width = 'full',
                         order = order(),
                         get = function() return Profile:GetGlobalOption('enablePartyKeystone') == true end,
@@ -103,6 +103,16 @@ local function BuildUiColumn(order)
                             Profile:SetExtra('SMOOTH_ANIMATIONS', v)
                             UI:SetAnimationsEnabled(v)
                         end,
+                    },
+                    -- 存档根上的键（TEXT_REFRESH_BUTTON，账号级），改了当场换（BrowsePanel收MEETINGSTONE_EXTRA_CHANGED）。
+                    textRefreshButton = {
+                        type = 'toggle',
+                        name = L['使用文字版刷新按钮'],
+                        desc = L['查找队伍页搜索框右边的刷新按钮换成带文字的，冷却时文字变成剩余秒数。'],
+                        width = 'full',
+                        order = order(),
+                        get = function() return Profile:GetExtra('TEXT_REFRESH_BUTTON') end,
+                        set = function(_, v) Profile:SetExtra('TEXT_REFRESH_BUTTON', v and true or false) end,
                     },
                     -- 存档根上的两个键（CUSTOM_FONT_ENABLED、CUSTOM_FONT_PATH，账号级），改了当场换（Module/Fonts.lua收MEETINGSTONE_EXTRA_CHANGED）。
                     -- 关着时下拉灰掉、选的字体留着。下拉点开才扫字体（onMenuOpening），之前只有跟随游戏、存着的那个、自定义字体…。
@@ -175,7 +185,7 @@ local function BuildUiColumn(order)
                             if key ~= '' then
                                 -- 客户端不收的键（SetBinding返回false）：原来的键都不动，聊天框说一句。
                                 if SetBinding(key, BINDING_KEY) == false then
-                                    System:Log(L['按键绑定失败：%s']:format(key))
+                                    System:Log(L['按键绑定失败:%s']:format(key))
                                     return
                                 end
                             end
@@ -286,7 +296,7 @@ local function BuildListColumn(order)
                     enableArmoryLink = {
                         type = 'toggle',
                         name = L['右键菜单显示英雄榜链接'],
-                        desc = L['队长和申请人的右键菜单里加“复制英雄榜链接”。WCL链接不受这个开关影响，一直都有。'],
+                        desc = L['队长和申请人的右键菜单里加“复制英雄榜链接”。'],
                         width = 'full',
                         order = order(),
                     },
@@ -451,11 +461,11 @@ local function BuildFilterColumn(order)
                 inline = true,
                 order = order(),
                 args = {
-                    -- 账号级开关：按当前专精的职责申请。改完立刻生效，不用重载。
+                    -- 账号级开关：按职责小窗里勾的职责申请。改完立刻生效，不用重载。
                     quickJoin = {
                         type = 'toggle',
                         name = L['双击加入'],
-                        desc = L['按当前专精的职责申请；这个职责报不了时，按申请框里勾的职责'],
+                        desc = L['按职责小窗里勾的职责申请'],
                         width = 'full',
                         order = order(),
                         get = function() return Profile:GetGlobalOption('quickJoin') == true end,
@@ -543,7 +553,11 @@ function SettingPanel:OnInitialize()
 
             if globalOptions[item] == true then
                 if Profile:SaveGlobalOption(item, value) then
-                    UI:CallWarningDialog(L['需要重载UI！'], true, nil, ReloadUI)
+                    UI:CallMessageDialog(L['这一项重载界面后生效，现在重载吗？'], function(accepted)
+                        if accepted then
+                            ReloadUI()
+                        end
+                    end)
                 end
             else
                 Profile:SetSetting(item, value)

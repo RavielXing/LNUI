@@ -222,7 +222,6 @@ keysMapping["sortedClassID"] = function(self)
 end
 
 keysMapping["sortedSubClassID"] = function(self)
-
   if self.classID == Enum.ItemClass.Weapon then
     return sortedMap.weaponSubClassID[self.subClassID] or (self.subClassID + 200)
   elseif self.classID == Enum.ItemClass.Armor then

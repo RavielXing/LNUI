@@ -2,8 +2,10 @@ AuctionatorConfigTooltipsFrameMixin = CreateFromMixins(AuctionatorPanelConfigMix
 
 function AuctionatorConfigTooltipsFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorConfigTooltipsFrameMixin:OnLoad()")
+
   self.name = AUCTIONATOR_L_CONFIG_TOOLTIPS_CATEGORY
   self.parent = "Auctionator"
+
   self:SetupPanel()
 end
 
@@ -20,6 +22,7 @@ end
 
 function AuctionatorConfigTooltipsFrameMixin:Save()
   Auctionator.Debug.Message("AuctionatorConfigTooltipsFrameMixin:Save()")
+
   Auctionator.Config.Set(Auctionator.Config.Options.MAILBOX_TOOLTIPS, self.MailboxTooltips:GetChecked())
   Auctionator.Config.Set(Auctionator.Config.Options.VENDOR_TOOLTIPS, self.VendorTooltips:GetChecked())
   Auctionator.Config.Set(Auctionator.Config.Options.AUCTION_TOOLTIPS, self.AuctionTooltips:GetChecked())

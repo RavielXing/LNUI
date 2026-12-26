@@ -2,10 +2,12 @@ AuctionatorListExportFrameMixin = {}
 
 function AuctionatorListExportFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorListExportFrameMixin:OnLoad()")
+
   local view = CreateScrollBoxLinearView()
   view:SetPadding(5, 5, 0, 0, 0)
   view:SetPanExtent(50)
   ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, view);
+
   self.ScrollBox.ListListingFrame.OnCleaned = function()
     self.ScrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately);
   end
@@ -22,8 +24,11 @@ end
 
 function AuctionatorListExportFrameMixin:OnShow()
   Auctionator.Debug.Message("AuctionatorListExportFrameMixin:OnShow()")
+
   Auctionator.EventBus:Register(self, { Auctionator.Shopping.Events.ListMetaChange })
+
   self:RefreshLists()
+
   Auctionator.EventBus
     :RegisterSource(self, "lists export dialog 1")
     :Fire(self, Auctionator.Shopping.Tab.Events.DialogOpened)
@@ -32,7 +37,9 @@ end
 
 function AuctionatorListExportFrameMixin:OnHide()
   self:Hide()
+
   Auctionator.EventBus:Unregister(self, { Auctionator.Shopping.Events.ListMetaChange })
+
   Auctionator.EventBus
     :RegisterSource(self, "lists export dialog 1")
     :Fire(self, Auctionator.Shopping.Tab.Events.DialogClosed)
@@ -40,7 +47,6 @@ function AuctionatorListExportFrameMixin:OnHide()
 end
 
 function AuctionatorListExportFrameMixin:ReceiveEvent(eventName, listName)
-
   if eventName == Auctionator.Shopping.Events.ListMetaChange then
     if self:IsShown() then
       self:RefreshLists()
@@ -70,14 +76,12 @@ function AuctionatorListExportFrameMixin:OnCloseDialogClicked()
 end
 
 function AuctionatorListExportFrameMixin:OnSelectAllClicked()
-
   for checkbox in self.checkBoxPool:EnumerateActive() do
     checkbox:SetChecked(true)
   end
 end
 
 function AuctionatorListExportFrameMixin:OnUnselectAllClicked()
-
   for checkbox in self.checkBoxPool:EnumerateActive() do
     checkbox:SetChecked(false)
   end
@@ -91,7 +95,9 @@ function AuctionatorListExportFrameMixin:OnExportClicked()
       exportString = exportString .. Auctionator.Shopping.Lists.GetBatchExportString(checkbox:GetText()) .. "\n"
     end
   end
+
     self:Hide()
     self.copyTextDialog:SetExportString(exportString)
     self.copyTextDialog:Show()
+
 end

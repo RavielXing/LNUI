@@ -1,4 +1,5 @@
 AuctionatorFullScanFrameMixin = {}
+
 local FULL_SCAN_EVENTS = {
   "AUCTION_ITEM_LIST_UPDATE",
   "AUCTION_HOUSE_CLOSED",
@@ -16,11 +17,13 @@ function AuctionatorFullScanFrameMixin:ResetData()
 end
 
 function AuctionatorFullScanFrameMixin:InitiateScan()
-
   if self:CanInitiate() then
     Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanStart)
+
     self.state.TimeOfLastGetAllScan = time()
+
     self.inProgress = true
+
     self:RegisterForEvents()
     Auctionator.Utilities.Message(AUCTIONATOR_L_STARTING_FULL_SCAN)
 
@@ -37,7 +40,6 @@ end
 
 function AuctionatorFullScanFrameMixin:CanInitiate()
   local _, canDoGetAll = CanSendAuctionQuery()
-
   return canDoGetAll
 end
 
@@ -51,8 +53,8 @@ end
 
 function AuctionatorFullScanFrameMixin:RegisterForEvents()
   Auctionator.Debug.Message("AuctionatorFullScanFrameMixin:RegisterForEvents()")
-  self.otherFramesForEvent = { GetFramesRegisteredForEvent("AUCTION_ITEM_LIST_UPDATE") }
 
+  self.otherFramesForEvent = { GetFramesRegisteredForEvent("AUCTION_ITEM_LIST_UPDATE") }
   for _, f in ipairs(self.otherFramesForEvent) do
     f:UnregisterEvent("AUCTION_ITEM_LIST_UPDATE")
   end
@@ -72,8 +74,10 @@ end
 
 function AuctionatorFullScanFrameMixin:CacheScanData()
   Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanProgress, 0.2)
+
   self:ResetData()
   self.waitingForData = GetNumAuctionItems("list")
+
   self:ProcessBatch(
     0,
     150,
@@ -82,16 +86,13 @@ function AuctionatorFullScanFrameMixin:CacheScanData()
 end
 
 function AuctionatorFullScanFrameMixin:ProcessBatch(startIndex, stepSize, limit)
-
   if startIndex >= limit then
     C_Timer.After(2, function()
-
       if self.waitingForData > 0 then
         self.waitingForData = 0
         self:EndProcessing()
       end
     end)
-
     return
   end
 
@@ -101,8 +102,8 @@ function AuctionatorFullScanFrameMixin:ProcessBatch(startIndex, stepSize, limit)
   )
 
   Auctionator.Debug.Message("AuctionatorFullScanFrameMixin:ProcessBatch (links)", startIndex, stepSize, limit)
-  local i = startIndex
 
+  local i = startIndex
   while i < startIndex+stepSize and i < limit do
     local info = { GetAuctionItemInfo("list", i) }
     local link = GetAuctionItemLink("list", i)
@@ -114,14 +115,15 @@ function AuctionatorFullScanFrameMixin:ProcessBatch(startIndex, stepSize, limit)
       local item = Item:CreateFromItemID(itemID)
       item:ContinueOnItemLoad((function(index)
         return function()
-
           if not self.inProgress then
             return
           end
 
           local link = GetAuctionItemLink("list", index)
+
           Auctionator.Utilities.DBKeyFromLink(link, function(dbKeys)
             self.waitingForData = self.waitingForData - 1
+
             table.insert(self.scanData, {
               auctionInfo = { GetAuctionItemInfo("list", index) },
               itemLink      = link,
@@ -162,9 +164,9 @@ function AuctionatorFullScanFrameMixin:ProcessBatch(startIndex, stepSize, limit)
 end
 
 function AuctionatorFullScanFrameMixin:OnEvent(event, ...)
-
   if event == "AUCTION_ITEM_LIST_UPDATE" then
     Auctionator.Debug.Message(event)
+
     FrameUtil.UnregisterFrameForEvents(self, { "AUCTION_ITEM_LIST_UPDATE" })
     self:CacheScanData()
   elseif event =="AUCTION_HOUSE_CLOSED" then
@@ -173,10 +175,10 @@ function AuctionatorFullScanFrameMixin:OnEvent(event, ...)
     if self.inProgress then
       self.inProgress = false
       self:ResetData()
+
       Auctionator.Utilities.Message(
         AUCTIONATOR_L_FULL_SCAN_FAILED .. " " .. self:NextScanMessage()
       )
-
       Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanFailed)
     end
   end
@@ -186,7 +188,7 @@ local function GetInfo(auctionInfo)
   local available = auctionInfo[3]
   local buyoutPrice = auctionInfo[10]
   local effectivePrice = buyoutPrice / available
-
+    
   return math.ceil(effectivePrice), available
 end
 
@@ -194,10 +196,10 @@ local PROCESS_STEP = 500
 
 local function MergeInfo(scanData, dbKeysMapping, callback)
   local allInfo = {}
+
   local index = 1
   local ticker
   ticker = C_Timer.NewTicker(0, function()
-
     for i = index, math.min(index + PROCESS_STEP, #scanData) do
       local effectivePrice, available = GetInfo(scanData[i].auctionInfo)
 
@@ -225,6 +227,7 @@ end
 
 function AuctionatorFullScanFrameMixin:EndProcessing()
   local rawFullScan = self.scanData
+
   MergeInfo(self.scanData, self.dbKeysMapping, function(allInfo)
     Auctionator.EventBus:Fire(self, Auctionator.FullScan.Events.ScanProgress, 0.99)
     Auctionator.Database:ProcessScan(allInfo, function(count)
@@ -235,5 +238,6 @@ function AuctionatorFullScanFrameMixin:EndProcessing()
 
   self.inProgress = false
   self:ResetData()
+
   self:UnregisterForEvents()
 end

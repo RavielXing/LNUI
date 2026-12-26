@@ -5,8 +5,10 @@ function AuctionatorCancellingListResultsRowMixin:OnClick(button, ...)
 
   if IsModifiedClick("DRESSUP") then
     DressUpLink(self.rowData.itemLink);
+
   elseif IsModifiedClick("CHATLINK") then
     Auctionator.Utilities.InsertLink(self.rowData.itemLink)
+
   elseif button == "LeftButton" then
     Auctionator.EventBus
       :RegisterSource(self, "CancellingListResultRow")
@@ -27,13 +29,13 @@ end
 
 function AuctionatorCancellingListResultsRowMixin:Populate(rowData, dataIndex)
   AuctionatorResultsRowTemplateMixin.Populate(self, rowData, dataIndex)
+
   self:ApplyFade()
   self:ApplyUndercutHighlight()
   self:ApplyBidderHighlight()
 end
 
 function AuctionatorCancellingListResultsRowMixin:ApplyFade()
-
   if self.rowData.cancelled then
     self:SetAlpha(0.5)
   else

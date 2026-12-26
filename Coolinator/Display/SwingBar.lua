@@ -56,5 +56,4 @@ function addonTable.Display.SwingBarMixin:UpdateForDuration()
 end
 
 function addonTable.Display.SwingBarMixin:UpdateForRange()
-
 end

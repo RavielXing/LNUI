@@ -1,8 +1,8 @@
 local function GetCostByItemID(itemID, multiplier)
   local vendorPrice = Auctionator.API.v1.GetVendorPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
   local auctionPrice = Auctionator.API.v1.GetAuctionPriceByItemID(AUCTIONATOR_L_REAGENT_SEARCH, itemID)
-  local unitPrice = vendorPrice or auctionPrice
 
+  local unitPrice = vendorPrice or auctionPrice
   if Auctionator.Constants.IsForever and vendorPrice and auctionPrice and vendorPrice > auctionPrice then
     unitPrice = auctionPrice
   end
@@ -10,46 +10,37 @@ local function GetCostByItemID(itemID, multiplier)
   if unitPrice ~= nil then
     return multiplier * unitPrice
   end
-
   return 0
 end
 
 local function GetByMinCostOption(reagents, multiplier)
   local min = 0
-
   for _, entry in ipairs(reagents) do
     if entry.itemID ~= nil then
       local newValue = GetCostByItemID(entry.itemID, multiplier)
-
       if newValue ~= 0 and (min == 0 or newValue < min) then
         min = newValue
       end
     end
   end
-
   return min
 end
 
 local function GetAllocatedCosts(reagentSlotSchematic, slotAllocations)
   local total = 0
-
   for _, reagent in ipairs(reagentSlotSchematic.reagents) do
     local itemID = reagent.itemID
-
     if itemID ~= nil then
       local multiplier
       local allocation = slotAllocations:FindAllocationByReagent(reagent)
-
       if allocation == nil then
         multiplier = 0
       else
         multiplier = allocation:GetQuantity()
       end
-
       total = total + GetCostByItemID(itemID, multiplier)
     end
   end
-
   return total
 end
 
@@ -60,12 +51,10 @@ function Auctionator.CraftingInfo.CalculateCraftCost(recipeSchematic, transactio
     if #reagentSlotSchematic.reagents > 0 then
       local selected = 0
       local slotAllocations = transaction:GetAllocations(slotIndex)
-
       if slotAllocations ~= nil then
         selected = slotAllocations:Accumulate()
         total = total + GetAllocatedCosts(reagentSlotSchematic, slotAllocations)
       end
-
       if reagentSlotSchematic.reagentType == Enum.CraftingReagentType.Basic and selected ~= reagentSlotSchematic.quantityRequired then
         total = total + GetByMinCostOption(reagentSlotSchematic.reagents, reagentSlotSchematic.quantityRequired - selected)
       end

@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.DRAGON_GLYPHS = {
 	[16100] = { zoneID = 2025, artID = { 1708 }, x = 3558, y = 8551 };
 	[16102] = { zoneID = 2025, artID = { 1708 }, x = 4990, y = 4030 };
@@ -15,6 +16,7 @@ private.DRAGON_GLYPHS = {
 	[16105] = { zoneID = 2025, artID = { 1708 }, x = 6710, y = 1180 };
 	[16666] = { zoneID = 2025, artID = { 1708 }, x = 5267, y = 6742 };
 	[16667] = { zoneID = 2025, artID = { 1708 }, x = 5573, y = 7225 };
+	
 	[15991] = { zoneID = 2022, artID = { 1706 }, x = 5769, y = 5490 };
 	[16051] = { zoneID = 2022, artID = { 1706 }, x = 6933, y = 4618 };
 	[15989] = { zoneID = 2022, artID = { 1706 }, x = 4640, y = 5211 };
@@ -28,6 +30,7 @@ private.DRAGON_GLYPHS = {
 	[16668] = { zoneID = 2022, artID = { 1706 }, x = 7437, y = 5751 };
 	[16669] = { zoneID = 2022, artID = { 1706 }, x = 5809, y = 7858 };
 	[16670] = { zoneID = 2022, artID = { 1706 }, x = 4884, y = 8680 };
+	
 	[16065] = { zoneID = 2024, artID = { 1707 }, x = 3930, y = 6312 };
 	[16072] = { zoneID = 2024, artID = { 1707 }, x = 6760, y = 2910 };
 	[16071] = { zoneID = 2024, artID = { 1707 }, x = 5300, y = 4900 };
@@ -40,6 +43,7 @@ private.DRAGON_GLYPHS = {
 	[16073] = { zoneID = 2024, artID = { 1707 }, x = 7259, y = 3970 };
 	[16672] = { zoneID = 2024, artID = { 1707 }, x = 3633, y = 2878 };
 	[16673] = { zoneID = 2024, artID = { 1707 }, x = 5681, y = 1612 };
+	
 	[16061] = { zoneID = 2023, artID = { 1705 }, x = 8440, y = 7760 };
 	[16057] = { zoneID = 2023, artID = { 1705 }, x = 2950, y = 7510 };
 	[16059] = { zoneID = 2023, artID = { 1705 }, x = 4700, y = 7200 };
@@ -51,6 +55,7 @@ private.DRAGON_GLYPHS = {
 	[16062] = { zoneID = 2023, artID = { 1705 }, x = 8647, y = 3944 };
 	[16058] = { zoneID = 2023, artID = { 1705 }, x = 4460, y = 6480 };
 	[16671] = { zoneID = 2023, artID = { 1705 }, x = 7831, y = 2131 };
+	
 	[17398] = { zoneID = 2151, artID = { 1781 }, x = 1838, y = 1320, parent = 17411, criteria = 1 };
 	[17400] = { zoneID = 2151, artID = { 1781 }, x = 6254, y = 3238, parent = 17411, criteria = 3 };
 	[17402] = { zoneID = 2151, artID = { 1781 }, x = 7729, y = 5510, parent = 17411, criteria = 5 };
@@ -59,6 +64,7 @@ private.DRAGON_GLYPHS = {
 	[17401] = { zoneID = 2151, artID = { 1781 }, x = 7946, y = 3261, parent = 17411, criteria = 4 };
 	[17403] = { zoneID = 2151, artID = { 1781 }, x = 4851, y = 6897, parent = 17411, criteria = 6 };
 	[17405] = { zoneID = 2151, artID = { 1781 }, x = 3769, y = 3069, parent = 17411, criteria = 8 };
+	
 	[17510] = { zoneID = 2133, artID = { 1775 }, x = 4169, y = 8036, parent = 18150, criteria = 1 };
 	[17512] = { zoneID = 2133, artID = { 1775 }, x = 5471, y = 5484, parent = 18150, criteria = 3 };
 	[17514] = { zoneID = 2133, artID = { 1775 }, x = 5526, y = 2787, parent = 18150, criteria = 5 };
@@ -67,6 +73,7 @@ private.DRAGON_GLYPHS = {
 	[17513] = { zoneID = 2133, artID = { 1775 }, x = 3046, y = 4529, parent = 18150, criteria = 4 };
 	[17515] = { zoneID = 2133, artID = { 1775 }, x = 7207, y = 4843, parent = 18150, criteria = 6 };
 	[17517] = { zoneID = 2133, artID = { 1775 }, x = 4810, y = 0432, parent = 18150, criteria = 8 };
+	
 	[19296] = { zoneID = 2200, artID = { 1806 }, x = 6034, y = 3013, parent = 19306, criteria = 1 };
 	[19297] = { zoneID = 2200, artID = { 1806 }, x = 2121, y = 2676, parent = 19306, criteria = 2 };
 	[19298] = { zoneID = 2200, artID = { 1806 }, x = 3379, y = 4564, parent = 19306, criteria = 3 };
@@ -75,6 +82,7 @@ private.DRAGON_GLYPHS = {
 	[19301] = { zoneID = 2200, artID = { 1806 }, x = 4999, y = 6433, parent = 19306, criteria = 6 };
 	[19302] = { zoneID = 2200, artID = { 1806 }, x = 3174, y = 8074, parent = 19306, criteria = 7 };
 	[19303] = { zoneID = 2200, artID = { 1806 }, x = 6167, y = 7548, parent = 19306, criteria = 8 };
+	
 	[40691] = { zoneID = 2255, artID = { 1852 }, x = 6331, y = 1396, parent = 40705, criteria = 1 };
 	[40693] = { zoneID = 2255, artID = { 1852 }, x = 2509, y = 4036, parent = 40705, criteria = 3 };
 	[40695] = { zoneID = {
@@ -89,6 +97,7 @@ private.DRAGON_GLYPHS = {
 	[40696] = { zoneID = 2255, artID = { 1852 }, x = 5857, y = 8980, parent = 40705, criteria = 5 };
 	[40698] = { zoneID = 2255, artID = { 1852 }, x = 7311, y = 8416, parent = 40705, criteria = 8 };
 	[40700] = { zoneID = 2255, artID = { 1852 }, x = 7055, y = 2517, parent = 40705, criteria = 10 };
+
 	[40681] = { zoneID = 2215, artID = { 1818 }, x = 6286, y = 5178, parent = 40704, criteria = 1 };
 	[40683] = { zoneID = 2215, artID = { 1818 }, x = 6368, y = 6555, parent = 40704, criteria = 3 };
 	[40685] = { zoneID = 2215, artID = { 1818 }, x = 6276, y = 0721, parent = 40704, criteria = 5 };
@@ -99,6 +108,7 @@ private.DRAGON_GLYPHS = {
 	[40686] = { zoneID = 2215, artID = { 1818 }, x = 4332, y = 5278, parent = 40704, criteria = 6 };
 	[40688] = { zoneID = 2215, artID = { 1818 }, x = 3080, y = 5161, parent = 40704, criteria = 8 };
 	[40690] = { zoneID = 2215, artID = { 1818 }, x = 5764, y = 6464, parent = 40704, criteria = 10 };
+
 	[40672] = { zoneID = 2214, artID = { 1817 }, x = 4491, y = 3154, parent = 40703, criteria = 1 };
 	[40674] = { zoneID = 2214, artID = { 1817 }, x = 5303, y = 3138, parent = 40703, criteria = 3 };
 	[40676] = { zoneID = 2214, artID = { 1817 }, x = 5201, y = 5616, parent = 40703, criteria = 5 };
@@ -108,6 +118,7 @@ private.DRAGON_GLYPHS = {
 	[40675] = { zoneID = 2214, artID = { 1817 }, x = 6519, y = 3440, parent = 40703, criteria = 4 };
 	[40677] = { zoneID = 2214, artID = { 1817 }, x = 4515, y = 6607, parent = 40703, criteria = 6 };
 	[40679] = { zoneID = 2214, artID = { 1817 }, x = 5876, y = 6609, parent = 40703, criteria = 8 };
+	
 	[40152] = { zoneID = 2248, artID = { 1833 }, x = 7575, y = 2223, parent = 40166, criteria = 1 };
 	[40664] = { zoneID = 2248, artID = { 1833 }, x = 3794, y = 4093, parent = 40166, criteria = 3 };
 	[40666] = { zoneID = 2248, artID = { 1833 }, x = 6823, y = 7178, parent = 40166, criteria = 5 };
@@ -118,6 +129,7 @@ private.DRAGON_GLYPHS = {
 	[40667] = { zoneID = 2248, artID = { 1833 }, x = 4777, y = 2670, parent = 40166, criteria = 6 };
 	[40669] = { zoneID = 2248, artID = { 1833 }, x = 7819, y = 4276, parent = 40166, criteria = 8 };
 	[40671] = { zoneID = 2248, artID = { 1833 }, x = 7190, y = 4721, parent = 40166, criteria = 10 };
+	
 	[42712] = { zoneID = 2472, artID = { 1987 }, x = 5512, y = 6759, parent = 42727, criteria = 7 };
 	[42713] = { zoneID = 2371, artID = { 1923 }, x = 5473, y = 5319, parent = 42727, criteria = 5 };
 	[42714] = { zoneID = 2371, artID = { 1923 }, x = 7406, y = 3251, parent = 42727, criteria = 8 };
@@ -126,6 +138,7 @@ private.DRAGON_GLYPHS = {
 	[42717] = { zoneID = 2371, artID = { 1923 }, x = 6095, y = 3875, parent = 42727, criteria = 1 };
 	[42718] = { zoneID = 2371, artID = { 1923 }, x = 4650, y = 5837, parent = 42727, criteria = 2 };
 	[42719] = { zoneID = 2371, artID = { 1923 }, x = 7645, y = 4627, parent = 42727, criteria = 4 };
+	
 	[61521] = { zoneID = {
 		[2393] = { x = 4833, y = 0654, artID = { 1932 } };
 		[2395] = { x = 5137, y = 0816, artID = { 1933 } };
@@ -143,6 +156,7 @@ private.DRAGON_GLYPHS = {
 	[61530] = { zoneID = 2395, artID = { 1933 }, x = 3944, y = 4565, parent = 61576, criteria = 6 };
 	[61528] = { zoneID = 2395, artID = { 1933 }, x = 5246, y = 6756, parent = 61576, criteria = 8 };
 	[61526] = { zoneID = 2395, artID = { 1933 }, x = 5844, y = 5832, parent = 61576, criteria = 10 };
+	
 	[61543] = { zoneID = 2413, artID = { 1942 }, x = 6022, y = 4441, parent = 61582, criteria = 1 };
 	[61551] = { zoneID = 2413, artID = { 1942 }, x = 2655, y = 6139, parent = 61582, criteria = 8 };
 	[61547] = { zoneID = 2413, artID = { 1942 }, x = 5472, y = 3535, parent = 61582, criteria = 5 };
@@ -152,6 +166,7 @@ private.DRAGON_GLYPHS = {
 	[61546] = { zoneID = 2413, artID = { 1942 }, x = 6937, y = 4584, parent = 61582, criteria = 4 };
 	[61548] = { zoneID = 2413, artID = { 1942 }, x = 7307, y = 2586, parent = 61582, criteria = 6 };
 	[61545] = { zoneID = 2413, artID = { 1942 }, x = 3458, y = 2314, parent = 61582, criteria = 3 };
+	
 	[61542] = { zoneID = 2437, artID = { 1963 }, x = 1920, y = 7064, parent = 61581, criteria = 1 };
 	[61532] = { zoneID = 2437, artID = { 1963 }, x = 4293, y = 3435, parent = 61581, criteria = 2 };
 	[61533] = { zoneID = 2437, artID = { 1963 }, x = 5361, y = 8040, parent = 61581, criteria = 3 };
@@ -166,6 +181,7 @@ private.DRAGON_GLYPHS = {
 	  }, parent = 61581, criteria = 9 };
 	[61539] = { zoneID = 2437, artID = { 1963 }, x = 4669, y = 8221, parent = 61581, criteria = 10 };
 	[61541] = { zoneID = 2437, artID = { 1963 }, x = 4274, y = 8014, parent = 61581, criteria = 11 };
+	
 	[61552] = { zoneID = 2405, artID = { 1936 }, x = 5134, y = 6272, parent = 61583, criteria = 1 };
 	[61555] = { zoneID = 2405, artID = { 1936 }, x = 3717, y = 4997, parent = 61583, criteria = 2 };
 	[61556] = { zoneID = 2405, artID = { 1936 }, x = 3566, y = 6111, parent = 61583, criteria = 3 };
@@ -180,6 +196,7 @@ private.DRAGON_GLYPHS = {
 	[61561] = { zoneID = 2405, artID = { 1936 }, x = 6505, y = 7189, parent = 61583, criteria = 9 };
 	[61560] = { zoneID = 2405, artID = { 1936 }, x = 3608, y = 3727, parent = 61583, criteria = 10 };
 	[61559] = { zoneID = 2405, artID = { 1936 }, x = 4925, y = 8748, parent = 61583, criteria = 11 };
+	
 	[63394] = { zoneID = 2512, artID = { 2189 }, x = 3740, y = 6053, parent = 63395, criteria = 1 };
 	[63420] = { zoneID = 2512, artID = { 2189 }, x = 2663, y = 6315, parent = 63395, criteria = 2 };
 	[63421] = { zoneID = 2512, artID = { 2189 }, x = 2882, y = 7523, parent = 63395, criteria = 3 };

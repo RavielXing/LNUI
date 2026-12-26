@@ -6,11 +6,12 @@ addonTable.Constants = {
   IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE and build >= 120000,
   IsForever = build >= 16000 and build < 20000,
   IsMists = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC,
-
   IsWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC,
   IsBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC,
   IsEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC,
   IsClassic = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE,
+
+  IsPrivateSVs = build >= 120200,
 
   ButtonFrameOffset = 5,
 
@@ -60,83 +61,71 @@ addonTable.Constants.RefreshReason = {
 }
 
 addonTable.Constants.ClassResources = {
-
   ["DEATHKNIGHT"] = {"runes", "runic-power"},
-  [250] = {"runes", "runic-power"}, 
-  [251] = {"runes", "runic-power"}, 
-  [252] = {"runes", "runic-power"}, 
+  [250] = {"runes", "runic-power"},
+  [251] = {"runes", "runic-power"},
+  [252] = {"runes", "runic-power"},
   [1455] = {},
-
   ["DEMONHUNTER"] = {"fury", "pain"},
-  [577] = {"fury"}, 
-  [581] = {"fury"}, 
-  [1480] = {"fury"}, 
+  [577] = {"fury"},
+  [581] = {"fury"},
+  [1480] = {"fury"},
   [1456] = {},
-
   ["DRUID"] = {"combo-points", "mana", "rage", "energy"},
-  [102] = {"astral-power", "combo-points", "mana", "energy"}, 
-  [103] = {"combo-points", "mana", "energy"}, 
-  [104] = {"rage", "combo-points", "mana", "energy"}, 
-  [105] = {"combo-points", "mana", "energy"}, 
+  [102] = {"astral-power", "combo-points", "mana", "energy"},
+  [103] = {"combo-points", "mana", "energy"},
+  [104] = {"rage", "combo-points", "mana", "energy"},
+  [105] = {"combo-points", "mana", "energy"},
   [1447] = {"combo-points", "mana", "energy"},
-
   ["EVOKER"] = {"essence", "mana"},
-  [1467] = {"essence", "mana"}, 
-  [1468] = {"essence", "mana"}, 
-  [1473] = {"essence", "mana"}, 
+  [1467] = {"essence", "mana"},
+  [1468] = {"essence", "mana"},
+  [1473] = {"essence", "mana"},
   [1465] = {},
-
   ["HUNTER"] = {"mana"},
-  [253] = {"focus"}, 
-  [254] = {"focus"}, 
-  [255] = {"focus", "tip-of-the-spear"}, 
+  [253] = {"focus"},
+  [254] = {"focus"},
+  [255] = {"focus", "tip-of-the-spear"},
   [1448] = {"focus"},
-
   ["MAGE"] = {"mana"},
-  [62] = {"arcane-charges", "mana"}, 
-  [63] = {"mana"}, 
-  [64] = {"mana", "icicles"}, 
+  [62] = {"arcane-charges", "mana"},
+  [63] = {"mana"},
+  [64] = {"mana", "icicles"},
   [1449] = {"mana"},
-
   ["MONK"] = {"chi", "energy", "mana", "stagger"},
-  [268] = {"stagger", "energy"}, 
-  [270] = {"mana"}, 
-  [269] = {"chi", "energy"}, 
+  [268] = {"stagger", "energy"},
+  [270] = {"mana"},
+  [269] = {"chi", "energy"},
   [1450] = 30,
-
   ["PALADIN"] = {"mana"},
-  [65] = {"holy-power","mana"}, 
-  [66] = {"holy-power","mana"}, 
-  [70] = {"holy-power", "mana"}, 
+  [65] = {"holy-power","mana"},
+  [66] = {"holy-power","mana"},
+  [70] = {"holy-power", "mana"},
   [1451] = {"mana"},
-
   ["PRIEST"] = {"mana"},
-  [256] = {"mana"}, 
-  [257] = {"mana"}, 
-  [258] = {"mana", "insanity"}, 
+  [256] = {"mana"},
+  [257] = {"mana"},
+  [258] = {"mana", "insanity"},
   [1452] = {"mana"},
-
   ["ROGUE"] = {"energy", "combo-points"},
-  [259] = {"energy", "combo-points"}, 
-  [260] = {"energy", "combo-points"}, 
-  [261] = {"energy", "combo-points"}, 
+  [259] = {"energy", "combo-points"},
+  [260] = {"energy", "combo-points"},
+  [261] = {"energy", "combo-points"},
   [1453] = {"energy", "combo-points"},
-
   ["SHAMAN"] = {"mana"},
-  [262] = {"maelstrom", "mana"}, 
-  [263] = {"maelstrom-weapon", "mana"}, 
-  [264] = {"mana"}, 
+  [262] = {"maelstrom", "mana"},
+  [263] = {"maelstrom-weapon", "mana"},
+  [264] = {"mana"},
   [1444] = {"mana"},
-
   ["WARLOCK"] = {"soul-shards", "mana"},
-  [265] = {"soul-shards", "mana"}, 
-  [266] = {"soul-shards", "mana"}, 
-  [267] = {"soul-shards", "mana"}, 
+  [265] = {"soul-shards", "mana"},
+  [266] = {"soul-shards", "mana"},
+  [267] = {"soul-shards", "mana"},
   [1454] = {"soul-shards", "mana"},
   ["WARRIOR"] = {"rage"},
-  [71] = {"rage"}, 
-  [72] = {"rage"}, 
-  [73] = {"rage"}, 
+  [71] = {"rage"},
+  [72] = {"rage"},
+  [73] = {"rage"},
   [1446] = {"rage"},
 }
 
@@ -199,7 +188,6 @@ addonTable.Constants.BarSwingResourceMap = {
 }
 
 addonTable.Constants.AurasFromItems = {
-
   [1236616] = {
     itemIDs = {
       [241309] = true,
@@ -210,7 +198,6 @@ addonTable.Constants.AurasFromItems = {
     duration = 30,
     deathPersistent = false,
   },
-
   [1235568] = {
     itemIDs = {
       [241287] = true,
@@ -219,7 +206,6 @@ addonTable.Constants.AurasFromItems = {
     duration = 30,
     deathPersistent = false,
   },
-
   [1236551] = {
     itemIDs = {
       [241303] = 12,
@@ -228,7 +214,6 @@ addonTable.Constants.AurasFromItems = {
     duration = -1,
     deathPersistent = false,
   },
-
   [1236994] = {
     itemIDs = {
       [241289] = true,
@@ -237,7 +222,6 @@ addonTable.Constants.AurasFromItems = {
     duration = 30,
     deathPersistent = false,
   },
-
   [1238443] = {
     itemIDs = {
       [245900] = true,
@@ -248,7 +232,6 @@ addonTable.Constants.AurasFromItems = {
     duration = 30,
     deathPersistent = false,
   },
-
   [1236998] = {
     itemIDs = {
       [241293] = true,
@@ -257,7 +240,6 @@ addonTable.Constants.AurasFromItems = {
     duration = 30,
     deathPersistent = false,
   },
-
   [1236652] = {
     itemIDs = {
       [241339] = 6,
@@ -275,7 +257,6 @@ addonTable.Constants.PushedItemIcons = {
 
 if addonTable.Constants.IsRetail then
   addonTable.Constants.Totems = {
-
     [2484] = 0,
     [5394] = 0,
     [8143] = 0,
@@ -289,17 +270,13 @@ if addonTable.Constants.IsRetail then
     [198103] = 0,
     [188592] = 114050,
     [191717] = 191634,
-
     [1251781] = 0,
     [104316] = 0,
     [265187] = 0,
     [205180] = 0,
     [1122] = 0,
-
     [34433] = 0,
-
     [26573] = 0,
-
     [132578] = 0,
     [325197] = 0,
     [322118] = 0,
@@ -333,11 +310,8 @@ elseif addonTable.Constants.IsForever then
   end
 
   addonTable.Constants.WeaponOils = {
-
     3829, 3824, 20749, 20750, 20748, 20747, 20744, 20746, 20745, 287979, 23123,
-
     18262, 12404, 7964, 2871, 2863, 287980, 2862, 23122, 287978,
-
     3241, 12643, 3240, 7965, 3239,
   }
   addonTable.Constants.Imbues = {}
@@ -458,7 +432,6 @@ addonTable.Constants.ActionButtonsRemapping = {
 }
 
 addonTable.Constants.ActionButtons = {
-
   { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 1},
   { widgetPrefix = "MultiBarBottomLeftButton", bindingPrefix = "MULTIACTIONBAR1BUTTON%d", count = 12, start = 61},
   { widgetPrefix = "MultiBarBottomRightButton", bindingPrefix = "MULTIACTIONBAR2BUTTON%d", count = 12, start = 49},
@@ -480,9 +453,9 @@ addonTable.Constants.ActionButtons = {
   { widgetPrefix = nil, bindingPrefix = "CLICK BT4Button%d:Keybind", count = 12, start = 169, noOffset = true},
 }
 addonTable.Constants.BonusActionButtons = {
-  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 73}, 
-  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 85}, 
-  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 97}, 
-  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 109}, 
+  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 73},
+  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 85},
+  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 97},
+  { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 109},
   { widgetPrefix = "ActionButton", bindingPrefix = "ACTIONBUTTON%d", count = 12, start = 121},
 }

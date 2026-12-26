@@ -1,22 +1,27 @@
 local AddonName, KeystoneLoot          = ...;
+
 local DB                               = KeystoneLoot.DB;
 local Favorites                        = KeystoneLoot.Favorites;
 local Query                            = KeystoneLoot.Query;
 local L                                = KeystoneLoot.L;
+
 local FRAME_HEADER_HEIGHT              = 60;
 local ROW_HEIGHT                       = 45;
 local FRAME_PADDING_BOTTOM             = 14;
+
 KeystoneLootDropNotificationFrameMixin = {};
 
 function KeystoneLootDropNotificationFrameMixin:OnLoad()
     self:RegisterEvent("ENCOUNTER_LOOT_RECEIVED");
     self:RegisterForDrag("LeftButton");
+
     self.Inset:Hide();
     self.Bg:SetPoint("TOPLEFT", 0, -6);
     self.Bg:SetPoint("BOTTOMRIGHT", -4, 3);
     self.HeadlineBg:SetVertexColor(0.1, 0.1, 0.1, 1);
     self.Title:SetText(L["Favorite dropped!"]);
     self.AddonLabel:SetText(AddonName);
+
     self.drops   = {};
     self.rowPool = CreateFramePool("Button", self, "KeystoneLootDropNotificationRowTemplate");
 end
@@ -51,7 +56,6 @@ function KeystoneLootDropNotificationFrameMixin:OnEvent(event, ...)
     end
 
     local _, instanceType = GetInstanceInfo();
-
     if (instanceType ~= "party" and instanceType ~= "raid") then
         return;
     end
@@ -61,7 +65,6 @@ function KeystoneLootDropNotificationFrameMixin:OnEvent(event, ...)
     end
 
     local tier = Favorites:GetAnyTier(itemId, true);
-
     if (tier == 0) then
         return;
     end
@@ -79,6 +82,7 @@ function KeystoneLootDropNotificationFrameMixin:OnEvent(event, ...)
             itemLink   = itemLink,
             playerName = playerName,
         });
+
         self:Refresh();
 
         if (not self:IsShown()) then
@@ -89,8 +93,8 @@ end
 
 function KeystoneLootDropNotificationFrameMixin:Refresh()
     self.rowPool:ReleaseAll();
-    local PrevRow = nil;
 
+    local PrevRow = nil;
     for _, drop in ipairs(self.drops) do
         local Row = self.rowPool:Acquire();
         Row:ClearAllPoints();
@@ -108,5 +112,6 @@ function KeystoneLootDropNotificationFrameMixin:Refresh()
 
     local numRows     = #self.drops;
     local totalHeight = FRAME_HEADER_HEIGHT + numRows * ROW_HEIGHT + FRAME_PADDING_BOTTOM;
+
     self:SetHeight(totalHeight);
 end

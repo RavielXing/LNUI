@@ -5,6 +5,7 @@ _G[ADDON_NAME] = AddOn
 AddOn.Locale = {}	-- 本地化表
 AddOn.Modules = {}	-- 模块表
 
+-- 客户端版本判定与能力标记统一收在 Compat.Caps, 这里只保留插件骨架
 local ModuleOrder = {}	-- 模块创建顺序 (即文件加载顺序), 保证遍历顺序稳定
 
 local ADDON_DATABASE = ADDON_NAME.."DB"

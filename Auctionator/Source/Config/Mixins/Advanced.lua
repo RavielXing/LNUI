@@ -2,8 +2,10 @@ AuctionatorConfigAdvancedFrameMixin = CreateFromMixins(AuctionatorPanelConfigMix
 
 function AuctionatorConfigAdvancedFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorConfigAdvancedFrameMixin:OnLoad()")
+
   self.name = AUCTIONATOR_L_CONFIG_ADVANCED_CATEGORY
   self.parent = "Auctionator"
+
   self:SetupPanel()
 end
 
@@ -14,6 +16,7 @@ end
 
 function AuctionatorConfigAdvancedFrameMixin:Save()
   Auctionator.Debug.Message("AuctionatorConfigAdvancedFrameMixin:Save()")
+
   Auctionator.Config.Set(Auctionator.Config.Options.REPLICATE_SCAN, self.ReplicateScan:GetChecked())
   Auctionator.Config.Set(Auctionator.Config.Options.DEBUG, self.Debug:GetChecked())
 end

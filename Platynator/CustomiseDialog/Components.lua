@@ -102,7 +102,6 @@ function addonTable.CustomiseDialog.Components.GetBasicDropdown(parent, labelTex
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-
   end
   frame.Label = label
   frame.DropDown = dropdown
@@ -215,7 +214,6 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
       colorSwatch.currentColor = {r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil}
       colorSwatch:SetColorRGB(1, 1, 1)
       callback({r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil})
-
       colorSwatch:GetScript("OnLeave")(colorSwatch)
       colorSwatch:GetScript("OnEnter")(colorSwatch)
       colorSwatch.pendingColor = nil
@@ -289,4 +287,4 @@ function addonTable.CustomiseDialog.Components.GetColorPickerWithCheckbox(parent
   end
 
   return wrapper
-end
+end

@@ -1,9 +1,12 @@
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
+
 local RSTimeUtils = private.NewLib("RareScannerTimeUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
+
 local RESET_FIRST_HOUR = 9
 local RESET_SECOND_HOUR = 21
 local WEEKDAYS = { SUNDAY = 1, MONDAY = 2, TUESDAY = 3, WEDNESDAY = 4, THURSDAY = 5, FRIDAY = 6, SATURDAY = 7 }
@@ -11,18 +14,14 @@ local WEEKDAYS = { SUNDAY = 1, MONDAY = 2, TUESDAY = 3, WEDNESDAY = 4, THURSDAY 
 local function CalculateAssaultResetTime(days, initHour, weekley)
 	local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
    	local finalDate
-
    	if (not weekley) then
    		finalDate = C_DateAndTime.AdjustTimeByDays(currentCalendarTime, days)
-
    		return time({year = finalDate.year, month = finalDate.month, day = finalDate.monthDay, hour = initHour, minute = 0, sec = 0}) - time()
     elseif (initHour == RESET_FIRST_HOUR) then
    		finalDate = C_DateAndTime.AdjustTimeByDays(currentCalendarTime, days + 7 + 3)
-
    		return time({year = finalDate.year, month = finalDate.month, day = finalDate.monthDay, hour = RESET_SECOND_HOUR, minute = 0, sec = 0}) - time()
     else
    		finalDate = C_DateAndTime.AdjustTimeByDays(currentCalendarTime, days + 7 + 4)
-
    		return time({year = finalDate.year, month = finalDate.month, day = finalDate.monthDay, hour = RESET_FIRST_HOUR, minute = 0, sec = 0}) - time()
     end
 end
@@ -30,7 +29,6 @@ end
 function RSTimeUtils.GetCovenantAssaultResetTime(weekley)
 	local c = C_DateAndTime.GetCurrentCalendarTime()
 	local regionID = GetCurrentRegion()
-
 	if (regionID == 2 or regionID == 4 or regionID == 5) then
 		if (c.weekday == WEEKDAYS.THURSDAY and c.hour >= RESET_FIRST_HOUR) then
 			return CalculateAssaultResetTime((WEEKDAYS.SATURDAY - c.weekday) + WEEKDAYS.SUNDAY, RESET_SECOND_HOUR, weekley)
@@ -77,7 +75,6 @@ function RSTimeUtils.GetCovenantAssaultResetTime(weekley)
 end
 
 function RSTimeUtils.TimeStampToClock(seconds, countUp, noDays)
-
 	if (not seconds) then
 		return AL["UNKNOWN"]
 	elseif (countUp) then
@@ -89,12 +86,10 @@ function RSTimeUtils.TimeStampToClock(seconds, countUp, noDays)
 	else
 		local minutes = math.floor(seconds / 60);
 		local hours = math.floor(minutes / 60);
-
 		if (noDays) then
 			return string.format("%02.f", hours%24)..":"..string.format("%02.f", minutes%60)..":"..string.format("%02.f", seconds%60)
 		else
 			local days = math.floor(hours / 24);
-
 			return days.." "..AL["MAP_TOOLTIP_DAYS"].." "..string.format("%02.f", hours%24)..":"..string.format("%02.f", minutes%60)..":"..string.format("%02.f", seconds%60)
 		end
 	end
@@ -102,7 +97,6 @@ end
 
 function RSTimeUtils.IsHolidayEventActive(eventID)
 	local eventTextureID = RSConstants.EVENTS[eventID]
-
 	if (not eventTextureID) then
 		return false;
 	elseif(type(eventTextureID) == "boolean") then
@@ -112,7 +106,6 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 	local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
 	local monthInfo = C_Calendar.GetMonthInfo(0)
 	local monthOffset = 0
-
 	if (monthInfo) then
 		monthOffset = (currentCalendarTime.year - monthInfo.year) * 12 + (currentCalendarTime.month - monthInfo.month)
 	end
@@ -122,18 +115,16 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 	if (numDayEvents and numDayEvents > 0) then
 		for index = 1, numDayEvents do
 			local info = C_Calendar.GetHolidayInfo(monthOffset, currentCalendarTime.monthDay, index)
-
 			if (info and RSUtils.Contains(eventTextureID, info.texture)) then
 	     		return true
 	      	end
 		end
 	end
-
+	
 	return false
 end
 
 function RSTimeUtils.DaysToSeconds(days)
-
 	if (days) then
 		return days * RSTimeUtils.HoursToSeconds(24)
 	else
@@ -142,7 +133,6 @@ function RSTimeUtils.DaysToSeconds(days)
 end
 
 function RSTimeUtils.HoursToSeconds(hours)
-
 	if (hours) then
 		return hours * RSTimeUtils.MinutesToSeconds(60)
 	else
@@ -151,7 +141,6 @@ function RSTimeUtils.HoursToSeconds(hours)
 end
 
 function RSTimeUtils.MinutesToSeconds(minutes)
-
 	if (minutes) then
 		return minutes * 60
 	else
@@ -164,7 +153,6 @@ function RSTimeUtils.FormatShortDuration(seconds)
 	local hours = math.floor(seconds / 3600)
 	local minutes = math.floor((seconds % 3600) / 60)
 	local secs = seconds % 60
-
 	if (hours > 0) then
 		if (minutes > 0) then
 			return string.format("%dh %dm", hours, minutes)

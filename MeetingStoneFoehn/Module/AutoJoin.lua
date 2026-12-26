@@ -9,7 +9,8 @@ function BrowsePanel:InitAutoJoin()
 	
     local AutoJoinCheckBox = UI:GetClass('CheckBox'):New(self)
     do
-        AutoJoinCheckBox:SetPoint('LEFT', LFGListFrame.SearchPanel.SearchBox, 'RIGHT', 10, 0)
+        -- 先放底栏中间；过滤面板装上以后改接在“过滤0分队伍”的字后面（BrowseSeasonPanel的CreateScoreFilter）。
+        AutoJoinCheckBox:SetPoint('BOTTOM', MainPanel, 'BOTTOM', 0, 3)
         AutoJoinCheckBox:SetText(L['自动进组'])
         AutoJoinCheckBox:SetSize(24, 24)
         -- 只回显存档里的开关，不动玩家的客户端设置。
@@ -19,8 +20,9 @@ function BrowsePanel:InitAutoJoin()
         end)
         UI:Embed(AutoJoinCheckBox, 'Tooltip')
         AutoJoinCheckBox:SetTooltip(L["说明"], L["自动同意所有职责确认（含随机本、战场）和集合石邀请"])
-        AutoJoinCheckBox:SetTooltipAnchor("ANCHOR_BOTTOMRIGHT")
+        AutoJoinCheckBox:SetTooltipAnchor("ANCHOR_TOPLEFT")
     end
+    self.AutoJoinCheckBox = AutoJoinCheckBox
 
     -- 职责确认框只能HookScript，别SetScript：暴雪自己的OnShow（LFDRoleCheckPopup_OnShow）管提示音、闪任务栏和乱斗事件，
     -- 覆盖掉以后不管开没开自动进组这些都没了，切出游戏的人会错过确认、超时作废。

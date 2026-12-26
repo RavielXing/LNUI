@@ -1,12 +1,16 @@
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
+
 local RSBlizzardMapProvider = private.NewLib("RareScannerBlizzardMapProvider")
+
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
+
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -14,66 +18,71 @@ local RSMap = private.ImportLib("RareScannerMap")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
+
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 local RSRoute = private.ImportLib("RareScannerRoute")
+
 local activeVignettePins = setmetatable({}, { __mode = "k" })
 local gameTooltipInvisible
 local rsTooltipPin
 
 local function PlayPinAnimation(pin, entityID, mapID, x, y, forced)
 	local shouldPlay = forced or RSRecentlySeenTracker.ShouldPlayAnimation(entityID, mapID, x, y)
-
 	if (not shouldPlay) then
 		if (pin.RSPingAnim and pin.RSPingAnim:IsPlaying()) then
 			pin.RSPingAnim:Stop()
 		end
-
 		return
 	end
 
 	if (not pin.RSPingAnim) then
         local ag = pin:CreateAnimationGroup()
         ag:SetLooping("NONE")
+
         local a1 = ag:CreateAnimation("Alpha")
         a1:SetFromAlpha(0)
         a1:SetToAlpha(1)
         a1:SetDuration(0.1)
         a1:SetOrder(1)
+        
         local a2 = ag:CreateAnimation("Alpha")
         a2:SetFromAlpha(1)
         a2:SetToAlpha(0)
         a2:SetStartDelay(0.1)
         a2:SetDuration(0.5)
         a2:SetOrder(1)
+        
         local s1 = ag:CreateAnimation("Scale")
         s1:SetScaleFrom(0.75, 0.75)
         s1:SetScaleTo(1.75, 1.75)
         s1:SetDuration(0.25)
         s1:SetOrder(1)
+        
         local a3 = ag:CreateAnimation("Alpha")
         a3:SetFromAlpha(0)
         a3:SetToAlpha(1)
         a3:SetDuration(0.5)
         a3:SetOrder(1)
+        
         local a4 = ag:CreateAnimation("Alpha")
         a4:SetFromAlpha(1)
         a4:SetToAlpha(0)
         a4:SetStartDelay(0.5)
         a4:SetDuration(0.5)
         a4:SetOrder(1)
+        
         local s2 = ag:CreateAnimation("Scale")
         s2:SetScaleFrom(1, 1)
         s2:SetScaleTo(1.5, 1.5)
         s2:SetDuration(0.75)
         s2:SetOrder(1)
+        
         ag:SetScript("OnLoop", function(self)
             self.loops = (self.loops or 0) + 1
-
             if (self.loops >= 3) then
             	if (not self.forced and self.entityID) then
                 	RSRecentlySeenTracker.DeletePendingAnimation(self.entityID, self.mapID, self.x, self.y)
                 end
-
                 self:Stop()
                 self:SetLooping("NONE")
             end
@@ -81,9 +90,8 @@ local function PlayPinAnimation(pin, entityID, mapID, x, y, forced)
 
         pin.RSPingAnim = ag
     end
-
+    
     local ag = pin.RSPingAnim
-
     if (ag) then
         ag.entityID = entityID
         ag.mapID = mapID
@@ -98,7 +106,6 @@ end
 
 local function GetEntityID(pin)
 	local entityID
-
 	if (pin.GetObjectGUID) then
 		local guid = pin:GetObjectGUID()
 	    local _, _, _, _, _, vignetteObjectID = strsplit("-", guid)
@@ -108,15 +115,13 @@ local function GetEntityID(pin)
 	else
 		return
 	end
-
+	
     local finalEntityID = tonumber(RSGeneralDB.GetFinalEntityID(entityID))
-
     return finalEntityID;
 end
 
 local function IsPinFiltered(entityID)
     local filtered = false
-
     if (RSNpcDB.GetInternalNpcInfo(entityID)) then
         filtered = RSConfigDB.IsNpcFiltered(entityID)
     elseif (RSContainerDB.GetInternalContainerInfo(entityID)) then
@@ -124,20 +129,18 @@ local function IsPinFiltered(entityID)
     elseif (RSEventDB.GetInternalEventInfo(entityID)) then
         filtered = RSConfigDB.IsEventFiltered(entityID)
     end
-
+    
     if (not filtered and RSGeneralDB.GetWorldMapTextFilter()) then
     	local name = RSNpcDB.GetNpcName(entityID) or RSContainerDB.GetContainerName(entityID) or RSEventDB.GetEventName(entityID)
-
 		if (name and not RSUtils.Contains(name, RSGeneralDB.GetWorldMapTextFilter())) then
 			filtered = true
 		end
 	end
-
+    
     return filtered
 end
 
 local function HidePin(pin)
-
 	if (pin.RSPingAnim) then
         pin.RSPingAnim:Stop()
     end
@@ -147,15 +150,27 @@ local function HidePin(pin)
 	if (pin.RSMouseMotion == nil) then
 		pin.RSMouseMotion = pin:IsMouseMotionEnabled()
 	end
-
 	pin:EnableMouseMotion(false)
 end
 
 local function RestorePinMouseMotion(pin)
-
 	if (pin.RSMouseMotion ~= nil) then
 		pin:EnableMouseMotion(pin.RSMouseMotion)
 		pin.RSMouseMotion = nil
+	end
+end
+
+local function RaisePinStrata(pin)
+	if (not pin.RSFrameStrata) then
+		pin.RSFrameStrata = pin:GetFrameStrata()
+		pin:SetFrameStrata("HIGH")
+	end
+end
+
+local function RestorePinStrata(pin)
+	if (pin.RSFrameStrata) then
+		pin:SetFrameStrata(pin.RSFrameStrata)
+		pin.RSFrameStrata = nil
 	end
 end
 
@@ -165,7 +180,6 @@ local function ShowPin(pin)
 end
 
 local function RestoreGameTooltip()
-
 	if (gameTooltipInvisible) then
 		GameTooltip:SetAlpha(1)
 		gameTooltipInvisible = nil
@@ -173,7 +187,6 @@ local function RestoreGameTooltip()
 end
 
 local function UpdateGameTooltipAlpha()
-
 	if (rsTooltipPin and GameTooltip:GetOwner() == rsTooltipPin) then
 		GameTooltip:SetAlpha(0)
 		gameTooltipInvisible = true
@@ -183,13 +196,11 @@ local function UpdateGameTooltipAlpha()
 end
 
 local function OnPinMouseEnter(pin)
-
 	if (pin.tooltipShown) then
 		return
 	end
 
 	pin.tooltipShown = true
-
 	if (pin:GetAlpha() == 0) then
 		return
 	elseif (pin.POI and RSConfigDB.IsShowingTooltipsOnIngameIcons()) then
@@ -200,19 +211,15 @@ local function OnPinMouseEnter(pin)
 end
 
 local function OnPinMouseLeave(pin)
-
 	if (not pin.tooltipShown) then
 		return
 	end
 
 	pin.tooltipShown = nil
-
 	if (rsTooltipPin == pin) then
 		rsTooltipPin = nil
 	end
-
 	RestoreGameTooltip()
-
 	if (pin.tooltip and RSTooltip.HideTooltip(pin.tooltip)) then
 		pin.tooltip = nil
 	end
@@ -220,8 +227,8 @@ end
 
 local function OnPinMouseDown(pin, button)
     if not pin.POI or not RSConfigDB.IsShowingTooltipsOnIngameIcons() then return end
-    C_Timer.After(0, function()
 
+    C_Timer.After(0, function()
 	    if (button == "LeftButton" and IsShiftKeyDown() and IsAltKeyDown()) then
 	        if (pin.POI.isNpc) then
 	            if RSConfigDB.GetDefaultNpcFilter() == RSConstants.ENTITY_FILTER_ALERTS then
@@ -242,7 +249,7 @@ local function OnPinMouseDown(pin, button)
 	                RSConfigDB.SetEventFiltered(pin.POI.entityID)
 	            end
 	        end
-
+	        
 	        HidePin(pin)
 	        OnPinMouseLeave(pin)
 	        RSMinimap.RefreshEntityState(pin.POI.entityID)
@@ -250,8 +257,8 @@ local function OnPinMouseDown(pin, button)
 	    elseif (button == "LeftButton" and not IsShiftKeyDown() and IsAltKeyDown()) then
 			if (RSWorldMap:GetNumActivePinsByTemplate("RSGuideTemplate") > 0) then	
 				RSWorldMap:RemoveAllPinsByTemplate("RSGuideTemplate");
+									
 				local guideEntityID = RSGeneralDB.GetGuideActive()
-
 				if (guideEntityID) then
 					if (guideEntityID ~= pin.POI.entityID) then
 						RSGeneralDB.SetGuideActive(pin.POI.entityID)
@@ -264,25 +271,23 @@ local function OnPinMouseDown(pin, button)
 				RSGeneralDB.SetGuideActive(pin.POI.entityID)
 				RareScannerDataProviderMixin:ShowGuideLayer(pin.POI.entityID, pin.POI.mapID, pin)
 			end
-
+	        
 	        RSMinimap.RefreshAllData(true)
 	    end
 	end)
 end
 
 local function OnPinReleased(pin)
-
 	if (not activeVignettePins[pin]) then
 		return
 	end
 
 	pin:SetAlpha(1)
 	RestorePinMouseMotion(pin)
-
+	RestorePinStrata(pin)
 	if (rsTooltipPin == pin) then
 		rsTooltipPin = nil
 	end
-
     pin.POI = nil
 
     if (pin.RSPingAnim) then
@@ -293,22 +298,23 @@ local function OnPinReleased(pin)
         RSTooltip.HideTooltip(pin.tooltip)
         pin.tooltip = nil
     end
-
+    
     activeVignettePins[pin] = nil
 end
 
 local function AcquirePin(pin)
 	if not pin then return end
+
     local entityID = GetEntityID(pin)
     if not entityID then return end
+
 	local map = pin.GetMap and pin:GetMap()
 	local mapID = map and map:GetMapID() or (type(activeVignettePins[pin]) == "number" and activeVignettePins[pin])
+
 	local POI
 	local x, y
-
 	if (pin.GetObjectGUID) then
     	POI = RSMap.GetWorldMapPOI(pin:GetObjectGUID(), pin.vignetteInfo, mapID)
-
     	if (pin.GetPosition) then
     		x, y = pin:GetPosition()
     	end
@@ -320,7 +326,6 @@ local function AcquirePin(pin)
     		type = "",
     	}
     	POI = RSMap.GetWorldMapPOI(objectGUID, fakePoiInfo, mapID)
-
     	if (pin.poiInfo.position) then
     		x, y = pin.poiInfo.position:GetXY()
     	elseif (pin.GetPosition) then
@@ -339,10 +344,14 @@ local function AcquirePin(pin)
         HidePin(pin)
     elseif (not POI and pin.RSMouseMotion ~= nil) then
         ShowPin(pin)
+        RestorePinStrata(pin)
     elseif (POI) then
         pin.POI = POI
         activeVignettePins[pin] = mapID or true
+
         ShowPin(pin)
+        RaisePinStrata(pin)
+
         local forceAnimation = pin.POI.name and RSGeneralDB.GetWorldMapTextFilter() and RSUtils.Contains(pin.POI.name, RSGeneralDB.GetWorldMapTextFilter())
         PlayPinAnimation(pin, entityID, mapID, x, y, forceAnimation)
 
@@ -354,6 +363,7 @@ local function AcquirePin(pin)
             pin:HookScript("OnEnter", OnPinMouseEnter)
             pin:HookScript("OnLeave", OnPinMouseLeave)
             pin:HookScript("OnMouseDown", OnPinMouseDown)
+
             pin.RSHooksInstalled = true
         end
     end
@@ -374,6 +384,7 @@ function RSBlizzardMapProvider:AddHooks()
 	hooksecurefunc(GameTooltip, "SetOwner", UpdateGameTooltipAlpha)
 	hooksecurefunc(GameTooltip, "Show", UpdateGameTooltipAlpha)
 	GameTooltip:HookScript("OnHide", RestoreGameTooltip)
+
 	hooksecurefunc(WorldMapFrame, "Show", function()
         RSBlizzardMapProvider:RefreshAllData()
     end)
@@ -381,15 +392,15 @@ end
 
 function RSBlizzardMapProvider:RefreshAllData()
 	if (not WorldMapFrame or not WorldMapFrame:IsShown()) then return end
+	
 	C_Timer.After(0, function()
-
 		for pin in pairs(activeVignettePins) do
 	        if (type(pin) ~= "table" or (not pin.poiInfo and not pin.GetObjectGUID)) then
 	            activeVignettePins[pin] = nil
 	        else
 		        local entityID = GetEntityID(pin)
-
 		        if (not entityID) then
+		            RestorePinStrata(pin)
 		            activeVignettePins[pin] = nil
 		        else
 		        	AcquirePin(pin)

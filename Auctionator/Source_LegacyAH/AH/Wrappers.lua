@@ -34,7 +34,6 @@ end
 
 function Auctionator.AH.DumpAuctions(view)
   local auctions = {}
-
   for index = 1, GetNumAuctionItems(view) do
     local auctionInfo = { GetAuctionItemInfo(view, index) }
     local itemLink = GetAuctionItemLink(view, index)
@@ -47,14 +46,13 @@ function Auctionator.AH.DumpAuctions(view)
     }
     table.insert(auctions, entry)
   end
-
   return auctions
 end
 
 function Auctionator.AH.CancelAuction(auction)
-
   for index = 1, GetNumAuctionItems("owner") do
     local info = { GetAuctionItemInfo("owner", index) }
+
     local stackPrice = info[Auctionator.Constants.AuctionItemInfo.Buyout]
     local stackSize = info[Auctionator.Constants.AuctionItemInfo.Quantity]
     local bidAmount = info[Auctionator.Constants.AuctionItemInfo.BidAmount]

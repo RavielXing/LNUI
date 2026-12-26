@@ -1,33 +1,24 @@
 local _, tpm = ...
 local SecureButton = {}
 tpm.SecureButton = SecureButton
+
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
+
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+
 local secureButtons = {}
 local secureButtonsPool = {}
 
 function SecureButton:SetTextureByItemId(frame, itemId)
 	frame.icon:SetTexture(DEFAULT_ICON)
-	local id = tonumber(itemId)
-	local cachedIcon = C_Item.GetItemIconByID(id)
-
-	if cachedIcon and cachedIcon ~= "" then
-		frame.pendingIconItem = nil
-		frame.icon:SetTexture(cachedIcon)
-
-		return
-	end
-
-	local item = Item:CreateFromItemID(id)
+	local item = Item:CreateFromItemID(tonumber(itemId))
 	frame.pendingIconItem = item
 	item:ContinueOnItemLoad(function()
-
 		if frame.pendingIconItem ~= item then
 			return
 		end
-
 		frame.pendingIconItem = nil
 		local icon = item:GetItemIcon()
 		frame.icon:SetTexture(icon)
@@ -35,32 +26,25 @@ function SecureButton:SetTextureByItemId(frame, itemId)
 end
 
 local function createCooldownFrame(frame)
-
 	if frame.cooldownFrame then
 		return frame.cooldownFrame
 	end
-
 	local cooldownFrame = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
 	cooldownFrame:SetAllPoints()
 
 	function cooldownFrame:CheckCooldown(id, type)
-
 		if type ~= "housing" and not id then
 			return
 		end
-
 		local start, duration, enabled
-
 		if type == "toy" or type == "item" then
 			if not C_Item.IsItemDataCachedByID(id) then
 				Item:CreateFromItemID(tonumber(id)):ContinueOnItemLoad(function()
-
 					if self:GetParent().id == id then
 						self:CheckCooldown(id, type)
 					end
 				end)
 			end
-
 			start, duration, enabled = C_Item.GetItemCooldown(id)
 		elseif type == "housing" then
 			local cdInfo = C_Housing.GetVisitCooldownInfo()
@@ -73,7 +57,6 @@ local function createCooldownFrame(frame)
 			duration = cooldown.duration
 			enabled = true
 		end
-
 		if enabled and not tpm:IsSecret(duration) and duration > 0 then
 			self:SetCooldown(start, duration)
 		else
@@ -89,14 +72,12 @@ local function IsItemEquipped(id)
 end
 
 function SecureButton:UpdateEquippedHighlights()
-
 	for _, button in ipairs(secureButtons) do
 		button:UpdateEquipped()
 	end
 end
 
 function SecureButton:UpdateCooldowns()
-
 	for _, button in ipairs(secureButtons) do
 		if button:IsVisible() then
 			button:CheckCooldown()
@@ -109,7 +90,6 @@ buttonEvents:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 buttonEvents:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 buttonEvents:RegisterEvent("BAG_UPDATE_COOLDOWN")
 buttonEvents:SetScript("OnEvent", function(_, event)
-
 	if event == "PLAYER_EQUIPMENT_CHANGED" then
 		SecureButton:UpdateEquippedHighlights()
 	else
@@ -132,6 +112,7 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 			self.id = nil
 			self.hearthstone = nil
 			self.pendingIconItem = nil
+
 			self.equippedBorder:Hide()
 			self:SetParent(nil)
 			self:ClearAllPoints()
@@ -146,6 +127,7 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		button.icon = button:CreateTexture(nil, "BACKGROUND")
 		button.icon:SetAllPoints()
 		button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+
 		button.cooldownFrame = createCooldownFrame(button)
 
 		function button:CheckCooldown()
@@ -155,6 +137,7 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		button.text = button:CreateFontString(nil, "OVERLAY")
 		button.text:SetPoint("BOTTOM", button, "BOTTOM", 0, 5)
 		button.text:SetTextColor(1, 1, 1, 1)
+
 		button.equippedBorder = button:CreateTexture(nil, "OVERLAY")
 		button.equippedBorder:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
 		button.equippedBorder:SetBlendMode("ADD")
@@ -169,6 +152,7 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		button:EnableMouse(true)
 		button:RegisterForClicks("AnyDown", "AnyUp")
 		button:SetAttribute("useOnKeyDown", true)
+
 		button:SetScript("OnLeave", function(self)
 			GameTooltip:Hide()
 		end)
@@ -178,7 +162,6 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 		end)
 
 		button:SetScript("PostClick", function(self)
-
 			if not self.equipsOnClick then
 				tpm:CloseMainMenu()
 			end
@@ -198,8 +181,8 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 	button.buttonType = buttonType
 	button.id = id
 	button.hearthstone = hearthstone
-	button.text:Hide()
 
+	button.text:Hide()
 	if db["Button:Text:Show"] == true and text then
 		button.text:SetFont(STANDARD_TEXT_FONT, db["Button:Text:Size"], "OUTLINE")
 		button.text:SetText(text)
@@ -218,8 +201,8 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 	local zoomFactor = tpm.TEXTURE_SCALE
 	local offset = zoomFactor / 2
 	button.icon:SetTexCoord(offset, 1-offset, offset, 1-offset)
-	button:SetAttribute("type", buttonType)
 
+	button:SetAttribute("type", buttonType)
 	if buttonType == "item" then
 		button:SetAttribute(buttonType, "item:" .. id)
 	else
@@ -238,12 +221,10 @@ function SecureButton:Create(frame, buttonType, text, id, hearthstone)
 	end
 
 	button:Show()
-
 	return button
 end
 
 function SecureButton:RecycleAll()
-
 	for _, secureButton in ipairs(secureButtons) do
 		secureButton:Recycle()
 	end

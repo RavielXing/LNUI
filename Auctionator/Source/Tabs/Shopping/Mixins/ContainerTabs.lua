@@ -8,6 +8,7 @@ end
 function AuctionatorShoppingTabContainerTabsMixin:SetView(viewIndex)
   PanelTemplates_SetTab(self, viewIndex)
   Auctionator.Config.Set(Auctionator.Config.Options.SHOPPING_LAST_CONTAINER_VIEW, viewIndex)
+
   self:GetParent().NewListButton:Hide()
   self:GetParent().ImportButton:Hide()
   self:GetParent().ExportButton:Hide()
@@ -15,6 +16,7 @@ function AuctionatorShoppingTabContainerTabsMixin:SetView(viewIndex)
   if viewIndex == Auctionator.Constants.ShoppingListViews.Recents then
     self:GetParent().ListsContainer:Hide()
     self:GetParent().RecentsContainer:Show()
+
   elseif viewIndex == Auctionator.Constants.ShoppingListViews.Lists then
     self:GetParent().RecentsContainer:Hide()
     self:GetParent().ListsContainer:Show()

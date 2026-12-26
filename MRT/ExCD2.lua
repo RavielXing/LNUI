@@ -3763,7 +3763,6 @@ local function UpdateRoster()
 
 						local getSpellColumn = module.frame.colFrame[spellColumn]
 						local prior = nil
-
 						if not getSpellColumn or getSpellColumn.methodsSortingRules == 1 then
 							prior = (VMRT.ExCD2.Priority[SpellID] or 50) * 1000000000000 + (SpellID or 0) * 1000000 + (ExRT.F.table_find(priorNamesToNumber,name) or 0) * 10000 + priorCounter
 						elseif getSpellColumn.methodsSortingRules == 2 then
@@ -6940,7 +6939,6 @@ function module.options:Load()
 							break
 						end
 					end
-
 				end
 				if count == 0 then
 					tremove(newList,#newList)
@@ -8109,7 +8107,7 @@ function module.options:Load()
 			module.frame.colFrame[module.options.optColTabs.selected]:ClearAllPoints()
 			module.frame.colFrame[module.options.optColTabs.selected]:SetPoint("CENTER",UIParent,"CENTER",0,0)
 		end
-	end) 
+	end)
 
 	self.optColSet.sliderHeight = ELib:Slider(self.optColSet.superTabFrame.tab[2],L.cd2OtherSetIconSize):Size(400):Point("TOP",0,-50):Range(6,128):SetObey(true):OnChange(function(self,event) 
 		event = event - event%1
@@ -10676,7 +10674,7 @@ function module.options:Load()
 			preferredIndex = 3,
 		}
 		StaticPopup_Show("EXRT_EXCD_DEFAULT")
-	end) 
+	end)
 
 	self.butHistoryClear = ELib:Button(self.tab.tabs[3],L.cd2HistoryClear):Size(180,20):Point("TOPRIGHT",-3,-6):OnClick(function()
 		table_wipe2(module.db.historyUsage)
@@ -15358,7 +15356,7 @@ if ExRT.isMoP then
 	ExRT.F.table_add2(module.db.spell_reduceCdByAuraFade,{
 		[31850]={{31850,159548},-120},
 	})
-	
+
 elseif ExRT.isCata then
 	module.db.AllSpells = {
 		{29166,	"DRUID",	1,	{29166,	180,	10}},

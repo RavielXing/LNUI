@@ -3,6 +3,7 @@ do
   possibleChargePatterns = {
     "^" .. ITEM_SPELL_CHARGES_NONE .. "$",
   }
+
   local escapeSequence = ITEM_SPELL_CHARGES:match("|4([^;]*);")
 
   if escapeSequence then
@@ -16,14 +17,11 @@ end
 
 local function GetChargesText(itemLink)
   local itemID = C_Item.GetItemInfoInstant(itemLink)
-
   return Auctionator.Utilities.ScanTooltip(
     function(tip)
       tip:SetItemByID(itemID)
     end,
-
     function(str)
-
       for _, pat in ipairs(possibleChargePatterns) do
         if str:match(pat) then
           return true
@@ -36,13 +34,11 @@ end
 function Auctionator.Utilities.IsAtMaxCharges(bagLocation)
   local itemLink = C_Item.GetItemLink(bagLocation)
   local chargesText = GetChargesText(itemLink)
-
   if chargesText ~= nil then
     return Auctionator.Utilities.ScanTooltip(
       function(tip) tip:SetBagItem(bagLocation:GetBagAndSlot()) end,
       function(str) return chargesText == str end
     ) ~= nil
   end
-
   return true
 end

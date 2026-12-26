@@ -9,13 +9,10 @@ local TRACKING_TYPE_DECOR = addon.CONSTANTS.TRACKING_TYPE_DECOR
 local MAX_RETRIES = 5
 local RETRY_DELAYS = { 0.5, 1, 2, 4, 8 }
 local CATALOG_BUILD_BATCH_SIZE = 250
-
 local MAX_SKIPPED_LOOKUP_ERRORS = 25
-
 local lookupErrorReported = false
 
 addon.catalogSearcher = nil
-
 local activeSearcher = nil
 addon.loadRetryCount = 0
 addon.loadAttemptReasons = {}
@@ -33,12 +30,10 @@ local function IsCurrentSearcher(self, searcher, generation)
 end
 
 local function IsValidFileID(id)
-
     return type(id) == "number" and id > 0
 end
 
 local function IsValidTexturePath(path)
-
     return type(path) == "string" and path ~= ""
 end
 
@@ -48,12 +43,10 @@ local function IsUsableDecorTexture(icon)
 end
 
 local function IsValidAtlas(atlas)
-
     return type(atlas) == "string" and atlas ~= ""
 end
 
 local function IsSecretValue(value)
-
     return value ~= nil and type(issecretvalue) == "function" and issecretvalue(value)
 end
 
@@ -73,6 +66,12 @@ local function GetCatalogRowSkipReason(entryType, recordID)
     return "entryType:" .. type(entryType)
 end
 
+local function ReportLookupError(message)
+    if lookupErrorReported then return end
+    lookupErrorReported = true
+    CallErrorHandler("Catalog lookup failed: " .. message)
+end
+
 local function GetCatalogEntryInfoByRecordID(entryType, recordID)
     if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByRecordID then
         return nil
@@ -83,13 +82,9 @@ local function GetCatalogEntryInfoByRecordID(entryType, recordID)
     local ok, result = pcall(C_HousingCatalog.GetCatalogEntryInfoByRecordID, entryType, recordID)
     if ok then return result end
     local message = string.format("%s (entryType %d, recordID %d)", tostring(result), entryType, recordID)
-    if not lookupErrorReported then
-        lookupErrorReported = true
-        CallErrorHandler("Catalog lookup failed: " .. message)
-    end
+    ReportLookupError(message)
     return nil, message
 end
-
 addon.GetCatalogEntryInfoByRecordID = GetCatalogEntryInfoByRecordID
 
 local function GetCatalogEntryInfoByItem(itemID)
@@ -99,7 +94,23 @@ local function GetCatalogEntryInfoByItem(itemID)
     if not itemID or IsSecretValue(itemID) then
         return nil
     end
-    return C_HousingCatalog.GetCatalogEntryInfoByItem(itemID)
+    local ok, result = pcall(C_HousingCatalog.GetCatalogEntryInfoByItem, itemID)
+    if ok then return result end
+    local message = string.format("%s (itemID %s)", tostring(result), tostring(itemID))
+    ReportLookupError(message)
+    return nil, message
+end
+
+local function GetDropItemID(recordID)
+    return addon.DropDecorItemIDs and addon.DropDecorItemIDs[recordID]
+end
+
+local function GetHiddenDecorInfoByItem(recordID)
+    local info, lookupError = GetCatalogEntryInfoByItem(GetDropItemID(recordID))
+    if info and info.recordID and info.recordID ~= recordID then
+        info = nil
+    end
+    return info, lookupError
 end
 
 local function CalculateTotalOwned(info)
@@ -120,6 +131,10 @@ local function RefreshRecordOwnership(record, info)
     record.remainingRedeemable = info.remainingRedeemable or 0
     record.totalOwned = CalculateTotalOwned(info)
     record.isCollected = IsInfoCollected(info)
+    if addon.CONSTANTS.IS_PATCH_12_2 then
+        record.firstCollectedAt = nil
+        if record.isCollected then record.firstCollectedAt = info.earliestAcquiredDateTime end
+    end
 end
 
 local function InvalidateFallbackRecordCaches(self)
@@ -156,7 +171,6 @@ local function ResetFallbackRecords(self)
 end
 
 local staleOwnershipRecords = {}
-
 local pendingOwnershipRecoveries = {}
 
 local function WipeStaleOwnership()
@@ -199,7 +213,6 @@ local function CountStaleOwnershipRecords()
 end
 
 local function GetEntryIcon(info)
-
     local iconTex = info.iconTexture
     if iconTex and IsUsableDecorTexture(iconTex) then
         return iconTex, "texture"
@@ -231,7 +244,7 @@ local function GetEntryIcon(info)
         return ALL_CATEGORY_ATLAS, "atlas", true
     end
 
-    return FALLBACK_ICON, "texture", true  
+    return FALLBACK_ICON, "texture", true
 end
 
 local function BuildRecordFields(recordID, entryType, info, options)
@@ -371,7 +384,6 @@ function addon:HasIncompleteCatalog()
 end
 
 function addon:ScheduleRetry(reasonKey)
-
     if self.retryTimer or self.dataLoadFailed then
         self:Debug(string.format("Attempt already accounted for, ignoring duplicate: %s", reasonKey or "unknown"))
         return
@@ -392,7 +404,6 @@ function addon:ScheduleRetry(reasonKey)
             if reasonText then
                 self:Print(reasonText)
             end
-
             if reasonKey ~= "LOAD_REASON_SERVICE_DISABLED" then
                 self:Print(string.format(self.L["LOAD_DIAGNOSTICS"], self:GetLoadDiagnosticsText()))
             end
@@ -459,7 +470,6 @@ function addon:LoadData()
     local searcherGeneration = self.searcherGeneration
 
     if searcher then
-
         self.loadingInProgress = true
         if searcher.IsSearchInProgress and searcher:IsSearchInProgress() then
             self:Debug("Catalog search still running, waiting for it")
@@ -496,11 +506,11 @@ function addon:LoadData()
         searcher:SetBaseVariantOnly(true)
         searcher:SetCollected(true)
         searcher:SetUncollected(true)
-
         searcher:SetCustomizableOnly(false)
         searcher:SetAllowedIndoors(true)
         searcher:SetAllowedOutdoors(true)
         searcher:SetFirstAcquisitionBonusOnly(false)
+        if addon:SupportsBuyableFilter(searcher) then searcher:SetBuyFromUIOnly(false) end
 
         searcher:SetEditorModeContext(nil)
 
@@ -525,7 +535,6 @@ function addon:LoadData()
         self.searchTimeoutTimer = nil
         if self.loadingInProgress and not self.dataLoaded then
             self:Debug("Search callback timeout")
-
             local ok, results = xpcall(searcher.GetCatalogSearchResults, CallErrorHandler, searcher)
             if ok and results and #results > 0 then
                 self:Debug("Timeout fallback: found " .. #results .. " results")
@@ -577,14 +586,12 @@ function addon:ProcessSearchResults(searcher, generation)
     local recordCount = 0
     local index = 1
     local total = #entryVariantIDs
-
     local lookupErrors = 0
     local failedLookups = {}
     local skippedRows = 0
     local skippedByReason = {}
 
     local function RecordBuildStats(aborted)
-
         local missingDecorRecords = 0
         for recordID, entryType in pairs(failedLookups) do
             if entryType == DECOR_ENTRY_TYPE and not records[recordID] then
@@ -607,9 +614,7 @@ function addon:ProcessSearchResults(searcher, generation)
         self.initialBuildInProgress = false
         self.decorRecords = records
         self.cachedAllRecordIDs = nil
-
         WipeStaleOwnership()
-
         RecordBuildStats()
 
         self.dataLoaded = true
@@ -659,7 +664,6 @@ function addon:ProcessSearchResults(searcher, generation)
                 local reason = GetCatalogRowSkipReason(entryType, recordID)
                 skippedByReason[reason] = (skippedByReason[reason] or 0) + 1
             elseif not records[recordID] then
-
                 local info, lookupError = GetCatalogEntryInfoByRecordID(entryType, recordID)
                 if lookupError and not failedLookups[recordID] then
                     failedLookups[recordID] = entryType
@@ -692,7 +696,6 @@ function addon:ProcessSearchResults(searcher, generation)
         if self.dataLoaded or (generation and not IsCurrentSearcher(self, searcher, generation)) then
             return
         end
-
         self.loadingInProgress = false
         self.initialBuildInProgress = false
         self:ScheduleRetry("LOAD_REASON_BUILD_ERROR")
@@ -704,7 +707,6 @@ end
 function addon:OnSearchResultsUpdated(entryVariantIDs)
     local recordIDs = {}
     local seen = {}
-
     for _, entryVariantID in ipairs(entryVariantIDs or {}) do
         local recordID = entryVariantID.recordID
         local record = self.decorRecords[recordID]
@@ -813,23 +815,17 @@ function addon:ResolveRecord(recordID)
         return nil
     end
 
-    local fallbackItemID
-    local info
+    local info, itemLookupError
     if not raisedFallbackLookups[recordID] then
         local lookupError
         info, lookupError = GetCatalogEntryInfoByRecordID(entryType, recordID)
         if lookupError then raisedFallbackLookups[recordID] = true end
     end
     if not info then
-        fallbackItemID = self.DropDecorItemIDs and self.DropDecorItemIDs[recordID]
-        info = GetCatalogEntryInfoByItem(fallbackItemID)
-        if info and info.recordID and info.recordID ~= recordID then
-            info = nil
-        end
+        info, itemLookupError = GetHiddenDecorInfoByItem(recordID)
     end
     if not info then
-
-        if not raisedFallbackLookups[recordID] then
+        if not raisedFallbackLookups[recordID] and not itemLookupError then
             CacheFallbackMiss(self, recordID)
         end
         return nil
@@ -840,7 +836,7 @@ function addon:ResolveRecord(recordID)
         info.entryType or entryType,
         info,
         { resolveTracking = true })
-    if not record.itemID then record.itemID = fallbackItemID end
+    record.itemID = record.itemID or GetDropItemID(recordID)
 
     if not record.sourceText or record.sourceText == "" then
         local dropSource = self:GetDropSourceText(recordID)
@@ -914,7 +910,6 @@ function addon:GetAllRecordIDs()
         ids[#ids + 1] = recordID
         seen[recordID] = true
     end
-
     for recordID, record in pairs(self.fallbackRecords) do
         if record ~= false and not seen[recordID] then
             ids[#ids + 1] = recordID
@@ -1081,6 +1076,13 @@ function addon:CancelPendingSearch()
     end
 end
 
+function addon:IsSearchPending()
+    local searcher = self.catalogSearcher
+    return pendingSearchTimer ~= nil
+        or (searcher and searcher:IsSearchInProgress())
+        or false
+end
+
 function addon:RunSearchNow(reason)
     self:CancelPendingSearch()
     if self.catalogSearcher then
@@ -1131,18 +1133,17 @@ addon:RegisterWoWEvent("HOUSING_STORAGE_ENTRY_UPDATED", function(entryVariantID)
     local isFallback = false
 
     if not record then
-
         record = addon.fallbackRecords[recordID]
         if not record then return end
         isFallback = true
     end
 
     local info, lookupError = GetCatalogEntryInfoByRecordID(entryType, recordID)
-
     local wasStale = not isFallback and staleOwnershipRecords[recordID] == true
-
     if not isFallback then
         NoteOwnershipLookup(recordID, record, info, lookupError)
+    elseif not info and not lookupError then
+        info = GetHiddenDecorInfoByItem(recordID)
     end
     if not info then
         if lookupError then
@@ -1159,7 +1160,6 @@ addon:RegisterWoWEvent("HOUSING_STORAGE_ENTRY_UPDATED", function(entryVariantID)
     local collectionStateChanged = (record.isCollected ~= wasCollected)
 
     if not isFallback then
-
         if addon.indexesBuilt and addon.indexes and addon.indexes.collected and collectionStateChanged then
             if record.isCollected then
                 addon.indexes.collected[recordID] = true
@@ -1182,16 +1182,32 @@ end)
 local storageUpdateTimer = nil
 local storageUpdateGeneration = 0
 
+local function RefreshHiddenRecord(recordID)
+    local known = addon.fallbackRecords[recordID]
+    addon.fallbackRecords[recordID] = nil
+    local record = addon:ResolveRecord(recordID)
+    if not record or raisedFallbackLookups[recordID] then
+        addon.fallbackRecords[recordID] = known
+    else
+        record.itemID = record.itemID or known.itemID
+    end
+end
+
 local function ProcessStorageUpdate(generation)
     storageUpdateTimer = nil
     if not addon.dataLoaded or generation ~= storageUpdateGeneration then return end
     addon:CountDebug("ownership", "bulk")
 
-    ResetFallbackRecords(addon)
+    ClearFallbackMisses(addon)
     addon.craftingIndexBuilt = false
 
     local records = addon.decorRecords
     local recordID = nil
+    local hiddenIDs = {}
+    for hiddenID in pairs(addon.fallbackRecords) do
+        hiddenIDs[#hiddenIDs + 1] = hiddenID
+    end
+    local hiddenIndex = 0
 
     local function FinishStorageUpdate()
         if generation ~= storageUpdateGeneration or records ~= addon.decorRecords then return end
@@ -1226,16 +1242,23 @@ local function ProcessStorageUpdate(generation)
         local processed = 0
         while processed < CATALOG_BUILD_BATCH_SIZE do
             local record
-            recordID, record = next(records, recordID)
-            if recordID == nil then
-                FinishStorageUpdate()
-                return
+            if hiddenIndex == 0 then
+                recordID, record = next(records, recordID)
             end
-
-            local info, lookupError = GetCatalogEntryInfoByRecordID(record.entryType, record.recordID)
-            NoteOwnershipLookup(recordID, record, info, lookupError, true)
-            if info then
-                RefreshRecordOwnership(record, info)
+            if recordID ~= nil then
+                local info, lookupError = GetCatalogEntryInfoByRecordID(record.entryType, record.recordID)
+                NoteOwnershipLookup(recordID, record, info, lookupError, true)
+                if info then
+                    RefreshRecordOwnership(record, info)
+                end
+            else
+                hiddenIndex = hiddenIndex + 1
+                local hiddenID = hiddenIDs[hiddenIndex]
+                if not hiddenID then
+                    FinishStorageUpdate()
+                    return
+                end
+                RefreshHiddenRecord(hiddenID)
             end
             processed = processed + 1
         end
@@ -1293,7 +1316,6 @@ function addon:ResetLoadState()
         self:CancelPendingSearch()
     end
     self.loadingInProgress = false
-
     self.initialBuildInProgress = false
     ResetFallbackRecords(self)
     self:Debug("Load state reset for retry")
@@ -1319,4 +1341,4 @@ addon:RegisterInternalEvent("SUBCATEGORY_CACHE_INVALIDATED", function(subcategor
         addon.subcategoryCache[subcategoryID] = nil
         addon:Debug("Subcategory cache invalidated: " .. tostring(subcategoryID))
     end
-end)
+end)

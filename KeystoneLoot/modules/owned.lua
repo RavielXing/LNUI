@@ -1,11 +1,13 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.Owned = {};
+
 local Owned = KeystoneLoot.Owned;
 local DB = KeystoneLoot.DB;
 local L = KeystoneLoot.L;
+
 local ORDER_BY_ID = {};
 local ORDER_BY_KEY = {};
-
 for order, entry in ipairs(KeystoneLoot.TrackStrings) do
     ORDER_BY_ID[entry.trackId] = order;
     ORDER_BY_KEY[entry.key] = order;
@@ -36,10 +38,12 @@ end
 
 function Owned:GetLocations(itemId)
     local equipped = GetEquippedCount(itemId);
+
     local carried = C_Item.GetItemCount(itemId);
     local withBank = C_Item.GetItemCount(itemId, true);
     local bags = carried - equipped;
     local bank = withBank - carried;
+
     local locations = {};
 
     if (equipped > 0) then
@@ -59,32 +63,27 @@ end
 
 local function IsKnownItem(itemId)
     local info = KeystoneLoot.API:GetItemInfo(itemId);
-
     return info ~= nil and not info.isCustom;
 end
 
 local function AddTrack(target, itemId, trackId)
     local order = ORDER_BY_ID[trackId];
-
     if (not order) then
         return;
     end
 
     local current = target[itemId];
-
     if (not current or ORDER_BY_ID[current] < order) then
         target[itemId] = trackId;
     end
 end
 
 local function AddLocation(target, location)
-
     if (not C_Item.DoesItemExist(location)) then
         return;
     end
 
     local itemId = C_Item.GetItemID(location);
-
     if (not itemId or not IsKnownItem(itemId)) then
         return;
     end
@@ -92,7 +91,6 @@ local function AddLocation(target, location)
     if (not C_Item.IsItemDataCached(location)) then
         pendingItemIds[itemId] = true;
         C_Item.RequestLoadItemData(location);
-
         return;
     end
 
@@ -105,7 +103,6 @@ local function AddTrackedLocation(location)
 end
 
 local function AddContainer(target, bag)
-
     for slot = 1, C_Container.GetContainerNumSlots(bag) do
         AddLocation(target, ItemLocation:CreateFromBagAndSlot(bag, slot));
     end
@@ -123,9 +120,10 @@ end
 
 function Owned:RefreshTracks()
     wipe(trackIds);
-    ItemUtil.IteratePlayerInventoryAndEquipment(AddTrackedLocation);
-    local bankTracks = DB:Get("bankTracks");
 
+    ItemUtil.IteratePlayerInventoryAndEquipment(AddTrackedLocation);
+
+    local bankTracks = DB:Get("bankTracks");
     if (not bankTracks) then
         return;
     end
@@ -136,7 +134,6 @@ function Owned:RefreshTracks()
 end
 
 function Owned:OnItemDataLoaded(itemId, success)
-
     if (not pendingItemIds[itemId]) then
         return false;
     end

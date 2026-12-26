@@ -40,17 +40,21 @@ local SHOPPING_LIST_TABLE_LAYOUT = {
     width = 70
   }
 }
+
 AuctionatorShoppingTabDataProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin, AuctionatorItemStringLoadingMixin)
 
 function AuctionatorShoppingTabDataProviderMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorShoppingTabDataProviderMixin:OnLoad()")
+
   self:SetUpEvents()
+
   AuctionatorDataProviderMixin.OnLoad(self)
   AuctionatorItemStringLoadingMixin.OnLoad(self)
 end
 
 function AuctionatorShoppingTabDataProviderMixin:SetUpEvents()
   Auctionator.EventBus:RegisterSource(self, "Shopping List Data Provider")
+
   Auctionator.EventBus:Register( self, {
     Auctionator.Shopping.Tab.Events.SearchStart,
     Auctionator.Shopping.Tab.Events.SearchEnd,
@@ -59,7 +63,6 @@ function AuctionatorShoppingTabDataProviderMixin:SetUpEvents()
 end
 
 function AuctionatorShoppingTabDataProviderMixin:ReceiveEvent(eventName, eventData, ...)
-
   if eventName == Auctionator.Shopping.Tab.Events.SearchStart then
     self:Reset()
     self.onSearchStarted()
@@ -71,7 +74,6 @@ function AuctionatorShoppingTabDataProviderMixin:ReceiveEvent(eventName, eventDa
 end
 
 function AuctionatorShoppingTabDataProviderMixin:AddDetails(entries)
-
   for _, entry in ipairs(entries) do
     if entry.containsOwnerItem then
       entry.isOwned = AUCTIONATOR_L_UNDERCUT_YES
@@ -108,6 +110,7 @@ local COMPARATORS = {
 
 function AuctionatorShoppingTabDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
+
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)

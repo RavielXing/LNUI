@@ -7,7 +7,6 @@ local CATEGORY_PANEL_WIDTH = CONSTS.HIERARCHY_PANEL_WIDTH
 local HIERARCHY_PADDING = CONSTS.HIERARCHY_PADDING
 local ROW_HEIGHT = CONSTS.HIERARCHY_ROW_HEIGHT
 local WISHLIST_STAR_SIZE = CONSTS.WISHLIST_STAR_SIZE_HIERARCHY
-local CATEGORY_BUTTON_HEIGHT = CONSTS.HIERARCHY_HEADER_HEIGHT
 
 local AchievementCategoryOnClick, AchievementCategoryOnEnter, AchievementCategoryOnLeave
 local AchievementRowOnMouseDown, AchievementRowOnEnter, AchievementRowOnLeave
@@ -132,7 +131,6 @@ local function SetupAchievementRow(self, frame, elementData)
 end
 addon.AchievementsTab = {}
 local AchievementsTab = addon.AchievementsTab
-local VALID_FILTERS = { all = true, incomplete = true, complete = true }
 
 Mixin(AchievementsTab, addon.TabBaseMixin)
 AchievementsTab.tabName = "AchievementsTab"
@@ -244,6 +242,7 @@ end
 local function GetAchievementsDB()
     return addon.db and addon.db.browser and addon.db.browser.achievements
 end
+AchievementsTab.GetDB = GetAchievementsDB
 
 AchievementsTab.frame = nil
 AchievementsTab.toolbar = nil
@@ -261,7 +260,6 @@ AchievementsTab.noResultsState = nil
 AchievementsTab.selectedCategory = nil
 AchievementsTab.selectedAchievementID = nil
 AchievementsTab.selectedRecordID = nil
-
 AchievementsTab.toolbarLayout = nil
 AchievementsTab.filterContainer = nil
 
@@ -312,16 +310,6 @@ function AchievementsTab:Show()
     self:SetCompletionFilter(saved and saved.completionFilter or "all", skipRefresh)
 end
 
-function AchievementsTab:Hide()
-    if self.frame then
-        self.frame:Hide()
-    end
-end
-
-function AchievementsTab:IsShown()
-    return self.frame and self.frame:IsShown()
-end
-
 function AchievementsTab:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
         searchPlaceholderKey = "ACHIEVEMENTS_SEARCH_PLACEHOLDER",
@@ -341,18 +329,6 @@ function AchievementsTab:RefreshDisplay()
     end
 end
 
-function AchievementsTab:SetCompletionFilter(filterKey, skipRefresh)
-    if not VALID_FILTERS[filterKey] then filterKey = "all" end
-    for key, btn in pairs(self.filterButtons) do
-        btn:SetActive(key == filterKey)
-    end
-    local db = GetAchievementsDB()
-    if db then db.completionFilter = filterKey end
-    if not skipRefresh then
-        self:RefreshDisplay()
-    end
-end
-
 function AchievementsTab:NavigateFromProgress(categoryId, filter)
     if self.searchBox then
         self.searchBox:SetText("")
@@ -366,29 +342,7 @@ function AchievementsTab:NavigateFromProgress(categoryId, filter)
     end
 end
 
-function AchievementsTab:GetCompletionFilter()
-    local db = GetAchievementsDB()
-    return db and db.completionFilter or "all"
-end
-
-function AchievementsTab:OnSearchTextChanged(text)
-    self:RefreshDisplay()
-end
-
-function AchievementsTab:CreateCategoryPanel(parent)
-    self:CreateHierarchyPanel(parent, {
-        panelKey        = "categoryPanel",
-        scrollBoxKey    = "categoryScrollBox",
-        dataProviderKey = "categoryDataProvider",
-        elementExtent   = CATEGORY_BUTTON_HEIGHT,
-        setupFn         = function(frame, elementData)
-            self:SetupCategoryButton(frame, elementData)
-        end,
-    })
-end
-
 function AchievementsTab:SetupCategoryButton(frame, elementData)
-
     if not frame.bg then
         local bg = frame:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
@@ -618,7 +572,6 @@ function AchievementsTab:BuildCategoryDisplay(visCache, filter, searchText)
             self:SelectCategory(elements[1].categoryId)
             return true
         else
-
             self:BuildAchievementDisplay(visCache, filter, searchText)
             return true
         end
@@ -638,7 +591,6 @@ function AchievementsTab:BuildAchievementDisplay(visCache, filter, searchText)
         for _, achievementID in ipairs(addon:GetAchievementsForCategory(categoryId)) do
             local recordIDs = self:GetVisibleAchievementRecordIDs(achievementID, filter, searchText, categoryId, visCache)
             if recordIDs then
-
                 local numRewards = #recordIDs
                 for i, recordID in ipairs(recordIDs) do
                     table.insert(elements, {
@@ -702,7 +654,6 @@ function AchievementsTab:SelectAchievement(elementData)
 end
 
 function AchievementsTab:CreateEmptyStates()
-
     self.emptyState = addon:CreateEmptyStateFrame(
         self.categoryPanel,
         "ACHIEVEMENTS_EMPTY_NO_SOURCES",
@@ -734,7 +685,6 @@ function AchievementsTab:UpdateEmptyStates()
     if self.achievementScrollBar then self.achievementScrollBar:SetShown(showAchievementList) end
 
     if showNoResults then
-
         self:SuppressPreviewWhileEmpty(self.selectedRecordID ~= nil)
     end
 end
@@ -742,7 +692,6 @@ end
 AchievementsTab:RegisterTabVisibility("ACHIEVEMENTS")
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
-
     addon:BuildAchievementIndex()
     if AchievementsTab:IsShown() then
         addon:BuildAchievementHierarchy()
@@ -776,4 +725,4 @@ end)
 
 addon.MainFrame:RegisterContentAreaInitializer("AchievementsTab", "ACHIEVEMENTS", function(contentArea)
     AchievementsTab:Create(contentArea)
-end)
+end)

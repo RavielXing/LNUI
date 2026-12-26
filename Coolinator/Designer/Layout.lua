@@ -722,7 +722,7 @@ function addonTable.Designer.LayoutManagerMixin:StopMovingRoot(root)
   root.isMoving = nil
   root:StopMovingOrSizing()
   root:SetScript("OnDragStart", nil)
-  root:SetScript("OnDragStop", nil) 
+  root:SetScript("OnDragStop", nil)
   root:SetScript("OnUpdate", nil)
   local details = root.details
   if details.kind == "group" then
@@ -952,7 +952,7 @@ function addonTable.Designer.LayoutManagerMixin:MarkSelected(details)
     local current = self.selection[1]
     if not current or current.kind == details.kind and (
       not details.resource or
-      (current.resource.kind == "class" and tCompare(details.resource, current.resource)) or
+      (current.resource.kind == "class" and tCompare(details.resource, current.resource, 20)) or
       (current.resource.kind == "aura" and details.resource.kind == current.resource.kind) or
       (current.resource.kind == "auraMissing" and details.resource.kind == current.resource.kind) or
       (current.resource.kind == "ability" and details.resource.kind == current.resource.kind) or
@@ -1034,7 +1034,6 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
     end)
     self.dragButton:RegisterForDrag("LeftButton")
     if parentDetails.layout == "standalone" then
-
       self.dragButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       self.dragButton:SetScript("OnClick", function(_, button)
         if button == "RightButton" then

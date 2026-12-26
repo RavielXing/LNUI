@@ -6,13 +6,13 @@ function AuctionatorPanelConfigMixin:SetupPanel()
   end
 
   self.okay = function()
-
     if self.shownSettings then
       self:Save()
     end
   end
 
   self.shownSettings =  false
+
   self.OnCommit = self.okay
   self.OnDefault = function() end
   self.OnRefresh = function() end

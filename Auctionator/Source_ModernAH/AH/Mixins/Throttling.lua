@@ -1,4 +1,5 @@
 AuctionatorAHThrottlingFrameMixin = {}
+
 local THROTTLING_EVENTS = {
   "AUCTION_HOUSE_THROTTLED_MESSAGE_DROPPED",
   "AUCTION_HOUSE_THROTTLED_MESSAGE_QUEUED",
@@ -11,17 +12,20 @@ local THROTTLING_EVENTS = {
 function AuctionatorAHThrottlingFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorAHThrottlingFrameMixin:OnLoad")
   self.oldReady = false
+
   FrameUtil.RegisterFrameForEvents(self, THROTTLING_EVENTS)
+
   Auctionator.EventBus:RegisterSource(self, "AuctionatorAHThrottlingFrameMixin")
 end
 
 function AuctionatorAHThrottlingFrameMixin:OnEvent(eventName, ...)
-
   if eventName == "AUCTION_HOUSE_THROTTLED_SYSTEM_READY" then
     Auctionator.Debug.Message("normal ready")
+
   elseif eventName == "AUCTION_HOUSE_BROWSE_FAILURE" or
          eventName == "AUCTION_HOUSE_THROTTLED_MESSAGE_DROPPED" then
     Auctionator.Debug.Message("fail", eventName)
+
   else
     Auctionator.Debug.Message("not ready", eventName)
   end
@@ -32,7 +36,6 @@ function AuctionatorAHThrottlingFrameMixin:OnEvent(eventName, ...)
     if ready then
       Auctionator.EventBus:Fire(self, Auctionator.AH.Events.Ready)
     end
-
     Auctionator.EventBus:Fire(self, Auctionator.AH.Events.ThrottleUpdate, ready)
   end
 

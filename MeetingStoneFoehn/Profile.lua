@@ -4,7 +4,7 @@ BuildEnv(...)
 
 Profile = Addon:NewModule('Profile', 'AceEvent-3.0')
 
--- 存档版本。没有这个标记或者比它小的老存档，除了屏蔽名单一律换成默认，不逐项迁移；以后要再整份重置一次就把数加1。
+-- 存档版本。没有这个标记或者比它小的老存档，除了KEEP_ACCOUNT_KEYS里的名单、关注名单和说明模板，一律换成默认，不逐项迁移；以后要再整份重置一次就把数加1。
 -- 别拿插件版本号字符串比大小：tonumber('1.0.1')是nil。
 -- 账号那两份（MEETINGSTONE_UI_DB、MEETINGSTONE_UI_E_POINTS）和角色那份（MEETINGSTONE_CHARACTER_DB）各记各的标记：
 -- 角色存档每个角色一份，第一次登录哪个角色，就重置哪个角色的。
@@ -384,7 +384,8 @@ function Profile:SaveGlobalOption(key, value)
     self.gdb.global[key] = value
     if key == 'globalPanelPos' then
         if value == true then
-            local pos = DEFAULT_CONFIG.fallback.globalStorage
+            -- 从本角色现在的位置起步，悬浮窗留在原地。复制一份：直接用同一张表的话，两边会一起改。
+            local pos = self.cdb.profile.settings.storage
             self.gdb.global.dataBrokerStorage = { point = pos.point, x = pos.x, y = pos.y }
         else
             self.cdb.profile.settings.storage = self.gdb.global.dataBrokerStorage

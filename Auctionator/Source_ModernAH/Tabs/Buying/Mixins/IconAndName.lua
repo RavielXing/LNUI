@@ -6,7 +6,6 @@ function AuctionatorBuyIconNameTemplateMixin:SetItem(itemKey, itemLink, quality,
   self.itemKey = itemKey
   self.itemLink = itemLink
   local color = ITEM_QUALITY_COLORS[quality] and ITEM_QUALITY_COLORS[quality].color
-
   if color ~= nil then
     self.QualityBorder:SetVertexColor(color.r, color.g, color.b, color.a)
   end

@@ -30,6 +30,9 @@ end
 
 -- 滚动条出现或消失，列表区宽度跟着变，表头宽度也要跟着重算。
 local function OnShownChanged(self)
+    if self.list.OnScrollBarShownChanged then
+        self.list.OnScrollBarShownChanged(self.list)
+    end
     self.list:UpdateContentSize()
     if self.list.ApplyColumnWidths then
         self.list:ApplyColumnWidths()

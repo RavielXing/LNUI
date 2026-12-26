@@ -2,15 +2,12 @@ local Cell = select(2, ...)
 local F = Cell.funcs
 
 local debuffs = {
-
     [1305] = {
-
         [2711] = {
             1221781,
             1222088,
         },
     },
-
     [1307] = {
         ["general"] = {
         },

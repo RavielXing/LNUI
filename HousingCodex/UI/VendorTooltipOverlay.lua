@@ -83,4 +83,4 @@ end
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
     VendorTooltipOverlay:Initialize()
-end)
+end)

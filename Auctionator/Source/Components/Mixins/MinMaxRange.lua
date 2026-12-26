@@ -43,7 +43,6 @@ function AuctionatorConfigMinMaxMixin:GetMax()
 end
 
 function AuctionatorConfigMinMaxMixin:SetMin(value)
-
   if value == nil then
     self.MinBox:SetText("")
   else
@@ -52,7 +51,6 @@ function AuctionatorConfigMinMaxMixin:SetMin(value)
 end
 
 function AuctionatorConfigMinMaxMixin:SetMax(value)
-
   if value == nil then
     self.MaxBox:SetText("")
   else

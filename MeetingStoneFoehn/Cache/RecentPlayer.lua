@@ -84,7 +84,8 @@ function RecentPlayer:Match(text, class, role)
         return false
     end
     if text then
-        return self:GetName():find(text, nil, true)
+        -- text是搜索框给的，已经转成小写
+        return self:GetName():lower():find(text, 1, true)
     end
     return true
 end

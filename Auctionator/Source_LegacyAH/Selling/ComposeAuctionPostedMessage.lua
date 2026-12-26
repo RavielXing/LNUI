@@ -1,6 +1,5 @@
 function Auctionator.Selling.ComposeAuctionPostedMessage(auctionInfo)
   local stacksText
-
   if auctionInfo.numStacks == 1 then
     stacksText = AUCTIONATOR_L_X_STACK_OF_X:format(auctionInfo.numStacks, auctionInfo.stackSize)
   else

@@ -79,6 +79,15 @@ function NormalizePlayerName(name)
     return base .. '-' .. realm:gsub('%s+', '')
 end
 
+-- 游戏自带的句子（“队长：%s”这类）里的中文冒号换成英文的，跟插件自己的字一样；简中、繁中客户端都有，英文的原样。
+-- 传全局串本身，填数之前换：名字、备注这些填进去的内容不动，是secret也不碰。别改全局串，暴雪自己的界面也在用。
+function NarrowColon(text)
+    if issecretvalue(text) or type(text) ~= 'string' then
+        return text
+    end
+    return (text:gsub('：', ':'))
+end
+
 function IsActivityManager()
     return UnitIsGroupLeader('player', LE_PARTY_CATEGORY_HOME) or (IsInRaid(LE_PARTY_CATEGORY_HOME) and UnitIsGroupAssistant('player', LE_PARTY_CATEGORY_HOME))   
 end

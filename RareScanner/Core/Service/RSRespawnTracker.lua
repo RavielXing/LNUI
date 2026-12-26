@@ -1,31 +1,35 @@
 local ADDON_NAME, private = ...
+
 local RSRespawnTracker = private.NewLib("RareScannerRespawnTracker")
+
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
 local RSLogger = private.ImportLib("RareScannerLogger")
+
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSProvider = private.ImportLib("RareScannerProvider")
+
 local CHECK_RESPAWN_TIMER
 
 local function CheckRespawnTimers()
 	local routines = {}
 	local hasAnyRespawned = false
+
 	local checkRespawnNpcsRoutine = RSRoutines.LoopRoutineNew()
 	checkRespawnNpcsRoutine:Init(
 		function() return RSNpcDB.GetAllNpcsKilledRespawnTimes() end,
 		function(context, npcID, respawnTime)
 			local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
-
+		
 			if (respawnTime > 0 and respawnTime < time()) then
 				local hasRespawn = true
-
 				if (npcInfo and npcInfo.questID) then
 					local questCompleted = false
-
 					for _, questID in ipairs (npcInfo.questID) do
 						if (npcInfo.onlyWb and C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 							questCompleted = true
@@ -35,18 +39,18 @@ local function CheckRespawnTimers()
 							break
 						end
 					end
-
+					
 					if (questCompleted) then
 						RSLogger:PrintDebugMessageEntityID(npcID, string.format("CheckRespawnTimers [NPC: %s], sigue muerto acorde a su quest", npcID))
-
+						
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetDeadNpc(npcID, nil, true)
 						end
-
+						
 						hasRespawn = false
 					end
 				end
-
+	
 				if (hasRespawn) then
 					RSLogger:PrintDebugMessageEntityID(npcID, string.format("CheckRespawnTimers [NPC: %s]. Respawn!", npcID))
 					RSNpcDB.DeleteNpcKilled(npcID)
@@ -55,20 +59,18 @@ local function CheckRespawnTimers()
 				end
 			end
 		end)
-
 	tinsert(routines, checkRespawnNpcsRoutine)
+
 	local checkRespawnContainersRoutine = RSRoutines.LoopRoutineNew()
 	checkRespawnContainersRoutine:Init(
 		function() return RSContainerDB.GetAllContainersOpenedRespawnTimes() end,
 		function(context, containerID, respawnTime)
 			local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
-
+				
 			if (respawnTime > 0 and respawnTime < time()) then
 				local hasRespawn = true
-
 				if (containerInfo and containerInfo.questID) then
 					local questCompleted = false
-
 					for _, questID in ipairs (containerInfo.questID) do
 						if (containerInfo.onlyWb and C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 							questCompleted = true
@@ -78,18 +80,18 @@ local function CheckRespawnTimers()
 							break
 						end
 					end
-
+					
 					if (questCompleted) then
 						RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Contenedor: %s], sigue cerrado acorde a su quest", containerID))
-
+						
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetContainerOpen(containerID, nil, true)
 						end
-
+						
 						hasRespawn = false
 					end
 				end
-
+	
 				if (hasRespawn) then
 					RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Contenedor: %s]. Respawn!", containerID))
 					RSContainerDB.DeleteContainerOpened(containerID)
@@ -98,20 +100,18 @@ local function CheckRespawnTimers()
 				end
 			end
 		end)
-
 	tinsert(routines, checkRespawnContainersRoutine)
+
 	local checkRespawnEventsRoutine = RSRoutines.LoopRoutineNew()
 	checkRespawnEventsRoutine:Init(
 		function() return RSEventDB.GetAllEventsCompletedRespawnTimes() end,
 		function(context, eventID, respawnTime)
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
-
+			
 			if (respawnTime > 0 and respawnTime < time()) then
 				local hasRespawn = true
-
 				if (eventInfo and eventInfo.questID) then
 					local questCompleted = false
-
 					for _, questID in ipairs (eventInfo.questID) do
 						if (eventInfo.onlyWb and C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 							questCompleted = true
@@ -121,14 +121,14 @@ local function CheckRespawnTimers()
 							break
 						end
 					end
-
+						
 					if (questCompleted) then
 						RSLogger:PrintDebugMessage(string.format("CheckRespawnTimers [Evento: %s], sigue completo acorde a su quest", eventID))
-
+						
 						if (respawnTime + RSConstants.CHECK_RESPAWN_THRESHOLD < time()) then
 							RSEntityStateHandler.SetEventCompleted(eventID, nil, true)
 						end
-
+						
 						hasRespawn = false
 					end
 				end
@@ -141,12 +141,11 @@ local function CheckRespawnTimers()
 				end
 			end
 		end)
-
 	tinsert(routines, checkRespawnEventsRoutine)
+	
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 	chainRoutines:Init(routines)
 	chainRoutines:Run(function(context)
-
 		if (hasAnyRespawned and WorldMapFrame:IsShown()) then
 			RSProvider.RefreshAllDataProviders()
 		end
@@ -156,17 +155,15 @@ end
 local function CheckEternalEntities()
 	local routines = {}
 	local hasAnyEternalRespawned = false
+
 	local checkEternalNpcsRoutine = RSRoutines.LoopRoutineNew()
 	checkEternalNpcsRoutine:Init(
 		function() return RSNpcDB.GetAllNpcsKilledRespawnTimes() end,
 		function(context, npcID, respawnTime)
-
 			if (respawnTime == RSConstants.ETERNAL_DEATH) then
 				local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
-
 				if (npcInfo and npcInfo.questID and (npcInfo.reset == nil or npcInfo.reset)) then
 					local questCompleted = false
-
 					for _, questID in ipairs (npcInfo.questID) do
 						if (npcInfo.onlyWb and C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 							questCompleted = true
@@ -186,19 +183,16 @@ local function CheckEternalEntities()
 				end
 			end
 		end)
-
 	tinsert(routines, checkEternalNpcsRoutine)
+
 	local checkEternalContainersRoutine = RSRoutines.LoopRoutineNew()
 	checkEternalContainersRoutine:Init(
 		function() return RSContainerDB.GetAllContainersOpenedRespawnTimes() end,
 		function(context, containerID, respawnTime)
-
 			if (respawnTime == RSConstants.ETERNAL_OPENED) then
 				local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
-
 				if (containerInfo and containerInfo.questID and (containerInfo.reset == nil or containerInfo.reset)) then
 					local questCompleted = false
-
 					for _, questID in ipairs (containerInfo.questID) do
 						if (containerInfo.onlyWb and C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 							questCompleted = true
@@ -218,19 +212,16 @@ local function CheckEternalEntities()
 				end
 			end
 		end)
-
 	tinsert(routines, checkEternalContainersRoutine)
+
 	local checkEternalEventsRoutine = RSRoutines.LoopRoutineNew()
 	checkEternalEventsRoutine:Init(
 		function() return RSEventDB.GetAllEventsCompletedRespawnTimes() end,
 		function(context, eventID, respawnTime)
-
 			if (respawnTime == RSConstants.ETERNAL_COMPLETED) then
 				local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
-
 				if (eventInfo and eventInfo.questID and (eventInfo.reset == nil or eventInfo.reset)) then
 					local questCompleted = false
-
 					for _, questID in ipairs (eventInfo.questID) do
 						if (eventInfo.onlyWb and C_QuestLog.IsQuestFlaggedCompletedOnAccount(questID)) then
 							questCompleted = true
@@ -250,12 +241,11 @@ local function CheckEternalEntities()
 				end
 			end
 		end)
-
 	tinsert(routines, checkEternalEventsRoutine)
+
 	local chainRoutines = RSRoutines.ChainLoopRoutineNew()
 	chainRoutines:Init(routines)
 	chainRoutines:Run(function(context)
-
 		if (hasAnyEternalRespawned and WorldMapFrame:IsShown()) then
 			RSProvider.RefreshAllDataProviders()
 		end
@@ -265,12 +255,11 @@ end
 local isTrackerInitialized = false
 
 function RSRespawnTracker.Init()
-
 	if (isTrackerInitialized) then
 		return
 	end
-
 	isTrackerInitialized = true
+
 	CheckRespawnTimers()
 
 	if (not CHECK_RESPAWN_TIMER) then

@@ -864,4 +864,4 @@ addon.RenownSourceData = {
             { itemId = 284614, decorId = 28585, requiredStanding = "Ally", requiredRankLevel = 3 },
         },
     },
-}
+}

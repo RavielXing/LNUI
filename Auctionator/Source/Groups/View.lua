@@ -1,20 +1,23 @@
 local GroupType = Auctionator.Groups.Constants.GroupType
-AuctionatorGroupsViewMixin = {}
 
+AuctionatorGroupsViewMixin = {}
 function AuctionatorGroupsViewMixin:OnLoad()
   local view = CreateScrollBoxLinearView()
   view:SetPanExtent(50)
   ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, view);
+
   self.buttonPool = CreateFramePool("Button", self.ScrollBox.ItemListingFrame, self.itemTemplate)
   self.groupPool = CreateFramePool("Frame", self.ScrollBox.ItemListingFrame, self.groupTemplate, function(pool, obj)
     (FramePool_HideAndClearAnchors or Pool_HideAndClearAnchors)(pool, obj)
     obj.buttons = {}
   end)
-
   self.groups = {}
+
   self.rawItems = {}
   self.hiddenItems = {}
+
   self.collapsing = {}
+
   self.originalOpen = true
   self.cachedUpdated = false
 end
@@ -23,6 +26,7 @@ function AuctionatorGroupsViewMixin:OnShow()
   Auctionator.Groups.CallbackRegistry:RegisterCallback("BagCacheUpdated", self.Update, self)
   Auctionator.Groups.CallbackRegistry:RegisterCallback("ViewGroupToggled", self.UpdateGroupHeights, self)
   Auctionator.Groups.CallbackRegistry:RegisterCallback("Customise.EditMade", self.UpdateCustomGroups, self)
+
   self:UpdateCustomGroups()
   self:UpdateFromExisting()
 end
@@ -35,7 +39,6 @@ end
 
 function AuctionatorGroupsViewMixin:UpdateCustomGroups()
   self.groupDetails = CopyTable({AUCTIONATOR_SELLING_GROUPS.CustomGroups[1]})
-
   for _, s in ipairs(Auctionator.Groups.Constants.DefaultGroups) do
     table.insert(self.groupDetails, s)
   end
@@ -45,13 +48,12 @@ end
 
 function AuctionatorGroupsViewMixin:CacheListLinks()
   self.listsCached = false
-  local toCache = {}
 
+  local toCache = {}
   for _, s in ipairs(self.groupDetails) do
     if s.type == GroupType.List then
       for _, link in ipairs(s.list) do
         local info = AuctionatorBagCacheFrame:GetByLinkInstant(link, true)
-
         if info == nil then
           table.insert(toCache, link)
         end
@@ -62,7 +64,6 @@ function AuctionatorGroupsViewMixin:CacheListLinks()
   if self.hideHiddenItems then
     for _, link in ipairs(AUCTIONATOR_SELLING_GROUPS.HiddenItems) do
       local info = AuctionatorBagCacheFrame:GetByLinkInstant(link, true)
-
       if info == nil then
         table.insert(toCache, link)
       end
@@ -73,16 +74,13 @@ function AuctionatorGroupsViewMixin:CacheListLinks()
     self.listsCached = true
     self:RefreshHiddenItems()
     self:UpdateFromExisting()
-
     return
   end
 
   local waiting = #toCache
-
   for _, itemLink in ipairs(toCache) do
     AuctionatorBagCacheFrame:CacheLinkInfo(itemLink, function()
       waiting = waiting - 1
-
       if waiting <= 0 then
         self.listsCached = true
         self:RefreshHiddenItems()
@@ -94,7 +92,6 @@ end
 
 function AuctionatorGroupsViewMixin:RefreshHiddenItems()
   self.hiddenItems = {}
-
   if self.hideHiddenItems then
     for _, link in ipairs(AUCTIONATOR_SELLING_GROUPS.HiddenItems) do
       local info = AuctionatorBagCacheFrame:GetByLinkInstant(link, true)
@@ -109,20 +106,17 @@ function AuctionatorGroupsViewMixin:SetSelected(key)
 end
 
 function AuctionatorGroupsViewMixin:ScrollToSelected()
-
   for _, group in ipairs(self.groups) do
     for _, button in ipairs(group.buttons) do
       if button.itemInfo.selected then
         local offset = math.abs(button.yOffset + group.yOffset)
         local scrollOffset = self.ScrollBox:GetDerivedScrollOffset()
         local newOffset = scrollOffset
-
         if offset + button:GetHeight() > scrollOffset + self.ScrollBox:GetHeight() then
           newOffset = offset + button:GetHeight() - self.ScrollBox:GetHeight()
         elseif offset < scrollOffset then
           newOffset = offset - 40
         end
-
         self.ScrollBox:ScrollToOffset(newOffset, 0, 0)
       end
     end
@@ -131,22 +125,20 @@ end
 
 function AuctionatorGroupsViewMixin:ScrollToGroup(index)
   local group = self.groups[index]
+
   local scrollOffset = self.ScrollBox:GetDerivedScrollOffset()
   local offset = math.abs(group.yOffset)
   local newOffset = scrollOffset
-
   if offset + group:GetHeight() > scrollOffset + self.ScrollBox:GetHeight() then
     newOffset = offset - 40
   elseif offset < scrollOffset then
     newOffset = offset - 40
   end
-
   self.ScrollBox:ScrollToOffset(newOffset, 0, 0)
 end
 
 function AuctionatorGroupsViewMixin:UpdateGroupHeights()
   local offset = 0
-
   for index, group in ipairs(self.groups) do
     if self.forceShow or (not self.groupDetails[index].hidden and group:AnyButtons()) then
       group:Show()
@@ -156,12 +148,10 @@ function AuctionatorGroupsViewMixin:UpdateGroupHeights()
       offset = offset + group:GetHeight()
     else
       group:Hide()
-
       for _, b in ipairs(group.buttons) do
         b:Hide()
       end
     end
-
     self.collapsing[index] = group.collapsed
   end
 
@@ -175,7 +165,6 @@ function AuctionatorGroupsViewMixin:Update(cache)
   table.sort(self.rawItems, function(a, b)
     return a.sortKey < b.sortKey
   end)
-
   self:UpdateFromExisting()
 end
 
@@ -190,7 +179,6 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
   end
 
   local groups = {}
-
   for index, groupDetails in ipairs(self.groupDetails) do
     local group = self.groupPool:Acquire()
     group:SetPoint("LEFT", self.groupInsetX, 0)
@@ -198,27 +186,21 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
     group:Reset()
     local isCustom = index == 1
     group:SetName(groupDetails.name, isCustom)
-
     if self.applyVisibility and (self.collapsing[index] or (self.originalOpen and Auctionator.Config.Get(Auctionator.Config.Options.SELLING_BAG_COLLAPSED))) then
       group:ToggleOpen(true)
     end
-
     table.insert(groups, group)
 
     if self.listsCached and groupDetails.type == GroupType.List then
       local infos = {}
-
       for _, link in ipairs(groupDetails.list) do
         local info = AuctionatorBagCacheFrame:GetByLinkInstant(link, true)
-
         if info ~= nil then
           table.insert(infos, info)
         end
       end
-
       if self.applyVisibility and Auctionator.Config.Get(Auctionator.Config.Options.SELLING_FAVOURITES_SORT_OWNED) then
         table.sort(infos, function(a, b)
-
           if #a.locations > 0 and #b.locations == 0 then
             return true
           elseif #b.locations > 0 and #a.locations == 0 then
@@ -230,13 +212,10 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
       else
         table.sort(infos, function(a, b) return a.sortKey < b.sortKey end)
       end
-
       if self.applyVisibility and not Auctionator.Config.Get(Auctionator.Config.Options.SELLING_MISSING_FAVOURITES) then
         infos = tFilter(infos, function(a) return #a.locations > 0 end, true)
       end
-
       local keyName = GetKeyName(groupDetails.name, isCustom)
-
       for _, info in ipairs(infos) do
         local button = self.buttonPool:Acquire()
         button:SetClickEvent(self.clickEventName)
@@ -251,8 +230,8 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
   end
 
   self.groups = groups
-  local classIDMap = {}
 
+  local classIDMap = {}
   for index, s in ipairs(self.groupDetails) do
     if s.type == GroupType.ClassID then
       classIDMap[s.classID] = index
@@ -262,7 +241,6 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
   for _, item in ipairs(self.rawItems) do
     if item.auctionable and not self.hiddenItems[item.sortKey] and (item.quality ~= Enum.ItemQuality.Poor or Auctionator.Utilities.IsEquipment(item.classID))  then
       local index = classIDMap[item.classID]
-
       if index ~= nil then
         local button = self.buttonPool:Acquire()
         button:SetClickEvent(self.clickEventName)
@@ -278,16 +256,13 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
   local prevButton
   local prevGroup
   self.itemMap = {}
-
   for index, group in ipairs(groups) do
     local groupInfo = self.groupDetails[index]
     local keyName = GetKeyName(groupInfo.name, group.isCustom)
     self.itemMap[keyName] = {}
-
     for _, button in ipairs(group.buttons) do
       button.prevItem = nil
       button.nextItem = nil
-
       if not groupInfo.hidden then
         if prevButton then
           button.prevItem = {keyName = prevGroup, sortKey = prevButton.itemInfo.sortKey}
@@ -295,11 +270,9 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
         else
           button.prevItem = nil
         end
-
         prevGroup = keyName
         prevButton = button
       end
-
       button.key = {keyName = keyName, sortKey = button.itemInfo.sortKey}
       self.itemMap[keyName][button.itemInfo.sortKey] = button
     end
@@ -308,7 +281,6 @@ function AuctionatorGroupsViewMixin:UpdateFromExisting()
   self.groups = groups
   self.originalOpen = false
   self:UpdateGroupHeights()
-
   if self.cacheUpdated and self.listsCached then
     Auctionator.Groups.CallbackRegistry:TriggerEvent(self.completeEventName)
   end

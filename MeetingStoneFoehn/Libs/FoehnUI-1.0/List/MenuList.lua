@@ -74,12 +74,7 @@ end
 
 -- 只支持一列。旧接口设列数时顺手把滚动步长设成列数（一行），照旧。
 function MenuList:SetColumnCount(count)
-    self.columnCount = count
     self:SetScrollStep(count)
-end
-
-function MenuList:GetColumnCount()
-    return 1
 end
 
 -- 最多露几行；不设就是有多少露多少。
@@ -99,8 +94,9 @@ function MenuList:SetAutoSize(flag)
     self.autoSize = flag
 end
 
-function MenuList:GetAutoSize()
-    return self.autoSize
+-- 自动宽度只看露出来的几行，滚动时记着最宽的那次，不让菜单忽宽忽窄；重新打开时从头量。
+function MenuList:ResetAutoWidth()
+    self.autoWidth = nil
 end
 
 -- 滚动
@@ -135,7 +131,7 @@ function MenuList:ScrollToRow(row)
     self:SetOffset(row)
 end
 
--- 滚动条拖动、点箭头时调。拖滑块时直接跟手，不然滑块会在光标和滑到的位置之间来回跳；点箭头照样平滑。
+-- 拖滑块、点滑槽时调。拖滑块时直接跟手，不然滑块会在光标和滑到的位置之间来回跳；点滑槽照样平滑。
 function MenuList:OnScrollBarValue(row)
     local bar = self.ScrollBar
     if bar and bar:IsDraggingThumb() then
@@ -202,6 +198,13 @@ local function OnMouseWheel(self, delta)
     self:ScrollSmooth((self.glideTarget or self.offset) - delta * self.scrollStep)
 end
 
+-- 上下箭头跟滚轮一样按步长滑，也从还没滑到的目标接着算（暴雪模板的箭头按滑块当时的值加减，连点会少走）。
+local function OnArrowClick(button)
+    local bar = button:GetParent()
+    OnMouseWheel(bar.list, button == bar.ScrollUpButton and 1 or -1)
+    PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+end
+
 -- 第一次需要滚的时候才建滚动条、才接滚轮；不需要滚时滚轮留给底下的框。
 local function GetScrollBar(self)
     local bar = self.ScrollBar
@@ -210,6 +213,8 @@ local function GetScrollBar(self)
         bar:SetPoint('TOPRIGHT', -self.paddingRight, -(SCROLLBAR_ARROW + self.paddingTop))
         bar:SetPoint('BOTTOMRIGHT', -self.paddingRight, SCROLLBAR_ARROW + self.paddingBottom)
         bar:SetScrollStep(self.scrollStep)
+        bar.ScrollUpButton:SetScript('OnClick', OnArrowClick)
+        bar.ScrollDownButton:SetScript('OnClick', OnArrowClick)
         self.ScrollBar = bar
         self:SetScript('OnMouseWheel', OnMouseWheel)
     end
@@ -330,7 +335,7 @@ function MenuList:Update()
     end
 
     local autoSize = self.autoSize
-    local width = MIN_AUTO_WIDTH
+    local width = self.autoWidth or MIN_AUTO_WIDTH
     for i = 1, shown do
         local row = GetRow(self, i)
         local index = offset + i - 1
@@ -348,6 +353,7 @@ function MenuList:Update()
     end
 
     if autoSize and shown > 0 then
+        self.autoWidth = width
         self:SetSize(ScrollBarWidth(self) + width + self.paddingLeft + self.paddingRight,
             self.paddingTop + shown * self.itemHeight + self.paddingBottom)
     end

@@ -13,22 +13,25 @@
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture parentKey="TopTexture">
+					<Size x="20" y="20"/>
 					<Anchors>
-						<Anchor point="CENTER" x="0" y="0"/>
+						<Anchor point="CENTER" x="0" y="5.5"/>
 					</Anchors>
 				</Texture>
 			</Layer>
-			<Layer level="ARTWORK">
+			<Layer level="ARTWORK" textureSubLevel="1">
 				<Texture parentKey="LeftTexture">
+					<Size x="20" y="20"/>
 					<Anchors>
-						<Anchor point="CENTER" x="0" y="0"/>
+						<Anchor point="CENTER" x="-5" y="-3.5"/>
 					</Anchors>
 				</Texture>
 			</Layer>
-			<Layer level="ARTWORK">
+			<Layer level="ARTWORK" textureSubLevel="1">
 				<Texture parentKey="RightTexture">
+					<Size x="20" y="20"/>
 					<Anchors>
-						<Anchor point="CENTER" x="0" y="0"/>
+						<Anchor point="CENTER" x="5" y="-3.5"/>
 					</Anchors>
 				</Texture>
 			</Layer>

@@ -1,16 +1,21 @@
 local ADDON_NAME, private = ...
+
 local RSTelemetryComm = private.NewLib("RareScannerTelemetryComm")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
+
 local AceComm = LibStub("AceComm-3.0")
 AceComm:Embed(RSTelemetryComm)
+
 local ITEM_SEPARATOR = "|"
 local ITEM_KILL = "K"
 local ITEM_SAMPLE = "S"
 local ITEM_REQUEST = "Q"
 local ITEM_CLAIM = "C"
+
 local UNKNOWN_SHARD = "0-0-0"
 
 local function IsNpcSupported(npcID)
@@ -20,13 +25,11 @@ end
 local errorCount = 0
 
 local function RunProtected(func, ...)
-
 	if (errorCount >= RSConstants.TELEMETRY_COMM_MAX_ERRORS) then
 		return
 	end
 
 	local isOk, errorMessage = pcall(func, ...)
-
 	if (not isOk) then
 		errorCount = errorCount + 1
 		RSTelemetryDB.IncreaseStat("errors")
@@ -36,7 +39,6 @@ end
 
 local function ParseNumber(text)
 	local number = tonumber(text)
-
 	if (number and number == number and number ~= math.huge and number ~= -math.huge and number == math.floor(number)) then
 		return number
 	end
@@ -45,7 +47,6 @@ local function ParseNumber(text)
 end
 
 local function GetFullName(name)
-
 	if (not name:find("-", 1, true)) then
 		return name.."-"..(GetNormalizedRealmName() or "")
 	end
@@ -56,7 +57,6 @@ end
 function RSTelemetryComm.GetSenderHash(name)
 	name = GetFullName(name)
 	local hash = 5381
-
 	for index = 1, #name do
 		hash = (hash * 33 + string.byte(name, index)) % 4294967296
 	end
@@ -68,7 +68,6 @@ local pendingItems = {}
 local isSendScheduled = false
 
 local function GetGroupDistribution()
-
 	if (IsInGroup(LE_PARTY_CATEGORY_INSTANCE)) then
 		return "INSTANCE_CHAT"
 	elseif (IsInRaid()) then
@@ -82,13 +81,11 @@ end
 
 local function GetDistributions()
 	local distributions = {}
-
 	if (IsInGuild()) then
 		table.insert(distributions, "GUILD")
 	end
 
 	local groupDistribution = GetGroupDistribution()
-
 	if (groupDistribution) then
 		table.insert(distributions, groupDistribution)
 	end
@@ -101,7 +98,6 @@ local function IsSendingRestricted()
 end
 
 local function ScheduleSend()
-
 	if (isSendScheduled) then
 		return
 	end
@@ -115,7 +111,6 @@ end
 
 local function QueueItem(item)
 	RSTelemetryDB.IncreaseStat("itemsQueued")
-
 	if (#pendingItems >= RSConstants.TELEMETRY_COMM_MAX_QUEUE) then
 		table.remove(pendingItems, 1)
 	end
@@ -129,7 +124,6 @@ local function SendPendingItems()
 
 	if (not RSConfigDB.IsTelemetryEnabled()) then
 		wipe(pendingItems)
-
 		return
 	end
 
@@ -139,22 +133,18 @@ local function SendPendingItems()
 
 	if (IsSendingRestricted()) then
 		ScheduleSend()
-
 		return
 	end
 
 	local distributions = GetDistributions()
-
 	if (#distributions == 0) then
 		wipe(pendingItems)
-
 		return
 	end
 
 	for _, distribution in ipairs(distributions) do
 		local texts = {}
 		local length = 0
-
 		for _, item in ipairs(pendingItems) do
 			if (not item.covered[distribution] and not item.sentTo[distribution]) then
 				if (#texts > 0 and length + #item.text + 1 > RSConstants.TELEMETRY_COMM_MAX_LENGTH) then
@@ -176,7 +166,6 @@ local function SendPendingItems()
 	for index = #pendingItems, 1, -1 do
 		local item = pendingItems[index]
 		local isFinished = true
-
 		for _, distribution in ipairs(distributions) do
 			if (not item.covered[distribution] and not item.sentTo[distribution]) then
 				isFinished = false
@@ -203,7 +192,6 @@ local function GetSampleKey(npcID, spawnTime, hasRespawn)
 end
 
 local function GetOfflineFields(sample)
-
 	if (sample.live) then
 		return string.format(",%s,%s,L", sample.gap and "1" or "", sample.offline and tostring(sample.offline) or "")
 	end
@@ -216,7 +204,6 @@ local function GetOfflineFields(sample)
 end
 
 function RSTelemetryComm.SendSample(npcID, sample)
-
 	if (not sample.deathTime) then
 		return
 	end
@@ -231,7 +218,6 @@ function RSTelemetryComm.SendSample(npcID, sample)
 end
 
 local function MarkItemCovered(key, distribution)
-
 	for _, item in ipairs(pendingItems) do
 		if (item.key == key) then
 			item.covered[distribution] = true
@@ -248,7 +234,6 @@ end
 local function IsSenderAllowed(sender, itemCount)
 	local now = GetTime()
 	local senderInfo = itemsReceivedBySender[sender]
-
 	if (not senderInfo or (now - senderInfo.startTime) >= 60) then
 		senderInfo = { startTime = now, count = 0 }
 		itemsReceivedBySender[sender] = senderInfo
@@ -259,7 +244,6 @@ local function IsSenderAllowed(sender, itemCount)
 	end
 
 	senderInfo.count = senderInfo.count + itemCount
-
 	return true
 end
 
@@ -268,7 +252,6 @@ local globalItemsCount = 0
 
 local function IsGlobalLimitAllowed(itemCount)
 	local now = GetTime()
-
 	if ((now - globalWindowStart) >= 1) then
 		globalWindowStart = now
 		globalItemsCount = 0
@@ -279,33 +262,27 @@ local function IsGlobalLimitAllowed(itemCount)
 	end
 
 	globalItemsCount = globalItemsCount + itemCount
-
 	return true
 end
 
 local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, isGap, offlineSeconds, isLive, context)
 	local isDryRun = context.isDryRun
-
 	if (not IsNpcSupported(npcID) or not RSTelemetryDB.IsValidShardID(shardID)) then
 		RSTelemetryDB.IncreaseStat(isDryRun and "loopbackInvalid" or "rejectedInvalid")
-
 		return
 	end
 
 	if (isDryRun) then
 		RSTelemetryDB.IncreaseStat("loopbackValid")
-
 		return
 	end
 
 	if (not respawnSeconds) then
 		RSTelemetryDB.IncreaseStat("ignoredLive")
-
 		return
 	end
 
 	MarkItemCovered(GetSampleKey(npcID, spawnTime, false), context.distribution)
-
 	if (respawnSeconds) then
 		MarkItemCovered(GetSampleKey(npcID, spawnTime, true), context.distribution)
 	end
@@ -319,8 +296,8 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		shard = shardID ~= UNKNOWN_SHARD and shardID or nil,
 		live = isLive or nil,
 	}
-	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
 
+	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
 	if (isAdded) then
 		RSTelemetryDB.IncreaseStat("samplesAccepted")
 		RSLogger:PrintTelemetryDebugMessage(string.format("Muestra recibida de [%s]: NPC [%s] en Shard [%s].", sender, npcID, shardID))
@@ -342,7 +319,6 @@ local function IsSyncResponseExpected()
 end
 
 local function StartSyncWindow()
-
 	if (not IsSyncResponseExpected()) then
 		wipe(answerers)
 	end
@@ -351,20 +327,17 @@ local function StartSyncWindow()
 end
 
 function RSTelemetryComm.RequestSync()
-
 	if (not RSConfigDB.IsTelemetryEnabled() or not IsInGuild() or IsSendingRestricted()) then
 		return
 	end
 
 	local guildName = GetGuildInfo("player")
-
 	if (not guildName) then
 		return
 	end
 
 	local now = GetServerTime()
 	local lastRequestTime, lastGuildName = RSTelemetryDB.GetLastSyncRequest()
-
 	if (lastGuildName == guildName and (now - lastRequestTime) < RSConstants.TELEMETRY_SYNC_COOLDOWN) then
 		return
 	end
@@ -373,7 +346,6 @@ function RSTelemetryComm.RequestSync()
 	StartSyncWindow()
 	RSTelemetryComm:SendCommMessage(RSConstants.TELEMETRY_COMM_PREFIX, ITEM_REQUEST, "GUILD", nil, "BULK")
 	RSTelemetryDB.IncreaseStat("syncRequestsSent")
-
 	return true
 end
 
@@ -383,7 +355,6 @@ local wasInGroup = false
 function RSTelemetryComm.RequestGroupSync(attempt)
 	attempt = attempt or 1
 	local distribution = GetGroupDistribution()
-
 	if (not RSConfigDB.IsTelemetryEnabled() or not distribution) then
 		return
 	end
@@ -394,13 +365,11 @@ function RSTelemetryComm.RequestGroupSync(attempt)
 				RunProtected(RSTelemetryComm.RequestGroupSync, attempt + 1)
 			end)
 		end
-
 		return
 	end
 
 	local now = GetTime()
 	local cooldown = RSConstants.DEBUG_MODE and RSConstants.TELEMETRY_SYNC_GROUP_DEBUG_COOLDOWN or RSConstants.TELEMETRY_SYNC_GROUP_COOLDOWN
-
 	if (lastGroupRequestTime and (now - lastGroupRequestTime) < cooldown) then
 		return
 	end
@@ -409,20 +378,17 @@ function RSTelemetryComm.RequestGroupSync(attempt)
 	StartSyncWindow()
 	RSTelemetryComm:SendCommMessage(RSConstants.TELEMETRY_COMM_PREFIX, ITEM_REQUEST, distribution, nil, "BULK")
 	RSTelemetryDB.IncreaseStat("syncRequestsSent")
-
 	return true
 end
 
 function RSTelemetryComm.ForceSync()
 	lastGroupRequestTime = nil
 	RSTelemetryDB.SetLastSyncRequest(0, nil)
-
 	return RSTelemetryComm.RequestSync() == true, RSTelemetryComm.RequestGroupSync() == true
 end
 
 function RSTelemetryComm.OnGroupRosterUpdate()
 	local isInGroup = GetGroupDistribution() ~= nil
-
 	if (isInGroup and not wasInGroup) then
 		C_Timer.After(RSConstants.TELEMETRY_SYNC_GROUP_DELAY, function()
 			RunProtected(RSTelemetryComm.RequestGroupSync)
@@ -435,7 +401,6 @@ end
 local function CountRecentResponses()
 	local now = GetTime()
 	local count = 0
-
 	for index = #responseTimes, 1, -1 do
 		if ((now - responseTimes[index]) > 60) then
 			table.remove(responseTimes, index)
@@ -451,7 +416,6 @@ local function BuildMessages(texts)
 	local messages = {}
 	local currentTexts = {}
 	local length = 0
-
 	for _, text in ipairs(texts) do
 		if (#currentTexts > 0 and length + #text + 1 > RSConstants.TELEMETRY_COMM_MAX_LENGTH) then
 			table.insert(messages, table.concat(currentTexts, ITEM_SEPARATOR))
@@ -471,7 +435,6 @@ local function BuildMessages(texts)
 end
 
 local function SendSyncMessage(requesterName, messages, index, deadline)
-
 	if (not messages[index] or not RSConfigDB.IsTelemetryEnabled() or GetTime() > deadline) then
 		return
 	end
@@ -480,7 +443,6 @@ local function SendSyncMessage(requesterName, messages, index, deadline)
 		C_Timer.After(RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL, function()
 			RunProtected(SendSyncMessage, requesterName, messages, index, deadline)
 		end)
-
 		return
 	end
 
@@ -500,38 +462,33 @@ local function RespondToRequest(requesterHash)
 
 	if (not pending) then
 		RSTelemetryDB.IncreaseStat("syncResponsesCancelled")
-
 		return
 	end
 
 	local channel = pending.isGuild and (IsInGuild() and "GUILD" or nil) or GetGroupDistribution()
-
 	if (not RSConfigDB.IsTelemetryEnabled() or not channel or IsSendingRestricted()) then
 		return
 	end
-
 	local requesterName = pending.name
 
 	if (CountRecentResponses() >= RSConstants.TELEMETRY_SYNC_MAX_RESPONSES_PER_MINUTE) then
 		RSTelemetryDB.IncreaseStat("syncResponsesLimited")
-
 		return
 	end
 
 	local texts = {}
 	local recentSamples = RSTelemetryDB.GetRecentRespawnSamples(RSConstants.TELEMETRY_SYNC_MAX_ITEMS, RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER, requesterHash)
-
 	for _, recentSample in ipairs(recentSamples) do
 		local sample = recentSample.sample
 		table.insert(texts, string.format("%s,%d,%d,%d,%s%s", ITEM_SAMPLE, recentSample.npcID, sample.spawnTime, sample.spawnTime - sample.deathTime, sample.shard or UNKNOWN_SHARD, GetOfflineFields(sample)))
 	end
-
 	if (#texts == 0) then
 		return
 	end
 
 	table.insert(responseTimes, GetTime())
 	RSTelemetryComm:SendCommMessage(RSConstants.TELEMETRY_COMM_PREFIX, ITEM_CLAIM..","..requesterHash, channel, nil, "BULK")
+
 	local messages = BuildMessages(texts)
 	local deadline = (requestsSeen[requesterHash] or GetTime()) + RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW
 	C_Timer.After(RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL, function()
@@ -540,25 +497,22 @@ local function RespondToRequest(requesterHash)
 end
 
 local function ScheduleResponse(requesterHash, requesterName, isGuild, onlyIfUnclaimed)
-
 	if (pendingResponses[requesterHash] or (onlyIfUnclaimed and (claimedRequests[requesterHash] or not RSConfigDB.IsTelemetryEnabled()))) then
 		return
 	end
 
 	local availableSamples = #RSTelemetryDB.GetRecentRespawnSamples(RSConstants.TELEMETRY_SYNC_MAX_ITEMS, RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER, requesterHash)
-
 	if (availableSamples == 0) then
 		return
 	end
 
 	pendingResponses[requesterHash] = { name = requesterName, isGuild = isGuild }
-	local jitter = RSConstants.TELEMETRY_SYNC_RESPONSE_JITTER
 
+	local jitter = RSConstants.TELEMETRY_SYNC_RESPONSE_JITTER
 	if (onlyIfUnclaimed) then
 		local onlineMembers = (isGuild and select(3, GetNumGuildMembers()) or GetNumGroupMembers()) or 0
 		jitter = math.max(jitter, math.min(RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_MAX_JITTER, onlineMembers / 5))
 	end
-
 	local poorness = 1 - math.min(1, availableSamples / RSConstants.TELEMETRY_SYNC_MAX_ITEMS)
 	local delay = RSConstants.TELEMETRY_SYNC_RESPONSE_DELAY + (jitter * (0.5 * poorness + 0.5 * math.random()))
 	C_Timer.After(delay, function()
@@ -568,12 +522,11 @@ end
 
 local function ReceiveRequest(requesterHash, requesterName, isGuild)
 	RSTelemetryDB.IncreaseStat("syncRequestsReceived")
-	local now = GetTime()
 
+	local now = GetTime()
 	if (requestsSeen[requesterHash] and (now - requestsSeen[requesterHash]) < RSConstants.TELEMETRY_SYNC_REQUEST_MEMORY) then
 		return
 	end
-
 	requestsSeen[requesterHash] = now
 	claimedRequests[requesterHash] = nil
 
@@ -590,13 +543,11 @@ local function ReceiveRequest(requesterHash, requesterName, isGuild)
 
 	local onlineMembers = isGuild and select(3, GetNumGuildMembers()) or GetNumGroupMembers()
 	local expectedResponders = RSConstants.TELEMETRY_SYNC_EXPECTED_RESPONDERS
-
 	if (not onlineMembers or onlineMembers < 1 or (onlineMembers > expectedResponders and math.random() > expectedResponders / onlineMembers)) then
 		RSTelemetryDB.IncreaseStat("syncRequestsSkipped")
 		C_Timer.After(RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_DELAY, function()
 			RunProtected(ScheduleResponse, requesterHash, requesterName, isGuild, true)
 		end)
-
 		return
 	end
 
@@ -630,7 +581,6 @@ local function ReceiveItem(sender, text, context)
 		elseif (npcIDText) then
 			RSTelemetryDB.IncreaseStat("syncClaimsReceived")
 			pendingResponses[npcIDText] = nil
-
 			if (requestsSeen[npcIDText]) then
 				claimedRequests[npcIDText] = true
 			end
@@ -645,7 +595,6 @@ local function ReceiveItem(sender, text, context)
 
 	local npcID = ParseNumber(npcIDText)
 	local timestamp = ParseNumber(timeText)
-
 	if (not npcID or not timestamp) then
 		return
 	end
@@ -654,18 +603,14 @@ local function ReceiveItem(sender, text, context)
 		RSTelemetryDB.IncreaseStat("ignoredLive")
 	elseif (itemType == ITEM_SAMPLE) then
 		local respawnSeconds = ParseNumber(field4)
-
 		if (not IsValidOptionalNumber(field4, respawnSeconds)) then
 			RSTelemetryDB.IncreaseStat("rejectedInvalid")
-
 			return
 		end
 
 		local offlineSeconds = ParseNumber(field7)
-
 		if ((field6 ~= nil and field6 ~= "" and field6 ~= "1") or not IsValidOptionalNumber(field7, offlineSeconds) or (field8 ~= nil and field8 ~= "" and field8 ~= "L")) then
 			RSTelemetryDB.IncreaseStat("rejectedInvalid")
-
 			return
 		end
 
@@ -674,73 +619,57 @@ local function ReceiveItem(sender, text, context)
 end
 
 local function ReceiveMessage(message, sender, isDryRun, distribution)
-
 	if (distribution == "WHISPER") then
 		if (not IsSyncResponseExpected()) then
 			RSTelemetryDB.IncreaseStat("rejectedUnsolicited")
-
 			return
 		end
 
 		local announcedAt = answerers[RSTelemetryComm.GetSenderHash(sender)]
-
 		if (not announcedAt or (GetTime() - announcedAt) >= RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW) then
 			RSTelemetryDB.IncreaseStat("rejectedNotAnswerer")
-
 			return
 		end
 	end
 
 	local items = { strsplit(ITEM_SEPARATOR, message) }
-
 	if (not isDryRun) then
 		RSTelemetryDB.IncreaseStat("messagesReceived")
-
 		if (not IsSenderAllowed(sender, #items)) then
 			RSTelemetryDB.IncreaseStat("rejectedRateLimit")
-
 			return
 		end
-
 		if (not IsGlobalLimitAllowed(#items)) then
 			RSTelemetryDB.IncreaseStat("rejectedGlobalLimit")
-
 			return
 		end
 	end
 
 	local senderHash = RSTelemetryComm.GetSenderHash(sender)
-
 	if (not isDryRun) then
 		RSTelemetryDB.AddStatSender(senderHash)
 	end
 
 	local context = { senderName = sender, distribution = distribution, isDryRun = isDryRun }
-
 	for _, text in ipairs(items) do
 		if (not isDryRun) then
 			RSTelemetryDB.IncreaseStat("itemsReceived")
 		end
-
 		ReceiveItem(senderHash, text, context)
 	end
 end
 
 function RSTelemetryComm:OnCommReceived(prefix, message, distribution, sender)
-
 	if (prefix ~= RSConstants.TELEMETRY_COMM_PREFIX or issecretvalue(message) or issecretvalue(sender)) then
 		return
 	end
-
 	if (type(message) ~= "string" or type(sender) ~= "string" or not RSConfigDB.IsTelemetryEnabled()) then
 		return
 	end
 
 	local isOwnMessage = IsOwnMessage(sender)
-
 	if (isOwnMessage and not RSConstants.DEBUG_TELEMETRY_LOOPBACK) then
 		RSTelemetryDB.IncreaseStat("ownMessagesIgnored")
-
 		return
 	end
 
@@ -756,7 +685,6 @@ end
 function RSTelemetryComm.SimulateSyncResponse(npcIDs)
 	local now = GetServerTime()
 	local texts = {}
-
 	for npcIndex, npcID in ipairs(npcIDs) do
 		for index = 1, 4 do
 			local spawnTime = now - (npcIndex * 4000) - (index * 900)
@@ -766,7 +694,6 @@ function RSTelemetryComm.SimulateSyncResponse(npcIDs)
 
 	syncRequestTime = GetTime()
 	answerers[RSTelemetryComm.GetSenderHash(SIMULATED_SENDER)] = GetTime()
-
 	for _, message in ipairs(BuildMessages(texts)) do
 		RSTelemetryComm:OnCommReceived(RSConstants.TELEMETRY_COMM_PREFIX, message, "WHISPER", SIMULATED_SENDER)
 	end
@@ -788,6 +715,7 @@ function RSTelemetryComm.Initialize()
 	wasInGroup = false
 	RSTelemetryComm:RegisterComm(RSConstants.TELEMETRY_COMM_PREFIX)
 	RSTelemetryComm.OnGroupRosterUpdate()
+
 	local delay = RSConstants.TELEMETRY_SYNC_START_DELAY + (math.random() * 10)
 	C_Timer.After(delay, function()
 		RunProtected(RSTelemetryComm.RequestSync)

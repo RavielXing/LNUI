@@ -1,18 +1,25 @@
 local ADDON_NAME, private = ...
+
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 local LibDialog = LibStub("LibDialog-1.0RS")
+
 local RSLootOptions = private.NewLib("RareScannerLootOptions")
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSCollectionsDB  = private.ImportLib("RareScannerCollectionsDB")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
+
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
+
 local options
+
 private.ITEM_QUALITY = {
 	[Enum.ItemQuality.Poor] = ITEM_QUALITY0_DESC,
 	[Enum.ItemQuality.Common] = ITEM_QUALITY1_DESC,
@@ -26,7 +33,6 @@ private.ITEM_QUALITY = {
 
 local function GetColoredItemQualities()
 	local qualities = {}
-
 	for quality, name in pairs(private.ITEM_QUALITY) do
 		qualities[quality] = ITEM_QUALITY_COLORS[quality].color:WrapTextInColorCode(name)
 	end
@@ -35,6 +41,7 @@ local function GetColoredItemQualities()
 end
 
 local SPEAR_ID = 17
+
 private.ITEM_CLASSES = {
 	[Enum.ItemClass.Consumable] = { 0, 1, 2, 3, 5, 7, 8, 9 },
 	[Enum.ItemClass.Container] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 },
@@ -51,24 +58,23 @@ private.ITEM_CLASSES = {
 	[Enum.ItemClass.Miscellaneous] = { Enum.ItemMiscellaneousSubclass.Junk, Enum.ItemMiscellaneousSubclass.Reagent, Enum.ItemMiscellaneousSubclass.CompanionPet, Enum.ItemMiscellaneousSubclass.Holiday, Enum.ItemMiscellaneousSubclass.Other, Enum.ItemMiscellaneousSubclass.Mount },
 	[Enum.ItemClass.Battlepet] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 },
 }
+
 local main_categories
 
 local function GetMainCategories()
-
 	if (not main_categories) then
 		main_categories = {}
-
+		
 		for k, v in pairs(private.ITEM_CLASSES) do
 			main_categories[k] = C_Item.GetItemClassInfo(k)
 		end
 	end
-
+	
 	return main_categories
 end
 
 local function LoadSubcategoryCombo(mainClassID)
 	options.args.filters.args.category_filters.args.lootFilters.values = {}
-
 	for _, subcategoryID in ipairs(private.ITEM_CLASSES[mainClassID]) do
 		options.args.filters.args.category_filters.args.lootFilters.values[subcategoryID] = C_Item.GetItemSubClassInfo(mainClassID, subcategoryID)
 	end
@@ -77,7 +83,6 @@ end
 local CHANCE_PATTERN = "^%d*[%.,]?%d*$"
 
 local function ParseChance(value)
-
 	if (not value or value == "") then
 		return nil
 	end
@@ -90,13 +95,11 @@ local function GetChanceText(chance)
 end
 
 local function ValidateChance(value, otherChance, isMin)
-
 	if (value == "") then
 		return true
 	end
 
 	local chance = ParseChance(value)
-
 	if (not chance or chance < 0 or chance > 100) then
 		return AL["LOOT_FILTER_CHANCE_RANGE_ERROR"]
 	end
@@ -115,17 +118,14 @@ end
 local function GetFilteredItems()
 	local items = {}
 	local search = private.loot_individual_filter_input
-
 	for itemID, _ in pairs(RSConfigDB.GetAllFilteredItems()) do
 		local itemName, itemLink, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(itemID)
-
 		if (itemLink) then
 			if (not search or search == "" or RSUtils.Contains(itemName, search)) then
 				items[itemID] = string.format("|T%s:16|t %s", icon or 134400, itemLink)
 			end
 		else
 			C_Item.RequestLoadItemDataByID(itemID)
-
 			if (not search or search == "") then
 				items[itemID] = string.format("[%s]", itemID)
 			end
@@ -137,12 +137,13 @@ end
 
 local customLine = "custom_%s_line"
 
-function RSLootOptions.GetLootOptions()
+function RSLootOptions.GetLootOptions()	
 	local customItemsPosition = 10
-
+	
 	if (not options) then
 		private.loot_toggle_all = true
 		private.loot_main_category_ID = nil
+		
 		options = {
 			type = "group",
 			name = AL["LOOT_OPTIONS"],
@@ -158,7 +159,6 @@ function RSLootOptions.GetLootOptions()
 					set = function(_, value)
 						RSConfigDB.SetDisplayingLootBar(value)
 					end,
-
 					width = "full",
 				},
 				display_options = {
@@ -178,7 +178,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB:SetLootTooltipPosition(value)
 							end,
-
 							width = "double",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -196,7 +195,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetLootOrder(value)
 							end,
-
 							width = "double",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -213,7 +211,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetMaxNumItemsToShow(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -230,7 +227,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetNumItemsPerRow(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						}
@@ -252,7 +248,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootTooltipsCommands(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -265,7 +260,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingCovenantRequirement(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -278,7 +272,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootCanimogitTooltip(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not CanIMogIt or (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap())) end,
 						},
@@ -291,7 +284,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootTSMTooltip(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not TSM_APITSM_API or not TSM_API.GetCustomPriceValue or (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap())) end,
 						}
@@ -322,14 +314,12 @@ function RSLootOptions.GetLootOptions()
 							desc = AL["LOOT_EXPLORER_FILTER_DESC"],
 							get = function() return RSConfigDB.IsFilteringByExplorerResults() end,
 							set = function(_, value)
-
 								if (value and RSUtils.GetTableLength(RSCollectionsDB.GetAllEntitiesCollectionsLoot()) == 0) then
 									LibDialog:Spawn(RSConstants.EXPLORER_SCAN_NOT_DONE)
 								else
 									RSConfigDB.SetFilteringByExplorerResults(value)
 								end
 							end,
-
 							width = "full"
 						},
 						show_mounts = {
@@ -341,7 +331,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingMounts(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -354,7 +343,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingPets(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -367,7 +355,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingToys(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -379,12 +366,10 @@ function RSLootOptions.GetLootOptions()
 							get = function() return RSConfigDB.IsShowingMissingAppearances() end,
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingAppearances(value)
-
 								if (not value) then
 									RSConfigDB.SetShowingMissingClassAppearances(value)
 								end
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -397,7 +382,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingClassAppearances(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults() or not RSConfigDB.IsShowingMissingAppearances()) end,
 						},
@@ -410,7 +394,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingDrakewatcher(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -423,7 +406,6 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingDecors(value)
 							end,
-
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -432,10 +414,9 @@ function RSLootOptions.GetLootOptions()
 							name = AL["LOOT_EXPLORER_OPEN"],
 							desc = AL["LOOT_EXPLORER_OPEN"],
 							type = "execute",
-							func = function()
+							func = function() 
 								RSExplorerFrame:Show()
 							end,
-
 							width = "normal",
 						},
 						separator_reset = {
@@ -448,11 +429,10 @@ function RSLootOptions.GetLootOptions()
 							name = AL["LOOT_RESET"],
 							desc = AL["LOOT_RESET_DESC"],
 							type = "execute",
-							func = function()
-								RSConfigDB.ResetLootFilters()
+							func = function() 
+								RSConfigDB.ResetLootFilters() 
 								RSLogger:PrintMessage(AL["LOOT_RESET_DONE"])
 							end,
-
 							width = "normal",
 						},
 						category_filters = {
@@ -469,20 +449,18 @@ function RSLootOptions.GetLootOptions()
 									desc = AL["LOOT_MAIN_CATEGORY"],
 									values = GetMainCategories(),
 									get = function(_, key)
-
 										if (not private.loot_main_category_ID) then
 											private.loot_main_category_ID = 0
 											LoadSubcategoryCombo(private.loot_main_category_ID)
 										end
-
+		
 										return private.loot_main_category_ID
 									end,
-
 									set = function(_, key, value)
 										private.loot_main_category_ID = key
+		
 										LoadSubcategoryCombo(key)
 									end,
-
 									width = "normal",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -497,18 +475,16 @@ function RSLootOptions.GetLootOptions()
 									desc = AL["TOGGLE_FILTERS_DESC"],
 									type = "execute",
 									func = function()
-
 										if (private.loot_toggle_all) then
 											private.loot_toggle_all = false
 										else
 											private.loot_toggle_all = true
 										end
-
+		
 										for k, _ in pairs(options.args.filters.args.category_filters.args.lootFilters.values) do
 											RSConfigDB.SetLootFilterByCategory(private.loot_main_category_ID, k, private.loot_toggle_all)
 										end
 									end,
-
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -523,7 +499,6 @@ function RSLootOptions.GetLootOptions()
 										RSLogger:PrintDebugMessage(string.format("Cambiando el valor de ClassID [%s], SubClassID [%s]", private.loot_main_category_ID, key))
 										RSConfigDB.SetLootFilterByCategory(private.loot_main_category_ID, key, value);
 									end,
-
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								}
 							},
@@ -545,7 +520,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										private.loot_individual_filter_input = value
 									end,
-
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -559,7 +533,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, itemID, value)
 										RSConfigDB.SetItemFiltered(itemID, value)
 									end,
-
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								}
 							}
@@ -581,7 +554,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMinQuality(value)
 									end,
-
 									width = "double",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -594,7 +566,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringLootByNotEquipableItems(value)
 									end,
-
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -607,7 +578,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringLootByNotUsable(value)
 									end,
-
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -620,7 +590,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringAnimaItems(value)
 									end,
-
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -633,7 +602,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringConduitItems(value)
 									end,
-
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -649,7 +617,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMinChance(ParseChance(value))
 									end,
-
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 								filterMaxChance = {
@@ -664,7 +631,6 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMaxChance(ParseChance(value))
 									end,
-
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 							},
@@ -674,7 +640,7 @@ function RSLootOptions.GetLootOptions()
 			},
 		}
 	end
-
+		
 	for groupKey, groupName in pairs(RSCollectionsDB.GetItemGroups()) do
 		options.args.filters.args[string.format(customLine, groupKey)] = {
 			order = customItemsPosition,
@@ -685,12 +651,11 @@ function RSLootOptions.GetLootOptions()
 			set = function(_, value)
 				RSConfigDB.SetShowingCustomItems(groupKey, value)
 			end,
-
 			width = "full",
 			disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 		}
 		customItemsPosition = customItemsPosition + 1
 	end
-
+	
 	return options
 end

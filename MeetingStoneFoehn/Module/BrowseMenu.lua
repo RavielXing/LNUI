@@ -34,8 +34,9 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
                 (ChatFrameUtil and ChatFrameUtil.SendTell or ChatFrame_SendTell)(activity:GetLeader())
             end,
             disabled = not activity:GetLeader(),
-            tooltipTitle = not activity:IsApplication() and WHISPER,
-            tooltipText = not activity:IsApplication() and LFG_LIST_MUST_SIGN_UP_TO_WHISPER,
+            -- 读不到队长名字、按钮灰着时才说要先申请（暴雪右键菜单也这样）
+            tooltipTitle = not activity:GetLeader() and not activity:IsApplication() and WHISPER,
+            tooltipText = not activity:GetLeader() and not activity:IsApplication() and LFG_LIST_MUST_SIGN_UP_TO_WHISPER,
             tooltipOnButton = true,
             tooltipWhileDisabled = true,
         },
@@ -100,7 +101,7 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
                     return
                 end
                 if MEETINGSTONE_UI_DB.IGNORE_TIPS_LOG then
-                    print(L['添加过滤：'], title)
+                    print(L['添加过滤:'], title)
                 end
                 Profile:BlockTitle(title)
             end,
@@ -109,7 +110,7 @@ function BrowsePanel:ToggleActivityMenu(anchor, activity)
             text = L['复制队长名字'],
             func = function()
                 local name = activity:GetLeader()
-                UI:CallUrlDialog(name)
+                UI:CallUrlDialog(name, L['请按<|cff00ff00Ctrl+C|r>复制角色名称'])
             end,
         },
     }

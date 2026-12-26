@@ -10,6 +10,13 @@ local FLASH_COLOR = { 1, 0.82, 0 }
 local FLASH_DURATION = 1.2
 local FLASH_ALPHA_FROM, FLASH_ALPHA_TO = 0.55, 1
 
+-- 方形刷新按钮（浏览页搜索框右边那颗）用暴雪动作条技能触发那圈流光：同一张图集，6行5列30格，一秒一圈（Blizzard_ActionBar的ActionButtonSpellAlertTemplate）。
+-- 只借图，不挂暴雪的模板和管理表。按钮图四周留白，看得见的只有25宽，流光框取按钮的1.2倍正好贴着边、里面的图标和秒数露着。
+local PROC_ATLAS = 'UI-HUD-ActionBar-Proc-Loop-Flipbook'
+local PROC_ROWS, PROC_COLUMNS, PROC_FRAMES = 6, 5, 30
+local PROC_DURATION = 1
+local PROC_SCALE = 1.2
+
 -- 银框和按压效果走FoehnUI的PressButton（按下外框不动，字和转圈图标跟着脸一起缩）。
 local RefreshButton = Addon:NewClass('RefreshButton', UI:GetClass('PressButton')) do
     UI:Embed(RefreshButton, 'Tooltip')
@@ -73,4 +80,80 @@ function RefreshButton:SetFlashing(flashing)
         self.Flash = flash
     end
     flash:SetShown(flashing)
+end
+
+local function PlayProc(proc)
+    proc.Anim:Play()
+end
+
+local function StopProc(proc)
+    proc.Anim:Stop()
+end
+
+local function NewProc(button)
+    local proc = CreateFrame('Frame', nil, button)
+    proc:Hide()
+    proc:EnableMouse(false)
+    proc:SetFrameLevel(button:GetFrameLevel() + 1)
+    proc:SetPoint('CENTER')
+    proc:SetSize(button:GetWidth() * PROC_SCALE, button:GetHeight() * PROC_SCALE)
+
+    -- 整张图集是30格拼在一起的，没在播的时候不能露出来：图本身全透明，播起来第一步才变成不透明。
+    local texture = proc:CreateTexture(nil, 'ARTWORK')
+    texture:SetAllPoints()
+    texture:SetAtlas(PROC_ATLAS)
+    texture:SetAlpha(0)
+    local group = texture:CreateAnimationGroup()
+    group:SetLooping('REPEAT')
+    local show = group:CreateAnimation('Alpha')
+    show:SetOrder(1)
+    show:SetDuration(0.001)
+    show:SetFromAlpha(1)
+    show:SetToAlpha(1)
+    local flip = group:CreateAnimation('FlipBook')
+    flip:SetOrder(2)
+    flip:SetDuration(PROC_DURATION)
+    flip:SetFlipBookRows(PROC_ROWS)
+    flip:SetFlipBookColumns(PROC_COLUMNS)
+    flip:SetFlipBookFrames(PROC_FRAMES)
+    flip:SetFlipBookFrameWidth(0)
+    flip:SetFlipBookFrameHeight(0)
+
+    proc.Texture, proc.Anim = texture, group
+    proc:SetScript('OnShow', PlayProc)
+    proc:SetScript('OnHide', StopProc)
+    return proc
+end
+
+-- 12.1.7的AtlasInfo带Vector2DMixin；这文件的BuildEnv环境里直接查会报“unable to find mixin or metatable (Vector2DMixin)”。
+-- 查询抛错不代表图集不在，后面SetAtlas不经过这个返回值；查得出来时仍按原来的nil判断退回金边。
+local function HasProcAtlas()
+    if not (C_Texture and C_Texture.GetAtlasInfo) then
+        return false
+    end
+    local ok, info = pcall(C_Texture.GetAtlasInfo, PROC_ATLAS)
+    if ok then
+        return info ~= nil
+    end
+    return true
+end
+
+-- 方形按钮的闪法，用法跟SetFlashing一样。客户端没有这张图集时退回金边。
+function RefreshButton:SetProcFlashing(flashing)
+    local proc = self.Proc
+    if not proc and flashing and HasProcAtlas() then
+        proc = NewProc(self)
+        self.Proc = proc
+    end
+    if proc then
+        proc:SetShown(flashing)
+    else
+        RefreshButton.SetFlashing(self, flashing)
+    end
+end
+
+-- 现在是不是在闪，两种闪法都认。
+function RefreshButton:IsFlashing()
+    local glow = self.Proc or self.Flash
+    return glow ~= nil and glow:IsShown()
 end

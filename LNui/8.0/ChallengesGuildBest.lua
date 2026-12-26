@@ -961,29 +961,29 @@ end)
 -- LNui 大秘境赛季统计面板（复刻 ExwindCore 大秘境面板）
 do
 	local MAIN_FONT = GameFontNormal:GetFont()
-	local TOTAL_POP = 1398581
+	local TOTAL_POP = 1412240
 
 	-- Raider.io 国服评分分布快照
 	local RANK_TABLE = {
-        { label = "0.1%", score = 4250.26, count = 1399 },
-        { label = "1%", score = 4013.90, count = 13986 },
-        { label = "10%", score = 3609.24, count = 139860 },
-        { label = "25%", score = 3193.50, count = 349647 },
-        { label = "40%", score = 3002.89, count = 559441 },
-        { label = "44.50%", score = 2918.49, count = 622374 },
-        { label = "50%", score = 2788.60, count = 699290 },
-        { label = "54.60%", score = 2679.96, count = 763626 },
-        { label = "58.70%", score = 2556.49, count = 820968 },
-        { label = "60%", score = 2480.53, count = 839148 },
-        { label = "62.80%", score = 2316.92, count = 878310 },
-        { label = "64.70%", score = 2194.29, count = 904884 },
-        { label = "66.20%", score = 2079.41, count = 925861 },
-        { label = "69.20%", score = 1832.78, count = 967819 },
-        { label = "70%", score = 1757.51, count = 979006 },
-        { label = "70.40%", score = 1719.86, count = 984602 },
-        { label = "73.20%", score = 1479.18, count = 1023764 },
-        { label = "74.70%", score = 1354.26, count = 1044743 },
-        { label = "76.50%", score = 1234.98, count = 1069916 },
+        { label = "0.1%", score = 4254.44, count = 1413 },
+        { label = "1%", score = 4020.28, count = 14123 },
+        { label = "10%", score = 3610.48, count = 141232 },
+        { label = "25%", score = 3195.14, count = 353064 },
+        { label = "40%", score = 3004.16, count = 564899 },
+        { label = "44.60%", score = 2918.96, count = 629860 },
+        { label = "50%", score = 2790.83, count = 706120 },
+        { label = "54.70%", score = 2679.30, count = 772504 },
+        { label = "58.70%", score = 2558.74, count = 828985 },
+        { label = "60%", score = 2482.48, count = 847344 },
+        { label = "62.80%", score = 2318.21, count = 886890 },
+        { label = "64.70%", score = 2196.37, count = 913720 },
+        { label = "66.30%", score = 2073.44, count = 936316 },
+        { label = "69.20%", score = 1834.88, count = 977272 },
+        { label = "70%", score = 1760.08, count = 988567 },
+        { label = "70.50%", score = 1713.29, count = 995634 },
+        { label = "73.30%", score = 1471.65, count = 1035172 },
+        { label = "74.70%", score = 1355.54, count = 1054946 },
+        { label = "76.50%", score = 1237.40, count = 1080364 },
 	}
 
 	-- 坚韧钥石成就 -> 层数

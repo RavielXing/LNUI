@@ -1,4 +1,4 @@
-## Interface: 120200, 120107
+﻿## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r DFCN_PatronOffers
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 客人订单助手
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 客人訂單助手
@@ -9,20 +9,24 @@
 ## Category: 物品装备
 ## Category-zhCN: 物品装备
 ## Category-zhTW: 物品裝備
-## Author: foxlit | Mod By DFCN
+## Author: DFCN
 ## Notes: A helper for patron order cost calculation, one-click material purchase, and automatic crafting. Supports concentration management, profession tool switching, mail/material collection, and the full automation workflow.
 ## Notes-zhCN: 客人订单成本及利润自动计算，一键购买材料自动接单制作。支持专注管理、专业工具切换、邮件及材料收取等全流程自动化。
 ## Notes-zhTW: 顧客訂單成本及利潤自動計算，一鍵購買材料自動接單製作。支援專注管理、專業工具切換、郵件及材料收取等全流程自動化。
-## X-Website: https://www.townlong-yak.com/addons/poff
-## License: All rights reserved. Do not redistribute, in whole or in part, without explicit prior permission from the author.
-## Version: 1.101
+## Version: 2.02
+## Dependencies: Blizzard_Professions
 ## SavedVariables: DFCN_PatronOffersDB
 
-Libs/Evie.lua
-Libs/NotGameTooltip.lua
-Libs/exui/exui.lua
-Libs/exui/ScrollBar.lua
-Locale.lua
-DFCN_PatronOffers.lua
-CanIMogItCompat.lua
-FixExpansionButton.lua
+DFCN_PatronOffers_Locale.lua
+DFCN_PatronOffers_Core.lua
+DFCN_PatronOffers_Data.lua
+DFCN_PatronOffers_AutoUse.lua
+DFCN_PatronOffers_Gear.lua
+DFCN_PatronOffers_Recipe.lua
+DFCN_PatronOffers_Widgets.lua
+DFCN_PatronOffers_Orders.lua
+DFCN_PatronOffers_Summary.lua
+DFCN_PatronOffers_Crafting.lua
+DFCN_PatronOffers_AutoFlow.lua
+DFCN_PatronOffers_Misc.lua
+DFCN_PatronOffers_Fix.lua

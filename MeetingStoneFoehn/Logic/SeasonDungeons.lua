@@ -566,7 +566,7 @@ seasonWatcher:SetScript('OnEvent', function()
         -- 错了要报一次，但别让每次活动表刷新都刷屏。
         if not ok and not seasonScanError then
             seasonScanError = true
-            print('|cffff2020[' .. L['集合石'] .. ']|r ' .. format(L['读取本赛季副本时出错：%s'], tostring(err)))
+            print('|cffff2020[' .. L['集合石'] .. ']|r ' .. format(L['读取本赛季副本时出错:%s'], tostring(err)))
             geterrorhandler()(err)
         end
     end

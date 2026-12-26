@@ -1,14 +1,21 @@
 local ADDON_NAME, private = ...
+
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 local LibDialog = LibStub("LibDialog-1.0RS")
+
 local RSGeneralOptions = private.NewLib("RareScannerGeneralOptions")
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
+
 local RSMacro = private.ImportLib("RareScannerMacro")
 local RSEventHandler = private.ImportLib("RareScannerEventHandler")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
+
 local options
+
 private.TARGET_MARKERS = {
 	["Star"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_1",
 	["Circle"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_2",
@@ -20,43 +27,28 @@ private.TARGET_MARKERS = {
 	["Skull"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_8",
 }
 
--- 标记名称，中文客户端自动取系统本地化文本
-local MARKER_LOCALIZED_NAMES = {
-	["Star"]     = _G.RAID_TARGET_1 or "Star",
-	["Circle"]   = _G.RAID_TARGET_2 or "Circle",
-	["Diamond"]  = _G.RAID_TARGET_3 or "Diamond",
-	["Triangle"] = _G.RAID_TARGET_4 or "Triangle",
-	["Moon"]     = _G.RAID_TARGET_5 or "Moon",
-	["Square"]   = _G.RAID_TARGET_6 or "Square",
-	["Cross"]    = _G.RAID_TARGET_7 or "Cross",
-	["Skull"]    = _G.RAID_TARGET_8 or "Skull",
+local MARKER_NAMES = {
+	enUS = { Star = "Star", Circle = "Circle", Diamond = "Diamond", Triangle = "Triangle", Moon = "Moon", Square = "Square", Cross = "Cross", Skull = "Skull" },
+	zhCN = { Star = "星星", Circle = "圆圈", Diamond = "菱形", Triangle = "三角", Moon = "月亮", Square = "方块", Cross = "十字", Skull = "骷髅" },
+	zhTW = { Star = "星星", Circle = "圓圈", Diamond = "菱形", Triangle = "三角", Moon = "月亮", Square = "方塊", Cross = "十字", Skull = "骷髏" },
 }
-
--- 下拉框显示文本，值仍是标记键名，get/set 无需改动
-private.MARKER_VALUES = {}
-for key, texture in pairs(private.TARGET_MARKERS) do
-	private.MARKER_VALUES[key] = "|T" .. texture .. ":16:16:0:0|t " .. (MARKER_LOCALIZED_NAMES[key] or key)
-end
 
 local orderedMarkers
 
 local function GetOrderedMarkers()
-
 	if (not orderedMarkers) then
 		orderedMarkers = {}
-
+	
 		for _, v in pairs(private.TARGET_MARKERS) do
 			orderedMarkers[#orderedMarkers+1] = v
 		end
-
 		table.sort(orderedMarkers, function(a,b) return string.upper(a) < string.upper(b) end)
 	end
-
+	
 	return orderedMarkers
 end
 
 local function SetMarker(key)
-
 	if (key) then
 		for k, m in pairs (private.TARGET_MARKERS) do
 			if (k == key) then
@@ -71,7 +63,6 @@ local function SetMarker(key)
 end
 
 local function GetMarker()
-
 	for index, v in ipairs(GetOrderedMarkers()) do
 		if (private.db.general.marker == index) then
 			for key, m in pairs (private.TARGET_MARKERS) do
@@ -83,8 +74,21 @@ local function GetMarker()
 	end
 end
 
-function RSGeneralOptions.GetGeneralOptions()
+local markerValues
 
+local function GetMarkerValues()
+	if (not markerValues) then
+		markerValues = {}
+		local names = MARKER_NAMES[_G.GetLocale()] or MARKER_NAMES.enUS
+		for key, texture in pairs(private.TARGET_MARKERS) do
+			markerValues[key] = string.format("|T%s:16:16|t %s", texture, names[key] or key)
+		end
+	end
+
+	return markerValues
+end
+
+function RSGeneralOptions.GetGeneralOptions()
 	if (not options) then
 		options = {
 			type = "group",
@@ -102,7 +106,6 @@ function RSGeneralOptions.GetGeneralOptions()
 						RSConfigDB.SetTelemetryEnabled(value)
 						RSEventHandler.RefreshTelemetry()
 					end,
-
 					width = "full",
 				},
 				rescanTimer = {
@@ -118,7 +121,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetRescanTimer(value)
 					end,
-
 					width = "full",
 				},
 				scanRares = {
@@ -130,7 +132,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningForNpcs(value)
 					end,
-
 					width = "full",
 				},
 				scanContainers = {
@@ -142,7 +143,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningForContainers(value)
 					end,
-
 					width = "full",
 				},
 				scanEvents = {
@@ -154,7 +154,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningForEvents(value)
 					end,
-
 					width = "full",
 				},
 				scanChatAlerts = {
@@ -166,7 +165,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningChatAlerts(value)
 					end,
-
 					width = "full",
 				},
 				scanGarrison = {
@@ -178,7 +176,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetShowingGarrisonCache(value)
 					end,
-
 					width = "full",
 				},
 				scanInstances = {
@@ -190,7 +187,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningInInstance(value)
 					end,
-
 					width = "full",
 				},
 				scanOnTaxi = {
@@ -202,7 +198,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningWhileOnTaxi(value)
 					end,
-
 					width = "full",
 				},
 				scanOnRacingQuest = {
@@ -214,7 +209,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningWhileOnRacingQuest(value)
 					end,
-
 					width = "full",
 				},
 				scanOnPetBattle = {
@@ -226,7 +220,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningWhileOnPetBattle(value)
 					end,
-
 					width = "full",
 				},
 				ignoreCompletedEntities = {
@@ -238,7 +231,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetIgnoringCompletedEntities(value)
 					end,
-
 					width = "full",
 				},
 				autoHideButtonInstances = {
@@ -250,7 +242,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetAutohidingInIntances(value)
 					end,
-
 					width = "full",
 				},
 				showMaker = {
@@ -262,7 +253,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetDisplayingMarkerOnTarget(value)
 					end,
-
 					width = "full",
 				},
 				marker = {
@@ -270,12 +260,11 @@ function RSGeneralOptions.GetGeneralOptions()
 					type = "select",
 					name = AL["MARKER"],
 					desc = AL["MARKER_DESC"],
-					values = private.MARKER_VALUES,
+					values = GetMarkerValues(),
 					get = function() return GetMarker() end,
 					set = function(_, value)
 						SetMarker(value)
 					end,
-
 					width = "normal",
 					disabled = function() return not RSConfigDB.IsDisplayingMarkerOnTarget() end,
 				},
@@ -288,7 +277,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetPingingTarget(value)
 					end,
-
 					width = "full",
 				},
 				separatorTrackingSystems = {
@@ -305,7 +293,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetScanningWorldMapVignettes(value)
 					end,
-
 					width = "full",
 				},
 				scanSoftInteract = {
@@ -318,7 +305,6 @@ function RSGeneralOptions.GetGeneralOptions()
 						RSConfigDB.SetScanningSoftInteract(value)
 						RSEventHandler.UpdateSoftInteractCVars(value)
 					end,
-
 					width = "full",
 				},
 				scanWithMacro = {
@@ -329,7 +315,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					get = function() return RSConfigDB.IsScanningWithMacro() end,
 					set = function(_, value)
 						RSConfigDB.SetScanningWithMacro(value)
-
 						if (value) then
 							RSMacro.CreateMacro()
 						else
@@ -338,16 +323,13 @@ function RSGeneralOptions.GetGeneralOptions()
 							RSMacro.UpdateGlow()
 						end
 					end,
-
 					validate = function(_, value)
-
 						if (value and not RSMacro.IsAvailableMacroSlot()) then
 							return AL["ENABLE_SCAN_MACRO_ERROR"]
 						end
-
+						
 						return true
 					end,
-
 					width = "full",
 				},
 				scanWithMacroGlow = {
@@ -360,7 +342,6 @@ function RSGeneralOptions.GetGeneralOptions()
 						RSConfigDB.SetMacroGlowEnabled(value)
 						RSMacro.UpdateMacro(true)
 					end,
-
 					width = "full",
 					disabled = function() return not RSConfigDB.IsScanningWithMacro() end,
 				},
@@ -372,33 +353,26 @@ function RSGeneralOptions.GetGeneralOptions()
 					get = function() return RSConfigDB.IsScanningWithMacroPerChar() end,
 					set = function(_, value)
 						RSConfigDB.SetScanningWithMacroPerChar(value)
-
 						if (RSConfigDB.IsScanningWithMacro()) then
 							RSMacro.DeleteMacro()
 							RSMacro.CreateMacro()
 							RSMacro.UpdateMacro(true)
 						end
 					end,
-
 					validate = function(_, value)
-
 						if (value and RSConfigDB.IsScanningWithMacro()) then
 							local _, numPerChar = GetNumMacros()
-
 							if (numPerChar >= (_G.MAX_CHARACTER_MACROS or 30)) then
 								return AL["ENABLE_SCAN_MACRO_ERROR"]
 							end
 						elseif (not value and RSConfigDB.IsScanningWithMacro()) then
 							local numAccount = GetNumMacros()
-
 							if (numAccount >= (_G.MAX_ACCOUNT_MACROS or 120)) then
 								return AL["ENABLE_SCAN_MACRO_ERROR"]
 							end
 						end
-
 						return true
 					end,
-
 					width = "full",
 					disabled = function() return not RSConfigDB.IsScanningWithMacro() end,
 				},
@@ -415,12 +389,10 @@ function RSGeneralOptions.GetGeneralOptions()
 					get = function() return RSConfigDB.IsWaypointsSupportEnabled() end,
 					set = function(_, value)
 						RSConfigDB.SetWaypointsSupportEnabled(value)
-
 						if (not value) then
 							RSConfigDB.SetAddingWaypointsAutomatically(false)
 						end
 					end,
-
 					width = "full",
 				},
 				autoWaypoints = {
@@ -432,7 +404,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetAddingWaypointsAutomatically(value)
 					end,
-
 					width = "full",
 					disabled = function() return not RSConfigDB.IsWaypointsSupportEnabled() end,
 				},
@@ -449,12 +420,10 @@ function RSGeneralOptions.GetGeneralOptions()
 					get = function() return RSConfigDB.IsTomtomSupportEnabled() end,
 					set = function(_, value)
 						RSConfigDB.SetTomtomSupportEnabled(value)
-
 						if (not value) then
 							RSConfigDB.SetAddingTomtomWaypointsAutomatically(false)
 						end
 					end,
-
 					width = "full",
 					disabled = function() return not TomTom end,
 				},
@@ -467,7 +436,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetAddingTomtomWaypointsAutomatically(value)
 					end,
-
 					width = "full",
 					disabled = function() return not RSConfigDB.IsTomtomSupportEnabled() end,
 				},
@@ -480,7 +448,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetShowingTomtomMinimapIcon(value)
 					end,
-
 					width = "full",
 					disabled = function() return not TomTom end,
 				},
@@ -493,7 +460,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetShowingTomtomWorldmapIcon(value)
 					end,
-
 					width = "full",
 					disabled = function() return not TomTom end,
 				},
@@ -510,12 +476,10 @@ function RSGeneralOptions.GetGeneralOptions()
 					get = function() return RSConfigDB.IsWaypointUISupportEnabled() end,
 					set = function(_, value)
 						RSConfigDB.SetWaypointUISupportEnabled(value)
-
 						if (not value) then
 							RSConfigDB.SetAddingWaypointUIWaypointsAutomatically(false)
 						end
 					end,
-
 					width = "full",
 					disabled = function() return not WaypointUIAPI end,
 				},
@@ -528,7 +492,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					set = function(_, value)
 						RSConfigDB.SetAddingWaypointUIWaypointsAutomatically(value)
 					end,
-
 					width = "full",
 					disabled = function() return not RSConfigDB.IsWaypointUISupportEnabled() end,
 				},

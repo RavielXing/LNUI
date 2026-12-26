@@ -6,6 +6,8 @@
     <Script file="BrowseApply.lua"/>
     <Script file="BrowseSearchBox.lua"/>
     <Script file="AutoJoin.lua"/>
+    <!-- 浏览页“自动进组”右边的“职责”按钮和小窗 -->
+    <Script file="BrowseRolePanel.lua"/>
     <!-- 进组后本机聊天框记一行，跟自动进组相关但不依赖它，单独一个文件 -->
     <Script file="JoinedNotice.lua"/>
     <Script file="LoginInviteGuard.lua"/>
@@ -34,7 +36,7 @@
     <Script file="BrowseFanIcon.lua"/>
     <!-- 任务追踪栏“找组”接到浏览页：要BrowsePanel、MainPanel都建好 -->
     <Script file="QuestFindGroup.lua"/>
-    <!-- 队友钥石按钮挂在浏览页刷新按钮左边，要在BrowsePanel之后 -->
+    <!-- 队伍钥石按钮挂在浏览页右上角那排，要在BrowsePanel之后 -->
     <Script file="PartyKeystoneFrame.lua"/>
     <!-- 使用其他字体：就绪时登记主窗、悬浮窗、设置页，要它们都建好；设置页的下拉在运行时才调它 -->
     <Script file="Fonts.lua"/>

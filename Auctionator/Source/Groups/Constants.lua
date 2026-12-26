@@ -1,4 +1,5 @@
 local build = select(4, GetBuildInfo())
+
 Auctionator.Groups.Constants = {
   IsWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC,
   IsMists = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC,
@@ -8,14 +9,18 @@ Auctionator.Groups.Constants = {
   IsForever = build >= 16000 and build < 20000,
   IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE and build >= 120000,
 }
+
 Auctionator.Groups.Constants.Events = {
   "BagCacheUpdated",
   "ViewGroupToggled",
   "ViewComplete",
+
   "BagCacheOff",
   "BagCacheOn",
+
   "BagUse.BagItemClicked",
   "BagUse.AddToDefaultGroup",
+
   "Customise.EditMade",
 }
 
@@ -134,20 +139,19 @@ Auctionator.Groups.Constants.GroupType = {
   List = 1,
   ClassID = 2,
 }
+
 Auctionator.Groups.Constants.DefaultGroups = {
 }
-local seenNames = {}
 
+local seenNames = {}
 for _, classID in ipairs(Auctionator.Groups.Constants.ValidItemClassIDs) do
   local name = C_Item.GetItemClassInfo(classID)
-
   if seenNames[name] then
     seenNames[name] = seenNames[name] + 1
     name = name .. (seenNames[name] + 1)
   else
     seenNames[name] = 1
   end
-
   table.insert(Auctionator.Groups.Constants.DefaultGroups, {
     name = name,
     type = Auctionator.Groups.Constants.GroupType.ClassID,

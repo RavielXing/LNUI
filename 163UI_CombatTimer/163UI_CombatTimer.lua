@@ -61,6 +61,11 @@ local ANIM = {
 local BANNER_SCALE = 0.8
 -- lnui：横幅整体被缩小后，主标题（进入战斗/离开战斗）在配置字号的基础上再放大一点，保证缩小后依然醒目
 local BANNER_FONT_BOOST = 1.3
+-- lnui：职业图标原来贴在大字两侧、离中心很近，观感偏挤；改为贴住横幅左右两端，形成左右分列
+-- inset = 图标到横幅左右边缘的内缩像素（0 为完全贴边，数值越大越往中间靠）
+local CLASS_ICON_SIZE = 58
+local CLASS_ICON_INSET = 30
+local CLASS_ICON_Y = 5
 local REST_ALPHA_KEYS = { "BG1", "Title", "BonusLabel", "LeftFaction", "RightFaction" }
 local FLASH_KEYS = { "BG2", "TitleFlash", "Icon2", "Icon3", "Icon" }
 local TEXT_ENTER = LOCALE_zhCN and "进入战斗" or "進入戰鬥"
@@ -327,6 +332,34 @@ local function SetBannerTitlePoints(banner, enter)
     end
 end
 
+-- lnui：把职业图标重新锚到横幅背景（BG1）的左右两端，不再跟着文字宽度走
+-- lnui：位置改成"横幅中心 + 绝对像素"的方式算出来，不再依赖 BG1 纹理的边界，
+-- 这样 inset 每改一次就是一次纯数值位移，和图标大小一样是即时生效的
+local BANNER_BG_HALF_WIDTH = 172.5   -- BG1 宽度 345 的一半
+local function LayoutClassIcons(banner)
+    if not banner then return end
+    -- lnui：这两项在设置里挂在"显示职业图标"下面，路径必须带 show_class_icon/ 前缀
+    local size = tonumber(Cfg("show_class_icon/class_icon_size", CLASS_ICON_SIZE)) or CLASS_ICON_SIZE
+    local inset = tonumber(Cfg("show_class_icon/class_icon_inset", CLASS_ICON_INSET)) or CLASS_ICON_INSET
+    local offset = BANNER_BG_HALF_WIDTH - inset - size / 2
+
+    if offset < 0 then offset = 0 end
+
+    local left, right = banner.LeftFaction, banner.RightFaction
+
+    if left then
+        left:ClearAllPoints()
+        left:SetSize(size, size)
+        left:SetPoint("CENTER", banner, "CENTER", -offset, CLASS_ICON_Y)
+    end
+
+    if right then
+        right:ClearAllPoints()
+        right:SetSize(size, size)
+        right:SetPoint("CENTER", banner, "CENTER", offset, CLASS_ICON_Y)
+    end
+end
+
 function U1CT_SetClassIcon()
     local show = Cfg("show_class_icon", true)
     local faction = playerFaction or "Alliance"
@@ -356,13 +389,11 @@ function U1CT_SetClassIcon()
             if banner.LeftFaction then
                 banner.LeftFaction:SetTexture(CLASS_ICON_TEXTURE)
                 banner.LeftFaction:SetTexCoord(l, r, t, b)
-                banner.LeftFaction:SetWidth(banner.LeftFaction:GetHeight())
             end
 
             if banner.RightFaction then
                 banner.RightFaction:SetTexture(CLASS_ICON_TEXTURE)
                 banner.RightFaction:SetTexCoord(r, l, t, b)
-                banner.RightFaction:SetWidth(banner.RightFaction:GetHeight())
             end
         else
             banner.BG1:SetAtlas(BANNER_BG_ATLAS, true)
@@ -371,6 +402,8 @@ function U1CT_SetClassIcon()
 
         if banner.LeftFaction then banner.LeftFaction:SetShown(show) end
         if banner.RightFaction then banner.RightFaction:SetShown(show) end
+        -- lnui：显隐/尺寸处理完再统一摆位置，保证每次刷新图标都贴在两端的同一位置
+        LayoutClassIcons(banner)
     end)
 end
 
@@ -588,6 +621,8 @@ function U1CT_PlayBanner(enter)
     end
 
     U1CT_ApplyStyle(enter)
+    -- lnui：每次播放前按当前配置重摆一次职业图标，改完设置直接重播就能看到位置变化
+    LayoutClassIcons(banner)
     local anim = banner.Anim
     if anim then anim:Stop() end
     -- lnui：重播前先复位基础缩放，避免上一次动画被打断后残留中间尺寸

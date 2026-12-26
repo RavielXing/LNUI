@@ -8,6 +8,7 @@ local CONST = addon.CONSTANTS.ENDEAVORS
 local state = {
     isInNeighborhood = false,
     hasHouse = false,
+    ownsHouseElsewhere = false,
     houseGUID = nil,
     houseLevel = 0,
     houseFavor = 0,
@@ -88,6 +89,7 @@ function EndeavorsData:OnLeaveNeighborhood()
     houseListRetryCount = 0
 
     state.hasHouse = false
+    state.ownsHouseElsewhere = false
     state.houseGUID = nil
     state.houseLevel = 0
     state.houseFavor = 0
@@ -109,6 +111,7 @@ local function OnHouseListUpdated(houseInfoList)
 
     if not houseInfoList or #houseInfoList == 0 then
         state.hasHouse = false
+        state.ownsHouseElsewhere = false
         state.houseGUID = nil
         addon:FireEvent("ENDEAVORS_HOUSE_LEVEL_UPDATED")
         return
@@ -139,6 +142,7 @@ local function OnHouseListUpdated(houseInfoList)
 
     if not matchedHouse then
         state.hasHouse = false
+        state.ownsHouseElsewhere = neighborhoodGUID ~= nil
         state.houseGUID = nil
         addon:FireEvent("ENDEAVORS_HOUSE_LEVEL_UPDATED")
         return
@@ -146,10 +150,10 @@ local function OnHouseListUpdated(houseInfoList)
 
     houseListRetryCount = 0
     state.hasHouse = true
+    state.ownsHouseElsewhere = false
 
     if matchedHouse.houseGUID then
         state.houseGUID = matchedHouse.houseGUID
-
         SafeCall(C_Housing.GetCurrentHouseLevelFavor, state.houseGUID)
     end
 
@@ -159,7 +163,6 @@ end
 local function OnHouseLevelFavorUpdated(houseLevelFavor)
     if not state.isInNeighborhood then return end
     if not houseLevelFavor then return end
-
     if houseLevelFavor.houseGUID ~= state.houseGUID then return end
 
     state.houseLevel = houseLevelFavor.houseLevel or 0
@@ -175,13 +178,11 @@ local function OnHouseLevelFavorUpdated(houseLevelFavor)
         state.houseFavorNeeded = 0
         state.houseFavorTotalNeeded = 0
     else
-
         local favorForCurrent = SafeCall(C_Housing.GetHouseLevelFavorForLevel, state.houseLevel) or 0
         local favorForNext = SafeCall(C_Housing.GetHouseLevelFavorForLevel, state.houseLevel + 1)
 
         if favorForNext then
             state.houseFavorTotalNeeded = favorForNext
-
             state.houseFavor = state.houseFavor - favorForCurrent
             state.houseFavorNeeded = favorForNext - favorForCurrent
         else
@@ -195,7 +196,6 @@ end
 
 local function OnHouseLevelChanged()
     if not state.isInNeighborhood or not state.houseGUID then return end
-
     SafeCall(C_Housing.GetCurrentHouseLevelFavor, state.houseGUID)
 end
 
@@ -218,7 +218,6 @@ local function DiffTaskProgress(info)
     for _, task in ipairs(info.tasks) do
         local taskID = task.ID
         if taskID then
-
             local current, max
             if task.requirementsList then
                 for _, reqEntry in ipairs(task.requirementsList) do
@@ -248,7 +247,6 @@ local function DiffTaskProgress(info)
                             addon:FireEvent("ENDEAVORS_TASK_COMPLETED", task.taskName or "")
                         end
                     elseif prevProgress then
-
                         prevProgress.current = current
                         prevProgress.max = max
                         ApplyTaskDetails(prevProgress, task)
@@ -311,7 +309,6 @@ end
 local function OnTaskCompleted()
     addon:Debug("Endeavors: INITIATIVE_TASK_COMPLETED fired, isInNeighborhood:", state.isInNeighborhood)
     if not state.isInNeighborhood then return end
-
     C_NeighborhoodInitiative.RequestNeighborhoodInitiativeInfo()
 end
 
@@ -325,6 +322,10 @@ end
 
 function EndeavorsData:HasHouse()
     return state.hasHouse
+end
+
+function EndeavorsData:IsVisitingOtherNeighborhood()
+    return state.ownsHouseElsewhere and not state.hasHouse
 end
 
 function EndeavorsData:GetHouseLevel()
@@ -408,7 +409,6 @@ function EndeavorsData:GetAvailableHouseXP()
 end
 
 function EndeavorsData:GetActiveTasks()
-
     if not state.initiativeDataFresh then return {} end
 
     local now = GetTime()
@@ -547,4 +547,4 @@ addon:RegisterWoWEvent("HOUSE_LEVEL_CHANGED", OnHouseLevelChanged)
 addon:RegisterWoWEvent("NEIGHBORHOOD_INITIATIVE_UPDATED", ScheduleInitiativeUpdate)
 addon:RegisterWoWEvent("INITIATIVE_TASKS_TRACKED_LIST_CHANGED", ScheduleInitiativeUpdate)
 addon:RegisterWoWEvent("INITIATIVE_TASKS_TRACKED_UPDATED", ScheduleInitiativeUpdate)
-addon:RegisterWoWEvent("INITIATIVE_TASK_COMPLETED", OnTaskCompleted)
+addon:RegisterWoWEvent("INITIATIVE_TASK_COMPLETED", OnTaskCompleted)

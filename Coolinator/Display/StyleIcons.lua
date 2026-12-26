@@ -38,7 +38,6 @@ function addonTable.Display.StyleIcon(styleSettings, parent, icon, count, keybin
   local details = parent.details
 
   if addonTable.State.UsingMasque and parent.Icon == icon and parent.styleSet == "Masque" then
-
     return
   end
 

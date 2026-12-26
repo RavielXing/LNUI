@@ -2331,7 +2331,7 @@ function module.options:Load()
 		else
 			VMRT.Note.OnlyPromoted = nil
 		end
-	end)  
+	end)
 
 	self.chkOnlyInRaid = ELib:Check(self.tab.tabs[2],L.MarksBarDisableInRaid,VMRT.Note.HideOutsideRaid):Point("TOPLEFT",self.chkOnlyPromoted,"BOTTOMLEFT",0,-5):OnClick(function(self) 
 		if self:GetChecked() then
@@ -2371,7 +2371,7 @@ function module.options:Load()
 			module.frame_personal:Disable()
 		end
 		module.allframes:UpdateText()
-	end) 
+	end)
 
 	self.chkHideInCombat = ELib:Check(self.tab.tabs[2],L.NoteHideInCombat,VMRT.Note.HideInCombat):Point("TOPLEFT",self.chkSelfWindow,"BOTTOMLEFT",0,-5):OnClick(function(self) 
 		if self:GetChecked() then
@@ -2437,7 +2437,7 @@ function module.options:Load()
 		else
 			VMRT.Note.BossAutoLoadPersonal = nil
 		end
-	end) 
+	end)
 
 	if (MRT.isClassic or MRT.isFE) and not MRT.isCata then
 		self.dropDownBossAutoLoadType:Hide()
@@ -3517,7 +3517,7 @@ function module:CreateNoteWindow(windowName,isCustomWindow)
 	frame.UpdateText = NoteWindow_UpdateText
 	frame.ShowGlow = NoteWindow_ShowGlow
 	frame.HideGlow = NoteWindow_HideGlow
-	
+
 	frame.background = frame:CreateTexture(nil, "BACKGROUND")
 	frame.background:SetColorTexture(0, 0, 0, 1)
 	frame.background:SetAllPoints()

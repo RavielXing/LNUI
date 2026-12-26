@@ -4,19 +4,19 @@ addon.TimewalkingWeek = {}
 local TimewalkingWeek = addon.TimewalkingWeek
 
 local UNKNOWN_RETRY_SECONDS = 60
-
 local MAX_MONTH_OFFSET = 1
 local HOLIDAY_CALENDAR_TYPE = "HOLIDAY"
+local TIME_FIELDS = { "year", "month", "monthDay", "hour", "minute" }
 
 local VENDOR_EXPANSION = {
-    [234555] = "CLASSIC", 
-    [98685] = "TBC",      
-    [98690] = "WRATH",    
-    [101759] = "CATA",    
-    [118828] = "MOP",     
-    [239840] = "BFA",     
-    [252687] = "SL",      
-    [255019] = "DF",      
+    [234555] = "CLASSIC",
+    [98685] = "TBC",
+    [98690] = "WRATH",
+    [101759] = "CATA",
+    [118828] = "MOP",
+    [239840] = "BFA",
+    [252687] = "SL",
+    [255019] = "DF",
 }
 
 local HOLIDAY_EXPANSION = {
@@ -55,7 +55,7 @@ local function ReadHolidayRow(monthOffset, day, index)
     local calendarType, eventID, title = event.calendarType, event.eventID, event.title
     if IsSecret(calendarType) or IsSecret(eventID) or IsSecret(title) then return false end
     if calendarType ~= HOLIDAY_CALENDAR_TYPE then return true end
-    return true, eventID, title
+    return true, eventID, title, nil, event
 end
 
 local function ScanDay(monthOffset, day, isRecent, scan)
@@ -63,7 +63,6 @@ local function ScanDay(monthOffset, day, isRecent, scan)
     if type(count) ~= "number" or IsSecret(count) then return false end
     for index = 1, count do
         local ok, eventID, title, missing = ReadHolidayRow(monthOffset, day, index)
-
         if not ok or (missing and isRecent) then return false end
         if eventID then
             local expansion = HOLIDAY_EXPANSION[eventID]
@@ -88,13 +87,19 @@ local function GetMonthInfo(monthOffset)
     return info
 end
 
+local function GetTodayOffset(now, viewed)
+    local todayOffset = (now.year - viewed.year) * 12 + (now.month - viewed.month)
+    if todayOffset < -MAX_MONTH_OFFSET or todayOffset > MAX_MONTH_OFFSET then return nil end
+    return todayOffset
+end
+
 local function ScanCalendar(now)
     if IsChatLockdown() then return nil end
     local viewed = GetMonthInfo(0)
     if not viewed then return nil end
 
-    local todayOffset = (now.year - viewed.year) * 12 + (now.month - viewed.month)
-    if todayOffset < -MAX_MONTH_OFFSET or todayOffset > MAX_MONTH_OFFSET then return nil end
+    local todayOffset = GetTodayOffset(now, viewed)
+    if not todayOffset then return nil end
 
     local today = now.monthDay
     local scan = { seen = false, active = {}, timewalkingTitles = {}, recentUnknownTitles = {} }
@@ -144,7 +149,6 @@ function TimewalkingWeek:Refresh()
 
     local known, active = ScanCalendar(now)
     if not known then
-
         MarkUnknown()
         return
     end
@@ -155,14 +159,107 @@ function TimewalkingWeek:Refresh()
 end
 
 function TimewalkingWeek:GetRetryDelay()
-
     if not C_Calendar or not C_DateAndTime then return nil end
     if state.dayKey ~= nil or state.retryAt == 0 then return nil end
     return math.max(0, state.retryAt - GetTime())
 end
 
+local function CopyTime(source)
+    if not CanReadTable(source) then return nil end
+    local copy = {}
+    for _, field in ipairs(TIME_FIELDS) do
+        local value = source[field]
+        if IsSecret(value) or type(value) ~= "number" then return nil end
+        copy[field] = value
+    end
+    return copy
+end
+
+local function ReadEndFromTomorrow(todayOffset, today, eventID)
+    local month = GetMonthInfo(todayOffset)
+    if not month then return nil end
+    local monthOffset, day = todayOffset, today + 1
+    if day > month.numDays then
+        monthOffset, day = todayOffset + 1, 1
+        if monthOffset > MAX_MONTH_OFFSET then return nil end
+    end
+    local count = C_Calendar.GetNumDayEvents(monthOffset, day)
+    if type(count) ~= "number" or IsSecret(count) then return nil end
+    for index = 1, count do
+        local ok, rowEventID, _, _, event = ReadHolidayRow(monthOffset, day, index)
+        if ok and rowEventID == eventID then return CopyTime(event.endTime) end
+    end
+    return nil
+end
+
+local function IsSameDate(a, b)
+    return a.monthDay == b.monthDay and a.month == b.month and a.year == b.year
+end
+
+function TimewalkingWeek:ReadTodayHolidays()
+    if not C_Calendar or not C_DateAndTime then return nil end
+    local now = CopyTime(C_DateAndTime.GetCurrentCalendarTime())
+    if not now then return nil end
+    if IsChatLockdown() then return now end
+
+    local viewed = GetMonthInfo(0)
+    local todayOffset = viewed and GetTodayOffset(now, viewed)
+    if not todayOffset then return now end
+    local count = C_Calendar.GetNumDayEvents(todayOffset, now.monthDay)
+    if type(count) ~= "number" or IsSecret(count) then return now end
+
+    local rows, partial = {}, false
+    for index = 1, count do
+        local ok, eventID, title, missing, event = ReadHolidayRow(todayOffset, now.monthDay, index)
+        if not ok or missing then
+            partial = true
+        elseif eventID then
+            local startTime, endTime = CopyTime(event.startTime), CopyTime(event.endTime)
+            if startTime and endTime and IsSameDate(startTime, endTime) then
+                endTime = ReadEndFromTomorrow(todayOffset, now.monthDay, eventID) or endTime
+            end
+            rows[#rows + 1] = {
+                eventID = eventID,
+                title = type(title) == "string" and title or nil,
+                expansion = HOLIDAY_EXPANSION[eventID],
+                startTime = startTime,
+                endTime = endTime,
+            }
+        end
+    end
+    return now, rows, partial
+end
+
+function TimewalkingWeek:GetExpansionVendors(expansion)
+    local npcIds = {}
+    for npcId, vendorExpansion in pairs(VENDOR_EXPANSION) do
+        if vendorExpansion == expansion then npcIds[#npcIds + 1] = npcId end
+    end
+    table.sort(npcIds)
+    return npcIds
+end
+
+function TimewalkingWeek:GetVendorExpansion(npcId)
+    return VENDOR_EXPANSION[npcId]
+end
+
+function TimewalkingWeek:GetVendorExpansions()
+    local seen, expansions = {}, {}
+    for _, expansion in pairs(VENDOR_EXPANSION) do
+        if not seen[expansion] then
+            seen[expansion] = true
+            expansions[#expansions + 1] = expansion
+        end
+    end
+    local order = addon.CONSTANTS.EXPANSION_ORDER
+    table.sort(expansions, function(a, b)
+        return order["EXPANSION_" .. a] > order["EXPANSION_" .. b]
+    end)
+    return expansions
+end
+
 function TimewalkingWeek:IsTimewalkingVendor(npcId)
-    return npcId ~= nil and VENDOR_EXPANSION[npcId] ~= nil
+    return self:GetVendorExpansion(npcId) ~= nil
 end
 
 local labelColor
@@ -177,7 +274,7 @@ function TimewalkingWeek:GetLabelSuffix(npcId)
 end
 
 function TimewalkingWeek:IsVendorOffWeek(npcId)
-    local expansion = npcId and VENDOR_EXPANSION[npcId]
+    local expansion = self:GetVendorExpansion(npcId)
     if not expansion or not state.known then return false end
     return not state.active[expansion]
-end
+end

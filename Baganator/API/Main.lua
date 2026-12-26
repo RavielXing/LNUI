@@ -250,7 +250,7 @@ addonTable.API.ExternalContainerSorts = {}
 
 Baganator.API.Constants.ContainerType = {
   Backpack = "backpack",
-  Bank = "character_bank", 
+  Bank = "character_bank",
   CharacterBank = "character_bank",
   WarbandBank = "warband_bank",
 }
@@ -288,7 +288,7 @@ for _, skin in ipairs(blockedSkins) do
   end
 end
 
-local validViews = {"backpack"}
+local validViews = {"backpack" }
 local validPositions = {"top_left", "bottom_left"}
 addonTable.API.customRegions = {
 }
@@ -310,7 +310,6 @@ function Baganator.API.RegisterRegion(label, id, viewType, position, frame)
 end
 
 local queuedLayoutUpdate = false
-
 function Baganator.API.RequestLayoutUpdate()
   if not queuedLayoutUpdate then
     queuedLayoutUpdate = true
@@ -361,4 +360,4 @@ function Baganator.API.ImportString(importText, resultName)
   else
     error("Invalid Baganator import")
   end
-end
+end

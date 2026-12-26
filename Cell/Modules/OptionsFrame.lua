@@ -48,7 +48,6 @@ local function CreateTabButtons()
     debuffsBtn:SetPoint("BOTTOMLEFT", indicatorsBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     utilitiesBtn:SetPoint("BOTTOMLEFT", debuffsBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     utilitiesBtn:SetPoint("BOTTOMRIGHT", optionsFrame, "TOPRIGHT", 0, P.Scale(-1))
-
     generalBtn:SetPoint("BOTTOMLEFT", layoutsBtn, "TOPLEFT", 0, P.Scale(-1))
     appearanceBtn:SetPoint("BOTTOMLEFT", generalBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
     clickCastingsBtn:SetPoint("BOTTOMLEFT", appearanceBtn, "BOTTOMRIGHT", P.Scale(-1), 0)
@@ -76,7 +75,6 @@ local function CreateTabButtons()
 
     local tabHeight = {
         ["general"] = 535,
-
         ["appearance"] = Cell.isAsian and 640 or 665,
         ["layouts"] = 550,
         ["clickCastings"] = 592,
@@ -154,11 +152,9 @@ optionsFrame:SetScript("OnShow", function()
 end)
 
 optionsFrame:SetScript("OnHide", function()
-
     if not InCombatLockdown() and not UnitAffectingCombat("player") and not IsFalling() then
         F.Debug("|cffbbbbbbCellOptionsFrame_OnHide: |cffff7777collectgarbage")
         collectgarbage("collect")
-
     end
 end)
 

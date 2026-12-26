@@ -37,7 +37,7 @@ end
 
 -- 拼菜单项：单个活动、整个group、版本桶、未归类兜底、整个分类
 local function MakeActivityMenuTable(activityId, baseFilter, menuType)
-
+	
 	local activityInfo = GetActivityInfo(activityId);
 	-- 活动被暴雪下架后拿不到定义表，不判空下面读字段就报错。
 	-- 必须写return nil，不能裸return：调用方都是tinsert(menuTable, MakeActivityMenuTable(...))，
@@ -56,7 +56,7 @@ local function MakeActivityMenuTable(activityId, baseFilter, menuType)
         -- 只认带单位的“10层”：光换10会把副本名里别处的10也换掉。
         -- 这两串要跟客户端给的名字对齐，别包L[...]，翻译了就匹配不上。
         fullName = string.gsub(fullName , '10层' , '11层')
-    end
+    end 
 
     local data = {}
 
@@ -296,7 +296,7 @@ local function MakeVersionMenuTable(categoryId, versionId, baseFilter, menuType,
     for _, activityId in ipairs(C_LFGList.GetAvailableActivities(categoryId)) do
 		local activityInfo = GetActivityInfo(activityId);
 		-- 下架的活动拿不到定义表，跳过这一条就行，别让整张菜单建不出来。
-		local groupId = activityInfo and activityInfo.groupFinderActivityGroupID;
+		local groupId = activityInfo and activityInfo.groupFinderActivityGroupID;	
         if groupId and bucket.activities[activityId] and groupId == 0 then
             tinsert(menuTable, MakeActivityMenuTable(activityId, baseFilter, menuType))
         end
@@ -349,7 +349,7 @@ local function MakeUnclassifiedMenuTable(categoryId, baseFilter, menuType, curre
         for i = 1, math.min(#newNames, 5) do
             shown[i] = newNames[i]
         end
-        System:Logf(L['有 %s 个新副本/队伍类型插件还没收录，暂时放在“未归类”里：%s'], #newNames, table.concat(shown, '/'))
+        System:Logf(L['有 %s 个新副本/队伍类型插件还没收录，暂时放在“未归类”里:%s'], #newNames, table.concat(shown, '/'))
     end
 
     return {
@@ -363,7 +363,7 @@ end
 local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
     local categoryInfo = C_LFGList.GetLfgCategoryInfo(categoryId);
 	local name = categoryInfo.name
-
+	
     local data = {}
     data.text = name
     data.categoryId = categoryId

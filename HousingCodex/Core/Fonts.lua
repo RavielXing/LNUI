@@ -32,7 +32,6 @@ local function CreateCustomFontObjects()
             local _, size, flags = baseFont:GetFont()
             fontObj:SetFont(CUSTOM_FONT_PATH, size, flags or "")
         else
-
             fontObj:SetFont(CUSTOM_FONT_PATH, 12, "")
         end
 
@@ -170,4 +169,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:ApplyFontSettings()
 end)
 
-CreateCustomFontObjects()
+CreateCustomFontObjects()

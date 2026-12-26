@@ -6,6 +6,7 @@ Auctionator.Search.Filters.ItemLevelMixin = {}
 
 function Auctionator.Search.Filters.ItemLevelMixin:Init(filterTracker, browseResult, limits)
   self.limits = limits
+
   filterTracker:ReportFilterComplete(self:FilterCheck(browseResult.itemKey))
 end
 

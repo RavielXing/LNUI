@@ -1,9 +1,11 @@
 -- 下拉框：显示当前选中项的字，点了开菜单（所有下拉框共用一个菜单），选了发OnSelectChanged(条目)。
 -- 值按菜单表里条目的value找（含二级菜单），找不到就不变。
--- 另有UI:ToggleMenu(主人, 菜单表, ...)：右键菜单用的公共菜单，参数同DropMenu:Toggle。
+-- 另有UI:ToggleMenu(主人, 菜单表, ...)：右键菜单用的公共菜单，参数同DropMenu:Toggle；UI:CloseMenu(主人)收掉这个主人开着的那份。
 local UI = LibStub('FoehnUI-1.0')
 
 local Dropdown = UI:NewClass('Dropdown', 'Button')
+-- 所有下拉框共用一个菜单，第一次打开时建。
+local sharedMenu
 
 local BUTTON_SIZE = 24
 -- 字离左边10：和改按压前（框身内缩2+字8）看起来的位置一样。
@@ -133,7 +135,15 @@ function Dropdown:SetValue(value)
     value = value or self.defaultValue
     if value then
         local item = self.menuTable and FindItem(self.menuTable, value)
-        if item then
+        if item and self.value == value then
+            -- 页面重画时常把同一个值再设一遍：只换字，玩家正开着的菜单不收。
+            self.item = item
+            self:SetText(item.full or item.text)
+            -- 菜单表可能换了（行数、灰显、文字）：开着的那份当场照新的重画，滚到哪、展开着的子菜单都留着。
+            if sharedMenu and sharedMenu:IsOpen() and sharedMenu:GetOwner() == self then
+                sharedMenu:Reload(self.menuTable)
+            end
+        elseif item then
             self:SetItem(item)
         end
         return
@@ -146,10 +156,6 @@ function Dropdown:SetMaxItem(count)
     self.maxItem = count
 end
 
-function Dropdown:GetMaxItem()
-    return self.maxItem
-end
-
 -- 没选值时显示的字和默认的值。
 function Dropdown:SetDefaultValue(value)
     self.defaultValue = value
@@ -159,9 +165,6 @@ function Dropdown:SetDefaultText(text)
     self.defaultText = text
     self:SetText(text)
 end
-
--- 所有下拉框共用一个菜单，第一次打开时建。
-local sharedMenu
 
 -- 打开前先发OnMenuOpening：菜单项要现算的（比如字体列表，没人点开就不扫）在这里重设菜单表。
 function Dropdown:ToggleMenu()
@@ -205,4 +208,10 @@ function UI:ToggleMenu(owner, menuTable, ...)
         publicMenu = UI:GetClass('DropMenu'):New(UIParent, 'MENU')
     end
     publicMenu:Toggle(1, menuTable, owner, ...)
+end
+
+function UI:CloseMenu(owner)
+    if publicMenu and publicMenu:GetOwner() == owner then
+        publicMenu:Close(1)
+    end
 end

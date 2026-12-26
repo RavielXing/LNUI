@@ -9,4 +9,6 @@
     <Script file="FilterBox.lua"/>
     <!-- 老农粉丝行的跑马灯：浏览页和申请人列表共用，要在模块之前就有Addon.LaonongMarquee -->
     <Script file="FanMarquee.lua"/>
+    <!-- 老农粉丝小 logo 常驻闪电：包装 ListCell:SetIcon，查找队伍和管理队伍共用 -->
+    <Script file="FanLightning.lua"/>
 </Ui>

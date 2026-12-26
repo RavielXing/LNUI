@@ -84,7 +84,6 @@ function Waypoints:Set(mapID, normX, normY, title, options)
             FireWaypointChanged("set", owner)
             return true
         end
-
         addon:Debug("Waypoints: TomTom AddWaypoint failed, falling back to native")
     end
 
@@ -99,7 +98,6 @@ function Waypoints:Set(mapID, normX, normY, title, options)
     local callSucceeded, wasSet = pcall(C_Map.SetUserWaypoint, point)
     isSettingWaypoint = false
     if not callSucceeded or wasSet == false or (SET_USER_WAYPOINT_RETURNS_RESULT and wasSet ~= true) then
-
         ShowInvalidMapFeedback()
         return false
     end
@@ -165,4 +163,4 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
         addon:RegisterWoWEvent("USER_WAYPOINT_UPDATED", ReconcileOwnership)
         waypointEventRegistered = true
     end
-end)
+end)

@@ -1,4 +1,4 @@
-﻿U1RegisterAddon("WhisperPop", {
+U1RegisterAddon("WhisperPop", {
     title = LOCALE_zhCN and "密语管理" or "密語管理",
     defaultEnable = 1,
     optionsAfterVar = 1,
@@ -41,7 +41,8 @@
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
-			Settings.OpenToCategory(U1GetSettingCategoryIDByName("WhisperPop"))
+			local title = (WhisperPop and WhisperPop.L and WhisperPop.L["title"]) or "WhisperPop"
+			Settings.OpenToCategory(U1GetSettingCategoryIDByName(title))
         end
     },
 });

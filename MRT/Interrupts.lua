@@ -1351,7 +1351,7 @@ function module.options:Load()
 		info.font = font
 		info.justifyH = "CENTER" 
 	end
-	
+
 	local function dropDownSoundNextSetValue(_,arg1)
 		ELib:DropDownClose()
 		VMRT.Interrupts.SoundNext = arg1

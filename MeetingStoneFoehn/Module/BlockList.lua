@@ -83,7 +83,12 @@ end
 local function NewList(parent)
     local list = UI:GetClass('DataGridView'):New(parent)
 
-    list:SetAllPoints(parent)
+    -- 右缘收进来：行、表头、滑条和箭头跟着窄。SetAllPoints不会被子点覆盖，先清掉再锚四个角。
+    list:ClearAllPoints()
+    list:SetPoint('TOPLEFT', parent, 'TOPLEFT', 0, 0)
+    list:SetPoint('BOTTOMLEFT', parent, 'BOTTOMLEFT', 0, 0)
+    list:SetPoint('TOPRIGHT', parent, 'TOPRIGHT', -6, 0)
+    list:SetPoint('BOTTOMRIGHT', parent, 'BOTTOMRIGHT', -6, 0)
     list:SetItemHighlightWithoutChecked(true)
     list:SetItemHeight(32)
     -- 行与行之间不留缝。
@@ -182,6 +187,14 @@ function BlockList:OnInitialize()
         },
     }, 'CENTER')
     list:SetHeaderPoint('BOTTOMLEFT', list, 'TOPLEFT', 0, -2)
+    -- 表头右缘、滑条上端/右边的偏移按这一页的实测值调。
+    list:SetHeaderRightExtra(2)
+    -- 无滑条时右缘的补偿，左缘再往里收。
+    list:SetHeaderRightExtraNoBar(8)
+    list:SetHeaderLeftExtraNoBar(2)
+    list:SetHeaderLeftExtraBar(-3)
+    list:SetScrollBarTopInset(1)
+    list:SetScrollBarRightOffset(1)
     self.list = list
 
     -- 白名单：队长名、服务器分两列，再是加入白名单时间、用户备注。宽度照黑名单那套算法：五列合计1020正好铺满，
@@ -229,8 +242,24 @@ function BlockList:OnInitialize()
         },
     }, 'CENTER')
     followList:SetHeaderPoint('BOTTOMLEFT', followList, 'TOPLEFT', 0, -2)
+    followList:SetHeaderRightExtra(2)
+    followList:SetHeaderRightExtraNoBar(8)
+    followList:SetHeaderLeftExtraNoBar(2)
+    followList:SetHeaderLeftExtraBar(-3)
+    followList:SetScrollBarTopInset(1)
+    followList:SetScrollBarRightOffset(1)
     followList:Hide()
     self.followList = followList
+
+    -- 有滑条时列表左缘5，没滑条贴0；表头跟着列表左缘走。
+    local function SyncListLeft(target)
+        local bar = target.ScrollBar
+        local left = bar and bar:IsShown() and 5 or 0
+        target:SetPoint('TOPLEFT', self, 'TOPLEFT', left, 0)
+        target:SetPoint('BOTTOMLEFT', self, 'BOTTOMLEFT', left, 0)
+    end
+    list.OnScrollBarShownChanged = SyncListLeft
+    followList.OnScrollBarShownChanged = SyncListLeft
 
     -- 行是临时的，勾选状态不进存档。两张名单各一套。
     self.rows = {}
@@ -241,8 +270,7 @@ function BlockList:OnInitialize()
     self.followRevision = -1
 
     -- 左上角：切黑名单/白名单。“名单”和下拉排一行（字在左、下拉跟在右边，竖直居中），别照别的页那样下拉放在字下面：
-    -- 这一页注册时没给顶栏高度，用主面板默认的80（别的页是100），列表表头顶边在主面板顶下69，
-    -- 下拉放字下面底边到75，会压住表头。现在这一行中线在顶下49，下拉占36~62，离表头还有7。列表位置不动。
+    -- 这一页的顶栏比别的页矮，放字下面会压住表头。
     local ModeLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     ModeLabel:SetPoint('LEFT', MainPanel, 'TOPLEFT', 70, -49)
     ModeLabel:SetText(L['名单'])
@@ -547,7 +575,7 @@ local function Run()
             if title and title ~= '' then
                 -- 跟右键「屏蔽同标题玩家」同一件事，提示也一样，受“显示屏蔽提示”管。
                 if MEETINGSTONE_UI_DB.IGNORE_TIPS_LOG then
-                    print(L['添加过滤：'], title)
+                    print(L['添加过滤:'], title)
                 end
                 Profile:BlockTitle(title)
             end

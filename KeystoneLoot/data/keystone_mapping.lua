@@ -1,4 +1,5 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.EndOfRunRewards = {
     [0] = { track = "champion", rank = 1 },
     [2] = { track = "champion", rank = 2 },

@@ -151,13 +151,11 @@ function addonTable.ItemButtonUtil.UpdateSettings()
               local BGR = itemButton.BGR
               if not queued then
                 local function queueFunc()
-
                   if itemButton.BGR == BGR and itemButton:IsShown() then
                     if addonTable.CheckTimeout() then
                       QueueWidget(queueFunc)
                       return
                     end
-
                     for i = 1, #callbacks do
                       local cornerWidget = itemButton.cornerPlugins[plugins[i]]
                       if cornerWidget then
@@ -399,7 +397,6 @@ local function ReparentOverlays(self)
 end
 
 local function ApplyNewItemAnimation(self, quality)
-
   local isNewItem = addonTable.NewItems:IsNewItem(self:GetParent():GetID(), self:GetID()) and addonTable.Config.Get(addonTable.Config.Options.NEW_ITEMS_FLASHING);
 
   local newItemTexture = self.NewItemTexture;
@@ -655,7 +652,6 @@ function BaganatorRetailLiveContainerItemButtonMixin:UpdateTextures()
 end
 
 function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
-
   local info = C_Container.GetContainerItemInfo(self:GetBagID(), self:GetID())
 
   if info and not cacheData.itemLink then
@@ -669,7 +665,6 @@ function BaganatorRetailLiveContainerItemButtonMixin:SetItemDetails(cacheData)
   local readable = info and info.isReadable;
   local itemLink = info and info.hyperlink;
   local noValue = info and info.hasNoValue;
-
   local isBound = info and info.isBound;
 
   ClearItemButtonOverlay(self);
@@ -780,7 +775,6 @@ end
 function BaganatorRetailLiveContainerItemButtonMixin:ClearNewItem()
   local bagID, slotID = self:GetParent():GetID(), self:GetID()
   addonTable.NewItems:ClearNewItem(bagID, slotID)
-
   self.BattlepayItemTexture:Hide();
   self.NewItemTexture:Hide();
   if (self.flashAnim:IsPlaying() or self.newitemglowAnim:IsPlaying()) then

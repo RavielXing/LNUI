@@ -18,7 +18,9 @@ local rightPadding = " "
 
 function Auctionator.Utilities.CreatePaddedMoneyString(amount)
   amount = math.floor(amount)
+
   local gold, silver, copper = getGold(amount), getSilver(amount), getCopper(amount)
+
   local result = copper .. leftPadding .. copperIcon
 
   if (gold ~= 0 or silver ~= 0) and copper < 10 then

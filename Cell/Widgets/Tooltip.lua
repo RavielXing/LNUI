@@ -38,27 +38,23 @@ local function CreateTooltip(name, hasIcon)
     end
 
     if Cell.isRetail then
-
         tooltip:HookScript("OnShow", function()
             tooltip:RegisterEvent("TOOLTIP_DATA_UPDATE")
         end)
         tooltip:SetScript("OnEvent", function(_, _, dataInstanceID)
             if Cell.isMidnight and InCombatLockdown() then return end
-
             if dataInstanceID and not tooltip:HasDataInstanceID(dataInstanceID) then return end
             tooltip:RefreshData()
         end)
     end
 
     tooltip:SetScript("OnTooltipCleared", function()
-
         tooltip:SetBackdropBorderColor(Cell.GetAccentColorRGB())
     end)
 
     tooltip:SetScript("OnHide", function()
         if Cell.isRetail then
             tooltip:UnregisterEvent("TOOLTIP_DATA_UPDATE")
-
             tooltip:ClearHandlerInfo()
         end
 
@@ -112,7 +108,6 @@ function F.ShowTooltips(anchor, tooltipType, unit, aura, filter)
     if tooltipType == "unit" then
         GameTooltip:SetUnit(unit)
     elseif tooltipType == "spell" and unit and aura then
-
         GameTooltip:SetUnitAura(unit, aura, filter)
     elseif tooltipType == "aura" and unit and aura then
         if filter == "HARMFUL" then

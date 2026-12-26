@@ -70,7 +70,7 @@ function addonTable.Designer.GetActiveAbilities(design)
   elseif design.kind == "icon" and design.resource.kind == "ability" then
     result[C_Spell.GetBaseSpell(design.resource.spellID)] = true
   end
-
+  
   return result
 end
 
@@ -83,7 +83,7 @@ function addonTable.Designer.GetActiveAbilityCharges(design)
   elseif design.kind == "bar" and design.resource.kind == "abilityCharge" then
     result[C_Spell.GetBaseSpell(design.resource.spellID)] = true
   end
-
+  
   return result
 end
 

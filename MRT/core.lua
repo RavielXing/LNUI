@@ -1,6 +1,6 @@
 local GlobalAddonName, MRT = ...
 
-MRT.V = 5350
+MRT.V = 5355
 MRT.T = "R"
 
 MRT.Slash = {}
@@ -893,7 +893,7 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 			__index = VMRT,
 			__newindex = VMRT,
 		})
-		
+
 		VMRT.Addon.Timer = VMRT.Addon.Timer or 0.1
 		reloadTimer = VMRT.Addon.Timer
 

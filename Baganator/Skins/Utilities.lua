@@ -11,4 +11,4 @@ function addonTable.Skins.IsAddOnLoading(name)
     end
   end
   return true
-end
+end

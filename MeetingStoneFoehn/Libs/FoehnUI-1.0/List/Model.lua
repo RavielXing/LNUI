@@ -74,10 +74,6 @@ function Model:RegisterFilter(fn)
     end
 end
 
-function Model:UnregisterFilter()
-    self.filter = nil
-end
-
 -- 单槽，要叠加的调用方先取出原来那个，自己串起来。
 function Model:GetFilter()
     return self.filter
@@ -96,24 +92,6 @@ function Model:SetFilterText(text, ...)
     self.filterArg1, self.filterArg2, self.filterArg3, self.filterArg4 = ...
     self:UpdateFilter()
     self:Refresh()
-end
-
-function Model:GetFilterText()
-    return self.filterText
-end
-
-function Model:GetFilterArgs()
-    local count = self.filterArgCount
-    if not count or count == 0 then
-        return
-    elseif count == 1 then
-        return self.filterArg1
-    elseif count == 2 then
-        return self.filterArg1, self.filterArg2
-    elseif count == 3 then
-        return self.filterArg1, self.filterArg2, self.filterArg3
-    end
-    return self.filterArg1, self.filterArg2, self.filterArg3, self.filterArg4
 end
 
 function Model:HasFilterArgs()
@@ -319,10 +297,6 @@ function Model:SetSelectMode(mode)
     end
     self.selectMode = mode
     self.selected = nil
-end
-
-function Model:GetSelectMode()
-    return self.selectMode
 end
 
 function Model:SetSelected(index)

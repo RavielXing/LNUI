@@ -1,6 +1,5 @@
 function Auctionator.Search.GetEmptyResult(searchTerm, index)
   local cleanSearchParameter = searchTerm:gsub("\"", "")
-
   return {
     itemKey = {
       itemID = 1217,

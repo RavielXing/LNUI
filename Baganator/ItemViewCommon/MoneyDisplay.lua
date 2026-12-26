@@ -24,7 +24,6 @@ function addonTable.ShowGoldSummaryRealm(anchor, point)
   local currentFaction = currentCharacterDetails.faction
   local applyFaction = addonTable.Constants.IsClassic or addonTable.Constants.IsForever
   local multipleRealms = false
-
   for _, characterInfo in ipairs(allCharacters) do
     if realmsToInclude[characterInfo.realmNormalized] and GetShowState(Syndicator.API.GetCharacter(characterInfo.fullName)) and characterInfo.realmNormalized ~= currentRealm then
       multipleRealms = true

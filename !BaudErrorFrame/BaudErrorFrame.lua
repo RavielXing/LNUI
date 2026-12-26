@@ -345,6 +345,30 @@ _G.BugGrabber = Compat
 
 local Badge
 
+-- 只统计本次登录（当前会话）产生的错误条数
+local function CountSession()
+	local total = 0
+
+	for index = 1, #Errors do
+		if (Errors[index].session or 0) == Session then
+			total = total + 1
+		end
+	end
+
+	return total
+end
+
+-- 统计所有错误的累计出现次数，仅供提示说明
+local function CountHits()
+	local total = 0
+
+	for index = 1, #Errors do
+		total = total + (tonumber(Errors[index].counter) or 1)
+	end
+
+	return total
+end
+
 local function UpdateBadge()
 	local icon = _G.LibDBIcon10_BaudErrorFrame
 
@@ -364,6 +388,7 @@ local function UpdateBadge()
 	Badge:ClearAllPoints()
 	Badge:SetPoint("CENTER", icon, "CENTER", -1, 2)
 
+	-- 数字只显示「上次查看之后新增的错误条数」，看过一次就清空
 	if Unread > 99 then
 		Badge:SetText("99+")
 	else
@@ -486,7 +511,7 @@ function BaudErrorFrameScrollBar_Update()
 	local countText = _G.BaudErrorFrameCountText
 
 	if countText then
-		countText:SetText(format("共 %d 条错误", total))
+		countText:SetText(format("共 %d 条错误（本次登录 %d 条 · 累计出现 %d 次）", total, CountSession(), CountHits()))
 	end
 
 	FauxScrollFrame_Update(scrollBar, total, LIST_ENTRIES, 16)
@@ -563,7 +588,6 @@ end
 --==================== 错误捕获 ====================
 
 local Tokens, LastTick = ERROR_RATE, GetTime()
-local LastWarnTime = 0
 
 local function TakeToken()
 	local now = GetTime()
@@ -575,14 +599,7 @@ local function TakeToken()
 	end
 
 	if Tokens < 1 then
-		if not Paused then
-			Paused = true
-
-			if now - LastWarnTime > 30 then
-				LastWarnTime = now
-				print(TAG .. "错误刷新过于频繁，已暂停收集，稍后自动恢复。")
-			end
-		end
+		Paused = true
 
 		return false
 	end
@@ -708,8 +725,12 @@ local function GrabError(message, stack, locals, isLuaError)
 	end
 
 	local err = ByMessage[message]
+	local isNew = false
+	local isSessionNew = false
 
 	if err then
+		-- 旧会话留下的同一条错误，本次再出现时也算本次登录新增
+		isSessionNew = (err.session or 0) ~= Session
 		err.counter = (err.counter or 0) + 1
 		err.time = time()
 		err.session = Session
@@ -735,14 +756,22 @@ local function GrabError(message, stack, locals, isLuaError)
 		PruneErrors()
 		NotifyNew(err)
 		FireCallback("BugGrabbed", err)
+		isNew = true
 	end
 
-	if _G.BaudErrorFrame and _G.BaudErrorFrame:IsShown() then
-		BaudErrorFrameScrollBar_Update()
-	else
+	local win = _G.BaudErrorFrame
+	local shown = win and win:IsShown()
+
+	-- 未读只记「本次登录新增的一条错误」，同一条重复出现不再累加
+	if (isNew or isSessionNew) and not shown then
 		Unread = Unread + 1
-		UpdateBadge()
 	end
+
+	if shown then
+		BaudErrorFrameScrollBar_Update()
+	end
+
+	UpdateBadge()
 end
 
 local BadAddons = {}
@@ -937,6 +966,50 @@ end
 
 --==================== 主窗口 ====================
 
+-- 取按钮当前文字的实际像素宽度，字体串接口取不到时回退到按钮自带接口
+local function TextWidthOf(button)
+	local fontString = button.GetFontString and button:GetFontString()
+
+	if fontString and type(fontString.GetStringWidth) == "function" then
+		local ok, width = pcall(fontString.GetStringWidth, fontString)
+
+		if ok and not IsSecret(width) and type(width) == "number" and width > 0 then
+			return width
+		end
+	end
+
+	if type(button.GetTextWidth) == "function" then
+		local ok, width = pcall(button.GetTextWidth, button)
+
+		if ok and not IsSecret(width) and type(width) == "number" and width > 0 then
+			return width
+		end
+	end
+
+	return nil
+end
+
+-- 按文字宽度收缩按钮，去掉固定宽度留下的空白
+local function FitButtonWidth(button, minWidth)
+	if not button then
+		return
+	end
+
+	local width = TextWidthOf(button)
+
+	if not width then
+		return
+	end
+
+	button:SetWidth(max(minWidth, width + 24))
+end
+
+function BaudErrorFrame_FitButtons()
+	FitButtonWidth(_G.BaudErrorFrameCloseButton, 58)
+	FitButtonWidth(_G.BaudErrorFrameClearButton, 58)
+	FitButtonWidth(_G.BaudErrorFrameConfigButton, 58)
+end
+
 function BaudErrorFrame_OnLoad(self)
 	tinsert(_G.UISpecialFrames, self:GetName())
 	self:RegisterForDrag("LeftButton")
@@ -983,6 +1056,8 @@ function BaudErrorFrame_OnLoad(self)
 		BaudErrorFrame_SavePosition(self)
 		BaudErrorFrameScrollBar_Update()
 	end)
+
+	BaudErrorFrame_FitButtons()
 end
 
 function BaudErrorFrame_SavePosition(self)
@@ -998,6 +1073,7 @@ end
 function BaudErrorFrame_OnShow()
 	Unread = 0
 	UpdateBadge()
+	BaudErrorFrame_FitButtons()
 
 	if _G.PlaySound then
 		pcall(_G.PlaySound, (_G.SOUNDKIT and _G.SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) or "igMainMenuOptionCheckBoxOn")
@@ -1302,7 +1378,12 @@ local function CreateMinimapButton()
 		end,
 		OnTooltipShow = function(tooltip)
 			tooltip:AddLine("错误提示增强")
-			tooltip:AddLine(format("已记录错误：%d 条", #Errors), 1, 1, 1)
+			tooltip:AddLine(format("本次登录错误：%d 条（列表共 %d 条 · 累计 %d 次）", CountSession(), #Errors, CountHits()), 1, 1, 1)
+
+			if Unread > 0 then
+				tooltip:AddLine(format("未查看的新错误：%d 条", Unread), 1, 0.82, 0)
+			end
+
 			tooltip:AddLine("左键：错误列表 | 右键：设置", 0.8, 0.8, 0.8)
 		end,
 	})
@@ -1344,12 +1425,10 @@ local function SlashHandler(message)
 		print(TAG .. "错误记录已清空。")
 	elseif message == "option" or message == "options" or message == "cfg" then
 		BaudErrorFrameOpenOptions()
-	elseif message == "test" then
-		_G.BaudErrorFrameTestError()
 	elseif index then
 		PrintError(index)
 	else
-		print(TAG .. "可用命令：/bef | /bef clear | /bef option | /bef test | /bef <序号>")
+		print(TAG .. "可用命令：/bef | /bef clear | /bef option | /bef <序号>")
 	end
 end
 
@@ -1395,18 +1474,6 @@ EventFuncs.PLAYER_LOGIN = function()
 	end
 
 	EventFuncs.PLAYER_LOGIN = nil
-end
-
-function BaudErrorFrameTestError()
-	local message = "测试错误（/bef test 触发，可忽略）"
-
-	if CaptureMode == "legacy" and InstalledHandler then
-		InstalledHandler(message)
-	elseif CaptureMode == "new" then
-		GrabError(message, _G.debugstack and debugstack(2), nil, true)
-	else
-		error(message, 0)
-	end
 end
 
 local InitFrame = CreateFrame("Frame")

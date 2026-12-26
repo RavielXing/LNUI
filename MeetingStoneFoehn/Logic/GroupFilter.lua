@@ -368,6 +368,19 @@ function GroupFilter.ScorePasses(activity, config)
     return ScoreInRange(score, config)
 end
 
+-- 大秘境面板的队长评分下限，没开、没填是0。ServerFilter拿它让服务端先筛，判定跟上面ScorePasses的下限一样（写反了先对调）。
+function GroupFilter.GetScoreFloor()
+    local config = GroupFilter.GetConfig(GroupFilter.DUNGEON)
+    local low, high = config.scoreMin, config.scoreMax
+    if not config.scoreOn or type(low) ~= 'number' or low == 0 then
+        return 0
+    end
+    if type(high) == 'number' and high ~= 0 and high < low then
+        return high
+    end
+    return low
+end
+
 -- 队长PvP评分：只在竞技场、评级战场判（IsRatedPvpCategory，调用方挡）。队长没有评分信息时Activity存的就是0，nil也按0算，下限一填就藏；
 -- secret不藏。不看挂牌要求（GetPvpRating），也不看大秘境分。
 function GroupFilter.PvpScorePasses(activity, config)

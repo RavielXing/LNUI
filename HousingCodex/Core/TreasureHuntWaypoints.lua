@@ -169,4 +169,4 @@ local function Initialize()
     addon:Debug("TreasureHunt: Ready")
 end
 
-addon:RegisterInternalEvent("DATA_LOADED", Initialize)
+addon:RegisterInternalEvent("DATA_LOADED", Initialize)

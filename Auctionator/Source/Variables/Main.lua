@@ -6,18 +6,23 @@ local VENDOR_PRICE_CACHE_DB_VERSION = 1
 
 function Auctionator.Variables.Initialize()
   Auctionator.Variables.InitializeSavedState()
+
   Auctionator.Config.InitializeData()
   Auctionator.Config.InitializeFrames()
+
   local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
   Auctionator.State.CurrentVersion = GetAddOnMetadata("Auctionator", "Version")
+
   Auctionator.Variables.InitializeShoppingLists()
   Auctionator.Variables.InitializePostingHistory()
   Auctionator.Variables.InitializeVendorPriceCache()
+
   Auctionator.Groups.Initialize()
 end
 
 function Auctionator.Variables.InitializeLate()
   Auctionator.Variables.InitializeDatabase()
+
   Auctionator.State.Loaded = true
 end
 
@@ -26,11 +31,9 @@ function Auctionator.Variables.Commit()
 end
 
 function Auctionator.Variables.InitializeSavedState()
-
   if AUCTIONATOR_SAVEDVARS == nil then
     AUCTIONATOR_SAVEDVARS = {}
   end
-
   Auctionator.SavedState = AUCTIONATOR_SAVEDVARS
 end
 
@@ -42,10 +45,11 @@ local function ImportFromConnectedRealm(rootRealm)
   end
 
   for _, altRealm in ipairs(connections) do
+
     if AUCTIONATOR_PRICE_DATABASE[altRealm] ~= nil then
+
       AUCTIONATOR_PRICE_DATABASE[rootRealm] = AUCTIONATOR_PRICE_DATABASE[altRealm]
       AUCTIONATOR_PRICE_DATABASE[altRealm] = nil
-
       return true
     end
   end
@@ -57,9 +61,9 @@ local function ImportFromNotNormalizedName(target)
   local unwantedName = GetRealmName()
 
   if AUCTIONATOR_PRICE_DATABASE[unwantedName] ~= nil then
+
     AUCTIONATOR_PRICE_DATABASE[target] = AUCTIONATOR_PRICE_DATABASE[unwantedName]
     AUCTIONATOR_PRICE_DATABASE[unwantedName] = nil
-
     return true
   end
 
@@ -80,7 +84,6 @@ function Auctionator.Variables.InitializeDatabase()
   if AUCTIONATOR_PRICE_DATABASE["__dbversion"] == VERSION_8_3 then
     AUCTIONATOR_PRICE_DATABASE["__dbversion"] = VERSION_SERIALIZED
   end
-
   if AUCTIONATOR_PRICE_DATABASE["__dbversion"] == VERSION_SERIALIZED then
     AUCTIONATOR_PRICE_DATABASE["__dbversion"] = VERSION_KEY_SERIALIZED
   end
@@ -94,38 +97,74 @@ function Auctionator.Variables.InitializeDatabase()
   local realm = Auctionator.Variables.GetConnectedRealmRoot()
   Auctionator.State.CurrentRealm = realm
 
-  local function PartsSerialize(realm)
-
-    if AUCTIONATOR_PRICE_DATABASE[realm].serialized then
-      return
-    end
-
+  local step = 750
+  local function GetDBParts(realm)
     local parts = {{}}
-    local counter = 10000
-
+    local counter = step
     for key, value in pairs(AUCTIONATOR_PRICE_DATABASE[realm]) do
       counter = counter - 1
-
       if counter < 0 then
-        table.insert(parts, {})
-        counter = 10000
+        table.insert(parts, table.create(step))
+        counter = step
       end
-
       parts[#parts][key] = value
     end
 
+    return parts
+  end
+  local function PartsSerialize(realm)
+    if AUCTIONATOR_PRICE_DATABASE[realm].serialized then
+      return
+    end
+    local parts = GetDBParts(realm)
     for i = 1, #parts do
       parts[i] = C_EncodingUtil.SerializeCBOR(parts[i])
     end
-
     parts.serialized = true
     AUCTIONATOR_PRICE_DATABASE[realm] = parts
   end
 
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("PLAYER_LOGOUT")
-  frame:SetScript("OnEvent", function()
-    PartsSerialize(realm)
+  frame:RegisterEvent("AUCTION_HOUSE_SHOW")
+  frame:RegisterEvent("AUCTION_HOUSE_CLOSED")
+  local pendingParts
+  local readyParts
+  if AUCTIONATOR_PRICE_DATABASE and AUCTIONATOR_PRICE_DATABASE[realm] and AUCTIONATOR_PRICE_DATABASE[realm].serialized then
+    readyParts = AUCTIONATOR_PRICE_DATABASE[realm]
+  end
+  frame:SetScript("OnEvent", function(_, eventName)
+    if eventName == "AUCTION_HOUSE_SHOW" then
+      pendingParts = nil
+      readyParts = nil
+    elseif eventName == "AUCTION_HOUSE_CLOSED" then
+      pendingParts = GetDBParts(realm)
+      readyParts = {serialized = true}
+      local index = 1
+      local ticker
+      ticker = C_Timer.NewTicker(0, function()
+        if not pendingParts then
+          ticker:Cancel()
+          return
+        end
+        readyParts[index] = C_EncodingUtil.SerializeCBOR(pendingParts[index])
+        index = index + 1
+        if index > #pendingParts then
+          pendingParts = nil
+        end
+      end, #pendingParts)
+    elseif eventName == "PLAYER_LOGOUT" then
+      if readyParts and (not pendingParts or #pendingParts == #readyParts) then
+        AUCTIONATOR_PRICE_DATABASE[realm] = readyParts
+      elseif readyParts then
+        for i = #readyParts, #pendingParts do
+          readyParts[i] = C_EncodingUtil.SerializeCBOR(pendingParts[i])
+        end
+        AUCTIONATOR_PRICE_DATABASE[realm] = readyParts
+      else
+        PartsSerialize(realm)
+      end
+    end
   end)
 
   if AUCTIONATOR_PRICE_DATABASE[realm] == nil then
@@ -138,7 +177,6 @@ function Auctionator.Variables.InitializeDatabase()
   end
 
   C_Timer.After(0, function()
-
     for key, data in pairs(AUCTIONATOR_PRICE_DATABASE) do
       if key ~= "__dbversion" and key ~= realm and type(data) == "table" and not data.serialized then
         PartsSerialize(key)
@@ -150,22 +188,18 @@ function Auctionator.Variables.InitializeDatabase()
   local function DeserializeParts(raw)
     local result = {}
     local index = 1
-
     while raw[index] do
       local data
-
       if type(raw[index]) == "table" and (raw[index].serialized or type(raw[1]) == "string") then
         data = DeserializeParts(raw[index])
       elseif type(raw[index]) == "table" then
         data = raw[index]
       else
         data = C_EncodingUtil.DeserializeCBOR(raw[index])
-
         if type(data) == "table" and data.serialized then
           data = DeserializeParts(data)
         end
       end
-
       Mixin(result, data)
       index = index + 1
     end
@@ -174,17 +208,14 @@ function Auctionator.Variables.InitializeDatabase()
   end
 
   local raw = AUCTIONATOR_PRICE_DATABASE[realm]
-
   if type(raw) == "string" or raw.serialized then
     local success, data
-
     if type(raw) == "table" then
       data = DeserializeParts(raw)
       success = true
     else
       success, data = pcall(C_EncodingUtil.DeserializeCBOR, raw)
     end
-
     if not success then
       AUCTIONATOR_PRICE_DATABASE[realm] = {suffixes = true}
     else
@@ -198,10 +229,8 @@ function Auctionator.Variables.InitializeDatabase()
 
   if Auctionator.Constants.IsForever and AUCTIONATOR_PRICE_DATABASE[realm].suffixes == nil then
     local new = {suffixes = true}
-
     for key, value in pairs(AUCTIONATOR_PRICE_DATABASE[realm]) do
       local p1, p2 = key:match("(gr:%d+:)([%a%s']+)")
-
       if p1 and p2 then
         local newKey = p1 .. tIndexOf(Auctionator.Utilities.SuffixLabels, p2)
         new[newKey] = value
@@ -209,7 +238,6 @@ function Auctionator.Variables.InitializeDatabase()
         new[key] = value
       end
     end
-
     AUCTIONATOR_PRICE_DATABASE[realm] = new
   end
 
@@ -221,22 +249,18 @@ function Auctionator.Variables.InitializeDatabase()
         if type(itemData) == "table" and itemData.pending then
           for _, field in ipairs({"a", "h", "l"}) do
             local new = {}
-
             for day, data in pairs(itemData[field] or {}) do
               new[tostring(day)] = data
             end
-
             itemData[field] = new
           end
         elseif type(itemData) == "table" and itemData.pending then
           itemData = itemData.old
         end
-
         if type(itemData) == "string" then
           realmData[key] = C_EncodingUtil.DeserializeCBOR(itemData)
         end
       end
-
       realmData.version = 2
     end
   end
@@ -250,6 +274,7 @@ end
 
 function Auctionator.Variables.InitializePostingHistory()
   Auctionator.Debug.Message("Auctionator.Variables.InitializePostingHistory()")
+
   if AUCTIONATOR_POSTING_HISTORY == nil  or
      AUCTIONATOR_POSTING_HISTORY["__dbversion"] ~= POSTING_HISTORY_DB_VERSION then
     AUCTIONATOR_POSTING_HISTORY = {
@@ -272,6 +297,7 @@ end
 
 function Auctionator.Variables.InitializeVendorPriceCache()
   Auctionator.Debug.Message("Auctionator.Variables.InitializeVendorPriceCache()")
+
   if AUCTIONATOR_VENDOR_PRICE_CACHE == nil  or
      AUCTIONATOR_VENDOR_PRICE_CACHE["__dbversion"] ~= VENDOR_PRICE_CACHE_DB_VERSION then
     AUCTIONATOR_VENDOR_PRICE_CACHE = {

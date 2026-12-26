@@ -100,7 +100,6 @@ function BaganatorCategoryViewBankViewCharacterViewMixin:ApplySearch(text)
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:NotifyBagUpdate(updatedBags)
-
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:UpdateForCharacter(character, isLive)

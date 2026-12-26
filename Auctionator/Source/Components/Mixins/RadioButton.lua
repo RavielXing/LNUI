@@ -37,7 +37,6 @@ function AuctionatorConfigRadioButtonMixin:GetValue()
 end
 
 function AuctionatorConfigRadioButtonMixin:OnClick()
-
   if self.onSelectedCallback ~= nil then
     self.onSelectedCallback()
   end

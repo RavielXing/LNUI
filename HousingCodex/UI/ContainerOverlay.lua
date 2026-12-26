@@ -5,7 +5,7 @@ addon.ContainerOverlay = ContainerOverlay
 local itemDecorCache = {}
 
 local initialized = false
-local trackedButtons = setmetatable({}, { __mode = "k" })  
+local trackedButtons = setmetatable({}, { __mode = "k" })
 local dirty = false
 local pendingBagUpdates = {}
 local bagRefreshScheduled = false
@@ -196,7 +196,6 @@ local function AreBagsVisible()
 end
 
 local function IsBankPanelVisible()
-
     return addon.IsFrameShown(BankFrame) and addon.IsFrameShown(BankFrame.BankPanel)
 end
 
@@ -374,4 +373,4 @@ end)
 
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     RefreshAll()
-end)
+end)

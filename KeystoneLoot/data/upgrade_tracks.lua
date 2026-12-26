@@ -1,4 +1,5 @@
 local AddonName, KeystoneLoot = ...;
+
 KeystoneLoot.UpgradeTrackData = {
     veteran = {
         trackId = 972,
@@ -45,7 +46,9 @@ KeystoneLoot.UpgradeTrackData = {
         }
     }
 };
+
 KeystoneLoot.RaidBossRanks = 4;
+
 KeystoneLoot.GreatVaultRewards = {
     [2] = { track = "hero", rank = 1 },
     [3] = { track = "hero", rank = 1 },

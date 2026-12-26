@@ -69,6 +69,26 @@ if Cell.isForever then
                 WARRIOR = {id = 6673, level = 1}, -- 戰鬥怒吼 - Battle Shout
             }
         },
+        spirit = {
+            tag = ITEM_MOD_SPIRIT_SHORT or "Spirit",
+            icon = 135898,
+            order = 5,
+            optional = true,
+            auras = {14752, 14818, 14819, 27841, 27681},
+            provider = {
+                PRIEST = {id = {14752, 27681}, level = 1},
+            }
+        },
+        shadow = {
+            tag = RESISTANCE5_NAME or "Shadow Protection", -- fix from MiliUI: 6 是秘法抗性，暗影是 5
+            icon = 136121,
+            order = 6,
+            optional = true,
+            auras = {976, 10957, 10958, 27683},
+            provider = {
+                PRIEST = {id = {976, 27683}, level = 1},
+            }
+        },
     }
 
     requiredBuffs = {}
@@ -78,6 +98,8 @@ if Cell.isForever then
         stats = true,
         intellect = true,
         attackPower = true,
+        spirit = true,
+        shadow = true,
     }
 
     available = {
@@ -85,6 +107,8 @@ if Cell.isForever then
         stats = false,
         intellect = false,
         attackPower = false,
+        spirit = false,
+        shadow = false,
     }
 
     unaffected = {
@@ -92,6 +116,8 @@ if Cell.isForever then
         stats = {},
         intellect = {},
         attackPower = {},
+        spirit = {},
+        shadow = {},
     }
 
 elseif Cell.isRetail then
@@ -169,56 +195,56 @@ elseif Cell.isRetail then
     }
 
     requiredBuffs = {
-        [250] = "attackPower", 
-        [251] = "attackPower", 
-        [252] = "attackPower", 
+        [250] = "attackPower",
+        [251] = "attackPower",
+        [252] = "attackPower",
 
-        [577] = "attackPower", 
-        [581] = "attackPower", 
+        [577] = "attackPower",
+        [581] = "attackPower",
 
-        [102] = "intellect", 
-        [103] = "attackPower", 
-        [104] = "attackPower", 
-        [105] = "intellect", 
+        [102] = "intellect",
+        [103] = "attackPower",
+        [104] = "attackPower",
+        [105] = "intellect",
 
-        [1467] = "intellect", 
-        [1468] = "intellect", 
+        [1467] = "intellect",
+        [1468] = "intellect",
 
-        [253] = "attackPower", 
-        [254] = "attackPower", 
-        [255] = "attackPower", 
+        [253] = "attackPower",
+        [254] = "attackPower",
+        [255] = "attackPower",
 
-        [62] = "intellect", 
-        [63] = "intellect", 
-        [64] = "intellect", 
+        [62] = "intellect",
+        [63] = "intellect",
+        [64] = "intellect",
 
-        [268] = "attackPower", 
-        [269] = "attackPower", 
-        [270] = "intellect", 
+        [268] = "attackPower",
+        [269] = "attackPower",
+        [270] = "intellect",
 
-        [65] = "intellect", 
-        [66] = "attackPower", 
-        [70] = "attackPower", 
+        [65] = "intellect",
+        [66] = "attackPower",
+        [70] = "attackPower",
 
-        [256] = "intellect", 
-        [257] = "intellect", 
-        [258] = "intellect", 
+        [256] = "intellect",
+        [257] = "intellect",
+        [258] = "intellect",
 
-        [259] = "attackPower", 
-        [260] = "attackPower", 
-        [261] = "attackPower", 
+        [259] = "attackPower",
+        [260] = "attackPower",
+        [261] = "attackPower",
 
-        [262] = "intellect", 
-        [263] = "attackPower", 
-        [264] = "intellect", 
+        [262] = "intellect",
+        [263] = "attackPower",
+        [264] = "intellect",
 
-        [265] = "intellect", 
-        [266] = "intellect", 
-        [267] = "intellect", 
+        [265] = "intellect",
+        [266] = "intellect",
+        [267] = "intellect",
 
-        [71] = "attackPower", 
-        [72] = "attackPower", 
-        [73] = "attackPower", 
+        [71] = "attackPower",
+        [72] = "attackPower",
+        [73] = "attackPower",
     }
 
     requiredByEveryone = {
@@ -300,50 +326,50 @@ elseif Cell.isMists then
     }
 
     requiredBuffs = {
-        [250] = "attackPower", 
-        [251] = "attackPower", 
-        [252] = "attackPower", 
+        [250] = "attackPower",
+        [251] = "attackPower",
+        [252] = "attackPower",
 
-        [102] = "spellPower", 
-        [103] = "attackPower", 
-        [104] = "attackPower", 
-        [105] = "spellPower", 
+        [102] = "spellPower",
+        [103] = "attackPower",
+        [104] = "attackPower",
+        [105] = "spellPower",
 
-        [253] = "attackPower", 
-        [254] = "attackPower", 
-        [255] = "attackPower", 
+        [253] = "attackPower",
+        [254] = "attackPower",
+        [255] = "attackPower",
 
-        [62] = "spellPower", 
-        [63] = "spellPower", 
-        [64] = "spellPower", 
+        [62] = "spellPower",
+        [63] = "spellPower",
+        [64] = "spellPower",
 
-        [268] = "attackPower", 
-        [269] = "attackPower", 
-        [270] = "spellPower", 
+        [268] = "attackPower",
+        [269] = "attackPower",
+        [270] = "spellPower",
 
-        [65] = "spellPower", 
-        [66] = "attackPower", 
-        [70] = "attackPower", 
+        [65] = "spellPower",
+        [66] = "attackPower",
+        [70] = "attackPower",
 
-        [256] = "spellPower", 
-        [257] = "spellPower", 
-        [258] = "spellPower", 
+        [256] = "spellPower",
+        [257] = "spellPower",
+        [258] = "spellPower",
 
-        [259] = "attackPower", 
-        [260] = "attackPower", 
-        [261] = "attackPower", 
+        [259] = "attackPower",
+        [260] = "attackPower",
+        [261] = "attackPower",
 
-        [262] = "spellPower", 
-        [263] = "attackPower", 
-        [264] = "spellPower", 
+        [262] = "spellPower",
+        [263] = "attackPower",
+        [264] = "spellPower",
 
-        [265] = "spellPower", 
-        [266] = "spellPower", 
-        [267] = "spellPower", 
+        [265] = "spellPower",
+        [266] = "spellPower",
+        [267] = "spellPower",
 
-        [71] = "attackPower", 
-        [72] = "attackPower", 
-        [73] = "attackPower", 
+        [71] = "attackPower",
+        [72] = "attackPower",
+        [73] = "attackPower",
     }
 
     requiredByEveryone = {
@@ -370,7 +396,6 @@ elseif Cell.isMists then
 end
 
 local classBuffs = {
-
 }
 local buffOrder = {}
 local buffsProvidedByMe = {}
@@ -386,6 +411,9 @@ do
             -- 的名字與圖示；正式服的表沒有別名，照舊每次覆寫
             if not (Cell.isForever and buffsProvidedByMe[buffKey]) then
                 buffsProvidedByMe[buffKey] = {name, icon}
+            elseif not buffsProvidedByMe[buffKey][3] then
+                -- 永恆：第二個是團體版（禱言／賜福／光輝），給 Shift＋左鍵用
+                buffsProvidedByMe[buffKey][3] = name
             end
         end
     end
@@ -470,7 +498,6 @@ Cell.frames.buffTrackerFrame = buffTrackerFrame
 P.Size(buffTrackerFrame, 102, 50)
 PixelUtil.SetPoint(buffTrackerFrame, "BOTTOMLEFT", CellParent, "CENTER", 1, 1)
 buffTrackerFrame:SetClampedToScreen(true)
-
 buffTrackerFrame:SetMovable(true)
 buffTrackerFrame:RegisterForDrag("LeftButton")
 buffTrackerFrame:SetScript("OnDragStart", function()
@@ -558,7 +585,7 @@ local function CreateBuffButton(parent, buff)
     b:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
     b:SetBackdropBorderColor(0, 0, 0, 1)
 
-    b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") 
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown")
 
     if buffsProvidedByMe[buff] then
         b:SetAttribute("type1", "macro")
@@ -567,7 +594,6 @@ local function CreateBuffButton(parent, buff)
 
     b:HookScript("OnClick", function(self, button, down)
         if button == "RightButton" and (down == GetCVarBool("ActionButtonUseKeyDown")) then
-
             if InCombatLockdown() then return end
             local msg = GetUnaffectedString(buff)
             if msg then
@@ -653,7 +679,41 @@ do
     end
 end
 
+-- fix from MiliUI: 永恆（WoW Forever）的團隊增益是 1.x 的單體法術，按鈕原本寫死 [@player]（正式服的
+-- 增益一放全隊都有），在永恆永遠只補到自己。改成左鍵對「下一個缺這個增益的人」施放（自己缺就先補自己），
+-- Shift＋左鍵放團體版。目標寫在安全屬性裡，只能在戰鬥外換；戰鬥中維持上一次的目標，脫戰後補換。
+local function UpdateCastTargets()
+    if not Cell.isForever then return end
+    if InCombatLockdown() then
+        buffTrackerFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+    end
+
+    for buff, mine in pairs(buffsProvidedByMe) do
+        local b = buttons[buff]
+        if b then
+            local target
+            if not unaffected[buff][myUnit] then
+                for unit in pairs(unaffected[buff]) do
+                    if not target or unit < target then target = unit end
+                end
+            end
+
+            local condition = target and ("[@" .. target .. ",help,nodead] ") or "[@player] "
+            if b.castCondition ~= condition then
+                b.castCondition = condition
+                b:SetAttribute("macrotext1", "/cast " .. condition .. mine[1])
+                if mine[3] then
+                    b:SetAttribute("shift-type1", "macro")
+                    b:SetAttribute("shift-macrotext1", "/cast " .. condition .. mine[3])
+                end
+            end
+        end
+    end
+end
+
 local function UpdateButtons()
+    UpdateCastTargets()
     for _, buff in pairs(buffOrder) do
         if available[buff] then
             local n = F.Getn(unaffected[buff])
@@ -665,7 +725,6 @@ local function UpdateButtons()
                 buttons[buff].count:SetText(n)
                 buttons[buff]:SetAlpha(1)
                 if unaffected[buff][myUnit] then
-
                     buttons[buff]:StartGlow("Pixel", {1, 0.19, 0.19, 1}, 8, 0.25, P.Scale(8), P.Scale(2))
                 else
                     buttons[buff]:StopGlow()
@@ -839,7 +898,6 @@ local function ShowMissingBuffs(unit)
 end
 
 local function CheckUnit(unit, updateBtn)
-
     if not hasBuffProvider then return end
 
     if missingBuffsFromMe[unit] then wipe(missingBuffsFromMe[unit]) end
@@ -847,7 +905,6 @@ local function CheckUnit(unit, updateBtn)
 
     if UnitIsConnected(unit) and UnitIsVisible(unit) and not UnitIsDeadOrGhost(unit) then
         local guid = UnitGUID(unit)
-
         -- fix from MiliUI: 秘密 GUID 只代表查不到專精，不能整個 return —— 那會把舊的「缺少」圖示留在框上
         local info = guid and not F.IsSecretValue(guid) and LGI:GetCachedInfo(guid)
         local spec = info and info.specId
@@ -886,6 +943,17 @@ local function CheckUnit(unit, updateBtn)
     if updateBtn then UpdateButtons() end
 end
 
+local function IsBuffTracked(buff)
+    local data = buffs[buff]
+    if not data.optional then return true end
+    local mine = data.provider[myClass]
+    if not (mine and buffsProvidedByMe[buff]) then return false end
+    for _, id in ipairs(mine.id) do
+        if F.GetMaxSpellRank(id) then return true end
+    end
+    return false
+end
+
 local function IterateAllUnits()
     Reset("available")
     myUnit = ""
@@ -902,7 +970,7 @@ local function IterateAllUnits()
             level = UnitLevel(unit)
             if classBuffs[class] then
                 for buff, lvl in pairs(classBuffs[class]) do
-                    if not available[buff] and level >= lvl then
+                    if not available[buff] and level >= lvl and IsBuffTracked(buff) then
                         available[buff] = true
                         hasBuffProvider = true
                     end
@@ -926,7 +994,6 @@ local function IterateAllUnits()
 end
 
 function buffTrackerFrame:UnitUpdated(event, guid, unit, info)
-
     if unit == "player" then
         if UnitIsUnit("player", myUnit) then CheckUnit(myUnit, true) end
     elseif UnitIsPlayer(unit) then
@@ -993,6 +1060,7 @@ function buffTrackerFrame:PLAYER_REGEN_ENABLED()
     buffTrackerFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
     RepointButtons()
     ResizeButtons()
+    UpdateCastTargets()
 end
 
 buffTrackerFrame:SetScript("OnEvent", function(self, event, ...)
@@ -1006,7 +1074,7 @@ local function UpdateTools(which)
             buffTrackerFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
             LGI.RegisterCallback(buffTrackerFrame, "GroupInfo_Update", "UnitUpdated")
 
-            if not enabled and which == "buffTracker" then 
+            if not enabled and which == "buffTracker" then
                 buffTrackerFrame:GROUP_ROSTER_UPDATE(true)
             end
             enabled = true

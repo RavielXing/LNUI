@@ -35,7 +35,6 @@ addonTable.Utilities.OnAddonLoaded("Pawn", function()
   end
 
   hooksecurefunc("PawnInvalidateBestItems", PostRefresh)
-
   hooksecurefunc("PawnResetTooltips", PostRefresh)
 
   local limit = 2 / 60 / 4
@@ -112,4 +111,4 @@ addonTable.Utilities.OnAddonLoaded("Pawn", function()
 
     return result
   end)
-end)
+end)

@@ -1,7 +1,9 @@
 local AddonName, KeystoneLoot = ...;
+
 local Character               = KeystoneLoot.Character;
 local DB                      = KeystoneLoot.DB;
 local L                       = KeystoneLoot.L;
+
 local SPEC_THUMBNAILS         = {
     [62] = "mage-arcane",
     [63] = "mage-fire",
@@ -44,23 +46,28 @@ local SPEC_THUMBNAILS         = {
     [1473] = "evoker-augmentation",
     [1480] = "demonhunter-devourer"
 }
+
 local MAX_ICONS_PER_SPEC      = 8;
 local ICONS_PER_ROW           = 4;
 local ICON_SPACING_X          = 10;
 local ICON_SPACING_Y          = 8;
 local ICON_PADDING_X          = 11;
 local ICON_PADDING_Y          = 10;
+
 KeystoneLootReminderSpecMixin = {};
 
 function KeystoneLootReminderSpecMixin:OnLoad()
     self.iconPool = CreateFramePool("Button", self, "KeystoneLootReminderIconTemplate");
+
     self.LootSpecButton:SetScript("OnClick", GenerateClosure(self.OnLootSpecButtonClick, self));
 end
 
 function KeystoneLootReminderSpecMixin:Init(displaySpecId, favoSpecId, items, lootSpecId, allSpecItems)
     self.specId = displaySpecId;
+
     local specName = Character:GetSpecName(displaySpecId);
     self.Title:SetText(specName);
+
     self.Bg:SetHorizTile(false);
     self.Bg:SetVertTile(false);
     self.Bg:SetAtlas(string.format("spec-thumbnail-%s", SPEC_THUMBNAILS[displaySpecId] or "mage-arcane"));
@@ -80,6 +87,7 @@ end
 
 function KeystoneLootReminderSpecMixin:SetIcons(items, allSpecItems)
     self.iconPool:ReleaseAll();
+
     local LastIcon = nil;
     local LastRowFirstIcon = nil;
 
@@ -88,8 +96,8 @@ function KeystoneLootReminderSpecMixin:SetIcons(items, allSpecItems)
         local Icon = self.iconPool:Acquire();
         local col = (i - 1) % ICONS_PER_ROW;
         local row = math.floor((i - 1) / ICONS_PER_ROW);
-        Icon:ClearAllPoints();
 
+        Icon:ClearAllPoints();
         if (row == 0 and col == 0) then
             Icon:SetPoint("TOPLEFT", ICON_PADDING_X, -ICON_PADDING_Y);
             LastRowFirstIcon = Icon;
@@ -106,7 +114,6 @@ function KeystoneLootReminderSpecMixin:SetIcons(items, allSpecItems)
 end
 
 function KeystoneLootReminderSpecMixin:OnLootSpecButtonClick()
-
     if (DB:Get("previousLootSpecId") == nil) then
         DB:Set("previousLootSpecId", GetLootSpecialization());
     end

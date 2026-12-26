@@ -58,18 +58,17 @@
    						<Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM" x="0" y="-7"/>
    					</Anchors>
    				</FontString>
+   				<!-- lnui：职业图标改为贴住横幅左右两端（Lua 的 LayoutClassIcons 会按配置再次定位） -->
    				<Texture parentKey="LeftFaction" hidden="false" alpha="1" alphaMode="BLEND">
+   					<Size x="58" y="58"/>
    					<Anchors>
-   						<Anchor point="RIGHT" relativeKey="$parent.Title" relativePoint="LEFT" x="-20"/>
-   						<Anchor point="TOP" y="-30"/>
-   						<Anchor point="BOTTOM" y="40"/>
+   						<Anchor point="RIGHT" relativeKey="$parent.BG1" relativePoint="LEFT" x="30" y="5"/>
    					</Anchors>
    				</Texture>
    				<Texture parentKey="RightFaction" hidden="false" alpha="1" alphaMode="BLEND">
+   					<Size x="58" y="58"/>
    					<Anchors>
-   						<Anchor point="LEFT" relativeKey="$parent.Title" relativePoint="RIGHT" x="20"/>
-   						<Anchor point="TOP" y="-30"/>
-   						<Anchor point="BOTTOM" y="40"/>
+   						<Anchor point="LEFT" relativeKey="$parent.BG1" relativePoint="RIGHT" x="-30" y="5"/>
    					</Anchors>
    				</Texture>
    			</Layer>
@@ -104,18 +103,17 @@
    					</Anchors>
    					<Color r="1" g="1" b="1"/>
    				</FontString>
+   				<!-- lnui：职业图标改为贴住横幅左右两端（Lua 的 LayoutClassIcons 会按配置再次定位） -->
    				<Texture parentKey="LeftFaction" hidden="false" alpha="1" alphaMode="BLEND">
+   					<Size x="58" y="58"/>
    					<Anchors>
-   						<Anchor point="RIGHT" relativeKey="$parent.Title" relativePoint="LEFT" x="-20"/>
-   						<Anchor point="TOP" y="-30"/>
-   						<Anchor point="BOTTOM" y="40"/>
+   						<Anchor point="RIGHT" relativeKey="$parent.BG1" relativePoint="LEFT" x="30" y="5"/>
    					</Anchors>
    				</Texture>
    				<Texture parentKey="RightFaction" hidden="false" alpha="1" alphaMode="BLEND">
+   					<Size x="58" y="58"/>
    					<Anchors>
-   						<Anchor point="LEFT" relativeKey="$parent.Title" relativePoint="RIGHT" x="20"/>
-   						<Anchor point="TOP" y="-30"/>
-   						<Anchor point="BOTTOM" y="40"/>
+   						<Anchor point="LEFT" relativeKey="$parent.BG1" relativePoint="RIGHT" x="-30" y="5"/>
    					</Anchors>
    				</Texture>
    			</Layer>

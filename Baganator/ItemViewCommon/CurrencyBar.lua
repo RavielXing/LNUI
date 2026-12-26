@@ -116,7 +116,6 @@ local function ShowCurrencies(self, character)
       fontString:SetText(currencyText)
 
       if GameTooltip.SetCurrencyByID then
-
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           GameTooltip:SetCurrencyByID(details.currencyID)
@@ -128,7 +127,6 @@ local function ShowCurrencies(self, character)
           end
         end)
       else
-
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           Syndicator.Tooltips.AddCurrencyLines(GameTooltip, details.currencyID)

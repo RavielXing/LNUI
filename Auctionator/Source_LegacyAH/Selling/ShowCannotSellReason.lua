@@ -1,6 +1,5 @@
 function Auctionator.Selling.ShowCannotSellReason(location)
   local currentDurability, maxDurability
-
   if location:IsBagAndSlot() then
     if C_Container then
       currentDurability, maxDurability = C_Container.GetContainerItemDurability(location:GetBagAndSlot())

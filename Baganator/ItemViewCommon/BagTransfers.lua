@@ -75,12 +75,10 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
         UIErrorsFrame:AddMessage(ERR_NO_SOULBOUND_ITEM_IN_ACCOUNT_BANK, 1.0, 0.1, 0.1, 1.0)
       end
       local counts = addonTable.Transfers.CountByItemIDs(bankSlots)
-
       if warbandPrevCounts and tCompare(counts, warbandPrevCounts, 2) then
         callback(addonTable.Constants.SortStatus.WaitingMove)
         return
       else
-
         local newMatches = {}
         for i = 1, 5 do
           table.insert(newMatches, matches[i])
@@ -191,7 +189,6 @@ RegisterBagTransfer(
 )
 
 RegisterBagTransfer(
-
   function() return isGuildBankOpen and (select(4, GetGuildBankTabInfo(GetCurrentGuildBankTab()))) and addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB) ~= 0 end,
   function(matches, characterName, callback)
     local guildTab = addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB)

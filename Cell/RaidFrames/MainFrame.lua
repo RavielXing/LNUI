@@ -7,18 +7,17 @@ local P = Cell.pixelPerfectFuncs
 Cell.unitButtons = {
     ["solo"] = {},
     ["party"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
-
     ["partyTarget"] = {},
     ["raid"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
     ["pet"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
     ["npc"] = {
-        ["units"] = {}, 
+        ["units"] = {},
     },
     ["arena"] = {},
     ["spotlight"] = {},
@@ -28,7 +27,6 @@ Cell.unitButtons = {
 }
 
 local tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY
-
 local cellMainFrame = CreateFrame("Frame", "CellMainFrame", CellParent, "SecureFrameTemplate")
 Cell.frames.mainFrame = cellMainFrame
 
@@ -42,7 +40,6 @@ anchorFrame:SetMovable(true)
 anchorFrame:SetClampedToScreen(true)
 
 local function RegisterButtonEvents(frame)
-
     frame:SetScript("OnDragStart", function()
         F.StartAnchorMoving(anchorFrame, function()
             P.SavePosition(anchorFrame, Cell.vars.currentLayoutTable["main"]["position"])
@@ -54,11 +51,9 @@ local function RegisterButtonEvents(frame)
 
     frame:HookScript("OnEnter", function()
         hoverFrame:GetScript("OnEnter")(hoverFrame)
-
     end)
     frame:HookScript("OnLeave", function()
         hoverFrame:GetScript("OnLeave")(hoverFrame)
-
     end)
 end
 
@@ -76,7 +71,6 @@ options:SetScript("OnClick", function(self, button)
         F.ShowOptionsFrame()
     elseif button == "RightButton" then
         F.IterateAllUnitButtons(B.UpdateAll, true)
-
         if Cell.AuraDisplay and Cell.AuraDisplay.BounceAll then
             Cell.AuraDisplay.BounceAll()
         end
@@ -207,7 +201,6 @@ local function UpdateHoverFrame()
     end
 
     hoverFrame:ClearAllPoints()
-
     hoverFrame:SetPoint("TOP", top, 0, 1)
     hoverFrame:SetPoint("BOTTOM", bottom, 0, -1)
     hoverFrame:SetPoint("LEFT", left, -1, 0)
@@ -316,7 +309,6 @@ local function UpdatePosition()
             cellMainFrame:SetPoint("TOPRIGHT", anchorFrame, "BOTTOMRIGHT", 0, -4)
             P.Point(raid, "TOPRIGHT", options, "TOPLEFT", -1, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "TOPRIGHT", 0, 3
-
         end
     else
         P.Size(anchorFrame, 10, 20)
@@ -342,7 +334,6 @@ local function UpdatePosition()
             cellMainFrame:SetPoint("TOPRIGHT", anchorFrame, "TOPLEFT", -4, 0)
             P.Point(raid, "TOPRIGHT", options, "BOTTOMRIGHT", 0, -1)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPLEFT", "TOPRIGHT", 3, 0
-
         end
     end
 
@@ -356,21 +347,17 @@ local function UpdateMenu(which)
         if CellDB["general"]["locked"] then
             options:RegisterForDrag()
             raid:RegisterForDrag()
-
         else
             options:RegisterForDrag("LeftButton")
             raid:RegisterForDrag("LeftButton")
-
         end
     end
 
     if not which or which == "fadeOut" then
         if CellDB["general"]["fadeOut"] then
             menuFrame.fadeOut:Play()
-
         else
             menuFrame.fadeIn:Play()
-
         end
     end
 
@@ -396,7 +383,6 @@ local function MainFrame_UpdateLayout(layout, which)
     end
 
     if not init then
-
         RegisterStateDriver(cellMainFrame, "visibility", "[petbattle] hide; show")
         init = true
     end
@@ -414,7 +400,6 @@ local function MainFrame_UpdateLayout(layout, which)
     if not which then
         if not P.LoadPosition(anchorFrame, layout["main"]["position"]) then
             P.ClearPoints(anchorFrame)
-
             PixelUtil.SetPoint(anchorFrame, "TOPLEFT", CellParent, "CENTER", 1, -1)
         end
     end
@@ -424,7 +409,6 @@ Cell.RegisterCallback("UpdateLayout", "MainFrame_UpdateLayout", MainFrame_Update
 local function UpdatePixelPerfect()
     F.Log("layout", "|cffffff7fUpdatePixelPerfect")
     P.Resize(cellMainFrame)
-
     P.Resize(anchorFrame)
     options:UpdatePixelPerfect()
     raid:UpdatePixelPerfect()

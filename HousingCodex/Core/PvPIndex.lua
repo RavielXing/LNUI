@@ -40,11 +40,10 @@ function addon:GetPvPSourceDisplayName(source)
     return self:GetLocalizedSourceName(source.sourceName) or L["UNKNOWN"]
 end
 
-local function SortBySourceName(a, b)
-    local left = addon:GetPvPSourceDisplayName(a)
-    local right = addon:GetPvPSourceDisplayName(b)
-    if left ~= right then return left < right end
-    return (a.npcId or a.achievementID or a.sourceKey) < (b.npcId or b.achievementID or b.sourceKey)
+local function SortBySourceName(sources)
+    addon:SortByName(sources,
+        function(source) return addon:GetPvPSourceDisplayName(source) end,
+        function(source) return source.npcId or source.achievementID or source.sourceKey end)
 end
 
 function addon:RefreshPvPVendorNames()
@@ -63,7 +62,7 @@ function addon:RefreshPvPVendorNames()
         end
     end
     if changed or not vendors.sorted then
-        table.sort(vendors.sources, SortBySourceName)
+        SortBySourceName(vendors.sources)
         vendors.sorted = true
     end
     return pending, changed
@@ -110,7 +109,7 @@ function addon:BuildPvPIndex()
     end
 
     if #achievementSources > 0 then
-        table.sort(achievementSources, SortBySourceName)
+        SortBySourceName(achievementSources)
         self.pvpHierarchy["achievements"] = { sources = achievementSources }
     end
 
@@ -170,7 +169,7 @@ function addon:BuildPvPIndex()
     end
 
     if #dropSources > 0 then
-        table.sort(dropSources, SortBySourceName)
+        SortBySourceName(dropSources)
         self.pvpHierarchy["drops"] = { sources = dropSources }
     end
 
@@ -203,18 +202,7 @@ function addon:GetPvPCategoryCollectionProgress(category)
     local cached = self.pvpCategoryProgressCache[category]
     if cached then return cached.owned, cached.total end
 
-    local owned, total = 0, 0
-    local seen = {}
-    for _, source in ipairs(self:GetPvPSourcesForCategory(category)) do
-        for _, decorId in ipairs(source.decorIds or {}) do
-            if not seen[decorId] and self:ShouldDisplayDecor(decorId) then
-                seen[decorId] = true
-                total = total + 1
-                if self:IsDecorCollected(decorId) then owned = owned + 1 end
-            end
-        end
-    end
-
+    local owned, total = self:CountOwnedInSources(self:GetPvPSourcesForCategory(category))
     self.pvpCategoryProgressCache[category] = { owned = owned, total = total }
     return owned, total
 end
@@ -222,17 +210,10 @@ end
 function addon:GetPvPUniqueCollectionProgress()
     local owned, total = 0, 0
     local seen = {}
-
     for _, category in ipairs(self:GetSortedPvPCategories()) do
-        for _, source in ipairs(self:GetPvPSourcesForCategory(category)) do
-            for _, decorId in ipairs(source.decorIds or {}) do
-                if not seen[decorId] and self:ShouldDisplayDecor(decorId) then
-                    seen[decorId] = true
-                    total = total + 1
-                    if self:IsDecorCollected(decorId) then owned = owned + 1 end
-                end
-            end
-        end
+        local catOwned, catTotal = self:CountOwnedInSources(self:GetPvPSourcesForCategory(category), seen)
+        owned = owned + catOwned
+        total = total + catTotal
     end
 
     return owned, total
@@ -248,4 +229,4 @@ end
 
 addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
     wipe(addon.pvpCategoryProgressCache)
-end)
+end)

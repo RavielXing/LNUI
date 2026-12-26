@@ -158,4 +158,4 @@ end
 
 if addonTable.Skins.IsAddOnLoading("EllesmereUI") then
   addonTable.Skins.RegisterSkin("Ellesmere UI", "ellesmereui", LoadSkin, SkinFrame, SetConstants, {}, true)
-end
+end

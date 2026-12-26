@@ -1,7 +1,6 @@
 local _, addon = ...
 
 addon.ZONE_TO_EXPANSION = {
-
     ["Blackrock Depths"] = "EXPANSION_CLASSIC",
     ["Azshara"] = "EXPANSION_CLASSIC",
     ["Blasted Lands"] = "EXPANSION_CLASSIC",
@@ -94,7 +93,7 @@ addon.ZONE_TO_EXPANSION = {
     ["Azsuna"] = "EXPANSION_LEGION",
     ["Broken Isles"] = "EXPANSION_LEGION",
     ["Broken Shore"] = "EXPANSION_LEGION",
-    ["Deadwind Pass"] = "EXPANSION_LEGION", 
+    ["Deadwind Pass"] = "EXPANSION_LEGION",
     ["Dreadscar Rift"] = "EXPANSION_LEGION",
     ["Eredath"] = "EXPANSION_LEGION",
     ["Hall of the Guardian"] = "EXPANSION_LEGION",
@@ -187,7 +186,7 @@ addon.ZONE_TO_EXPANSION = {
     ["The Bazaar, Silvermoon City"] = "EXPANSION_MIDNIGHT",
     ["The Coiled Isle"] = "EXPANSION_MIDNIGHT",
     ["The Den"] = "EXPANSION_MIDNIGHT",
-    ["Uldaman"] = "EXPANSION_MIDNIGHT", 
+    ["Uldaman"] = "EXPANSION_MIDNIGHT",
     ["Val"] = "EXPANSION_MIDNIGHT",
     ["Vault of Memory"] = "EXPANSION_MIDNIGHT",
     ["Vaults of Atal'Utek"] = "EXPANSION_MIDNIGHT",
@@ -199,6 +198,11 @@ local ZONE_NAME_ALIASES = {
     ["Boralus"] = "Boralus Harbor",
     ["Mechagon Island"] = "Mechagon",
     ["Gilneas City"] = "Gilneas",
+}
+
+local OUTLAND_NAMESAKE_MAPS = {
+    [104] = true,
+    [107] = true,
 }
 
 local questsByZoneName = {}
@@ -250,8 +254,10 @@ local function CacheZoneDecorResult(mapID, result)
     end
 end
 
-local function SortByName(a, b)
-    return a.decorName < b.decorName
+local function SortByName(items)
+    addon:SortByName(items,
+        function(item) return item.decorName end,
+        function(item) return item.recordID end)
 end
 
 local mapNameCache = {}
@@ -296,6 +302,10 @@ end
 local function BuildIndex()
     if indexBuilt then return end
 
+    if not addon.questIndexBuilt and addon.BuildQuestIndex then
+        addon:BuildQuestIndex()
+        addon:BuildQuestHierarchy()
+    end
     if not addon.vendorIndexBuilt and addon.BuildVendorIndex then
         addon:BuildVendorIndex()
     end
@@ -394,8 +404,9 @@ function addon:GetZoneDecorItems(mapID)
         for _, vendorPin in ipairs(mapVendors) do
             local vendor = self.vendorIndex and self.vendorIndex[vendorPin.npcId]
             if vendor and vendor.decorIds and not self:IsOtherFactionVendor(vendorPin.faction) then
+                local mainNpcId = self:GetMainVendorNPCID(vendorPin.npcId)
                 for _, decorId in ipairs(vendor.decorIds) do
-                    AddItem(result.vendors, decorId, vendorPin.npcName, vendorPin.npcId, cityName)
+                    AddItem(result.vendors, decorId, vendorPin.npcName, mainNpcId, cityName)
                 end
             end
         end
@@ -403,9 +414,8 @@ function addon:GetZoneDecorItems(mapID)
 
     local function CollectQuestsAndTreasures(targetMapID)
         local zoneQuests = questsByMapID[targetMapID]
-        if not zoneQuests then
+        if not zoneQuests and not OUTLAND_NAMESAKE_MAPS[targetMapID] then
             local zoneName = GetScraperZoneName(targetMapID)
-
             if zoneName and zoneName ~= "Uldaman" then
                 zoneQuests = questsByZoneName[zoneName]
             end
@@ -419,7 +429,10 @@ function addon:GetZoneDecorItems(mapID)
                     local questTitle = self:GetQuestTitle(questKey)
 
                     for recordID in pairs(questRecords) do
-                        AddItem(targetList, recordID, questTitle, questKey)
+                        local questData = self.DecorToQuestLookup and self.DecorToQuestLookup[recordID]
+                        if not self:IsOtherFactionVendor(questData and questData.faction) then
+                            AddItem(targetList, recordID, questTitle, questKey)
+                        end
                     end
                 end
             end
@@ -453,9 +466,9 @@ function addon:GetZoneDecorItems(mapID)
     CollectVendors(zoneMapID)
     CollectQuestsAndTreasures(zoneMapID)
 
-    table.sort(result.vendors, SortByName)
-    table.sort(result.quests, SortByName)
-    table.sort(result.treasures, SortByName)
+    SortByName(result.vendors)
+    SortByName(result.quests)
+    SortByName(result.treasures)
 
     CacheZoneDecorResult(zoneMapID, result)
     return result
@@ -536,4 +549,9 @@ addon:RegisterWoWEvent("NEUTRAL_FACTION_SELECT_RESULT", function(success)
     if success == false then return end
     addon:InvalidateZoneDecorCache()
     addon:FireEvent("ZONE_DECOR_CACHE_INVALIDATED")
-end)
+end)
+
+addon:RegisterInternalEvent("QUEST_ALL_TITLES_LOADED", function()
+    addon:InvalidateZoneDecorCache()
+    addon:FireEvent("ZONE_DECOR_CACHE_INVALIDATED")
+end)

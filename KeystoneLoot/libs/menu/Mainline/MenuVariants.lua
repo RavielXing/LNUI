@@ -7,10 +7,9 @@ function KSLMenuVariants.GetDefaultContextMenuMixin()
 end
 
 function KSLMenuVariants.CreateCheckbox(text, frame, isSelected, data)
-	local leftTexture1, leftTexture2 = KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data,
+	local leftTexture1, leftTexture2 = KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data, 
 		"common-dropdown-ticksquare", "common-dropdown-icon-checkmark-yellow");
 	leftTexture1:SetPoint("LEFT");
-
 	if leftTexture2 then
 		leftTexture2:SetPoint("CENTER", leftTexture1, "CENTER", 2, 1);
 	end
@@ -25,10 +24,9 @@ function KSLMenuVariants.CreateCheckbox(text, frame, isSelected, data)
 end
 
 function KSLMenuVariants.CreateRadio(text, frame, isSelected, data)
-	local leftTexture1, leftTexture2 = KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data,
+	local leftTexture1, leftTexture2 = KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data, 
 		"common-dropdown-tickradial", "common-dropdown-icon-radialtick-yellow");
 	leftTexture1:SetPoint("LEFT", -3, 0);
-
 	if leftTexture2 then
 		leftTexture2:SetPoint("TOPLEFT", leftTexture1, "TOPLEFT");
 	end

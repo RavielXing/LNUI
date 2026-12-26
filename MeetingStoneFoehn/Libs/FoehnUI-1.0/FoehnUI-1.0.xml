@@ -32,6 +32,8 @@
     <Script file="Menu\DropMenuItem.lua" />
     <Script file="Menu\DropMenu.lua" />
     <Script file="Menu\Dropdown.lua" />
+    <!-- 多列单选菜单：用收起控制器、勾选标记、整行底，打开时收掉别的下拉菜单 -->
+    <Script file="Menu\ColumnMenu.lua" />
     <!-- 主窗：面板三个混入、页签按钮（用AlphaFlash）、主窗模板（XML，继承PortraitFrameTemplate）、主窗本体（用混入和页签按钮） -->
     <Script file="Panel\Mixins.lua" />
     <Script file="Panel\TabButtonNative.lua" />
@@ -39,4 +41,6 @@
     <Script file="Panel\Panel.lua" />
     <!-- 主窗右下角的拉伸把手（Core里的拖尺寸登记，Grid按它记的默认尺寸算列宽） -->
     <Script file="Panel\ResizeGrip.lua" />
+    <!-- 独立小窗的外壳，只用Core -->
+    <Script file="Panel\Window.lua" />
 </Ui>

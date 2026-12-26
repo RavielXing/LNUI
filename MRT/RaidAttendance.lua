@@ -299,7 +299,7 @@ function module.options:Load()
 	self.DialogSelectBoss.onlyThisCharCheck = ELib:Check(self.DialogSelectBoss,"|cffffffff"..L.sencounterOnlyThisChar..":"):Point(140,-170):Left(5):OnClick(function(self)
 		filter.thisChar = self:GetChecked()
 	end)
-	
+
 	self.DialogSelectBoss.buttonSelect = ELib:Button(self.DialogSelectBoss,L.AttendanceSelect):Point("TOP",0,-195):Size(120,20):OnClick(function()
 		self.DialogSelectBoss:Hide()
 		FilterDo()
@@ -472,7 +472,7 @@ function module.options:Load()
 		end
 		self.DialogSelectBoss.dateTo_Year.List = FY		
 	end
-	
+
 	self.EditPage = ELib:Popup(EDIT):Size(650,630)
 	
 	self.EditPage.classSelectDropDown = ELib:DropDownButton(self,"",150,ExRT.F.table_len(ExRT.GDB.ClassList)+1)
@@ -853,7 +853,6 @@ function SaveRaidRoster(encounterID,encounterName,difficultyID,groupSize,isKill)
 		if name then
 			ppgroup[ subgroup ] = ppgroup[ subgroup ] + 1
 			local pos = (subgroup - 1)*5 + ppgroup[ subgroup ]
-
 			s[pos] = classToLetter[class]..name
 		end
 	end

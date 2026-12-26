@@ -67,6 +67,12 @@ function LfgService:OnInitialize()
     self:RegisterEvent('GROUP_LEFT', 'OnOwnPartyChanged')
 
     self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', 'OnDataLockReleased')
+    -- 大秘境结束也补读；这时聊天锁还没解的话，处理那一帧会挪回锁里那份，等解锁再读。
+    self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED', function(_, restricted)
+        if not restricted then
+            self:OnDataLockReleased()
+        end
+    end)
     self:RegisterMessage('MEETINGSTONE_EXTRA_CHANGED')
 end
 
@@ -168,7 +174,7 @@ function LfgService:GetActivity(id)
     return self.activityHash[id]
 end
 
--- 置灰留着的过期行也在列表里、也算数（跟浏览页“队伍总数：显示/全部”的左边那个数同口径），刷新后归零。
+-- 置灰留着的过期行也在列表里、也算数（跟浏览页“总数：显示/全部”的左边那个数同口径），刷新后归零。
 function LfgService:GetActivityCount()
     return #self.activityList
 end
@@ -432,6 +438,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     self.inSearch = false
     local applications = C_LFGList.GetApplications()
 
+    -- 申请中的队伍也会出现在搜索结果里，单独记一份，免得跟结果重复缓存。
     self.activityApps = self.activityApps or {}
     table.wipe(self.activityApps)
 
@@ -467,12 +474,9 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
 end
 
 function LfgService:LFG_LIST_SEARCH_RESULT_UPDATED_BUCKET(results)
-    if Restriction:IsRestricted() then
-        return
-    end
-    -- 锁里单条更新读到的也是残缺数据（队长名变nil），整轮都冻了，单条也别动；但要记下来，锁解除时补读。
-    -- 这个分桶也接申请状态变化（被拒、受邀、超时），丢了的话锁里没搜过就没有整轮重建兜着，行上一直停在旧状态。
-    if Restriction:IsDataLocked() then
+    -- 大秘境和聊天锁里单条更新读到的也是残缺数据（队长名变nil），整轮都冻了，单条也别动；但要记下来，解除时补读。
+    -- 这个分桶也接申请状态变化（被拒、受邀、超时），丢了的话期间没搜过就没有整轮重建兜着，行上一直停在旧状态。
+    if Restriction:IsRestricted() or Restriction:IsDataLocked() then
         local locked = self.lockedUpdates
         for id in pairs(results) do
             locked[id] = true
@@ -508,14 +512,8 @@ function LfgService:StartUpdateDrain()
         frame:Hide()
         self.drainFrame = frame
         frame:SetScript('OnUpdate', function()
-            -- 进了大秘境就停手，剩下的等出来后按新结果重来。
-            if Restriction:IsRestricted() then
-                table.wipe(self.pendingUpdates)
-                frame:Hide()
-                return
-            end
-            -- 聊天锁开了（首领战）也停手，没处理的挪去锁里那份，解锁后补读（见OnDataLockReleased）。
-            if Restriction:IsDataLocked() then
+            -- 进了大秘境、聊天锁开了（首领战）就停手，没处理的挪去锁里那份，解除后补读（见OnDataLockReleased）。
+            if Restriction:IsRestricted() or Restriction:IsDataLocked() then
                 local locked = self.lockedUpdates
                 for id in pairs(self.pendingUpdates) do
                     locked[id] = true
@@ -548,7 +546,7 @@ function LfgService:StartUpdateDrain()
     end
 end
 
--- 聊天锁解除（Restriction只在大秘境没冻着时发）：锁里攒下的单条更新按现在的数据补读一遍。
+-- 聊天锁解除（Restriction只在大秘境没冻着时发）、大秘境结束：锁里攒下的单条更新按现在的数据补读一遍。
 -- 搜索在途就并进在途那份，结果到了整轮重建会作废它们，被放弃时AbortSearch补刷。
 function LfgService:OnDataLockReleased()
     local locked = self.lockedUpdates

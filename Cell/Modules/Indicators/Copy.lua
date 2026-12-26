@@ -18,7 +18,6 @@ local function CreateIndicatorsCopyFrame()
     end
 
     copyFrame = Cell.CreateFrame("CellOptionsFrame_IndicatorsCopy", Cell.frames.indicatorsTab, 136, 520)
-
     Cell.StylizeFrame(copyFrame, nil, Cell.GetAccentColorTable())
     copyFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 50)
     copyFrame:SetPoint("BOTTOMLEFT", 5, 24)
@@ -42,7 +41,6 @@ local function CreateIndicatorsCopyFrame()
     Cell.StylizeFrame(fromList)
     fromList:SetPoint("TOPLEFT", toDropdown, "BOTTOMLEFT", 0, -5)
     fromList:SetPoint("TOPRIGHT", toDropdown, "BOTTOMRIGHT", 0, -5)
-
     fromList:SetHeight(381)
 
     Cell.CreateScrollFrame(fromList)
@@ -161,7 +159,6 @@ local function LoadIndicators(layout)
                 Validate()
             end)
         else
-
             b:Show()
             b:SetParent(fromList.scrollFrame.content)
             b.selected = false
@@ -206,7 +203,7 @@ local function LoadToDropdown(from)
     for l, t in pairs(CellDB["layouts"]) do
         local master = t["syncWith"]
         if master then
-            if CellDB["layouts"][master] then 
+            if CellDB["layouts"][master] then
                 if not masters[master] then masters[master] = {} end
                 masters[master][l] = true
                 slaves[l] = master
@@ -219,7 +216,6 @@ local function LoadToDropdown(from)
     if slaves[from] then
         local master = slaves[from]
         for l, t in pairs(CellDB["layouts"]) do
-
             if l ~= from and l ~= master and not masters[master][l] then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -230,7 +226,6 @@ local function LoadToDropdown(from)
         end
     elseif masters[from] then
         for l, t in pairs(CellDB["layouts"]) do
-
             if l ~= from and not masters[from][l] then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -241,7 +236,6 @@ local function LoadToDropdown(from)
         end
     else
         for l, t in pairs(CellDB["layouts"]) do
-
             if l ~= from then
                 if l == "default" then
                     tinsert(indices, 1, "default")

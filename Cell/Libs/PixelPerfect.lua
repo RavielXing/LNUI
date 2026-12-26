@@ -24,7 +24,6 @@ local Clamp = Clamp
 local P = addon.pixelPerfectFuncs
 
 function P.GetResolution()
-
     return GetPhysicalScreenSize()
 end
 
@@ -64,7 +63,6 @@ end
 
 local scale = 1
 local mult = 1
-
 function P.SetRelativeScale(s)
     mult = 1 / s
     scale = s
@@ -193,7 +191,6 @@ end
 function P.SavePosition(frame, positionTable)
     wipe(positionTable)
     positionTable[1], positionTable[2], positionTable[3] = P.CalcPoint(frame)
-
 end
 
 function P.LoadPosition(frame, positionTable)

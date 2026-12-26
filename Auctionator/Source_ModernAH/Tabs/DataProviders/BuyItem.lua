@@ -47,14 +47,17 @@ local SEARCH_PROVIDER_LAYOUT = {
     width = 70
   },
 }
+
 local SEARCH_EVENTS = {
   "ITEM_SEARCH_RESULTS_UPDATED",
   "AUCTION_HOUSE_NEW_BID_RECEIVED",
 }
+
 AuctionatorBuyItemDataProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin)
 
 function AuctionatorBuyItemDataProviderMixin:OnLoad()
   AuctionatorDataProviderMixin.OnLoad(self)
+
   Auctionator.EventBus:Register(self, {
     Auctionator.Buying.Events.ShowItemBuy,
     Auctionator.Buying.Events.RefreshingItems,
@@ -71,7 +74,6 @@ function AuctionatorBuyItemDataProviderMixin:OnHide()
 end
 
 function AuctionatorBuyItemDataProviderMixin:ReceiveEvent(eventName, rowData, itemKeyInfo)
-
   if eventName == Auctionator.Buying.Events.ShowItemBuy then
     self.expectedItemKey = rowData.itemKey
   elseif eventName == Auctionator.Buying.Events.RefreshingItems then
@@ -104,6 +106,7 @@ end
 
 function AuctionatorBuyItemDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
+
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)
@@ -120,7 +123,6 @@ function AuctionatorBuyItemDataProviderMixin:OnEvent(eventName, itemRef)
     self:AppendEntries(self:ProcessItemResults(itemRef), true)
   elseif eventName == "AUCTION_HOUSE_NEW_BID_RECEIVED" and self.expectedItemKey ~= nil then
     local auctionInfo = C_AuctionHouse.GetAuctionInfoByID(itemRef)
-
     if Auctionator.Utilities.ItemKeyString(self.expectedItemKey) == Auctionator.Utilities.ItemKeyString(auctionInfo.itemKey) then
       self:GetParent():Search()
     end

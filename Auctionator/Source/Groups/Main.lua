@@ -7,13 +7,13 @@ local function FilterDeadItems(group)
 end
 
 function Auctionator.Groups.Initialize()
-
   if AUCTIONATOR_SELLING_GROUPS == nil then
     AUCTIONATOR_SELLING_GROUPS = {
       Version = 1,
       CustomGroups = {},
       HiddenItems = {},
     }
+
     Auctionator.Groups.AddGroup("FAVOURITES")
     local list = Auctionator.Groups.GetGroupList("FAVOURITES")
 
@@ -21,15 +21,14 @@ function Auctionator.Groups.Initialize()
       table.insert(list, data.itemLink)
     end
   end
-
   if AUCTIONATOR_SELLING_GROUPS.CustomSections then
     AUCTIONATOR_SELLING_GROUPS.CustomGroups = AUCTIONATOR_SELLING_GROUPS.CustomSections
     AUCTIONATOR_SELLING_GROUPS.CustomSections = nil
   end
 
   AUCTIONATOR_SELLING_GROUPS.HiddenItems = FilterDeadItems(AUCTIONATOR_SELLING_GROUPS.HiddenItems)
-  local group1 = AUCTIONATOR_SELLING_GROUPS.CustomGroups[1]
 
+  local group1 = AUCTIONATOR_SELLING_GROUPS.CustomGroups[1]
   if group1.name ~= "FAVOURITES_GROUP" and group1.name ~= "FAVOURITES" then
     for index, group in ipairs(AUCTIONATOR_SELLING_GROUPS.CustomGroups) do
       if group.name == "FAVOURITES_GROUP" or group.name == "FAVOURITES" then
@@ -45,9 +44,7 @@ function Auctionator.Groups.Initialize()
     AUCTIONATOR_SELLING_GROUPS.CustomGroups[1].list = FilterDeadItems(AUCTIONATOR_SELLING_GROUPS.CustomGroups[1].list)
   end
 end
-
 local function AutoCreateCache()
-
   if not AuctionatorBagCacheFrame then
     CreateFrame("Frame", "AuctionatorBagCacheFrame", UIParent, "AuctionatorBagCacheTemplate")
   end

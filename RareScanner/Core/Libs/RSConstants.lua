@@ -1,22 +1,33 @@
 local ADDON_NAME, private = ...
+
 local RSConstants = private.NewLib("RareScannerConstants")
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
+
 local RSTextTags = private.ImportLib("RareScannerTextTags")
+
 RSConstants.DEBUG_MODE = false
 RSConstants.DEBUG_ATLAS_VIGNETTE = false
 RSConstants.DEBUG_SHOW_COMPLETED_GLYPHS = false
+
 RSConstants.MAP_ENTITY_ID = nil
+
 RSConstants.LOOT_ITEM_ID = nil
+
 RSConstants.CURRENT_DB_VERSION = 234
 RSConstants.CURRENT_LOOT_DB_VERSION = 201
+
 RSConstants.CURRENT_MAP_ID = 2537
 RSConstants.CURRENT_SUBMAP_ID = 2512
+
 RSConstants.DEFAULT_FILTERED_ENTITIES = {
 	version = 67,
 	containers = {382029, 383733, 383734, 383735, 376386, 376587}
 }
+
 RSConstants.FIX_RINGING_DEEPS_X_OFFSET_VERSION = 172
 RSConstants.FIX_RINGING_DEEPS_X_OFFSET = 0.0416
+
 RSConstants.SHADOWLANDS_PRE_PATCH_EVENT = 1
 RSConstants.GREEDY_EMISSARY_EVENT = 2
 RSConstants.WARCRAFT_RUMBLE_CROSSOVER_EVENT = 3
@@ -27,6 +38,7 @@ RSConstants.WOW_ANNIVERSARY_EVENT = 7
 RSConstants.LEGION_REMIX_EVENT = 8
 RSConstants.MIDNIGHT_PRE_PATCH_EVENT = 9
 RSConstants.OLD_DELVE_NPCS = 10
+
 RSConstants.EVENTS = {
 	[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT] = false;
 	[RSConstants.GREEDY_EMISSARY_EVENT] = 5212619;
@@ -39,6 +51,7 @@ RSConstants.EVENTS = {
 	[RSConstants.MIDNIGHT_PRE_PATCH_EVENT] = false;
 	[RSConstants.OLD_DELVE_NPCS] = false;
 }
+
 RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT = 1
 RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT = 2
 RSConstants.DRAGONFLIGHT_STORM_INVASTION_WATER_MINIEVENT = 3
@@ -101,6 +114,7 @@ RSConstants.MIDNIGHT_VOIDSTORM_HIGH_PEAKS_MINIEVENT = 59
 RSConstants.MIDNIGHT_STUDENT_HISSTORY_MINIEVENT = 60
 RSConstants.MIDNIGHT_TREASURES_COILED_ISLE_MINIEVENT = 61
 RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT = 62
+
 RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.LEGION_HIGHMOUNTAIN_MINIEVENT] = { active = true, containers = true, mapIDs = { 650, 651, 652, 654, 655, 657, 658, 659, 750 }, atlas = "Auctioneer", text = "{achievement:11257}" };
 	[RSConstants.LEGION_VALSHARAH_MINIEVENT] = { active = true, containers = true, mapIDs = { 641, 642 }, atlas = "Auctioneer", text = "{achievement:11258}" };
@@ -117,6 +131,7 @@ RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
 	[RSConstants.DRAGONFLIGHT_FYRAKK_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2023, 2024}, atlas = "Fyrakk-Head-Icon-Grey", text = AL["MAP_MENU_MINIEVENT_FYRAKK"] };
 	[RSConstants.WARWITHIN_RARES_WORLDSOUL_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2248, 2214, 2215, 2255, 2213, 2346 }, atlas = "echoes-icon", text = AL["MAP_MENU_MINIEVENT_WORLDSOUL"] };
 	[RSConstants.WARWITHIN_FIGHTER_NIGHTMAN_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2215, 2255, 2256, 2213, 2256 }, atlas = "renown-flame", text = "{achievement:41999}" };
+
 	[RSConstants.DRAGONFLIGHT_WARCRAFT_RUMBLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2025, 2024, 2023, 2022, 2199, 2112, 1, 84, 85 }, atlas = "Battlenet-ClientIcon-GRY", text = AL["MAP_MENU_MINIEVENT_WARCRAFT_RUMBLE"] };
 	[RSConstants.DRAGONFLIGHT_DREAMSEED_MINIEVENT] = { active = true, containers = true, mapIDs = { 2200 }, atlas = "SeedPlanting-Full", text = AL["MAP_MENU_MINIEVENT_DREAMSEED"] };
 	[RSConstants.WARWITHIN_ROCKED_SLEEP_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Class", text = "{achievement:40504}" };
@@ -176,6 +191,7 @@ end
 
 RSConstants.ULDUM_INVASSION_QUESTS = {57157,55350,56308}
 RSConstants.VALLEY_BLOSSOMS_INVASSION_QUESTS = {56064,57728,57008}
+
 RSConstants.CHECK_RESET_RECENTLY_SEEN_TIMER = 5
 RSConstants.RECENTLY_SEEN_RESET_TIMER = 120
 RSConstants.RECENTLY_SEEN_INSTANCE_RESET_TIMER = 120 * 15
@@ -188,10 +204,12 @@ RSConstants.CHECK_RESET_NOTIFICATIONS_TIMER = 10
 RSConstants.CHECK_TARGETS_TIMER = 1
 RSConstants.BUTTON_TIMER = 1
 RSConstants.PREFOUND_TIMER = 5
+
 RSConstants.ITEM_SOURCE = {
 	NPC = 1,
 	CONTAINER = 2
 }
+
 RSConstants.ITEM_TYPE = {
 	UNKNOWN = 0,
 	APPEARANCE = 1,
@@ -202,18 +220,23 @@ RSConstants.ITEM_TYPE = {
 	DECOR = 6,
 	CUSTOM = "c%s"
 }
+
 RSConstants.MAP_ENTITY_NPC = 1
 RSConstants.MAP_ENTITY_CONTAINER = 2
 RSConstants.MAP_ENTITY_EVENT = 3
+
 RSConstants.ENTITY_FILTER_ALL = 1
 RSConstants.ENTITY_FILTER_WORLDMAP = 2
 RSConstants.ENTITY_FILTER_ALERTS = 3
+
 RSConstants.MAP_ANIMATIONS_ON_FOUND = 1
 RSConstants.MAP_ANIMATIONS_ON_CLICK = 2
 RSConstants.MAP_ANIMATIONS_ON_BOTH = 3
+
 RSConstants.LOOT_ORDER_UPGRADE = 1
 RSConstants.LOOT_ORDER_QUALITY = 2
 RSConstants.LOOT_ORDER_DROP_CHANCE = 3
+
 RSConstants.TRACKING_SYSTEM = {
 	VIGNETTE = 1,
 	NAMEPLATE_MOUSEOVER = 2,
@@ -224,6 +247,7 @@ RSConstants.TRACKING_SYSTEM = {
 	SOFT_INTERACT = 7,
 	CLASS_SKILL_TRACKING = 8
 }
+
 RSConstants.PROFILE_DEFAULTS = {
 	profile = {
 		general = {
@@ -262,7 +286,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			soundDisabled = false,
 			soundObjectDisabled = false,
 			soundChannel = "Master",
-			soundVolume = 4,
+			soundVolumeLevel = 5,
 			soundPlayed = "Horn",
 			soundObjectPlayed = "PVP Horde",
 			soundCustomFolder = "RareScannerSounds"
@@ -366,6 +390,9 @@ RSConstants.PROFILE_DEFAULTS = {
 			maxSeenTimeEvent = 5,
 			scale = 0.8,
 			minimapscale = 0.7,
+			npcIconStyle = 0,
+			containerIconStyle = 0,
+			eventIconStyle = 0,
 			showingWorldMapSearcher = false,--lnui
 			cleanWorldMapSearcherOnChange = true,
 			displayMinimapIcons = true,
@@ -387,6 +414,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			lootAchievTooltipsScale = 0.7,
 			lootAchievementsPosition = "ANCHOR_LEFT",
 			overlayMaxColours = 10,
+			overlayBorderThickness = 1.5,
 			overlayColour1 = { 1, 0.2, 1 },
 			overlayColour2 = { 0.23, 0.943, 1 },
 			overlayColour3 = { 0.98, 0.99, 0.19 },
@@ -456,27 +484,32 @@ RSConstants.PROFILE_DEFAULTS = {
 		}
 	}
 }
+
 RSConstants.RARESCANNER_MACRO_NAME = "RS_MACRO"
 RSConstants.RARESCANNER_MACRO_ICON = "Interface/Icons/Icon_upgradestone_rare"
 RSConstants.RARESCANNER_MACRO_TARGET_DISTANCE_YARDS = 200
 RSConstants.RARESCANNER_MACRO_UPDATE_NPCS_DISTANCE_YARDS = 40
 RSConstants.RARESCANNER_MACRO_REFRESH_TIMER = 2
+
 RSConstants.RS_BUTTON_NAME = "RARESCANNER_BUTTON"
+
 RSConstants.DEFAULT_SOUNDS = {
-	["Achievement Sound"] = "Interface\\AddOns\\RareScanner\\Media\\achievmentsound1-4.ogg",
-	["Alarm Clock"] = "Interface\\AddOns\\RareScanner\\Media\\alarmclockwarning2-4.ogg",
-	["Boat Docking"] = "Interface\\AddOns\\RareScanner\\Media\\boatdockedwarning-4.ogg",
-	["Siege Engineer Weapon"] = "Interface\\AddOns\\RareScanner\\Media\\fx_ograid_siege_weaponmachine_warning-4.ogg",
-	["PVP Alliance"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarningalliance-4.ogg",
-	["PVP Horde"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarninghorde-4.ogg",
-	["Ready Check"] = "Interface\\AddOns\\RareScanner\\Media\\readycheck-4.ogg",
-	["Horn"] = "Interface\\AddOns\\RareScanner\\Media\\gruntling_horn_bb-4.ogg",
-	["Event Wardrum Ogre"] = "Interface\\AddOns\\RareScanner\\Media\\Event_wardrum_ogre-4.ogg",
-	["Level Up"] = "Interface\\AddOns\\RareScanner\\Media\\levelup2-4.ogg",
+	["Achievement Sound"] = "Interface\\AddOns\\RareScanner\\Media\\achievmentsound1-5.ogg",
+	["Alarm Clock"] = "Interface\\AddOns\\RareScanner\\Media\\alarmclockwarning2-5.ogg",
+	["Boat Docking"] = "Interface\\AddOns\\RareScanner\\Media\\boatdockedwarning-5.ogg",
+	["Siege Engineer Weapon"] = "Interface\\AddOns\\RareScanner\\Media\\fx_ograid_siege_weaponmachine_warning-5.ogg",
+	["PVP Alliance"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarningalliance-5.ogg",
+	["PVP Horde"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarninghorde-5.ogg",
+	["Ready Check"] = "Interface\\AddOns\\RareScanner\\Media\\readycheck-5.ogg",
+	["Horn"] = "Interface\\AddOns\\RareScanner\\Media\\gruntling_horn_bb-5.ogg",
+	["Event Wardrum Ogre"] = "Interface\\AddOns\\RareScanner\\Media\\Event_wardrum_ogre-5.ogg",
+	["Level Up"] = "Interface\\AddOns\\RareScanner\\Media\\levelup2-5.ogg",
 }
+
 RSConstants.EXTERNAL_SOUND_FOLDER = "Interface\\AddOns\\%s\\%s"
 RSConstants.ERROR_SOUND_CLOSE_ID = 567464
 RSConstants.ERROR_SOUND_OPEN_ID = 567490
+
 RSConstants.CMD_HELP = "help"
 RSConstants.CMD_TOGGLE_MAP_ICONS = "tmi"
 RSConstants.CMD_TOGGLE_ALERTS = "ta"
@@ -504,6 +537,7 @@ RSConstants.CMD_TELEMETRY_SIMSYNC = "simsync"
 RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR = "simsync clear"
 RSConstants.CMD_TELEMETRY_SYNC = "sync"
 RSConstants.CMD_TELEMETRY_EXPORT = "export"
+
 RSConstants.NPC_VIGNETTE = "VignetteKill"
 RSConstants.NPC_VIGNETTE_ELITE = "VignetteKillElite"
 RSConstants.NPC_LEGION_VIGNETTE = "DemonInvasion5"
@@ -513,6 +547,7 @@ RSConstants.NPC_TORMENTORS_VIGNETTE = "Tormentors-Boss"
 RSConstants.NPC_DIABLO_GOBLIN = "BuildanAbomination-32x32"
 RSConstants.NPC_WARLOCK_PORTAL_GOBLIN = "WarlockPortal-Yellow-32x32"
 RSConstants.NPC_VIGNETTE_BOSS = "vignettekillboss"
+
 RSConstants.CONTAINER_VIGNETTE = "VignetteLoot"
 RSConstants.CONTAINER_ELITE_VIGNETTE = "VignetteLootElite"
 RSConstants.CONTAINER_LOCKED_VIGNETTE = "vignetteloot-locked"
@@ -522,13 +557,17 @@ RSConstants.CONTAINER_HIGH_PEAK_OBJECT = "Warfronts-FieldMapIcons-Empty-Banner-M
 RSConstants.CONTAINER_PVP_AIRPLANE_OBJECT = "Vehicle-Air-Occupied"
 RSConstants.CONTAINER_PVP_FLAGS_OBJECT = "CrossedFlags"
 RSConstants.CONTAINER_GLOWING_MOTHS_OBJECT = "AncientMana"
+
 RSConstants.EVENT_VIGNETTE = "VignetteEvent"
 RSConstants.EVENT_ELITE_VIGNETTE = "VignetteEventElite"
 RSConstants.EVENT_TORMENTORS_VIGNETTE = "Tormentors-Event"
 RSConstants.EVENT_HORN = "minimap-genericevent-hornicon-small"
 RSConstants.EVENT_SCRAP_VIGNETTE = "SCRAP-deactivated"
+
 RSConstants.RACING_SPELL_ID = 369968
+
 RSConstants.DUNDUN_EVENT_ICON = 647701
+
 RSConstants.ALL_ZONES_CUSTOM_NPC = 0
 RSConstants.ALL_ZONES = "all"
 RSConstants.UNKNOWN_ZONE_ID = 0
@@ -562,6 +601,7 @@ RSConstants.HARANDAR = 2413
 RSConstants.EVERSONG_WOODS = 2395
 RSConstants.MAPS_TRACK_EVENT_HORNS = { 2133 }
 RSConstants.IGNORE_HIGH_PEAK_ICON_MAPS = { 2509, 2636 }
+
 RSConstants.DUNDUN_DELVES = 266751
 RSConstants.CATACOMBS_CACHE = 358040
 RSConstants.DOOMROLLER_ID = 95056
@@ -709,6 +749,7 @@ RSConstants.CONTAINERS_COILED_ISLE_CHAPTER2 = {644791,642021,642322,644681}
 RSConstants.RARES_TEMPLE_INCURSION = {260898,260900,260897,260903}
 RSConstants.ANCIENT_TREASURES = {676585,659517,676624,676625,676628,676629,676661,676663,676653,676657,676760,676759,676648,676649,676645,676643,676640,676639,676660,676658,676646,676647,676623,676622,676632,676630,676651,676637,676621,676666,676631,676641,676642,676627,676626,676652,676650,676668,676664,676633,676636,676635}
 RSConstants.ANCIENT_TREASURES_SECRET = {676651,676637,676621,676666,676631}
+
 RSConstants.NPCS_WITH_PRE_EVENT = {
 	[136390] = 136393;
 	[281130] = 134782;
@@ -860,6 +901,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[253605] = 253378;
 	[258250] = 258254;
 }
+
 RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[135238] = 433369;
 	[135181] = 433369;
@@ -941,12 +983,14 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[613727] = 539046;
 	[261867] = 642205;
 }
+
 RSConstants.NPCS_WITH_PRE_NPCS = {
 	[165175] = 165152;
 	[165206] = 165230;
 	[166521] = 166483;
 	[160675] = 176347;
 }
+
 RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220, 256569, 155796, 157718, 193681, 9046, 158037, 265828, 269526, 269595, 269599, 269600, 258262, 673863, 653064, 261514, 261586, 263576, 263573, 152612, 173293, 156158, 181265, 181656, 184238, 185381, 185382, 185383, 185384, 185897, 185918, 186168, 186463, 186466, 186837, 187026, 187056, 187298, 187603, 188024, 188025, 188033, 188387, 188388, 190465, 190518, 190520, 190521, 190713, 191130, 191151, 191462, 191649, 191650, 191651, 193124, 193167, 193272, 193381, 193412, 193629, 193690, 193693, 193836, 199163, 199210, 200980, 202874, 202932, 203326, 203611, 203630, 203642, 203674, 203868, 203869, 203870, 203871, 204096, 205791, 206471, 207004, 207011, 207543, 208379, 209864, 209916, 211684, 211754, 212410, 212852, 214575, 214613, 215031, 215740, 215935, 215994, 216040, 216075, 216117, 216118, 216119, 216120, 216121, 216122, 216123, 216153, 216919, 219007, 220159, 220697, 220700, 221034, 221446, 222059, 222980, 223209, 223428, 223537, 223539, 223540, 223549, 223550, 223551, 223552, 223553, 223554, 223555, 223556, 228026, 228150, 228202, 229244, 229536, 229635, 229781, 229970, 230082, 230673, 230839, 230842, 231366, 231369, 234529, 234541, 234848, 235422, 235423, 236083, 236966, 237791, 238032, 238119, 238137, 238144, 239183, 239186, 239812, 240967, 241146, 241919, 242030, 242701, 242713, 242734, 244264, 246312, 246316, 246321, 246366, 247097, 247099, 247100, 247510, 247511, 247512, 248688, 252471, 252897, 255084, 256817, 259813, 262163, 262320, 263358, 263921, 264213, 265932, 272050 }
 RSConstants.IGNORED_VIGNETTES_CONTAINERS = { 370467, 370466, 376210, 250642, 239887, 253216, 253224, 253228, 267925, 267927, 500687 }
 RSConstants.IGNORED_FRIENDLY_NPCS = { 227984 }
@@ -958,38 +1002,28 @@ RSConstants.EVENTS_WITH_NPC_VIGNETTE = { 204131, 204211, 204747, 204768, 203278,
 RSConstants.NPCS_WITH_MULTIPLE_SPAWNS = { 69768, 69769, 69841, 69842, 70323, 205490, 248660, 250534 }
 RSConstants.FIRIM_EXILE_OBJECTS = { 375973, 375982, 375983, 375984, 375985, 375986, 375987 }
 RSConstants.IGNORED_TRACKING_SYSTEMS_NOT_VIGNETTE = { 205490 }
+
 RSConstants.DEFAULT_GROUP = 0
+
 RSConstants.ITEMS_REQUIRE_NECROLORD = { 181815, 182080, 186489 }
 RSConstants.ITEMS_REQUIRE_NIGHT_FAE = { 180730, 186492 }
 RSConstants.ITEMS_REQUIRE_VENTHYR = { 180581, 180461, 186479 }
 RSConstants.ITEMS_REQUIRE_KYRIAN = { 186483 }
+
 RSConstants.TALES_OF_EXILE_ACHIEVEMENT_ID = 15509
+
 RSConstants.GARRISON_CACHE_IDS = { 236916, 237191, 237724, 237722, 237723, 237720 }
+
 RSConstants.TSM_SOURCES = { "DBMinBuyout", "DBMarket", "DBRegionMarketAvg" }
+
 RSConstants.ETERNAL_DEATH = -1
 RSConstants.ETERNAL_OPENED = -1
 RSConstants.ETERNAL_COMPLETED = -1
 RSConstants.ETERNAL_COLLECTED = -1
+
 RSConstants.TEXTURE_PATH = "Interface\\AddOns\\RareScanner\\Media\\Icons\\%s.blp"
-RSConstants.GROUP_TOP_TEXTURE_FILE = "GroupT"
-RSConstants.GROUP_RIGHT_TEXTURE_FILE = "GroupR"
-RSConstants.GROUP_LEFT_TEXTURE_FILE = "GroupL"
-RSConstants.NORMAL_NPC_TEXTURE_FILE = "OriginalSkull"
-RSConstants.RED_NPC_TEXTURE_FILE = "RedSkullDark"
-RSConstants.PINK_NPC_TEXTURE_FILE = "PinkSkullDark"
-RSConstants.BLUE_NPC_TEXTURE_FILE = "BlueSkullDark"
-RSConstants.PURPLE_NPC_TEXTURE_FILE = "CustomSkull"
-RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE = "BlueSkullLight"
-RSConstants.NORMAL_CONTAINER_TEXTURE_FILE = "OriginalChest"
-RSConstants.RED_CONTAINER_TEXTURE_FILE = "RedChest"
-RSConstants.PINK_CONTAINER_TEXTURE_FILE = "PinkChest"
-RSConstants.BLUE_CONTAINER_TEXTURE_FILE = "BlueChest"
-RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE = "LightGreenChest"
-RSConstants.NORMAL_EVENT_TEXTURE_FILE = "OriginalStar"
-RSConstants.RED_EVENT_TEXTURE_FILE = "RedStar"
-RSConstants.PINK_EVENT_TEXTURE_FILE = "PinkStar"
-RSConstants.BLUE_EVENT_TEXTURE_FILE = "BlueStar"
-RSConstants.OVERLAY_SPOT_TEXTURE_FILE = "Overlay"
+RSConstants.ADDON_ICON_TEXTURE_FILE = "OriginalSkull"
+RSConstants.ICONS_ATLAS_FILE = "MapIcons"
 RSConstants.GUIDE_TRANSPORT_FILE = "Transport"
 RSConstants.GUIDE_ENTRANCE_FILE = "Entrance"
 RSConstants.GUIDE_FLAG_FILE = "Flag"
@@ -1008,67 +1042,41 @@ RSConstants.PROFFESION_ICON_ATLAS = "Professions-Crafting-Orders-Icon"
 RSConstants.ACHIEVEMENT_ICON_ATLAS = "UI-Achievement-Shield-2"
 RSConstants.PRIMAL_STORM_ICON_ATLAS = "ElementalStorm-Lesser-Water"
 RSConstants.NOT_TRACKABLE_ICON_ATLAS = "Islands-MarkedArea"
-RSConstants.NORMAL_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.NORMAL_NPC_TEXTURE_FILE);
-RSConstants.GROUP_NORMAL_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.RED_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.RED_NPC_TEXTURE_FILE);
-RSConstants.GROUP_RED_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_RED_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_RED_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PINK_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PINK_NPC_TEXTURE_FILE);
-RSConstants.GROUP_PINK_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PINK_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PINK_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.BLUE_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.BLUE_NPC_TEXTURE_FILE);
-RSConstants.GROUP_BLUE_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.LIGHT_BLUE_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE);
-RSConstants.GROUP_LIGHT_BLUE_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_BLUE_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_BLUE_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PURPLE_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PURPLE_NPC_TEXTURE_FILE);
-RSConstants.GROUP_PURPLE_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PURPLE_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PURPLE_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PURPLE_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PURPLE_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PURPLE_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.NORMAL_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.NORMAL_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_NORMAL_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.RED_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.RED_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_RED_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_RED_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_RED_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PINK_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PINK_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_PINK_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PINK_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PINK_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.BLUE_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.BLUE_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_BLUE_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_LIGHT_GREEN_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_GREEN_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_GREEN_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.NORMAL_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.NORMAL_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_NORMAL_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.RED_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.RED_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_RED_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_RED_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_RED_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PINK_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PINK_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_PINK_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PINK_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PINK_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.BLUE_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.BLUE_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_BLUE_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.OVERLAY_SPOT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.OVERLAY_SPOT_TEXTURE_FILE);
+
+RSConstants.ADDON_ICON_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.ADDON_ICON_TEXTURE_FILE);
+RSConstants.ICONS_ATLAS = string.format(RSConstants.TEXTURE_PATH, RSConstants.ICONS_ATLAS_FILE);
+RSConstants.ICONS_ATLAS_SIZE = 1024
+RSConstants.ICONS_ATLAS_CELL_SIZE = 64
+RSConstants.ICON_STYLE_ORIGINAL = 0
+RSConstants.NUM_ICON_STYLES = 11
+
+RSConstants.NORMAL_NPC_ICON = 0
+RSConstants.RED_NPC_ICON = 1
+RSConstants.PINK_NPC_ICON = 2
+RSConstants.BLUE_NPC_ICON = 3
+RSConstants.LIGHT_BLUE_NPC_ICON = 4
+RSConstants.PURPLE_NPC_ICON = 5
+RSConstants.NORMAL_CONTAINER_ICON = 6
+RSConstants.RED_CONTAINER_ICON = 7
+RSConstants.PINK_CONTAINER_ICON = 8
+RSConstants.BLUE_CONTAINER_ICON = 9
+RSConstants.LIGHT_GREEN_CONTAINER_ICON = 10
+RSConstants.NORMAL_EVENT_ICON = 11
+RSConstants.RED_EVENT_ICON = 12
+RSConstants.PINK_EVENT_ICON = 13
+RSConstants.BLUE_EVENT_ICON = 14
+
+RSConstants.OVERLAY_ZONE_JOIN_DISTANCE = 0.025
+RSConstants.OVERLAY_ZONE_PADDING = 0.0055
+RSConstants.OVERLAY_ZONE_CELL = 0.0015
+RSConstants.OVERLAY_ZONE_FILL_ALPHA = 0.25
+RSConstants.OVERLAY_ZONE_BORDER_ALPHA = 0.6
+RSConstants.OVERLAY_ZONE_BORDER_MAP_WIDTH = 1000
+RSConstants.OVERLAY_ZONE_BORDER_MAX_ZOOM_SCALE = 2
+RSConstants.OVERLAY_ZONE_MINIMAP_BORDER_SCALE = 1.5
+RSConstants.OVERLAY_ZONE_EXPLORER_COLOUR = { 0.2, 1, 1 }
+RSConstants.OVERLAY_ZONE_GLOW_WIDTH = 0.003
+RSConstants.OVERLAY_ZONE_GLOW_ALPHA = 0.2
 RSConstants.GUIDE_TRANSPORT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_TRANSPORT_FILE);
 RSConstants.GUIDE_ENTRANCE_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_ENTRANCE_FILE);
 RSConstants.GUIDE_FLAG_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_FLAG_FILE);
@@ -1083,6 +1091,7 @@ RSConstants.GUIDE_STEP7_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSCons
 RSConstants.GUIDE_STEP8_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_STEP8_FILE);
 RSConstants.GUIDE_STEP9_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_STEP9_FILE);
 RSConstants.DRAGON_GLYPH_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.DRAGON_GLYFH_FILE);
+
 RSConstants.TRANSPORT = "T"
 RSConstants.ENTRANCE = "E"
 RSConstants.PATH_START = "P"
@@ -1095,6 +1104,7 @@ RSConstants.STEP4 = "4"
 RSConstants.STEP5 = "5"
 RSConstants.STEP6 = "6"
 RSConstants.STEP7 = "7"
+
 RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS = "RARESCANNER_APPLY_COLLECTIONS_LOOT_FILTERS"
 RSConstants.EXPLORER_FILTERING_DIALOG = "RARESCANNER_EXPLORER_FILTERING_DIALOG"
 RSConstants.EXPLORER_SCAN_NOT_DONE = "RARESCANNER_EXPLORER_SCAN_NOT_DONE"
@@ -1102,6 +1112,7 @@ RSConstants.ITEM_LIST_VALIDATION_ERROR = "RARESCANNER_INFO_DIALOG"
 RSConstants.ITEM_LIST_WRONG_IDS_ERROR = "RARESCANNER_ITEM_LIST_WRONG_IDS_ERROR"
 RSConstants.DELETE_GROUP_CONFIRMATION = "RARESCANNER_DELETE_GROUP_CONFIRMATION"
 RSConstants.RESET_ROUTE_CONFIRMATION = "RARESCANNER_RESET_ROUTE_CONFIRMATION"
+
 RSConstants.EXPLORER_FILTER_DROP_MOUNTS = 1
 RSConstants.EXPLORER_FILTER_DROP_PETS = 2
 RSConstants.EXPLORER_FILTER_DROP_TOYS = 3
@@ -1119,6 +1130,7 @@ RSConstants.EXPLORER_FILTER_TYPE_NPC = 12
 RSConstants.EXPLORER_FILTER_TYPE_CONTAINER = 13
 RSConstants.EXPLORER_FILTER_FAVOURITES = 15
 RSConstants.EXPLORER_FILTER_NOT_FAVOURITES = 16
+
 RSConstants.RAID_WARNING_SHOWING_TIME = 3
 RSConstants.MINIMUM_DISTANCE_PINS_WORLD_MAP = 0.005
 RSConstants.TOOLTIP_MAX_WIDTH = 300
@@ -1150,6 +1162,7 @@ function RSConstants.IsContainerPvpAtlas(atlasName)
 end
 
 RSConstants.DEBUG_TELEMETRY_LOOPBACK = false
+
 RSConstants.TELEMETRY_VERSION = 4
 RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS = 30
 RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS = 604800
@@ -1172,6 +1185,7 @@ RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR = 2
 RSConstants.TELEMETRY_STATIC_TOLERANCE_FACTOR = 2
 RSConstants.TELEMETRY_MIN_SAMPLES_PROPOSAL = 5
 RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS = 60
+
 RSConstants.TELEMETRY_COMM_PREFIX = "RSTelemetry2"
 RSConstants.TELEMETRY_COMM_SEND_DELAY = 3
 RSConstants.TELEMETRY_COMM_SEND_JITTER = 6
@@ -1182,6 +1196,7 @@ RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_SECOND = 60
 RSConstants.TELEMETRY_COMM_MAX_ERRORS = 5
 RSConstants.TELEMETRY_HOOK_MAX_ERRORS = 5
 RSConstants.TELEMETRY_MAX_RECENT_KILLS = 300
+
 RSConstants.TELEMETRY_SYNC_START_DELAY = 30
 RSConstants.TELEMETRY_SYNC_COOLDOWN = 1800
 RSConstants.TELEMETRY_SYNC_GROUP_DELAY = 5
@@ -1207,6 +1222,6 @@ RSConstants.TELEMETRY_MIN_SAMPLES_EXACT = 6
 RSConstants.TELEMETRY_MIN_SAMPLES_RELIABLE = 6
 RSConstants.TELEMETRY_EXACT_TOLERANCE_SECONDS = 60
 RSConstants.TELEMETRY_PORTAL_URL = "https://rarescanner-telemetry.pages.dev/"
-RSConstants.TELEMETRY_GAME = "retail" 
+RSConstants.TELEMETRY_GAME = "retail"
 RSConstants.TELEMETRY_EXPORT_VERSION = 2
 RSConstants.TELEMETRY_EXPORT_MAX_LINES = 200000

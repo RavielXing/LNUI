@@ -347,7 +347,7 @@ function module.options:Load()
 	end)
 
 	ELib:Text(self.t.tabs[2],L.panelmarksTab2Tooltip,11,"GameFontNormal"):Point("TOP",self.autoMarkLine[#self.autoMarkLine],"BOTTOM",0,-10):Point("LEFT",10,0):Point("RIGHT",-10,0):Color()
-	
+
 	self.buffMarkChkEnable = ELib:Check(self.t.tabs[3],L.Enable,VMRT.MarksSimple.buffMarkEnabled):AddColorState():Point(10,-10):OnClick(function(self) 
 		if self:GetChecked() then
 			VMRT.MarksSimple.buffMarkEnabled = true
@@ -850,9 +850,7 @@ function module.main.COMBAT_LOG_EVENT_UNFILTERED(_,event,_,sourceGUID,_,_,_,_,de
 			C_Timer.After(2,function()
 				FIX_CN_GENERALS = false
 			end)
-
 		end
-
 	elseif event == "UNIT_DIED" then
 		if destFlags2 > 0 and VMRT_MarksSimple_autoMarkEnabled and not FIX_NOT_UNIT_DEATH_ENCOUNTER then
 			local markFlag = bit.band(destFlags2, COMBATLOG_OBJECT_RAIDTARGET_MASK)

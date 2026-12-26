@@ -1,7 +1,10 @@
 local ADDON_NAME, private = ...
+
 local RSTelemetryDB = private.NewLib("RareScannerTelemetryDB")
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
+
 local MAX_KILL_CACHE_AGE = RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS
 local staleKillsCleaned = false
 
@@ -11,7 +14,6 @@ end
 
 local function CleanStaleKills(telemetry)
 	local now = GetServerTime()
-
 	for shardID, npcKills in pairs(telemetry.recentKills) do
 		for npcID, killData in pairs(npcKills) do
 			if (type(killData) ~= "table" or not IsFiniteNumber(killData.timestamp) or (now - killData.timestamp) > MAX_KILL_CACHE_AGE) then
@@ -26,7 +28,6 @@ local function CleanStaleKills(telemetry)
 end
 
 local function CleanOtherSessionKills(telemetry)
-
 	for shardID, npcKills in pairs(telemetry.recentKills) do
 		for npcID, killData in pairs(npcKills) do
 			if (type(killData) ~= "table" or killData.session ~= telemetry.session) then
@@ -41,13 +42,11 @@ local function CleanOtherSessionKills(telemetry)
 end
 
 local function GetTelemetry()
-
 	if (not private.dbglobal) then
 		return nil
 	end
 
 	local telemetry = private.dbglobal.telemetry
-
 	if (not telemetry or telemetry.version ~= RSConstants.TELEMETRY_VERSION) then
 		telemetry = {
 			version = RSConstants.TELEMETRY_VERSION,
@@ -67,13 +66,11 @@ end
 
 function RSTelemetryDB.RegisterLogin()
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return
 	end
 
 	local now = GetServerTime()
-
 	if (not IsFiniteNumber(now) or now <= 0) then
 		return
 	end
@@ -85,15 +82,14 @@ function RSTelemetryDB.RegisterLogin()
 	end
 
 	CleanOtherSessionKills(telemetry)
-	telemetry.offline = telemetry.offline or {}
 
+	telemetry.offline = telemetry.offline or {}
 	if (IsFiniteNumber(telemetry.lastOnline) and telemetry.lastOnline > 0 and (now - telemetry.lastOnline) >= RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS) then
 		table.insert(telemetry.offline, { from = telemetry.lastOnline, to = now })
 	end
 
 	for index = #telemetry.offline, 1, -1 do
 		local interval = telemetry.offline[index]
-
 		if (type(interval) ~= "table" or not IsFiniteNumber(interval.to) or (now - interval.to) > MAX_KILL_CACHE_AGE) then
 			table.remove(telemetry.offline, index)
 		end
@@ -104,13 +100,11 @@ end
 
 function RSTelemetryDB.GetSession()
 	local telemetry = GetTelemetry()
-
 	return telemetry and telemetry.session or 0
 end
 
 function RSTelemetryDB.MarkZoneChange()
 	local telemetry = GetTelemetry()
-
 	if (telemetry) then
 		telemetry.zoneChangedAt = GetServerTime()
 	end
@@ -118,25 +112,21 @@ end
 
 function RSTelemetryDB.GetZoneChangedAt()
 	local telemetry = GetTelemetry()
-
 	return telemetry and telemetry.zoneChangedAt or 0
 end
 
 function RSTelemetryDB.IsGuidSeen(guid)
 	local telemetry = GetTelemetry()
-
 	return telemetry ~= nil and telemetry.seen ~= nil and telemetry.seen[guid] == true
 end
 
 function RSTelemetryDB.SetGuidSeen(guid)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return
 	end
 
 	telemetry.seen = telemetry.seen or {}
-
 	if (telemetry.seen[guid]) then
 		return
 	end
@@ -145,7 +135,6 @@ function RSTelemetryDB.SetGuidSeen(guid)
 		telemetry.seen = {}
 		telemetry.seenCount = 0
 	end
-
 	telemetry.seen[guid] = true
 	telemetry.seenCount = (telemetry.seenCount or 0) + 1
 end
@@ -153,7 +142,6 @@ end
 function RSTelemetryDB.UpdateLastOnline()
 	local telemetry = GetTelemetry()
 	local now = GetServerTime()
-
 	if (telemetry and IsFiniteNumber(now) and now > 0) then
 		telemetry.lastOnline = now
 	end
@@ -161,13 +149,11 @@ end
 
 function RSTelemetryDB.HasOfflineGap(fromTime, toTime)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry or type(telemetry.offline) ~= "table") then
 		return false, 0
 	end
 
 	local offlineSeconds = 0
-
 	for _, interval in ipairs(telemetry.offline) do
 		if (type(interval) == "table" and IsFiniteNumber(interval.from) and IsFiniteNumber(interval.to)) then
 			offlineSeconds = offlineSeconds + math.max(0, math.min(toTime, interval.to) - math.max(fromTime, interval.from))
@@ -176,18 +162,15 @@ function RSTelemetryDB.HasOfflineGap(fromTime, toTime)
 
 	offlineSeconds = math.floor(offlineSeconds)
 	local isGap = offlineSeconds >= RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS or (offlineSeconds > 0 and offlineSeconds >= (toTime - fromTime) * RSConstants.TELEMETRY_OFFLINE_GAP_RATIO)
-
 	return isGap, offlineSeconds
 end
 
 local function RemoveOldestKillIfFull(telemetry)
 	local killsCount = 0
 	local oldest = {}
-
 	for shardID, npcKills in pairs(telemetry.recentKills) do
 		for npcID, killData in pairs(npcKills) do
 			killsCount = killsCount + 1
-
 			if (not oldest.timestamp or killData.timestamp < oldest.timestamp) then
 				oldest = { shardID = shardID, npcID = npcID, timestamp = killData.timestamp }
 			end
@@ -196,7 +179,6 @@ local function RemoveOldestKillIfFull(telemetry)
 
 	if (killsCount >= RSConstants.TELEMETRY_MAX_RECENT_KILLS and oldest.timestamp) then
 		telemetry.recentKills[oldest.shardID][oldest.npcID] = nil
-
 		if (next(telemetry.recentKills[oldest.shardID]) == nil) then
 			telemetry.recentKills[oldest.shardID] = nil
 		end
@@ -205,14 +187,12 @@ end
 
 function RSTelemetryDB.SetKill(shardID, npcID, timestamp, mapID, session)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry or not shardID or not npcID) then
 		return
 	end
 
 	if (not timestamp) then
 		local shardKills = telemetry.recentKills[shardID]
-
 		if (shardKills) then
 			shardKills[npcID] = nil
 
@@ -241,13 +221,11 @@ end
 
 function RSTelemetryDB.GetKill(shardID, npcID)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry or not shardID or not npcID or not telemetry.recentKills[shardID]) then
 		return nil
 	end
 
 	local killData = telemetry.recentKills[shardID][npcID]
-
 	if (killData and killData.timestamp and (GetServerTime() - killData.timestamp) <= MAX_KILL_CACHE_AGE) then
 		if (killData.session ~= telemetry.session) then
 			return nil
@@ -261,23 +239,20 @@ end
 
 function RSTelemetryDB.GetLastKill(npcID, currentShardID, currentMapID)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry or not npcID) then
 		return nil
 	end
 
 	local currentShardKill = currentShardID and RSTelemetryDB.GetKill(currentShardID, npcID)
-
 	if (currentShardKill) then
 		return currentShardKill
 	end
 
 	local lastKill = nil
-
 	for shardID in pairs(telemetry.recentKills) do
 		local killData = RSTelemetryDB.GetKill(shardID, npcID)
-		local isOtherLayer = (currentShardID and killData and killData.mapID == currentMapID)
 
+		local isOtherLayer = (currentShardID and killData and killData.mapID == currentMapID)
 		if (killData and not isOtherLayer and (not lastKill or killData.timestamp > lastKill.timestamp)) then
 			lastKill = killData
 		end
@@ -295,18 +270,15 @@ function RSTelemetryDB.ClearKill(shardID, npcID)
 end
 
 function RSTelemetryDB.IsObfuscatedGuidSample(sample)
-
 	if (sample.live) then
 		return false
 	end
 
 	local launchTime = RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME
-
 	return (type(sample.deathTime) == "number" and sample.deathTime >= launchTime) or (type(sample.spawnTime) == "number" and sample.spawnTime >= launchTime)
 end
 
 local function IsValidSampleFormat(npcID, sample)
-
 	if (not npcID or type(sample) ~= "table" or not RSNpcDB.GetInternalNpcInfo(npcID)) then
 		return false
 	end
@@ -345,7 +317,6 @@ local function IsValidSampleFormat(npcID, sample)
 		end
 
 		local respawnSeconds = sample.spawnTime - sample.deathTime
-
 		if (respawnSeconds < RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS or respawnSeconds > RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS) then
 			return false
 		end
@@ -355,7 +326,6 @@ local function IsValidSampleFormat(npcID, sample)
 end
 
 local function IsPlausibleRespawn(npcID, sample)
-
 	if (not sample.deathTime) then
 		return true
 	end
@@ -372,11 +342,9 @@ local function IsPlausibleRespawn(npcID, sample)
 end
 
 local function GetSampleRejectionReason(npcID, sample)
-
 	if (not IsValidSampleFormat(npcID, sample)) then
 		if (type(sample) == "table" and IsFiniteNumber(sample.spawnTime) and IsFiniteNumber(sample.deathTime)) then
 			local respawnSeconds = sample.spawnTime - sample.deathTime
-
 			if (respawnSeconds < RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS) then
 				return "respawnTooShort"
 			elseif (respawnSeconds > RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS) then
@@ -396,7 +364,6 @@ local function GetSampleRejectionReason(npcID, sample)
 	end
 
 	local now = GetServerTime()
-
 	if (sample.spawnTime > now + RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS) then
 		return "future"
 	end
@@ -409,11 +376,9 @@ function RSTelemetryDB.IsValidSample(npcID, sample)
 end
 
 local function RemoveOldestSample(npcSamples)
-
 	for index, sample in ipairs(npcSamples) do
 		if (not sample.deathTime) then
 			table.remove(npcSamples, index)
-
 			return
 		end
 	end
@@ -421,7 +386,6 @@ local function RemoveOldestSample(npcSamples)
 	for index, sample in ipairs(npcSamples) do
 		if (sample.gap) then
 			table.remove(npcSamples, index)
-
 			return
 		end
 	end
@@ -429,7 +393,6 @@ local function RemoveOldestSample(npcSamples)
 	for index, sample in ipairs(npcSamples) do
 		if (sample.live) then
 			table.remove(npcSamples, index)
-
 			return
 		end
 	end
@@ -439,19 +402,16 @@ end
 
 function RSTelemetryDB.AddSample(npcID, sample)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return false, "noTelemetry"
 	end
 
 	local rejectionReason = GetSampleRejectionReason(npcID, sample)
-
 	if (rejectionReason) then
 		return false, rejectionReason
 	end
 
 	local npcData = telemetry.npcs[npcID]
-
 	if (not npcData) then
 		npcData = { samples = {} }
 		telemetry.npcs[npcID] = npcData
@@ -459,19 +419,15 @@ function RSTelemetryDB.AddSample(npcID, sample)
 
 	local npcSamples = npcData.samples
 	local senderSamples = 0
-
 	for _, savedSample in ipairs(npcSamples) do
 		if (savedSample.spawnTime == sample.spawnTime) then
 			return false, "duplicate"
 		end
-
 		if (sample.sender and savedSample.sender == sample.sender) then
 			senderSamples = senderSamples + 1
 		end
 	end
-
 	local senderLimit = sample.live and RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER_SAVED or RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER
-
 	if (senderSamples >= senderLimit) then
 		return false, "senderLimit"
 	end
@@ -486,7 +442,6 @@ function RSTelemetryDB.AddSample(npcID, sample)
 		offline = sample.offline,
 		live = sample.live,
 	})
-
 	if (sample.gap) then
 		RSTelemetryDB.IncreaseStat("samplesWithGap")
 	end
@@ -500,7 +455,6 @@ end
 
 function RSTelemetryDB.GetNpcData(npcID)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry or not npcID) then
 		return nil
 	end
@@ -510,13 +464,11 @@ end
 
 function RSTelemetryDB.GetTelemetryNpcCount()
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return 0
 	end
 
 	local count = 0
-
 	for _ in pairs(telemetry.npcs) do
 		count = count + 1
 	end
@@ -526,7 +478,6 @@ end
 
 function RSTelemetryDB.GetLastSyncRequest()
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return 0, nil
 	end
@@ -536,7 +487,6 @@ end
 
 function RSTelemetryDB.SetLastSyncRequest(timestamp, guildName)
 	local telemetry = GetTelemetry()
-
 	if (telemetry) then
 		telemetry.lastSyncRequest = timestamp
 		telemetry.lastSyncGuild = guildName
@@ -544,7 +494,6 @@ function RSTelemetryDB.SetLastSyncRequest(timestamp, guildName)
 end
 
 local function IsBetterSample(sample, otherSample)
-
 	if (sample.gap ~= otherSample.gap) then
 		return not sample.gap
 	end
@@ -554,20 +503,16 @@ end
 
 function RSTelemetryDB.GetRecentRespawnSamples(maxCount, maxPerNpc, excludedSender)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return {}
 	end
 
 	local allSamples = {}
-
 	for npcID, npcData in pairs(telemetry.npcs) do
 		local newestSamples = {}
-
 		for _, sample in ipairs(npcData.samples) do
 			if (sample.deathTime and (not excludedSender or sample.sender ~= excludedSender)) then
 				local position = #newestSamples + 1
-
 				while (position > 1 and IsBetterSample(sample, newestSamples[position - 1])) do
 					position = position - 1
 				end
@@ -589,7 +534,6 @@ function RSTelemetryDB.GetRecentRespawnSamples(maxCount, maxPerNpc, excludedSend
 	end)
 
 	local recentSamples = {}
-
 	for _, npcSample in ipairs(allSamples) do
 		if (#recentSamples >= maxCount) then
 			break
@@ -603,13 +547,11 @@ end
 
 function RSTelemetryDB.RemoveSamplesBySender(senderHash)
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return 0
 	end
 
 	local removedCount = 0
-
 	for npcID, npcData in pairs(telemetry.npcs) do
 		for index = #npcData.samples, 1, -1 do
 			if (npcData.samples[index].sender == senderHash) then
@@ -629,7 +571,6 @@ end
 function RSTelemetryDB.GetAllTelemetryNpcs()
 	local telemetry = GetTelemetry()
 	local npcs = {}
-
 	if (telemetry) then
 		for npcID, npcData in pairs(telemetry.npcs) do
 			npcs[npcID] = npcData
@@ -641,7 +582,6 @@ end
 
 function RSTelemetryDB.RemoveNpc(npcID)
 	local telemetry = GetTelemetry()
-
 	if (telemetry) then
 		telemetry.npcs[npcID] = nil
 	end
@@ -650,7 +590,6 @@ end
 function RSTelemetryDB.CleanNpcData(npcID)
 	local telemetry = GetTelemetry()
 	local npcData = telemetry and telemetry.npcs[npcID]
-
 	if (not npcData) then
 		return
 	end
@@ -660,7 +599,6 @@ function RSTelemetryDB.CleanNpcData(npcID)
 	for index = #npcData.samples, 1, -1 do
 		local sample = npcData.samples[index]
 		sample.id = nil
-
 		if (not IsValidSampleFormat(npcID, sample) or RSTelemetryDB.IsObfuscatedGuidSample(sample) or not IsPlausibleRespawn(npcID, sample)) then
 			table.remove(npcData.samples, index)
 		end
@@ -673,7 +611,6 @@ end
 
 function RSTelemetryDB.IncreaseStat(statName, amount)
 	local telemetry = RSConstants.DEBUG_MODE and GetTelemetry()
-
 	if (not telemetry) then
 		return
 	end
@@ -684,7 +621,6 @@ end
 
 function RSTelemetryDB.AddStatSender(senderHash)
 	local telemetry = RSConstants.DEBUG_MODE and GetTelemetry()
-
 	if (not telemetry) then
 		return
 	end
@@ -695,7 +631,6 @@ end
 
 function RSTelemetryDB.ResetStats()
 	local telemetry = GetTelemetry()
-
 	if (telemetry) then
 		telemetry.stats = nil
 		telemetry.statSenders = nil
@@ -704,13 +639,11 @@ end
 
 function RSTelemetryDB.GetStats()
 	local telemetry = GetTelemetry()
-
 	if (not telemetry) then
 		return {}, 0
 	end
 
 	local sendersCount = 0
-
 	for _ in pairs(telemetry.statSenders or {}) do
 		sendersCount = sendersCount + 1
 	end
@@ -720,7 +653,6 @@ end
 
 function RSTelemetryDB.ResetProposals()
 	local telemetry = RSConstants.DEBUG_MODE and GetTelemetry()
-
 	if (telemetry) then
 		telemetry.proposals = {}
 	end
@@ -728,7 +660,6 @@ end
 
 function RSTelemetryDB.SetProposal(npcID, line)
 	local telemetry = RSConstants.DEBUG_MODE and GetTelemetry()
-
 	if (telemetry) then
 		telemetry.proposals = telemetry.proposals or {}
 		telemetry.proposals[npcID] = line
@@ -737,12 +668,10 @@ end
 
 function RSTelemetryDB.GetProposals()
 	local telemetry = GetTelemetry()
-
 	return telemetry and telemetry.proposals or {}
 end
 
 function RSTelemetryDB.ResetTelemetry()
-
 	if (private.dbglobal) then
 		private.dbglobal.telemetry = nil
 	end

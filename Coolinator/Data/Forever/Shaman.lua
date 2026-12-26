@@ -905,4 +905,4 @@ addonTable.Data.Spells[class] = {
     ['name'] = 'Mana Tide',
     ['isRanked'] = true
   }
-}
+}

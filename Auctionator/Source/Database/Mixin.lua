@@ -5,15 +5,14 @@ local function GetScanDay()
 end
 
 local daysSinceZero = tostring(GetScanDay())
-Auctionator.DatabaseMixin = {}
 
+Auctionator.DatabaseMixin = {}
 function Auctionator.DatabaseMixin:Init(db)
   self.db = db
   self.cutoffDay = GetScanDay() - Auctionator.Config.Get(Auctionator.Config.Options.PRICE_HISTORY_DAYS)
 end
 
 function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
-
   if not self.db[dbKey] then
     self.db[dbKey] = {
       l={},
@@ -25,6 +24,7 @@ function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
 
   local priceData = self.db[dbKey]
   priceData.m = buyoutPrice
+
   local lowestLow  = priceData.l[daysSinceZero]
   local highestLow = priceData.h[daysSinceZero]
 
@@ -43,7 +43,6 @@ function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
     end
 
     local prevAvailable = priceData.a[daysSinceZero]
-
     if prevAvailable ~= nil then
       priceData.a[daysSinceZero] = math.max(prevAvailable, available)
     else
@@ -75,7 +74,6 @@ function Auctionator.DatabaseMixin:SetPrice(dbKey, buyoutPrice, available)
 end
 
 function Auctionator.DatabaseMixin:GetPrice(dbKey)
-
   if self.db[dbKey] ~= nil then
     return self.db[dbKey].m
   else
@@ -84,43 +82,40 @@ function Auctionator.DatabaseMixin:GetPrice(dbKey)
 end
 
 function Auctionator.DatabaseMixin:GetFirstPrice(dbKeys)
-
   for _, dbKey in ipairs(dbKeys) do
     local price = self:GetPrice(dbKey)
-
     if price then
       return price
     end
   end
-
   return nil
 end
 
 local PROCESS_STEP = 350
 
 function Auctionator.DatabaseMixin:ProcessScan(itemIndexes, callback)
-
   if self.ticker then
     self.ticker:Cancel()
   end
 
   Auctionator.Debug.Message("Auctionator.DatabaseMixin.ProcessScan")
   local startTime = debugprofilestop()
+
   local count = 0
   local keys = GetKeysArray(itemIndexes)
   local index = 1
-  self.ticker = C_Timer.NewTicker(0, function()
 
+  self.ticker = C_Timer.NewTicker(0, function()
     for i = index, math.min(index + PROCESS_STEP, #keys) do
       local dbKey = keys[i]
       local info = itemIndexes[dbKey]
       count = count + 1
+
       local minPrice = info[1].price
       local available = 0
 
       for j = 1, #info do
         available = available + info[j].available
-
         if info[j].price < minPrice then
           minPrice = info[j].price
         end
@@ -130,14 +125,11 @@ function Auctionator.DatabaseMixin:ProcessScan(itemIndexes, callback)
     end
 
     index = index + PROCESS_STEP
-
     if index > #keys then
       self.ticker:Cancel()
-
       if callback then
         callback(count)
       end
-
       Auctionator.Debug.Message("Auctionator.DatabaseMixin: Processing time: " .. tostring(debugprofilestop() - startTime))
     end
   end)
@@ -145,7 +137,6 @@ end
 
 function Auctionator.DatabaseMixin:GetItemCount()
   local count = 0
-
   for _, _ in pairs(self.db) do
     count = count + 1
   end
@@ -154,19 +145,18 @@ function Auctionator.DatabaseMixin:GetItemCount()
 end
 
 function Auctionator.DatabaseMixin:GetPriceHistory(dbKey)
-
   if self.db[dbKey] == nil then
     return {}
   end
 
   local itemData = self.db[dbKey]
-  local results = {}
-  local sortedDays = GetKeysArray(itemData.h)
 
+  local results = {}
+
+  local sortedDays = GetKeysArray(itemData.h)
   for index, day in ipairs(sortedDays) do
     sortedDays[index] = tonumber(day)
   end
-
   table.sort(sortedDays, function(a, b) return b < a end)
 
   for _, day in ipairs(sortedDays) do
@@ -175,7 +165,6 @@ function Auctionator.DatabaseMixin:GetPriceHistory(dbKey)
      date = Auctionator.Utilities.PrettyDate(
         day * 86400 + Auctionator.Constants.SCAN_DAY_0
      ),
-
      rawDay = day,
      minSeen = itemData.l[key] or itemData.h[key],
      maxSeen = itemData.h[key],

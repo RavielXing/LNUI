@@ -1,13 +1,18 @@
 local build = select(4, GetBuildInfo())
+
 Auctionator.Constants = {
   History = {
     NUMBER_OF_LINES = 20
   },
   RESULTS_DISPLAY_LIMIT = 100,
+
   AdvancedSearchDivider = ';',
+
   PET_CAGE_ID = 82800,
   WOW_TOKEN_ID = 122270,
+
   SCAN_DAY_0 = time({year=2020, month=1, day=1, hour=0}),
+
   SORT = {
     ASCENDING = 1,
     DESCENDING = 0
@@ -32,21 +37,26 @@ Auctionator.Constants = {
   },
   NO_LIST = "",
   ITEM_LEVEL_THRESHOLD = 168,
+
   ShoppingListViews = {
     Lists = 1,
     Recents = 2,
   },
+
   RecentsListLimit = 30,
+
   Durations = {
     Short = 12,
     Medium = 24,
     Long = 48,
   },
+
   AfterAHCut = 0.95,
   IsLegacyAH = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC or IsUsingLegacyAuctionClient ~= nil and IsUsingLegacyAuctionClient(),
   IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == WOW_PROJECT_CAMELOT,
   IsForever = build >= 16000 and build < 20000,
   IsVanilla = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC,
+
   EnchantingVellumID = 38682,
 }
 

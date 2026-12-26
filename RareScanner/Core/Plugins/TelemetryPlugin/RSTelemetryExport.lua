@@ -1,6 +1,9 @@
 local ADDON_NAME, private = ...
+
 local RSTelemetryExport = private.NewLib("RareScannerTelemetryExport")
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
+
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
@@ -8,7 +11,6 @@ local RSLogger = private.ImportLib("RareScannerLogger")
 
 local function GetAddonVersion()
 	local version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "0"
-
 	return string.sub(string.gsub(version, "[^%w%._%-]", ""), 1, 20)
 end
 
@@ -18,7 +20,6 @@ end
 
 function RSTelemetryExport.BuildText()
 	local samples = {}
-
 	for npcID, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
 		for _, sample in ipairs(npcData.samples) do
 			if (not RSTelemetryDB.IsObfuscatedGuidSample(sample)) then
@@ -28,17 +29,14 @@ function RSTelemetryExport.BuildText()
 	end
 
 	table.sort(samples, function(a, b)
-
 		if (a.sample.spawnTime ~= b.sample.spawnTime) then
 			return a.sample.spawnTime > b.sample.spawnTime
 		end
-
 		return a.npcID < b.npcID
 	end)
 
 	local lines = { string.format("RSTELEMETRY,%d,%s,%d,%d", RSConstants.TELEMETRY_EXPORT_VERSION, GetAddonVersion(), select(4, GetBuildInfo()) or 0, GetCurrentRegion() or 0) }
 	local samplesCount = 0
-
 	for _, item in ipairs(samples) do
 		if (#lines > RSConstants.TELEMETRY_EXPORT_MAX_LINES) then
 			break
@@ -53,13 +51,11 @@ end
 
 function RSTelemetryExport.Encode(text)
 	local isCompressed, compressedText = pcall(C_EncodingUtil.CompressString, text, Enum.CompressionMethod.Deflate)
-
 	if (not isCompressed or not compressedText) then
 		return nil
 	end
 
 	local isEncoded, encodedText = pcall(C_EncodingUtil.EncodeBase64, compressedText)
-
 	if (not isEncoded) then
 		return nil
 	end
@@ -81,14 +77,17 @@ local function CreateExportFrame()
 	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 	frame.TitleText:SetText(AL["TELEMETRY_EXPORT_TITLE"])
 	tinsert(UISpecialFrames, frame:GetName())
+
 	frame.Help = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	frame.Help:SetPoint("TOPLEFT", 14, -32)
 	frame.Help:SetPoint("TOPRIGHT", -14, -32)
 	frame.Help:SetJustifyH("LEFT")
 	frame.Help:SetText(AL["TELEMETRY_EXPORT_HELP"])
+
 	frame.PortalHelp = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	frame.PortalHelp:SetPoint("TOPLEFT", 14, -52)
 	frame.PortalHelp:SetText(AL["TELEMETRY_EXPORT_PORTAL"])
+
 	frame.PortalUrl = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 	frame.PortalUrl:SetAutoFocus(false)
 	frame.PortalUrl:SetHeight(20)
@@ -98,7 +97,6 @@ local function CreateExportFrame()
 	frame.PortalUrl:SetText(RSConstants.TELEMETRY_PORTAL_URL)
 	frame.PortalUrl:SetCursorPosition(0)
 	frame.PortalUrl:SetScript("OnTextChanged", function(self, isUserInput)
-
 		if (isUserInput) then
 			self:SetText(RSConstants.TELEMETRY_PORTAL_URL)
 			self:HighlightText()
@@ -107,14 +105,15 @@ local function CreateExportFrame()
 
 	frame.Summary = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	frame.Summary:SetPoint("BOTTOMLEFT", 14, 12)
+
 	frame.TextArea = CreateFrame("ScrollFrame", nil, frame, "InputScrollFrameTemplate")
 	frame.TextArea:SetPoint("TOPLEFT", 14, -82)
 	frame.TextArea:SetPoint("BOTTOMRIGHT", -14, 34)
 	frame.TextArea.CharCount:Hide()
+
 	local editBox = frame.TextArea.EditBox
 	editBox:SetMaxLetters(0)
 	editBox:HookScript("OnTextChanged", function(self, isUserInput)
-
 		if (isUserInput and frame.exportedText) then
 			self:SetText(frame.exportedText)
 			self:HighlightText()
@@ -124,30 +123,24 @@ local function CreateExportFrame()
 	editBox:HookScript("OnEscapePressed", function()
 		frame:Hide()
 	end)
-
 	frame.PortalUrl:HookScript("OnEscapePressed", function()
 		frame:Hide()
 	end)
 
 	frame:Hide()
-
 	return frame
 end
 
 function RSTelemetryExport.ShowWindow()
 	local text, samplesCount = RSTelemetryExport.BuildText()
-
 	if (samplesCount == 0) then
 		RSLogger:PrintTelemetryMessage(AL["TELEMETRY_EXPORT_NO_DATA"])
-
 		return
 	end
 
 	local encodedText = RSTelemetryExport.Encode(text)
-
 	if (not encodedText) then
 		RSLogger:PrintTelemetryMessage(AL["TELEMETRY_EXPORT_ERROR"])
-
 		return
 	end
 
@@ -177,12 +170,14 @@ local function CreateInvitationFrame()
 	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 	frame.TitleText:SetText(AL["TELEMETRY_INVITATION_TITLE"])
 	tinsert(UISpecialFrames, frame:GetName())
+
 	frame.Text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	frame.Text:SetPoint("TOPLEFT", 16, -34)
 	frame.Text:SetWidth(408)
 	frame.Text:SetJustifyH("LEFT")
 	frame.Text:SetText(AL["TELEMETRY_INVITATION_TEXT"])
 	frame:SetHeight(frame.Text:GetStringHeight() + 90)
+
 	frame.AcceptButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 	frame.AcceptButton:SetSize(140, 24)
 	frame.AcceptButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -6, 14)
@@ -201,12 +196,10 @@ local function CreateInvitationFrame()
 	end)
 
 	frame:Hide()
-
 	return frame
 end
 
 local function HasLegacySamples()
-
 	for _, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
 		for _, sample in ipairs(npcData.samples) do
 			if (not sample.live and not RSTelemetryDB.IsObfuscatedGuidSample(sample)) then

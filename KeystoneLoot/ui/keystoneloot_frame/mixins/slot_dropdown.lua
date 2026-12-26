@@ -1,6 +1,8 @@
 local AddonName, KeystoneLoot = ...;
+
 local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
+
 local SLOTS = {
     INVTYPE_HEAD,
     INVTYPE_NECK,
@@ -18,18 +20,20 @@ local SLOTS = {
     INVTYPE_TRINKET,
     EJ_LOOT_SLOT_FILTER_OTHER
 };
+
 local WEAPON_SLOT = Enum.ItemSlotFilterType.MainHand;
+
 local WEAPON_TYPES = { "dagger", "oneHand", "twoHand" };
 local WEAPON_TYPE_NAME = {
     dagger  = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon, Enum.ItemWeaponSubclass.Dagger),
     oneHand = INVTYPE_WEAPON,
     twoHand = INVTYPE_2HWEAPON,
 };
+
 KeystoneLootSlotDropdownMixin = {};
 
 local function GetSelectedSlots()
     local slotId = DB:Get("filters.slotId");
-
     if (not DB:Get("settings.multiSlotFilter") or slotId == -1 or slotId == -2) then
         return {};
     end
@@ -52,7 +56,6 @@ local function GetSelectedSlots()
 end
 
 local function HasSelectedSlot(selectedSlots)
-
     for _, selected in pairs(selectedSlots) do
         if (selected) then
             return true;
@@ -97,7 +100,6 @@ local function GetSelectedWeaponTypes()
 end
 
 local function GetSlotName(slotId)
-
     if (slotId == WEAPON_SLOT) then
         local selectedWeaponTypes = GetSelectedWeaponTypes();
 
@@ -136,7 +138,6 @@ function KeystoneLootSlotDropdownMixin:Init()
         end
 
         local firstSlotName = SLOTS[firstSlotId + 1];
-
         if (count == 1) then
             return firstSlotName;
         end
@@ -164,13 +165,11 @@ function KeystoneLootSlotDropdownMixin:Init()
         end
 
         local function IsSlotSelected(data)
-
             if (not DB:Get("settings.multiSlotFilter")) then
                 return DB:Get("filters.slotId") == data.slotId;
             end
 
             local selectedSlots = GetSelectedSlots();
-
             return selectedSlots[data.slotId];
         end
 
@@ -204,8 +203,10 @@ function KeystoneLootSlotDropdownMixin:Init()
         local function ToggleWeaponType(weaponType)
             local selectedSlots = GetSelectedSlots();
             selectedSlots[WEAPON_SLOT] = true;
+
             local selectedWeaponTypes = GetSelectedWeaponTypes();
             selectedWeaponTypes[weaponType] = not selectedWeaponTypes[weaponType] or nil;
+
             DB:Set("filters.slotIds", selectedSlots);
             DB:Set("filters.weaponTypes", selectedWeaponTypes);
             DB:Set("filters.slotId", GetFirstSelectedSlot(selectedSlots));
@@ -214,12 +215,12 @@ function KeystoneLootSlotDropdownMixin:Init()
         rootDescription:CreateRadio(FAVORITES, IsSpecialSelected, SetSpecialSelected, { slotId = -1 });
         rootDescription:CreateDivider();
         rootDescription:CreateRadio(ALL_INVENTORY_SLOTS, IsSpecialSelected, SetSpecialSelected, { slotId = -2 });
+
         local weaponTypes = self:GetWeaponTypes();
 
         for index, slotName in ipairs(SLOTS) do
             local slotId = index - 1;
             local checkbox;
-
             if (DB:Get("settings.multiSlotFilter")) then
                 checkbox = rootDescription:CreateCheckbox(slotName, IsSlotSelected, ToggleSlot, { slotId = slotId });
             else
@@ -228,6 +229,7 @@ function KeystoneLootSlotDropdownMixin:Init()
 
             if (not self:SlotHasItems(slotId)) then
                 checkbox:SetEnabled(false);
+
                 checkbox:SetTooltip(function(Tooltip, elementDescription)
                     GameTooltip_AddColoredLine(Tooltip, BROWSE_NO_RESULTS, RED_FONT_COLOR);
                 end);
@@ -274,12 +276,10 @@ function KeystoneLootSlotDropdownMixin:Init()
                 end
 
                 self:GenerateMenu();
-
                 return;
             end
 
             local selectedSlots = GetSelectedSlots();
-
             for slotId, selected in pairs(selectedSlots) do
                 if (selected and not self:SlotHasItems(slotId)) then
                     selectedSlots[slotId] = nil;
@@ -303,7 +303,6 @@ function KeystoneLootSlotDropdownMixin:Init()
     DB:AddObserver("filters.specId", OnChanged);
     DB:AddObserver("settings.multiSlotFilter", OnChanged);
     DB:AddObserver("filters.slotId", function()
-
         if (not self:IsMenuOpen()) then
             self:GenerateMenu();
         end
@@ -331,7 +330,6 @@ function KeystoneLootSlotDropdownMixin:GetWeaponTypes()
     end
 
     local count = 0;
-
     for _ in pairs(weaponTypes) do
         count = count + 1;
     end

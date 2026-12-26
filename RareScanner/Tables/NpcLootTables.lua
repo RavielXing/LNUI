@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.NPC_LOOT = {
 	[239190] = {};
 	[239232] = {};

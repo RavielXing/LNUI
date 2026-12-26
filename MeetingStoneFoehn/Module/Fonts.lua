@@ -47,7 +47,7 @@ local function OnFailed(_, path, why)
         return
     end
     warned[path] = true
-    print('|cffff2020[' .. L['集合石'] .. ']|r ' .. format(L['字体用不了，先用游戏字体：%s（%s）'], path, Fonts:Reason(why)))
+    print('|cffff2020[' .. L['集合石'] .. ']|r ' .. format(L['字体用不了，先用游戏字体:%s（%s）'], path, Fonts:Reason(why)))
 end
 
 -- 列表变了（字体包后注册、手填了新路径）：设置页开着就重画，下拉里马上有。
@@ -208,7 +208,7 @@ local function SavePath(path)
 end
 
 local function Refuse(why)
-    UI:CallWarningDialog(format(L['字体没换：%s'], Fonts:Reason(why)))
+    UI:CallWarningDialog(format(L['字体没换:%s'], Fonts:Reason(why)))
 end
 
 local function AskCustomPath()

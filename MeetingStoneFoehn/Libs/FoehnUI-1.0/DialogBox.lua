@@ -6,7 +6,7 @@ local UI = LibStub('FoehnUI-1.0')
 local select, type, unpack = select, type, unpack
 local tinsert, max = table.insert, math.max
 
-local WARNING, MESSAGE, INPUT, URL = 1, 2, 3, 4
+local WARNING, MESSAGE, INPUT, URL, SELECTABLE = 1, 2, 3, 4, 5
 
 local WIDTH = 420
 local PADDING = 24
@@ -14,7 +14,6 @@ local BUTTON_WIDTH, BUTTON_HEIGHT = 100, 22
 local BUTTON_GAP = 10
 local INPUT_BOX_HEIGHT = 52
 local BOTTOM_PADDING = 18
-local INPUT_TIMEOUT = 60
 local INPUT_MAX_LETTERS = 32
 local ALERT_FILE = [[Interface\DialogFrame\UI-Dialog-Icon-AlertNew]]
 
@@ -114,12 +113,41 @@ function DialogBox:Constructor()
     self.Input = input
     self.EditBox = edit
 
+    -- 普通弹窗里可选中复制的正文，平时藏着。
+    local body = CreateFrame('EditBox', nil, self)
+    body:SetAutoFocus(false)
+    body:SetMultiLine(true)
+    body:SetMaxLetters(0)
+    body:SetFontObject('GameFontHighlight')
+    body:SetTextInsets(0, 0, 0, 0)
+    body:EnableMouse(true)
+    body:Hide()
+    body:SetScript('OnEscapePressed', function()
+        self:Cancel()
+    end)
+    body:SetScript('OnEnterPressed', function()
+        self:Accept()
+    end)
+    body:HookScript('OnTextChanged', function(editBox)
+        local wanted = self.bodyText
+        if wanted and self.Body:IsShown() and editBox:GetText() ~= wanted then
+            editBox:SetText(wanted)
+            editBox:SetCursorPosition(0)
+        end
+    end)
+    self.Body = body
+
     self:SetScript('OnHide', function()
         local request = self.request
         self.request = nil
         self.url = nil
+        self.bodyText = nil
         if request and request.kind ~= WARNING then
             Call(request, false)
+        end
+        -- 被整个界面带着藏的（Alt+Z、过场）：请求已经按取消算了，自己也关掉，不然界面回来时留个按不动的框。
+        if self:IsShown() then
+            self:Hide()
         end
         C_Timer.After(0, function()
             UI.dialogOpen = self:IsShown()
@@ -170,6 +198,15 @@ function DialogBox:Layout(showAlert, hasEditBox)
         self.Input:Hide()
     end
 
+    if self.Body:IsShown() then
+        local bodyHeight = max(self.Text.GetStringHeight and self.Text:GetStringHeight() or 0, 14) + 4
+        self.Body:ClearAllPoints()
+        self.Body:SetPoint('TOPLEFT', PADDING, -(contentBottom + 12))
+        self.Body:SetWidth(width)
+        self.Body:SetHeight(bodyHeight)
+        contentBottom = contentBottom + 12 + bodyHeight
+    end
+
     self:SetHeight(contentBottom + 14 + BUTTON_HEIGHT + BOTTOM_PADDING)
 
     self.OkButton:ClearAllPoints()
@@ -192,14 +229,16 @@ function DialogBox:Begin(request, text, showAlert, hasEditBox)
 
     self.request = request
     self.url = nil
+    self.bodyText = nil
     UI.dialogOpen = true
     self.Input:Hide()
+    self.Body:Hide()
     self.EditBox:ClearFocus()
     self.EditBox:SetText('')
     self.EditBox:SetMaxLetters(0)
     self.Text:SetText(text or '')
 
-    if request.kind == WARNING or request.kind == URL then
+    if request.kind == WARNING or request.kind == URL or request.kind == SELECTABLE then
         self.CancelButton:Hide()
     else
         self.CancelButton:Show()
@@ -237,12 +276,6 @@ function DialogBox:ShowInput(text, callback, key, default, maxLetters, width, ..
         self.EditBox:HighlightText(0, #default)
     end
     self.EditBox:SetFocus()
-
-    C_Timer.After(INPUT_TIMEOUT, function()
-        if self.request == request then
-            self:Cancel()
-        end
-    end)
     return dialog
 end
 
@@ -251,6 +284,18 @@ function DialogBox:ShowUrl(url, text, showAlert)
     local dialog = self:Begin(request, text, showAlert, true)
     self.EditBox:SetMaxLetters(0)
     self:FillUrl(url)
+    return dialog
+end
+
+-- 普通弹窗，正文放在下边，可选中复制。不自动全选，也不抢焦点。
+function DialogBox:ShowSelectable(title, text)
+    local request = NewRequest(SELECTABLE, nil)
+    local dialog = self:Begin(request, title, nil, false)
+    self.bodyText = text or ''
+    self.Body:SetText(self.bodyText)
+    self.Body:SetCursorPosition(0)
+    self.Body:Show()
+    self:Layout(nil, false)
     return dialog
 end
 

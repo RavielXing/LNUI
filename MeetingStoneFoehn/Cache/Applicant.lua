@@ -134,7 +134,7 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
 	-- 这两个接口的活动ID不能是nil：刚撤下挂牌那一下还有申请人更新，拿不到活动就当没有分数。
 	local bestDungeonScoreForEntry = activityID and C_LFGList.GetApplicantDungeonScoreForListing(id, index, activityID);
 	local pvpRatingInfo = activityID and C_LFGList.GetApplicantPvpRatingInfoForListing(id, index, activityID);
-
+	
     self:SetID(id)
     self:SetActivityID(activityId)
     self:SetStatus(status)

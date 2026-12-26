@@ -5,13 +5,18 @@ if (GetLocale() ~= "zhTW") then
 end
 
 local L = KeystoneLoot.L;
+
 L["%s (%s Season %d)"] = "%s（%s 第 %d 賽季）";
 L["Import BIS items from %s"] = "從 %s 匯入 BIS 物品";
+
 L["Veteran"] = "精兵";
 L["Champion"] = "勇士";
 L["Hero"] = "英雄";
+
 L["Myth"] = "神話";
+
 L["The Catalyst"] = "催化器";
+
 L["Minimap button"] = "小地圖按鈕";
 L["Item level in keystone tooltip"] = "在傳奇鑰石顯示對應等級";
 L["Favorite in item tooltip"] = "在物品提示中顯示最愛";
@@ -82,13 +87,16 @@ L["Window scale"] = "視窗縮放";
 L["Owned items"] = "已擁有的物品";
 L["Shows a checkmark on items you already own, starting at the selected upgrade track. Bank items count once you have opened your bank at least once."] = "在你已擁有且達到所選升級軌道的物品上顯示勾號。銀行中的物品在你開啟過一次銀行後開始計入。";
 L["Disabled"] = "已停用";
+
 L["Custom Items"] = "自訂物品";
 L["Import items from external sources like keystoneloot.io"] = "從 keystoneloot.io 等外部來源匯入的物品";
+
 L["No favorites found"] = "未找到最愛";
 L["Invalid import string."] = "無效的匯入字串。";
 L["No character selected."] = "未選擇角色。";
 L["No valid items found."] = "未找到有效物品。";
 L["This import string requires a newer version of KeystoneLoot."] = "此匯入字串需要更新版本的 KeystoneLoot。";
+
 L["Set Favorite"] = "設定最愛";
 L["Nice to have"] = "有更好";
 L["Must have"] = "必須取得";
@@ -96,6 +104,7 @@ L["Best in Slot"] = "最佳裝備";
 L["Catalyst"] = "催化器";
 L["+Secondary stats of the base item"] = "+基礎物品的副屬性";
 L["Tier token"] = "套裝標記";
+
 L["Head"] = "頭";
 L["Neck"] = "項鍊";
 L["Shoulder"] = "肩";
@@ -114,10 +123,13 @@ L["Shield"] = "盾牌";
 L["Ranged"] = "遠程";
 L["Ring"] = "戒指";
 L["Trinket"] = "飾品";
+
 L["Already equipped"] = "已裝備";
 L["In your bags"] = "在背包中";
 L["In your bank"] = "在銀行中";
+
 L["Press CTRL+C to copy"] = "按 CTRL+C 複製";
+
 L["Correct loot specialization set?"] = "戰利品專精的設定是否正確？";
 L["+1 item dropping for all specs."] = "+1 件物品對所有專精掉落。";
 L["+%d items dropping for all specs."] = "+%d 件物品對所有專精掉落。";
@@ -125,12 +137,19 @@ L["%s has a smaller loot pool than %s"] = "%s的戰利品池比%s更小。";
 L["Your group needs loot from here"] = "你的隊伍需要這裡的戰利品";
 L["Wanted by %s"] = "%s想要";
 L["Loot specialization restored after leaving the dungeon."] = "離開地城後，戰利品專精已恢復。";
+
 L["Left click: Open overview"] = "左鍵點擊：開啟概覽";
+
 L["Favorite dropped!"] = "最愛物品已掉落！";
+
 L["Mythic+ group joined!"] = "已加入傳奇+隊伍！";
 L["Group is full!"] = "隊伍已滿員！";
+
 L["Text can be modified in the settings."] = "可在設定中修改文字。";
+
 L["Rescan bonus rolls"] = "重新掃描額外擲骰";
 L["Blizzard no longer shows which bonus rolls have been used, so past rolls can no longer be detected."] = "暴雪不再顯示哪些額外擲骰已被使用，因此無法再偵測過去的額外擲骰。";
+
 L["Role check confirmed automatically."] = "已自動確認職責檢查。";
+
 L["Toggle Window"] = "開啟/關閉視窗";

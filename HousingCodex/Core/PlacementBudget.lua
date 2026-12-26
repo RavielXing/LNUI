@@ -293,7 +293,6 @@ local function IsVisitingAnotherPlayersHousing()
     end
 
     local insideHouseCheck = C_Housing and C_Housing.IsInsideHouse
-
     local insideOwnHouseCheck = C_Housing
         and (C_Housing.IsInsideOwnedHouse or C_Housing.IsInsideOwnHouse)
     return type(insideHouseCheck) == "function"
@@ -552,16 +551,12 @@ MigratePlacementBudgetIdentity = function(db, quarantine)
                 claim.plotInfo.budgets, sourceKey, targetKey, legacyHouseKey
             ) or HasConflictingSnapshotIdentity(sourceSnapshot, sourceKey, targetKey, legacyHouseKey)
                 or HasConflictingSnapshotIdentity(targetSnapshot, sourceKey, targetKey, legacyHouseKey)
-
             if IsCompositePlotKey(sourceKey) and sourceKey ~= targetKey then
                 QuarantineClaim(claim, "conflicting_stable_source_identity")
-
             elseif HasConflictingLegacyHouseIdentity(sourceKey, claim.plotInfo) then
                 QuarantineClaim(claim, "conflicting_legacy_house_identity")
-
             elseif snapshotIdentityConflict then
                 QuarantineClaim(claim, "conflicting_snapshot_identity")
-
             elseif sourceValid and targetValid and not sourceMirrorAmbiguous then
                 local entry = QuarantineClaim(claim, "conflicting_plot_mirrors")
                 entry.plotSnapshots = {
@@ -1097,7 +1092,6 @@ local function CaptureBudget()
     if not addon.db or not C_Housing then return false end
     local isOwnedContext, houseInfo, ownedHouseKey, blockReason = GetOwnedBudgetContext()
     if not isOwnedContext then
-
         pendingZeroConfirmation = nil
         DebugBudgetCaptureBlock(blockReason)
         return false
@@ -1317,7 +1311,6 @@ local function RequestCurrentHouseInfo()
 end
 
 local function OnHousePlotEntered()
-
     pendingZeroConfirmation = nil
     RequestCurrentHouseInfo()
     ScheduleCaptureBudget()
@@ -1447,7 +1440,6 @@ local function SyncKnownPlots(houseInfos)
     local seen = {}
     local changed = normalizedChanged == true
     for _, houseInfo in ipairs(houseInfos) do
-
         local identityKey = GetHouseKey(houseInfo)
         if identityKey then
             seen[identityKey] = true
@@ -1585,4 +1577,4 @@ addon:RegisterWoWEvent("HOUSE_LEVEL_CHANGED", function(newHouseLevelInfo)
     RequestPlayerOwnedHouses()
     ScheduleCaptureBudget()
 end)
-addon:RegisterWoWEvent("HOUSE_PLOT_EXITED", NotifyBudgetUpdated)
+addon:RegisterWoWEvent("HOUSE_PLOT_EXITED", NotifyBudgetUpdated)

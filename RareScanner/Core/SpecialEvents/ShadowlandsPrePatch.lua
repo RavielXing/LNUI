@@ -1,27 +1,32 @@
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local ADDON_NAME, private = ...
+
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
+
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
+
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
+
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RSButtonHandler = private.ImportLib("RareScannerButtonHandler")
+
 local NEXT_RESPAWN = 600
+
 local SHADOWLANDS_RARES_SPAWNING_ORDER = {174065,174064,174063,174062,174061,174060,174059,174058,174057,174056,174055,174054,174053,174052,174051,174050,174049,174048,174067,174066};
 
 local function ShadowlandsPrePatch_CalculateSpawningTimers(npcID)
 	local nextSpawningNPC = nil
-
 	if (npcID and RSUtils.Contains(SHADOWLANDS_RARES_SPAWNING_ORDER, npcID)) then
 		private.dbglobal.shadowlandsSpawningTimers = {}
+
 		local nextSpawning = time() + NEXT_RESPAWN
 		local initFound = false
-
 		for i, orderNpcID in ipairs (SHADOWLANDS_RARES_SPAWNING_ORDER) do
 			if (not initFound and orderNpcID == npcID) then
 				initFound = true
@@ -29,7 +34,6 @@ local function ShadowlandsPrePatch_CalculateSpawningTimers(npcID)
 				if (not nextSpawningNPC) then
 					nextSpawningNPC = orderNpcID
 				end
-
 				private.dbglobal.shadowlandsSpawningTimers[orderNpcID] = nextSpawning
 				nextSpawning = nextSpawning + NEXT_RESPAWN
 			end
@@ -40,7 +44,6 @@ local function ShadowlandsPrePatch_CalculateSpawningTimers(npcID)
 				if (not nextSpawningNPC) then
 					nextSpawningNPC = orderNpcID
 				end
-
 				private.dbglobal.shadowlandsSpawningTimers[orderNpcID] = nextSpawning
 				nextSpawning = nextSpawning + NEXT_RESPAWN
 			else
@@ -56,10 +59,8 @@ end
 
 local function ShadowlandsPrePatch_PrintNextSpawn(npcID)
 	local nextSpawningNPC = ShadowlandsPrePatch_CalculateSpawningTimers(npcID)
-
 	if (nextSpawningNPC) then
 		local name = RSNpcDB.GetNpcName(nextSpawningNPC)
-
 		if (name) then
 			RSLogger:PrintMessage(string.format(AL["PRE_PATCH_NEXTSPAWN"], name))
 			RSGeneralDB.SetRecentlySeen(nextSpawningNPC)
@@ -68,10 +69,8 @@ local function ShadowlandsPrePatch_PrintNextSpawn(npcID)
 end
 
 local function ShadowlandsPrePatch_AddNextSpawningTimerCell(tooltip, npcID)
-
 	if (private.dbglobal.shadowlandsSpawningTimers and private.dbglobal.shadowlandsSpawningTimers[npcID]) then
 		local timeLeft = private.dbglobal.shadowlandsSpawningTimers[npcID] - time()
-
 		if (timeLeft > 0) then
 			local line = tooltip:AddLine()
 			tooltip:SetCell(line, 1, string.format(AL["PRE_PATCH_SPAWNINGTIMER"], RSUtils.TextColor(RSTimeUtils.TimeStampToClock(timeLeft), "FF8000")), nil, "LEFT", 10)
@@ -80,34 +79,30 @@ local function ShadowlandsPrePatch_AddNextSpawningTimerCell(tooltip, npcID)
 end
 
 function RareScanner:ShadowlandsPrePatch_Initialize()
-
 	if (not RSConstants.EVENTS[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT]) then
 		return
 	end
 
 	local original_AddAlert = RSButtonHandler.AddAlert
-
 	function RSButtonHandler.AddAlert(button, vignetteInfo, isNavigating)
 		original_AddAlert(button, vignetteInfo, isNavigating)
+		
 		local _, _, _, _, _, id, _ = strsplit("-", vignetteInfo.objectGUID);
 		local entityID = tonumber(id)
-
+		
 		if (not entityID) then
 			return
 		end
-
 		ShadowlandsPrePatch_CalculateSpawningTimers(entityID);
 	end
 
 	local original_SetDeadNpcByZone = RSEntityStateHandler.SetDeadNpcByZone
-
 	function RSEntityStateHandler.SetDeadNpcByZone(npcID, mapID, loadingAddon)
 		original_SetDeadNpcByZone(npcID, mapID, loadingAddon)
 		ShadowlandsPrePatch_PrintNextSpawn(npcID)
 	end
 
 	local original_AddSpecialEventsLines = RSTooltip.AddSpecialEventsLines
-
 	function RSTooltip.AddSpecialEventsLines(pin, tooltip)
 		original_AddSpecialEventsLines(pin, tooltip);
 		ShadowlandsPrePatch_AddNextSpawningTimerCell(tooltip, pin.POI.entityID)

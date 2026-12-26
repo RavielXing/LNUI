@@ -1,13 +1,19 @@
 local ADDON_NAME, private = ...
+
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSGuideDB = private.ImportLib("RareScannerGuideDB")
+
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
+
 local RSGuidePOI = private.ImportLib("RareScannerGuidePOI")
+
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
+
 RSGroupPinMixin = CreateFromMixins(RSPinMixin);
 
 function RSGroupPinMixin:OnLoad()
@@ -18,28 +24,24 @@ end
 function RSGroupPinMixin:OnAcquired(POI, dataProvider)
 	RSPinMixin.OnAcquired(self, POI, dataProvider)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 100)
-
-	if (POI.TopTexture) then
-		self.TopTexture:SetTexture(POI.TopTexture)
+	if (POI.TopPOI) then
+		RSIcons.SetTexture(self.TopTexture, POI.TopPOI)
 		self.TopTexture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 	else
 		self.TopTexture:SetTexture(nil)
 	end
-
-	if (POI.LeftTexture) then
-		self.LeftTexture:SetTexture(POI.LeftTexture)
+	if (POI.LeftPOI) then
+		RSIcons.SetTexture(self.LeftTexture, POI.LeftPOI)
 		self.LeftTexture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 	else
 		self.LeftTexture:SetTexture(nil)
 	end
-
-	if (POI.RightTexture) then
-		self.RightTexture:SetTexture(POI.RightTexture)
+	if (POI.RightPOI) then
+		RSIcons.SetTexture(self.RightTexture, POI.RightPOI)
 		self.RightTexture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 	else
 		self.RightTexture:SetTexture(nil)
 	end
-
 	self.IconTexture:SetAtlas(POI.iconAtlas)
 	local scale = RSConfigDB.GetIconsWorldMapScale()
 	self.HighlightRing:SetScale(scale)
@@ -52,7 +54,6 @@ function RSGroupPinMixin:OnMouseEnter()
 end
 
 function RSGroupPinMixin:OnMouseLeave()
-
 	if (RSTooltip.HideTooltip(self.groupTooltip)) then
 		self.groupTooltip = nil
 	end
@@ -60,11 +61,10 @@ end
 
 function RSGroupPinMixin:OnReleased()
 	RSPinMixin.OnReleased(self)
-
+	
 	if (self.HighlightRingAnim:IsPlaying()) then
 		self.HighlightRingAnim:Stop()
 	end
-
 	self.HighlightRing:Hide()
 
 	if (self.groupTooltip) then
@@ -74,10 +74,8 @@ function RSGroupPinMixin:OnReleased()
 end
 
 function RSGroupPinMixin:IsReputationHighlight()
-
 	if (RSConfigDB.IsHighlightingReputation()) then
 		local _, bountyFactionID = self.dataProvider:GetBountyInfo();
-
 		if (bountyFactionID and self.POI and self.POI.POIs) then
 			for _, childPOI in ipairs(self.POI.POIs) do
 				if (childPOI.factionID and RSUtils.Contains(childPOI.factionID, bountyFactionID)) then
@@ -91,7 +89,6 @@ function RSGroupPinMixin:IsReputationHighlight()
 end
 
 function RSGroupPinMixin:UpdateHighlight()
-
 	if (self:IsReputationHighlight()) then
 		if (not self.HighlightRingAnim:IsPlaying()) then
 			self.HighlightRing:Show()
@@ -101,14 +98,12 @@ function RSGroupPinMixin:UpdateHighlight()
 		if (self.HighlightRingAnim:IsPlaying()) then
 			self.HighlightRingAnim:Stop()
 		end
-
 		self.HighlightRing:Hide()
 	end
 end
 
 function RSGroupPinMixin:ShowOverlay(childPOI)
 	local overlay = nil
-
 	if (childPOI.isNpc) then
 		overlay = RSNpcDB.GetInternalNpcOverlay(childPOI.entityID, childPOI.mapID)
 	elseif (childPOI.isContainer) then
@@ -117,23 +112,21 @@ function RSGroupPinMixin:ShowOverlay(childPOI)
 
 	if (overlay) then
 		local hasOverlayActive = RSGeneralDB.HasOverlayActive(childPOI.entityID);
+		
 		local r, g, b, replacedEntityID = RSGeneralDB.AddOverlayActive(childPOI.entityID)
-
+		
 		if (replacedEntityID) then
 			for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 				if (pin:GetEntityID() == replacedEntityID) then
 					self:GetMap():RemovePin(pin)
 				end
 			end
-
+			
 			RSMinimap.RemoveOverlay(replacedEntityID)
 		end
-
-		for _, coordinates in ipairs (overlay) do
-			local x, y = strsplit("-", coordinates)
-			self:GetMap():AcquirePin("RSOverlayTemplate", tonumber(x), tonumber(y), r, g, b, childPOI, self);
-		end
-
+		
+		self:GetMap():AcquirePin("RSOverlayTemplate", overlay, r, g, b, childPOI, self);
+		
 		if (not hasOverlayActive) then
 			RSMinimap.AddOverlay(childPOI.entityID)
 		end

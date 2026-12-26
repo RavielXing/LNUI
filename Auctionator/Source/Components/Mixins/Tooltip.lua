@@ -1,7 +1,6 @@
 AuctionatorConfigTooltipMixin = {}
 
 function AuctionatorConfigTooltipMixin:OnEnter()
-
   if self.tooltipText ~= nil then
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText((self.tooltipTitleText or ""), 0.9, 1.0, 1.0)
@@ -15,7 +14,6 @@ function AuctionatorConfigTooltipMixin:OnEnter()
 end
 
 function AuctionatorConfigTooltipMixin:OnLeave()
-
   if self.tooltipText ~= nil or self.tooltipTitleText ~= nil then
     GameTooltip:Hide()
   end

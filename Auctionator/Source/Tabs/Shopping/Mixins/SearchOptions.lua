@@ -2,23 +2,22 @@ AuctionatorShoppingTabSearchOptionsMixin = {}
 
 function AuctionatorShoppingTabSearchOptionsMixin:OnLoad()
   self.lastSearchTerm = ""
-  self.AddToListButton:Disable()
-  self.AddToListButton:SetScript("OnClick", function()
 
+  self.AddToListButton:Disable()
+
+  self.AddToListButton:SetScript("OnClick", function()
     if self.onAddToList then
       self.onAddToList(self:GetSearchTerm())
     end
   end)
 
   self.SearchButton:SetScript("OnClick", function()
-
     if self.onSearch then
       self.onSearch(self:GetSearchTerm())
     end
   end)
 
   self.MoreButton:SetScript("OnClick", function()
-
     if self.onMore then
       self.onMore(self:GetSearchTerm())
     end
@@ -28,33 +27,26 @@ function AuctionatorShoppingTabSearchOptionsMixin:OnLoad()
     Auctionator.Shopping.Tab.Events.SearchStart,
     Auctionator.Shopping.Tab.Events.SearchEnd,
   })
-  self.SearchString:SetScript("OnTextChanged", function(self, isUserInput)
 
+  self.SearchString:SetScript("OnTextChanged", function(self, isUserInput)
     if isUserInput and not self:IsInIMECompositionMode() then
       local current = self:GetText():lower()
-
       if current == "" or (self.prevCurrent ~= nil and #self.prevCurrent >= #current) then
         self.prevCurrent = current
-
         return
       end
-
       self.prevCurrent = current
 
       local function CompareSearch(toCompare)
-
         if toCompare:lower():sub(1, #current) == current then
           local split = Auctionator.Search.SplitAdvancedSearch(toCompare)
           local searchString = split.searchString
-
           if split.isExact then
             searchString = "\"" .. searchString .. "\""
           end
-
           self:SetText(searchString)
           self:SetCursorPosition(#current)
           self:HighlightText(#current, #searchString)
-
           return true
         else
           return false
@@ -69,10 +61,8 @@ function AuctionatorShoppingTabSearchOptionsMixin:OnLoad()
 
       for i = 1, Auctionator.Shopping.ListManager:GetCount() do
         local list = Auctionator.Shopping.ListManager:GetByIndex(i)
-
         for j = 1, list:GetItemCount() do
           local search = list:GetItemByIndex(j)
-
           if CompareSearch(search) then
             return
           end
@@ -83,13 +73,11 @@ function AuctionatorShoppingTabSearchOptionsMixin:OnLoad()
 end
 
 function AuctionatorShoppingTabSearchOptionsMixin:ReceiveEvent(eventName, ...)
-
   if eventName == Auctionator.Shopping.Tab.Events.SearchStart then
     self.SearchButton:SetText(AUCTIONATOR_L_CANCEL)
   elseif eventName == Auctionator.Shopping.Tab.Events.SearchEnd then
     self.SearchButton:SetText(AUCTIONATOR_L_SEARCH)
   end
-
   DynamicResizeButton_Resize(self.SearchButton)
 end
 
@@ -116,7 +104,6 @@ end
 local function GetAppropriateText(searchTerm)
   local search = Auctionator.Search.SplitAdvancedSearch(searchTerm)
   local newSearch = search.searchString
-
   for key, value in pairs(search) do
     if key == "isExact" then
       if value then
@@ -130,7 +117,6 @@ local function GetAppropriateText(searchTerm)
       return AUCTIONATOR_L_EXTENDED_SEARCH_ACTIVE_TEXT
     end
   end
-
   return newSearch
 end
 

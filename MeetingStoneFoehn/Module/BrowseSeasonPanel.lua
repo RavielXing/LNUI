@@ -31,9 +31,7 @@ local DUNGEON_TOP = CONTENT_MARGIN + DUNGEON_ROW_HEIGHT
 -- 集合石自建CheckBox的勾选框宽22，字在它右边2处开始。
 local CHECK_TEXT_LEFT = 22 + 2
 
--- 刷新在最右，右边离主窗右边的边距；旧布局里通用过滤在最右，其右边缘距右边 180-83*2=14（BrowsePanel:PlaceRefreshButton）。
-local TOOLBAR_RIGHT_WITH_SEASON = 14
--- 底栏“过滤队长0分队伍”的勾选框中心离主窗底边中点往右多远。
+-- 底栏“过滤0分队伍”的勾选框中心离主窗底边中点往右多远。
 local SCORE_FILTER_X = 80
 
 -- 上面几个尺寸BrowseSeasonSections.lua、BrowseGroupFilterRows.lua也要用，只在这儿定一次。
@@ -163,9 +161,6 @@ local function CreateDungeonChecks(self, panel, Dungeons)
     self.FilterChecks = {}
 
     for i, groupId in ipairs(Dungeons) do
-        if not self.SeasonFilter then
-            self.SeasonFilter = {}
-        end
         local groupInfo = C_LFGList.GetActivityGroupInfo(groupId)
         local v = groupInfo or ""
 
@@ -330,8 +325,6 @@ function BrowsePanel:CreateSeasonFilterPanel()
     CreateDungeonChecks(self, panel, Dungeons)
     WatchSeasonDungeons(self, Dungeons)
     BuildTopAndSpec(self, panel, Dungeons)
-    -- 副本行建的时候可能给SeasonFilter占了一张空表，建完清回nil。
-    self.SeasonFilter = nil
     CreateResetButton(self, panel)
 
     self:BuildRaidSection()
@@ -489,7 +482,7 @@ end
 
 -- SCORE开着时存分数下限（数字），关了存false；读的地方nil和false一样都当关。
 -- 放在底栏中线右边SCORE_FILTER_X处（原来“同职过滤”的位置），跟职责开关同一条底边。
--- 右下角的活动总数左边界接在这个框的字后面（见下），受限时那句黄字太长就截断，不跟它叠。
+-- 自动进组、职责按钮接在这个框的字后面；右下角的活动总数左边界再接在职责后面，受限时那句黄字太长就截断，不跟它们叠。
 local function CreateScoreFilter(self, text, score)
     local DB_Name = 'SCORE'
     local filterScoreCheckBox = UI:GetClass('CheckBox'):New(self)
@@ -509,20 +502,24 @@ local function CreateScoreFilter(self, text, score)
         filterScoreCheckBox:SetTooltip(L["说明"], L["过滤队长是0分的队伍, 可能有助于减少广告"])
         filterScoreCheckBox:SetTooltipAnchor("ANCHOR_TOPLEFT")
     end
-    self.ActivityTotals:SetPoint('LEFT', filterScoreCheckBox.Text, 'RIGHT', 10, 0)
+    -- 自动进组、职责是浏览页初始化时建的（InitAutoJoin、InitRolePanel），比这里早；职责按钮本来就锚在自动进组的字上。
+    local tail = filterScoreCheckBox.Text
+    if self.AutoJoinCheckBox then
+        self.AutoJoinCheckBox:ClearAllPoints()
+        self.AutoJoinCheckBox:SetPoint('LEFT', tail, 'RIGHT', 10, 0)
+        tail = self.RoleButton or self.AutoJoinCheckBox.Text
+    end
+    self.ActivityTotals:SetPoint('LEFT', tail, 'RIGHT', 10, 0)
     self.ActivityTotals:SetWordWrap(false)
 end
 
 function BrowsePanel:CreateSeasonFilterButton()
-    -- 大秘境按钮夹在通用过滤和刷新之间，刷新仍钉在最右，缩进跟只有两个按钮时一致。
-    self:PlaceRefreshButton(TOOLBAR_RIGHT_WITH_SEASON)
     local button = UI:CreatePressButton(self)
     do
         UI:Embed(button, 'Tooltip')
         button:SetTooltipAnchor('ANCHOR_RIGHT')
         button:SetTooltip(L['大秘过滤'])
         button:SetSize(83, 31)
-        button:SetPoint('RIGHT', self.AdvButton, 'LEFT', 0, 0)
         button:SetText(L['大秘境'])
         button:SetNormalFontObject('GameFontNormal')
         button:SetHighlightFontObject('GameFontHighlight')
@@ -539,15 +536,9 @@ function BrowsePanel:CreateSeasonFilterButton()
         end)
     end
     self.SeasonFilterButton = button
+    -- 插在通用过滤左边，队伍钥石再往左让一格。
+    self:LayoutToolbar()
     self:UpdateSeasonFilterMode()
-    self.AdvButton:SetPoint('RIGHT', self.RefreshButton, 'LEFT', 0, 0)
-    -- 队友钥石按钮锚到大秘境按钮左边（它初始化时本按钮还没建，先挂在通用过滤左侧兜底）。
-    if PartyKeystoneFrame and PartyKeystoneFrame.Button then
-        PartyKeystoneFrame.Button:SetPoint('RIGHT', button, 'LEFT', 0, 0)
-    end
-    self.AdvButton:SetScript('OnClick', function()
-        self:SwitchPanel(self.AdvFilterPanel)
-    end)
 
     CreateMemberFilter(self, 70, L['坦克'], 'FILTER_TANK', L["隐藏已有坦克职业的队伍，允许多选"])
     CreateMemberFilter(self, 130, L['治疗'], 'FILTER_HEALTH', L["隐藏已有治疗职业的队伍，允许多选"])
@@ -555,7 +546,7 @@ function BrowsePanel:CreateSeasonFilterButton()
     CreateMemberFilter(self, 250, L['多选-"或"条件'], 'FILTER_MULTY',
         L['勾选时，显示需求任意一个左侧打钩职责的队伍。\n不勾选时，只显示同时需求左侧打钩职责的队伍。'])
 
-    CreateScoreFilter(self, L['过滤队长0分队伍'], 1)
+    CreateScoreFilter(self, L['过滤0分队伍'], 1)
     self:UpdateTakeover()
     -- 这格留空：这排的框都直接锚在MainPanel上，没有谁锚着它。
 end
@@ -578,16 +569,18 @@ function BrowsePanel:InitSeasonFilter()
 end
 
 -- 列表右边那几个面板一次只开一个。显隐走UI:SetSlideShown（滑出淡入，动画关着时瞬变）。
+-- 按字段名取：赛季面板、队伍钥石面板晚建或者不建，没有的跳过。
+local SWITCH_PANELS = { 'SeasonFilterPanel', 'AdvFilterPanel', 'PartyKeystonePanel' }
+
 function BrowsePanel:SwitchPanel(panel)
-    local list = {
-        self.SeasonFilterPanel,
-        self.AdvFilterPanel,
-    }
-    for i, v in ipairs(list) do
-        if v == panel then
-            UI:SetSlideShown(v, not UI:IsSlideShown(v))
-        else
-            UI:SetSlideShown(v, false)
+    for _, key in ipairs(SWITCH_PANELS) do
+        local v = self[key]
+        if v then
+            if v == panel then
+                UI:SetSlideShown(v, not UI:IsSlideShown(v))
+            else
+                UI:SetSlideShown(v, false)
+            end
         end
     end
 end

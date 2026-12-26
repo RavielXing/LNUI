@@ -17,7 +17,6 @@ end
 function Auctionator.Utilities.FormatTimeLeft(seconds)
 	local timeLeftMinutes = math.ceil(seconds / 60);
 	local color = WHITE_FONT_COLOR
-
   if timeLeftMinutes < 60 then
     color = RED_FONT_COLOR;
   end
@@ -26,13 +25,12 @@ function Auctionator.Utilities.FormatTimeLeft(seconds)
 end
 
 local hour = 60 * 60
-local SHORT     = "<" .. formatter:Format(hour/2) 
-local MEDIUM    = formatter:Format(hour/2) .. " - " .. formatter:Format(hour * 2)     
-local LONG      = formatter:Format(hour * 2) .. " - " .. formatter:Format(hour * 12)  
-local VERY_LONG = formatter:Format(hour * 12) .. " - " .. formatter:Format(hour * 48) 
+local SHORT     = "<" .. formatter:Format(hour/2)
+local MEDIUM    = formatter:Format(hour/2) .. " - " .. formatter:Format(hour * 2)
+local LONG      = formatter:Format(hour * 2) .. " - " .. formatter:Format(hour * 12)
+local VERY_LONG = formatter:Format(hour * 12) .. " - " .. formatter:Format(hour * 48)
 
 function Auctionator.Utilities.FormatTimeLeftBand(timeLeftBand)
-
 	if timeLeftBand == Enum.AuctionHouseTimeLeftBand.Short then
 		return RED_FONT_COLOR:WrapTextInColorCode(SHORT)
 	elseif timeLeftBand == Enum.AuctionHouseTimeLeftBand.Medium then

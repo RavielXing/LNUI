@@ -2,7 +2,6 @@ local addonTable = select(2, ...)
 
 local waitingOnMoney = 0
 local lastTime = 0
-
 local shiftLock = false
 local shiftTime = 0
 

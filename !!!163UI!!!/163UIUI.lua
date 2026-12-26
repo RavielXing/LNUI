@@ -35,6 +35,94 @@ WW:Font("U1FCenterTextMid", U1.CN and ChatFontNormal or GameFontNormal, U1.CN an
 WW:Font("U1FCenterTextTiny", U1.CN and ChatFontNormal or GameFontNormal, U1.CN and 11 or 9):SetShadowOffset(1,-2):un();
 WW:Font("U1FTextTinyOUTLINE", ChatFontNormal, 11):SetFontFlags("OUTLINE"):un();
 
+-- 通用悬停闪电：复用“活动”按钮场景 1695 / 模型 166337，移入显示、移开隐藏
+local function CreateHoverLightning(sceneParent, centerRef, logoTexture, oldFlash, canvasSize, modelScale, fallbackAlpha)
+    -- WW 包装器需先解包成原生 Frame/Texture 再传给原生 API
+    if type(sceneParent) == "table" and sceneParent._F then sceneParent = sceneParent._F end
+    if type(centerRef) == "table" and centerRef._F then centerRef = centerRef._F end
+    if type(logoTexture) == "table" and logoTexture._F then logoTexture = logoTexture._F end
+    if type(oldFlash) == "table" and oldFlash._F then oldFlash = oldFlash._F end
+
+    local ALPHA_MIN = 0.3
+    local ALPHA_MAX = 0.85
+    local BREATH_PERIOD = 3.6
+
+    local function hideOldFlash()
+        if oldFlash then oldFlash:SetAlpha(0) oldFlash:Hide() end
+    end
+
+    hideOldFlash()
+    if logoTexture then logoTexture:SetDrawLayer("ARTWORK") end
+
+    local scene, actor
+    local ok = pcall(function()
+        scene = CreateFrame("ModelScene", nil, sceneParent, "NonInteractableModelSceneMixinTemplate")
+        scene:Hide()
+        scene:EnableMouse(false)
+        scene:SetDrawLayer("BACKGROUND", 5)
+        scene:SetFrameLevel(sceneParent:GetFrameLevel())
+        scene:SetSize(canvasSize, canvasSize)
+        scene:SetPoint("CENTER", centerRef or sceneParent, "CENTER")
+        scene:TransitionToModelSceneID(1695, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_MAINTAIN)
+        actor = scene:GetActorByTag("target")
+    end)
+
+    local driver = CreateFrame("Frame", nil, sceneParent)
+    driver:Hide()
+
+    local setShown
+    if ok and actor then
+        actor:SetModelByFileID(166337)
+        local scaleBefore = actor:GetScale() or 1
+        local reqBefore = actor.GetRequestedScale and actor:GetRequestedScale() or scaleBefore
+        local px, py, pz = actor:GetPosition()
+        actor:SetRequestedScale(reqBefore * modelScale)
+        actor:SetScale(scaleBefore * modelScale)
+        if px and py and pz then
+            actor:SetPosition(px / modelScale, py / modelScale, pz / modelScale)
+        end
+        actor:SetAlpha(0.7)
+
+        local elapsed = 0
+        setShown = function(shown)
+            if shown then
+                hideOldFlash()
+                elapsed = 0
+                scene:Show()
+                driver:SetScript("OnUpdate", function(_, dt)
+                    elapsed = elapsed + dt
+                    local phase = (elapsed % BREATH_PERIOD) / BREATH_PERIOD
+                    local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+                    actor:SetAlpha(ALPHA_MIN + (ALPHA_MAX - ALPHA_MIN) * wave)
+                end)
+                driver:Show()
+            else
+                driver:SetScript("OnUpdate", nil)
+                driver:Hide()
+                scene:Hide()
+                hideOldFlash()
+            end
+        end
+    else
+        -- 3D 不可用时退回原光圈闪烁
+        if scene then scene:Hide() end
+        setShown = function(shown)
+            if not oldFlash then return end
+            if shown then
+                oldFlash:SetAlpha(fallbackAlpha or 0.5)
+                UICoreFrameFlash(oldFlash, 0.5, 0.5, -1, nil, 0, 0)
+            else
+                UICoreFrameFlashStop(oldFlash)
+                oldFlash:SetAlpha(0)
+                oldFlash:Hide()
+            end
+        end
+    end
+
+    sceneParent:HookScript("OnHide", function() setShown(false) end)
+    return setShown
+end
+
 function UUI.Tex(name)
     return "Interface\\AddOns\\"..U1Name.."\\Textures\\"..name
 end
@@ -592,15 +680,22 @@ end
 function UUI.Top.Create(main)
     main:CreateTexture():Key("logo"):SetTexture(UUI.Tex"UI2-logo"):TL(-50, 75):Size(128):un()
     main:Frame("Frame"):Key("logofc"):TL(-54-18, 88+15):Size(170):SetAlpha(0.5):CreateTexture():ALL():Key("logof"):SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash"):SetBlendMode("ADD"):SetAlpha(0):up():un()
-    main:Button():TL(-50, 75):Size(128)
-    :RegisterForDrag("LeftButton")
-    :SetScript("OnDragStart", UUI.MainStartMoving)
-    :SetScript("OnDragStop", UUI.MainStopMoving)
-    :HookScript("OnMouseDown", UUI.Raise)
-    :SetScript("OnClick", function() local f = U1DonatorsFrame or U1Donators:CreateFrame() CoreUIShowOrHide(f, not f:IsShown()) end)
-    :SetScript("OnEnter", function(self) UICoreFrameFlash(self:GetParent().logofc.logof, 1, .8, -1, nil, 0, 0) end)
-    :SetScript("OnLeave", function(self) UICoreFrameFlashStop(self:GetParent().logofc.logof); self:GetParent().logofc.logof:SetAlpha(0) end)
-    :un() --LNui，粉丝榜按钮（覆盖整个LOGO，点击打开粉丝榜，鼠标悬停LOGO时光晕闪烁）
+    do
+        local logoBtn = main:Button():TL(-50, 75):Size(128)
+        :RegisterForDrag("LeftButton")
+        :SetScript("OnDragStart", UUI.MainStartMoving)
+        :SetScript("OnDragStop", UUI.MainStopMoving)
+        :HookScript("OnMouseDown", UUI.Raise)
+        :SetScript("OnClick", function() local f = U1DonatorsFrame or U1Donators:CreateFrame() CoreUIShowOrHide(f, not f:IsShown()) end)
+        :un() --LNui，粉丝榜按钮（覆盖整个LOGO，点击打开粉丝榜，鼠标悬停LOGO显示闪电）
+
+        -- 原光圈贴图为 170x170；340 画布配 2.1 模型缩放，视觉外径贴近原光圈
+        local setLogoLightning = function() end
+        local okL, fnL = pcall(CreateHoverLightning, main, main.logo, main.logo, main.logofc and main.logofc.logof, 340, 2.1, 1)
+        if okL and fnL then setLogoLightning = fnL end
+        logoBtn:SetScript("OnEnter", function() setLogoLightning(true) end)
+        logoBtn:SetScript("OnLeave", function() setLogoLightning(false) end)
+    end
     main:Texture(nil, nil, UUI.Tex'UI2-text', 0,1,0,0.5):TL(74, -7):Size(256,32):un()
     local url = main:Button():Size(1, 1):TL(180, -11):Texture(nil, nil, UUI.Tex'UI2-text', 0,180/256,0.5,1):ALL():ToTexture("Normal"):up():un()
     url:SetScript("OnClick", function() CoreUIChatEdit_Insert(UUI.URL, true) end)
@@ -2000,29 +2095,134 @@ function UUI.CreateUI()
         CoreScheduleTimer(false, 0.1, self.PLAYER_REGEN_ENABLED, self)
     end
 
+    local setMenuLightningShown
+
     WW:Button(nil, GameMenuFrame):Key("btn163"):TL("$parent", "TR", -35, 45):Size(90, 90)  --lnui，，logo位置和光圈大小
     :AddFrameLevel(2, GameMenuFrame)
     :SetScript("OnClick", UUI.ToggleUI)
     :RegisterForDrag("LeftButton")
     :SetScript("OnDragStart", function() GameMenuFrame:StartMoving() end)
     :SetScript("OnDragStop", function() GameMenuFrame:StopMovingOrSizing() end)
-    :SetScript("OnEnter", function(self) UICoreFrameFlash(self:GetHighlightTexture(), 0.5 , 0.5, -1,nil, 0, 0) end)
-    :SetScript("OnLeave", function(self) UICoreFrameFlashStop(self:GetHighlightTexture()) end)
-    :CreateTexture():SetTexture(UUI.Tex"UI2-logo"):Size(110):TL(-10, 33):up()  --lnui，，esc的logo大小
-    :CreateTexture():TL(-15-4,55+7):BR(25-4, -25+7):SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash"):SetAlpha(0.5):ToTexture("Highlight"):up() --lnui，，esc的logo光晕位置
+    :SetScript("OnEnter", function() if setMenuLightningShown then setMenuLightningShown(true) end end)
+    :SetScript("OnLeave", function() if setMenuLightningShown then setMenuLightningShown(false) end end)
+    :CreateTexture():Key("logo"):SetTexture(UUI.Tex"UI2-logo"):Size(110):TL(-10, 33):up()  --lnui，，esc的logo大小
+    :CreateTexture():TL(-15-4,55+7):BR(25-4, -25+7):SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash"):SetAlpha(0.5):ToTexture("Highlight"):up() --lnui，，esc的logo光晕位置（仅作中心与尺寸参照）
     :un()
+
+    do
+        local btn = GameMenuFrame.btn163
+        local hl = btn:GetHighlightTexture()
+        -- 原光圈尺寸为 130x170；320 画布配 2.0 模型缩放，视觉外径对齐原光圈
+        local okL, fnL = pcall(CreateHoverLightning, btn, hl or btn.logo or btn, btn.logo, hl, 320, 2.0, 0.5)
+        setMenuLightningShown = (okL and fnL) or function() end
+    end
+
     CoreUIEnableTooltip(GameMenuFrame.btn163, L["爱不易"], L["点击爱不易标志开启插件控制中心\n \nCtrl点击小地图图标可以收集/还原"])
     CoreUIEnableTooltip(AddonListDisableAllButton, LOCALE_zhCN and "提示" or "提示", LOCALE_zhCN and "点全部禁用插件后，重新加载UI可彻底禁用所有插件，可用于确认是插件问题还是暴雪界面问题。\n\n然后|cffff0000只|r选中'!!!控制台和基本库'|cffff0000这一个|r插件(一般排第一个)，再重新加载UI，可恢复全部禁用之前的状态。" or "點全部禁用插件後，重新加載UI可徹底禁用所有插件，可用於確認是插件問題還是暴雪界面問題。\n\n然後|cffff0000只|r選中'!!!控製臺和基本庫'|cffff0000這一個|r插件(一般排第一個)，再重新加載UI，可恢復全部禁用之前的狀態。")
     UUI.CreateChangeLog();
 end
 
+-- 小地图图标新手提示：复用“活动”按钮同款闪电场景，首次点击后永久关闭（账号级存档）
+local INTRO_LIGHTNING_SCENE_ID = 1695
+local INTRO_LIGHTNING_MODEL_FILE_ID = 166337
+local INTRO_LIGHTNING_SCENE_SIZE = 300      -- 放大闪电投影，使内环和外圈都越过图标外框外沿
+local INTRO_LIGHTNING_OFFSET_Y = -4         -- 中心下移 4 像素，补强底部闪电露出
+local INTRO_LIGHTNING_ALPHA_MIN = 0.3
+local INTRO_LIGHTNING_ALPHA_MAX = 0.9
+local INTRO_LIGHTNING_BREATH_PERIOD = 3.6   -- 呼吸周期（秒）
+
+local function CreateMinimapIntroLightning(button)
+    if not button or (U1DBG and U1DBG.MMBIntroBlinkDone) then return end
+
+    local stopped = false
+    local scene, actor
+    local fallbackTextures = {}
+    local driver = CreateFrame("Frame", nil, button)
+
+    local function stopEffect()
+        if stopped then return end
+        stopped = true
+        U1DBG = U1DBG or {}
+        U1DBG.MMBIntroBlinkDone = true
+        driver:SetScript("OnUpdate", nil)
+        driver:Hide()
+        if actor then actor:ClearModel() end
+        if scene then scene:Hide() end
+        for _, tex in ipairs(fallbackTextures) do tex:Hide() end
+    end
+
+    -- 图标抬到 ARTWORK、闪电留在按钮内的 BACKGROUND，避免盖在 logo 上或移出按钮后不渲染
+    if button.icon then button.icon:SetDrawLayer("ARTWORK") end
+
+    local ok = pcall(function()
+        scene = CreateFrame("ModelScene", nil, button, "NonInteractableModelSceneMixinTemplate")
+        scene:Hide()
+        scene:EnableMouse(false)
+        scene:SetDrawLayer("BACKGROUND", 5)
+        scene:SetFrameLevel(button:GetFrameLevel())
+        scene:SetSize(INTRO_LIGHTNING_SCENE_SIZE, INTRO_LIGHTNING_SCENE_SIZE)
+        scene:SetPoint("CENTER", button.icon or button, "CENTER", 0, INTRO_LIGHTNING_OFFSET_Y)
+        scene:TransitionToModelSceneID(INTRO_LIGHTNING_SCENE_ID, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_MAINTAIN)
+        actor = scene:GetActorByTag("target")
+    end)
+
+    if ok and actor then
+        actor:SetModelByFileID(INTRO_LIGHTNING_MODEL_FILE_ID)
+        actor:SetAlpha(0.6)
+        scene:Show()
+
+        local elapsed = 0
+        driver:SetScript("OnUpdate", function(_, dt)
+            elapsed = elapsed + dt
+            local phase = (elapsed % INTRO_LIGHTNING_BREATH_PERIOD) / INTRO_LIGHTNING_BREATH_PERIOD
+            local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+            actor:SetAlpha(INTRO_LIGHTNING_ALPHA_MIN + (INTRO_LIGHTNING_ALPHA_MAX - INTRO_LIGHTNING_ALPHA_MIN) * wave)
+        end)
+        driver:Show()
+    else
+        -- 个别环境 3D 模型不可用时的外圈光晕兜底
+        if scene then scene:Hide() end
+        local layers = {
+            { scale = 1.7, sublevel = 7, baseAlpha = 0.04 },
+            { scale = 1.3, sublevel = 6, baseAlpha = 0.10 },
+        }
+        for _, info in ipairs(layers) do
+            local tex = button:CreateTexture(nil)
+            tex:SetDrawLayer("BACKGROUND", info.sublevel)
+            tex:SetTexture("Interface\\UnitPowerBarAlt\\Atramedes_Circular_Flash")
+            tex:SetBlendMode("ADD")
+            tex:SetSize(31 * info.scale, 31 * info.scale)
+            tex:SetPoint("CENTER", button, "CENTER")
+            tex.baseAlpha = info.baseAlpha
+            tex:Show()
+            tinsert(fallbackTextures, tex)
+        end
+
+        local elapsed = 0
+        driver:SetScript("OnUpdate", function(_, dt)
+            elapsed = elapsed + dt
+            local phase = (elapsed % INTRO_LIGHTNING_BREATH_PERIOD) / INTRO_LIGHTNING_BREATH_PERIOD
+            local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+            for _, tex in ipairs(fallbackTextures) do
+                tex:SetAlpha(tex.baseAlpha + 0.35 * wave)
+                tex:SetVertexColor(0.65 + 0.35 * wave, 0.8 + 0.2 * wave, 1)
+            end
+        end)
+        driver:Show()
+    end
+
+    return stopEffect
+end
+
 function U1_CreateMinimapButton()
+    local stopIntroLightning
     local ldb = LibStub("LibDataBroker-1.1"):NewDataObject(U1Name, {
         type = "launcher",
         label = L["爱不易"],
         icon = UUI.Tex'UI2-icon',
         OnEnter = CoreUIShowTooltip,
         OnClick = function(self, button)
+            if stopIntroLightning then stopIntroLightning() end
             GameTooltip:Hide();
 
             if button=="RightButton" then
@@ -2070,6 +2270,7 @@ function U1_CreateMinimapButton()
         LibDBIcon10_U1MMB.overlay:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-minimap-btn")
     end
 
+    stopIntroLightning = CreateMinimapIntroLightning(LibDBIcon10_U1MMB)
     U1_CreateMinimapButton = nil
 end
 
@@ -2126,4 +2327,306 @@ if DEBUG_MODE then
 else
     UUI.CreateUI();
     UUI.Clean();
+end
+
+-- 聊天内联粉丝图标（U1IsDonatorDY / U1IsDonatorBZ / U1IsDonatorDYZ / U1IsDonator 对应图标）常驻闪电
+do
+    local FAN_MARKUPS = {
+        CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\dy", 20),
+        CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\bz", 20),
+        CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\dyz", 20),
+        CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo-small", 20),
+    }
+    local FAN_PATH_MARKER = "!!!163UI!!!\\Textures\\"
+    local FAN_LIGHTNING_SCENE_SIZE = 220      -- 20px 内联图标外圈闪电尺寸
+    local FAN_ICON_SIZE = 20                 -- 内联粉丝图标边长（与 Donators 标记一致）
+    local FAN_CX_OFFSET = 0                  -- 闪电中心相对图标中心的横向微调（像素）
+    local FAN_CY_OFFSET = 2                  -- 闪电中心相对图标中心的纵向微调（像素）
+    local FAN_LIGHTNING_ALPHA_MIN = 0.3
+    local FAN_LIGHTNING_ALPHA_MAX = 0.85
+    local FAN_LIGHTNING_BREATH_PERIOD = 3.6
+    local SYNC_INTERVAL = 0.12               -- 跟随同步间隔（秒）
+    local MAX_FAN_LIGHTNING = 32             -- 同屏最多 3D 闪电池上限，防止挤占客户端模型场景额度
+    local CREATE_RETRY_DELAY = 5             -- 新建场景帧失败重试冷却（秒），不做永久禁用
+
+    local initialized = false
+    local forceSyncFunc
+
+    -- 12.x 秘密值：只有可访问（非秘密）的值才做比较、运算或传给定位接口
+    local function IsAccessible(v)
+        if issecretvalue and issecretvalue(v) then return false end
+        if canaccessvalue and not canaccessvalue(v) then return false end
+        return true
+    end
+
+    local function InitChatFanLightning()
+        if initialized then return end
+        initialized = true
+
+        local pool = {}
+        local nextCreateRetryTime = 0
+
+        -- 非秘密辅助 FontString（挂在 UIParent 下、透明不可见、不随聊天行继承秘密锚点）：仅用于测量图标前缀文本宽度
+        local measureFS
+        pcall(function()
+            measureFS = UIParent:CreateFontString(nil, "BACKGROUND", "ChatFontNormal")
+            measureFS:SetWidth(0)
+            measureFS:SetAlpha(0)
+            measureFS:Show()
+        end)
+
+        local function ReleaseItem(item)
+            item.active = false
+            item.bound = false
+            item.line, item.cx, item.cy = nil, nil, nil
+            local scene = item.scene
+            pcall(scene.Hide, scene)
+            if item.actor then pcall(item.actor.ClearModel, item.actor) end
+        end
+
+        -- 完整点亮：每次从隐藏/闲置状态重新点亮都重建 1695 场景上下文、取最新 actor 并重挂模型，避免 Boss 战秘密期后场景失效不复原
+        local function FullActivateItem(item, container, line, cx, cy, lineAlpha)
+            local scene = item.scene
+            -- 场景锚定到带秘密锚点的聊天行时，原生 GetWidth/GetHeight 会返回秘密数值，
+            -- 使带插件污染的 OrbitCamera 相机脚本比较 width 报错并中断更新；固定返回非秘密尺寸供相机缩放计算（平移偏移恒为0），不影响原生尺寸与位置
+            pcall(function()
+                scene.GetWidth = function() return FAN_LIGHTNING_SCENE_SIZE end
+                scene.GetHeight = function() return FAN_LIGHTNING_SCENE_SIZE end
+            end)
+            scene:Hide()
+            scene:SetParent(container)
+            item.container = container
+            scene:SetDrawLayer("BACKGROUND", -3)
+            scene:SetFrameLevel(container:GetFrameLevel())
+            scene:SetSize(FAN_LIGHTNING_SCENE_SIZE, FAN_LIGHTNING_SCENE_SIZE)
+            scene:TransitionToModelSceneID(1695, CAMERA_TRANSITION_TYPE_IMMEDIATE, CAMERA_MODIFICATION_TYPE_MAINTAIN)
+            local actor = scene:GetActorByTag("target")
+            if not actor then error("actor unavailable") end
+            actor:SetModelByFileID(166337)
+            item.actor = actor
+            scene:ClearAllPoints()
+            scene:SetPoint("CENTER", line, "BOTTOMLEFT", cx, cy)
+            scene:SetAlpha(lineAlpha or 1)
+            scene:Show()
+        end
+
+        -- 已在屏连续显示的项只做轻量位置/透明度同步，不重进场景以免闪烁
+        local function LightSyncItem(item, line, cx, cy, lineAlpha)
+            if item.line ~= line or math.abs((item.cx or 0) - cx) >= 1 or math.abs((item.cy or 0) - cy) >= 1 then
+                local okPt = pcall(function()
+                    item.scene:ClearAllPoints()
+                    item.scene:SetPoint("CENTER", line, "BOTTOMLEFT", cx, cy)
+                end)
+                if not okPt then return false end
+                item.line, item.cx, item.cy = line, cx, cy
+            end
+            pcall(item.scene.SetAlpha, item.scene, lineAlpha or 1)
+            local okSh, shown = pcall(item.scene.IsShown, item.scene)
+            if okSh and not shown then pcall(item.scene.Show, item.scene) end
+            item.active = true
+            return true
+        end
+
+        local function ActivateItem(item, itemIndex, container, line, cx, cy, lineAlpha)
+            if item.bound then
+                if LightSyncItem(item, line, cx, cy, lineAlpha) then return end
+            end
+
+            local now = GetTime()
+            if item.nextTry and now < item.nextTry then
+                ReleaseItem(item)
+                return
+            end
+
+            local okFull = pcall(FullActivateItem, item, container, line, cx, cy, lineAlpha)
+            if okFull then
+                item.bound = true
+                item.nextTry = nil
+                item.line, item.cx, item.cy = line, cx, cy
+                item.active = true
+            else
+                ReleaseItem(item)
+                item.nextTry = now + 0.5
+            end
+        end
+
+        local function AssignLightningToIcon(container, line, cx, cy, lineAlpha)
+            -- 1) 原图标优先认领自己的原池位
+            for i = 1, #pool do
+                local item = pool[i]
+                if not item.active and item.bound and item.line == line
+                    and math.abs(item.cx - cx) < 2 and math.abs(item.cy - cy) < 2 then
+                    ActivateItem(item, i, container, line, cx, cy, lineAlpha)
+                    return
+                end
+            end
+
+            -- 2) 新图标只取已释放的空闲池位
+            local item, itemIndex
+            for i = 1, #pool do
+                if not pool[i].active and not pool[i].bound and pool[i].line == nil and pool[i].container == container then
+                    item, itemIndex = pool[i], i
+                    break
+                end
+            end
+            if not item then
+                for i = 1, #pool do
+                    if not pool[i].active and not pool[i].bound and pool[i].line == nil then item, itemIndex = pool[i], i break end
+                end
+            end
+            if item then
+                ActivateItem(item, itemIndex, container, line, cx, cy, lineAlpha)
+                return
+            end
+
+            -- 3) 扩容创建新场景帧（创建只建空壳，模型与场景统一由 FullActivateItem 初始化）
+            local now = GetTime()
+            if #pool < MAX_FAN_LIGHTNING and now >= nextCreateRetryTime then
+                local okC, sc = pcall(CreateFrame, "ModelScene", nil, container, "NonInteractableModelSceneMixinTemplate")
+                if okC and sc then
+                    local newItem = { scene = sc, actor = nil, active = false, bound = false, container = container }
+                    table.insert(pool, newItem)
+                    ActivateItem(newItem, #pool, container, line, cx, cy, lineAlpha)
+                else
+                    nextCreateRetryTime = now + CREATE_RETRY_DELAY
+                end
+            end
+        end
+
+        -- 单行图标收集：仅当行可见且文本非秘密、且文本里确实存在粉丝标记时才产出位置
+        -- 用非秘密前缀文本宽度计算图标相对 line BOTTOMLEFT 的普通数字偏移，完全绕开秘密坐标与秘密返回表
+        local function MeasureIconOffset(line, text, sPos)
+            if not measureFS then return nil, nil end
+            local ok, cx, cy = pcall(function()
+                local fontFile, fontH, flags = line:GetFont()
+                if not (IsAccessible(fontFile) and type(fontFile) == "string") then return nil, nil end
+                if fontH and IsAccessible(fontH) and type(fontH) == "number" then
+                    measureFS:SetFont(fontFile, fontH, flags or "")
+                end
+                local uiScale = UIParent:GetEffectiveScale()
+                local lineScale = line:GetEffectiveScale()
+                if IsAccessible(uiScale) and IsAccessible(lineScale) and type(uiScale) == "number" and type(lineScale) == "number" and uiScale > 0 and lineScale > 0 then
+                    measureFS:SetScale(lineScale / uiScale)
+                end
+                local prefix = sPos > 1 and string.sub(text, 1, sPos - 1) or ""
+                measureFS:SetText(prefix ~= "" and prefix or "国")
+                local pw = measureFS:GetStringWidth()
+                local sh = measureFS:GetStringHeight()
+                if not (IsAccessible(pw) and IsAccessible(sh) and type(pw) == "number" and type(sh) == "number" and pw >= 0 and sh > 0) then return nil, nil end
+                local cx = (sPos > 1 and pw or 0) + FAN_ICON_SIZE * 0.5 + FAN_CX_OFFSET
+                local cy = sh * 0.5 + FAN_CY_OFFSET
+                return cx, cy
+            end)
+            if ok then return cx, cy end
+            return nil, nil
+        end
+
+        -- 单行图标收集：仅当行可见、文本非秘密且含粉丝标记时产出目标（不调用返回秘密表的 CalculateScreenAreaFromCharacterSpan）
+        local function CollectLineIcons(container, line, out)
+            local okVis, vis = pcall(line.IsShown, line)
+            if not (okVis and vis == true) then return end
+
+            local lineAlpha
+            local okA, a = pcall(line.GetAlpha, line)
+            if okA and IsAccessible(a) and type(a) == "number" then
+                lineAlpha = a
+                if lineAlpha <= 0.05 then return end
+            end
+
+            local okText, text = pcall(line.GetText, line)
+            if not (okText and type(text) == "string" and IsAccessible(text)) then return end
+            if not string.find(text, FAN_PATH_MARKER, 1, true) then return end
+
+            for mi = 1, #FAN_MARKUPS do
+                local markup = FAN_MARKUPS[mi]
+                local searchFrom = 1
+                while true do
+                    local sPos, ePos = string.find(text, markup, searchFrom, true)
+                    if not sPos then break end
+                    local cx, cy = MeasureIconOffset(line, text, sPos)
+                    if cx and cy then
+                        out[#out + 1] = { container = container, line = line, cx = cx, cy = cy, alpha = lineAlpha }
+                    end
+                    searchFrom = ePos + 1
+                end
+            end
+        end
+
+        local function SyncFanLightnings()
+            for i = 1, #pool do pool[i].active = false end
+
+            local targets = {}
+            for ci = 1, 25 do
+                local cf = _G["ChatFrame" .. ci]
+                local okCF, cfShown = false, nil
+                if cf then okCF, cfShown = pcall(cf.IsShown, cf) end
+                if okCF and cfShown == true then
+                    local okCont, container = pcall(function() return cf.FontStringContainer or cf end)
+                    local okLines, lines = pcall(function() return cf.visibleLines end)
+                    if okCont and container and okLines and type(lines) == "table" and IsAccessible(lines) then
+                        for li = 1, #lines do
+                            if lines[li] then pcall(CollectLineIcons, container, lines[li], targets) end
+                        end
+                    end
+                end
+            end
+
+            for i = 1, #targets do
+                local t = targets[i]
+                AssignLightningToIcon(t.container, t.line, t.cx, t.cy, t.alpha)
+            end
+
+            for i = #pool, 1, -1 do
+                local item = pool[i]
+                if not item.active and item.bound then ReleaseItem(item) end
+            end
+        end
+
+        forceSyncFunc = function()
+            nextCreateRetryTime = 0
+            SyncFanLightnings()
+        end
+
+        local driver = CreateFrame("Frame", nil, UIParent)
+        local elapsed = 0
+        local syncTimer = SYNC_INTERVAL
+
+        local function OnDriverUpdate(dt)
+            elapsed = elapsed + dt
+            local phase = (elapsed % FAN_LIGHTNING_BREATH_PERIOD) / FAN_LIGHTNING_BREATH_PERIOD
+            local wave = (0.5 + 0.5 * math.cos(phase * 2 * math.pi)) ^ 0.7
+            local pulseAlpha = FAN_LIGHTNING_ALPHA_MIN + (FAN_LIGHTNING_ALPHA_MAX - FAN_LIGHTNING_ALPHA_MIN) * wave
+
+            for i = 1, #pool do
+                local item = pool[i]
+                if item.active and item.actor then
+                    pcall(item.actor.SetAlpha, item.actor, pulseAlpha)
+                end
+            end
+
+            syncTimer = syncTimer + dt
+            if syncTimer >= SYNC_INTERVAL then
+                syncTimer = 0
+                SyncFanLightnings()
+            end
+        end
+
+        driver:SetScript("OnUpdate", function(_, dt)
+            pcall(OnDriverUpdate, dt)
+        end)
+    end
+
+    local eventFrame = CreateFrame("Frame")
+    eventFrame:RegisterEvent("PLAYER_LOGIN")
+    eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+    eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+    eventFrame:SetScript("OnEvent", function(_, event)
+        InitChatFanLightning()
+        if event ~= "PLAYER_LOGIN" and forceSyncFunc then
+            pcall(forceSyncFunc)
+        end
+    end)
+    if IsLoggedIn() then
+        InitChatFanLightning()
+    end
 end

@@ -46,11 +46,3 @@ function TitleWidget:SetObject(object, left, right, top, bottom)
     object:Show()
     return object
 end
-
-function TitleWidget:SetBgShown(shown)
-    self.Bg:SetShown(shown)
-end
-
-function TitleWidget:GetObject()
-    return self.Object
-end

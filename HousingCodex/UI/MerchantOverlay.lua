@@ -4,12 +4,10 @@ addon.MerchantOverlay = MerchantOverlay
 
 local DEFAULT_MERCHANT_PAGE_SIZE = 10
 local MAX_MERCHANT_OVERLAY_SCAN = 200
-
 local trackedButtons = setmetatable({}, { __mode = "k" })
 
 local sessionCache = {}
 
-local waitingForMarketData = false
 local initialized = false
 local updateScheduled = false
 local marketFallbackTimer = nil
@@ -140,38 +138,18 @@ function MerchantOverlay:ScheduleUpdateMerchantButtons()
 end
 
 function MerchantOverlay:UpdateMerchantButtons()
-    if not addon.IsFrameShown(MerchantFrame) then
-        self:HideAllOverlays()
-        return
-    end
+    self:HideAllOverlays()
 
-    if MerchantFrame.selectedTab and MerchantFrame.selectedTab ~= 1 then
-        self:HideAllOverlays()
-        return
-    end
-
-    if not addon.db or not addon.db.settings then
-        self:HideAllOverlays()
-        return
-    end
-
-    if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByItem then
-        self:HideAllOverlays()
-        return
-    end
+    if not addon.IsFrameShown(MerchantFrame) then return end
+    if MerchantFrame.selectedTab and MerchantFrame.selectedTab ~= 1 then return end
+    if not addon.db or not addon.db.settings then return end
+    if not C_HousingCatalog or not C_HousingCatalog.GetCatalogEntryInfoByItem then return end
 
     local showDecorIcon = addon.db.settings.showVendorDecorIndicators
     local showOwnedCheckmark = addon.db.settings.showVendorOwnedCheckmark
-
-    if not showDecorIcon and not showOwnedCheckmark then
-        self:HideAllOverlays()
-        return
-    end
-
-    self:HideAllOverlays()
+    if not showDecorIcon and not showOwnedCheckmark then return end
 
     local pageSize = GetMerchantPageSize()
-
     local numItems = 0
     if type(GetMerchantNumItems) == "function" then
         numItems = GetMerchantNumItems()
@@ -262,30 +240,23 @@ function MerchantOverlay:Initialize()
     self.eventFrame:SetScript("OnEvent", function(_, event)
         if event == "MERCHANT_SHOW" then
             CancelMarketFallbackTimer()
-
             if C_HousingCatalog and C_HousingCatalog.RequestHousingMarketInfoRefresh then
                 C_HousingCatalog.RequestHousingMarketInfoRefresh()
             end
-            waitingForMarketData = true
-
             marketFallbackTimer = C_Timer.NewTimer(0.5, function()
                 marketFallbackTimer = nil
-                if waitingForMarketData and addon.IsFrameShown(MerchantFrame) then
-                    waitingForMarketData = false
+                if addon.IsFrameShown(MerchantFrame) then
                     ClearSessionCache()
                     self:ScheduleUpdateMerchantButtons()
                 end
             end)
         elseif event == "HOUSING_MARKET_AVAILABILITY_UPDATED" then
-
-            waitingForMarketData = false
             CancelMarketFallbackTimer()
             if addon.IsFrameShown(MerchantFrame) then
                 ClearSessionCache()
                 self:ScheduleUpdateMerchantButtons()
             end
         elseif event == "MERCHANT_CLOSED" then
-            waitingForMarketData = false
             CancelMarketFallbackTimer()
             ClearSessionCache()
             self:HideAllOverlays()
@@ -295,7 +266,6 @@ function MerchantOverlay:Initialize()
     addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID, collectionStateChanged)
         if not collectionStateChanged then return end
         if not addon.IsFrameShown(MerchantFrame) then return end
-
         ClearSessionCache()
         self:ScheduleUpdateMerchantButtons()
     end)
@@ -305,7 +275,6 @@ end
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
     MerchantOverlay:Initialize()
-
     ClearSessionCache()
     MerchantOverlay:ScheduleUpdateMerchantButtons()
 end)
@@ -313,4 +282,4 @@ end)
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     ClearSessionCache()
     MerchantOverlay:ScheduleUpdateMerchantButtons()
-end)
+end)

@@ -155,7 +155,7 @@ function module.options:Load()
 			local id = self:GetParent().db.data.id
 
 			local link = "[WeakAuras: "..fullName.." - "..id.."]"
-		
+
 			module:SendWA(id)
 		else
 			local db = self:GetParent().db
@@ -675,7 +675,7 @@ function module:SendResp()
 		ExRT.F.SendExMsg("wachk", ExRT.F.CreateAddonMsg("R",bufferStart,unpack(buffer)))
 	end
 end
-	
+
 local LONG = 2^31
 function module:hash(str)
 	local h = 5381

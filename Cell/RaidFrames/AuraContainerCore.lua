@@ -129,15 +129,12 @@ function ACC.GetDurationFormatter(showDuration, timeFormat)
         local f = C_StringUtil.CreateNumericRuleFormatter()
         local base = 0
         if tenths then
-
             f:AddBreakpoint({ threshold = 0, step = 0.1, rounding = down, format = "%.1f" })
             base = 1
         end
-
         if not hideAbove or hideAbove > base then
             f:AddBreakpoint({ threshold = base, step = 1, rounding = down, min = 1, format = "%d" })
         end
-
         if mmss and (not hideAbove or hideAbove > 60) then
             f:AddBreakpoint({ threshold = 60, step = 1, rounding = down, format = "%d:%02d",
                               components = { { div = 60, step = 1, rounding = down },
@@ -160,7 +157,6 @@ function ACC.GetDurationFormatter(showDuration, timeFormat)
     end
 
     local ok, fmt = pcall(Build, true)
-
     if not ok or not fmt then ok, fmt = pcall(Build, false) end
 
     if ok and fmt then formatterCache[key] = fmt end
@@ -195,9 +191,7 @@ function ACC.ApplyFlowLayout(container, opts)
         num = opts.numPerLine
     end
     local spacing = opts.spacing or 0
-
     local main = (o.axis == "Vertical") and (opts.height or opts.width or 20) or (opts.width or 20)
-
     local budget = num * main + math.max(0, num - 1) * spacing + main * 0.5
 
     local FD = AnchorUtil and AnchorUtil.FlowDirection
@@ -227,7 +221,6 @@ ACC.DISPEL_NAMES = DISPEL_NAMES
 ACC.ALL_DISPEL_TYPES = { Magic = true, Curse = true, Disease = true, Poison = true, Bleed = true }
 
 -- "debuff". Comes from Cell's own palette ("none" in the 減益類型顏色 panel, default
-
 local noDispel = { 0.8, 0, 0, 1 }
 function ACC.GetNoDispelColor()
     local c = CellDB and CellDB["debuffTypeColor"] and CellDB["debuffTypeColor"]["none"]
@@ -260,7 +253,6 @@ local function AddDispelTexture(button, texture, opts)
         end
         return pcall(button.AddDispelTypeTexture, button, texture, opts)
     end
-
     return false
 end
 
@@ -337,7 +329,6 @@ function ACC.StyleBossBadge(host, anchorTo, iconSize, scaleRef)
     b.bar:ClearAllPoints()
     b.bar:SetPoint("TOPLEFT", b.barEdge, "TOPLEFT", edge, -edge)
     b.bar:SetSize(w, h)
-
     b.dotEdge:ClearAllPoints()
     b.dotEdge:SetPoint("TOPLEFT", b.barEdge, "TOPLEFT", 0, -(h + gap))
     b.dotEdge:SetSize(w + 2 * edge, w + 2 * edge)
@@ -369,7 +360,6 @@ function ACC.StyleDispelBadge(host, anchorTo, iconSize, scaleRef)
             h     = host:CreateTexture(nil, "ARTWORK", nil, 2),
             v     = host:CreateTexture(nil, "ARTWORK", nil, 2),
         }
-
         for _, tex in pairs(b) do
             tex:SetColorTexture(1, 1, 1, 1)
             tex:Hide()
@@ -413,7 +403,6 @@ function ACC.BindDispelBadge(button, host, dispelTypes)
     local clear = CreateColor(1, 1, 1, 0)
     local ink = CreateColor(BADGE_INK[1], BADGE_INK[2], BADGE_INK[3], 1)
     local white = CreateColor(1, 1, 1, 1)
-
     local inkMap, whiteMap = {}, {}
     for _, name in ipairs(DISPEL_NAMES) do
         local mine = dispelTypes and dispelTypes[name]
@@ -440,10 +429,8 @@ function ACC.ApplyFont(fs, anchorTo, f, forceCenter)
     local SetFont = Cell.iFuncs and Cell.iFuncs.SetFont
     if not SetFont then return end
     if forceCenter then
-
         SetFont(fs, anchorTo, f[1], f[2], f[3], f[4], "CENTER", 0, 0, f[8])
     else
-
         SetFont(fs, anchorTo, f[1], f[2], f[3], f[4], f[5] or "BOTTOMRIGHT", f[6] or 0, f[7] or 0, f[8])
     end
 end

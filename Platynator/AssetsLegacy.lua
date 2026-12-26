@@ -313,4 +313,4 @@ addonTable.Assets.BarBordersSliced = {
   ["Platy: Blizzard Metal"] = true,
   ["Platy: Blizzard Gray Inset"] = true,
   ["Platy: Blizzard Glow"] = true,
-}
+}

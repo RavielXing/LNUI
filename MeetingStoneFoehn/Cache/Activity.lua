@@ -204,8 +204,10 @@ function Activity:RefreshFriendFlag(nameCache)
     end
     -- 键规范跟FriendCache的三段名表一致，整名走NormalizePlayerName，别截掉服务器再查，不然跨服好友和跨服公会成员查不到。
     local full = NormalizePlayerName(leader)
-    if full and nameCache[full] then
+    if full and nameCache[full] and not self:IsAnyFriend() then
         self:SetIsAnyFriend(true)
+        -- 状态图标按revision缓存，不涨就还是“没有好友”那份。
+        self.revision = (self.revision or 0) + 1
     end
 end
 
@@ -359,7 +361,6 @@ function Activity:Update()
     local isDelisted = info.isDelisted
     local leader = info.leaderName
     local numMembers = info.numMembers
-
     local leaderOverallDungeonScore = info.leaderOverallDungeonScore
     -- 当前副本评分子表跟别的字段一样在出口清洗：表或mapScore、finishedSuccess、bestRunLevel里有secret，
     -- 或者mapScore不是数字，整张当读不到（nil），提示框走“无信息”那行。

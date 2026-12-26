@@ -1,4 +1,5 @@
 AuctionatorAHSearchScanFrameMixin = {}
+
 local SEARCH_EVENTS = {
   "ITEM_SEARCH_RESULTS_UPDATED",
   "COMMODITY_SEARCH_RESULTS_UPDATED",
@@ -9,12 +10,10 @@ function AuctionatorAHSearchScanFrameMixin:OnLoad()
 end
 
 function AuctionatorAHSearchScanFrameMixin:OnHide()
-
   if self.searchFunc ~= nil then
     Auctionator.AH.Queue:Remove(self.searchFunc)
     self.searchFunc = nil
   end
-
   self:SetScript("OnUpdate", nil)
   FrameUtil.UnregisterFrameForEvents(self, SEARCH_EVENTS)
 end
@@ -24,7 +23,6 @@ function AuctionatorAHSearchScanFrameMixin:OnUpdate()
 end
 
 function AuctionatorAHSearchScanFrameMixin:OnEvent(eventName, ...)
-
   if eventName == "COMMODITY_SEARCH_RESULTS_UPDATED" and self:ValidateItemInfo(...) then
     local itemID = ...
     local has = C_AuctionHouse.HasSearchResults(C_AuctionHouse.MakeItemKey(itemID))
@@ -53,12 +51,10 @@ function AuctionatorAHSearchScanFrameMixin:OnEvent(eventName, ...)
 end
 
 function AuctionatorAHSearchScanFrameMixin:SetSearch(itemKeyGenerator, rawSearch)
-
   if self.searchFunc ~= nil then
     Auctionator.AH.Queue:Remove(self.searchFunc)
     self.searchFunc = nil
   end
-
   self.itemKeyGenerator = itemKeyGenerator
   self.rawSearch = rawSearch
   self:AttemptSearch()
@@ -70,15 +66,12 @@ function AuctionatorAHSearchScanFrameMixin:ValidateItemInfo(itemInfo)
 end
 
 function AuctionatorAHSearchScanFrameMixin:AttemptSearch()
-
   if self.searchFunc ~= nil then
     Auctionator.AH.Queue:Remove(self.searchFunc)
   end
-
   self.searchFunc = function()
     self.searchFunc = nil
     self.itemKey = self.itemKeyGenerator()
-
     if C_AuctionHouse.GetItemKeyInfo(self.itemKey) then
       FrameUtil.RegisterFrameForEvents(self, SEARCH_EVENTS)
       self:SetScript("OnUpdate", nil)
@@ -87,6 +80,5 @@ function AuctionatorAHSearchScanFrameMixin:AttemptSearch()
       self:SetScript("OnUpdate", self.OnUpdate)
     end
   end
-
   Auctionator.AH.Queue:Enqueue(self.searchFunc)
 end

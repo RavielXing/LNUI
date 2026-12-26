@@ -40,21 +40,16 @@ function addon:GetZoneRootMapID(uiMapID)
 end
 
 local CITY_CHILDREN = {
-
     [37]   = { 84 },
     [27]   = { 87 },
     [18]   = { 90 },
     [94]   = { 110 },
     [2395] = { 2393 },
-
     [1]    = { 85 },
     [7]    = { 88 },
-
     [895]  = { 1161 },
     [862]  = { 1165 },
-
     [2025] = { 2112 },
-
     [2248] = { 2339 },
     [2255] = { 2213 },
     [2371] = { 2472 },
@@ -186,7 +181,6 @@ function addon:GetVendorPinProgress(npcId)
                 missingNames[#missingNames + 1] = {
                     name = name,
                     locked = isLocked or false,
-
                     achievementReward = (isLocked and isReward) or false,
                     promotional = isPromo,
                 }
@@ -216,4 +210,4 @@ end)
 
 addon:RegisterInternalEvent("ACHIEVEMENT_COMPLETION_CHANGED", function()
     addon:InvalidateVendorPinCache()
-end)
+end)

@@ -5,7 +5,6 @@ local F = Cell.funcs
 local bleedList
 
 function I.CheckDebuffType(debuffType, spellId)
-
     if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(debuffType) then
         return debuffType
     end

@@ -158,4 +158,4 @@ function addonTable.Assets.ApplyScale()
 
   Apply4k(addonTable.Assets.PowerBars)
   ResizeAssets(addonTable.Assets.Markers)
-end
+end

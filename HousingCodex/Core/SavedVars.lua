@@ -52,35 +52,35 @@ local defaults = {
             selectedQuestID = nil,
             selectedRecordID = nil,
             selectedExpansionKey = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
             expandedZones = {},
         },
         achievements = {
             selectedCategory = nil,
             selectedAchievementID = nil,
             selectedRecordID = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         renown = {
             selectedExpansion = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         drops = {
             selectedCategory = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         pvp = {
             selectedCategory = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
         },
         vendors = {
             selectedExpansionKey = nil,
-            completionFilter = "all",  
+            completionFilter = "all",
             currencyFilter = {},
             expandedZones = {},
         },
         professions = {
-            completionFilter = "all",  
+            completionFilter = "all",
         },
     },
     whatsNew = {
@@ -97,6 +97,9 @@ local defaults = {
     },
     placementBudgetQuarantine = {},
     collectionHistory = {},
+    limitedEvents = {
+        announced = {},
+    },
     settings = {
         showCollectedIndicator = true,
         useCustomFont = true,
@@ -148,13 +151,10 @@ local defaults = {
 }
 
 local function MigrateDB(db)
-
     if db.version < 2 then
-
         if db.preview then
             db.preview.position = nil
             db.preview.height = nil
-
             db.preview.width = 400
         end
         db.version = 2
@@ -271,7 +271,6 @@ function addon:InitializeDB()
         HousingCodexDB = CopyTable(defaults)
         ApplyLocaleFontDefault(HousingCodexDB)
     else
-
         if type(HousingCodexDB.version) ~= "number" then
             HousingCodexDB.version = 0
         end
@@ -348,4 +347,4 @@ function addon:ToggleWishlist(recordID)
     local isWishlisted = not self:IsWishlisted(recordID)
     self:SetWishlisted(recordID, isWishlisted)
     return isWishlisted
-end
+end

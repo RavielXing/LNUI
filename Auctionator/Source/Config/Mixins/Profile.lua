@@ -2,8 +2,10 @@ AuctionatorConfigProfileFrameMixin = CreateFromMixins(AuctionatorPanelConfigMixi
 
 function AuctionatorConfigProfileFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorConfigProfileFrameMixin:OnLoad()")
+
   self.name = AUCTIONATOR_L_CONFIG_PROFILE_CATEGORY
   self.parent = "Auctionator"
+
   self:SetupPanel()
 end
 
@@ -13,6 +15,7 @@ end
 
 function AuctionatorConfigProfileFrameMixin:Save()
   Auctionator.Debug.Message("AuctionatorConfigProfileFrameMixin:Save()")
+
   Auctionator.Config.SetCharacterConfig(self.ProfileToggle:GetChecked())
 end
 

@@ -53,13 +53,11 @@ function addon:BuildAchievementIndex()
                         validDecors[decorId] = true
                         decorCount = decorCount + 1
                     end
-
                     if achievementData.isVendorGate then
                         self.DecorToAchievementLookup[decorId] = achievementId
                     end
                 end
             end
-
             if achievementData.isVendorGate and achievementData.rewardDecorIds then
                 for _, decorId in ipairs(achievementData.rewardDecorIds) do
                     self.DecorVendorGateRewards[decorId] = true
@@ -141,17 +139,10 @@ function addon:BuildAchievementHierarchy()
         end
     end
 
-    local nameCache = {}
     for _, achievements in pairs(self.achievementHierarchy) do
-        for _, achievementId in ipairs(achievements) do
-            nameCache[achievementId] = self:GetAchievementName(achievementId) or ""
-        end
-    end
-
-    for _, achievements in pairs(self.achievementHierarchy) do
-        table.sort(achievements, function(a, b)
-            return nameCache[a] < nameCache[b]
-        end)
+        self:SortByName(achievements,
+            function(achievementId) return self:GetAchievementName(achievementId) end,
+            function(achievementId) return achievementId end)
     end
 
     self.achievementHierarchyBuilt = true
@@ -188,7 +179,6 @@ function addon:GetRecordsForAchievement(achievementId)
 end
 
 function addon:GetAchievementName(achievementId)
-
     if type(GetAchievementInfo) == "function" then
         local ok, _, name = pcall(GetAchievementInfo, achievementId)
         if ok and name then return name end
@@ -210,7 +200,6 @@ function addon:ToggleAchievementTracking(achievementId)
         C_ContentTracking.StopTracking(trackingType, achievementId, self.CONSTANTS.TRACKING_STOP_MANUAL)
         self:Print(self.L["ACHIEVEMENTS_TRACKING_STOPPED"])
     elseif C_ContentTracking.StartTracking then
-
         if type(GetAchievementInfo) == "function" and type(ERR_ACHIEVEMENT_WATCH_COMPLETED) == "string" then
             local ok, _, _, _, completed, _, _, _, _, _, _, _, isGuild, wasEarnedByMe = pcall(GetAchievementInfo, achievementId)
             if ok and ((completed and isGuild) or wasEarnedByMe) then
@@ -277,9 +266,8 @@ end
 
 addon:RegisterWoWEvent("ACHIEVEMENT_EARNED", function(achievementID, alreadyEarned)
     if addon.achievementIndex[achievementID] then
-
         addon.achievementCompletionCache[achievementID] = true
 
         addon:FireEvent("ACHIEVEMENT_COMPLETION_CHANGED", achievementID, true)
     end
-end)
+end)

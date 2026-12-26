@@ -168,7 +168,7 @@ local function BarTextsv13(group)
       color = GetColor("cfcfcf"),
       visible = true,
       widthLimit = 0.6,
-      display = {"elapsed", "duration"}, 
+      display = {"elapsed", "duration"},
     },
     duration = {
       anchor = {"RIGHT", -8, 0},

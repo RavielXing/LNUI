@@ -22,4 +22,4 @@ addonTable.Utilities.OnAddonLoaded("SimpleItemLevel", function()
       Baganator.API.RequestItemButtonsRefresh()
     end
   end)
-end)
+end)

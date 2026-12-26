@@ -49,4 +49,4 @@ addon.WelcomeFeatures = {
         titleKey = "WELCOME_F6_TITLE",
         descKey = "WELCOME_F6_DESC",
     },
-}
+}

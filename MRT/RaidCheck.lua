@@ -41,7 +41,6 @@ module.db.tableFood = (ExRT.isClassic or ExRT.isFE) and {
 	[146808]=true,	[146807]=true,	[146806]=true,	[146805]=true,	[146804]=true,	[146809]=true,
 	[104282]=true,	[104279]=true,	[104276]=true,	[104274]=true,	[104271]=true,
 	[104281]=true,	[104278]=true,	[104264]=true,	[104273]=true,	[104267]=true,
-
 } or {
 						[185736]=5,
 [257413]=5,	[257418]=5,	[257408]=5,	[257422]=5,	[259449]=10,	[259452]=10,	[259448]=10,	[259453]=10,	[288074]=5,
@@ -67,6 +66,11 @@ module.db.tableFlask = (ExRT.isClassic or ExRT.isFE) and {
 	[17549]=true,	[17543]=true,	[17544]=true,	[17546]=true,	[17548]=true,
 	[17545]=true,	[17537]=true,
 	[11334]=true,
+
+	[1293743]=true,	[1293741]=true,	[1293740]=true,	[1293742]=true,
+	[1250979]=true,	[1250985]=true,	[1250932]=true,	[1250918]=true,	[1250972]=true,	[1250981]=true,	[1250941]=true,	[1250986]=true,	
+	[1250931]=true,	[1250940]=true,	[1250926]=true,	[1250920]=true,	[1250948]=true,	[1250978]=true,	[1250889]=true,	[1250989]=true,	
+	[1250984]=true,	[1250928]=true,	[1250925]=true,
 
 	[28518]=true,	[28540]=true,	[28520]=true,	[28521]=true,	[28519]=true,	[42735]=true,
 	[41609]=true,	[46837]=true,	[41608]=true,	[46839]=true,	[41610]=true,	[41611]=true,
@@ -309,6 +313,8 @@ module.db.tableScrolls = not ExRT.isClassic and {} or {
 	[58451]=true,	[48099]=true,	[43194]=true,	[48103]=true,	[58450]=true,	[58448]=true,	[69377]=true,	[43199]=true,
 	[58449]=true,	[48102]=true,	[43196]=true,	[58453]=true,	[58452]=true,	[69994]=true,	[48100]=true,	[43198]=true,
 	[48104]=true,	[43195]=true,	[48101]=true,	[43197]=true,
+
+	[1302310]=true,	[1302308]=true,	[1302217]=true,	[1302311]=true,	[1302312]=true,	[1295720]=true,	
 }
 module.db.tableFoodIsBest = {}
 
@@ -1807,7 +1813,7 @@ if ExRT.isClassic or ExRT.isFE then
 		RCW_iconsListHeaders[i] = nil
 		RCW_iconsListDebugIcons[i] = nil
 	end
-	if ExRT.isBC and not ExRT.isCata then
+	if (ExRT.isBC and not ExRT.isCata) or ExRT.isFE then
 		RCW_liveToClassicDiff = RCW_liveToClassicDiff + 1
 		RCW_iconsList[#RCW_iconsList+1] = "scrolls"
 		RCW_iconsListHeaders[#RCW_iconsList] = "Scrolls"
@@ -2740,7 +2746,7 @@ function module.frame:UpdateData(onlyLine)
 							frame:Show()
 	
 							buffCount = buffCount + 1
-						elseif module.db.tableScrolls[auraData.spellId] and ExRT.isBC then
+						elseif module.db.tableScrolls[auraData.spellId] and (ExRT.isBC or ExRT.isFE) then
 							local val = module.db.tableScrolls[auraData.spellId]
 	
 							local frame = line["scrolls"..(scrollCount == 1 and "" or tostring(scrollCount))]

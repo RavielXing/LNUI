@@ -77,14 +77,12 @@ marks:Hide()
 
 local markButtons = {}
 for i = 1, 9 do
-
     markButtons[i] = Cell.CreateButton(marks, "", "accent-hover", {20, 20}, false, false, nil, nil, "SecureActionButtonTemplate")
     markButtons[i].texture = markButtons[i]:CreateTexture(nil, "ARTWORK")
     P.Point(markButtons[i].texture, "TOPLEFT", markButtons[i], "TOPLEFT", 2, -2)
     P.Point(markButtons[i].texture, "BOTTOMRIGHT", markButtons[i], "BOTTOMRIGHT", -2, 2)
 
     if i == 9 then
-
         markButtons[i].texture:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
         markButtons[i]:RegisterForClicks("AnyDown", "AnyUp")
         markButtons[i]:SetAttribute("type", "raidtarget")
@@ -115,11 +113,10 @@ local worldMarkIndices = {5, 6, 3, 2, 7, 1, 4, 8}
 local worldMarkButtons = {}
 for i = 1, 9 do
     worldMarkButtons[i] = Cell.CreateButton(worldMarks, "", "accent-hover", {20, 20}, false, false, nil, nil, "SecureActionButtonTemplate")
-    worldMarkButtons[i]:RegisterForClicks("LeftButtonUp", "LeftButtonDown") 
+    worldMarkButtons[i]:RegisterForClicks("LeftButtonUp", "LeftButtonDown")
     worldMarkButtons[i].texture = worldMarkButtons[i]:CreateTexture(nil, "ARTWORK")
 
     if i == 9 then
-
         P.Point(worldMarkButtons[i].texture, "TOPLEFT", worldMarkButtons[i], "TOPLEFT", 2, -2)
         P.Point(worldMarkButtons[i].texture, "BOTTOMRIGHT", worldMarkButtons[i], "BOTTOMRIGHT", -2, 2)
         worldMarkButtons[i].texture:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
@@ -141,7 +138,6 @@ for i = 1, 9 do
         active:SetBackdropBorderColor(markColors[i][1], markColors[i][2], markColors[i][3], 1)
         active:SetAlpha(0)
         worldMarkButtons[i].active = active
-
     end
 
     worldMarkButtons[i].bg:SetColorTexture(0.1, 0.1, 0.1, 0.7)
@@ -323,7 +319,6 @@ end
 Cell.RegisterCallback("UpdateTools", "RaidMarks_UpdateTools", UpdateTools)
 
 local function UpdatePixelPerfect()
-
     P.Repoint(marks)
 
     for i = 1, 9 do

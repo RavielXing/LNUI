@@ -540,7 +540,7 @@ function module.options:Load()
 		module.options.SliderFontSize:SetTo(16)
 		module.options.SliderBoxSize:SetTo(77)
 		module.options.SliderBoxHeight:SetTo(27)
-	end) 
+	end)
 
 	self.chkDPT = ELib:Check(self,L.TimerUseDptInstead,VMRT.Timers.useDPT):Point(15,-370):OnClick(function(self) 
 		if self:GetChecked() then

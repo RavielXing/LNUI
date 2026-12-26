@@ -1,17 +1,17 @@
 local ADDON_NAME, private = ...
+
 local RSRoutines = private.NewLib("RareScannerRoutines")
 local RSLogger = private.ImportLib("RareScannerLogger")
+
 local MAX_FRAME_TIME_MS = 2.0
 
 local function getBudgetMS()
 	local fps = GetFramerate()
-
 	if (fps and fps > 0) then
 		local frameDuration = 1000 / fps
-
 		return math.min(MAX_FRAME_TIME_MS, frameDuration * 0.15)
 	end
-
+	
 	return MAX_FRAME_TIME_MS
 end
 
@@ -34,16 +34,16 @@ function LoopIndexRoutine:Init(getterItems, processChunk, onfinishCallback, ...)
 end
 
 function LoopIndexRoutine:Run(processChunk, onfinishCallback)
-
 	if (self.context.finished or self.isRunning) then
 		return true
 	end
-
+	
 	self.isRunning = true
+
 	local callback = processChunk or self.context.processChunk
 	local finishCallback = onfinishCallback or self.context.onfinishCallback
-	local getterData
 
+	local getterData
 	if (type(self.context.getterItems) == "function") then
 		if (self.context.arguments and #self.context.arguments > 0) then
 			getterData = self.context.getterItems(unpack(self.context.arguments))
@@ -55,7 +55,6 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 	end
 
 	local totalCount = 0
-
 	if (tonumber(getterData)) then
 		totalCount = tonumber(getterData)
 	elseif (type(getterData) == "table") then
@@ -63,7 +62,6 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 	end
 
 	local function processBatch()
-
 		if (totalCount == 0 or self.context.currentIndex > totalCount) then
 			self.context.finished = true
 			self.isRunning = false
@@ -71,7 +69,7 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 			if (finishCallback) then
 				finishCallback(self.context)
 			end
-
+			
 			return true
 		end
 
@@ -87,7 +85,6 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 
 			if (debugprofilestop() >= deadline) then
 				C_Timer.After(0, processBatch)
-
 				return false
 			end
 		end
@@ -106,11 +103,10 @@ function LoopIndexRoutine:Run(processChunk, onfinishCallback)
 end
 
 function LoopIndexRoutine:Restart(callback)
-
 	if (callback) then
 		callback(self.context)
 	end
-
+	
 	return true
 end
 
@@ -119,12 +115,11 @@ function LoopIndexRoutine:IsRunning()
 end
 
 function LoopIndexRoutine:Reset()
-
 	if (self.context) then
 		self.context.currentIndex = 1
 		self.context.finished = false
 	end
-
+	
 	self.isRunning = false
 end
 
@@ -147,18 +142,17 @@ function InvertedLoopIndexRoutine:Init(getterItems, processChunk, onfinishCallba
 end
 
 function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
-
 	if (self.context.finished or self.isRunning) then
 		return true
 	end
-
+	
 	self.isRunning = true
+
 	local callback = processChunk or self.context.processChunk
 	local finishCallback = onfinishCallback or self.context.onfinishCallback
 
 	if (not self.totalCount) then
 		local getterData
-
 		if (type(self.context.getterItems) == "function") then
 			if (self.context.arguments and #self.context.arguments > 0) then
 				getterData = self.context.getterItems(unpack(self.context.arguments))
@@ -181,7 +175,6 @@ function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
 	end
 
 	local function processBatch()
-
 		if (self.totalCount == 0 or self.context.currentIndex < 1) then
 			self.context.finished = true
 			self.isRunning = false
@@ -189,7 +182,7 @@ function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
 			if (finishCallback) then
 				finishCallback(self.context)
 			end
-
+			
 			return true
 		end
 
@@ -205,7 +198,6 @@ function InvertedLoopIndexRoutine:Run(processChunk, onfinishCallback)
 
 			if (debugprofilestop() >= deadline) then
 				C_Timer.After(0, processBatch)
-
 				return false
 			end
 		end
@@ -228,12 +220,11 @@ function InvertedLoopIndexRoutine:IsRunning()
 end
 
 function InvertedLoopIndexRoutine:Reset()
-
 	if (self.context) then
 		self.context.currentIndex = nil
 		self.context.finished = false
 	end
-
+	
 	self.totalCount = nil
 	self.isRunning = false
 end
@@ -259,12 +250,12 @@ function LoopRoutine:Init(getterItems, processChunk, onfinishCallback, ...)
 end
 
 function LoopRoutine:Run(processChunk, onfinishCallback)
-
 	if (self.context.finished or self.isRunning) then
 		return true
 	end
-
+	
 	self.isRunning = true
+
 	local callback = processChunk or self.context.processChunk
 	local finishCallback = onfinishCallback or self.context.onfinishCallback
 
@@ -281,15 +272,13 @@ function LoopRoutine:Run(processChunk, onfinishCallback)
 	end
 
 	local function processBatch()
-
 		if (not self.currentTable) then
 			self.context.finished = true
 			self.isRunning = false
-
 			if (finishCallback) then
 				finishCallback(self.context)
 			end
-
+			
 			return true
 		end
 
@@ -306,7 +295,6 @@ function LoopRoutine:Run(processChunk, onfinishCallback)
 
 			if (debugprofilestop() >= deadline) then
 				C_Timer.After(0, processBatch)
-
 				return false
 			end
 
@@ -329,11 +317,10 @@ function LoopRoutine:Run(processChunk, onfinishCallback)
 end
 
 function LoopRoutine:Restart(callback)
-
 	if (callback) then
 		callback(self.context)
 	end
-
+	
 	return true
 end
 
@@ -342,12 +329,11 @@ function LoopRoutine:IsRunning()
 end
 
 function LoopRoutine:Reset()
-
 	if (self.context) then
 		self.context.currentIndex = 1
 		self.context.finished = false
 	end
-
+	
 	self.nextKey = nil
 	self.currentTable = nil
 	self.isRunning = false
@@ -368,7 +354,6 @@ function ChainLoopRoutine:Init(chainLoopRoutines)
 end
 
 function ChainLoopRoutine:Run(onfinishCallback)
-
 	if (self.context.finished or self.isRunning) then
 		return
 	end
@@ -377,12 +362,12 @@ function ChainLoopRoutine:Run(onfinishCallback)
 
 	if (totalRoutines == 0) then
 		RSLogger:PrintDebugMessage("ChainLoopRoutine: No hay rutinas en la cadena para ejecutar.")
+		
 		self.context.finished = true
-
 		if (onfinishCallback) then
 			onfinishCallback(self.context)
 		end
-
+		
 		return
 	end
 
@@ -392,20 +377,21 @@ function ChainLoopRoutine:Run(onfinishCallback)
 		local currentRoutine = self.context.chainLoopRoutines[currentIndex]
 
 		if (currentRoutine) then
+
 			if (currentRoutine.Reset) then
 				currentRoutine:Reset()
 			end
 
 			local originalCallback = currentRoutine.context and currentRoutine.context.onfinishCallback
-			currentRoutine:Run(nil, function(ctx)
 
+			currentRoutine:Run(nil, function(ctx)
 				if (originalCallback) then
 					originalCallback(ctx)
 				end
-
 				step(currentIndex + 1)
 			end)
 		else
+
 			self.context.finished = true
 			self.isRunning = false
 
@@ -423,10 +409,8 @@ function ChainLoopRoutine:IsRunning()
 end
 
 function ChainLoopRoutine:Reset()
-
 	if (self.context) then
 		self.context.finished = false
-
 		if (self.context.chainLoopRoutines) then
 			for _, routine in ipairs(self.context.chainLoopRoutines) do
 				if routine.Reset then
@@ -435,7 +419,7 @@ function ChainLoopRoutine:Reset()
 			end
 		end
 	end
-
+	
 	self.isRunning = false
 end
 

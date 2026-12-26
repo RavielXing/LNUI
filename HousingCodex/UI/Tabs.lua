@@ -93,7 +93,6 @@ local function SlideBarTo(btn)
     local spanX = math.min(startX, targetX)
     local spanW = math.max(startX + startW, targetX + targetW) - spanX
     local stretchW = math.min(spanW, (startW + targetW) * TAB_MAX_STRETCH_FACTOR)
-
     local stretchX = movingRight and startX or (startX + startW - stretchW)
 
     local trailLen = math.abs(targetX - startX) * TAB_TRAIL_LENGTH_FRAC
@@ -212,7 +211,6 @@ local function CreateTabButton(parent, tabConfig)
         local truncText = TruncateText(fullText, charLimit)
         btn.truncTexts[i] = truncText
         if truncText == fullText then
-
             btn.truncWidths[i] = totalWidth
         else
             label:SetText(truncText)
@@ -226,20 +224,16 @@ local function CreateTabButton(parent, tabConfig)
     btn.enabled = tabConfig.enabled
 
     if not tabConfig.enabled then
-
         icon:SetDesaturated(true)
         icon:SetAlpha(0.5)
         label:SetTextColor(0.35, 0.35, 0.35, 1)
     else
-
         label:SetTextColor(unpack(COLORS.TAB_TEXT_INACTIVE))
         icon:SetAlpha(COLORS.TAB_ICON_ALPHA_INACTIVE)
-
         btn:SetScript("OnEnter", function(self)
             if not Tabs:IsSelected(tabConfig.key) then
                 bg:SetColorTexture(unpack(COLORS.TAB_HOVER))
             end
-
             if Tabs.currentTruncLevel > 0 then
                 GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
                 GameTooltip:SetText(addon.L[tabConfig.labelKey])
@@ -285,11 +279,9 @@ function Tabs:Create(titleBar, anchorAfter)
         self.buttons[config.key] = btn
 
         levelSums[0] = (levelSums[0] or 0) + btn.fullWidth
-
         for lvl = 1, #TRUNCATE_CHAR_LIMITS do
             levelSums[lvl] = (levelSums[lvl] or 0) + btn.truncWidths[lvl]
         end
-
         levelSums[ICON_ONLY_LEVEL] = (levelSums[ICON_ONLY_LEVEL] or 0) + btn.iconOnlyWidth
 
         xOffset = xOffset + btn:GetWidth() + HTAB_GAP
@@ -420,7 +412,6 @@ function Tabs:IsSelected(tabKey)
 end
 
 function Tabs:RestoreSavedTab()
-
     if self.tabRestored then return false end
 
     local savedTab = addon.db and addon.db.browser and addon.db.browser.lastTab
@@ -435,4 +426,4 @@ function Tabs:RestoreSavedTab()
 
     self:SelectTab(savedTab, false, true)
     return true
-end
+end

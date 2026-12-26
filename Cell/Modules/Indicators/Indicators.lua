@@ -1,12 +1,8 @@
 local _, Cell = ...
 local L = Cell.L
-
 local F = Cell.funcs
-
 local B = Cell.bFuncs
-
 local I = Cell.iFuncs
-
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 
@@ -26,7 +22,6 @@ local previewButton, previewButtonBG, previewAlphaSlider, previewScaleSlider, pr
 local function CreatePreviewButton()
     previewButton = CreateFrame("Button", "CellIndicatorsPreviewButton", indicatorsTab, "CellPreviewButtonTemplate")
     B.UpdateBackdrop(previewButton)
-
     previewButton:UnregisterAllEvents()
     previewButton:SetScript("OnEnter", nil)
     previewButton:SetScript("OnLeave", nil)
@@ -73,7 +68,6 @@ local function CreatePreviewButton()
 
     previewShowAllCB = Cell.CreateCheckButton(previewButtonBG, L["Show All"], function(checked)
         CellDB["indicatorPreview"]["showAll"] = checked
-
         ListHighlightFn(selected)
     end)
     previewShowAllCB:SetPoint("TOPLEFT", previewScaleSlider, "TOPRIGHT", 7, 2)
@@ -89,9 +83,9 @@ local function UpdatePreviewButton()
     previewButtonBG:UpdateSize()
 
     previewButton.widgets.healthBar:SetStatusBarTexture(Cell.vars.texture)
-    previewButton.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
+    previewButton.widgets.healthBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
     previewButton.widgets.powerBar:SetStatusBarTexture(Cell.vars.texture)
-    previewButton.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7) 
+    previewButton.widgets.powerBar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -7)
 
     local r, g, b, lossR, lossG, lossB = F.GetHealthBarColor(1, false, F.GetClassColor(Cell.vars.playerClass))
     previewButton.widgets.healthBar:SetStatusBarColor(r, g, b, CellDB["appearance"]["barAlpha"])
@@ -109,22 +103,18 @@ local BUFF_RING_COLOR = {0, 0.55, 0.15}
 
 local function SetOnUpdate(indicator, debuffType, icon, stack, extra, ringColor)
     indicator.preview = indicator.preview or CreateFrame("Frame", nil, indicator)
-
     indicator._isPreview = true
     local function doPreview()
         local tex = type(icon) == "function" and icon() or icon
         indicator:SetCooldown(GetTime(), 13, debuffType, tex, stack or 0, false, extra)
 
         --! A fixed ring (the 邊框顏色 option) was already painted by SetCooldown, for every
-
         if not debuffType and not indicator.fixedBorderColor then
             local c = ringColor or BUFF_RING_COLOR
             if indicator.border then
-
                 indicator.border:SetColorTexture(c[1], c[2], c[3])
                 indicator.border:Show()
             elseif ringColor and indicator.SetBackdropColor then
-
                 indicator:SetBackdropColor(c[1], c[2], c[3], 1)
             end
         end
@@ -159,7 +149,9 @@ local function PreviewIconSampler(cfgs, count)
         local auras = cfgs and cfgs["auras"]
         if type(auras) ~= "table" or #auras == 0 then return 134400 end
 
+        local listOrder = cfgs["type"] == "icons" and cfgs["auraType"] == "buff" and cfgs["listOrder"]
         local sig = #auras .. ":" .. tostring(auras[1]) .. ":" .. tostring(auras[#auras])
+        if listOrder then sig = "order:" .. table.concat(auras, ",") end
         if state.sig ~= sig then
             state.sig = sig
             state.icons = {}
@@ -171,7 +163,7 @@ local function PreviewIconSampler(cfgs, count)
             end
             if #pool == 0 then return 134400 end
 
-            for i = #pool, 2, -1 do
+            for i = listOrder and 1 or #pool, 2, -1 do
                 local j = math.random(i)
                 pool[i], pool[j] = pool[j], pool[i]
             end
@@ -194,7 +186,6 @@ local function InitIndicator(indicatorName)
         indicator.isPreview = true
         indicator:UpdateName()
         indicator:UpdateVehicleName()
-
         indicator.preview = indicator.preview or CreateFrame("Frame", nil, previewButton)
         indicator.preview:SetAllPoints(indicator)
 
@@ -262,7 +253,6 @@ local function InitIndicator(indicatorName)
         indicator:SetTexture("Interface\\RaidFrame\\Raid-Icon-Rez")
 
     elseif indicatorName == "roleIcon" then
-
         indicator.preview = indicator.preview or CreateFrame("Frame", nil, previewButton)
         indicator.preview:SetAllPoints(indicator)
         indicator.roles = {"TANK", "HEALER", "DAMAGER"}
@@ -278,7 +268,6 @@ local function InitIndicator(indicatorName)
         end)
 
     elseif indicatorName == "partyAssignmentIcon" then
-
         indicator.preview = indicator.preview or CreateFrame("Frame", nil, previewButton)
         indicator.preview:SetAllPoints(indicator)
         indicator.roles = {"Interface\\GroupFrame\\UI-Group-MainTankIcon", "Interface\\GroupFrame\\UI-Group-MainAssistIcon"}
@@ -295,7 +284,6 @@ local function InitIndicator(indicatorName)
 
     elseif indicatorName == "leaderIcon" then
         indicator:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
-
         indicator.preview = indicator.preview or CreateFrame("Frame", nil, previewButton)
         indicator.preview:SetAllPoints(indicator)
 
@@ -385,7 +373,6 @@ local function InitIndicator(indicatorName)
         end
 
     elseif indicatorName == "debuffs" then
-
         local types = {"none", "Curse", "Disease", "Magic", "Poison", "none", "Curse", "Disease", "Magic", "Poison"}
         local icons = {132155, 136139, 136128, 240443, 136182, 132155, 136139, 136128, 240443, 136182}
         for i = 1, #indicator do
@@ -410,7 +397,6 @@ local function InitIndicator(indicatorName)
             self.highlight:Hide()
 
             for dispelType, showHighlight in pairs(dispelTypes) do
-
                 if not found and self.highlightType ~= "none" and dispelType and showHighlight then
                     found = true
                     local r, g, b = I.GetDebuffTypeColor(dispelType)
@@ -423,7 +409,6 @@ local function InitIndicator(indicatorName)
                     end
                     if indicator.isVisible then self.highlight:Show() end
                 end
-
                 if self.showIcons and self[1] then
                     self[1]:SetDispel(dispelType)
                 end
@@ -458,7 +443,6 @@ local function InitIndicator(indicatorName)
 
     elseif indicatorName == "raidDebuffs" then
         indicator.isRaidDebuffs = true
-
         local types = {"none", "Curse", "Magic"}
         local isMidnightBorderIcon = Cell.isMidnight and indicator[1] and indicator[1].cooldown
             and indicator[1].cooldown._SetCooldown and not indicator[1].cooldown.SetMinMaxValues
@@ -488,9 +472,7 @@ local function InitIndicator(indicatorName)
         end
 
         --   首領技能驚嘆號 "!": in game it rides on the boss/role group's icons; the preview has
-
         --   可驅散加號 "+": in game it is decided per aura -- a school THIS spec can dispel -- so
-
         function indicator:UpdateBadgePreview()
             local ACC = Cell.AuraContainerCore
             if not (ACC and ACC.StyleBossBadge and ACC.StyleDispelBadge) then return end
@@ -602,7 +584,6 @@ local function InitIndicator(indicatorName)
             SetOnUpdate(indicator[i], nil, icons[i], 0)
         end
     elseif indicatorName == "offensiveCooldowns" then
-
         local previewSpells = {1719, 190319, 107574, 375087, 288613}
         for i = 1, #indicator do
             local _, icon = F.GetSpellInfo(previewSpells[i])
@@ -619,7 +600,6 @@ local function InitIndicator(indicatorName)
             indicator[i]:SetCooldown(0, 0, nil, buffs[i], 0)
         end
     elseif string.find(indicatorName, "indicator") then
-
         local cfgs = indicator.configs
         local ringColor
         if cfgs and (cfgs["type"] == "icon" or cfgs["type"] == "icons") then
@@ -628,7 +608,6 @@ local function InitIndicator(indicatorName)
         end
 
         if indicator.indicatorType == "icons" then
-
             local sample = PreviewIconSampler(cfgs, #indicator)
             for i = 1, #indicator do
                 SetOnUpdate(indicator[i], nil, function() return sample(i) end, i, nil, ringColor)
@@ -641,7 +620,6 @@ local function InitIndicator(indicatorName)
         elseif indicator.indicatorType == "text" then
             indicator.isCustomText = true
             SetOnUpdate(indicator, nil, 134400, 5)
-
             indicator:SetScript("OnShow", function()
                 indicator:SetCooldown(GetTime(), 13, nil, 134400, 5)
                 indicator.preview.elapsedTime = 0
@@ -650,7 +628,6 @@ local function InitIndicator(indicatorName)
                 end)
             end)
         elseif indicator.indicatorType == "color" then
-
             indicator.preview = indicator.preview or CreateFrame("Frame", nil, previewButton)
             indicator.preview:SetAllPoints(indicator)
             SetOnUpdate(indicator)
@@ -707,7 +684,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 indicator.configs = t
 
                 InitIndicator(t["indicatorName"])
-
                 if t["position"] then
                     if t["indicatorName"] == "statusText" then
                         indicator:SetPosition(t["position"][1], t["position"][2], t["position"][3])
@@ -717,48 +693,37 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                         P.Point(indicator, t["position"][1], relativeTo, t["position"][3], t["position"][4], t["position"][5])
                     end
                 end
-
                 if t["anchor"] then
                     indicator:SetAnchor(t["anchor"])
                 end
-
                 if t["frameLevel"] then
                     indicator:SetFrameLevel(indicator:GetParent():GetFrameLevel()+t["frameLevel"])
                 end
-
                 if t["size"] then
-
                     if t["indicatorName"] == "debuffs" then
                         indicator:SetSize(t["size"][1], t["size"][2])
                     else
                         P.Size(indicator, t["size"][1], t["size"][2])
                     end
                 end
-
                 if t["thickness"] then
                     indicator:SetThickness(t["thickness"])
                     if t["indicatorName"] == "healthThresholds" then
                         indicator:UpdateThresholdsPreview()
                     end
                 end
-
                 if t["textWidth"] then
                     indicator:UpdateTextWidth(t["textWidth"])
                 end
-
                 if t["border"] then
                     indicator:SetBorder(t["border"])
                 end
-
                 if t["height"] then
                     P.Height(indicator, t["height"])
                 end
-
                 if t["alpha"] then
                     indicator:SetAlpha(t["alpha"])
-
                 end
-
                 if t["num"] then
                     for i, frame in ipairs(indicator) do
                         if i <= t["num"] then
@@ -769,7 +734,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                     end
                     if indicator.UpdateSize then indicator:UpdateSize(t["num"]) end
                 end
-
                 if t["format"] then
                     indicator:SetFormat(t["format"])
                     if t["indicatorName"] == "healthText" then
@@ -778,23 +742,18 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                         indicator:SetValue(250000, 500000)
                     end
                 end
-
                 if t["numPerLine"] then
                     indicator:SetNumPerLine(t["numPerLine"])
                 end
-
                 if t["spacing"] then
                     indicator:SetSpacing(t["spacing"])
                 end
-
                 if t["orientation"] then
                     indicator:SetOrientation(t["orientation"])
                 end
-
                 if t["font"] then
                     indicator:SetFont(unpack(t["font"]))
                 end
-
                 if t["color"] then
                     if t["indicatorName"] == "nameText" or t["indicatorName"] == "healthText" or t["indicatorName"] == "powerText" then
                         indicator:UpdatePreviewColor(t["color"])
@@ -802,44 +761,34 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                         indicator:SetColor(unpack(t["color"]))
                     end
                 end
-
                 if t["colors"] then
                     indicator:SetColors(t["colors"])
                 end
-
                 if indicator.SetPandemicColor then
                     indicator:SetPandemicColor(t["pandemicColor"])
                 end
-
                 if indicator.SetDurationColors then
                     indicator:SetDurationColors(t["durationColor"])
                 end
-
                 if type(t["showGroupNumber"]) == "boolean" then
                     indicator:ShowGroupNumber(t["showGroupNumber"])
                 end
-
                 if t["vehicleNamePosition"] then
                     indicator:UpdateVehicleNamePosition(t["vehicleNamePosition"])
                 end
-
                 if type(t["showTimer"]) == "boolean" then
                     indicator:SetShowTimer(t["showTimer"])
                 end
-
                 if type(t["showBackground"]) == "boolean" then
                     indicator:ShowBackground(t["showBackground"])
                 end
-
                 if t["roleTexture"] then
                     indicator:SetRoleTexture(t["roleTexture"])
                     indicator:SetRole(indicator.roles[indicator.role])
                 end
-
                 if t["texture"] then
                     indicator:SetTexture(t["texture"])
                 end
-
                 if indicator.ShowAnimation then
                     if type(t["animationStyle"]) == "string" then
                         indicator:ShowAnimation(t["animationStyle"])
@@ -847,83 +796,64 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                         indicator:ShowAnimation(t["showAnimation"])
                     end
                 end
-
                 if indicator.SetBorderColor then
                     indicator:SetBorderColor(t["borderColor"])
                 end
-
                 if type(t["showDuration"]) == "boolean" or type(t["showDuration"]) == "number" then
                     indicator:ShowDuration(t["showDuration"])
                 end
-
                 if type(t["showStack"]) == "boolean" then
                     indicator:ShowStack(t["showStack"])
                 end
-
                 if t["duration"] then
                     indicator:SetDuration(t["duration"])
                 end
-
                 if t["stack"] then
                     indicator:SetStack(t["stack"])
                 end
-
                 if t["speed"] then
                     indicator:SetSpeed(t["speed"])
                 end
-
                 if t["highlightType"] then
                     indicator:UpdateHighlight(t["highlightType"])
                 end
-
                 if t["iconStyle"] then
                     indicator:SetIconStyle(t["iconStyle"])
                     indicator.init = false
                     InitIndicator(t["indicatorName"])
                 end
-
                 if t["privateAuraOptions"] then
                     indicator.cooldown:SetDrawSwipe(t["privateAuraOptions"][1])
                     indicator.cooldown:SetHideCountdownNumbers(not (t["privateAuraOptions"][1] and t["privateAuraOptions"][2]))
                 end
-
                 if t["glowOptions"] then
                     indicator:SetupGlow(t["glowOptions"])
                 end
                 -- glow timing (every indicator with a 發光 section; the preview approximates
-
                 if indicator.SetGlowTiming then
                     indicator:SetGlowTiming(t["glowTiming"])
                 end
-
                 if type(t["fadeOut"]) == "boolean" then
                     indicator:SetFadeOut(t["fadeOut"])
                 end
-
                 if t["shape"] then
                     indicator:SetShape(t["shape"])
                 end
-
                 if type(t["smooth"]) == "boolean" then
                     indicator:EnableSmooth(t["smooth"])
                 end
-
                 if indicator.UpdateBadgePreview then
                     indicator:UpdateBadgePreview()
                 end
 
                 indicator.enabled = t["enabled"]
-
             end
-
             B.UpdatePixelPerfect(previewButton, true)
         end
     else
         local indicator = previewButton.indicators[indicatorName]
-
         if setting == "enabled" then
             indicator.enabled = value
-
         elseif setting == "position" then
             if indicatorName == "statusText" then
                 indicator:SetPosition(value[1], value[2], value[3])
@@ -932,7 +862,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 local relativeTo = value[2] == "healthBar" and previewButton.widgets.healthBar or previewButton
                 P.Point(indicator, value[1], relativeTo, value[3], value[4], value[5])
             end
-
             if indicator.indicatorType == "icons" then
                 indicator:SetOrientation(indicator.orientation)
             end
@@ -948,7 +877,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             indicator:SetBorder(value[3])
             if indicator.UpdateBadgePreview then indicator:UpdateBadgePreview() end
         elseif setting == "raidDebuffFilters" then
-
             if indicator.UpdateBadgePreview then indicator:UpdateBadgePreview() end
         elseif setting == "thickness" then
             indicator:SetThickness(value)
@@ -961,7 +889,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             indicator:UpdateTextWidth(value)
         elseif setting == "alpha" then
             indicator:SetAlpha(value)
-
         elseif setting == "num" then
             for i, frame in ipairs(indicator) do
                 if i <= value then
@@ -1021,7 +948,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
         elseif setting == "texture" then
             indicator:SetTexture(value)
         elseif setting == "duration" then
-
             if indicator.enabled then
                 indicator:Hide()
                 indicator:Show()
@@ -1041,7 +967,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
         elseif setting == "showDuration" then
             indicator:ShowDuration(value)
             if indicator.enabled then
-
                 indicator:Hide()
                 indicator:Show()
             end
@@ -1049,7 +974,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             if indicator.ShowAnimation then
                 indicator:ShowAnimation(value)
                 if indicator.enabled then
-
                     indicator:Hide()
                     indicator:Show()
                 end
@@ -1058,7 +982,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             if indicator.SetBorderColor then
                 indicator:SetBorderColor(value)
                 if indicator.enabled then
-
                     indicator:Hide()
                     indicator:Show()
                 end
@@ -1075,7 +998,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             if indicator.SetCooldown then
                 indicator:SetCooldown(GetTime(), 13)
             else
-
                 RestartPreview(indicator)
             end
         elseif setting == "iconStyle" then
@@ -1094,7 +1016,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
             elseif value == "showAnimation" then
                 indicator:ShowAnimation(value2)
                 if indicator.enabled then
-
                     indicator:Hide()
                     indicator:Show()
                 end
@@ -1102,7 +1023,6 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 indicator:ShowStack(value2)
             elseif value == "fadeOut" then
                 indicator:SetFadeOut(value2)
-
             elseif value == "smooth" then
                 indicator:EnableSmooth(value2)
             elseif value == "bossBadge" or value == "dispelBadge" then
@@ -1117,23 +1037,18 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 local relativeTo = value["position"][2] == "healthBar" and previewButton.widgets.healthBar or previewButton
                 P.Point(indicator, value["position"][1], relativeTo, value["position"][3], value["position"][4], value["position"][5])
             end
-
             if value["anchor"] then
                 indicator:SetAnchor(value["anchor"])
             end
-
             if value["size"] then
                 P.Size(indicator, value["size"][1], value["size"][2])
             end
-
             if value["thickness"] then
                 indicator:SetThickness(value["thickness"])
             end
-
             if value["frameLevel"] then
                 indicator:SetFrameLevel(indicator:GetParent():GetFrameLevel()+value["frameLevel"])
             end
-
             if value["num"] then
                 for i, frame in ipairs(indicator) do
                     if i <= value["num"] then
@@ -1144,42 +1059,33 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                 end
                 if indicator.UpdateSize then indicator:UpdateSize(value["num"]) end
             end
-
             if value["numPerLine"] then
                 indicator:SetNumPerLine(value["numPerLine"])
             end
-
             if value["spacing"] then
                 indicator:SetSpacing(value["spacing"])
             end
-
             if value["orientation"] then
                 indicator:SetOrientation(value["orientation"])
             end
-
             if value["font"] then
                 indicator:SetFont(unpack(value["font"]))
             end
-
             if value["color"] then
                 indicator:SetColor(unpack(value["color"]))
             end
-
             if value["colors"] then
                 indicator:SetColors(value["colors"])
             end
             if indicator.SetPandemicColor then
                 indicator:SetPandemicColor(value["pandemicColor"])
             end
-
             if value["texture"] then
                 indicator:SetTexture(value["texture"])
             end
-
             if type(value["showDuration"]) ~= "nil" then
                 indicator:ShowDuration(value["showDuration"])
             end
-
             if indicator.SetBorderColor then
                 indicator:SetBorderColor(value["borderColor"])
             end
@@ -1190,23 +1096,18 @@ local function UpdateIndicators(layout, indicatorName, setting, value, value2)
                     indicator:ShowAnimation(value["showAnimation"])
                 end
             end
-
             if type(value["showStack"]) ~= "nil" then
                 indicator:ShowStack(value["showStack"])
             end
-
             if value["duration"] then
                 indicator:SetDuration(value["duration"])
             end
-
             if value["stack"] then
                 indicator:SetStack(value["stack"])
             end
-
             if type(value["fadeOut"]) == "boolean" then
                 indicator:SetFadeOut(value["fadeOut"])
             end
-
             if value["glowOptions"] then
                 indicator:SetupGlow(value["glowOptions"])
             end
@@ -1251,7 +1152,7 @@ LoadLayoutDropdown = function()
         end
     end
     table.sort(indices)
-    tinsert(indices, 1, "default") 
+    tinsert(indices, 1, "default")
 
     local items = {}
     for _, value in pairs(indices) do
@@ -1292,9 +1193,8 @@ local function ColorName(layout)
 end
 
 local function UpdateSyncedLayouts()
-
     for slave, master in pairs(slaves) do
-        if CellDB["layouts"][slave] then 
+        if CellDB["layouts"][slave] then
             CellDB["layouts"][slave]["indicators"] = F.Copy(CellDB["layouts"][slave]["indicators"])
         end
     end
@@ -1305,7 +1205,7 @@ local function UpdateSyncedLayouts()
     for layout, t in pairs(CellDB["layouts"]) do
         local master = t["syncWith"]
         if master then
-            if CellDB["layouts"][master] then 
+            if CellDB["layouts"][master] then
                 if not masters[master] then masters[master] = {} end
                 masters[master][layout] = true
                 slaves[layout] = master
@@ -1323,14 +1223,12 @@ local function UpdateSyncedLayouts()
         syncStatus:Hide()
     else
         local text = ""
-
         for master, t in pairs(masters) do
             text = text..ColorName(master).."\n"
             for slave in pairs(t) do
                 text = text.."  - "..ColorName(slave).."\n"
             end
         end
-
         for layout in pairs(CellDB["layouts"]) do
             if not masters[layout] and not slaves[layout] then
                 text = text..ColorName(layout).."\n"
@@ -1343,10 +1241,8 @@ local function UpdateSyncedLayouts()
 end
 
 function F.GetNotifiedLayoutName(layout)
-
     local masterOfCurrentlyEnabled = slaves[Cell.vars.currentLayout]
     if masterOfCurrentlyEnabled then
-
         if layout == masterOfCurrentlyEnabled or slaves[layout] == masterOfCurrentlyEnabled then
             return Cell.vars.currentLayout
         end
@@ -1354,7 +1250,6 @@ function F.GetNotifiedLayoutName(layout)
 
     local slaves = masters[Cell.vars.currentLayout]
     if slaves then
-
         if slaves[layout] then
             return Cell.vars.currentLayout
         end
@@ -1367,7 +1262,6 @@ LoadSyncDropdown = function()
     UpdateSyncedLayouts()
 
     if masters[currentLayout] then
-
         syncDropdown:SetItems({
             {
                 ["text"] = L["None"],
@@ -1377,10 +1271,8 @@ LoadSyncDropdown = function()
         syncDropdown:SetSelectedValue("none")
         syncDropdown:SetEnabled(false)
     else
-
         local indices = {}
         for layout, _ in pairs(CellDB["layouts"]) do
-
             if layout ~= currentLayout and layout ~= "default" and not slaves[layout] then
                 tinsert(indices, layout)
             end
@@ -1399,11 +1291,8 @@ LoadSyncDropdown = function()
                 ["onClick"] = function()
                     local popup = Cell.CreateConfirmPopup(indicatorsTab, 200, L["All indicators of %s will be replaced with those in %s"]:format("|cffff0066"..(currentLayout == "default" and _G.DEFAULT or currentLayout).."|r", "|cffff0066"..(layout == "default" and _G.DEFAULT or layout).."|r"), function(self)
                         currentLayoutTable["syncWith"] = layout
-
                         UpdateSyncedLayouts()
-
                         Cell.Fire("UpdateIndicators", currentLayout)
-
                         UpdateIndicators(true)
                         LoadIndicatorList()
                         listButtons[1]:Click()
@@ -1420,11 +1309,8 @@ LoadSyncDropdown = function()
             ["value"] = "none",
             ["onClick"] = function()
                 currentLayoutTable["syncWith"] = nil
-
                 UpdateSyncedLayouts()
-
                 Cell.Fire("UpdateIndicators", currentLayout)
-
                 UpdateIndicators(true)
                 LoadIndicatorList()
                 listButtons[1]:Click()
@@ -1585,7 +1471,6 @@ local function CreateListPane()
         popup:SetPoint("TOPLEFT", 117, -187)
         popup.dropdown1:SetItems(typeItems)
         popup.dropdown1:SetSelectedItem(1)
-
         popup.dropdown2:SetItems(auraTypeItems)
         popup.dropdown2:SetSelectedItem(1)
     end)
@@ -1601,7 +1486,6 @@ local function CreateListPane()
         local popup = Cell.CreateConfirmPopup(indicatorsTab, 200, L["Rename indicator"].."\n"..name, function(self)
             local newName = strtrim(self.editBox:GetText())
             currentLayoutTable["indicators"][selected]["name"] = newName
-
             currentLayoutTable["indicators"][selected]["nameKey"] = nil
             listButtons[selected]:SetText(newName)
         end, nil, true, true)
@@ -1671,9 +1555,7 @@ end
 local indicatorSettings
 local DEBUFFS_TOOLTIP1 = L["This will make these icons not click-through-able"].."|"..L["Tooltips need to be enabled in General tab"]
 local DEBUFFS_TOOLTIP2 = L["This will make these icons not click-through-able"]
-
 local midnightDurationFont = Cell.isMidnight and "font-noOffset:durationFont" or "font2:durationFont"
-
 if Cell.isRetail or Cell.isMists then
     indicatorSettings = {
         ["nameText"] = {"enabled", "color-class", "textWidth", "checkbutton:showGroupNumber", "vehicleNamePosition", "position", "frameLevel", "font-noOffset"},
@@ -1681,7 +1563,6 @@ if Cell.isRetail or Cell.isMists then
         ["healthText"] = {"|cffff7727"..L["MODERATE CPU USAGE"], "enabled", "healthFormat", "position", "frameLevel", "font-noOffset"},
         ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "position", "frameLevel", "font-noOffset"},
         ["statusIcon"] = {
-
             "|TInterface\\LFGFrame\\LFG-Eye:18:18:0:0:512:256:72:120:72:120|t "..
             "|TInterface\\RaidFrame\\Raid-Icon-Rez:18:18|t "..
             "|TInterface\\TargetingFrame\\UI-PhasingIcon:18:18:0:0:31:31:3:28:3:28|t "..
@@ -1707,21 +1588,16 @@ if Cell.isRetail or Cell.isMists then
         ["defensiveCooldowns"] = Cell.isMidnight
             and {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "borderColor", "animationStyle", "glowSection", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "durationText:color", midnightDurationFont}
             or {L["Even if disabled, the settings below affect \"Externals + Defensives\" indicator"], "enabled", "builtInDefensives", "customDefensives", "borderColor", "animationStyle", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "durationText", midnightDurationFont},
-
         ["offensiveCooldowns"] = Cell.isMidnight
             and {"|cffb7b7b7"..L["Show major damage cooldowns, so you can see who is bursting."], "enabled", "builtInOffensives", "customOffensives", "borderColor", "animationStyle", "glowSection", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "durationText:color", midnightDurationFont}
             or {"|cffb7b7b7"..L["Show major damage cooldowns, so you can see who is bursting."], "enabled", "builtInOffensives", "customOffensives", "borderColor", "animationStyle", "glowOptions", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "durationText", midnightDurationFont},
-
         ["allCooldowns"] = {"enabled", "borderColor", "animationStyle", "glowSection", "size", "num:5", "orientation", "position", "frameLevel", "font1:stackFont", "durationText:color", midnightDurationFont},
         ["tankActiveMitigation"] = {"|cffb7b7b7"..I.GetTankActiveMitigationString(), "enabled", "color-class", "size", "position", "frameLevel"},
         ["dispels"] = {"enabled", "dispelFilters", "highlightType", "dispelBlacklist", "iconStyle", "orientation", "size-square", "position", "frameLevel"},
-
         ["debuffs"] = {"enabled", "checkbutton:dispellableByMe", "checkbutton2:excludeImportant", "checkbutton3:showTooltip:"..L["showTooltipTips"], "debuffBlacklist", "borderColor", "animationStyle", "size", "num:10", "orientation", "position", "frameLevel", "font1:stackFont", "durationText", midnightDurationFont},
         ["raidDebuffs"] = {"|cffb7b7b7"..L["You can config debuffs in %s"]:format(Cell.GetAccentColorString()..L["Raid Debuffs"].."|r"), "enabled", "raidDebuffFilters", "checkbutton3:bossBadge:"..L["bossBadgeTips"], "checkbutton4:dispelBadge:"..L["dispelBadgeTips"], "checkbutton:onlyShowTopGlow", "checkbutton2:showTooltip:"..L["showTooltipTips"], "borderColor", "animationStyle", "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "durationText", midnightDurationFont},
         ["privateAuras"] = {"|cffb7b7b7"..L["Due to restrictions of the private aura system, this indicator can only use Blizzard style."], "enabled", "size-square", "position", "frameLevel"},
-        ["targetedSpells"] = Cell.isMidnight
-            and {"enabled", "targetedSpellsDisplayMode", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"}
-            or {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsDisplayMode", "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
+        ["targetedSpells"] = {"enabled", "checkbutton:showAllSpells:"..L["Glow is only available to the spells in the list below"], "targetedSpellsDisplayMode", "targetedSpellsList", "targetedSpellsGlow", "size-border", "num:3", "orientation", "position", "frameLevel", "font"},
         ["targetCounter"] = {"|cffff2727"..L["HIGH CPU USAGE"].."!|r |cffb7b7b7"..L["Check all visible enemy nameplates."], "enabled", "targetCounterFilters", "color", "position", "frameLevel", "font-noOffset"},
         ["crowdControls"] = {"enabled", "builtInCrowdControls", "customCrowdControls", "borderColor", "animationStyle", "size-border", "num:3", "orientation", "position", "frameLevel", "font1:stackFont", "durationText", midnightDurationFont},
         ["actions"] = {"|cffb7b7b7"..L["Play animation when the unit uses a specific spell/item. The list is global shared, not layout-specific."], "enabled", "actionsPreview", "actionsList"},
@@ -1740,7 +1616,6 @@ elseif Cell.isCata or Cell.isWrath then
         ["healthText"] = {"|cffff7727"..L["MODERATE CPU USAGE"], "enabled", "healthFormat", "position", "frameLevel", "font-noOffset"},
         ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "position", "frameLevel", "font-noOffset"},
         ["statusIcon"] = {
-
             "|TInterface\\LFGFrame\\LFG-Eye:18:18:0:0:512:256:72:120:72:120|t "..
             "|TInterface\\RaidFrame\\Raid-Icon-Rez:18:18|t "..
             "|TInterface\\TargetingFrame\\UI-PhasingIcon:18:18:0:0:31:31:3:28:3:28|t "..
@@ -1776,7 +1651,6 @@ elseif Cell.isVanilla or Cell.isTBC then
         ["healthText"] = {"|cffff7727"..L["MODERATE CPU USAGE"], "enabled", "healthFormat", "position", "frameLevel", "font-noOffset"},
         ["powerText"] = {"enabled", "color-power", "powerFormat", "powerTextFilters", "position", "frameLevel", "font-noOffset"},
         ["statusIcon"] = {
-
             "|TInterface\\LFGFrame\\LFG-Eye:18:18:0:0:512:256:72:120:72:120|t "..
             "|TInterface\\RaidFrame\\Raid-Icon-Rez:18:18|t "..
             "|TInterface\\TargetingFrame\\UI-PhasingIcon:18:18:0:0:31:31:3:28:3:28|t "..
@@ -1834,38 +1708,30 @@ local function ShowIndicatorSettings(id)
     local settingsTable
     if indicatorType == "built-in" then
         settingsTable = indicatorSettings[indicatorName]
-
     else
         -- 發光 section: "glowSection" = container path (buff icon / icons / rect / block), all
-
         if indicatorType == "icon" then
             settingsTable = {"enabled", "auras", "borderColor", "animationStyle", indicatorTable["auraType"] == "buff" and "glowSection" or "glowSection:manual", CELL_RECTANGULAR_CUSTOM_INDICATOR_ICONS and "size" or "size-square", "position", "frameLevel", "stackText", "font1:stackFont", "durationText:color", "font2:durationFont"}
         elseif indicatorType == "icons" then
             settingsTable = {"enabled", "auras", "borderColor", "animationStyle", indicatorTable["auraType"] == "buff" and "glowSection" or "glowSection:manual", CELL_RECTANGULAR_CUSTOM_INDICATOR_ICONS and "size" or "size-square", "num:10", "numPerLine:10", "spacing", "orientation", "position", "frameLevel", "stackText", "font1:stackFont", "durationText:color", "font2:durationFont"}
         elseif indicatorType == "text" then
-
             settingsTable = {"enabled", "auras", "position", "frameLevel", "stack", "duration", "font-noOffset"}
         elseif indicatorType == "bar" then
             if indicatorTable["auraType"] == "buff" then
-
                 settingsTable = {"enabled", "auras", "colors", "barOrientation", "glowSection", "size", "position", "frameLevel", "stackText", "font1:stackFont", "durationText", "font2:durationFont"}
             else
-
                 settingsTable = {"enabled", "auras", "maxValue", "colors", "barOrientation", "glowSection:manual", "size", "position", "frameLevel", "stackText", "font1:stackFont", "durationText", "font2:durationFont"}
             end
         elseif indicatorType == "bars" then
             if indicatorTable["auraType"] == "buff" then
-
                 settingsTable = {"enabled", "auras", "glowSection", "size", "num:10", "numPerLine:10", "spacing", "orientation", "position", "frameLevel", "stackText", "font1:stackFont", "durationText", "font2:durationFont"}
             else
                 settingsTable = {"enabled", "auras", "maxValue", "glowSection:manual", "size", "num:10", "numPerLine:10", "spacing", "orientation", "position", "frameLevel", "stackText", "font1:stackFont", "durationText", "font2:durationFont"}
             end
         elseif indicatorType == "rect" then
             if indicatorTable["auraType"] == "buff" then
-
                 settingsTable = {"enabled", "auras", "rectColors", "glowSection", "size", "position", "frameLevel", "stackText", "font1:stackFont", "durationText:color", "font2:durationFont"}
             else
-
                 settingsTable = {"enabled", "auras", "colors", "glowSection:manual", "size", "position", "frameLevel", "stackText", "font1:stackFont", "durationText", "font2:durationFont"}
             end
         elseif indicatorType == "color" then
@@ -1878,10 +1744,8 @@ local function ShowIndicatorSettings(id)
             settingsTable = {"enabled", "auras", "overlayColors", "checkbutton3:smooth", "barOrientation", "frameLevel:50"}
         elseif indicatorType == "block" then
             if indicatorTable["auraType"] == "buff" then
-
                 settingsTable = {"enabled", "auras", "blockColorsTime", "glowSection", "size", "position", "frameLevel", "stackText", "font1:stackFont", "durationText:color", "font2:durationFont"}
             else
-
                 settingsTable = {"enabled", "auras", "blockColors", "glowSection:manual", "size", "position", "frameLevel", "stackText", "font1:stackFont", "durationText:color", "font2:durationFont"}
             end
         elseif indicatorType == "blocks" then
@@ -1894,10 +1758,26 @@ local function ShowIndicatorSettings(id)
 
         if indicatorTable["auraType"] == "buff" then
             tinsert(settingsTable, 3, "checkbutton2:trackByName")
-
         end
 
-        if indicatorType == "glow" then
+        local isEngineBuff = indicatorTable["auraType"] == "buff" and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported()
+            and indicatorType ~= "bars" and indicatorType ~= "blocks" and indicatorType ~= "glow" and indicatorType ~= "overlay"
+        if isEngineBuff and indicatorType == "icons" then
+            for i, s in ipairs(settingsTable) do
+                if s == "auras" then
+                    tinsert(settingsTable, i + 1, "checkbutton4:listOrder:"..L["listOrderTips"])
+                    break
+                end
+            end
+        end
+
+        if isEngineBuff and indicatorType == "icons" then
+            tinsert(settingsTable, 1, "|cffb7b7b7"..L["BUFF_ICONS_ORDER_TIPS"]:format(L["listOrder"]).." "..L["Indicator settings are part of Layout settings which are account-wide."])
+        elseif isEngineBuff and indicatorType ~= "border" then
+            tinsert(settingsTable, 1, "|cffb7b7b7"..L["BUFF_SINGLE_ORDER_TIPS"].." "..L["Indicator settings are part of Layout settings which are account-wide."])
+        elseif isEngineBuff then
+            tinsert(settingsTable, 1, "|cffb7b7b7"..L["Indicator settings are part of Layout settings which are account-wide."])
+        elseif indicatorType == "glow" then
             tinsert(settingsTable, 1, "|cffb7b7b7"..L["The spells list of a icons indicator is unordered (no priority)."].." "..L["Indicator settings are part of Layout settings which are account-wide."])
         else
             tinsert(settingsTable, 1, "|cffb7b7b7"..L["The priority of spells decreases from top to bottom."].." "..L["Indicator settings are part of Layout settings which are account-wide."])
@@ -1930,7 +1810,6 @@ local function ShowIndicatorSettings(id)
             w:SetFunc(function(value)
                 indicatorTable[currentSetting] = value
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting, value)
-
                 if value then
                     listButtons[id]:SetTextColor(1, 1, 1, 1)
                 else
@@ -1946,19 +1825,17 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(setting, indicatorTable[setting], tooltip)
             w:SetFunc(function(value)
                 indicatorTable[setting] = value
-                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "checkbutton", setting, value) 
+                Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "checkbutton", setting, value)
             end)
 
         elseif currentSetting == "font" or currentSetting == "font-noOffset" then
             w:SetDBValue(indicatorTable["font"])
             w:SetFunc(function()
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "font", indicatorTable["font"])
             end)
 
         elseif string.find(currentSetting, "^font%-noOffset:") then
             local _, setting = string.split(":", currentSetting)
-
             local index = setting == "durationFont" and 2 or 1
             w:SetDBValue(indicatorTable["font"][index], setting)
             w:SetFunc(function()
@@ -1970,22 +1847,18 @@ local function ShowIndicatorSettings(id)
             index = tonumber(index)
             w:SetDBValue(indicatorTable["font"][index], setting)
             w:SetFunc(function()
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "font", indicatorTable["font"])
             end)
 
         elseif currentSetting == "auras" then
             w:SetDBValue(L[F.UpperFirst(indicatorTable["auraType"]).." List"], indicatorTable["auras"], indicatorType == "glow", indicatorType == "icons",
                 indicatorType == "bars" or indicatorType == "blocks" or indicatorType == "border",
-
                 indicatorTable["auraType"] == "debuff" and "match" or nil)
             w:SetFunc(function(value)
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "auras", indicatorTable["auraType"], value)
             end)
 
         elseif currentSetting == "debuffBlacklist" then
-
             w:SetDBValue(L["Debuff Filter (blacklist)"], CellDB["debuffBlacklist"], true, nil, nil, "exclude")
             w:SetFunc(function(value)
                 CellDB["debuffBlacklist"] = value
@@ -2113,7 +1986,6 @@ local function ShowIndicatorSettings(id)
             end)
 
         -- glowSection (every indicator with a 發光 section): glowTiming "none" / "aura" /
-
         elseif currentSetting == "glowSection" or currentSetting == "glowSection:manual" then
             local allowPandemic = currentSetting == "glowSection"
             local changed = false
@@ -2141,13 +2013,11 @@ local function ShowIndicatorSettings(id)
                 changed = true
             end
             if changed then
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "glowTiming", timing)
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "glowOptions", g)
             end
             w:SetDBValue(g, timing, allowPandemic)
             w:SetFunc(function(key, value)
-
                 if key == "glowTiming" then
                     indicatorTable["glowTiming"] = value
                 end
@@ -2166,18 +2036,15 @@ local function ShowIndicatorSettings(id)
         elseif currentSetting == "colors" then
             w:SetDBValue(indicatorTable["colors"], indicatorTable["auraType"])
             w:SetFunc(function(value)
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "colors", value)
             end)
 
         elseif currentSetting == "rectColors" then
-
             if type(indicatorTable["pandemicColor"]) ~= "table" then
                 indicatorTable["pandemicColor"] = Cell.defaults.NewPandemicColor()
             end
             w:SetDBValue(indicatorTable["colors"], indicatorTable["pandemicColor"])
             w:SetFunc(function(key, value)
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, key, value)
             end)
 
@@ -2185,7 +2052,6 @@ local function ShowIndicatorSettings(id)
             if type(indicatorTable["pandemicColor"]) ~= "table" then
                 indicatorTable["pandemicColor"] = Cell.defaults.NewPandemicColor()
             end
-
             local colors = indicatorTable["colors"]
             if colors[1] ~= "duration" then
                 colors[1] = "duration"
@@ -2194,12 +2060,10 @@ local function ShowIndicatorSettings(id)
                 colors[4][1] = false
                 colors[3][2] = 0.5
                 colors[4][2] = 3
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "colors", colors)
             end
             w:SetDBValue(colors, indicatorTable["pandemicColor"])
             w:SetFunc(function(key, value)
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, key, value)
             end)
 
@@ -2227,7 +2091,6 @@ local function ShowIndicatorSettings(id)
             EnsureDurationColor(indicatorTable)
             w:SetDBValue(indicatorTable["duration"], indicatorTable["durationColor"])
             w:SetFunc(function(value)
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "duration", value)
             end, function(value)
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "durationColor", value)
@@ -2262,20 +2125,16 @@ local function ShowIndicatorSettings(id)
 
         elseif currentSetting == "targetCounterFilters" or currentSetting == "dispelFilters"
         or currentSetting == "powerTextFilters" or currentSetting == "raidDebuffFilters" then
-
             indicatorTable["filters"] = indicatorTable["filters"] or {}
             w:SetDBValue(indicatorTable["filters"])
             w:SetFunc(function()
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, currentSetting)
             end)
 
         elseif currentSetting == "animationStyle" then
-
             if type(indicatorTable["animationStyle"]) ~= "string" then
                 indicatorTable["animationStyle"] = I.ResolveAnimationStyle(indicatorTable)
             end
-
             w:SetDBValue(indicatorTable["animationStyle"], indicatorTable["borderColor"])
             w:SetFunc(function(value)
                 indicatorTable["animationStyle"] = value
@@ -2286,7 +2145,6 @@ local function ShowIndicatorSettings(id)
             w:SetDBValue(indicatorTable["borderColor"])
             w:SetFunc(function(value)
                 indicatorTable["borderColor"] = value
-
                 local key = tostring(notifiedLayout) .. "\0" .. indicatorName
                 if borderColorTimers[key] then borderColorTimers[key]:Cancel() end
                 borderColorTimers[key] = C_Timer.NewTimer(0.2, function()
@@ -2305,7 +2163,6 @@ local function ShowIndicatorSettings(id)
         elseif currentSetting == "healthFormat" then
             w:SetDBValue(indicatorTable["format"])
             w:SetFunc(function(value)
-
                 Cell.Fire("UpdateIndicators", notifiedLayout, indicatorName, "format", indicatorTable["format"])
             end)
 
@@ -2405,7 +2262,6 @@ LoadIndicatorList = function()
                 if self.isBuiltIn then return end
                 self:StopMovingOrSizing()
                 self:SetFrameStrata("LOW")
-
                 C_Timer.After(0.05, function()
                     local b = F.GetMouseFocus()
                     self:SetFrameStrata(self.oldStrata)
@@ -2468,7 +2324,6 @@ LoadIndicatorList = function()
         if i.preview then i.preview:Show() end
 
         if i.indicatorType == "glow" then
-
             return
         end
 
@@ -2509,11 +2364,9 @@ LoadIndicatorList = function()
         local i = previewButton.indicators[currentLayoutTable["indicators"][id]["indicatorName"]]
 
         if CellDB["indicatorPreview"]["showAll"] and i.enabled then
-
             i:Show()
             if i.preview then i.preview:Show() end
         else
-
             i:Hide()
             if i.preview then i.preview:Hide() end
         end
@@ -2549,7 +2402,6 @@ local function ShowTab(tab)
             CreateSyncPane()
             CreateListPane()
             CreateSettingsPane()
-
             previewScaleSlider:SetValue(CellDB["indicatorPreview"]["scale"])
             previewShowAllCB:SetChecked(CellDB["indicatorPreview"]["showAll"])
             previewButton:SetScale(CellDB["indicatorPreview"]["scale"])
@@ -2570,7 +2422,6 @@ local function ShowTab(tab)
         layoutDropdown:SetSelected(currentLayout == "default" and _G.DEFAULT or currentLayout)
         LoadIndicatorList()
         listButtons[1]:Click()
-
     else
         indicatorsTab:Hide()
     end
@@ -2615,12 +2466,9 @@ end
 Cell.RegisterCallback("UpdateAppearance", "IndicatorsTab_UpdateAppearance", UpdateAppearance)
 
 local function IndicatorsChanged(layout)
-
     if currentLayout == layout then
         F.Debug("Reload Indicator List:", layout)
-
         UpdateIndicators(true)
-
         LoadIndicatorList()
         listButtons[1]:Click()
     end

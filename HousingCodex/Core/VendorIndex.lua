@@ -8,34 +8,22 @@ local SOURCE_PREFIX_COLOR = addon.CONSTANTS.SOURCE_PREFIX_COLOR
 local COLOR_RESET = addon.CONSTANTS.COLOR_RESET
 
 local CLASS_HALL_ZONES = {
-
     ["Acherus: The Ebon Hold"] = "Death Knight",
     ["Acherus: Ebon Hold"] = "Death Knight",
-
     ["The Fel Hammer"] = "Demon Hunter",
     ["Mardum, the Shattered Abyss"] = "Demon Hunter",
-
     ["The Dreamgrove"] = "Druid",
-
     ["Trueshot Lodge"] = "Hunter",
-
     ["Hall of the Guardian"] = "Mage",
-
     ["The Wandering Isle"] = "Monk",
     ["Mandori Village"] = "Monk",
-
     ["Sanctum of Light"] = "Paladin",
-
     ["Netherlight Temple"] = "Priest",
-
     ["The Hall of Shadows"] = "Rogue",
-
     ["The Maelstrom"] = "Shaman",
     ["The Heart of Azeroth"] = "Shaman",
-
     ["Dreadscar Rift"] = "Warlock",
     ["Niskara"] = "Warlock",
-
     ["Skyhold"] = "Warrior",
 }
 
@@ -57,6 +45,11 @@ local CLASS_FILE_TOKENS = {
 local HOUSING_ZONES = {
     ["Founder's Point"] = "Alliance",
     ["Razorwind Shores"] = "Horde",
+}
+
+local MAIN_VENDOR_NPC_IDS = {
+    [88223] = 78564,
+    [97140] = 115736,
 }
 
 local PROFESSION_ENUM = Enum and Enum.Profession or {}
@@ -165,7 +158,7 @@ local function FormatVendorSourceText(vendorName)
 
     local label = L["PROGRESS_SOURCE_VENDORS"]
     if label and label ~= "" then
-        return SOURCE_PREFIX_COLOR .. label .. ": " .. COLOR_RESET .. vendorName
+        return SOURCE_PREFIX_COLOR .. label .. L["LABEL_SEPARATOR"] .. COLOR_RESET .. vendorName
     end
 
     return vendorName
@@ -229,7 +222,7 @@ local function IsBetterVendorDecorDetails(candidate, current)
         return candidate.hasItemCost
     end
 
-    return (candidate.vendorName or "") < (current.vendorName or "")
+    return (candidate.nameKey or candidate.vendorName or "") < (current.nameKey or current.vendorName or "")
 end
 
 local function IsBetterVendorSource(candidateVendor, currentVendor, decorId)
@@ -349,6 +342,12 @@ function addon:GetAllVendorDecorDetails(decorId)
     local details = {}
     for _, vendorDetails in pairs(detailByNPC) do
         details[#details + 1] = vendorDetails
+    end
+    local nameKeys = self:GetNameSortKeys(details, function(vendorDetails)
+        return self:GetLocalizedNPCName(vendorDetails.npcId, vendorDetails.vendorName)
+    end)
+    for _, vendorDetails in ipairs(details) do
+        vendorDetails.nameKey = nameKeys[vendorDetails]
     end
     table.sort(details, IsBetterVendorDecorDetails)
 
@@ -511,6 +510,16 @@ function addon:ShouldShowVendorForPlayerProfessionFilter(npcId)
     return learnedProfessionSkillLines[requiredSkillLine] == true
 end
 
+function addon:GetMainVendorNPCID(npcId)
+    return MAIN_VENDOR_NPC_IDS[npcId] or npcId
+end
+
+local function ResolvePromoRecords()
+    for decorId in pairs(addon.PromotionalDecorIds or {}) do
+        addon:ResolveRecord(decorId)
+    end
+end
+
 function addon:BuildVendorIndex()
     if not self.VendorSourceData then
         self:Debug("Cannot build vendor index: VendorSourceData not loaded")
@@ -543,7 +552,6 @@ function addon:BuildVendorIndex()
 
     for sourceExpansionKey, zones in pairs(self.VendorSourceData) do
         for zoneName, vendors in pairs(zones) do
-
             local expansionKey = EXPANSION_ORDER[sourceExpansionKey] and sourceExpansionKey
                 or ZONE_TO_EXPANSION[zoneName]
                 or "VENDORS_UNKNOWN_EXPANSION"
@@ -564,7 +572,6 @@ function addon:BuildVendorIndex()
                 if npcId then
                     local vendorEntry = self.vendorIndex[npcId]
                     if not vendorEntry then
-
                         local promoSet = GetVendorPromoSet(vendorData)
                         vendorEntry = {
                             npcId = npcId,
@@ -603,7 +610,9 @@ function addon:BuildVendorIndex()
                         }
                     end
 
-                    table.insert(self.vendorHierarchy[expansionKey].zones[zoneName], vendorData)
+                    if self:GetMainVendorNPCID(npcId) == npcId then
+                        table.insert(self.vendorHierarchy[expansionKey].zones[zoneName], vendorData)
+                    end
                 end
             end
         end
@@ -624,14 +633,12 @@ function addon:BuildVendorIndex()
     self:BuildVendorSourceLookup()
 
     if self.NPCLocationData then
-
         for _, allowMultiLoc in ipairs({ false, true }) do
             for npcId, zoneInfo in pairs(self.vendorZoneCache) do
                 if zoneInfo.zoneName and not self.vendorZoneToMapId[zoneInfo.zoneName] then
                     local locData = self.NPCLocationData[npcId]
                     if locData then
                         local isMultiLoc = type(locData[1]) == "table"
-
                         if isMultiLoc == allowMultiLoc and not (isMultiLoc and #locData > 2) then
                             local entry = isMultiLoc and locData[1] or locData
                             if entry.uiMapId then
@@ -650,9 +657,7 @@ function addon:BuildVendorIndex()
         end
     end
 
-    for decorId in pairs(self.PromotionalDecorIds) do
-        self:ResolveRecord(decorId)
-    end
+    ResolvePromoRecords()
     local enriched = self:EnrichVendorSourceText()
     self.byWordIndexBuilt = false
 
@@ -690,9 +695,9 @@ function addon:GetSortedVendorZones(expansionKey)
     for zoneName in pairs(expData.zones) do
         table.insert(zones, zoneName)
     end
-    table.sort(zones, function(a, b)
-        return self:GetLocalizedZoneName(a) < self:GetLocalizedZoneName(b)
-    end)
+    self:SortByName(zones,
+        function(zoneName) return self:GetLocalizedZoneName(zoneName) end,
+        function(zoneName) return zoneName end)
     return zones
 end
 
@@ -844,7 +849,7 @@ end
 function addon:GetNPCLocations(npcId)
     local locData = self.NPCLocationData and self.NPCLocationData[npcId]
     if not locData then return nil end
-    if type(locData[1]) == "table" then return locData end  
+    if type(locData[1]) == "table" then return locData end
     return { locData }
 end
 
@@ -852,7 +857,6 @@ function addon:GetNPCLocation(npcId)
     local locations = self:GetNPCLocations(npcId)
     if not locations then return nil end
     if #locations == 1 then return locations[1] end
-
     local playerFaction = UnitFactionGroup("player") or ""
     local bothFactions = nil
     for _, loc in ipairs(locations) do
@@ -881,10 +885,11 @@ function addon:GetVendorFaction(npcId, zoneName)
     return locData and locData.faction
 end
 
-addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
+addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(_, _, updateKind)
     wipe(addon.vendorExpansionProgressCache)
     wipe(addon.vendorZoneProgressCache)
     addon.vendorUniqueProgressCache = nil
+    if updateKind == "bulk" then ResolvePromoRecords() end
 end)
 
 addon:RegisterInternalEvent("DATA_LOADED", function()
@@ -902,4 +907,4 @@ end)
 
 addon:RegisterWoWEvent("PLAYER_ENTERING_WORLD", function()
     addon:RefreshVendorProfessionVisibilityState(true)
-end)
+end)

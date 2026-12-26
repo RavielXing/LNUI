@@ -6,8 +6,8 @@ BrowsePanel = Addon:NewModule(CreateFrame('Frame'), 'BrowsePanel', 'AceEvent-3.0
 -- 从加载起就是表，不用等BrowseFilter先跑。
 BrowsePanel.IgnoreWithTitle, BrowsePanel.IgnoreWithLeader, BrowsePanel.IgnoreLeaderOnly = Profile:GetBlockMaps()
 
--- 工具栏那排按钮（队友钥石、大秘境/团队副本/PvP、通用过滤、刷新），见PlaceRefreshButton。
--- 刷新在最右，右边离主窗右边的边距；旧布局里通用过滤在最右，其右边缘距右边 90-83=7。
+-- 右上角那排按钮（队伍钥石、大秘境/团队副本/PvP、通用过滤），见LayoutToolbar。
+-- 最右边的通用过滤离主窗右边多远。
 local TOOLBAR_RIGHT = 7
 -- 银框按钮贴图（UI-Silver-Button-Up）最下面2个单位是投影，银线在投影上面：按钮框要比搜索框底边多伸下去这么多，
 -- 看到的银线才和搜索框底边一样高。活动下拉框用的是同一张贴图，想改成和下拉框的银线对齐就填0。
@@ -23,8 +23,8 @@ local activityNameShortCache = NewBoundedCache(300)
 
 -- 这几个活动按groupID直接给短名：活动名是客户端给的，各语言写法不同，按名字匹配在英文和繁中会漏。
 local SHORT_NAME_BY_GROUP = {
-    [280] = L['塔扎维什：天街'],  -- 塔扎维什：琳彩天街
-    [281] = L['塔扎维什：宏图'],  -- 塔扎维什：索·莉亚的宏图
+    [280] = L['塔扎维什:天街'],  -- 塔扎维什：琳彩天街
+    [281] = L['塔扎维什:宏图'],  -- 塔扎维什：索·莉亚的宏图
     [316] = L['陨落'],            -- 迦拉克隆的陨落（永恒黎明）
     [317] = L['崛起'],            -- 姆诺兹多的崛起（永恒黎明）
 }
@@ -38,8 +38,8 @@ local function ShortenActivityName(activeName, groupID)
     local cached = activityNameShortCache[activeName]
     if cached then return cached end
     local result = activeName
-    result = string.gsub(result, "塔扎维什：索·莉亚的宏图", "塔扎维什：宏图")
-    result = string.gsub(result, "塔扎维什：琳彩天街", "塔扎维什：天街")
+    result = string.gsub(result, "塔扎维什：索·莉亚的宏图", "塔扎维什:宏图")
+    result = string.gsub(result, "塔扎维什：琳彩天街", "塔扎维什:天街")
     result = string.gsub(result, "葛拉克朗殞命之地 - 恆龍黎明", "殞命")
     result = string.gsub(result, "姆多茲諾高地 - 恆龍黎明", "高地")
     result = string.gsub(result, "迦拉克隆的陨落 - 永恒黎明", "陨落")
@@ -366,7 +366,7 @@ local function InitActivityColumns(ActivityList)
             end
         end,
     }, {
-        -- “特殊”列：地下城队里有逃跑者挂暴雪那个图标；否则即时加入（暴雪提示框叫“自动接受”）写“邀请”；两样都有图标优先，都没有空着。
+        -- “特殊”列：地下城队里有逃跑者挂暴雪那个图标；否则即时加入（暴雪提示框叫“自动接受”）写“自动”；两样都有图标优先，都没有空着。
         -- 逃跑者只认地下城分类（categoryID 2，含大秘境/普通/英雄），即时加入不分分类。只标记，不排序、不过滤。
         -- 宽度按两个汉字，再放得下英文表头Special；主面板为这一列加宽了40，“说明”列不再让宽度。
         key = 'Special',
@@ -500,16 +500,18 @@ local function InitActivityListCallbacks(self, ActivityList)
             tip.__msId, tip.__msActivity = nil, nil
         end
     end)
+    -- 按格子认、不看这一行现在是哪支队伍：指着的时候列表可能刷新过，行已经换了队伍，或者没了（activity是nil）。
     ActivityList:SetCallback('OnGridLeave_Special', function(_, cell, activity)
-        if activity:GetCategoryID() == 2 and activity:HasLeaver() then
-            MainPanel.leaverTooltipCell = nil
-            local tip = MainPanel.GameTooltip
-            tip:Hide()
-            tip.__msId, tip.__msActivity = nil, nil
-            local row = cell:GetParent()
-            if row and row.isEntered then
-                MainPanel:QueueActivityTooltip(row, activity)
-            end
+        if MainPanel.leaverTooltipCell ~= cell then
+            return
+        end
+        MainPanel.leaverTooltipCell = nil
+        local tip = MainPanel.GameTooltip
+        tip:Hide()
+        tip.__msId, tip.__msActivity = nil, nil
+        local row = cell:GetParent()
+        if activity and row and row.isEntered then
+            MainPanel:QueueActivityTooltip(row, activity)
         end
     end)
 end
@@ -526,8 +528,8 @@ local function CreateActivityList(self)
         ActivityList:SetItemClass(Addon:GetClass('BrowseItem'))
         ActivityList:SetSelectMode('RADIO')
         ActivityList:SetScrollStep(9)
-        -- 已申请的队伍（等待回复、待处理、已邀请未接受）按GetSortPin==0钉在列表最上面一块，下拉时会跟着滚出视野。
-        -- 置顶冻结在面板建好（self.ActivityList赋值）后统一开（ApplyFrozenPin），开关在设置页，默认开，这里不再硬编码。
+        -- 已申请的队伍（等待回复、待处理、已邀请未接受）按GetSortPin==0钉在列表最上面一块。
+        -- 开着置顶冻结时下拉也留在顶上，关了会跟着滚走。冻结在面板建好（self.ActivityList赋值）后统一开（ApplyFrozenPin），开关在设置页，默认开，这里不再硬编码。
         ActivityList:SetItemList(LfgService:GetActivityList())
         ActivityList:SetSortHandler(function(activity)
             return activity:BaseSortHandler()
@@ -549,8 +551,13 @@ local function CreateActivityList(self)
             self.filterRound = nil
         end
         InitActivityColumns(ActivityList)
-        ActivityList:SetHeaderPoint('BOTTOMLEFT', ActivityList, 'TOPLEFT', -2, 2)
-
+        ActivityList:SetHeaderPoint('BOTTOMLEFT', ActivityList, 'TOPLEFT', -3, 2)
+        -- 箭头顶跟表头顶齐。
+        ActivityList:SetScrollBarTopInset(-4)
+        -- 表头右缘往箭头那边多伸5px。
+        ActivityList:SetHeaderRightExtra(5)
+        -- 没有滚动条时表头右缘再多伸10px。
+        ActivityList:SetHeaderRightExtraNoBar(10)
         InitActivityListCallbacks(self, ActivityList)
     end
     return ActivityList
@@ -653,9 +660,22 @@ local function CreateSignUpButtons(self)
     do
         QuestCreateButton:SetSize(120, 22)
         -- 放搜索框上面：底栏“申请加入”右边已经没有位置，和它并排会压住活动总数/底栏控件。
-        QuestCreateButton:SetPoint('BOTTOM', LFGListFrame.SearchPanel.SearchBox, 'TOP', 0, 6)
+        QuestCreateButton:SetPoint('BOTTOM', LFGListFrame.SearchPanel.SearchBox, 'TOP', 0, 2)
         QuestCreateButton:SetText(L['按任务建队'])
         QuestCreateButton:Hide()
+        -- 金边呼吸光，跟刷新按钮同一张贴图、同一个颜色和节奏。
+        -- 图边上有透明边：横向让7、纵向让3，亮边正好贴在这颗120×22的按钮边上。
+        local glow = UI:GetClass('AlphaFlash'):New(QuestCreateButton)
+        glow:EnableMouse(false)
+        glow:SetFrameLevel(QuestCreateButton:GetFrameLevel() + 1)
+        glow:SetPoint('TOPLEFT', QuestCreateButton, 'TOPLEFT', -7, 3)
+        glow:SetPoint('BOTTOMRIGHT', QuestCreateButton, 'BOTTOMRIGHT', 7, -3)
+        glow:SetTexture([[Interface\AddOns\MeetingStoneFoehn\Media\RefreshGlow.tga]])
+        glow:SetBlendMode('ADD')
+        glow:SetVertexColor(1, 0.82, 0)
+        glow:SetDuration(1.2)
+        glow:SetFromAlpha(0.55)
+        glow:SetToAlpha(1)
         QuestCreateButton:SetScript('OnClick', function()
             local quest = self:GetQuestSearch()
             if quest then
@@ -682,7 +702,7 @@ local function CreateActivityDropdown(self)
         ActivityDropdown:SetDefaultValue(0)
         ActivityDropdown:SetDefaultText(L['请选择队伍类型'])
         ActivityDropdown:SetCallback('OnSelectChanged', function(_, data, ...)
-            -- 跟着活动类型变的功能（过滤面板换模式、队友钥石按钮显隐）各自收这条消息，浏览页不用知道有哪些。
+            -- 跟着活动类型变的功能（过滤面板换模式、队伍钥石按钮显隐）各自收这条消息，浏览页不用知道有哪些。
             -- 放在InSet()外面：SetValue重入那次data不全，但GetItem()已经是新的。收消息的那边还没装上时（登录前恢复上次搜索）没人收。
             self:SendMessage('MEETINGSTONE_BROWSE_ACTIVITY_CHANGED')
             -- 下面SetValue会再发一次OnSelectChanged，那次的data不全，靠InSet()挡掉。
@@ -862,38 +882,115 @@ local function CreateAdvFilterPanel(self, ActivityList)
     return AdvFilterPanel, ResetFilterButton
 end
 
+-- 搜索框右边的刷新按钮有两颗：方形的和文字版的（设置页“使用文字版刷新按钮”），self.RefreshButton是正在用的那颗，见ApplyRefreshStyle。
+-- 两颗的点击、提示、冷却倒计时都在这里接，只有秒数画在哪不一样：showSeconds(按钮, 秒数)，秒数是nil表示能点了、把秒数收掉。
+local function SetupRefreshButton(self, button, showSeconds)
+    button:SetScript('OnClick', function()
+        self:DoSearch()
+    end)
+    -- 冷却时按钮是灰的，指上去照样出提示。
+    button:SetMotionScriptsWhileDisabled(true)
+    button:SetScript('OnEnter', function()
+        GameTooltip:SetOwner(button, 'ANCHOR_RIGHT')
+        GameTooltip:SetText(LFG_LIST_SEARCH_AGAIN, 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    button:SetScript('OnLeave', GameTooltip_Hide)
+
+    local function OnUpdate()
+        -- 冷却期间每帧都会走这里，但显示的秒数一秒才变一次，只在那时改字。
+        local seconds = ceil(self:TimeLeft(self.disableRefreshTimer))
+        if seconds ~= button.shownSeconds then
+            button.shownSeconds = seconds
+            showSeconds(button, seconds)
+        end
+    end
+    button:HookScript('OnEnable', function()
+        button:SetScript('OnUpdate', nil)
+        button.shownSeconds = nil
+        showSeconds(button, nil)
+    end)
+    button:HookScript('OnDisable', function()
+        button.shownSeconds = nil
+        button:SetScript('OnUpdate', OnUpdate)
+    end)
+end
+
+-- 文字版：冷却时字换成秒数。
+local function ShowTextSeconds(button, seconds)
+    button:SetText(seconds and seconds > 0 and format(D_SECONDS, seconds) or REFRESH)
+end
+
+-- 文字版刷新按钮：高25，简中宽48（最长字27，左右各10.5）。
+local TEXT_REFRESH_HEIGHT = 25
+local TEXT_REFRESH_PAD = 10.5
+
+-- 宽度按会出现的最宽的字定，变成秒数时按钮不跟着变宽变窄。秒数按两位数留（冷却最长60秒，见THROTTLE_COOLDOWNS）。换了字体要重算。
+local function FitTextRefreshButton(button)
+    local label, shown = button:GetFontString(), button:GetText()
+    local width = 0
+    for _, text in ipairs({ REFRESH, format(D_SECONDS, 60) }) do
+        button:SetText(text)
+        width = math.max(width, label:GetStringWidth())
+    end
+    button:SetText(shown)
+    button:SetWidth(ceil(width) + TEXT_REFRESH_PAD * 2)
+end
+
+local function CreateTextRefreshButton(self)
+    local button = UI:CreatePressButton(self)
+    button:Hide()
+    button:SetHeight(TEXT_REFRESH_HEIGHT)
+    button:SetNormalFontObject('GameFontNormal')
+    button:SetHighlightFontObject('GameFontHighlight')
+    button:SetDisabledFontObject('GameFontDisable')
+    button:SetText(REFRESH)
+    local label = button:GetFontString()
+    label:ClearAllPoints()
+    label:SetPoint('CENTER', 0, 0)
+    -- 该点一下时闪管理页刷新按钮那圈金边（Widget/RefreshButton.lua）。
+    local class = Addon:GetClass('RefreshButton')
+    button.SetFlashing, button.IsFlashing = class.SetFlashing, class.IsFlashing
+    -- 方形那颗的图四周留白，看着不贴搜索框；这颗的银框到边，隔开一点，闪的金边也不压到搜索框。
+    button.leftGap = 4
+    SetupRefreshButton(self, button, ShowTextSeconds)
+    UI:ApplyFont(button)
+    FitTextRefreshButton(button)
+    return button
+end
+
 local function CreateToolbarButtons(self)
-    -- 刷新按钮和高级过滤按钮
-    local RefreshButton = Addon:GetClass('RefreshButton'):New(self)
+    -- 刷新按钮：暴雪找队伍页那颗方形刷新（RefreshButtonTemplate），贴在搜索框右边，位置在LayoutToolbar里定。
+    local RefreshButton = CreateFrame('Button', nil, self, 'RefreshButtonTemplate')
     do
-        -- 位置在PlaceRefreshButton里定（要等下拉框挂到面板上）。
-        RefreshButton:SetTooltip(LFG_LIST_SEARCH_AGAIN)
-        RefreshButton:SetScript('OnClick', function()
-            self:DoSearch()
+        -- 该点一下时亮技能触发那圈流光（Widget/RefreshButton.lua）。
+        local class = Addon:GetClass('RefreshButton')
+        RefreshButton.SetFlashing = class.SetProcFlashing
+        RefreshButton.IsFlashing = class.IsFlashing
+
+        -- 冷却秒数压在变灰的图标上，冷却完就收。
+        local Countdown = RefreshButton:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
+        Countdown:SetPoint('CENTER', -1, 0)
+        Countdown:Hide()
+        RefreshButton.Countdown = Countdown
+
+        SetupRefreshButton(self, RefreshButton, function(_, seconds)
+            Countdown:SetText(seconds and seconds > 0 and seconds or '')
+            Countdown:SetShown(seconds ~= nil)
         end)
         RefreshButton:HookScript('OnEnable', function(RefreshButton)
-            RefreshButton:SetScript('OnUpdate', nil)
-            RefreshButton:SetText(REFRESH)
-            RefreshButton.shownSeconds = nil
+            RefreshButton.Icon:SetDesaturated(false)
+            RefreshButton.Icon:SetAlpha(1)
         end)
         RefreshButton:HookScript('OnDisable', function(RefreshButton)
-            RefreshButton.shownSeconds = nil
-            RefreshButton:SetScript('OnUpdate', RefreshButton.OnUpdate)
+            RefreshButton.Icon:SetDesaturated(true)
+            RefreshButton.Icon:SetAlpha(0.35)
         end)
-        RefreshButton.OnUpdate = function(RefreshButton, elasped)
-            -- 冷却期间每帧都会走这里，但显示的秒数一秒才变一次，只在那时改字。
-            local seconds = ceil(self:TimeLeft(self.disableRefreshTimer))
-            if seconds ~= RefreshButton.shownSeconds then
-                RefreshButton.shownSeconds = seconds
-                RefreshButton:SetText(format(D_SECONDS, seconds))
-            end
-        end
     end
 
     local AdvButton = UI:CreatePressButton(self)
     do
         AdvButton:SetSize(83, 31)
-        AdvButton:SetPoint('RIGHT', RefreshButton, 'LEFT', 0, 0)
         AdvButton:SetText(L['通用过滤'])
         AdvButton:SetNormalFontObject('GameFontNormal')
         AdvButton:SetHighlightFontObject('GameFontHighlight')
@@ -904,7 +1001,7 @@ local function CreateToolbarButtons(self)
             text:SetPoint('CENTER', 0, 0)
         end
         AdvButton:SetScript('OnClick', function()
-            UI:SetSlideShown(self.AdvFilterPanel, not UI:IsSlideShown(self.AdvFilterPanel))
+            self:SwitchPanel(self.AdvFilterPanel)
         end)
     end
     return RefreshButton, AdvButton
@@ -916,7 +1013,7 @@ local function CreateFooter(self)
     do
         -- 右下角让出拉伸把手（14宽，见FoehnUI的ResizeGrip.lua），只往左挪，高度不动。
         ActivityTotals:SetPoint('BOTTOMRIGHT', MainPanel, -20, 7)
-        ActivityTotals:SetFormattedText(L['队伍总数：%d/%d'], 0, 0)
+        ActivityTotals:SetFormattedText(L['总数:%d/%d'], 0, 0)
     end
 
     -- 图例（左下角“图示”，悬停列出各状态图标）
@@ -1005,10 +1102,20 @@ local function RegisterListEvents(self)
             self:ApplyFrozenPin()
             return
         end
+        if key == 'TEXT_REFRESH_BUTTON' then
+            self:ApplyRefreshStyle()
+            return
+        end
         if LIST_EXTRA[key] then
             self.ActivityList:InvalidateFilter()
             self.ActivityList:Refresh()
             self:ServerFilterChanged()
+        end
+    end)
+    -- 自定义字体换了（Fonts发的）：文字版刷新按钮的宽度是按字量的，重算。
+    self:RegisterMessage('MEETINGSTONE_FONT_CHANGED', function()
+        if self.TextRefreshButton then
+            FitTextRefreshButton(self.TextRefreshButton)
         end
     end)
 end
@@ -1048,11 +1155,15 @@ function BrowsePanel:OnInitialize()
     self.FilteredBlocker = FilteredBlocker
     self.ActivityTotals = ActivityTotals
     self.RefreshButton = RefreshButton
+    self.SquareRefreshButton = RefreshButton
     self.AdvFilterPanel = AdvFilterPanel
     self.AdvButton = AdvButton
     self.SearchBox = SearchBox
     self.ResetFilterButton = ResetFilterButton
-    self:PlaceRefreshButton(TOOLBAR_RIGHT)
+    self:LayoutToolbar()
+    self:ApplyRefreshStyle()
+    -- 要拿self.ActivityList的层级，等上面这些字段都挂好了再建。
+    self:InitRolePanel()
 
     RegisterListEvents(self)
 
@@ -1062,21 +1173,56 @@ function BrowsePanel:OnInitialize()
     self:HookSearchBoxScripts(SearchBox, ChooseAutoCompleteItem)
 end
 
--- 工具栏那排按钮（队友钥石、刷新、大秘境/团队副本/PvP、通用过滤）的位置：刷新按钮右边离主窗右边rightInset，
--- 底边跟搜索框底边一样高；别的几个挂在它左右，跟着走。
--- 搜索框是借暴雪的，面板藏起来要还回去，不能拿它当锚点；它贴在活动下拉框右边、跟下拉框一样高（ReclaimSearchBox），
+-- 刷新按钮贴在搜索框右边，跟暴雪找队伍页一样。搜索框是借暴雪的，面板藏起来会还回去，刷新按钮是面板的子框，那时跟着藏，不碍事。
+-- 右上角那排从右往左：通用过滤、大秘境（赛季按钮，过滤面板装上以后才有）、队伍钥石（开关开着才有），哪个没有就往右收一格。
+-- 底边跟搜索框底边一样高。搜索框不能当这排的锚点（它会还回去）；它贴在活动下拉框右边、跟下拉框一样高（ReclaimSearchBox），
 -- 两个底边是同一条线，所以量的是下拉框。中间隔一个看不见的框：左下角钉在下拉框底边，右上角钉在主窗右上，
 -- 它的右下角就是“横向看主窗、竖向看搜索框”的那个点。字体、缩放、窗口大小变了都是锚点自己跟，不用重算。
-function BrowsePanel:PlaceRefreshButton(rightInset)
+-- 赛季按钮、队伍钥石按钮建好时各自再调一次。
+function BrowsePanel:LayoutToolbar()
     local rail = self.ToolbarRail
     if not rail then
         rail = CreateFrame('Frame', nil, self)
         rail:SetPoint('BOTTOMLEFT', self.ActivityDropdown, 'BOTTOMLEFT', 0, -TOOLBAR_BUTTON_SHADOW)
+        rail:SetPoint('TOPRIGHT', MainPanel, 'TOPRIGHT', -TOOLBAR_RIGHT, 0)
         self.ToolbarRail = rail
-        self.RefreshButton:ClearAllPoints()
-        self.RefreshButton:SetPoint('BOTTOMRIGHT', rail, 'BOTTOMRIGHT', 0, 0)
     end
-    rail:SetPoint('TOPRIGHT', MainPanel, 'TOPRIGHT', -rightInset, 0)
+    if self.SearchBox then
+        self.RefreshButton:ClearAllPoints()
+        self.RefreshButton:SetPoint('LEFT', self.SearchBox, 'RIGHT', self.RefreshButton.leftGap or 0, 0)
+    end
+    self.AdvButton:ClearAllPoints()
+    self.AdvButton:SetPoint('BOTTOMRIGHT', rail, 'BOTTOMRIGHT', 0, 0)
+    local left = self.AdvButton
+    if self.SeasonFilterButton then
+        self.SeasonFilterButton:ClearAllPoints()
+        self.SeasonFilterButton:SetPoint('RIGHT', left, 'LEFT', 0, 0)
+        left = self.SeasonFilterButton
+    end
+    if self.PartyKeystoneButton then
+        self.PartyKeystoneButton:ClearAllPoints()
+        self.PartyKeystoneButton:SetPoint('RIGHT', left, 'LEFT', 0, 0)
+    end
+end
+
+-- 按设置页“使用文字版刷新按钮”（TEXT_REFRESH_BUTTON）换搜索框右边那颗刷新按钮，灰没灰、闪没闪都搬过去。
+-- 冷却秒数每帧现读计时器，换过去接着走。文字版第一次用到才建。
+function BrowsePanel:ApplyRefreshStyle()
+    local old, button = self.RefreshButton, self.SquareRefreshButton
+    if Profile:GetExtra('TEXT_REFRESH_BUTTON') then
+        self.TextRefreshButton = self.TextRefreshButton or CreateTextRefreshButton(self)
+        button = self.TextRefreshButton
+    end
+    if button == old then
+        return
+    end
+    button:SetEnabled(old:IsEnabled())
+    button:SetFlashing(old:IsFlashing())
+    old:SetFlashing(false)
+    old:Hide()
+    button:Show()
+    self.RefreshButton = button
+    self:LayoutToolbar()
 end
 
 -- 显示和隐藏
@@ -1147,7 +1293,7 @@ function BrowsePanel:LFG_LIST_AVAILABILITY_UPDATE()
     ReloadActivityMenu(self, true)
 end
 
--- 设置页“活动类型过滤器整合PvP活动”的开关：菜单的分法变了，重拿一遍。这是玩家点出来的，还在那次点击里，
+-- 设置页“队伍类型过滤器整合PvP队伍”的开关：菜单的分法变了，重拿一遍。这是玩家点出来的，还在那次点击里，
 -- 选中项跟着变了的话照常当场搜，不用再去点一次刷新。
 function BrowsePanel:OnPackedPvpChanged()
     ReloadActivityMenu(self)
@@ -1185,6 +1331,7 @@ local THROTTLE_RESET_SECONDS = 15
 
 function BrowsePanel:MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED(event, isFailed, reason)
     self.lastReceived = time()
+    self.lastSearchFailed = isFailed and true or false
     local throttled = isFailed and reason == 'throttled'
     if throttled then
         self:StartThrottleCooldown()
@@ -1235,7 +1382,8 @@ function BrowsePanel:MEETINGSTONE_OPEN()
     if not self.ActivityDropdown:GetMenuTable() then
         C_LFGList.RequestAvailableActivities()
     end
-    if not self.searchWanted and not LfgService:IsDirty() and self.lastReceived and time() - self.lastReceived < 300 then
+    -- 上次没搜成的不算“刚搜过”：重开面板再搜一次，还在退避冷却里的由Search挡。
+    if not self.searchWanted and not LfgService:IsDirty() and not self.lastSearchFailed and self.lastReceived and time() - self.lastReceived < 300 then
         return
     end
     -- 打开面板那次自动搜，受限时不弹红字（见Search）。
@@ -1249,10 +1397,10 @@ end
 -- 右下角活动总数那行：受限时在后面挂一句黄字，不另加控件、不动布局。用短文案，分数过滤挪到底栏后空间不够。
 function BrowsePanel:UpdateActivityTotals()
     if Restriction:IsRestricted() then
-        self.ActivityTotals:SetFormattedText(L['队伍总数：%d/%d'] .. '  |cffffd200%s|r',
+        self.ActivityTotals:SetFormattedText(L['总数:%d/%d'] .. '  |cffffd200%s|r',
             self.ActivityList:GetItemCount(), LfgService:GetActivityCount(), L['受限·暂停'])
     else
-        self.ActivityTotals:SetFormattedText(L['队伍总数：%d/%d'],
+        self.ActivityTotals:SetFormattedText(L['总数:%d/%d'],
             self.ActivityList:GetItemCount(), LfgService:GetActivityCount())
     end
 end
@@ -1261,11 +1409,17 @@ end
 -- 不给“恢复过滤”按钮：能藏队伍的过滤散在好几处（通用过滤、大秘境/团本/PvP面板、职业、分数、职责勾选、
 -- 隐藏已拒绝、屏蔽名单），一个按钮清不全，清全了又是一次改掉玩家存着的好几样设置。
 -- 优先级：搜索中遮罩、受限提示、收到结果时的“没有找到/搜索失败”在显示时它都不出来。
+-- 聊天锁里搜的那轮没收（skippedFullList），列表还是锁前的：换了分类会一条不剩，那不是过滤藏的，改说受限。
 function BrowsePanel:UpdateFilteredHint()
     local total = LfgService:GetActivityCount()
-    local show = total > 0 and self.ActivityList:GetItemCount() == 0
-        and not self.SearchingBlocker:IsShown() and not self.NoResultBlocker:IsShown()
-        and not Restriction:IsRestricted()
+    local empty = total > 0 and self.ActivityList:GetItemCount() == 0
+    local covered = self.SearchingBlocker:IsShown() or self.NoResultBlocker:IsShown()
+    local skipped = LfgService.skippedFullList
+    if empty and not covered and skipped and Restriction:IsDataLocked() then
+        self:ShowRestrictionBlocker()
+        return
+    end
+    local show = empty and not covered and not Restriction:IsRestricted()
     if show then
         self.FilteredBlocker.Label:SetFormattedText(L['当前过滤条件下没有队伍（%d支被过滤）'], total)
     end
@@ -1436,19 +1590,9 @@ hooksecurefunc(C_LFGList, 'AcceptInvite', function()
     inviteAcceptedAt = GetTime()
 end)
 
--- 双击申请报哪个职责：先按当前专精；专精报不了（没选专精、这个职责不开放）就退回申请框会勾的那套。
--- 两样都只认GetAvailableRoles放行的，返回三个布尔。
+-- 双击申请报的职责就是申请框/职责小窗里勾的那三个；只认GetAvailableRoles放行的，返回三个布尔。
 local function GetQuickApplyRoles()
     local availTank, availHealer, availDPS = C_LFGList.GetAvailableRoles()
-    -- 走C_SpecializationInfo：全局GetSpecialization和GetSpecializationInfo在12.1只由兼容层（CVar loadDeprecationFallbacks）补上。
-    local spec = C_SpecializationInfo.GetSpecialization()
-    local role = spec and select(5, C_SpecializationInfo.GetSpecializationInfo(spec))
-    local tank = role == 'TANK' and availTank or false
-    local healer = role == 'HEALER' and availHealer or false
-    local dps = role == 'DAMAGER' and availDPS or false
-    if tank or healer or dps then
-        return tank, healer, dps
-    end
     local _, lfgTank, lfgHealer, lfgDPS = GetLFGRoles()
     return (lfgTank and availTank) and true or false,
         (lfgHealer and availHealer) and true or false,
@@ -1662,8 +1806,10 @@ end
 -- 勾一下过滤不该把任务搜索作废。
 function BrowsePanel:GetServerFilter(activityItem, activityId)
     local categoryId = activityItem.categoryId
+    local score = MEETINGSTONE_UI_DB.SCORE
+    score = math.max(type(score) == 'number' and score or 0, GroupFilter.GetScoreFloor())
     return ServerFilter.Build(categoryId, activityId, self.RaidFilter, self.SeasonFilter, self.SeasonFilterExclude,
-        MEETINGSTONE_UI_DB.SCORE, Profile:GetRoleFilters(), GroupFilter.GetRoleTakeover(categoryId))
+        score, Profile:GetRoleFilters(), GroupFilter.GetRoleTakeover(categoryId))
 end
 
 function BrowsePanel:Search()
@@ -1918,6 +2064,13 @@ function BrowsePanel:OnSearchTimeout()
         self:DoSearchOutsideInput()
     end
     self.SearchingBlocker:Hide()
+    -- 列表本来就空着的话，转圈一收就是一片空白：照搜索失败写一句。
+    if LfgService:GetActivityCount() == 0 and not self.NoResultBlocker:IsShown() then
+        self.lastSearchFailed = true
+        self.NoResultBlocker.Label:SetText([[|TInterface\DialogFrame\UI-Dialog-Icon-AlertNew:30|t  ]] .. LFG_LIST_SEARCH_FAILED)
+        self.NoResultBlocker.Button:Hide()
+        self.NoResultBlocker:Show()
+    end
     if not self.disableRefreshTimer then
         self.RefreshButton:Enable()
     end
@@ -1984,7 +2137,6 @@ end
 -- 拿它比会把“从英雄放宽到英雄+普通”当成没变，放宽就永远不提示。
 -- 头一下有变化就提示并开FILTER_COOLDOWN秒冷却，基准另记一份（filterCooldownBase）；冷却里只记shownPush、不再提示，
 -- 到点再比一次（OnFilterCooldown）。参数没变的不提示也不开冷却；没有shownPush（还没搜过、刚接过任务搜索）时这一下只记基准，从下一次变化起才比。
-
 -- 被节流的退避冷却里（throttleCooldown）这一下搜不出去、按钮灰着也不闪（见Search）：参数变了就记一笔throttleFilterHint，
 -- 冷却结束时再看要不要闪（OnRefreshTimer）。
 -- 改回了最后一次真搜的那份（sentPush）：撤掉过滤引起的闪和想搜、退避期间那笔（UndoFilterHint），不再提示也不开冷却。

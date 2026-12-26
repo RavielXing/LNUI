@@ -95,10 +95,6 @@ function Tween:Run(to, full)
     end
 end
 
-function Tween:IsRunning()
-    return self.running
-end
-
 function Tween:GetValue()
     return self.value
 end
@@ -123,10 +119,6 @@ function UI:SetAnimationsEnabled(enabled)
     if not self.animationsEnabled then
         self:FinishTweens()
     end
-end
-
-function UI:IsAnimationsEnabled()
-    return self.animationsEnabled
 end
 
 -- 关着、拖窗口、拉尺寸时不动画。（战斗中受保护的框在SetSlideShown里另走一条路，进战斗时正在跑的全部落到终点。）
@@ -156,15 +148,6 @@ function UI:FinishTweens()
     end
 end
 
--- 开关状态和正在跑几个，给调试打印用。
-function UI:GetAnimationState()
-    local count = 0
-    for _ in pairs(running) do
-        count = count + 1
-    end
-    return self.animationsEnabled, count
-end
-
 -- 进战斗前一刻把正在跑的落到终点：受保护的框战斗中挪锚点会被拦，别每帧去碰。
 local combatWatcher = UI.tweenCombatWatcher or CreateFrame('Frame')
 UI.tweenCombatWatcher = combatWatcher
@@ -185,6 +168,7 @@ end
 
 -- 右侧面板：从贴边处往外滑一小段、同时淡入；收起反向，到头再Hide。
 -- 面板只认第一个锚点（右侧面板都是单锚点贴在主窗右边），开的时候记下来，过渡里按它加偏移，到头回到原锚点。
+-- 挂在上方往下展开的面板（EnableSlide第二参true）改走纵向：从锚点上方16处落下来。
 local SLIDE_DISTANCE = 16
 local SLIDE_OPEN_TIME = 0.22
 local SLIDE_CLOSE_TIME = 0.16
@@ -192,8 +176,14 @@ local SLIDE_CLOSE_TIME = 0.16
 local function StepSlide(frame, value)
     frame:SetAlpha(value)
     frame:ClearAllPoints()
-    frame:SetPoint(frame.slidePoint, frame.slideRelative, frame.slideRelativePoint,
-        frame.slideX - SLIDE_DISTANCE * (1 - value), frame.slideY)
+    local offset = SLIDE_DISTANCE * (1 - value)
+    if frame.slideVertical then
+        frame:SetPoint(frame.slidePoint, frame.slideRelative, frame.slideRelativePoint,
+            frame.slideX, frame.slideY + offset)
+    else
+        frame:SetPoint(frame.slidePoint, frame.slideRelative, frame.slideRelativePoint,
+            frame.slideX - offset, frame.slideY)
+    end
 end
 
 local function DoneSlide(frame, value)
@@ -258,6 +248,8 @@ function UI:SetSlideShown(frame, shown)
 end
 
 -- 面板建好、锚点定好以后调：记下锚点，关闭按钮改走SetSlideShown。
-function UI:EnableSlide(frame)
+-- vertical为真：纵向从上往下展开（按钮下面挂的弹出窗）；不给就是右侧面板那种横向滑。
+function UI:EnableSlide(frame, vertical)
+    frame.slideVertical = vertical and true or nil
     GetSlideTween(frame)
 end

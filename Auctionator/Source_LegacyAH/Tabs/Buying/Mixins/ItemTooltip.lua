@@ -17,7 +17,6 @@ function AuctionatorBuyingItemTooltipMixin:OnLeave()
 end
 
 function AuctionatorBuyingItemTooltipMixin:OnMouseUp()
-
   if IsModifiedClick("CHATLINK") then
     Auctionator.Utilities.InsertLink(self.itemLink)
   else
@@ -25,7 +24,6 @@ function AuctionatorBuyingItemTooltipMixin:OnMouseUp()
       if BrowseResetButton then
         BrowseResetButton:Click()
       end
-
       BrowseName:SetText(Auctionator.Utilities.GetNameFromLink(self.itemLink))
       AuctionFrameTab1:Click()
       AuctionFrameBrowse_Search()

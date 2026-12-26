@@ -34,7 +34,9 @@ local CHECK_USEABLE_EVENTS = {
 function ManagerPanel:OnInitialize()
     UI:Embed(self, 'Owner', 'Tab', 'Refresh')
 
-    MainPanel:RegisterPanel(L['管理队伍'], self, 5, 70)
+    local page = MainPanel:RegisterPanel(L['管理队伍'], self, 5, 70)
+    -- 整页内容往下让6像素：说明框和申请人列表都按页底锚定，各自矮6，底下的装等/语音和按钮不动。
+    page.topHeight = page.topHeight + 6
 
     local FullBlocker = Addon:GetClass('Cover'):New(self) do
         FullBlocker:SetPoint('TOPLEFT', -3, 3)
@@ -53,7 +55,7 @@ function ManagerPanel:OnInitialize()
     end
 
     local RefreshButton = Addon:GetClass('RefreshButton'):New(self) do
-        RefreshButton:SetPoint('TOPRIGHT', self:GetOwner(), 'TOPRIGHT', -10, -23)
+        RefreshButton:SetPoint('TOPRIGHT', self:GetOwner(), 'TOPRIGHT', -10, -26)
         RefreshButton:SetScript('OnClick', function()
             if self:HasActivity() then
                 C_LFGList.RefreshApplicants()
@@ -110,8 +112,6 @@ function ManagerPanel:OnInitialize()
     self.FilterCount = FilterCount
     self.GroupRoles = GroupRoles
     self.GroupRolesText = GroupRolesText
-    self:UpdateFilterButton()
-    self:RegisterMessage('MEETINGSTONE_APPLICANT_FILTER_CHANGED', 'UpdateFilterButton')
 
     self:RegisterBucketEvent(CHECK_USEABLE_EVENTS, 0.1, 'CheckUseable')
     self:RegisterBucketEvent(ROSTER_EVENTS, 0.1, 'OnRosterChanged')
@@ -242,11 +242,6 @@ function ManagerPanel:SetApplicantListBlocker(text)
     end
 end
 
--- 按钮字一直用正常黄色，过滤开没开靠计数和面板看，不染绿。
-function ManagerPanel:UpdateFilterButton()
-    self.FilterButton:SetNormalFontObject('GameFontNormal')
-end
-
 -- 申请人列表刷新时报被藏掉的人数。0就整个藏起来，不显示“已过滤0人”。
 function ManagerPanel:SetApplicantFilterCount(n)
     if n > 0 then
@@ -287,7 +282,7 @@ function ManagerPanel:UpdateGroupRoles()
             CountRole(roleCounts, 'party' .. i)
         end
     end
-    self.GroupRolesText:SetFormattedText(L['当前团队：%s %d  %s %d  %s %d'], ROLE_ICON.TANK, roleCounts.TANK,
+    self.GroupRolesText:SetFormattedText(L['当前团队:%s %d  %s %d  %s %d'], ROLE_ICON.TANK, roleCounts.TANK,
         ROLE_ICON.HEALER, roleCounts.HEALER, ROLE_ICON.DAMAGER, roleCounts.DAMAGER)
     self.GroupRoles:Show()
 end

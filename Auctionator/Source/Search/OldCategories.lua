@@ -1,6 +1,8 @@
 local INVENTORY_TYPE_IDS = Auctionator.Constants.INVENTORY_TYPE_IDS
+
 local OldCategories = {}
 local OldCategoryLookup = {}
+
 Auctionator.Search.OldCategory = {
   classID = 0,
   name = Auctionator.Constants.CategoryDefault,
@@ -20,9 +22,9 @@ end
 
 local function GenerateArmorInventorySlots(parentKey, parentCategory)
   local inventorySlots = {}
-
   for index = 1, #INVENTORY_TYPE_IDS do
     local name = C_Item.GetItemInventorySlotInfo(INVENTORY_TYPE_IDS[index])
+
     local category = {
       classID = parentCategory.classID,
       subClassID = parentCategory.subClassID,
@@ -35,9 +37,9 @@ local function GenerateArmorInventorySlots(parentKey, parentCategory)
       parentKey = parentKey,
       category = { category }
     })
+
     table.insert( inventorySlots, subSubClass )
   end
-
   return inventorySlots
 end
 
@@ -58,11 +60,11 @@ local function GenerateSubClasses( classID, parentKey )
         parentKey = parentKey,
         category = { category }
       })
+
       table.insert( subClasses, subClass )
 
       if classID == Enum.ItemClass.Armor then
         local inventorySlots = GenerateArmorInventorySlots(subClass.key, category)
-
         for _, slot in ipairs(inventorySlots) do
           table.insert(subClasses, slot)
         end
@@ -74,11 +76,11 @@ local function GenerateSubClasses( classID, parentKey )
 end
 
 function Auctionator.Search.InitializeOldCategories()
-
   for _, classID in ipairs( Auctionator.Groups.Constants.ValidItemClassIDs ) do
     local key = C_Item.GetItemClassInfo( classID )
     local subClasses = GenerateSubClasses( classID, key )
     local category = {classID = classID}
+
     local categoryCategory = Auctionator.Search.OldCategory:new({
       classID = classID,
       name = name,
@@ -86,6 +88,7 @@ function Auctionator.Search.InitializeOldCategories()
       category = {category},
       subClasses = subClasses
     })
+
     table.insert( OldCategories, categoryCategory )
   end
 
@@ -94,6 +97,7 @@ function Auctionator.Search.InitializeOldCategories()
 
     for i = 1, #category.subClasses do
       local subCategory = category.subClasses[ i ]
+
       OldCategoryLookup[ subCategory.key ] = subCategory
     end
   end
@@ -101,7 +105,6 @@ end
 
 function Auctionator.Search.GetItemClassOldCategories(categoryKey)
   local lookup = OldCategoryLookup[categoryKey]
-
   if lookup ~= nil then
     return lookup.category
   end

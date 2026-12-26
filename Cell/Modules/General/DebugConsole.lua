@@ -4,9 +4,7 @@ local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
 
 -- 除錯主控台
-
 -- F.Log(category, ...) 把一行記進環狀緩衝；/cell debug 或一般頁「其他」的按鈕開視窗看。
-
 -- 規矩：
 -- * 預設就在記錄（bug 發生當下玩家不會剛好開著開關），所以呼叫點只能放在低頻路徑
 --   ——事件等級的狀態變化、玩家指令、脫戰回報。UNIT_AURA／UNIT_HEALTH／OnUpdate／
@@ -39,7 +37,6 @@ local RATE_LIMIT = 100          -- 每秒最多記幾行，超過的只計數
 local REFRESH_INTERVAL = 0.2
 
 -- 環狀緩衝：固定陣列＋head 索引（不用 table.remove(t, 1) 的 O(n) 搬移）
-
 local ringText, ringCat = {}, {}
 local head, count = 1, 0        -- head＝下一筆要寫的位置
 
@@ -152,7 +149,6 @@ function F.LogCommand(category, ...)
 end
 
 -- 暴雪回報「插件動作被擋」：只記 Cell 自己的
-
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGOUT")
@@ -230,7 +226,6 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
 end)
 
 -- 視窗
-
 local refreshTimer
 local showingText = ""
 local pendingWhileFocused

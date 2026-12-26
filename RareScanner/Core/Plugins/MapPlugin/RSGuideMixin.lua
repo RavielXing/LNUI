@@ -1,11 +1,15 @@
 local ADDON_NAME, private = ...
+
 local RSConstants = private.ImportLib("RareScannerConstants")
+
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
+
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSTextTags = private.ImportLib("RareScannerTextTags")
+
 RSGuideMixin = CreateFromMixins(RSPinMixin);
 
 function RSGuideMixin:OnLoad()
@@ -16,13 +20,13 @@ end
 function RSGuideMixin:OnAcquired(POI, pin)
 	RSPinMixin.OnAcquired(self, POI)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 50)
+
 	self.pin = pin
 	self.Texture:SetTexture(POI.texture)
 	self.Texture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 end
 
 function RSGuideMixin:GetEntityPin()
-
 	if (self.pin and self.pin:IsShown() and self.pin.POI) then
 		if (self.pin.POI.entityID == self.POI.entityID) then
 			return self.pin
@@ -39,7 +43,6 @@ function RSGuideMixin:GetEntityPin()
 		for pin in self:GetMap():EnumeratePinsByTemplate("RSEntityPinTemplate") do
 			if (pin:IsShown() and pin.POI and pin.POI.entityID == self.POI.entityID) then
 				self.pin = pin
-
 				return pin
 			end
 		end
@@ -49,7 +52,6 @@ function RSGuideMixin:GetEntityPin()
 				for _, childPOI in ipairs(pin.POI.POIs) do
 					if (childPOI.entityID == self.POI.entityID) then
 						self.pin = pin
-
 						return pin
 					end
 				end
@@ -61,17 +63,14 @@ function RSGuideMixin:GetEntityPin()
 end
 
 function RSGuideMixin:OnMouseEnter()
-
 	if (self.ShowPingAnim:IsPlaying()) then
 		self.ShowPingAnim:Stop()
 	end
-
 	local targetPin = self:GetEntityPin()
-
 	if (targetPin and not targetPin.ShowPingAnim:IsPlaying() and not targetPin:IsReputationHighlight()) then
 		targetPin.ShowPingAnim:Play()
 	end
-
+	
 	if (self.POI.tooltip) then
 		RSTooltip.Tooltip:SetOwner(self, "ANCHOR_CURSOR")
 
@@ -82,13 +81,11 @@ function RSGuideMixin:OnMouseEnter()
 		if (self.POI.tooltip.comment) then
 			local rawComment = self.POI.tooltip.rawComment or self.POI.tooltip.comment
 			local comment = RSTextTags.ParseText(rawComment, function(newComment)
-
 				if (newComment and self:IsMouseOver() and RSTooltip.Tooltip:IsShown()) then
 					self.POI.tooltip.comment = newComment
 					self:OnMouseEnter()
 				end
 			end)
-
 			self.POI.tooltip.comment = comment
 			GameTooltip_AddNormalLine(RSTooltip.Tooltip, comment);
 		end
@@ -98,13 +95,10 @@ function RSGuideMixin:OnMouseEnter()
 end
 
 function RSGuideMixin:OnMouseLeave()
-
 	if (self.POI.tooltip) then
 		RSTooltip.Tooltip:Hide()
 	end
-
 	local targetPin = self:GetEntityPin()
-
 	if (targetPin and targetPin.ShowPingAnim and targetPin.ShowPingAnim:IsPlaying()) then
 		targetPin.ShowPingAnim:Stop();
 	end
@@ -116,10 +110,10 @@ function RSGuideMixin:OnReleased()
 end
 
 function RSGuideMixin:OnMouseDown(button)
-
 	if (button == "RightButton") then
 		self:GetMap():RemoveAllPinsByTemplate("RSGuideTemplate");
 		RSGeneralDB.RemoveGuideActive()
+
 		RSMinimap.RefreshAllData(true)
 	end
 end

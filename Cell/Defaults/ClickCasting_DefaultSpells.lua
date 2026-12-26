@@ -8,11 +8,9 @@ local defaultSpells = {
             61999, -- Raise Ally - 复活盟友
             47541, -- Death Coil - 凋零缠绕
         },
-
     },
 
     ["DEMONHUNTER"] = {
-
     },
 
     ["DRUID"] = {
@@ -27,22 +25,18 @@ local defaultSpells = {
             "48438C", -- Wild Growth - 野性成长
             "474750C", -- Symbiotic Relationship - 共生关系
         },
-
         [102] = {
             "2782C", -- Remove Corruption - 清除腐蚀
             "305497P", -- pvp - Thorns - 荆棘术
         },
-
         [103] = {
             "2782C", -- Remove Corruption - 清除腐蚀
             "391888S", -- Adaptive Swarm - 激变蜂群
             "305497P", -- pvp - Thorns - 荆棘术
         },
-
         [104] = {
             "2782C", -- Remove Corruption - 清除腐蚀
         },
-
         [105] = {
             212040, -- Revitalize - 新生
             88423, -- Nature's Cure - 自然之愈
@@ -71,11 +65,9 @@ local defaultSpells = {
             -- "374348C", -- Renewing Blaze - 新生光焰
             -- "443328H", -- Engulf -- 焚身 (removed in 12.0)
         },
-
         [1467] = {
             "365585C", -- Expunge - 净除
         },
-
         [1468] = {
             361178, -- Mass Return - 群体生还
             360823, -- Naturalize - 自然平衡
@@ -83,7 +75,6 @@ local defaultSpells = {
             "366155S", -- Reversion - 逆转
             "357170S", -- Time Dilation - 时间膨胀
         },
-
         [1473] = {
             -- "395152S", -- Ebon Might - 黑檀之力
             "365585C", -- Expunge - 净除
@@ -101,11 +92,9 @@ local defaultSpells = {
             "248518P", -- pvp - Interlope - 干涉
             "53480P", -- pvp - Roar of Sacrifice - 牺牲咆哮
         },
-
         [253] = {
             90361, -- Spirit Mend - 灵魂治愈
         },
-
         [255] = {
             "212640P", -- pvp - Mending Bandage - 治疗绷带
         },
@@ -117,7 +106,6 @@ local defaultSpells = {
             130, -- Slow Fall - 缓落术
             "475C", -- Remove Curse - 解除诅咒
         },
-
     },
 
     ["MONK"] = {
@@ -128,15 +116,12 @@ local defaultSpells = {
             "115098C", -- Chi Wave - 真气波
             "116841C", -- Tiger's Lust - 迅如猛虎
         },
-
         [268] = {
             "218164C", -- Detox - 清创生血
         },
-
         [269] = {
             "218164C", -- Detox - 清创生血
         },
-
         [270] = {
             212051, -- Reawaken - 死而复生
             115450, -- Detox - 清创生血
@@ -160,7 +145,6 @@ local defaultSpells = {
             "6940C", -- Blessing of Sacrifice - 牺牲祝福
             "1022C", -- Blessing of Protection - 保护祝福
         },
-
         [65] = {
             212056, -- Absolution - 宽恕
             4987, -- Cleanse - 清洁术
@@ -176,14 +160,12 @@ local defaultSpells = {
             "156322H", -- Eternal Flame - 永恒之火
             "148039P", -- pvp - Barrier of Faith - 信仰屏障
         },
-
         [66] = {
             "213644C", -- Cleanse Toxins - 清毒术
             "204018S", -- Blessing of Spellwarding - 破咒祝福
             "228049P", -- pvp - Guardian of the Forgotten Queen - 被遗忘的女王护卫
             "432459H", -- Holy Bulwark - 神圣壁垒
         },
-
         [70] = {
             "213644C", -- Cleanse Toxins - 清毒术
             "210256P", -- pvp - Blessing of Sanctuary - 庇护祝福
@@ -205,7 +187,6 @@ local defaultSpells = {
             -- "373481C", -- Power Word: Life - 真言术：命 (removed in 12.0)
             -- "108968C", -- Void Shift - 虚空转移 (removed in 12.0)
         },
-
         [256] = {
             212036, -- Mass Resurrection - 群体复活
             527, -- Purify - 纯净术
@@ -218,7 +199,6 @@ local defaultSpells = {
             -- "314867S", -- Shadow Covenant - 暗影盟约 (removed in 12.0)
             -- "421453S", -- Ultimate Penitence - 终极苦修
         },
-
         [257] = {
             212036, -- Mass Resurrection - 群体复活
             527, -- Purify - 纯净术
@@ -235,9 +215,8 @@ local defaultSpells = {
             "213610P", -- pvp - Holy Ward - 神圣守卫
             "197268P", -- pvp - Ray of Hope - 希望之光
         },
-
         [258] = {
-            "213634C", 
+            "213634C",
         },
     },
 
@@ -246,7 +225,6 @@ local defaultSpells = {
             "57934C", -- Tricks of the Trade - 嫁祸诀窍
             "36554C", -- Shadowstep - 暗影步
         },
-
     },
 
     ["SHAMAN"] = {
@@ -258,15 +236,12 @@ local defaultSpells = {
             "974C", -- Earth Shield - 大地之盾
             "51490C", -- Thunderstorm - 雷霆风暴
         },
-
         [262] = {
             "51886C", -- Cleanse Spirit - 净化灵魂
         },
-
         [263] = {
             "51886C", -- Cleanse Spirit - 净化灵魂
         },
-
         [264] = {
             212048, -- Ancestral Vision - 先祖视界
             77130, -- Purify Spirit - 净化灵魂
@@ -282,14 +257,12 @@ local defaultSpells = {
             89808, -- Singe Magic - 烧灼驱魔
             5697, -- Unending Breath - 无尽呼吸
         },
-
     },
 
     ["WARRIOR"] = {
         ["common"] = {
             "3411C", -- Intervene - 援护
         },
-
         [73] = {
             "213871P", -- pvp - Bodyguard - 护卫
         },
@@ -299,6 +272,8 @@ local defaultSpells = {
 -- fix from MiliUI: 永恆（WoW Forever）的 1.x 點擊施法法術清單，接在上面那份正式服清單後面（永恆沒有專精，
 -- 全部算 common）。只列會對友方施放的；客戶端認不得、或法術書裡還沒有的，組清單時會被濾掉。
 -- 資料取自 NeeRgY/Cell r277.9.9 的永恆版。字尾字母同上（C＝冷卻、T＝天賦、P＝PvP 天賦）。
+-- 那份只有 1.x 原本的法術，永恆自己新增的（癒合禱言、懺悟、激流、野性痊癒…）是另外拿 1.60.1 的客戶端資料
+-- 補的：SkillLineAbility／TraitDefinition 裡學得到、SpellEffect 的目標是友方的。改版後照同樣方法再掃一次。
 local foreverSpells = {
     ["DRUID"] = {
         29166, -- 激活 - Innervate
@@ -311,6 +286,10 @@ local foreverSpells = {
         20484, -- 復生 - Rebirth
         1126, -- 野性印記 - Mark of the Wild
         21849, -- 野性賜福 - Gift of the Wild
+        467, -- 荊棘術 - Thorns
+        "18562T", -- 迅癒 - Swiftmend
+        "408120T", -- 野性痊癒 - Wild Growth
+        437138, -- 復活 - Revive
     },
     ["MAGE"] = {
         475, -- 解除次級詛咒 - Remove Lesser Curse
@@ -341,6 +320,8 @@ local foreverSpells = {
         25894, -- 強效智慧祝福 - Greater Blessing of Wisdom
         "20911T", -- 庇護祝福 - Blessing of Sanctuary
         "25899T", -- 強效庇護祝福 - Greater Blessing of Sanctuary
+        "1310911T", -- 聖光戒備 - Light's Vigil
+        "1328548T", -- 聖光誓言 - Oath of Light
     },
     ["PRIEST"] = {
         17, -- 真言術：盾 - Power Word: Shield
@@ -350,6 +331,10 @@ local foreverSpells = {
         2060, -- 強效治療術 - Greater Heal
         139, -- 恢復 - Renew
         596, -- 治療禱言 - Prayer of Healing
+        "401859T", -- 癒合禱言 - Prayer of Mending
+        "402174T", -- 懺悟 - Penance
+        1277370, -- 神聖恩典 - Divine Grace
+        1277462, -- 應變計畫 - Contingency Plan
         527, -- 驅散魔法 - Dispel Magic
         552, -- 驅除疾病 - Abolish Disease
         528, -- 治療疾病 - Cure Disease
@@ -369,6 +354,7 @@ local foreverSpells = {
         8004, -- 次級治療波 - Lesser Healing Wave
         331, -- 治療波 - Healing Wave
         1064, -- 治療鍊 - Chain Heal
+        "408521T", -- 激流 - Riptide
         526, -- 治療中毒 - Cure Poison
         2870, -- 治療疾病 - Cure Disease
         2008, -- 先祖之魂 - Ancestral Spirit
@@ -447,12 +433,12 @@ function F.GetClickCastingSpellList(class, spec)
 end
 
 local resurrections_for_dead = {
-
     61999, -- 复活盟友
 
     20484, -- 复生
     50769, -- 起死回生
     212040, -- 新生
+    437138, -- 復活 - Revive（fix from MiliUI: 永恆的德魯伊是這一個 ID，正式服沒有）
 
     361227, -- 生还
     361178, -- 群体生还
@@ -565,6 +551,18 @@ local normalResurrection = {
         ["spec:3"] = 212048, -- Ancestral Vision - 先祖视界
     },
 }
+
+-- fix from MiliUI: 永恆（WoW Forever）沒有專精，也沒有群體復活。上面那張表的條件（[spec:N]）在永恆
+-- 不成立，而且牧師／聖騎士／薩滿／德魯伊的治療系剛好落在「群體復活」那一格（永恆沒有這些法術）⇒
+-- 整格是 nil，智慧復活對補師完全沒作用。永恆改成每個職業一個、不帶條件的復活術（key ""＝沒有額外條件）。
+if Cell.isForever then
+    normalResurrection = {
+        ["DRUID"] = {[""] = 437138}, -- 復活 - Revive
+        ["PALADIN"] = {[""] = 7328}, -- 救贖 - Redemption
+        ["PRIEST"] = {[""] = 2006}, -- 復活術 - Resurrection
+        ["SHAMAN"] = {[""] = 2008}, -- 先祖之魂 - Ancestral Spirit
+    }
+end
 
 do
     for class, t in pairs(normalResurrection) do

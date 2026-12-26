@@ -1,18 +1,21 @@
 local AddonName, KeystoneLoot = ...;
+
 local Favorites = KeystoneLoot.Favorites;
 local Character = KeystoneLoot.Character;
 local DB = KeystoneLoot.DB;
+
 local ICON_SIZE = 18;
+
 local ICON_ANCHOR = {
     TOPLEFT     = { 1, -1 },
     TOPRIGHT    = { -1, -1 },
     BOTTOMLEFT  = { 1, 1 },
     BOTTOMRIGHT = { -1, 1 },
 };
+
 local trackedButtons = setmetatable({}, { __mode = "k" });
 
 local function SetTier(Button, tier)
-
     if (not tier or tier == 0) then
         if (Button.KeystoneLootTierIcon) then
             Button.KeystoneLootTierIcon:Hide();
@@ -22,15 +25,14 @@ local function SetTier(Button, tier)
     end
 
     local Icon = Button.KeystoneLootTierIcon;
-
     if (not Icon) then
         Icon = Button:CreateTexture(nil, "OVERLAY", nil, 5);
         Icon:SetSize(ICON_SIZE, ICON_SIZE);
+
         Button.KeystoneLootTierIcon = Icon;
     end
 
     local point = DB:Get("settings.favoriteIcon");
-
     if (Icon.point ~= point) then
         Icon:ClearAllPoints();
         Icon:SetPoint(point, unpack(ICON_ANCHOR[point]));
@@ -42,16 +44,18 @@ local function SetTier(Button, tier)
 end
 
 local function UpdateByItemId(Button, itemId, characterKey)
-
     if (characterKey == nil) then
         characterKey = Character:GetKey();
     end
 
     Button.KeystoneLootItemId = itemId;
     Button.KeystoneLootCharacterKey = characterKey;
+
     trackedButtons[Button] = itemId and true or nil;
+
     local tier = itemId and DB:Get("settings.favoriteIcon")
         and Favorites:GetAnyTierForKey(itemId, characterKey) or 0;
+
     SetTier(Button, tier);
 end
 
@@ -64,7 +68,6 @@ local function UpdateByContainerSlot(Button, bagId, slotId, characterKey)
 end
 
 local function UpdateContainer(Frame)
-
     for _, ItemButton in Frame:EnumerateValidItems() do
         UpdateByContainerSlot(ItemButton, ItemButton:GetBagID(), ItemButton:GetID());
     end
@@ -132,7 +135,6 @@ local function GetFlyoutItemId(Button)
 end
 
 hooksecurefunc("EquipmentFlyout_UpdateItems", function()
-
     for _, Button in ipairs(EquipmentFlyoutFrame.buttons) do
         if (Button:IsShown()) then
             UpdateByItemId(Button, GetFlyoutItemId(Button));
@@ -144,7 +146,6 @@ end);
 
 LootFrame.ScrollBox:RegisterCallback("OnUpdate", function()
     LootFrame.ScrollBox:ForEachFrame(function(Frame)
-
         if (not Frame.Item) then
             return;
         end
@@ -166,6 +167,7 @@ end
 
 local function UpdateBagBrotherButton(Button, info)
     info = info or Button.info;
+
     UpdateByItemId(Button, info and info.itemID, GetOwnerKey(Button));
 end
 
@@ -219,6 +221,7 @@ EventUtil.ContinueOnAddOnLoaded("Inventorian", function()
         end
 
         local _, _, _, _, _, _, link = Button:GetInfo();
+
         UpdateByItemLink(Button, link, GetCharacterKey(Container));
     end
 
@@ -235,7 +238,6 @@ EventUtil.ContinueOnAddOnLoaded("Inventorian", function()
 end);
 
 EventUtil.ContinueOnAddOnLoaded("ArkInventory", function()
-
     local function GetCharacterKey(locId, bagId)
         local map = ArkInventory.Util.MapGetWindow(locId, bagId);
         local storage = map and ArkInventory.Codex.GetStorage(nil, map.loc_id_storage);
@@ -252,19 +254,18 @@ EventUtil.ContinueOnAddOnLoaded("ArkInventory", function()
 
     hooksecurefunc(ArkInventory.API, "ItemFrameUpdated", function(Frame, locId, bagId)
         local item = ArkInventory.API.ItemFrameItemTableGet(Frame);
+
         UpdateByItemLink(Frame, item and item.h, GetCharacterKey(locId, bagId));
     end);
 end);
 
 EventUtil.ContinueOnAddOnLoaded("Baganator", function()
-
     local function GetViewCharacterKey(CornerFrame)
         local Frame = CornerFrame;
 
         while (Frame) do
             if (Frame.lastCharacter) then
                 local name, realm = string.match(Frame.lastCharacter, "^(.-)%-(.+)$");
-
                 return Character:FindKey(name, realm);
             end
 
@@ -291,23 +292,19 @@ EventUtil.ContinueOnAddOnLoaded("Baganator", function()
 
             return true;
         end,
-
         function(ItemButton)
             local Texture = ItemButton:CreateTexture(nil, "ARTWORK");
             Texture:SetSize(ICON_SIZE, ICON_SIZE);
 
             return Texture;
         end,
-
         { corner = "bottom_left", priority = 1 }
     );
 end);
 
 for _, addon in ipairs({ "EllesmereUIBags", "EUIStandaloneBags" }) do
     EventUtil.ContinueOnAddOnLoaded(addon, function()
-
         local function UpdateSlots(Frame)
-
             for _, Child in ipairs({ Frame:GetChildren() }) do
                 if (Child.SetItemButtonTexture) then
                     UpdateByContainerSlot(Child, Child:GetParent():GetID(), Child:GetID());
@@ -337,7 +334,6 @@ EventUtil.ContinueOnAddOnLoaded("BetterBags", function()
     end
 
     betterBags:GetModule("Events"):RegisterMessage("bag/Rendered", function(_, Bag)
-
         if (not Bag or not Bag.currentView) then
             return;
         end
@@ -345,13 +341,13 @@ EventUtil.ContinueOnAddOnLoaded("BetterBags", function()
         for _, item in pairs(Bag.currentView:GetItemsByBagAndSlot()) do
             local data = item:GetItemData();
             local itemLink = data and not data.isItemEmpty and data.itemInfo and data.itemInfo.itemLink;
+
             UpdateByItemLink(item.button, itemLink or nil);
         end
     end);
 end);
 
 local function RefreshTrackedButtons()
-
     for Button in pairs(trackedButtons) do
         if (Button:IsVisible()) then
             UpdateByItemId(Button, Button.KeystoneLootItemId, Button.KeystoneLootCharacterKey);

@@ -17,7 +17,7 @@ local settings = {
   SHOW_GCD_SWIPE = {key = "show_gcd_swipe", default = false, refresh = {addonTable.Constants.RefreshReason.Design}},
 
   USE_MASQUE = {key = "use_masque", default = false, refresh = {addonTable.Constants.RefreshReason.Reload}},
-
+  
   PRESETS = {key = "presets", default = {migrated = 2, version = -1}, refresh = {addonTable.Constants.RefreshReason.Design}},
 
   SOUNDS = {key = "sounds", default = {abilities = {}, auras = {}}},
@@ -265,7 +265,6 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name)
-
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.") == nil then

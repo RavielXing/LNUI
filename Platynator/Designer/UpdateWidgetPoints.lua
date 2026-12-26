@@ -60,4 +60,4 @@ function addonTable.Designer.UpdateWidgetPoints(preview, w, snapping, offsetX, o
   end
 
   return snapX, snapY, xLock, yLock
-end
+end

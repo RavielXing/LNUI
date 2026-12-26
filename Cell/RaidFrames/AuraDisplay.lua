@@ -4,7 +4,6 @@ local AD = {}
 Cell.AuraDisplay = AD
 
 local ACC = Cell.AuraContainerCore
-
 local F = Cell.funcs
 
 -- 除錯指令（/cell aura …）的輸出出口：進除錯主控台的視窗，不印聊天框。主控台那支檔案
@@ -12,7 +11,6 @@ local F = Cell.funcs
 function AD.Say(...)
     if F.LogCommand then F.LogCommand("aura", ...) else print("|cff33ff99[Cell 光環]|r", ...) end
 end
-
 local I = Cell.iFuncs
 
 local pcall, ipairs, pairs, next, tinsert = pcall, ipairs, pairs, next, tinsert
@@ -29,13 +27,11 @@ local function SameUnit(a, b)
 end
 
 -- 容器時間線  ->  /cell aura inspect 印出來
-
 -- 卡住的光環很少見，而且 /reload 就清掉了，所以平常就記，發作時才有前因可看。
 -- 只記容器自己的生命週期：建置、換單位、顯示／隱藏、身分閘、重讀（彈跳）。
 -- 不記 UNIT_AURA —— 量太大，光環內容在秘密視窗裡也讀不到；容器的增量更新本來就會處理
 -- 移除，會卡幾乎都是「該重讀的時候沒重讀」，那正是這條線記的東西。
 -- 參數一律先 tostring，再擋秘密值：格式化秘密值會直接報錯。
-
 local TRACE_MAX = 30
 local function TraceArg(v)
     if issecretvalue(v) then return "(秘密)" end
@@ -53,7 +49,7 @@ local function Trace(h, fmt, ...)
     log[h._traceHead] = date("%H:%M:%S") .. (InCombatLockdown() and " [戰]" or "") .. " " .. (ok and text or fmt)
 end
 
-local EFFECT_PER_SPELL_CAP = { default = 8, bars = 10 }
+local EFFECT_PER_SPELL_CAP = { default = 8, bars = 10, listOrder = 10 }
 
 local TOKEN_CC   = "CROWD_CONTROL"
 local TOKEN_DISP = "RAID_PLAYER_DISPELLABLE"
@@ -73,9 +69,7 @@ end
 
 AD.stats = {builds = 0, discards = 0, repoints = 0, parks = 0, reuses = 0,
     settles = 0, settleBounced = 0, settleSkipped = 0,
-
     deferWhy = {}, flushLast = 0, flushPeak = 0,
-
     lazyAdds = 0, lazyCombatOK = 0, lazyCombatFail = 0,
     prewarmHandles = 0, prewarmMs = 0, prewarmSweeps = 0}
 
@@ -103,7 +97,6 @@ local function BuildRecordsRaw(opts)
         if type(ex) == "table" then
             if ex.crowdControl then neg = neg .. "|!" .. TOKEN_CC end
             if ex.raid then neg = neg .. "|!RAID" end
-
             if ex.dispellable and not opts.dispelByMe then neg = neg .. "|!" .. TOKEN_DISP end
         end
 
@@ -121,7 +114,6 @@ local function BuildRecordsRaw(opts)
         local cf
         local function need() cf = cf or {}; return cf end
         if type(ex) == "table" then
-
             if ex.bossRole then need().isBossOrRoleAura = false end
             if ex.priority then need().isPriorityAura = false end
         end
@@ -139,9 +131,7 @@ local function BuildRecordsRaw(opts)
 
     if opts.mode == "buff" then
         local ids = opts.spellIDs
-
         if type(ids) ~= "table" or next(ids) == nil then return {} end
-
         -- to 其他人 still showed the player's own HoTs.
         local f = (opts.castBy == "me" and "HELPFUL|PLAYER")
             or (opts.castBy == "others" and "HELPFUL|!PLAYER")
@@ -150,18 +140,22 @@ local function BuildRecordsRaw(opts)
             f = "HELPFUL"
             if not ValidFilter(f) then return {} end
         end
-
+        -- fix from MiliUI: icons with listOrder on (照法術清單排序) are the same shape without
+        local spellOrder = type(opts.spellOrder) == "table" and opts.spellOrder or nil
         local perSpell = opts.effectSpellColors
+        if type(perSpell) ~= "table" and spellOrder then
+            perSpell = {}
+            for _, id in ipairs(spellOrder) do perSpell[id] = false end
+        end
         if type(perSpell) == "table" then
             local recs, seen = {}, {}
             local function add(id)
                 if type(id) == "number" and ids[id] and not seen[id] then
                     seen[id] = true
-
                     local include = F.ExpandAuraIDs({ [id] = true })
                     for auraID in pairs(include) do
                         if auraID ~= id then
-                            if perSpell[auraID] or seen[auraID] then
+                            if perSpell[auraID] ~= nil or seen[auraID] then
                                 include[auraID] = nil
                             else
                                 seen[auraID] = true
@@ -171,34 +165,31 @@ local function BuildRecordsRaw(opts)
                     recs[#recs + 1] = {
                         key = "eff" .. id, filter = f,
                         candidateFilters = { includeSpellIDs = include },
-                        effColor = perSpell[id],
+                        effColor = perSpell[id] or nil,
                     }
                 end
             end
-            local order = opts.effectSpellOrder
+            local order = spellOrder or opts.effectSpellOrder
             if type(order) == "table" then
                 for _, id in ipairs(order) do add(id) end
             else
-
                 local listed = {}
                 for id in pairs(perSpell) do listed[#listed + 1] = id end
                 table.sort(listed)
                 for _, id in ipairs(listed) do add(id) end
                 for id in pairs(ids) do add(id) end
-
                 table.sort(recs, function(a, b) return a.key < b.key end)
             end
-            local cap = EFFECT_PER_SPELL_CAP[opts.customStyle] or EFFECT_PER_SPELL_CAP.default
+            local cap = spellOrder and EFFECT_PER_SPELL_CAP.listOrder
+                or EFFECT_PER_SPELL_CAP[opts.customStyle] or EFFECT_PER_SPELL_CAP.default
             if #recs > 0 and #recs <= cap then
                 return recs
             end
         end
         local main = { key = "buff", filter = f, candidateFilters = { includeSpellIDs = ids } }
-
         local rb = opts.effectBands
         if type(rb) == "table" and (opts.customStyle == "rect" or opts.customStyle == "block"
             or opts.customStyle == "bar") then
-
             local function listKey(list)
                 local parts = {}
                 for i, b in ipairs(list) do
@@ -231,7 +222,6 @@ local function BuildRecordsRaw(opts)
     local cc   = on("filterCrowdControl")
     local raid = on("filterRaid")
     local disp = on("filterDispellable")
-
     local short = opts.filterShort == true
 
     local limit = opts.importantMaxDuration
@@ -258,7 +248,6 @@ local function BuildRecordsRaw(opts)
             key = "bossrole", filter = "HARMFUL",
             candidateFilters = { isBossOrRoleAura = true, maxDuration = limit },
             -- 首領技能驚嘆號: every icon this group creates wears the corner badge. The group
-
             badge = opts.bossBadge == true or nil,
         }
     end
@@ -285,7 +274,6 @@ local function BuildRecordsRaw(opts)
         }
     end
     if raid then
-
         local f = "HARMFUL|RAID" .. (cc and ("|!" .. TOKEN_CC) or "")
         records[#records + 1] = { key = "raid", filter = f, candidateFilters = notImportant() }
     end
@@ -354,7 +342,6 @@ local function RecordVulnerableToIdentityGate(rec)
     local f = rec.filter
     if type(f) ~= "string" or not f:find("HELPFUL", 1, true) then return false end
     local cf = rec.candidateFilters
-
     return (cf and (cf.includeSpellIDs or cf.excludeSpellIDs)) and true or false
 end
 
@@ -378,11 +365,9 @@ local ApplyFont = ACC.ApplyFont
 local BindDispelTexture = ACC.BindDispelTexture
 
 -- cfg.borderColor overrides the last two (custom indicators with their own 顏色 setting),
-
 -- cfg.fixedRing (the per-indicator 邊框顏色 = custom) overrides the first one as well: the
 
 local BUFF_GREEN  = { 0, 0.55, 0.15, 1 }
-
 local SPENT_COLOR = { 0, 0, 0, 1 }
 
 local EFFECT_SLOT_STYLES = {
@@ -392,7 +377,6 @@ local EFFECT_SLOT_STYLES = {
     texture = true,
     bar     = true,
     -- NOT here: bars (進度條組). It draws the same bar per aura, but as a FLOW of one-row
-
 }
 AD.EFFECT_SLOT_STYLES = EFFECT_SLOT_STYLES
 
@@ -412,7 +396,6 @@ local function BuildCountdownColorCurve(base, thresholds)
     local function col(c) return CreateColor(c[1], c[2] or 1, c[3] or 1, c[4] or 1) end
     local baseC = (type(base) == "table" and type(base[1]) == "number") and col(base) or CreateColor(1, 1, 1, 1)
     local added = pcall(function()
-
         local prev = 0
         for _, th in ipairs(thresholds) do
             local c = col(th.color)
@@ -465,7 +448,6 @@ local function BindDurStack(button, cfg, base, durColorOpt, keepAnchor)
         if fmt then
             local opts = { textFormatter = fmt }
             if durColorOpt then opts.textColor = durColorOpt end
-
             if not pcall(button.SetDurationText, button, button.dfDur, opts) then
                 pcall(button.SetDurationText, button, button.dfDur, { textFormatter = fmt })
             end
@@ -485,11 +467,9 @@ local function EffectColorFor(handle, cfg)
     local colors = cfg.effectColors
     local kind = type(colors) == "table" and colors[1] or "solid"
     if kind == "class-color" then
-
         return ColorOr(handle._effClassColor, 0.5, 0.5, 0.5, 1)
     end
     if kind == "change-over-time" then
-
         return ColorOr(colors[4], 0, 1, 0, 1)
     end
     return ColorOr(colors and colors[2], 0, 1, 0, 1)
@@ -521,7 +501,6 @@ local function BuildEffectColor(handle, button, cfg)
         grad:Show()
     else
         grad:Hide()
-
         tex:SetTexture(Cell.vars.texture)
         local r, g, b, a = EffectColorFor(handle, cfg)
         tex:SetVertexColor(r, g, b, a)
@@ -530,7 +509,6 @@ local function BuildEffectColor(handle, button, cfg)
 end
 
 local function BuildEffectBorder(handle, button, cfg)
-
     local thickness = cfg.effectThickness or 2
     local holder = button.dfEffHolder
     if not holder then
@@ -573,7 +551,6 @@ local EFFECT_LAYER = { border = 1, pct = 2, pandemic = 3, sec = 4, swipe = 5 }
 local function AnchorBarRemaining(region, bar, tex, vertical)
     region:ClearAllPoints()
     if vertical then
-
         region:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT")
         region:SetPoint("TOPRIGHT", tex, "BOTTOMRIGHT")
     else
@@ -584,7 +561,6 @@ end
 
 local BuildBandSlot
 do
-
     local BAND_FONT = "Interface\\AddOns\\Cell\\Media\\Fonts\\band.ttf"
     local BAND_OVERSCAN = 3
     local ceil, max, min, format = math.ceil, math.max, math.min, string.format
@@ -711,10 +687,8 @@ do
     function BuildBandSlot(handle, button, cfg, band)
         if not button.dfBandHolder then
             local holder = CreateFrame("Frame", nil, button)
-
             holder:SetPoint("TOPLEFT", button, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
             holder:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
-
             holder:SetClipsChildren(true)
             button.dfBandHolder = holder
             local fs = holder:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
@@ -724,9 +698,7 @@ do
             fs:SetShadowOffset(0, 0)
             button.dfBand = fs
         end
-
         button.dfBandHolder:SetFrameLevel((handle._mainSlotLevel or button:GetFrameLevel()) + (EFFECT_LAYER[band.kind] or 2))
-
         if cfg.customStyle == "bar" then
             local bf = handle._barFill
             if bf then
@@ -735,9 +707,7 @@ do
                 Err(handle, "band " .. tostring(band.kind) .. ": bar not built before its band")
             end
         elseif handle._mainSlotButton then
-
             local holder, main = button.dfBandHolder, handle._mainSlotButton
-
             local inset = main._bandEdgeOn and (CELL_BORDER_SIZE / 2) or CELL_BORDER_SIZE
             pcall(function()
                 holder:ClearAllPoints()
@@ -752,7 +722,6 @@ do
         local P = Enum and Enum.DurationTextBindingProperty
 
         local text, fontSize = BlockText(max(1, innerW), max(1, innerH))
-
         local fontObj, loaded = BandFont(fontSize)
         local okF, errF = pcall(fs.SetFontObject, fs, fontObj)
         if button._boundBand then return end
@@ -760,7 +729,6 @@ do
             Err(handle, "band " .. tostring(band.kind) .. " SetFontObject: " .. tostring(errF))
             return
         end
-
         if not loaded then
             Err(handle, "band " .. tostring(band.kind) .. ": band.ttf not loaded yet (size " .. tostring(fontSize) .. ")")
         end
@@ -782,7 +750,6 @@ do
         local curve = BandCurve(list, band.kind == "pct")
         if not fmt then Err(handle, "band " .. tostring(band.kind) .. ": formatter refused"); return end
         if not curve then Err(handle, "band " .. tostring(band.kind) .. ": colour curve refused"); return end
-
         local opts = { textFormatter = fmt, textColor = { curve = curve, property = prop } }
         local seed = BandBinding(text)
         local ok, err
@@ -807,25 +774,20 @@ end
 
 local function BuildPandemicFill(handle, button, cfg, parentFrame)
     if not button.dfPandemicTex then
-
         local ph = CreateFrame("Frame", nil, parentFrame)
         ph:SetAllPoints(parentFrame)
         button.dfPandemicHolder = ph
-
         local pt = ph:CreateTexture(nil, "ARTWORK")
         pt:SetPoint("TOPLEFT", ph, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
         pt:SetPoint("BOTTOMRIGHT", ph, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
         pt:Hide()
         button.dfPandemicTex = pt
     end
-
     button.dfPandemicHolder:SetFrameLevel(button:GetFrameLevel() + EFFECT_LAYER.pandemic)
-
     local pr, pg, pb, pa = ColorOr(cfg.pandemicColor, unpack(Cell.defaults.pandemicColor))
     button.dfPandemicTex:SetColorTexture(pr, pg, pb, pa)
     if not button._boundPandemic then
         button._boundPandemic = true
-
         pcall(button.AddPandemicRegion, button, button.dfPandemicTex)
     end
 end
@@ -894,15 +856,11 @@ local function BuildEffectTexture(handle, button, cfg)
 end
 
 -- Bar (進度條) custom style, buff only. The manual bar is a Lua OnUpdate countdown
-
 -- Not carried over: 設置進度條最大值. The engine owns the bar's min/max (the aura's full
-
 -- bars (進度條組, 2026-10-15) draws the same bar once per aura: not a slot but a flow of
-
 local function BuildEffectBar(handle, button, cfg)
     local holder = button.dfEffHolder
     if not holder then
-
         holder = CreateFrame("Frame", nil, button, "BackdropTemplate")
         holder:SetAllPoints(button)
         holder:SetBackdrop({ bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = CELL_BORDER_SIZE })
@@ -910,7 +868,6 @@ local function BuildEffectBar(handle, button, cfg)
         local bar = CreateFrame("StatusBar", nil, holder)
         bar:SetPoint("TOPLEFT", holder, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
         bar:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
-
         bar:SetStatusBarTexture(ACC.WHITE)
         bar:GetStatusBarTexture():SetVertexColor(0, 0, 0, 0)
         bar:SetReverseFill(true)
@@ -921,7 +878,6 @@ local function BuildEffectBar(handle, button, cfg)
 
     local bar = button.dfBar
     local multi = cfg.customStyle == "bars"
-
     local vertical = not multi and type(cfg.orientation) == "string" and strlower(cfg.orientation) == "vertical"
     bar:SetOrientation(vertical and "VERTICAL" or "HORIZONTAL")
     local tex = bar:GetStatusBarTexture()
@@ -929,13 +885,11 @@ local function BuildEffectBar(handle, button, cfg)
 
     local colors = cfg.effectColors
     if multi then
-
         local r, g, b, a = ColorOr(button._adEffColor or colors, 0, 1, 0, 1)
         button.dfEffTex:SetColorTexture(r, g, b, a)
         holder:SetBackdropBorderColor(0, 0, 0, 1)
         holder:SetBackdropColor(r * 0.2, g * 0.2, b * 0.2, a)
     else
-
         handle._barFill = { bar = bar, tex = tex, vertical = vertical }
         local fr, fg, fb, fa = ColorOr(colors and colors[1], 0, 1, 0, 1)
         button.dfEffTex:SetColorTexture(fr, fg, fb, fa)
@@ -961,9 +915,7 @@ local EFFECT_BUILDERS = {
 }
 
 -- GLOW  (the indicator's 發光 option, on the container path)
-
 -- glowTiming (every container-backed indicator with a 發光 section: custom buff icon /
-
 local GLOW_LEVEL = 8
 
 local function StyleGlow(handle, button, width, height)
@@ -974,7 +926,6 @@ local function StyleGlow(handle, button, width, height)
     if kind == "none" or not (LCG and LCG.PixelGlow_Attach) then
         if button.dfGlow then
             if LCG and LCG.Glow_Detach then LCG.Glow_Detach(button.dfGlow) end
-
             if not button._glowHolderBound then button.dfGlow:Hide() end
         end
         return
@@ -993,13 +944,11 @@ local function StyleGlow(handle, button, width, height)
         f = CreateFrame("Frame", nil, button)
         button.dfGlow = f
     end
-
     f._glowEngineShown = pandemicTiming or nil
     f:SetFrameLevel(button:GetFrameLevel() + GLOW_LEVEL)
     f:ClearAllPoints()
     local gw, gh = width, height
     if kind == "normal" or kind == "proc" then
-
         local dx, dy = width * 0.2, height * 0.2
         f:SetPoint("TOPLEFT", button, "TOPLEFT", -dx, dy)
         f:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", dx, -dy)
@@ -1007,7 +956,6 @@ local function StyleGlow(handle, button, width, height)
     else
         f:SetAllPoints(button)
     end
-
     if not button._glowHolderBound then f:Show() end
 
     local anim
@@ -1021,31 +969,26 @@ local function StyleGlow(handle, button, width, height)
         anim = LCG.ProcGlow_Attach(f, color, gs[2], gw, gh)
     end
     if pandemicTiming then
-
         if not button._boundPandemicGlow then
             f:Hide()
             if pcall(button.AddPandemicRegion, button, f) then
                 button._glowHolderBound = true
             elseif pcall(f.Show, f) then
-
                 for _, r in ipairs(LCG.Glow_Regions(f)) do
                     r:Hide()
                     pcall(button.AddPandemicRegion, button, r)
                 end
             else
-
                 button._glowHolderBound = true
             end
             button._boundPandemicGlow = true
         end
-
         if anim and not button._boundGlowAnim then
             button._boundGlowAnim = true
             if kind == "normal" and button.AddPandemicEnterAnimation then
                 pcall(button.AddPandemicEnterAnimation, button, anim)
             end
         end
-
     elseif anim and button.AddAuraShownAnimation and not button._boundGlowAnim then
         button:AddAuraShownAnimation(anim)
         button._boundGlowAnim = true
@@ -1064,7 +1007,6 @@ local function StyleButton(handle, button)
     local tip = cfg.tooltip == true
     if button.SetMouseMotionEnabled then button:SetMouseMotionEnabled(tip) end
     if tip then
-
         if button.SetTooltipAnchorPoint then
             pcall(button.SetTooltipAnchorPoint, button, AD.TOOLTIP_ANCHOR or "ANCHOR_RIGHT", 0, 0)
         end
@@ -1091,7 +1033,6 @@ local function StyleButton(handle, button)
 
     if cfg.mode == "overlay" then
         local style = cfg.highlightStyle or "gradient"
-
         local isSolid = (style == "entire" or style == "current" or style == "current+")
         local tex = isSolid and "Interface\\Buttons\\WHITE8x8" or "Interface\\AddOns\\Cell\\Media\\gradient"
         if not button.dfTint then
@@ -1101,7 +1042,6 @@ local function StyleButton(handle, button)
         button.dfTint:SetAlpha(cfg.tintAlpha or 0.5)
         button.dfTint:ClearAllPoints()
         if style == "gradient-half" then
-
             button.dfTint:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT")
             button.dfTint:SetPoint("TOPRIGHT", button, "RIGHT")
         else
@@ -1130,7 +1070,6 @@ local function StyleButton(handle, button)
         BuildBandSlot(handle, button, cfg, button._adBand)
         return
     end
-
     if cfg.effectBands then
         local okL, lvl = pcall(button.GetFrameLevel, button)
         if okL and type(lvl) == "number" then handle._mainSlotLevel = lvl end
@@ -1139,7 +1078,6 @@ local function StyleButton(handle, button)
     local effBuild = cfg.customStyle and EFFECT_BUILDERS[cfg.customStyle]
     if effBuild then
         effBuild(handle, button, cfg)
-
         local st = cfg.customStyle
         if st == "rect" or st == "bar" or st == "bars" then
             BindDurStack(button, cfg, button:GetFrameLevel(), BuildDurColorOpt(cfg), st ~= "rect")
@@ -1156,7 +1094,6 @@ local function StyleButton(handle, button)
     end
 
     -- fontstrings. ⚠ No Lua-timed recolour (剩X秒變紅/到期閃光): remaining duration is secret.
-
     if cfg.customStyle == "block" or cfg.customStyle == "text" then
         local base = button:GetFrameLevel()
         local col = cfg.borderColor
@@ -1164,7 +1101,6 @@ local function StyleButton(handle, button)
         local durationOn = cfg.showDuration and cfg.showDuration ~= false
 
         if cfg.customStyle == "block" then
-
             if not button.dfBlock then
                 button.dfBlock = button:CreateTexture(nil, "BACKGROUND")
                 button.dfBlock:SetAllPoints(button)
@@ -1194,7 +1130,6 @@ local function StyleButton(handle, button)
                     button.dfMask:GetStatusBarTexture():SetVertexColor(0, 0, 0, 0.8)
                 end
                 button.dfMask:ClearAllPoints()
-
                 button.dfMask:SetPoint("TOPLEFT", button, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
                 button.dfMask:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
                 button.dfMask:SetFrameLevel(base + EFFECT_LAYER.swipe)
@@ -1213,7 +1148,6 @@ local function StyleButton(handle, button)
             if cfg.customStyle == "block" then
                 button.dfDur:SetTextColor(1, 1, 1, 1)
             else
-
                 local nb = cfg.durationColors and cfg.durationColors.base
                 if type(nb) == "table" and type(nb[1]) == "number" then
                     button.dfDur:SetTextColor(nb[1], nb[2] or 1, nb[3] or 1, nb[4] or 1)
@@ -1284,19 +1218,16 @@ local function StyleButton(handle, button)
         if swipeOn then
             button.dfCD:ClearAllPoints()
             if iconSweep then
-
                 button.dfCD:SetAllPoints(button.dfIconFrame)
                 button.dfCD:SetFrameLevel(base + 4)
                 button.dfCD:SetSwipeColor(SPENT_COLOR[1], SPENT_COLOR[2], SPENT_COLOR[3], 0.77)
             else
-
                 button.dfCD:SetAllPoints(button)
                 button.dfCD:SetFrameLevel(base + 1)
                 button.dfCD:SetSwipeColor(SPENT_COLOR[1], SPENT_COLOR[2], SPENT_COLOR[3], 1)
             end
             button.dfCD:Show()
         else
-
             if button._boundCD and button.ClearDurationCooldown then
                 button:ClearDurationCooldown()
                 button._boundCD = nil
@@ -1306,7 +1237,6 @@ local function StyleButton(handle, button)
     end
 
     if maskOn and not button.dfMask then
-
         button.dfMask = CreateFrame("StatusBar", nil, button)
         button.dfMask:SetOrientation("VERTICAL")
         button.dfMask:SetReverseFill(true)
@@ -1335,7 +1265,6 @@ local function StyleButton(handle, button)
         button.dfDur:SetPoint("CENTER")
     end
     button.dfDurHolder:SetFrameLevel(base + 6)
-
     ApplyFont(button.dfDur, button.dfDurHolder, cfg.durationFont, true)
 
     if not button.dfStack then
@@ -1348,13 +1277,11 @@ local function StyleButton(handle, button)
     ApplyFont(button.dfStack, button.dfStackHolder, cfg.stackFont)
 
     -- ---- boss badge (首領技能驚嘆號) -------------------------------------------
-
     if button._adBadge then
         ACC.StyleBossBadge(button.dfDurHolder, button.dfDurHolder, math.min(size, sizeH), handle.frame)
     end
 
     -- ---- dispel badge (可驅散加號) ----------------------------------------------
-
     local dispelTypes = cfg.dispelBadge
     if type(dispelTypes) == "table" and next(dispelTypes) and not button._adNoDispelBadge then
         ACC.StyleDispelBadge(button.dfDurHolder, button.dfDurHolder, math.min(size, sizeH), handle.frame)
@@ -1378,15 +1305,12 @@ local function StyleButton(handle, button)
     end
     if button.dfStack and button.SetApplicationCount and not button._boundStack
         and cfg.showStack ~= false then
-
         button:SetApplicationCount(button.dfStack, {})
         button._boundStack = true
     end
     if button.dfDur and button.SetDurationText and not button._boundDur then
         local fmt = ACC.GetDurationFormatter(cfg.showDuration)
-
         if fmt then
-
             local durColorOpt = BuildDurColorOpt(cfg)
             local opts = { textFormatter = fmt }
             if durColorOpt then opts.textColor = durColorOpt end
@@ -1462,7 +1386,7 @@ local function GroupBudget(cfg, key, flexIndex, total)
     if total <= 1 then return wanted end
     local fixed = FIXED_BUDGET[key]
     if fixed then return fixed end
-    if cfg.customStyle == "bars" then return 1 end
+    if cfg.customStyle == "bars" or cfg.spellOrder then return 1 end
     return flexIndex == 1 and wanted or 1
 end
 
@@ -1503,9 +1427,7 @@ local function ParkKey(handle, records, slotMode)
         parts[#parts + 1] = rec.key .. "~" .. rec.filter .. "~" .. (TableSig(rec.candidateFilters) or "")
     end
     parts[#parts + 1] = "cfg:" .. (TableSig(handle.config) or "")
-
     parts[#parts + 1] = "pal:" .. (TableSig(CellDB and CellDB["debuffTypeColor"]) or "")
-
     parts[#parts + 1] = "tf:" .. ACC.DurationTimeFormat()
     return table.concat(parts, "|")
 end
@@ -1539,7 +1461,6 @@ local function ParkOrDiscard(handle)
     if AD.PARK_ENABLED and c and key and parkCount < PARK_CAP then
         host._adGroupsAdded = handle._groupsAdded
         host:SetParent(ParkHolder())
-
         if not host:IsShown() then
             local stack = park[key]
             if not stack then stack = {}; park[key] = stack end
@@ -1551,7 +1472,6 @@ local function ParkOrDiscard(handle)
     end
 
     host:SetParent(nil)
-
     if host:IsShown() or host:GetParent() then
         handle._disposeFailed = (handle._disposeFailed or 0) + 1
     end
@@ -1577,26 +1497,19 @@ end
 
 local function AddGroups(handle, host, c, records, slotMode, strict)
     local groupLayout = GroupLayout(handle.config)
-
     local first = true
 
     for _, rec in ipairs(records) do
-
         local noDispelBadge = rec.filter:find("!" .. TOKEN_DISP, 1, true) and true or nil
         local initFn = function(button)
-
             local h = host._adOwner
             if not h then return end
             h._initCount = (h._initCount or 0) + 1
             if slotMode then pcall(function() button:SetAllPoints(c) end) end
-
             if rec.effColor ~= nil then button._adEffColor = rec.effColor end
-
             if rec.band then button._adBand = rec.band end
-
             if rec.badge then button._adBadge = true end
             if noDispelBadge then button._adNoDispelBadge = true end
-
             tinsert(h.buttons, button)
             local okS, errS = pcall(StyleButton, h, button)
             if not okS and h._errors and #h._errors < 6 then
@@ -1605,14 +1518,12 @@ local function AddGroups(handle, host, c, records, slotMode, strict)
         end
         local okG, errG
         if slotMode then
-
             okG, errG = pcall(c.AddAuraSlot, c, rec.key, rec.filter, {
                 initializeFrame = initFn,
                 candidateFilters = rec.candidateFilters,
             })
         else
             okG, errG = pcall(c.AddAuraGroup, c, rec.key, rec.filter, {
-
                 maxFrameCount = GroupBudget(handle.config, rec.key, FlexCount(handle._groupKeys) + 1, #records),
                 initializeFrame = initFn,
                 layout = groupLayout,
@@ -1621,7 +1532,6 @@ local function AddGroups(handle, host, c, records, slotMode, strict)
         end
         if okG then
             handle._groupsAdded = handle._groupsAdded + 1
-
             if not slotMode then handle._groupKeys[#handle._groupKeys + 1] = rec.key end
         else
             if strict and first then
@@ -1637,13 +1547,11 @@ end
 
 local function Build(handle, why)
     if handle._destroyed then return end
-
     if not handle.host and not handle.container and not (handle.enabled and handle.unit) then
         handle._pendingBuild = nil
         AD._pending[handle] = nil
         return
     end
-
     if InCombatLockdown() and not handle._probeBypassCombat then
         if AD._probe and AD._probe.CombatBuild(handle, why) then return end
         handle._pendingBuild = true
@@ -1655,12 +1563,9 @@ local function Build(handle, why)
     Trace(handle, "建置 why=%s unit=%s", why or "build", handle.unit)
 
     ParkOrDiscard(handle)
-
     handle.buttons = {}
     handle._groupKeys = nil
-
     handle._groupsDeferred, handle._pendingGroups = nil, nil
-
     handle._gateVulnerable, handle._gateSourceRelative, handle._gateCFDependent = nil, nil, nil
     handle._gateAssist, handle._gateVisible, handle._gateConnected = nil, nil, nil
     handle._gateFaction = nil
@@ -1691,7 +1596,6 @@ local function Build(handle, why)
         host:SetAllPoints(handle.frame)
         host._adOwner = handle
         host:Show()
-
         handle.buttons = host._adButtons
         local LCG = Cell.MiliUIGlow
         if LCG and LCG.Glow_Resume then
@@ -1721,19 +1625,16 @@ local function Build(handle, why)
     end
     handle.host = host
     handle.container = c
-
     if handle._hostLevel then
         pcall(function() host:SetFrameLevel(handle._hostLevel) end)
         pcall(function() c:SetFrameLevel(handle._hostLevel) end)
     end
     handle._errors = {}
-
     handle._initCount = reused and #handle.buttons or 0
     handle._groupsAdded = reused and (host._adGroupsAdded or #handle._groupKeys) or 0
     handle._enabledWhileVisible = false
 
     if slotMode then
-
         pcall(function() c:SetAllPoints(handle.frame) end)
     else
         ApplyLayout(handle)
@@ -1762,12 +1663,10 @@ local function Build(handle, why)
 
     local needGroups = not reused or host._adShell
     if needGroups and AD.LAZY_GROUPS and not handle.frame:IsVisible() then
-
         host._adShell = true
         handle._groupsDeferred = true
         handle:_ApplyVisibility()
         handle:ApplyIdentityGate()
-
         if AD._PrewarmWanted(handle) and not InCombatLockdown() then
             AD._QueueGroups(handle, true)
         end
@@ -1781,10 +1680,8 @@ local function Build(handle, why)
     local okE, errE = pcall(function() c:SetEnabled(true) end)
     if not okE then handle._errors[#handle._errors + 1] = "SetEnabled: " .. tostring(errE) end
     handle:_ApplyVisibility()
-
     handle:ApplyIdentityGate()
     if reused then
-
         handle._enabledWhileVisible = false
         handle:ReassertEnable()
         if not handle._enabledWhileVisible then handle:GateRefresh() end
@@ -1798,7 +1695,6 @@ do
     regen:RegisterEvent("PLAYER_REGEN_ENABLED")
     AD._pending = {}
     AD.FLUSH_BUDGET_MS = 8
-
     -- fix from MiliUI: 只寫進除錯主控台（/cell debug 的光環分類），不再印聊天框
     local function ReportMin()
         local v = CellDB and tonumber(CellDB["auraQueueReportMin"])
@@ -1814,13 +1710,11 @@ do
             if h._pendingBuild then
                 Build(h)
             elseif h._pendingGroups then
-
                 h._pendingGroups, h._pendingGateKick = nil, nil
                 if h._groupsDeferred and h.container and not h._destroyed then
                     h:_AddDeferredGroups()
                 end
             elseif h._pendingGateKick then
-
                 h._pendingGateKick = nil
                 h:GateRefresh()
             end
@@ -1847,7 +1741,6 @@ do
     end
 
     local function Tick(t)
-
         if InCombatLockdown() then Stop(t); return end
         local start = debugprofilestop()
         repeat
@@ -1865,7 +1758,6 @@ do
         end
         AD.stats.flushLast = n
         if n > AD.stats.flushPeak then AD.stats.flushPeak = n end
-
         local reportMin = ReportMin()
         if reportMin > 0 and n >= reportMin then
             local list = {}
@@ -1893,7 +1785,6 @@ AD.LAZY_GROUPS = true
 AD.PREWARM_ENABLED = true
 do
     local PREWARM_BOSSES = 5
-
     local lazyQ, lazyForce, head, tail = {}, {}, 1, 0
     local lazyTicker
 
@@ -1958,7 +1849,6 @@ do
         local okI, inInstance, kind = pcall(IsInInstance)
         prewarmZone = okI and inInstance and (kind == "party" or kind == "raid" or kind == "scenario") or false
         if not prewarmZone or not AD.PREWARM_ENABLED or not AD.LAZY_GROUPS then return end
-
         if InCombatLockdown() then
             sweepAfterRegen = true
             return
@@ -1982,7 +1872,6 @@ do
             if not sweepAfterRegen then return end
             sweepAfterRegen = false
         end
-
         if not sweepQueued then
             sweepQueued = true
             C_Timer.After(2, Sweep)
@@ -1999,7 +1888,6 @@ function Handle:SetPoint(...) self.frame:ClearAllPoints(); self.frame:SetPoint(.
 function Handle:SetContainerLevel(lvl)
     if type(lvl) ~= "number" or self._hostLevel == lvl then return end
     self._hostLevel = lvl
-
     if self.host then
         pcall(function() self.host:SetFrameLevel(lvl) end)
         if self.container then pcall(function() self.container:SetFrameLevel(lvl) end) end
@@ -2016,7 +1904,6 @@ end
 function Handle:SetNum(n)
     if self.config.num == n then return end
     self.config.num = n
-
     if self._groupsDeferred then
         if not IsSlotMode(self.config) then ApplyLayout(self) end
         return
@@ -2024,7 +1911,6 @@ function Handle:SetNum(n)
 
     local c = self.container
     if c and c.SetAuraGroupMaxFrameCount and self._groupKeys and #self._groupKeys > 0 then
-
         local total = #self._groupKeys
         local allOK = true
         local flex = 0
@@ -2045,26 +1931,19 @@ end
 
 local COSMETIC_KEYS = {
     stackFont = true, durationFont = true, borderColor = true,
-
     effectColors = true, effectThickness = true, effectTexture = true,
-
     pandemicColor = true,
-
     blockBorderColor = true,
-
     glowColor = true,
-
     tooltip = true,
 }
 
 local LAYOUT_KEYS = {
     size = true, sizeH = true, border = true, spacing = true, orientation = true,
-
     numPerLine = true, spacingX = true, spacingY = true, anchor = true,
 }
 
 function Handle:Restyle()
-
     if self._groupsDeferred then
         self._restylePending = nil
         if self._parkKey and self._parkRecords then
@@ -2085,7 +1964,6 @@ function Handle:Restyle()
     end
 
     self._restylePending = nil
-
     local n = #self.buttons
     for i = 1, n do
         local b = self.buttons[i]
@@ -2101,7 +1979,6 @@ function Handle:ApplyLiveLayout()
     local c = self.container
     if not c then return true end
     if self._groupsDeferred then
-
         if not IsSlotMode(self.config) then ApplyLayout(self) end
         return true
     end
@@ -2135,7 +2012,6 @@ end
 
 function Handle:SetOptions(opts)
     if not opts then return end
-
     local newNum = opts.num
     local structural, cosmetic, layout = false, false, false
     self._sigs = self._sigs or {}
@@ -2143,7 +2019,6 @@ function Handle:SetOptions(opts)
         if k ~= "num" then
             local changed
             if type(v) == "table" then
-
                 local sig = TableSig(v)
                 changed = sig ~= self._sigs[k]
                 self._sigs[k] = sig
@@ -2165,7 +2040,6 @@ function Handle:SetOptions(opts)
             self.config[k] = v
         end
     end
-
     if structural then
         if newNum ~= nil then self.config.num = newNum end
         self.records = nil
@@ -2201,7 +2075,6 @@ function Handle:SetUnit(unit)
 
     self._gateAssist, self._gateVisible, self._gateConnected = nil, nil, nil
     self._gateFaction = nil
-
     self:ApplyIdentityGate()
 
     self._enabledWhileVisible = false
@@ -2224,7 +2097,6 @@ function Handle:_ApplyVisibility()
     end
     self.frame:SetShown(want)
     if self.container then pcall(function() self.container:SetShown(want) end) end
-
     if want and self._groupsDeferred then AD._QueueGroups(self) end
 end
 
@@ -2237,7 +2109,6 @@ function Handle:_AddDeferredGroups()
     local inCombat = InCombatLockdown()
 
     if not AddGroups(self, host, c, records, slotMode, inCombat) then
-
         AD.stats.lazyCombatFail = AD.stats.lazyCombatFail + 1
         self._pendingGroups = true
         AD._defer(self, "lazy-combat")
@@ -2247,7 +2118,6 @@ function Handle:_AddDeferredGroups()
     AD.stats.lazyAdds = AD.stats.lazyAdds + 1
     self._groupsDeferred, self._pendingGroups = nil, nil
     host._adShell = nil
-
     self._parkKey = ParkKey(self, records, slotMode)
 
     local okE, errE = pcall(function() c:SetEnabled(true) end)
@@ -2257,12 +2127,10 @@ function Handle:_AddDeferredGroups()
         self:ReassertEnable()
         if not self._enabledWhileVisible then self:GateRefresh() end
     end
-
 end
 
 function Handle:SetEnabled(enabled)
     enabled = enabled and true or false
-
     if self.enabled == enabled and self.container then return end
     self.enabled = enabled
     self:Rebuild(enabled and "enable" or "disable")
@@ -2285,7 +2153,6 @@ local function CombatGateOpen(self)
 end
 
 function Handle:ReassertEnable()
-
     if self._groupsDeferred then
         AD._QueueGroups(self)
         return
@@ -2298,7 +2165,6 @@ function Handle:ReassertEnable()
     self._enabledWhileVisible = true
     Trace(self, "顯示後重新啟用＋彈跳")
     pcall(function() c:SetEnabled(true) end)
-
     local host = self.host
     if host then
         if InCombatLockdown() then AD.stats.combatBounces = AD.stats.combatBounces + 1 end
@@ -2311,7 +2177,6 @@ end
 function Handle:GateRefresh()
     local c = self.container
     if not c then return end
-
     if self._groupsDeferred then
         AD._QueueGroups(self)
         return
@@ -2323,7 +2188,6 @@ function Handle:GateRefresh()
         if type(c.UpdateAllAuras) == "function" then pcall(function() c:UpdateAllAuras() end) end
         return
     end
-
     local host = self.host
     Trace(self, "重讀：彈跳%s%s", host and "宿主框" or "容器（無宿主，可能被拒）",
         self.frame:IsVisible() and "" or "（框不可見，OnShow 不會觸發）")
@@ -2349,7 +2213,6 @@ function Handle:ApplyIdentityGate()
         if type(unit) == "string" and UnitExists(unit) then
             local isOwn = unit == "player"
             if not isOwn then
-
                 isOwn = SameUnit(unit, "player") ~= false
             end
 
@@ -2367,7 +2230,6 @@ function Handle:ApplyIdentityGate()
                 local ok, can = pcall(UnitCanAssist, "player", unit)
                 if ok then
                     if issecretvalue(can) then can = true end
-
                     if self:_NoteGateRecovery(can) then recovered = true end
                     if not can and (not isOwn or GATE_FAIL_CLOSED) then hide = true end
                 end
@@ -2385,7 +2247,6 @@ function Handle:ApplyIdentityGate()
                 end
                 local was = self._gateFaction
                 self._gateFaction = same
-
                 if was == false and same ~= false then recovered = true end
                 if same == false then hide = true end
             end
@@ -2410,7 +2271,6 @@ function Handle:ApplyIdentityGate()
 
     if recovered then
         Trace(self, "身分閘恢復（assist／visible 回來）→ 重讀")
-
         if self._cineLatched then
             self._cineLatched = nil
             self:_ApplyVisibility()
@@ -2425,7 +2285,6 @@ function Handle:Destroy()
     self._pendingBuild = nil
     AD._pending[self] = nil
     if AD._instances then AD._instances[self] = nil end
-
     ParkOrDiscard(self)
     self.frame:Hide()
 end
@@ -2458,7 +2317,6 @@ function AD.Create(parent, config)
     config.size = config.size or 22
     config.border = config.border or 1
     config.spacing = config.spacing or 2
-
     if config.tooltip == nil then config.tooltip = false end
 
     local frame = CreateFrame("Frame", nil, parent)
@@ -2483,12 +2341,11 @@ do
     for _, e in ipairs({
         "UNIT_FACTION", "UNIT_PHASE", "UNIT_NAME_UPDATE",
         "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "GROUP_ROSTER_UPDATE",
-        "UNIT_CONNECTION", 
+        "UNIT_CONNECTION",
         "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
         "CINEMATIC_START", "CINEMATIC_STOP", "PLAY_MOVIE", "STOP_MOVIE",
         "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "UNIT_PET",
         "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "ENCOUNTER_START",
-
     }) do
         watcher:RegisterEvent(e)
     end
@@ -2531,7 +2388,6 @@ do
         for h in pairs(AD._instances or {}) do
             if not h._destroyed and h.container
                 and (h._gateVulnerable or h._gateSourceRelative or h._gateCFDependent) then
-
                 if h._cineLatched then SetLatch(h, nil) end
                 pcall(function() h:ApplyIdentityGate() end)
                 h:GateRefresh()
@@ -2548,7 +2404,6 @@ do
 
         local latch = not InCombatLockdown()
         for h in pairs(AD._instances or {}) do
-
             if not h._destroyed and h._gateVulnerable and SameUnit(h.unit, unit) then
                 pcall(function() h:ApplyIdentityGate() end)
                 if latch then SetLatch(h, true) end
@@ -2565,7 +2420,6 @@ do
     AD.SETTLE_ENABLED = true
 
     -- If a post-fight icon then sticks while 戰後補彈 keeps counting, the claim is
-
     AD.SETTLE_CHEAP = false
     local SETTLE_DELAY = 1
     local SETTLE_THROTTLE = 3
@@ -2587,7 +2441,6 @@ do
         settleQueued = nil
         sawSecret = false
         if not AD.SETTLE_ENABLED then return end
-
         if InCombatLockdown() then return end
         settleLast = GetTime()
 
@@ -2613,11 +2466,8 @@ do
                     return
                 end
                 local h = list[i]
-
                 if not h._destroyed and h.container then
-
                     if h._cineLatched then SetLatch(h, nil) end
-
                     pcall(function() h:ApplyIdentityGate() end)
                     Trace(h, "戰後補彈（%s）", AD.SETTLE_CHEAP and "只標髒" or "彈跳")
                     if AD.SETTLE_CHEAP then
@@ -2640,7 +2490,6 @@ do
 
         if event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE"
             or event == "UNIT_PET" then
-
             if event == "UNIT_PET" then
                 local okV, inv = pcall(UnitInVehicle, unit)
                 if not okV or issecretvalue(inv) or inv ~= true then return end
@@ -2660,7 +2509,6 @@ do
                 AD.stats.settleSkipped = AD.stats.settleSkipped + 1
                 return
             end
-
             if not settleQueued then
                 settleQueued = true
                 local wait, since = SETTLE_DELAY, GetTime() - settleLast
@@ -2678,7 +2526,6 @@ do
         if event == "CINEMATIC_STOP" or event == "STOP_MOVIE" then
             Sweep()
             UnlatchAll(true)
-
             if GATE_FAIL_CLOSED then
                 C_Timer.After(3, Sweep)
             else
@@ -2713,7 +2560,6 @@ function AD.Test(filter, cf, minimal)
     if cf then
         local keys = {}
         for k, v in pairs(cf) do
-
             if type(v) == "table" then
                 local inner = {}
                 for ik in pairs(v) do inner[#inner + 1] = tostring(ik) end
@@ -2747,7 +2593,6 @@ local function StepTest()
     local cf = s.cf
     if s.cfFn then
         local v = s.cfFn()
-
         if not v then
             AD.Say("[測試] 這個專精沒有可驅散學派,第" .. testStep .. "步跳過(不改動容器)")
             return
@@ -2756,7 +2601,6 @@ local function StepTest()
     end
     AD.Test(s.f, cf, s.minimal)
     AD.Say("[測試 " .. testStep .. "/" .. #TEST_STEPS .. "] " .. s.desc)
-
     if C_Timer and C_Timer.After then
         C_Timer.After(1.5, function()
             for h in pairs(AD._instances or {}) do
@@ -2787,11 +2631,9 @@ function AD.Debug()
 
     if AuraUtil and AuraUtil.IsValidFilterString then
         for _, rec in ipairs(BuildRecords({})) do
-
             p("filter valid?", rec.key, (rec.filter:gsub("|", "||")), "->",
                 tostring(AuraUtil.IsValidFilterString(rec.filter)))
         end
-
         p("filter valid?", "HELPFUL||PLAYER", "->", tostring(AuraUtil.IsValidFilterString("HELPFUL|PLAYER")))
         p("filter valid?", "HELPFUL||!PLAYER", "->", tostring(AuraUtil.IsValidFilterString("HELPFUL|!PLAYER")))
     end
@@ -2812,15 +2654,12 @@ function AD.Debug()
         local vis = h.frame:IsVisible()
         if vis then visible = visible + 1 end
         if h.container and h.container:IsVisible() then shown = shown + 1 end
-
         if vis and h.container then
             samples = samples + 1
-
             p(("VISIBLE unit=%s mode=%s enabled=%s groupsAdded=%s initCount=%s ewv=%s buttons=%d%s")
                 :format(tostring(h.unit), tostring(h._modeDbg), tostring(h.enabled), tostring(h._groupsAdded),
                     tostring(h._initCount), tostring(h._enabledWhileVisible), #h.buttons,
                     h._groupsDeferred and " SHELL(groups pending)" or ""))
-
             local fw, fh = h.frame:GetSize()
             local fx, fy = h.frame:GetCenter()
             p(("   anchorFrame size=%.1fx%.1f center=%s,%s")
@@ -2866,7 +2705,6 @@ function AD.Ghosts()
 
         local btn = FindOwnerButton(h.frame)
         if not btn then
-
             if h.container and h.frame:IsShown() then
                 unowned = unowned + 1
                 p(("UNATTRIBUTED unit=%s mode=%s parent=%s -- no owning button found")
@@ -2875,10 +2713,8 @@ function AD.Ghosts()
         else
             local owned = false
             for _, ind in ipairs(btn._containerIndicators or {}) do
-
                 if ind.container == h or ind.highlightContainer == h then owned = true break end
             end
-
             if not owned and h.container then
                 orphans = orphans + 1
                 p(("ORPHAN unit=%s mode=%s shown=%s button=%s")
@@ -2941,7 +2777,6 @@ local function PrintManualIcons(unitToken, truthIcons)
 end
 
 -- print as "(秘密)"). The filter string is evaluated, candidateFilters are not: there is no
-
 local function ScanAuras(unit, filter)
     local out = {}
     if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return out, "API 不存在" end
@@ -2986,7 +2821,6 @@ function AD.Inspect(unitToken)
             if a.icon then truthIcons[a.icon] = a end
         end
     end
-
     if AD._gateVehicleLog then p("最近一次載具轉場：" .. AD._gateVehicleLog) end
     PrintManualIcons(unitToken, truthIcons)
     local n = 0
@@ -3010,7 +2844,6 @@ function AD.Inspect(unitToken)
             p(("    spellIDs=%d  showDuration=%s  durFmt=%s")
                 :format(idCount, tostring(cfg.showDuration),
                     tostring(ACC.GetDurationFormatter(cfg.showDuration) and true or false)))
-
             for _, ri in ipairs(h._recordInfo or {}) do p("    record:", (ri:gsub("|", "||"))) end
             if h._recordInfo and #h._recordInfo == 0 then p("    record: (none -- container shows nothing)") end
 
@@ -3034,7 +2867,6 @@ function AD.Inspect(unitToken)
             end
             local lit, unknown, litIcons = 0, 0, {}
             for _, b in ipairs(h.buttons or {}) do
-
                 local okS, shown = pcall(b.IsVisible, b)
                 if not okS or issecretvalue(shown) then
                     unknown = unknown + 1
@@ -3082,7 +2914,6 @@ function AD.Inspect(unitToken)
                     if line then p("      " .. line) end
                 end
             end
-
             if h._gateVulnerable or h._gateSourceRelative or h._gateCFDependent then
                 p(("    身分閘：白名單依賴=%s 來源依賴=%s cf依賴=%s assist=%s visible=%s connected=%s 同陣營=%s 隱藏=%s 失效方向=%s")
                     :format(tostring(h._gateVulnerable or false), tostring(h._gateSourceRelative or false),
@@ -3092,7 +2923,6 @@ function AD.Inspect(unitToken)
                         tostring(h._gateHidden or false),
                         GATE_FAIL_CLOSED and "隱藏(fail-closed)" or "顯示(fail-open)"))
             end
-
             if h.container and h.container.GetFlowLayoutAnchorPoint and not IsSlotMode(cfg) then
                 local c = h.container
                 local function g(fn) local ok, a, b = pcall(fn, c); if not ok then return "?" end
@@ -3182,7 +3012,7 @@ end
 
 AD._probe = {
     anim = false,
-    animMarks = setmetatable({}, { __mode = "k" }),  
+    animMarks = setmetatable({}, { __mode = "k" }),
     animButtons = 0,
     animLateOk = 0,
     animLateFail = 0,
@@ -3269,7 +3099,6 @@ do
             P.animMarks[t] = true
             local ag = SlideGroup(t, dx)
             C_Timer.After(0, function()
-
                 local ok, err = pcall(function() ag:Play() end)
                 if ok then
                     P.animLateOk = P.animLateOk + 1
@@ -3528,7 +3357,6 @@ function AD.FlagAudit()
         local out = {}
         if type(ids) == "table" then
             local sorted = {}
-
             for k, v in pairs(ids) do
                 local id
                 if type(v) == "number" then id = v
@@ -3561,7 +3389,6 @@ function AD.FlagAudit()
         defensives = list(I.GetDefensiveSpellIDs and I.GetDefensiveSpellIDs()),
         custom = {},
     }
-
     local lt = Cell.vars.currentLayoutTable
     for _, ind in ipairs(lt and lt["indicators"] or {}) do
         if ind["type"] ~= "built-in" and ind["auraType"] == "buff" and ind["enabled"] then
@@ -3571,7 +3398,6 @@ function AD.FlagAudit()
             }
         end
     end
-
     local function hasSpellIDFilter(h)
         local ok, recs = pcall(function() return h.records or BuildRecords(h.config) end)
         if not ok or type(recs) ~= "table" then return false end
@@ -3633,7 +3459,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
     if cmd == "test" then
         StepTest()
     elseif cmd == "probe" then
-
         local sub, val = strsplit(" ", strtrim(arg or ""), 2)
         sub = (sub or ""):lower()
         val = val and strtrim(val):lower() or ""
@@ -3655,7 +3480,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
     elseif cmd == "overdraw" then
         AD.Overdraw(arg and strtrim(arg) ~= "" and strtrim(arg) or "player")
     elseif cmd == "gate" then
-
         local n = 0
         if AD.GateSweep then AD.GateSweep() end
         for h in pairs(AD._instances or {}) do
@@ -3677,7 +3501,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
             Cell.AuraSpellInspector.Show(arg)
             return
         end
-
         local spellID = tonumber(arg)
         if not spellID then
             p("用法：/cab spell <spellID>")
@@ -3693,13 +3516,11 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
             p("C_Secrets.ShouldSpellAuraBeSecret 不存在")
         end
     elseif cmd == "band" then
-
         local n, total = 0, 0
         if AD.LoadBandFonts then n, total = AD.LoadBandFonts() end
         p(("色帶字型 band.ttf：%d/%d 個字級已載入"):format(n, total))
         if CellDB then CellDB["auraBandMode"] = nil end -- 舊的切換開關，已經沒有第二種畫法
     elseif cmd == "bounce" then
-
         local v = arg and strtrim(arg):lower() or ""
         if v == "on" or v == "off" then
             if CellDB then CellDB["auraBounceInCombat"] = (v == "on") or nil end
@@ -3708,7 +3529,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
             p(("戰鬥中直接彈跳：%s。用法：/cab bounce on|off"):format(AD.BounceInCombat() and "開" or "關"))
         end
     elseif cmd == "report" then
-
         local n = tonumber(arg and strtrim(arg))
         if not n then
             local cur = CellDB and tonumber(CellDB["auraQueueReportMin"]) or 0
@@ -3718,7 +3538,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
         if CellDB then CellDB["auraQueueReportMin"] = n > 0 and n or nil end
         p(n > 0 and ("脫戰時佇列 ≥ %d 筆就在 /cell debug 記一行來源分佈（已存檔）"):format(n) or "脫戰佇列自動回報已關閉")
     elseif cmd == "stats" then
-
         if arg and strtrim(arg):lower() == "reset" then
             AD.stats.builds, AD.stats.discards, AD.stats.repoints = 0, 0, 0
             AD.stats.parks, AD.stats.reuses = 0, 0
@@ -3753,7 +3572,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
         p(("戰鬥中排隊：目前 %d ／ 上次脫戰時 %d ／ 最長 %d ｜來源：%s")
             :format(pending, AD.stats.flushLast, AD.stats.flushPeak,
                 #parts > 0 and table.concat(parts, "、") or "無"))
-
         local groups, auraButtons, shells, shellsVisible = 0, 0, 0, 0
         for h in pairs(AD._instances or {}) do
             if h.container and not h._destroyed then
@@ -3782,7 +3600,6 @@ SlashCmdList["CELLAURACONTAINER"] = function(msg)
         p("換版面（副本↔團隊↔野外）來回一次：第二次該是 reuses 漲、builds 不漲。")
 
     elseif cmd == "list" then
-
         local shown = false
         F.IterateAllUnitButtons(function(b)
             if shown or not b.indicators then return end

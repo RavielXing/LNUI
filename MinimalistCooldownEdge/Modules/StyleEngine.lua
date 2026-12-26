@@ -42,6 +42,7 @@ local NESTED_UNIT_TOKEN_KEYS = {
 local frameState = addon.frameState
 local fontState = addon.fontState
 local hookedFontStrings = setmetatable({}, addon.weakMeta)
+local hiddenStackCounts = setmetatable({}, addon.weakMeta)
 local fitSourceSizes = setmetatable({}, addon.weakMeta)
 
 local Registry, DurationColor, Classifier
@@ -1140,14 +1141,18 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
 
     local isCustomUnitFrameAura = category == CATEGORY.Unitframe
         and fs.unitFrameCustomAura == true
+    local ownerControlsVisibility = category == CATEGORY.Unitframe
+        or category == CATEGORY.Nameplate
+        or category == CATEGORY.MiniAuras
 
     if config.hideStackText then
         if not fs.stackCountHidden then
             countRegion:SetAlpha(0)
-            if not isCustomUnitFrameAura then
+            if not ownerControlsVisibility then
                 countRegion:Hide()
             end
             fs.stackCountHidden = true
+            hiddenStackCounts[countRegion] = true
         end
         if category == CATEGORY.Actionbar then
             fs.actionbarStackStyleApplied = true
@@ -1155,11 +1160,12 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         return
     end
 
-    if fs.stackCountHidden then
+    if hiddenStackCounts[countRegion] then
         countRegion:SetAlpha(1)
-        if not isCustomUnitFrameAura then
+        if not ownerControlsVisibility then
             countRegion:Show()
         end
+        hiddenStackCounts[countRegion] = nil
         fs.stackCountHidden = nil
     elseif isCustomUnitFrameAura then
         countRegion:SetAlpha(1)
@@ -1176,8 +1182,7 @@ function StyleEngine:StyleStackCount(cdFrame, config, category)
         pcall(countRegion.SetScale, countRegion, 1)
     end
 
-    if category ~= CATEGORY.Nameplate
-       and category ~= CATEGORY.Unitframe then
+    if not ownerControlsVisibility then
         countRegion:SetAlpha(1)
         countRegion:Show()
     end

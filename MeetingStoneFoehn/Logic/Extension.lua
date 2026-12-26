@@ -1,15 +1,12 @@
 BuildEnv(...)
 
 -- 给依赖本插件的扩展插件用的门面：Addon.Extension。扩展插件拿法：
-
 -- 只有这张表是对外契约，扩展插件不碰MainPanel、SettingPanel、Profile这些内部对象。
 -- apiVersion是整数。开发期接口未定版，统一保持1；正式发版冻结后，新增方法才加1，已有方法不删、不改语义。
 -- 开发期新增的方法和消息也属于1，扩展插件用方法存在性/消息注册结果判断，别拿apiVersion当能力清单。
 -- 校验不过的一律返回false和原因（英文短语，给扩展插件打日志用），不error。
 -- 例外：角色链接（GetArmoryUrl、GetWclUrl）拼不出来返回nil和给玩家看的原因（已本地化），扩展插件直接拿去显示。
-
 -- 本文件加载时只建表：不建框、不注册事件、不建计时器。没装扩展插件时，本插件的页签、设置、存档都跟没有这个文件一样。
-
 -- 扩展插件可以用的FoehnUI（LibStub('FoehnUI-1.0')）：CheckBox、Dropdown、Tooltip、PressButton（UI:CreatePressButton）、
 -- UI:CallMessageDialog、UI:CallInputDialog(文字, 回调, 键, 默认值, 最大长度)、UI:ToggleMenu、UI:IsSizing、UI:DeferUntilSized。用之前先查UI.classes[类名]，没有就退回暴雪模板。
 -- 名单外的类本插件改动时不保兼容。
@@ -31,6 +28,8 @@ local MESSAGES = {
     MEETINGSTONE_PARTY_KEYSTONE_ROSTER = true,
     MEETINGSTONE_PARTY_KEYSTONE_OPTION = true,
     MEETINGSTONE_UI_SCALE_CHANGED = true,
+    -- 现从客户端认出了新的大秘境传送法术（GetTeleportSpells原来没给的本现在有了）。没有参数。
+    MEETINGSTONE_TELEPORTS_UPDATED = true,
     -- 本插件“使用其他字体”换了：参数是 在不在用（布尔）、路径（没在用是nil）。
     MEETINGSTONE_FONT_CHANGED = true,
 }
@@ -190,7 +189,7 @@ function Extension.RegisterSettings(id, title, group)
     return true
 end
 
--- 队友钥石只读：本插件那份缓存的三个读法。用冒号调（keystone:Get(全名)）。
+-- 队伍钥石只读：本插件那份缓存的三个读法。用冒号调（keystone:Get(全名)）。
 -- Get返回mapID, level, source；level为0是没有钥石，什么都不返回是未知。不把缓存表本身交出去。
 local keystone = {}
 
@@ -228,6 +227,12 @@ function Extension.GetSeasonRaids()
         list[i] = { name = raid.name, mapID = raid.mapID, bosses = bosses }
     end
     return list, complete == true
+end
+
+-- 大秘境传送法术（开发期后加，按方法在不在判断）：mapID是挑战模式地图ID，返回法术ID数组（同一个本可能有几个，取第一个学会的），
+-- 没有返回nil。返回的是本插件自己的表，只读。法术说明还没到时先返回nil，认出来了发MEETINGSTONE_TELEPORTS_UPDATED。
+function Extension.GetTeleportSpells(mapID)
+    return GetTeleportSpells(mapID)
 end
 
 -- 角色链接（开发期后加，按方法在不在判断）：英雄榜、WCL、Raider.IO网址，拼法跟浏览页/管理页右键菜单同一份（Logic/CharacterLink.lua）。
@@ -287,7 +292,7 @@ function Extension.ShowUrl(url)
     if issecretvalue(url) or type(url) ~= 'string' or not url:match('^https?://') then
         return false, 'bad url'
     end
-    UI:CallUrlDialog(url, UI.COPY_URL_TEXT)
+    UI:CallUrlDialog(url, L['请按<|cff00ff00Ctrl+C|r>复制网址到浏览器打开'])
     return true
 end
 

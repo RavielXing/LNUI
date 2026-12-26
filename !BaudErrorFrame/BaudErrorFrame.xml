@@ -268,7 +268,7 @@
 				</Scripts>
 			</Button>
 
-			<Button name="BaudErrorFrameClearButton" inherits="UIPanelButtonTemplate" text="清空全部">
+			<Button name="BaudErrorFrameClearButton" inherits="UIPanelButtonTemplate" text="清空">
 				<Size>
 					<AbsDimension x="100" y="22"/>
 				</Size>

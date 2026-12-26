@@ -1,4 +1,5 @@
 local FOLDER_NAME, private = ...
+
 private.CONTAINER_LOOT = {
 	[386158] = {202395};
 	[310709] = {1707,2057,3678,7997};
